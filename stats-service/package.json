@@ -4,5 +4,5 @@
   "private": true,
   "description": "Anonymous usage counter and team dashboard",
   "engines": { "node": ">=22" },
-  "scripts": { "start": "node server.js" }
+  "scripts": { "build": "echo ok", "start": "node server.js" }
 }
