@@ -4,7 +4,8 @@
   "description": "Guided Transition Companion — dialogue-first support for Israelis finishing IDF service",
   "private": true,
   "scripts": {
-    "test": "npm run test:legacy && npm run test:integration && npm run test:next && npm run test:review && npm run test:home",
+    "test": "npm run test:legacy && npm run test:integration && npm run test:next && npm run test:review && npm run test:home && npm run test:stats",
+    "test:stats": "node --test tests/stats-service.test.js tests/usage-stats.test.js",
     "test:home": "node --test tests/home-pathways.test.js",
     "build:review": "node scripts/build-review.cjs",
     "test:review": "node --test tests/review-build.test.js",

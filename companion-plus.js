@@ -208,6 +208,7 @@
   }
   function haptic(ms) { try { if (navigator.vibrate && !reduceMotion()) navigator.vibrate(ms || 10); } catch (_) {} }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.plus-today-check, .plus-mood button, [data-haptic], .plus-check input, .plus-wiz-next')) haptic(10); }, true);
+  const ST = (e, k, o) => { try { if (window.MomentumStats) window.MomentumStats.track(e, k, o); } catch (_) {} };
   function showPage(id, push = true) {
     const sameNow = !push && pageStack[pageStack.length - 1] === id && !page.hidden;
     if (sameNow) { showPageNow(id, push); return; }
@@ -218,6 +219,7 @@
     if (typeof stopSpeaking === 'function') stopSpeaking();
     const render = PAGES[id]; if (!render) return;
     const sameRefresh = !push && pageStack[pageStack.length - 1] === id && !page.hidden;
+    if (!sameRefresh) ST('page', id);
     const wasSheet = !page.hidden && page.classList.contains('plus-sheet');
     const asSheet = id !== 'onboarding' && !reduceSheet() && (wasSheet || (page.hidden && hub && !hub.hidden));
     const keepY = sameRefresh ? (asSheet ? page.scrollTop : (document.scrollingElement || document.documentElement).scrollTop) : 0;
@@ -1209,14 +1211,16 @@
         nav(tr('Done, let\'s go', 'סיימתי, יאללה'))];
     }
     function paint() {
+      ST('onb', 'step' + (step + 1), {once: true});
       wrap.replaceChildren(
         h('div', {class: 'plus-wiz-top'}, dots(), btn(tr('Skip', 'דילוג'), skip, 'plus-skip')),
         h('div', {class: 'plus-wiz-body', 'data-step': String(step)}, ...screen()));
       const first = wrap.querySelector('.plus-wiz-body input:not([disabled]), .plus-wiz-body .plus-wiz-choice');
       if (first && step > 0 && matchMedia('(pointer: fine)').matches) first.focus({preventScroll: true});
     }
-    function skip() { if (!P.onboarded && !S.started) P.seenVersion = VERSION; P.onboarded = true; if (D.name) P.name = D.name; store(); goHome(); }
+    function skip() { ST('onb', 'skip'); if (!P.onboarded && !S.started) P.seenVersion = VERSION; P.onboarded = true; if (D.name) P.name = D.name; store(); goHome(); }
     function finish() {
+      ST('onb', 'done');
       P.name = (D.name || '').slice(0, 30);
       P.notDischarged = D.notYet;
       P.dischargeMonth = D.notYet ? '' : (/^\d{4}-\d{2}$/.test(D.month) ? D.month : '');
@@ -1254,9 +1258,10 @@
     put(wrap, section(tr('My details', 'הפרטים שלי'), personalBanner(), btn(tr('Edit my details', 'עריכת הפרטים שלי'), () => showPage('onboarding'), 'plus-btn')));
     // Privacy (short)
     put(wrap, section(tr('Privacy in short', 'פרטיות בקצרה'), list(he()
-      ? ['הכול נשמר רק בדפדפן במכשיר הזה.', 'הודעות נשלחות ל-AI חיצוני רק אחרי שאישרת, ואפשר לבטל בכל רגע.', 'פרטי המסע נשלחים ל-AI רק אם הפעלת זאת בהגדרות המסע.', 'אפשר לייצא, לגבות או למחוק הכול.']
-      : ['Everything is saved only in this browser on this device.', 'Messages go to an external AI only after you approve, and you can withdraw anytime.', 'Journey details are shared with the AI only if you turn that on in My Journey.', 'You can export, back up or delete everything.']),
+      ? ['הכול נשמר רק בדפדפן במכשיר הזה.', ...(window.MomentumStats && window.MomentumStats.enabled() ? ['ספירה אנונימית של שימוש נשלחת רק אם הסכמת, בלי שם, תוכן או מזהה.'] : []), 'הודעות נשלחות ל-AI חיצוני רק אחרי שאישרת, ואפשר לבטל בכל רגע.', 'פרטי המסע נשלחים ל-AI רק אם הפעלת זאת בהגדרות המסע.', 'אפשר לייצא, לגבות או למחוק הכול.']
+      : ['Everything is saved only in this browser on this device.', ...(window.MomentumStats && window.MomentumStats.enabled() ? ['Anonymous usage counts are sent only if you agreed, with no name, content or identifier.'] : []), 'Messages go to an external AI only after you approve, and you can withdraw anytime.', 'Journey details are shared with the AI only if you turn that on in My Journey.', 'You can export, back up or delete everything.']),
       h('div', {class: 'plus-row'}, window.MomentumAIConsent ? btn(tr('Manage AI consent', 'ניהול הסכמה ל-AI'), () => window.MomentumAIConsent.settings(S.lang), 'plus-btn') : null,
+        window.MomentumStats && window.MomentumStats.enabled() ? btn(tr('Anonymous counting', 'ספירה אנונימית'), () => window.MomentumStats.settings(), 'plus-btn') : null,
         h('a', {class: 'plus-btn', href: journeyUrl('privacy')}, tr('Journey sharing & backup', 'שיתוף וגיבוי המסע')))));
     // Conversations
     if (!P.infoOnly && $('chatHistory')) put(wrap, section(tr('Past conversations', 'שיחות קודמות'), h('p', {class: 'plus-muted'}, tr('Search, open or delete a single conversation.', 'חיפוש, פתיחה או מחיקה של שיחה אחת.')),

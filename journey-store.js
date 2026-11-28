@@ -197,6 +197,8 @@
     if (!v) throw new Error("A title is required");
     return write(p => {
       const idx = p[type].findIndex(x => x.id === v.id);
+      const was = idx >= 0 ? p[type][idx].status : null, isDone = /^(done|achieved|completed)$/.test(v.status || "");
+      try { const S = root.MomentumStats; if (S) { if (idx < 0) S.track("journey", "add_" + type); if (isDone && was !== v.status && !/^(done|achieved|completed)$/.test(was || "")) S.track("journey", "done_" + type); } } catch (_) {}
       if (idx >= 0) p[type][idx] = { ...p[type][idx], ...v, createdAt: p[type][idx].createdAt };
       else {
         if (p[type].length >= LIMIT[type]) throw new Error("Too many records");

@@ -7,12 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#b39a84">
 <title>מבט צוות · המלווה</title>
-<link rel="icon" href="./icon-192.png">
 <style>
-/* Team overview. Sample data only. Not linked from the app.
+/* Team overview. Real anonymous totals from the stats service. Not linked from the app.
    Icons: Lucide (ISC), see lucide-LICENSE.txt. Font: Momentum Sans (OFL). */
-@font-face{font-family:"Momentum Sans";src:url("./momentum-sans-regular.ttf") format("truetype");font-weight:300 600;font-display:swap}
-@font-face{font-family:"Momentum Sans";src:url("./momentum-sans-bold.ttf") format("truetype");font-weight:650 900;font-display:swap}
+@font-face{font-family:"Momentum Sans";src:url("/admin/font-regular.ttf") format("truetype");font-weight:300 600;font-display:swap}
+@font-face{font-family:"Momentum Sans";src:url("/admin/font-bold.ttf") format("truetype");font-weight:650 900;font-display:swap}
 
 :root{color-scheme:light}
 html,body{margin:0;min-height:100%;overflow-x:clip}
@@ -125,6 +124,7 @@ body{background:#b39a84}
 .grid{display:grid;gap:12px}
 .cmd{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1.05fr);align-items:stretch}
 .cmd>.span2{grid-column:2/-1}
+.row3{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
 .two{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 .half{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -227,7 +227,9 @@ body{background:#b39a84}
 .rank .nm{min-width:0}
 .rank .nm b{display:block;font-size:12.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank .nm .track{height:5px;margin-top:6px}
-.rank .v{text-align:end;font-size:12.5px;font-weight:800}
+.rank .v{text-align:end;font-size:12.5px;font-weight:800;white-space:nowrap}
+.funnel li{grid-template-columns:22px minmax(0,1fr) 92px}
+.rank .v small{color:var(--muted);font-weight:700}
 
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
 .search,.filter{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--inner);min-height:36px;padding:0 9px}
@@ -334,6 +336,7 @@ dialog.dlg::backdrop{background:rgb(30 21 17/42%);-webkit-backdrop-filter:blur(5
   .vhead{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:14px}
   .cmd,.two,.half{grid-template-columns:minmax(0,1fr)}
   .cmd>.span2{grid-column:1}
+  .row3{grid-template-columns:minmax(0,1fr)}
   .lanes{grid-template-columns:minmax(0,1fr)}
   .dock-side{display:none}
   .dock-bottom{position:fixed;inset:auto 11px calc(9px + env(safe-area-inset-bottom));translate:none;justify-content:space-between}
@@ -368,14 +371,14 @@ dialog.dlg::backdrop{background:rgb(30 21 17/42%);-webkit-backdrop-filter:blur(5
 <body>
 <div class="gd" id="gd" data-theme="light">
   <div class="scene" aria-hidden="true"></div>
-  <main class="gate" id="gate">
+  <main class="gate" id="gate" hidden>
     <section class="gate-card glass" id="gateCard" aria-labelledby="gateTitle">
       <div class="gate-mark" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
       <h1 id="gateTitle">מבט צוות</h1>
-      <p>אזור פנימי לצוות המלווה. צריך סיסמה כדי להיכנס.</p>
+      <p>אזור פנימי לצוות המלווה. הסיסמה נבדקת בשרת.</p>
       <form id="gateForm" autocomplete="off">
         <label class="sr" for="pw">סיסמה</label>
-        <input id="pw" type="password" inputmode="text" autocomplete="current-password" placeholder="סיסמה" required>
+        <input id="pw" type="password" autocomplete="current-password" placeholder="סיסמה" required>
         <button class="btn" type="submit">כניסה</button>
         <div class="err" id="gateErr" role="alert"></div>
       </form>
@@ -383,52 +386,35 @@ dialog.dlg::backdrop{background:rgb(30 21 17/42%);-webkit-backdrop-filter:blur(5
   </main>
   <div id="app" hidden></div>
 </div>
-<script>
+<script nonce="__NONCE__">
 (function(){
 'use strict';
+var root=document.getElementById('gd'),gate=document.getElementById('gate'),appEl=document.getElementById('app');
+var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var THEME_KEY='momentum-admin-theme';
+function lget(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
-/* ---------- Access ----------
-   Only a SHA-256 hash is stored here. Change it with:
-   node scripts/set-admin-password.cjs "new password"
-   This gate keeps the page away from casual visitors. It is not server-side
-   security: before real data arrives, the data must come from a server that
-   checks access itself (see docs/ADMIN-DASHBOARD.md). */
-var PASS_HASH = '0fcff8af7c96a578e67117c26179d1e8be4ade8d45ce471d92510ce2fb1432d0';
-var SALT = 'momentum-admin:';
-var SESSION_KEY = 'momentum-admin-session';
-var THEME_KEY = 'momentum-admin-theme';
-
-var root = document.getElementById('gd');
-var gate = document.getElementById('gate');
-var appEl = document.getElementById('app');
-var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function store(kind){try{return window[kind]}catch(e){return null}}
-function sget(k){var s=store('sessionStorage');try{return s?s.getItem(k):null}catch(e){return null}}
-function sset(k,v){var s=store('sessionStorage');try{if(s){v===null?s.removeItem(k):s.setItem(k,v)}}catch(e){}}
-function lget(k){var s=store('localStorage');try{return s?s.getItem(k):null}catch(e){return null}}
-function lset(k,v){var s=store('localStorage');try{if(s)s.setItem(k,v)}catch(e){}}
-
-function sha256(text){
-  if(!window.crypto||!crypto.subtle) return Promise.reject(new Error('no-crypto'));
-  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(buf){
-    return Array.prototype.map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,'0')}).join('');
-  });
+/* ---------- Server calls ---------- */
+function api(path,opts){
+  opts=opts||{};
+  return fetch('/admin/api/'+path,{method:opts.method||'GET',credentials:'same-origin',
+    headers:{'X-Requested-With':'momentum-admin','Content-Type':'application/json'},body:opts.body?JSON.stringify(opts.body):undefined})
+    .then(function(r){return r.json().catch(function(){return{}}).then(function(j){j.__status=r.status;return j})});
 }
-var tries=0,lockUntil=0;
 document.getElementById('gateForm').addEventListener('submit',function(e){
   e.preventDefault();
   var err=document.getElementById('gateErr'),input=document.getElementById('pw'),card=document.getElementById('gateCard');
-  if(Date.now()<lockUntil){err.textContent='יותר מדי ניסיונות. נסה שוב בעוד רגע.';return}
-  sha256(SALT+input.value).then(function(h){
-    if(h===PASS_HASH){sset(SESSION_KEY,h);input.value='';unlock();return}
-    tries++;if(tries>=5){lockUntil=Date.now()+30000;tries=0}
-    err.textContent='הסיסמה לא נכונה.';input.select();
-    card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
-  }).catch(function(){err.textContent='הדפדפן לא תומך בבדיקה המאובטחת. צריך לפתוח את הדף בכתובת https.'});
+  err.textContent='';
+  api('login',{method:'POST',body:{password:input.value}}).then(function(r){
+    if(r.ok){input.value='';showApp();return}
+    err.textContent=r.__status===429?'יותר מדי ניסיונות. נסה שוב בעוד רבע שעה.':r.__status===503?'הסיסמה עוד לא הוגדרה בשרת (ADMIN_PASSWORD_HASH).':'הסיסמה לא נכונה.';
+    input.select();card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+  }).catch(function(){err.textContent='אין חיבור לשרת.'});
 });
-function lock(){sset(SESSION_KEY,null);appEl.hidden=true;appEl.innerHTML='';gate.hidden=false;document.getElementById('pw').focus();history.replaceState(null,'',location.pathname)}
-function unlock(){gate.hidden=true;appEl.hidden=false;build()}
+function showGate(){appEl.hidden=true;appEl.innerHTML='';gate.hidden=false;document.getElementById('pw').focus()}
+function showApp(){gate.hidden=true;appEl.hidden=false;build()}
+function logout(){api('logout',{method:'POST'}).finally(showGate)}
 
 /* ---------- Helpers ---------- */
 var NS='http://www.w3.org/2000/svg';
@@ -445,11 +431,11 @@ var ICONS={
   home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
   bars:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  ops:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>',
+  funnel:'<path d="M3 4h18l-7 9v6l-4 2v-8z"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   moon:'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
   lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',
@@ -457,23 +443,18 @@ var ICONS={
   chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
   heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
   route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
-  up:'<path d="M7 17 17 7M8 7h9v9"/>',
-  down:'<path d="M7 7l10 10M17 8v9H8"/>',
-  arrowL:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
-  chev:'<path d="m15 18-6-6 6-6"/>',
-  x:'<path d="M18 6 6 18M6 6l12 12"/>',
-  filter:'<path d="M22 3H2l8 9.5V19l4 2v-8.5z"/>',
-  dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
-  check:'<path d="M20 6 9 17l-5-5"/>',
-  alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
-  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  msg:'<path d="M4 4h16v12H8l-4 4z"/>',
-  phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
-  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'
+  up:'<path d="M7 17 17 7M8 7h9v9"/>',down:'<path d="M7 7l10 10M17 8v9H8"/>',
+  arrowL:'<path d="M19 12H5M12 19l-7-7 7-7"/>',chev:'<path d="m15 18-6-6 6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  call:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
 };
 function ic(name){var s=document.createElementNS(NS,'svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=ICONS[name]||'';return s}
 var nf=new Intl.NumberFormat('he-IL');
-function fmt(v,f){if(f==='pct')return v.toFixed(1)+'%';return nf.format(Math.round(v))}
+function fmt(v,f){if(f==='pct')return (isFinite(v)?v:0).toFixed(0)+'%';return nf.format(Math.round(v||0))}
 function counter(value,format){
   var vis=el('span',{'aria-hidden':'true','data-count':value,'data-format':format||'n',text:fmt(reduced?value:0,format)});
   return el('span',null,[vis,el('span',{class:'sr',text:fmt(value,format)})]);
@@ -482,92 +463,62 @@ function runCounters(scope){
   var nodes=scope.querySelectorAll('[data-count]');
   if(reduced){nodes.forEach(function(n){n.textContent=fmt(+n.dataset.count,n.dataset.format)});return}
   var start=performance.now();
-  nodes.forEach(function(n,i){
-    var target=+n.dataset.count,f=n.dataset.format,delay=90+i*20,dur=750;
-    (function step(t){var p=Math.min(1,Math.max(0,(t-start-delay)/dur));var e=1-Math.pow(1-p,3);n.textContent=fmt(target*e,f);if(p<1)requestAnimationFrame(step)})(start);
-  });
+  nodes.forEach(function(n,i){var target=+n.dataset.count,f=n.dataset.format,delay=90+i*18,dur=700;
+    (function step(t){var p=Math.min(1,Math.max(0,(t-start-delay)/dur));n.textContent=fmt(target*(1-Math.pow(1-p,3)),f);if(p<1)requestAnimationFrame(step)})(start)});
 }
-var enterK=0;
-function enter(n){n.classList.add('enter');n.style.setProperty('--k',enterK++);return n}
+var enterK=0;function enter(n){n.classList.add('enter');n.style.setProperty('--k',enterK++);return n}
 
-/* ---------- Sample data (invented, clearly labelled) ---------- */
-var PERIODS=[{id:'7',label:'7 ימים'},{id:'30',label:'30 יום'},{id:'90',label:'90 יום'}];
-var DATA={
-  '7':{users:412,usersPrev:388,articles:1874,artCh:'+6.1%',scholar:236,schCh:'+3.9%',chats:298,chCh:'+8.2%',care:9,steps:1132,stCh:'+5.4%',
-    axis:['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'],active:[262,301,288,315,296,214,181],devices:[81,19]},
-  '30':{users:1486,usersPrev:1318,articles:7420,artCh:'+11.0%',scholar:961,schCh:'+7.2%',chats:1204,chCh:'+12.8%',care:31,steps:4610,stCh:'+9.1%',
-    axis:['שבוע 1','שבוע 2','שבוע 3','שבוע 4','שבוע 5'],active:[812,905,948,1021,1086],devices:[79,21]},
-  '90':{users:3920,usersPrev:3105,articles:20850,artCh:'+18.4%',scholar:2733,schCh:'+14.0%',chats:3388,chCh:'+21.5%',care:84,steps:12940,stCh:'+16.2%',
-    axis:['ספט׳','אוק׳','נוב׳'],active:[2050,2610,3115],devices:[78,22]}
-};
-var WEEKLY={labels:['1.10','8.10','15.10','22.10','29.10','5.11','12.11','19.11','26.11'],values:[702,744,731,818,869,902,955,1010,1086]};
-var TOPICS=[
-  {id:'rights',label:'זכויות',tone:'coral',v:[310,328,322,351,366,380,402,415,431]},
-  {id:'money',label:'כסף',tone:'ochre',v:[240,251,262,259,284,297,301,322,338]},
-  {id:'work',label:'עבודה',tone:'teal',v:[188,194,205,221,236,240,262,271,290]},
-  {id:'studies',label:'לימודים',tone:'sky',v:[150,171,166,180,214,248,236,229,244]},
-  {id:'mind',label:'בריאות נפשית',tone:'plum',v:[62,66,71,69,74,80,77,84,88]}
-];
-var JOURNEY_DAYS=[
-  {label:'א׳',done:182,started:44},{label:'ב׳',done:205,started:51},{label:'ג׳',done:196,started:47},
-  {label:'ד׳',done:221,started:58},{label:'ה׳',done:204,started:49},{label:'ו׳',done:71,started:20},{label:'ש׳',done:53,started:14}
-];
-var RIGHTS=[
-  {name:'מענק שחרור',v:1460},{name:'פיקדון אישי',v:1322},{name:'מענק עבודה מועדפת',v:1104},
-  {name:'דמי אבטלה לחיילים משוחררים',v:742},{name:'פטור מדמי ביטוח לאומי',v:611},
-  {name:'הנחה בארנונה',v:538},{name:'נקודות זיכוי במס',v:467},{name:'ממדים ללימודים',v:455}
-];
-var SCHOLAR=[
-  {name:'ממדים ללימודים',v:884},{name:'קרן הישג',v:402},{name:'ייעוד 44, לומדים בפריפריה',v:296},
-  {name:'מלגות מפעל הפיס',v:281},{name:'אייסף',v:214},{name:'עתידים לתעשייה ולהייטק',v:173}
-];
-var WORK=[
-  {id:'KB-118',name:'שכר מינימום יומי בדמי אבטלה',desc:'בביטוח לאומי מופיע 144.62 ₪ ליום, ובחלק מהמסכים עדיין 141.48 ₪. צריך ליישר מול המקור הרשמי.',lane:'review',area:'כסף',owner:'צוות תוכן',when:'היום'},
-  {id:'KB-117',name:'ארבעת הנושאים הדו־לשוניים',desc:'נשארים טיוטה עד בדיקה של איש מקצוע. לא לפרסם לפני אישור.',lane:'review',area:'ידע',owner:'בודק מקצועי',when:'השבוע'},
-  {id:'KB-115',name:'סכומי הפיקדון האישי',desc:'בדיקה שנתית של הסכום החודשי לפי סוג שירות.',lane:'review',area:'זכויות',owner:'צוות תוכן',when:'ינואר'},
-  {id:'UP-210',name:'עדכון מלגות לשנה"ל הבאה',desc:'מועדי הרשמה חדשים לקרן הישג ולמפעל הפיס.',lane:'updates',area:'לימודים',owner:'צוות תוכן',when:'15.12'},
-  {id:'UP-208',name:'נקודת זיכוי, ערך מעודכן',desc:'לעדכן את ערך הנקודה בתחילת שנת המס.',lane:'updates',area:'מס',owner:'צוות תוכן',when:'1.1'},
-  {id:'FB-064',name:'"לא הבנתי איך מגישים ערעור"',desc:'משוב על מסך המענק. כדאי להוסיף שלב־אחר־שלב קצר.',lane:'feedback',area:'מענק שחרור',owner:'מוצר',when:'לפני יומיים'},
-  {id:'FB-062',name:'"הייתי רוצה תזכורת על עבודה מועדפת"',desc:'בקשה לתזכורת לפני סוף חלון 24 החודשים.',lane:'feedback',area:'המסע שלי',owner:'מוצר',when:'לפני 4 ימים'}
-];
-var LANES=[
-  {id:'review',label:'ידע שצריך בדיקה',icon:'shield',tone:'coral'},
-  {id:'updates',label:'עדכוני תוכן ממתינים',icon:'clock',tone:'ochre'},
-  {id:'feedback',label:'משוב שמחכה לתשובה',icon:'msg',tone:'teal'}
-];
-var ACTIVITY=[
-  {e:'עודכן מסך מענק עבודה מועדפת (חלון 24 חודשים)',a:'זכויות',s:'הושלם',t:'10:38'},
-  {e:'נושא חדש נשלח לבדיקה מקצועית',a:'ידע',s:'בבדיקה',t:'10:24'},
-  {e:'עדכון מלגות תוזמן',a:'לימודים',s:'מתוזמן',t:'10:07'},
-  {e:'מספר ערעור לא מאומת הוחלף ב־1111 וב־*5266',a:'מענק שחרור',s:'הושלם',t:'09:51'},
-  {e:'פער בשכר המינימום בדמי אבטלה',a:'כסף',s:'בבדיקה',t:'09:06'}
-];
+/* ---------- Labels ---------- */
+var PAGE_LABEL={feel:'איך אני מרגיש',distress:'לא מרגיש בסדר',rights:'זכויות',practical:'עבודה, לימודים וכסף',money:'כסף',work:'עבודה',interview:'טיפים לראיון',
+  studies:'לימודים',travel:'טיולים',family:'משפחה',onboarding:'מסך פתיחה',help:'הגדרות ועזרה',tools:'הכלים שלי',cv:'קורות חיים',interviewsim:'סימולטור ראיון',
+  profile:'פרופיל חוזקות',deadlines:'המועדים שלי',deposit:'מתכנן פיקדון',scholarships:'מלגות',afterlist:'הרשימה אחרי השחרור',glossary:'מילון מונחים',
+  fieldquiz:'שאלון תחומים',contacts:'טלפונים',grantplan:'מתכנן מענק',clear:'מחיקת נתונים'};
+var RIGHT_LABEL={discharge_grant:'מענק שחרור',personal_deposit:'פיקדון אישי',tax_credit_points:'נקודות זיכוי במס',bituach_leumi_exemption:'פטור מדמי ביטוח לאומי',
+  preferred_work_grant:'מענק עבודה מועדפת',public_transport_free:'תחבורה ציבורית חינם',arnona:'הנחה בארנונה',unemployment:'דמי אבטלה'};
+var CALL_LABEL={'1201':'ער"ן','1-800-363-363':'נט"ל','*8944':'נפש אחת','*5266':'האגף לחיילים משוחררים','*6050':'ביטוח לאומי','1111':'פניות הציבור צה"ל','101':'מד"א','100':'משטרה'};
+var TOPIC_LABEL={rights:'זכויות',money:'כסף',work:'עבודה',studies:'לימודים',mind:'בריאות נפשית',other:'אחר'};
+var TOPIC_TONE={rights:'coral',money:'ochre',work:'teal',studies:'sky',mind:'plum',other:'ink'};
+function label(map,k){return map[k]||k}
 
-var VIEWS=[
-  {id:'command',label:'תמונת מצב',short:'מצב',icon:'home',desc:'מה קורה עכשיו ומה מחכה לצוות.',prompt:'מה מחכה לטיפול היום?'},
-  {id:'trends',label:'מגמות',short:'מגמות',icon:'trend',desc:'משתמשים פעילים ונושאים לאורך זמן.',prompt:'איך משתנים הנושאים החודש?'},
-  {id:'metrics',label:'מדדים',short:'מדדים',icon:'bars',desc:'אילו זכויות ומלגות מעניינות, ומאיזה מכשיר.',prompt:'אילו זכויות הכי נצפות?'},
-  {id:'operations',label:'תפעול',short:'תפעול',icon:'ops',desc:'בדיקות ידע, עדכונים ומשוב שמחכים לטיפול.',prompt:'מה מחכה לבדיקה מקצועית?'}
-];
-
-var state={view:'command',period:'30',work:WORK.slice(),readNotices:false};
+/* ---------- Data model ---------- */
+var D=null,state={view:'command',days:30};
+function model(raw){
+  var tot={},prev={},daily={},days=[];
+  raw.rows.forEach(function(r){var d=r[0],e=r[1],k=r[2],n=r[3];
+    (tot[e]=tot[e]||{})[k]=((tot[e]||{})[k]||0)+n;
+    var dd=daily[d]=daily[d]||{};(dd[e]=dd[e]||{})[k]=(dd[e][k]||0)+n;});
+  raw.prev.forEach(function(r){(prev[r[0]]=prev[r[0]]||{})[r[1]]=r[2]});
+  // Charts start on the first day that has data, so a new service does not show weeks of zeros.
+  var first=raw.firstDay&&raw.firstDay>raw.from?raw.firstDay:raw.from;
+  var start=new Date(first+'T12:00:00Z'),end=new Date(raw.to+'T12:00:00Z');
+  for(var x=start;x<=end;x=new Date(x.getTime()+86400000))days.push(x.toISOString().slice(0,10));
+  return {raw:raw,tot:tot,prev:prev,daily:daily,days:days,
+    sum:function(e,k){var t=tot[e]||{};if(k!=null)return t[k]||0;var s=0;for(var q in t)s+=t[q];return s},
+    psum:function(e,k){var t=prev[e]||{};if(k!=null)return t[k]||0;var s=0;for(var q in t)s+=t[q];return s},
+    keys:function(e){var t=tot[e]||{};return Object.keys(t).map(function(k){return{key:k,v:t[k]}}).sort(function(a,b){return b.v-a.v})},
+    series:function(e,k){return days.map(function(d){var x=(daily[d]||{})[e]||{};if(k!=null)return x[k]||0;var s=0;for(var q in x)s+=x[q];return s})},
+    empty:raw.rows.length===0};
+}
+function change(cur,prv){if(!prv)return cur?'חדש':null;var c=(cur-prv)/prv*100;return (c>=0?'+':'−')+Math.abs(c).toFixed(0)+'%'}
+function shortDay(d){var p=d.split('-');return (+p[2])+'.'+(+p[1])}
+/* Long periods are grouped by week so charts stay readable. */
+function bucket(values){
+  if(D.days.length<=31)return{labels:D.days.map(shortDay),values:values};
+  var labels=[],out=[];for(var i=0;i<values.length;i+=7){labels.push(shortDay(D.days[i]));out.push(values.slice(i,i+7).reduce(function(a,b){return a+b},0))}
+  return{labels:labels,values:out};
+}
 
 /* ---------- Building blocks ---------- */
 function panel(title,sub,action,body,cls){
-  return enter(el('section',{class:'panel '+(cls||'')},[
-    el('header',{class:'ph'},[el('div',null,[el('h2',{text:title}),sub&&el('p',{text:sub})]),action||null])
-  ].concat(body)));
+  return enter(el('section',{class:'panel '+(cls||'')},[el('header',{class:'ph'},[el('div',null,[el('h2',{text:title}),sub&&el('p',{text:sub})]),action||null])].concat(body)));
 }
 function metric(title,icon,value,opt){
-  opt=opt||{};
-  var cap=[];
-  if(opt.change){var neg=opt.change.charAt(0)==='−';cap.push(el('span',{class:'delta','data-attn':opt.attn?'true':null},[ic(neg?'down':'up'),opt.change]))}
+  opt=opt||{};var cap=[];
+  if(opt.change){var neg=opt.change.charAt(0)==='−';cap.push(el('span',{class:'delta','data-attn':(opt.attn?!neg:neg)?'true':null},[opt.change!=='חדש'?ic(neg?'down':'up'):null,opt.change]))}
   cap.push(el('span',{text:opt.detail||'לעומת התקופה הקודמת'}));
   return enter(el('article',{class:'metric','data-tone':opt.tone||null},[
     el('div',{class:'mh'},[el('span',{text:title}),el('span',{class:'micon'},[ic(icon)])]),
-    el('strong',{class:'mv'},[counter(value,opt.format)]),
-    el('div',{class:'mc'},cap)
-  ]));
+    el('strong',{class:'mv'},[counter(value,opt.format)]),el('div',{class:'mc'},cap)]));
 }
 function legend(entries,toggle){
   return el('div',{class:'legend'},entries.map(function(en){
@@ -576,353 +527,305 @@ function legend(entries,toggle){
     return el('button',{type:'button','aria-pressed':en.on?'true':'false',onclick:function(){toggle(en.id,this)}},kids);
   }));
 }
+function emptyNote(t){return el('p',{class:'empty',text:t||'עוד אין נתונים לתקופה הזו.'})}
 function stackChart(items,labels,tones,title){
-  var max=Math.max.apply(null,items.map(function(i){return i.a+i.b}))*1.11||1;
-  var readout=el('span',{class:'readout','aria-live':'polite'});
+  var max=Math.max.apply(null,items.map(function(i){return i.a+i.b}).concat([1]))*1.11;
+  var readout=el('span',{class:'readout','aria-live':'polite'}),every=Math.ceil(items.length/8);
   var cols=items.map(function(it,idx){
-    var bar=el('span',{class:'bar grow-y',style:'height:'+((it.a+it.b)/max*100)+'%;--k:'+idx},[
-      el('i',{'data-tone':tones[1],style:'flex-grow:'+it.b}),el('i',{'data-tone':tones[0],style:'flex-grow:'+it.a})]);
+    var bar=el('span',{class:'bar grow-y',style:'height:'+((it.a+it.b)/max*100)+'%;--k:'+idx},[el('i',{'data-tone':tones[1],style:'flex-grow:'+it.b}),el('i',{'data-tone':tones[0],style:'flex-grow:'+it.a})]);
     function show(){cols.forEach(function(c){c.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');readout.textContent=it.label+' · '+fmt(it.a+it.b)}
     var b=el('button',{type:'button',class:'col','aria-pressed':'false','aria-label':it.label+': '+fmt(it.a)+' '+labels[0]+', '+fmt(it.b)+' '+labels[1],onmouseenter:show,onfocus:show,onclick:show},[
-      el('span',{class:'col-t','aria-hidden':'true'},[bar]),el('span',{class:'col-l','aria-hidden':'true',text:it.label})]);
+      el('span',{class:'col-t','aria-hidden':'true'},[bar]),el('span',{class:'col-l','aria-hidden':'true',text:idx%every===0?it.label:''})]);
     return b;
   });
-  var plot=el('div',{class:'stack',style:'--n:'+items.length,onmouseleave:function(){readout.textContent='';cols.forEach(function(c){c.setAttribute('aria-pressed','false')})}},cols);
+  var plot=el('div',{class:'stack',style:'--n:'+items.length,onmouseleave:function(){readout.textContent=''}},cols);
   return el('figure',{class:'chart','aria-label':title},[el('div',{class:'stack-meta'},[legend(labels.map(function(l,i){return{label:l,tone:tones[i]}})),readout]),plot]);
 }
 function curve(pts){return pts.reduce(function(p,pt,i){if(!i)return 'M '+pt[0]+' '+pt[1];var pr=pts[i-1],m=(pt[0]+pr[0])/2;return p+' C '+m+' '+pr[1]+', '+m+' '+pt[1]+', '+pt[0]+' '+pt[1]},'')}
+function niceMax(v){if(v<=4)return 4;var p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;var n=m<=1?1:m<=2?2:m<=4?4:m<=5?5:10;var r=n*p;return r%4?r*(m<=2?2:1):r}
 function lineChart(labels,series,opt){
   opt=opt||{};var H=204,W=600;
-  var visible=series.filter(function(s){return !s.off});
-  var all=[].concat.apply([],(visible.length?visible:series).map(function(s){return s.v}));
-  var step=opt.step||100,max=Math.ceil(Math.max.apply(null,all)*1.14/step)*step||step;
-  function pts(v){return v.map(function(val,i){return[W-i*W/Math.max(1,v.length-1),H-val/max*H]})}
+  var vis=series.filter(function(s){return!s.off});
+  var max=niceMax(Math.max.apply(null,[].concat.apply([1],(vis.length?vis:series).map(function(s){return s.v})))*1.1);
+  var n=Math.max(1,labels.length-1);
+  function pts(v){return v.map(function(val,i){return[W-i*W/n,H-val/max*H]})}
   var ticks=[max,max*.75,max*.5,max*.25,0];
   var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,preserveAspectRatio:'none','aria-hidden':'true'});
   ticks.forEach(function(t,i){svg.appendChild(sv('line',{class:'gl',x1:0,x2:W,y1:H*i/4,y2:H*i/4}))});
   var g=sv('g',{class:'reveal'});
-  if(opt.area){
-    var id='fill'+Math.random().toString(36).slice(2,8),d=curve(pts(series[0].v));
-    var defs=sv('defs',null,[sv('linearGradient',{id:id,x1:0,x2:0,y1:0,y2:1},[sv('stop',{offset:0,'stop-color':'var(--teal)','stop-opacity':'.30'}),sv('stop',{offset:1,'stop-color':'var(--teal)','stop-opacity':'.02'})])]);
-    svg.appendChild(defs);g.appendChild(sv('path',{d:d+' L 0 '+H+' H '+W+' Z',fill:'url(#'+id+')'}));
-  }
-  var paths={};
-  series.forEach(function(s){var p=sv('path',{class:'path','data-tone':s.tone,'data-off':s.off?'true':'false',d:curve(pts(s.v))});paths[s.id]=p;g.appendChild(p)});
-  svg.appendChild(g);
-  var cursor=sv('g');svg.appendChild(cursor);
+  if(opt.area){var id='f'+Math.random().toString(36).slice(2,8),d=curve(pts(series[0].v));
+    svg.appendChild(sv('defs',null,[sv('linearGradient',{id:id,x1:0,x2:0,y1:0,y2:1},[sv('stop',{offset:0,'stop-color':'var(--teal)','stop-opacity':'.30'}),sv('stop',{offset:1,'stop-color':'var(--teal)','stop-opacity':'.02'})])]));
+    g.appendChild(sv('path',{d:d+' L 0 '+H+' H '+W+' Z',fill:'url(#'+id+')'}))}
+  series.forEach(function(s){g.appendChild(sv('path',{class:'path','data-tone':s.tone,'data-off':s.off?'true':'false',d:curve(pts(s.v))}))});
+  svg.appendChild(g);var cursor=sv('g');svg.appendChild(cursor);
   var tip=el('div',{class:'tip',hidden:true});
   var plot=el('div',{class:'plot',onmouseleave:function(){cursor.innerHTML='';tip.hidden=true}},[svg]);
-  function show(i){
-    cursor.innerHTML='';var x=W-i*W/Math.max(1,labels.length-1);
-    cursor.appendChild(sv('line',{class:'cursor',x1:x,x2:x,y1:0,y2:H}));
+  function show(i){cursor.innerHTML='';var x=W-i*W/n;cursor.appendChild(sv('line',{class:'cursor',x1:x,x2:x,y1:0,y2:H}));
     tip.innerHTML='';tip.appendChild(el('strong',{text:labels[i]}));
-    series.forEach(function(s){if(s.off)return;var y=H-s.v[i]/max*H;
-      cursor.appendChild(sv('circle',{cx:x,cy:y,r:4,fill:'var(--series)','data-tone':s.tone}));
+    series.forEach(function(s){if(s.off)return;cursor.appendChild(sv('circle',{cx:x,cy:H-s.v[i]/max*H,r:4,fill:'var(--series)','data-tone':s.tone}));
       tip.appendChild(el('span',null,[el('span',null,[el('i',{'data-tone':s.tone}),s.label]),el('b',{text:fmt(s.v[i])})]))});
-    tip.style.setProperty('--x',(100-i/Math.max(1,labels.length-1)*100)+'%');tip.hidden=false;
-  }
-  var zones=el('div',{class:'zones'},labels.map(function(l,i){
-    return el('button',{type:'button','aria-label':l+', '+series.filter(function(s){return!s.off}).map(function(s){return s.label+' '+fmt(s.v[i])}).join(', '),onmouseenter:function(){show(i)},onfocus:function(){show(i)},onclick:function(){show(i)}});
-  }));
-  plot.appendChild(zones);plot.appendChild(tip);
-  var y=el('div',{class:'yax','aria-hidden':'true'},ticks.map(function(t){return el('span',{text:t?fmt(t):'0'})}));
-  return el('figure',{class:'chart','aria-label':opt.title||''},[
-    el('div',{class:'line-main'},[y,plot]),
-    el('div',{class:'xax','aria-hidden':'true'},labels.map(function(l){return el('span',{text:l})}))
-  ]);
+    tip.style.setProperty('--x',(100-i/n*100)+'%');tip.hidden=false}
+  plot.appendChild(el('div',{class:'zones'},labels.map(function(l,i){return el('button',{type:'button','aria-label':l+', '+series.filter(function(s){return!s.off}).map(function(s){return s.label+' '+fmt(s.v[i])}).join(', '),onmouseenter:function(){show(i)},onfocus:function(){show(i)},onclick:function(){show(i)}})})));
+  plot.appendChild(tip);
+  var step=Math.ceil(labels.length/8);
+  return el('figure',{class:'chart','aria-label':opt.title||''},[el('div',{class:'line-main'},[el('div',{class:'yax','aria-hidden':'true'},ticks.map(function(t){return el('span',{text:t?fmt(t):'0'})})),plot]),
+    el('div',{class:'xax','aria-hidden':'true'},labels.map(function(l,i){return el('span',{text:i%step===0||i===labels.length-1?l:''})}))]);
 }
-function ring(mix,total,names,tones){
-  var id='ring'+Math.random().toString(36).slice(2,8),active=null;
+function ring(mix,total,names,tones,unit){
+  var id='r'+Math.random().toString(36).slice(2,8),active=null;
   var svg=sv('svg',{viewBox:'0 0 124 124','aria-hidden':'true'});
   svg.appendChild(sv('defs',null,[sv('mask',{id:id},[sv('circle',{class:'draw',cx:62,cy:62,r:47,fill:'none',stroke:'white','stroke-width':15,pathLength:100,'stroke-dasharray':'100 0',transform:'rotate(-90 62 62)'})])]));
   svg.appendChild(sv('circle',{cx:62,cy:62,r:47,fill:'none',stroke:'var(--track)','stroke-width':14}));
   var g=sv('g',{mask:'url(#'+id+')',transform:'rotate(-90 62 62)'}),acc=0,segs=[];
-  mix.forEach(function(r,i){var c=sv('circle',{class:'seg','data-tone':tones[i],cx:62,cy:62,r:47,pathLength:100,fill:'none','stroke-width':14,'stroke-dasharray':Math.max(0,r-1.1)+' 100','stroke-dashoffset':-acc});acc+=r;segs.push(c);g.appendChild(c)});
+  mix.forEach(function(r,i){var c=sv('circle',{class:'seg','data-tone':tones[i],cx:62,cy:62,r:47,pathLength:100,fill:'none','stroke-width':14,'stroke-dasharray':Math.max(0,r-(r>2?1.1:0))+' 100','stroke-dashoffset':-acc});acc+=r;segs.push(c);g.appendChild(c)});
   svg.appendChild(g);
-  var big=el('strong',null,[counter(total)]),small=el('span',{text:'משתמשים'});
-  var btns=mix.map(function(r,i){return el('button',{type:'button','aria-pressed':'false','aria-label':names[i]+', '+r+'% מהמשתמשים',onclick:function(){
-    active=active===i?null:i;
-    btns.forEach(function(b,j){b.setAttribute('aria-pressed',active===j?'true':'false')});
+  var big=el('strong',null,[counter(total)]),small=el('span',{text:unit});
+  var btns=mix.map(function(r,i){return el('button',{type:'button','aria-pressed':'false','aria-label':names[i]+', '+r.toFixed(0)+'%',onclick:function(){
+    active=active===i?null:i;btns.forEach(function(b,j){b.setAttribute('aria-pressed',active===j?'true':'false')});
     segs.forEach(function(s,j){s.setAttribute('data-muted',active!==null&&active!==j?'true':'false')});
-    big.textContent=active===null?fmt(total):fmt(total*mix[active]/100);small.textContent=active===null?'משתמשים':names[active];
-  }},[el('span',null,[el('i',{'data-tone':tones[i],'aria-hidden':'true'}),names[i]]),el('span',{class:'track','aria-hidden':'true'},[el('i',{class:'fill grow-x','data-tone':tones[i],style:'width:'+r+'%;--k:'+i})]),el('strong',{text:r+'%'})])});
-  return el('div',{class:'ring-wrap','aria-label':'פילוח לפי מכשיר'},[el('div',{class:'ring'},[svg,el('div',{class:'ring-c'},[big,small])]),el('div',{class:'mix'},btns)]);
+    big.textContent=active===null?fmt(total):fmt(total*mix[active]/100);small.textContent=active===null?unit:names[active]}},
+    [el('span',null,[el('i',{'data-tone':tones[i],'aria-hidden':'true'}),names[i]]),el('span',{class:'track','aria-hidden':'true'},[el('i',{class:'fill grow-x','data-tone':tones[i],style:'width:'+r+'%;--k:'+i})]),el('strong',{text:r.toFixed(0)+'%'})])});
+  return el('div',{class:'ring-wrap'},[el('div',{class:'ring'},[svg,el('div',{class:'ring-c'},[big,small])]),el('div',{class:'mix'},btns)]);
 }
-function rank(items,tone){
-  var max=Math.max.apply(null,items.map(function(i){return i.v}));
+function split(event,keys,names,tones,unit){
+  var vals=keys.map(function(k){return D.sum(event,k)}),t=vals.reduce(function(a,b){return a+b},0);
+  if(!t)return emptyNote();
+  return ring(vals.map(function(v){return v/t*100}),t,names,tones,unit);
+}
+function rank(items,tone,map,limit){
+  items=items.slice(0,limit||10);
+  if(!items.length)return emptyNote();
+  var max=items[0].v||1;
   return el('ol',{class:'rank'},items.map(function(it,i){
-    return el('li',null,[el('span',{class:'n',text:i+1}),el('span',{class:'nm'},[el('b',{text:it.name}),el('span',{class:'track','aria-hidden':'true'},[el('i',{class:'fill grow-x','data-tone':tone,style:'width:'+(it.v/max*100)+'%;--k:'+i})])]),el('span',{class:'v'},[counter(it.v)])]);
+    return el('li',null,[el('span',{class:'n',text:i+1}),el('span',{class:'nm'},[el('b',{text:map?label(map,it.key):it.key,title:it.key}),el('span',{class:'track','aria-hidden':'true'},[el('i',{class:'fill grow-x','data-tone':tone,style:'width:'+(it.v/max*100)+'%;--k:'+i})])]),el('span',{class:'v'},[counter(it.v)])]);
   }));
 }
-function badge(s){var c=s==='הושלם'?'teal':s==='בבדיקה'?'coral':s==='מתוזמן'?'ochre':null;return el('span',{class:'badge','data-s':c},[el('i',{'aria-hidden':'true'}),s])}
-function activity(){
-  var q='',st='הכול';
-  var body=el('tbody'),emptyMsg=el('p',{class:'empty',role:'status',hidden:true,text:'אין פעילות שמתאימה לחיפוש.'});
-  function draw(){
-    body.innerHTML='';
-    var rows=ACTIVITY.filter(function(r){return (r.e+' '+r.a+' '+r.s).indexOf(q.trim())>-1&&(st==='הכול'||r.s===st)});
-    rows.forEach(function(r){body.appendChild(el('tr',null,[el('td',{text:r.e}),el('td',{text:r.a}),el('td',null,[badge(r.s)]),el('td',{text:r.t})]))});
-    emptyMsg.hidden=rows.length>0;
-  }
-  draw();
-  var tools=el('div',{class:'tools'},[
-    el('label',{class:'search'},[ic('search'),el('input',{type:'search',placeholder:'חיפוש בפעילות','aria-label':'חיפוש בפעילות',oninput:function(){q=this.value;draw()}})]),
-    el('label',{class:'filter'},[ic('filter'),el('select',{'aria-label':'סינון לפי סטטוס',onchange:function(){st=this.value;draw()}},['הכול','הושלם','בבדיקה','מתוזמן'].map(function(o){return el('option',{text:o})}))])
-  ]);
-  return panel('פעילות אחרונה בתוכן',null,tools,[el('div',{class:'tbl'},[el('table',null,[el('thead',null,[el('tr',null,['מה קרה','תחום','סטטוס','שעה'].map(function(h){return el('th',{scope:'col',text:h})}))]),body])]),emptyMsg],'span2');
+function funnel(steps,tone){
+  var first=steps[0].v||0;
+  if(!first&&!steps.some(function(s){return s.v}))return emptyNote();
+  return el('ol',{class:'rank funnel'},steps.map(function(s,i){
+    var pct=first?s.v/first*100:0;
+    return el('li',null,[el('span',{class:'n',text:i+1}),el('span',{class:'nm'},[el('b',{text:s.label}),el('span',{class:'track','aria-hidden':'true'},[el('i',{class:'fill grow-x','data-tone':tone,style:'width:'+Math.min(100,pct)+'%;--k:'+i})])]),
+      el('span',{class:'v'},[counter(s.v),i?el('small',{text:' · '+pct.toFixed(0)+'%'}):null])]);
+  }));
 }
 
 /* ---------- Views ---------- */
 function commandView(){
-  var d=DATA[state.period],ch=((d.users-d.usersPrev)/d.usersPrev*100);
-  var reviewN=state.work.filter(function(w){return w.lane==='review'}).length;
-  var hero=panel('משתמשים פעילים','ב־'+PERIODS.filter(function(p){return p.id===state.period})[0].label+' האחרונים',null,[
-    el('div',{class:'hero-n'},[counter(d.users)]),
-    el('div',{class:'mc',style:'margin-top:7px'},[el('span',{class:'delta'},[ic('up'),'+'+ch.toFixed(1)+'%']),el('span',{text:'לעומת התקופה הקודמת'})]),
-    el('div',{class:'hero-actions'},[
-      el('button',{type:'button',class:'btn',onclick:function(){go('trends')}},['למגמות',ic('arrowL')]),
-      el('button',{type:'button',class:'btn2',onclick:function(){go('metrics')}},['למדדים',ic('arrowL')])
-    ]),
-    el('div',{class:'streams','aria-label':'פילוח משתמשים'},[
-      el('div',null,[el('span',{text:'חדשים'}),el('strong',{text:fmt(d.users*.42)})]),
-      el('div',null,[el('span',{text:'חוזרים'}),el('strong',{text:fmt(d.users*.58)})]),
-      el('div',null,[el('span',{text:'עם מסע פעיל'}),el('strong',{text:fmt(d.users*.36)})])
-    ])
+  var days=Math.max(1,D.days.length),visits=D.sum('active_day'),pv=D.psum('active_day');
+  var newU=D.sum('active_day','new'),ret=D.sum('active_day','return');
+  var doneJ=['done_goals','done_actions','done_education'].reduce(function(s,k){return s+D.sum('journey',k)},0);
+  var onbStart=D.sum('onb','step1'),onbDone=D.sum('onb','done');
+  var daily=D.days.map(function(d,i){return{label:shortDay(d),a:D.series('active_day','return')[i],b:D.series('active_day','new')[i]}});
+  if(days>31){var w=[];for(var i=0;i<daily.length;i+=7){var ch=daily.slice(i,i+7);w.push({label:ch[0].label,a:ch.reduce(function(s,x){return s+x.a},0),b:ch.reduce(function(s,x){return s+x.b},0)})}daily=w}
+  var hero=panel('ביקורים של משתמשים','משתמש שנכנס ביום מסוים נספר פעם אחת באותו יום',null,[
+    el('div',{class:'hero-n'},[counter(visits)]),
+    el('div',{class:'mc',style:'margin-top:7px'},[change(visits,pv)?el('span',{class:'delta','data-attn':change(visits,pv).charAt(0)==='−'?'true':null},[change(visits,pv)]):null,el('span',{text:'לעומת '+state.days+' הימים שלפני'})]),
+    el('div',{class:'hero-actions'},[el('button',{type:'button',class:'btn',onclick:function(){go('trends')}},['למגמות',ic('arrowL')]),el('button',{type:'button',class:'btn2',onclick:function(){go('metrics')}},['למדדים',ic('arrowL')])]),
+    el('div',{class:'streams','aria-label':'פילוח'},[
+      el('div',null,[el('span',{text:'משתמשים חדשים'}),el('strong',{text:fmt(newU)})]),
+      el('div',null,[el('span',{text:'ממוצע ביום'}),el('strong',{text:fmt(visits/days)})]),
+      el('div',null,[el('span',{text:'השבוע (ייחודיים)'}),el('strong',{text:fmt(thisWeek())})])])
   ]);
-  var summary=el('div',{class:'grid summary'},[
-    metric('צפיות בזכויות ובידע','book',d.articles,{change:d.artCh,tone:'teal'}),
-    metric('מלגות שנפתחו','cap',d.scholar,{change:d.schCh}),
-    metric('שיחות שהתחילו','chat',d.chats,{change:d.chCh}),
-    metric('צעדים במסע שהושלמו','route',d.steps,{change:d.stCh})
+  var summary=enter(el('div',{class:'grid summary'},[
+    metric('כרטיסי זכויות שנפתחו','book',D.sum('right'),{change:change(D.sum('right'),D.psum('right')),tone:'teal'}),
+    metric('עניין במלגות','cap',D.sum('sch'),{change:change(D.sum('sch'),D.psum('sch'))}),
+    metric('שאלות בצ\'אט','chat',D.sum('chat'),{change:change(D.sum('chat'),D.psum('chat'))}),
+    metric('צעדים במסע שהושלמו','route',doneJ,{change:change(doneJ,['done_goals','done_actions','done_education'].reduce(function(s,k){return s+D.psum('journey',k)},0))})
+  ]));
+  var chart=panel('ביקורים לפי '+(days>31?'שבוע':'יום'),'חוזרים וחדשים',null,[D.sum('active_day')?stackChart(daily,['חוזרים','חדשים'],['ink','teal'],'ביקורים'):emptyNote()]);
+  var distress=D.sum('page','distress');
+  var side=el('div',{class:'grid row3'},[
+    panel('"לא מרגיש בסדר"','פתיחות של המסך, ספירה בלבד',null,[el('div',{class:'care'},[el('span',{class:'li'},[ic('heart')]),el('div',null,[
+      el('strong',null,[counter(distress),' פתיחות']),
+      el('small',{text:'בלי זהות ובלי תוכן. שיחות לקווי סיוע מהמסך: '+fmt(['1201','1-800-363-363','*8944'].reduce(function(s,k){return s+D.sum('call',k)},0))+'.'})])])]),
+    panel('מסך הפתיחה','כמה מסיימים אותו',null,[el('div',{class:'care'},[el('span',{class:'li',style:'color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,var(--inner))'},[ic('route')]),el('div',null,[
+      el('strong',{text:onbStart?Math.round(onbDone/onbStart*100)+'% מסיימים':'עוד אין נתונים'}),el('small',{text:fmt(onbDone)+' סיימו, '+fmt(D.sum('onb','skip'))+' דילגו, מתוך '+fmt(onbStart)+' שהתחילו.'})]),
+      el('button',{type:'button',class:'ib','aria-label':'למשפכים',onclick:function(){go('funnels')}},[ic('arrowL')])])]),
+    errorsPanel(true)
   ]);
-  enter(summary);
-  var journey=panel('צעדים במסע שלי','הושלמו והתחילו · 7 הימים האחרונים',null,[stackChart(JOURNEY_DAYS.map(function(j){return{label:j.label,a:j.done,b:j.started}}),['הושלמו','התחילו'],['ink','teal'],'צעדים במסע לפי יום')]);
-  var side=el('div',{class:'grid',style:'align-content:start'},[
-    panel('"לא מרגיש בסדר"','ספירה אנונימית בלבד',null,[
-      el('div',{class:'care'},[el('span',{class:'li'},[ic('heart')]),el('div',null,[
-        el('strong',null,[counter(d.care),' לחיצות']),
-        el('small',{text:'בלי זהות, בלי תוכן ובלי מעקב אחרי אדם. המספר עוזר לבדוק שקווי הסיוע מוצגים במקום הנכון.'})])])
-    ]),
-    panel('בדיקה מקצועית','פריטי ידע שמחכים לאישור',null,[
-      el('div',{class:'care'},[el('span',{class:'li',style:'color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,var(--inner))'},[ic('shield')]),el('div',null,[
-        el('strong',null,[reviewN+' פריטים']),el('small',{text:'כולל פער בשכר המינימום בדמי אבטלה.'})]),
-        el('button',{type:'button',class:'ib','aria-label':'לתפעול',onclick:function(){go('operations')}},[ic('arrowL')])])
-    ])
-  ]);
-  return el('div',{class:'grid cmd'},[hero,summary,journey,side,activity()]);
+  return el('div',{class:'grid cmd'},[hero,summary,chart,side]);
+}
+function thisWeek(){ // unique this week: active_week counts since Monday of this week
+  var today=new Date(D.raw.to+'T12:00:00Z'),dow=(today.getUTCDay()+6)%7,s=0;
+  for(var i=0;i<=dow;i++){var d=new Date(today.getTime()-i*86400000).toISOString().slice(0,10);s+=((D.daily[d]||{}).active_week||{})['-']||0}
+  return s;
+}
+function errorsPanel(compact){
+  var list=D.keys('error');
+  var body=list.length?(compact?[el('div',{class:'care'},[el('span',{class:'li'},[ic('alert')]),el('div',null,[el('strong',{text:fmt(D.sum('error'))+' תקלות'}),el('small',{text:'הנפוצה: '+list[0].key})])])]:[rank(list,'coral',null,12)]):[emptyNote('לא נרשמו תקלות. מצוין.')];
+  return panel('תקלות באתר',compact?'שגיאות JavaScript שנרשמו':'קובץ ושורה, בלי שום פרט על המשתמש',null,body);
 }
 function trendsView(){
-  var d=DATA[state.period];
-  var topics=TOPICS.map(function(t){return{id:t.id,label:t.label,tone:t.tone,v:t.v,off:false}});
-  var host=el('div');
-  function drawTopics(){host.innerHTML='';host.appendChild(lineChart(WEEKLY.labels,topics,{title:'נושאים פופולריים לפי שבוע',step:50}))}
-  drawTopics();
-  var leg=legend(topics.map(function(t){return{id:t.id,label:t.label,tone:t.tone,on:true}}),function(id,btn){
-    var t=topics.filter(function(x){return x.id===id})[0];
-    if(!t.off&&topics.filter(function(x){return!x.off}).length===1)return;
-    t.off=!t.off;btn.setAttribute('aria-pressed',t.off?'false':'true');drawTopics();
-  });
-  var first=WEEKLY.values[0],last=WEEKLY.values[WEEKLY.values.length-1];
+  var act=bucket(D.series('active_day'));
+  var topics=['rights','money','work','studies','mind','other'].map(function(k){var b=bucket(D.series('chat',k));return{id:k,label:TOPIC_LABEL[k],tone:TOPIC_TONE[k],v:b.values,off:false}});
+  var host=el('div');function draw(){host.innerHTML='';host.appendChild(D.sum('chat')?lineChart(act.labels,topics,{title:'נושאי שאלות'}):emptyNote())}draw();
+  var leg=legend(topics.map(function(t){return{id:t.id,label:t.label,tone:t.tone,on:true}}),function(id,btn){var t=topics.filter(function(x){return x.id===id})[0];
+    if(!t.off&&topics.filter(function(x){return!x.off}).length===1)return;t.off=!t.off;btn.setAttribute('aria-pressed',t.off?'false':'true');draw()});
+  var pages=D.keys('page').slice(0,4).map(function(p,i){return{id:p.key,label:label(PAGE_LABEL,p.key),tone:['coral','teal','ochre','sky'][i],v:bucket(D.series('page',p.key)).values}});
+  var ai=D.sum('ai_consent','granted'),aiNo=D.sum('ai_consent','declined');
   return el('div',{class:'grid'},[
     el('div',{class:'grid metrics'},[
-      metric('משתמשים פעילים בשבוע','users',last,{change:'+'+((last-first)/first*100).toFixed(1)+'%',detail:'מאז תחילת אוקטובר',tone:'teal'}),
-      metric('ממוצע ביום','clock',d.users/(+state.period)*2.2,{detail:'משתמשים פעילים'}),
-      metric('הנושא המוביל','book',TOPICS[0].v[8],{detail:'צפיות בזכויות השבוע'}),
-      metric('בריאות נפשית','heart',TOPICS[4].v[8],{detail:'צפיות השבוע',change:'+4.8%'})
+      metric('ביקורים','users',D.sum('active_day'),{change:change(D.sum('active_day'),D.psum('active_day')),tone:'teal'}),
+      metric('שאלות בצ\'אט','chat',D.sum('chat'),{change:change(D.sum('chat'),D.psum('chat'))}),
+      metric('מסכים שנפתחו','book',D.sum('page'),{change:change(D.sum('page'),D.psum('page'))}),
+      metric('אישרו AI','shield',ai+aiNo?ai/(ai+aiNo)*100:0,{format:'pct',detail:fmt(ai)+' אישרו, '+fmt(aiNo)+' סירבו'})
     ]),
     el('div',{class:'grid two'},[
-      panel('משתמשים פעילים בשבוע','9 השבועות האחרונים',legend([{label:'פעילים',tone:'teal'}]),[lineChart(WEEKLY.labels,[{id:'w',label:'פעילים',tone:'teal',v:WEEKLY.values}],{area:true,title:'משתמשים פעילים בשבוע',step:200})]),
-      panel('לאורך התקופה','חוזרים וחדשים',null,[stackChart(d.axis.map(function(l,i){var v=d.active[i];return{label:l,a:Math.round(v*.58),b:v-Math.round(v*.58)}}),['חוזרים','חדשים'],['ink','coral'],'משתמשים פעילים לפי יום')])
+      panel('ביקורים לאורך זמן',D.days.length>31?'לפי שבוע':'לפי יום',null,[D.sum('active_day')?lineChart(act.labels,[{id:'a',label:'ביקורים',tone:'teal',v:act.values}],{area:true,title:'ביקורים'}):emptyNote()]),
+      panel('המסכים המובילים לאורך זמן','4 המסכים הנפתחים ביותר',pages.length?legend(pages):null,[pages.length?lineChart(act.labels,pages,{title:'מסכים'}):emptyNote()])
     ]),
-    panel('נושאים פופולריים לאורך זמן','לחיצה על נושא מסתירה או מציגה אותו',leg,[host])
+    panel('נושאי השאלות בצ\'אט','הנושא מזוהה בטלפון, הטקסט עצמו לא נשלח. לחיצה על נושא מסתירה או מציגה אותו',leg,[host])
   ]);
 }
 function metricsView(){
-  var d=DATA[state.period];
+  var calls=D.keys('call').map(function(c){return{key:c.key,v:c.v,label:label(CALL_LABEL,c.key)}});
   return el('div',{class:'grid'},[
     el('div',{class:'grid metrics'},[
-      metric('צפיות בכרטיסי זכויות','book',d.articles,{change:d.artCh,tone:'teal'}),
-      metric('מלגות שנפתחו','cap',d.scholar,{change:d.schCh}),
-      metric('משתמשים בנייד','phone',d.users*d.devices[0]/100,{detail:d.devices[0]+'% מהמשתמשים'}),
-      metric('קורות חיים שנוצרו','route',d.users*.19,{detail:'בתקופה שנבחרה'})
+      metric('כרטיסי זכויות','book',D.sum('right'),{change:change(D.sum('right'),D.psum('right')),tone:'teal'}),
+      metric('עניין במלגות','cap',D.sum('sch'),{change:change(D.sum('sch'),D.psum('sch'))}),
+      metric('קישורים לאתרים רשמיים','link',D.sum('link'),{change:change(D.sum('link'),D.psum('link'))}),
+      metric('שיחות טלפון מהאפליקציה','call',D.sum('call'),{change:change(D.sum('call'),D.psum('call'))})
     ]),
     el('div',{class:'grid two'},[
-      panel('כרטיסי הזכויות הנצפים ביותר','צפיות בתקופה שנבחרה',null,[rank(RIGHTS,'coral')]),
-      panel('מכשירים','נייד מול מחשב',null,[ring(d.devices,d.users,['נייד','מחשב'],['coral','ink'])])
+      panel('כרטיסי הזכויות הנפתחים ביותר','פתיחת כרטיס במסך הזכויות',null,[rank(D.keys('right'),'coral',RIGHT_LABEL)]),
+      panel('מכשירים','לפי ביקורים',null,[split('_device',['mobile','desktop','tablet'],['נייד','מחשב','טאבלט'],['coral','ink','teal'],'ביקורים')])
     ]),
     el('div',{class:'grid half'},[
-      panel('עניין במלגות','פתיחת כרטיס מלגה',null,[rank(SCHOLAR,'teal')]),
-      activity()
+      panel('המסכים הנפתחים ביותר',null,null,[rank(D.keys('page'),'teal',PAGE_LABEL,12)]),
+      panel('עניין במלגות','לחיצה על הקישור הרשמי או שמירה במסע',null,[rank(D.keys('sch'),'teal',null,10)])
+    ]),
+    el('div',{class:'grid half'},[
+      panel('טלפונים שנלחצו',null,null,[rank(calls.map(function(c){return{key:c.label+' · '+c.key,v:c.v}}),'ochre',null,10)]),
+      panel('אתרים רשמיים שנפתחו',null,null,[rank(D.keys('link'),'sky',null,10)])
+    ]),
+    el('div',{class:'grid half'},[
+      panel('שפה','לפי ביקורים',null,[split('_lang',['he','en'],['עברית','אנגלית'],['teal','ochre'],'ביקורים')]),
+      panel('איך פותחים','אפליקציה מותקנת מול דפדפן',null,[split('display',['standalone','browser'],['מותקנת','דפדפן'],['plum','ink'],'ביקורים')])
     ])
   ]);
 }
-function opsView(){
-  var filter='all',lanesHost=el('div');
-  function drawLanes(){
-    lanesHost.innerHTML='';
-    var lanes=filter==='all'?LANES:LANES.filter(function(l){return l.id===filter});
-    lanesHost.appendChild(el('div',{class:'lanes','data-one':filter!=='all'?'true':'false'},lanes.map(function(l){
-      var items=state.work.filter(function(w){return w.lane===l.id});
-      return el('section',{class:'lane','aria-label':l.label},[
-        el('header',null,[el('i',{'data-tone':l.tone,'aria-hidden':'true'},[ic(l.icon)]),el('h3',{text:l.label}),el('span',{text:items.length})])
-      ].concat(items.map(function(w){
-        return el('button',{type:'button',class:'item',onclick:function(){inspect(w)}},[
-          el('strong',{text:w.name}),el('span',{class:'d',text:w.desc}),el('span',{class:'m'},[el('span',{text:w.area}),el('span',{text:w.when})])]);
-      })).concat(items.length?[]:[el('p',{class:'empty',text:'אין כאן כלום כרגע.'})]));
-    })));
-  }
-  drawLanes();
-  var sel=el('label',{class:'filter'},[ic('filter'),el('select',{'aria-label':'סינון עמודות',onchange:function(){filter=this.value;drawLanes()}},
-    [el('option',{value:'all',text:'כל העמודות'})].concat(LANES.map(function(l){return el('option',{value:l.id,text:l.label})})))]);
-  var n=function(id){return state.work.filter(function(w){return w.lane===id}).length};
+function funnelsView(){
+  var s=function(e,k){return D.sum(e,k)};
   return el('div',{class:'grid'},[
     el('div',{class:'grid metrics'},[
-      metric('פריטים פתוחים','ops',state.work.length,{detail:'בכל העמודות',tone:'teal'}),
-      metric('ידע לבדיקה','shield',n('review'),{detail:'מחכה לאיש מקצוע'}),
-      metric('עדכונים ממתינים','clock',n('updates'),{detail:'מתוזמנים'}),
-      metric('משוב פתוח','msg',n('feedback'),{detail:'מחכה לתשובה'})
+      metric('קורות חיים שהורדו','file',s('cv','pdf'),{change:change(s('cv','pdf'),D.psum('cv','pdf')),tone:'teal'}),
+      metric('ראיונות שהסתיימו','chat',s('sim','done'),{change:change(s('sim','done'),D.psum('sim','done'))}),
+      metric('שאלוני חוזקות שהושלמו','shield',s('skills','done'),{change:change(s('skills','done'),D.psum('skills','done'))}),
+      metric('PDF של המסע','dl',s('journey','pdf')+s('journey','share'),{detail:fmt(s('journey','share'))+' נשלחו ליועץ'})
     ]),
-    panel('לוח עבודה','בדיקות ידע, עדכוני תוכן ומשוב מהשטח.',sel,[lanesHost])
+    el('div',{class:'grid half'},[
+      panel('מסך הפתיחה','מכל מי שהתחיל',null,[funnel([{label:'שלב 1, ברוכים הבאים',v:s('onb','step1')},{label:'שלב 2',v:s('onb','step2')},{label:'שלב 3',v:s('onb','step3')},{label:'שלב 4',v:s('onb','step4')},{label:'סיימו',v:s('onb','done')}],'teal')]),
+      panel('שאלון החוזקות',null,null,[funnel([{label:'התחילו (12 כישורים)',v:s('skills','start')+s('skills','all36')},{label:'ראו תוצאות',v:s('skills','done')},{label:'הוסיפו לקורות החיים',v:s('skills','add_cv')}],'coral')])
+    ]),
+    el('div',{class:'grid half'},[
+      panel('קורות חיים',null,null,[funnel([{label:'פתחו את המסך',v:s('page','cv')},{label:'הורידו PDF',v:s('cv','pdf')}],'ochre')]),
+      panel('סימולטור הראיון',null,null,[funnel([{label:'פתחו את המסך',v:s('page','interviewsim')},{label:'התחילו ראיון',v:s('sim','start')},{label:'סיימו ראיון',v:s('sim','done')}],'sky')])
+    ]),
+    el('div',{class:'grid half'},[
+      panel('המסע שלי','רשומות שנוספו והושלמו',null,[rank([
+        {key:'יעדים שנוספו',v:s('journey','add_goals')},{key:'צעדים שנוספו',v:s('journey','add_actions')},{key:'צעדים שהושלמו',v:s('journey','done_actions')},
+        {key:'יעדים שהושגו',v:s('journey','done_goals')},{key:'לימודים שנוספו',v:s('journey','add_education')},{key:'קורות חיים שנשמרו',v:s('journey','add_cvs')}
+      ].filter(function(x){return x.v}).sort(function(a,b){return b.v-a.v}),'teal')]),
+      panel('הסכמה ל-AI',null,null,[rank([{key:'אישרו',v:s('ai_consent','granted')},{key:'סירבו',v:s('ai_consent','declined')},{key:'ביטלו אחר כך',v:s('ai_consent','withdrawn')}].filter(function(x){return x.v}),'plum')])
+    ]),
+    errorsPanel(false)
   ]);
 }
 
-/* ---------- Dialogs ---------- */
-function dialog(title,children){
-  var d=el('dialog',{class:'dlg','aria-label':title});
-  d.appendChild(el('section',{class:'dlg-in'},[el('header',null,[el('h2',{text:title}),el('button',{type:'button',class:'ib','aria-label':'סגירה',onclick:function(){d.close()}},[ic('x')])])].concat(children)));
-  d.addEventListener('click',function(e){if(e.target===d)d.close()});
-  d.addEventListener('close',function(){d.remove()});
-  root.appendChild(d);d.showModal();var f=d.querySelector('input');if(f)f.focus();
-  return d;
-}
-function openSearch(){
-  var list=el('div',{class:'qlist'}),dlg;
-  function draw(q){
-    list.innerHTML='';var terms=q.trim().split(/\s+/).filter(Boolean);
-    var res=VIEWS.filter(function(v){var hay=v.label+' '+v.desc+' '+v.prompt;return terms.every(function(t){return hay.indexOf(t)>-1})});
-    res.forEach(function(v){list.appendChild(el('button',{type:'button',onclick:function(){dlg.close();go(v.id)}},[ic(v.icon),el('div',null,[el('strong',{text:v.label}),el('small',{text:v.desc})]),ic('chev')]))});
-    if(!res.length)list.appendChild(el('p',{class:'empty',role:'status',text:'לא נמצא מסך מתאים.'}));
-  }
-  draw('');
-  dlg=dialog('חיפוש',[el('label',{class:'search'},[ic('search'),el('input',{type:'search','aria-label':'חיפוש מסך',placeholder:'מסך או נושא',oninput:function(){draw(this.value)}})]),list]);
-}
-function openNotices(){
-  state.readNotices=true;var dot=document.querySelector('.ib .dot');if(dot)dot.remove();
-  var items=state.work.filter(function(w){return w.lane==='review'}),dlg;
-  dlg=dialog('התראות',[el('div',{class:'qlist'},items.length?items.map(function(w){
-    return el('button',{type:'button',onclick:function(){dlg.close();go('operations');setTimeout(function(){inspect(w)},220)}},[ic('bell'),el('div',null,[el('strong',{text:w.name}),el('small',{text:w.desc})]),ic('chev')]);
-  }):[el('p',{class:'empty',text:'אין התראות חדשות.'})])]);
-}
-function inspect(w){
-  var lane=LANES.filter(function(l){return l.id===w.lane})[0],dlg;
-  var kids=[el('span',{class:'badge','data-s':lane.tone==='coral'?'coral':lane.tone==='teal'?'teal':'ochre'},[el('i'),lane.label]),
-    el('p',{class:'dlg-desc',text:w.desc}),
-    el('dl',{class:'facts'},[el('div',null,[el('dt',{text:'תחום'}),el('dd',{text:w.area})]),el('div',null,[el('dt',{text:'אחראי'}),el('dd',{text:w.owner})]),el('div',null,[el('dt',{text:'מזהה'}),el('dd',{text:w.id})])])];
-  kids.push(el('button',{type:'button',class:'btn',onclick:function(){
-    state.work=state.work.filter(function(x){return x.id!==w.id});dlg.close();render(true);
-  }},[w.lane==='feedback'?'סמן שנענה':'סמן שטופל',ic('check')]));
-  dlg=dialog(w.name,kids);
-}
-function csv(name,rows){
-  var text='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
-  var url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
-  var a=el('a',{href:url,download:name});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},0);
-}
-function exportCsv(){
-  if(state.view==='operations'){csv('team-board-sample.csv',[['מזהה','פריט','עמודה','תחום','אחראי','מתי']].concat(state.work.map(function(w){return[w.id,w.name,LANES.filter(function(l){return l.id===w.lane})[0].label,w.area,w.owner,w.when]})));return}
-  csv('weekly-topics-sample.csv',[['שבוע','פעילים'].concat(TOPICS.map(function(t){return t.label}))].concat(WEEKLY.labels.map(function(l,i){return[l,WEEKLY.values[i]].concat(TOPICS.map(function(t){return t.v[i]}))})));
-}
-
 /* ---------- Shell ---------- */
+var VIEWS=[
+  {id:'command',label:'תמונת מצב',short:'מצב',icon:'home',desc:'מה קורה באפליקציה עכשיו.'},
+  {id:'trends',label:'מגמות',short:'מגמות',icon:'trend',desc:'ביקורים, מסכים ונושאי שאלות לאורך זמן.'},
+  {id:'metrics',label:'מדדים',short:'מדדים',icon:'bars',desc:'זכויות, מלגות, טלפונים, אתרים, מכשירים ושפה.'},
+  {id:'funnels',label:'משפכים וכלים',short:'משפכים',icon:'funnel',desc:'כמה מתחילים וכמה מסיימים כל כלי.'}
+];
 var shell={};
 function dock(side){
   var ind=el('span',{class:'ind','aria-hidden':'true'});
   var nav=el('nav',{class:'dock glass '+(side?'dock-side':'dock-bottom'),'aria-label':side?'קיצורי מסכים':'מסכים'},[ind].concat(VIEWS.map(function(v){
     return el('a',{href:'#'+v.id,'aria-label':v.label,'data-view':v.id,onclick:function(e){if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();go(v.id)}},
       [ic(v.icon),el('span',{class:'t','aria-hidden':'true',text:v.label}),el('span',{class:'s','aria-hidden':'true',text:v.short}),side?el('span',{class:'dtip','aria-hidden':'true',text:v.label}):null]);
-  })));
-  nav._ind=ind;return nav;
+  })));nav._ind=ind;return nav;
 }
-function placeIndicators(){
-  [shell.side,shell.bottom].forEach(function(nav){
-    if(!nav)return;var cur=nav.querySelector('[aria-current="page"]');if(!cur||!cur.offsetWidth)return;
-    var ind=nav._ind,right=nav.clientWidth-cur.offsetLeft-cur.offsetWidth;
-    ind.style.width=cur.offsetWidth+'px';ind.style.height=cur.offsetHeight+'px';
-    ind.style.transform='translate('+(-right)+'px,'+cur.offsetTop+'px)';
-    requestAnimationFrame(function(){ind.dataset.ready='true'});
-  });
-}
+function placeIndicators(){[shell.side,shell.bottom].forEach(function(nav){if(!nav)return;var cur=nav.querySelector('[aria-current="page"]');if(!cur||!cur.offsetWidth)return;
+  var ind=nav._ind,right=nav.clientWidth-cur.offsetLeft-cur.offsetWidth;ind.style.width=cur.offsetWidth+'px';ind.style.height=cur.offsetHeight+'px';
+  ind.style.transform='translate('+(-right)+'px,'+cur.offsetTop+'px)';requestAnimationFrame(function(){ind.dataset.ready='true'})})}
 function build(){
   appEl.innerHTML='';
   var t=lget(THEME_KEY);if(t==='dark'||t==='light')root.dataset.theme=t;
   var themeBtn=el('button',{type:'button',class:'ib',onclick:function(){root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';lset(THEME_KEY,root.dataset.theme);syncTheme()}});
   function syncTheme(){var dark=root.dataset.theme==='dark';themeBtn.innerHTML='';themeBtn.appendChild(ic(dark?'sun':'moon'));themeBtn.setAttribute('aria-label',dark?'מצב בהיר':'מצב כהה');themeBtn.title=themeBtn.getAttribute('aria-label')}
   syncTheme();
-  var bell=el('button',{type:'button',class:'ib','aria-label':'התראות',onclick:openNotices},[ic('bell'),state.readNotices?null:el('i',{class:'dot','aria-hidden':'true'})]);
-  shell.prompt=el('span',{class:'prompt'});
+  shell.updated=el('span',{class:'prompt'});
   var top=el('header',{class:'top glass'},[
     el('div',{class:'brand'},[el('span',{class:'logo','aria-hidden':'true'},[ic('route')]),el('div',null,[el('strong',{text:'המלווה'}),el('small',{text:'מבט צוות'})])]),
-    el('button',{type:'button',class:'ask','aria-label':'חיפוש מסכים',onclick:openSearch},[el('span',{class:'orb','aria-hidden':'true'}),shell.prompt,ic('search')]),
-    el('div',{class:'actions'},[themeBtn,bell,el('button',{type:'button',class:'ib','aria-label':'יציאה ונעילה',title:'יציאה ונעילה',onclick:lock},[ic('lock')])])
+    el('button',{type:'button',class:'ask','aria-label':'רענון הנתונים',onclick:function(){load(true)}},[el('span',{class:'orb','aria-hidden':'true'}),shell.updated,ic('refresh')]),
+    el('div',{class:'actions'},[themeBtn,el('button',{type:'button',class:'ib','aria-label':'ייצוא CSV',title:'ייצוא CSV',onclick:exportCsv},[ic('dl')]),el('button',{type:'button',class:'ib','aria-label':'יציאה',title:'יציאה',onclick:logout},[ic('lock')])])
   ]);
-  shell.title=el('h1');shell.desc=el('p');
-  shell.period=el('div',{class:'period',role:'group','aria-label':'תקופה'},PERIODS.map(function(p){
-    return el('button',{type:'button','data-p':p.id,'aria-pressed':p.id===state.period?'true':'false',onclick:function(){state.period=p.id;render(true)}},[p.label]);
+  shell.title=el('h1',{id:'vt'});shell.desc=el('p');
+  shell.period=el('div',{class:'period',role:'group','aria-label':'תקופה'},[7,30,90].map(function(d){
+    return el('button',{type:'button','data-p':d,'aria-pressed':d===state.days?'true':'false',onclick:function(){state.days=d;load(true)}},[d+' '+(d===7?'ימים':'יום')]);
   }));
-  shell.exp=el('button',{type:'button',class:'btn',onclick:exportCsv},[ic('dl'),'ייצוא CSV']);
   shell.content=el('div',{class:'content'});
-  shell.scroll=el('div',{class:'scroll'},[
-    el('header',{class:'vhead'},[el('div',null,[shell.title,shell.desc,el('span',{class:'sample'},[el('i',{'aria-hidden':'true'}),'נתוני דוגמה. האפליקציה עדיין לא שולחת נתוני שימוש.'])]),el('div',{class:'vact'},[shell.period,shell.exp])]),
-    shell.content
-  ]);
+  shell.note=el('span',{class:'sample'},[el('i',{'aria-hidden':'true'}),'נתונים אמיתיים, רק ממי שהסכים לספירה האנונימית']);
+  shell.scroll=el('div',{class:'scroll'},[el('header',{class:'vhead'},[el('div',null,[shell.title,shell.desc,shell.note]),el('div',{class:'vact'},[shell.period])]),shell.content]);
   shell.side=dock(true);shell.bottom=dock(false);
-  appEl.appendChild(el('div',{class:'wrap'},[
-    top,
-    el('div',{class:'stage-wrap'},[shell.side,el('main',{class:'stage','aria-labelledby':'vt'},[shell.scroll]),shell.bottom]),
-    el('footer',{class:'foot'},[el('span',{text:'נתוני דוגמה בלבד'}),el('span',{text:'אזור פנימי · לא מקושר מהאפליקציה'})])
-  ]));
-  shell.title.id='vt';
+  appEl.appendChild(el('div',{class:'wrap'},[top,el('div',{class:'stage-wrap'},[shell.side,el('main',{class:'stage','aria-labelledby':'vt'},[shell.scroll]),shell.bottom]),
+    el('footer',{class:'foot'},[el('span',{text:'סכומים אנונימיים בלבד'}),el('span',{text:'אזור פנימי · לא מקושר מהאפליקציה'})])]));
   state.view=fromHash();
-  render(false);
   if(window.ResizeObserver)new ResizeObserver(placeIndicators).observe(appEl);
+  load(false);
+}
+function load(animate){
+  shell.content.classList.add('out');
+  api('stats?days='+state.days).then(function(r){
+    if(r.__status===401){showGate();return}
+    if(r.__status!==200){shell.content.classList.remove('out');shell.content.innerHTML='';shell.content.appendChild(emptyNote('לא הצלחתי לטעון נתונים מהשרת. נסה לרענן.'));return}
+    D=model(r);
+    // Device and language splits come from the visit counts.
+    var dev={},lang={};r.split.forEach(function(x){lang[x[0]]=(lang[x[0]]||0)+x[2];dev[x[1]]=(dev[x[1]]||0)+x[2]});
+    D.tot._device=dev;D.tot._lang=lang;
+    shell.updated.textContent='עודכן '+new Date(r.generatedAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' · לחיצה לרענון';
+    shell.note.lastChild.textContent=D.empty?'עוד אין נתונים. הם יופיעו אחרי שמשתמשים יסכימו לספירה האנונימית.':'נתונים אמיתיים, רק ממי שהסכים לספירה האנונימית'+(r.firstDay?' · מאז '+shortDay(r.firstDay):'');
+    render(animate);
+  }).catch(function(){shell.content.classList.remove('out');shell.content.innerHTML='';shell.content.appendChild(emptyNote('אין חיבור לשרת.'))});
 }
 function fromHash(){var h=location.hash.slice(1);return VIEWS.some(function(v){return v.id===h})?h:'command'}
 function render(animate){
+  if(!D)return;
   var v=VIEWS.filter(function(x){return x.id===state.view})[0];
   shell.title.textContent=v.label;shell.desc.textContent=v.desc;
-  shell.prompt.textContent=v.prompt;shell.prompt.style.animation='none';void shell.prompt.offsetWidth;shell.prompt.style.animation='';
-  shell.period.hidden=state.view==='operations';
-  shell.period.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.p===state.period?'true':'false')});
-  shell.exp.hidden=!(state.view==='operations'||state.view==='trends');
+  shell.period.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.p===state.days?'true':'false')});
   [shell.side,shell.bottom].forEach(function(nav){nav.querySelectorAll('a').forEach(function(a){if(a.dataset.view===state.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})});
-  placeIndicators();
-  enterK=0;
-  var node=state.view==='trends'?trendsView():state.view==='metrics'?metricsView():state.view==='operations'?opsView():commandView();
+  placeIndicators();enterK=0;
+  var node=state.view==='trends'?trendsView():state.view==='metrics'?metricsView():state.view==='funnels'?funnelsView():commandView();
   shell.content.innerHTML='';shell.content.appendChild(node);
   shell.content.classList.remove('out','in');
   if(animate&&!reduced){void shell.content.offsetWidth;shell.content.classList.add('in')}
   runCounters(shell.content);
 }
 var switching=null;
-function go(id){
-  if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
-  change(id);
-}
-function change(id){
-  if(id===state.view&&!switching)return;
-  state.view=id;
+function go(id){if(location.hash!=='#'+id)history.pushState(null,'','#'+id);change_(id)}
+function change_(id){
+  if(id===state.view&&!switching)return;state.view=id;
   [shell.side,shell.bottom].forEach(function(nav){nav.querySelectorAll('a').forEach(function(a){if(a.dataset.view===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})});
-  placeIndicators();
-  clearTimeout(switching);
+  placeIndicators();clearTimeout(switching);
   if(reduced){render(false);shell.scroll.scrollTo(0,0);return}
   shell.content.classList.add('out');
-  switching=setTimeout(function(){switching=null;render(true);shell.scroll.scrollTo(0,0);if(appEl.getBoundingClientRect().top<-20)appEl.scrollIntoView({block:'start'})},140);
+  switching=setTimeout(function(){switching=null;render(true);shell.scroll.scrollTo(0,0)},140);
 }
-addEventListener('popstate',function(){if(!appEl.hidden)change(fromHash())});
-addEventListener('hashchange',function(){if(!appEl.hidden)change(fromHash())});
+addEventListener('popstate',function(){if(!appEl.hidden&&shell.content)change_(fromHash())});
+addEventListener('hashchange',function(){if(!appEl.hidden&&shell.content)change_(fromHash())});
+function exportCsv(){
+  if(!D)return;
+  var rows=[['יום','אירוע','מפתח','כמות']].concat(D.raw.rows);
+  var text='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  var url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+  var a=el('a',{href:url,download:'companion-usage-'+D.raw.from+'-'+D.raw.to+'.csv'});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},0);
+}
 
-/* Start: a session from this tab skips the gate. */
-if(sget(SESSION_KEY)===PASS_HASH)unlock();else document.getElementById('pw').focus();
+api('me').then(function(r){if(r.ok)showApp();else showGate()}).catch(showGate);
 })();
 </script>
 </body>

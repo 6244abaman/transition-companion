@@ -300,7 +300,7 @@
         h('p', {class: 'plus-muted'}, tr('Nothing leaves your phone unless you press an AI button and approve. The PDF has no logo or watermark.', 'שום דבר לא יוצא מהטלפון אלא אם לחצת על כפתור AI ואישרת. ב-PDF אין לוגו או סימן מים.')));
     }
     async function download() {
-      try { const r = await makePdf(); if (!r) return; r.doc.download(r.file); toast(r.doc.pageCount > 1 ? tr('Downloaded ✓, tip: try to keep it to one page.', 'ירד ✓, טיפ: עדיף לקצר לעמוד אחד.') : tr('Your CV is downloading ✓', 'קורות החיים יורדים ✓')); saveJourney(true); }
+      try { const r = await makePdf(); if (!r) return; r.doc.download(r.file); try { if (window.MomentumStats) window.MomentumStats.track('cv', 'pdf'); } catch (_) {}  toast(r.doc.pageCount > 1 ? tr('Downloaded ✓, tip: try to keep it to one page.', 'ירד ✓, טיפ: עדיף לקצר לעמוד אחד.') : tr('Your CV is downloading ✓', 'קורות החיים יורדים ✓')); saveJourney(true); }
       catch (e) { toast(tr('Could not create the PDF: ', 'לא הצלחתי ליצור PDF: ') + e.message); }
     }
     function saveJourney(quiet) {

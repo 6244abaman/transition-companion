@@ -21,7 +21,7 @@
     const h=node('h2',title);h.id='ai-consent-title';d.setAttribute('aria-labelledby',h.id);d.append(h);return d;
   }
   function stop(){generation++;for(const c of active)c.abort();active.clear();if(pending)pending.cancel();}
-  function withdraw(){stop();write({status:'withdrawn',at:new Date().toISOString()});document.getElementById('ai-consent-reminder')?.remove();}
+  function withdraw(){try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','withdrawn');}catch(_){}stop();write({status:'withdrawn',at:new Date().toISOString()});document.getElementById('ai-consent-reminder')?.remove();}
   root.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){memory=null;volatile=false;stop();}});
   async function ensure(destination,provider,l,interactive){
     const id=identity(destination,provider);if(valid(id))return id;
@@ -31,8 +31,8 @@
     return new Promise((resolve,reject)=>{
       const focus=document.activeElement;let settled=false;
       const finish=ok=>{if(settled)return;settled=true;pending=null;d.close();d.remove();focus?.focus();if(ok)resolve(id);else reject(canceled());};
-      const agree=node('button',copy('Agree and continue','מסכים/ה ולהמשיך',l));agree.id='ai-approve';agree.type='button';agree.onclick=()=>{if(identity(destination,provider)!==id){finish(false);return;}write({status:'granted',identity:id,provider,destination,scope:scope(),count:0,lastMessageId:null,at:new Date().toISOString()});finish(true);};
-      const cancel=node('button',copy('Cancel','ביטול',l));cancel.id='ai-cancel';cancel.type='button';cancel.onclick=()=>{write({status:'declined'});finish(false);};
+      const agree=node('button',copy('Agree and continue','מסכים/ה ולהמשיך',l));agree.id='ai-approve';agree.type='button';agree.onclick=()=>{if(identity(destination,provider)!==id){finish(false);return;}try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','granted');}catch(_){}write({status:'granted',identity:id,provider,destination,scope:scope(),count:0,lastMessageId:null,at:new Date().toISOString()});finish(true);};
+      const cancel=node('button',copy('Cancel','ביטול',l));cancel.id='ai-cancel';cancel.type='button';cancel.onclick=()=>{try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','declined');}catch(_){}write({status:'declined'});finish(false);};
       d.oncancel=e=>{e.preventDefault();cancel.click();};pending={cancel:()=>finish(false)};
       const choices = node('div');
       choices.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-block-start:18px';

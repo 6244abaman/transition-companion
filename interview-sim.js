@@ -209,6 +209,7 @@
       const q = pool[0] || BANK.general[0]; st.qs.push({...q}); return q;
     }
     async function start() {
+      try { if (window.MomentumStats) window.MomentumStats.track('sim', 'start'); } catch (_) {} 
       const ai = aiOn();
       st = {ai, style: P.simStyle || 'standard', ilang: P.simLang || (he() ? 'he' : 'en'), target: clean(P.simTarget, 120), ad: clean(P.simAd, 2500), useCv: !!P.simUseCv, track: P.simTrack || 'general', total: 6, qs: [], i: 0, answers: [], phase: 'loading', msg: tr('The interviewer is getting ready…', 'המראיין מתכונן…')};
       store(); paint();
@@ -399,6 +400,7 @@
       const focus = Object.entries(missCount).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
       const best = done.slice().sort((a, b) => val(b) - val(a))[0];
       const rep = h('div', {'aria-live': 'polite'}); if (st.ai) setTimeout(() => aiReport(rep));
+      try { if (window.MomentumStats) window.MomentumStats.track('sim', 'done'); } catch (_) {} 
       P.simHistory = [...(P.simHistory || []), {d: new Date().toISOString().slice(0, 10), track: st.track, avg, n: done.length}].slice(-20); store();
       return [
         h('div', {class: 'sim-hero'}, illu('award', 64), h('div', {}, h('h1', {}, tr('Interview finished', 'הראיון הסתיים')), h('p', {}, tr(done.length + ' answers, average ' + avg + '%', done.length + ' תשובות, ממוצע ' + avg + '%')))),

@@ -1,43 +1,34 @@
-# Team overview (admin.html)
+# Team dashboard
 
-A private overview page for the team. It is not linked from the app.
+The team dashboard is served by the stats service (`stats-service/`), not by the static site.
+It shows real anonymous totals, and only from people who agreed to anonymous counting.
 
-- Hosted: `https://transition-companion-review.onrender.com/app/admin.html`
-- Windows local: `http://127.0.0.1:43127/admin.html`
-- Views: תמונת מצב, מגמות, מדדים, תפעול (`#command`, `#trends`, `#metrics`, `#operations`).
+- Address: `https://<stats service>.onrender.com/admin` (after the service is created).
+- Views: תמונת מצב, מגמות, מדדים, משפכים וכלים. Periods: 7, 30, 90 days. CSV export.
+- Password: checked on the server (scrypt hash in `ADMIN_PASSWORD_HASH`).
+  To change it, run `node stats-service/hash-password.js "new password"` and replace the
+  value in Render > the stats service > Environment. Saving restarts the service.
 
-## Data
+## What the app counts (only after consent)
 
-Everything on the page is invented sample data and is labelled as such.
-The app does not send usage data anywhere: soldiers' data stays on their device.
+| Area | Event |
+|---|---|
+| Visits | `active_day` (new/return), `active_week`, `active_month`, `display` (installed/browser), `install` |
+| Screens | `page` (screen id), `right` (rights card opened) |
+| Chat | `chat` (topic category, classified on the phone; the text is never sent), `ai_consent` |
+| Onboarding | `onb` step1-4, done, skip |
+| Tools | `cv` pdf, `sim` start/done, `skills` start/done/add_cv/all36 |
+| My Journey | `journey` add_/done_ per record type, pdf, share |
+| Help | `call` (public phone numbers pressed), `link` (official site host names), `sch` (scholarship name) |
+| Quality | `error` (file:line of a JavaScript error) |
 
-## Password
+The "לא מרגיש בסדר" screen is counted as a screen opening only.
 
-Only a salted SHA-256 hash is stored in `admin.html` (`PASS_HASH`).
-To change the password:
+The consent card appears once on the home screen after onboarding. Settings > "ספירה אנונימית"
+turns it off at any time; stopping also deletes counts that were not sent yet.
+Global Privacy Control / Do Not Track in the browser turns counting off.
 
-```
-node scripts/set-admin-password.cjs "a new password of 12+ characters"
-npm test
-```
+## Before real users
 
-Then commit and deploy as usual. Entry lasts until the tab closes or "יציאה ונעילה" is pressed.
-After 5 wrong attempts the form waits 30 seconds.
-
-**Limit:** this is a front-end gate on a static site. It keeps casual visitors out
-of sample data. It is not real security: anyone can download the page's code.
-Do not put real data in this file.
-
-## Connecting real data later
-
-1. Decide what is counted, and keep it to anonymous totals only (counts per day,
-   per topic, per card). No user IDs, no free text, no linking clicks to a person.
-   The "לא מרגיש בסדר" count stays a bare number.
-2. Get explicit consent in the app, with a way to withdraw, the same as the AI consent.
-3. Add a small server endpoint (a separate service, not the static site and not
-   `momentum-proxy`) that receives the totals and serves them back only after it
-   checks a real login (server-side session or Render-level auth).
-4. Replace the `DATA`, `WEEKLY`, `TOPICS`, `RIGHTS`, `SCHOLAR`, `WORK` and `ACTIVITY`
-   constants in `admin.html` with a `fetch()` to that endpoint, and remove the
-   client-side password once the server checks access.
-5. Review retention and privacy (see `SECURITY.md`) before any personal data arrives.
+Mention anonymous counting in the privacy policy and terms, and have someone who knows
+Israeli privacy law (including Amendment 13) review the wording and retention.

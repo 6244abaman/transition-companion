@@ -400,6 +400,7 @@
     const parts = () => ({goals: $('jpG').checked, actions: $('jpA').checked, education: $('jpE').checked, skills: $('jpS').checked, cvs: $('jpC').checked, notes: $('jpN').checked});
     const status = h('p', {class: 'muted mini', 'aria-live': 'polite'});
     const run = async (mode) => {
+      try { if (window.MomentumStats) window.MomentumStats.track('journey', mode === 'share' ? 'share' : 'pdf'); } catch (_) {}
       status.textContent = tr('Preparing your PDF…', 'מכין את ה-PDF…');
       try {
         const doc = await journeyPdf(read(), parts());
