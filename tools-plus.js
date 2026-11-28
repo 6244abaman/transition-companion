@@ -278,10 +278,10 @@
       {group: 'rights', name: tr('Division for Discharged Soldiers', 'האגף לחיילים משוחררים ומילואים'), tel: '*5266', note: tr('Rights, grant, deposit. WhatsApp too.', 'זכויות, מענק, פיקדון. יש גם וואטסאפ.'), url: HACHVANA},
       {group: 'rights', name: tr('National Insurance', 'ביטוח לאומי'), tel: '*6050', note: tr('Preferred work, unemployment, exemption.', 'עבודה מועדפת, אבטלה, פטור.'), url: 'https://www.btl.gov.il/'},
       {group: 'rights', name: tr('IDF public inquiries (deposit amount appeal)', 'פניות הציבור צה"ל (ערעור על סכום הפיקדון)'), tel: '1111', note: tr('Extension 5.', 'שלוחה 5.')},
-      {group: 'support', name: tr('ERAN, emotional first aid', 'ער"ן, עזרה ראשונה נפשית'), tel: '1201', note: tr('24/7, anonymous.', '24/7, אנונימי.'), url: 'https://www.eran.org.il/'},
-      {group: 'support', name: tr('NATAL, trauma helpline', 'נט"ל, קו סיוע לטראומה'), tel: '1-800-363-363', note: tr('Free helpline.', 'קו סיוע חינמי.'), url: 'https://www.natal.org.il/'},
+      {group: 'support', name: tr('ERAN — emotional first aid', 'ער"ן, עזרה ראשונה נפשית'), tel: '1201', note: tr('24/7, anonymous.', '24/7, אנונימי.'), url: 'https://www.eran.org.il/'},
+      {group: 'support', name: tr('NATAL — trauma helpline', 'נט"ל, קו סיוע לטראומה'), tel: '1-800-363-363', note: tr('Free helpline.', 'קו סיוע חינמי.'), url: 'https://www.natal.org.il/'},
       {group: 'support', name: tr('"Nefesh Achat", support line for veterans', '"נפש אחת", קו תמיכה ללוחמים ומשוחררים'), tel: '*8944', note: tr('24/7, by the Defense Ministry with NATAL.', '24/7, של משרד הביטחון בשיתוף נט"ל.')},
-      {group: 'support', name: tr('SAHAR, online chat', 'סה"ר, צ\'אט תמיכה ברשת'), tel: '', note: tr('Anonymous written chat, 24/7.', 'צ\'אט כתוב ואנונימי, 24/7.'), url: 'https://sahar.org.il/'},
+      {group: 'support', name: tr('SAHAR — online chat', 'סה"ר, צ\'אט תמיכה ברשת'), tel: '', note: tr('Anonymous written chat, 24/7.', 'צ\'אט כתוב ואנונימי, 24/7.'), url: 'https://sahar.org.il/'},
       {group: 'emergency', name: tr('Magen David Adom', 'מד"א'), tel: '101'},
       {group: 'emergency', name: tr('Police', 'משטרה'), tel: '100'}
     ];
@@ -741,8 +741,8 @@
           row('compass', tr('Career assessment and guidance', 'אבחון תעסוקתי והכוונה'), tr('Through the Division (subsidised)', 'דרך האגף (בהשתתפות)'), OL.agaf_keren || HACHVANA),
           row('users', tr('Youth centres, map and list', 'מרכזי צעירים, מפה ורשימה'), tr('Free guidance near you (Kol Zchut)', 'ליווי חינם ליד הבית (כל זכות)'), 'https://www.kolzchut.org.il/he/%D7%9E%D7%A8%D7%9B%D7%96%D7%99_%D7%A6%D7%A2%D7%99%D7%A8%D7%99%D7%9D_%D7%91%D7%99%D7%A9%D7%A8%D7%90%D7%9C')),
         group(tr('Someone to talk to', 'מישהו לדבר איתו'),
-          row('phone', tr('ERAN, emotional first aid', 'ער"ן, עזרה ראשונה נפשית'), tr('Free, anonymous, 24/7', 'חינם, אנונימי, 24/7'), null, '1201'),
-          row('heart', tr('NATAL, trauma helpline', 'נט"ל, קו סיוע לטראומה'), tr('For soldiers and their families', 'לחיילים ולבני המשפחה'), null, '1-800-363-363'),
+          row('phone', tr('ERAN — emotional first aid', 'ער"ן, עזרה ראשונה נפשית'), tr('Free, anonymous, 24/7', 'חינם, אנונימי, 24/7'), null, '1201'),
+          row('heart', tr('NATAL — trauma helpline', 'נט"ל, קו סיוע לטראומה'), tr('For soldiers and their families', 'לחיילים ולבני המשפחה'), null, '1-800-363-363'),
           row('users', tr('"Amit" programme, Ministry of Defence', 'תכנית "עמית", משרד הביטחון'), tr('Support for those who served in the war, via the Division', 'תמיכה למי ששירת במלחמה, דרך האגף'), OL.agaf_keren || HACHVANA)),
         verify());
     }

@@ -183,8 +183,8 @@
       {key: 'mimadim', title: 'Mimadim LeLimudim', why: 'Eligibility and registration for tuition funding.'}
     ],
     humanHelp: [
-      {name: 'ERAN, emotional first aid', contact: '1201', tel: '1201', note: '24/7 phone line, anonymous. There is also a chat on the ERAN website.'},
-      {name: 'NATAL, trauma helpline', contact: '1-800-363-363', tel: '1800363363', note: 'Free helpline for trauma related to national events.'},
+      {name: 'ERAN — emotional first aid', contact: '1201', tel: '1201', note: '24/7 phone line, anonymous. There is also a chat on the ERAN website.'},
+      {name: 'NATAL — trauma helpline', contact: '1-800-363-363', tel: '1800363363', note: 'Free helpline for trauma related to national events.'},
       {name: '"Nefesh Achat", support line for veterans', contact: '*8944', tel: '*8944', note: '24/7, by the Defense Ministry with NATAL.'},
       {name: 'Emergency', contact: 'MDA 101, Police 100', tel: '101', note: 'If you or someone else is in immediate danger.'},
       {name: 'Amit program', contact: 'App', note: 'Therapy and wellness workshops for discharged soldiers.'},
