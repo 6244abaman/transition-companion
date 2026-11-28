@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const PUBLIC_FILES = [
-  'index.html', 'indexH.html', 'my-journey.html', 'skills-business.html',
+  'index.html', 'indexH.html', 'my-journey.html', 'skills-business.html', 'admin.html',
   'onboarding.css', 'onboarding.js', 'chat-history.js', 'companion-home.js', 'companion-home.css',
   'companion-plus.js', 'tools-plus.js', 'safe-dom.js', 'illustrations.js', 'pdf-maker.js', 'cv-builder.js', 'interview-sim.js', 'profile-analyzer.js', 'momentum-sans-regular.ttf', 'momentum-sans-bold.ttf', 'momentum-sans-OFL.txt', 'companion-plus.css', 'knowledge-base.js', 'knowledge-base-data.js', 'knowledge-base-full.json', 'journey-plus.js', 'journey-plus.css',
   'momentum-theme.css', 'benefits-updates.js', 'benefits-updates.css', 'benefits-updates.json',
