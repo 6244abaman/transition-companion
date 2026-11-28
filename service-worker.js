@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v56-stats";
+const CACHE = "tc-v57-legal";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -45,7 +45,8 @@ const APP_FILES = [
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png",
-  "./apple-touch-icon.png"
+  "./apple-touch-icon.png",
+  "./legal.html"
 ];
 
 const APP_PATHS = new Set(APP_FILES.map(file => new URL(file, self.location.href).pathname));

@@ -18,7 +18,8 @@ const publicFiles = new Set([
   'journey-store.js', 'journey-backup.js', 'journey-reminders.js', 'journey-rights.js',
   'journey-sync.js', 'journey-tools-ui.js', 'life-skills-ui.js', 'my-journey.js',
   'manifest.json', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
-  'icon-512.png', 'companion-mentor.jpeg'
+  'icon-512.png', 'companion-mentor.jpeg',
+  'legal.html'
 ]);
 const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.txt':'text/plain', '.png':'image/png', '.jpeg':'image/jpeg', '.webmanifest':'application/manifest+json', '.ttf':'font/ttf'};
 const server = http.createServer(async (req, res) => {
