@@ -186,14 +186,46 @@
     ['welcome', 'chat', 'composer'].forEach(id => { if ($(id)) $(id).hidden = true; });
     hub.hidden = true;
   }
+  /* Motion (Nov 2026): native-feeling transitions where the browser supports them, plain swaps elsewhere. */
+  const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'reduce'; } catch (_) { return false; } };
+  let lastTapped = null;
+  document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('.plus-slim, .plus-home-btn, .plus-tool, .plus-kit, .plus-tile, .plus-right-card, .plus-today'); lastTapped = t || null; }, true);
+  function withTransition(update, back) {
+    if (!document.startViewTransition || reduceMotion()) { update(); return; }
+    const root = document.documentElement;
+    root.classList.toggle('vt-back', !!back);
+    const src = !back && lastTapped && document.contains(lastTapped) ? lastTapped : null;
+    if (src) src.style.viewTransitionName = 'mp-card';
+    try {
+      const vt = document.startViewTransition(() => {
+        if (src) src.style.viewTransitionName = '';
+        update();
+        if (src) { const head = page.querySelector('.plus-head'); if (head && !page.hidden) head.style.viewTransitionName = 'mp-card'; }
+      });
+      vt.finished.finally(() => { root.classList.remove('vt-back'); const head = page.querySelector('.plus-head'); if (head) head.style.viewTransitionName = ''; });
+    } catch (_) { if (src) src.style.viewTransitionName = ''; update(); }
+    lastTapped = null;
+  }
+  function haptic(ms) { try { if (navigator.vibrate && !reduceMotion()) navigator.vibrate(ms || 10); } catch (_) {} }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.plus-today-check, .plus-mood button, [data-haptic], .plus-check input, .plus-wiz-next')) haptic(10); }, true);
   function showPage(id, push = true) {
+    const sameNow = !push && pageStack[pageStack.length - 1] === id && !page.hidden;
+    if (sameNow) { showPageNow(id, push); return; }
+    withTransition(() => showPageNow(id, push), false);
+  }
+  function showPageNow(id, push = true) {
     if (typeof sendingUserMessage !== 'undefined' && sendingUserMessage) { toast(tr('Please wait for the reply.', 'נא להמתין לסיום התשובה.')); return; }
     if (typeof stopSpeaking === 'function') stopSpeaking();
     const render = PAGES[id]; if (!render) return;
     const sameRefresh = !push && pageStack[pageStack.length - 1] === id && !page.hidden;
-    const keepY = sameRefresh ? (document.scrollingElement || document.documentElement).scrollTop : 0;
+    const wasSheet = !page.hidden && page.classList.contains('plus-sheet');
+    const asSheet = id !== 'onboarding' && !reduceSheet() && (wasSheet || (page.hidden && hub && !hub.hidden));
+    const keepY = sameRefresh ? (asSheet ? page.scrollTop : (document.scrollingElement || document.documentElement).scrollTop) : 0;
     if (push && pageStack[pageStack.length - 1] !== id) pageStack.push(id);
-    hideScreens();
+    if (asSheet) { ['welcome', 'chat', 'composer'].forEach(k => { if ($(k)) $(k).hidden = true; }); hub.inert = true; }
+    else { hideScreens(); hub.inert = false; }
+    page.classList.toggle('plus-sheet', asSheet);
+    document.documentElement.classList.toggle('mp-sheet-open', asSheet);
     document.documentElement.classList.toggle('mp-onb', id === 'onboarding');
     page.replaceChildren();
     if (!sameRefresh) { page.classList.remove('plus-page-in'); void page.offsetWidth; page.classList.add('plus-page-in'); }
@@ -207,7 +239,8 @@
     page.append(head, h('div', {class: 'plus-inner'}, body, privacyLine()));
     page.hidden = false;
     page.dir = he() ? 'rtl' : 'ltr';
-    page.scrollTop = 0; try { document.scrollingElement.scrollTop = keepY; } catch (_) {}
+    if (asSheet) { page.scrollTop = keepY; if (!sameRefresh) page.append(h('div', {class: 'plus-sheet-grab', 'aria-hidden': 'true'})); }
+    else { page.scrollTop = 0; try { document.scrollingElement.scrollTop = keepY; } catch (_) {} }
     if (!sameRefresh) page.focus({preventScroll: true});
     setNav(id === 'help' ? 'help' : 'home');
   }
@@ -228,19 +261,44 @@
       d.append(sum, bodyBox); sec.replaceWith(d);
     });
   }
-  function hidePage() { page.hidden = true; pageStack = []; document.documentElement.classList.remove('mp-onb'); }
+  function reduceSheet() { try { return window.innerWidth > 900; } catch (_) { return false; } }
+  function hidePage() { page.hidden = true; pageStack = []; page.classList.remove('plus-sheet'); page.style.transform = ''; if (hub) hub.inert = false; document.documentElement.classList.remove('mp-onb', 'mp-sheet-open'); }
   function goBack() {
     pageStack.pop();
     let prev = pageStack.pop();
     while (prev === 'onboarding' && P.onboarded) prev = pageStack.pop();
-    if (prev) showPage(prev); else goHome();
+    withTransition(() => { if (prev) showPageNow(prev); else goHomeNow(); }, true);
   }
-  function goHome() {
+  function goHome() { if (page.hidden) { goHomeNow(); return; } withTransition(goHomeNow, true); }
+  function goHomeNow() {
     hidePage();
     if (window.CompanionHome) window.CompanionHome.show();
     renderHome(); setNav('home');
     if (hub && !hub.hidden) { hub.classList.remove('plus-page-in'); void hub.offsetWidth; hub.classList.add('plus-page-in'); }
   }
+  (function gestures() {
+    let sx = 0, sy = 0, mode = '', active = false;
+    page.addEventListener('touchstart', e => {
+      if (page.hidden || e.touches.length !== 1) return;
+      const t = e.touches[0], w = window.innerWidth, rtl = page.dir === 'rtl';
+      sx = t.clientX; sy = t.clientY; active = true; mode = '';
+      const fromEdge = rtl ? sx > w - 28 : sx < 28;
+      const onGrab = page.classList.contains('plus-sheet') && page.scrollTop <= 0 && (e.target.closest('.plus-head') || sy - page.getBoundingClientRect().top < 64);
+      mode = fromEdge ? 'edge' : onGrab ? 'drag' : '';
+    }, {passive: true});
+    page.addEventListener('touchmove', e => {
+      if (!active || !mode) return;
+      const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (mode === 'drag' && dy > 0 && Math.abs(dy) > Math.abs(dx)) page.style.transform = 'translateY(' + Math.min(dy, 400) + 'px)';
+    }, {passive: true});
+    page.addEventListener('touchend', e => {
+      if (!active) return; active = false;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, rtl = page.dir === 'rtl';
+      if (mode === 'edge' && Math.abs(dx) > 70 && Math.abs(dy) < 60 && (rtl ? dx < 0 : dx > 0)) { haptic(8); goBack(); }
+      else if (mode === 'drag') { if (dy > 120) { page.style.transform = ''; haptic(8); goHome(); } else { page.style.transition = 'transform .2s ease'; page.style.transform = ''; setTimeout(() => { page.style.transition = ''; }, 220); } }
+      mode = '';
+    }, {passive: true});
+  })();
   function goChat(mode) {
     if (P.infoOnly) { showPage('rights'); return; }
     hidePage();
@@ -533,6 +591,24 @@
       answer ? h('div', {class: 'plus-qanswer', role: 'status'}, h('strong', {}, answer.question), h('p', {}, answer.answer), btn(tr('All rights & questions', 'כל הזכויות והשאלות'), () => showPage('rights'), 'plus-link')) : null);
   }
 
+  /* A living Home: the greeting follows the time of day, the first line follows where you are after discharge. */
+  function timeOfDay() { const hr = new Date().getHours(); return hr >= 5 && hr < 11 ? 'morning' : hr < 17 ? 'day' : hr < 21 ? 'evening' : 'night'; }
+  function greeting() {
+    const t = timeOfDay();
+    return t === 'morning' ? tr('Good morning', 'בוקר טוב') : t === 'day' ? tr('Hello', 'שלום') : t === 'evening' ? tr('Good evening', 'ערב טוב') : tr('Good night', 'לילה טוב');
+  }
+  function stageLine() {
+    const m = monthsSinceDischarge();
+    if (m === null) return tr('Here to make the time after the army easier.', 'כאן כדי שהתקופה שאחרי הצבא תהיה קלה יותר.');
+    if (m === 0) return tr('Your first month as a civilian. No pressure, one step at a time.', 'החודש הראשון באזרחות. בלי לחץ, צעד אחד בכל פעם.');
+    if (m === 1) return tr('A month after discharge. Time to check the grant arrived.', 'חודש אחרי השחרור. זה הזמן לבדוק שהמענק נכנס.');
+    if (m < 6) return tr('A few months out. A good time to choose a direction.', 'כמה חודשים בחוץ. זמן טוב לבחור כיוון.');
+    if (m < 12) return tr('Half a year out. What is your next big step?', 'חצי שנה אחרי. מה הצעד הגדול הבא שלך?');
+    if (m < 24) return tr('Over a year out. Worth checking what is still valid for you.', 'יותר משנה אחרי. כדאי לבדוק מה עוד בתוקף בשבילך.');
+    return tr('Two years and more. Your deposit and study options are still here.', 'שנתיים ויותר. הפיקדון והלימודים עדיין כאן בשבילך.');
+  }
+  function applyTimeOfDay() { const r = document.documentElement; ['morning', 'day', 'evening', 'night'].forEach(k => r.classList.toggle('mp-tod-' + k, k === timeOfDay())); }
+  applyTimeOfDay(); setInterval(applyTimeOfDay, 10 * 60 * 1000);
   let lastHomeRender = 0;
   function renderHome() {
     lastHomeRender = performance.now();
@@ -542,7 +618,8 @@
     plusHome.dir = he() ? 'rtl' : 'ltr';
     $('plusLegacySummary').textContent = tr('More options', 'אפשרויות נוספות');
     plusHome.append(
-      h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, tr('Hello', 'שלום') + (P.name ? ' ' + P.name : '')),
+      h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
+      h('p', {class: 'plus-hello-line'}, stageLine()),
       h('p', {class: 'plus-hello-sub'}, tr('How are you feeling today?', 'איך אתה מרגיש היום?')),
       moodRow()
     );
