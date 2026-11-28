@@ -1715,7 +1715,9 @@ async function sendUser(text){
   try {
     // Practice Mode lasts only for this page session (reset on load) or until "Try the real AI again".
     if (S.practice) throw new Error("practice");
-    out = await askModel(crypto.randomUUID());
+    const aiT0=Date.now();
+    try{out = await askModel(crypto.randomUUID());}catch(e){try{if(window.MomentumStats)window.MomentumStats.ai(e&&e.canceled?'canceled':(!navigator.onLine?'offline':/timeout|abort/i.test(String(e&&(e.name+' '+e.message)))?'timeout':'error'),Date.now()-aiT0);}catch(_){}throw e;}
+    try{if(window.MomentumStats)window.MomentumStats.ai('ok',Date.now()-aiT0);}catch(_){}
   } catch (err) {
     if (err.canceled) { hideThinking(); if(err.sent){pushMsg("system",S.lang==="he"?"השיתוף העתידי הופסק. ביטול ההסכמה אינו מבטל מידע שכבר נשלח.":"Future sharing stopped. Withdrawal does not undo information already sent.");return;} pushMsg("system",S.lang==="he"?"השיתוף בוטל. השאלה נשארה במכשיר ולא נשלחה.":"Sharing canceled. Your question stayed on this device and was not sent."); return; }
     if (!CONFIG.ALLOW_PRACTICE_FALLBACK) { hideThinking(); pushMsg("system", L().sendFail); return; }

@@ -452,7 +452,7 @@
     const t = todayStr(), today = P.moods.find(m => m.d === t);
     const card = h('div', {class: 'plus-mood-card', role: 'group', 'aria-label': tr('How do you feel today?', 'איך אתה מרגיש היום?')},
       MOODS.map(m => h('button', {type: 'button', class: 'plus-mood-item', 'aria-pressed': String(!!today && today.v === m.v), onclick: () => {
-        P.moods = [...P.moods.filter(x => x.d !== t), {d: t, v: m.v, note: (today && today.note) || ''}].slice(-90); store();
+        try { if (window.MomentumStats) window.MomentumStats.track('mood', String(m.v)); } catch (_) {} P.moods = [...P.moods.filter(x => x.d !== t), {d: t, v: m.v, note: (today && today.note) || ''}].slice(-90); store();
         moodOpen = true; renderHome();
       }}, face(m), h('span', {class: 'plus-mood-label'}, he() ? m.he : m.en))));
     return h('div', {class: 'plus-mood-wrap'}, card, today && moodOpen ? moodResponse(today) : (today ? h('button', {type: 'button', class: 'plus-mood-again', onclick: () => { moodOpen = true; renderHome(); }}, tr('What can help today?', 'מה יכול לעזור היום?')) : null));
@@ -917,7 +917,7 @@
       const faces = MOODS.map(m => face(m));
       const row = h('div', {class: 'plus-mood', role: 'group', 'aria-label': tr('Mood from 1 to 5', 'מצב רוח מ-1 עד 5')});
       faces.forEach((f, i) => row.append(h('button', {type: 'button', class: 'plus-mood-btn', 'aria-pressed': String(todays && todays.v === i + 1), 'aria-label': String(i + 1), onclick: () => {
-        P.moods = [...P.moods.filter(m => m.d !== t), {d: t, v: i + 1}].slice(-90); store(); showPage('feel', false);
+        try { if (window.MomentumStats) window.MomentumStats.track('mood', String(i + 1)); } catch (_) {} P.moods = [...P.moods.filter(m => m.d !== t), {d: t, v: i + 1}].slice(-90); store(); showPage('feel', false);
         if (false) toast(tr('Thank you for sharing. Human help is below.', 'תודה ששיתפת. עזרה אנושית נמצאת למטה.'));
       }}, f)));
       put(wrap, section(tr('Quick check (optional)', 'בדיקה קצרה (לא חובה)'), row, todays ? moodResponse(todays) : null, moodTrend(),
@@ -1281,6 +1281,7 @@
     return key;
   }
   async function invite() {
+    try { if (window.MomentumStats) window.MomentumStats.track('share', 'app'); } catch (_) {}
     const url = new URL(edition() === 'he' ? './indexH.html' : './index.html', location.href).href;
     const data = {title: tr('Momentum Companion', 'המלווה של מומנטום'), text: tr('A companion for discharged soldiers: rights, work, studies and support.', 'מלווה לחיילים משוחררים: זכויות, עבודה, לימודים ותמיכה.'), url};
     try { if (navigator.share) { await navigator.share(data); return; } } catch (_) { return; }

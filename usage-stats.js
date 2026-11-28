@@ -31,8 +31,10 @@
   /* ---------- Queue ---------- */
   let queue = new Map();
   const onceThisPage = new Set();
+  const started = Date.now(); let screens = 1;
   function track(event, key, opts) {
     if (!allowed()) return;
+    if (event === 'page') screens++;
     key = key == null ? '-' : String(key).slice(0, 60);
     const id = event + '\u0001' + key;
     if (opts && opts.once) { if (onceThisPage.has(id)) return; onceThisPage.add(id); }
@@ -67,12 +69,52 @@
   function presence() {
     const d = new Date(), today = d.toISOString().slice(0, 10), week = isoWeek(d), month = today.slice(0, 7);
     const s = lsGet(STATE_KEY) || {};
-    if (s.day !== today) { track('active_day', s.seen ? 'return' : 'new'); s.day = today; s.seen = 1;
+    if (!s.seen) track('source', source());
+    if (s.day !== today) { track('active_day', s.seen ? 'return' : 'new');
+      if (!s.first) s.first = today;
+      track('age', ageBucket(s.first, today)); s.day = today; s.seen = 1;
       const standalone = (matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-      track('display', standalone ? 'standalone' : 'browser'); }
+      track('display', standalone ? 'standalone' : 'browser');
+      track('os', os());
+      prefs().forEach(p => track('pref', p)); }
     if (s.week !== week) { track('active_week'); s.week = week; }
     if (s.month !== month) { track('active_month'); s.month = month; }
     s.q = [...queue]; lsSet(STATE_KEY, s);
+  }
+
+  /* The device keeps only its own first-visit date, to report "back after N days" as a bucket. */
+  function ageBucket(first, today) {
+    const d = Math.round((Date.parse(today) - Date.parse(first)) / 86400000);
+    return d <= 0 ? 'd0' : d < 7 ? 'd1_6' : d < 30 ? 'w1_4' : d < 90 ? 'm1_3' : 'm3plus';
+  }
+  function os() {
+    const ua = navigator.userAgent || '';
+    return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(ua) ? 'android'
+      : /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : /Linux|CrOS/.test(ua) ? 'linux' : 'other';
+  }
+  /* Where the first visit came from, as a category only (never the full address). */
+  function source() {
+    let p = ''; try { p = (new URL(location.href).searchParams.get('utm_source') || '').toLowerCase(); } catch (_) {}
+    let host = ''; try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (_) {}
+    const t = p + ' ' + host;
+    const known = [['whatsapp', /whatsapp|wa\.me/], ['facebook', /facebook|fb\.|messenger/], ['instagram', /instagram/], ['tiktok', /tiktok/],
+      ['telegram', /telegram|t\.me/], ['google', /google/], ['x', /(^|\s|\.)x\.com|twitter|t\.co/], ['linkedin', /linkedin|lnkd/], ['email', /mail|outlook/]];
+    const hit = known.find(([, re]) => re.test(t));
+    return hit ? hit[0] : (!host || host === location.hostname) && !p ? 'direct' : 'other';
+  }
+  function prefs() {
+    let P = {}; try { P = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}') || {}; } catch (_) {}
+    const out = [P.theme === 'dark' ? 'theme_dark' : 'theme_light'];
+    if (P.infoOnly) out.push('info_only');
+    if (P.reduceMotion || P.motion === 'reduce') out.push('motion_reduce');
+    if (P.textSize && P.textSize !== 'normal') out.push('text_large');
+    if (P.onboarded) out.push('onboarded');
+    return out;
+  }
+  /* AI reply outcome and waiting time, in buckets. */
+  function ai(outcome, ms) {
+    track('ai', ['ok', 'error', 'timeout', 'canceled', 'offline'].includes(outcome) ? outcome : 'error');
+    if (outcome === 'ok' && ms >= 0) track('ai_time', ms < 5000 ? 'lt5' : ms < 15000 ? '5_15' : ms < 30000 ? '15_30' : 'gt30');
   }
 
   /* ---------- Chat topic: classified on the device, only the category is sent ---------- */
@@ -101,6 +143,21 @@
       track('link', u.hostname.replace(/^www\./, '').toLowerCase());
       const card = a.closest('.plus-sch'); if (card) { const n = card.querySelector('.plus-sch-top strong'); if (n) track('sch', n.textContent.trim().slice(0, 60)); }
     }, true);
+    document.addEventListener('click', e => {
+      const t = e.target.closest && e.target.closest('#btnVoice, #btnMic, .plus-today-check, [data-voice], .voice-btn');
+      if (!t) return;
+      if (t.id === 'btnMic') track('voice', 'listen');
+      else if (t.classList.contains('plus-today-check')) { if (t.getAttribute('aria-pressed') !== 'true') track('today', 'done'); }
+      else track('voice', 'speak');
+    }, true);
+    const searched = new Set();
+    document.addEventListener('input', e => {
+      const i = e.target;
+      if (!i || i.type !== 'search' || !i.value || i.value.length < 2) return;
+      const key = (i.id || (i.closest('[id]') && i.closest('[id]').id) || 'search').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 30) || 'search';
+      if (searched.has(key)) return; searched.add(key); setTimeout(() => searched.delete(key), 60000);
+      track('search', /^[a-zA-Z]/.test(key) ? key : 's' + key);
+    }, true);
     document.addEventListener('toggle', e => {
       const d = e.target; if (d && d.open && d.matches && d.matches('details[data-right]')) track('right', d.getAttribute('data-right'));
     }, true);
@@ -112,8 +169,21 @@
       errors++; track('error', (f.pathname.split('/').pop() || 'page').slice(0, 40) + ':' + (e.lineno || 0));
     });
     root.addEventListener('appinstalled', () => track('install'));
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(true); });
-    root.addEventListener('pagehide', () => flush(true));
+    root.addEventListener('offline', () => track('offline', '-', {once: true}));
+    if (navigator.onLine === false) track('offline', '-', {once: true});
+    root.addEventListener('load', () => setTimeout(() => {
+      try { const n = performance.getEntriesByType('navigation')[0]; const ms = n && n.loadEventEnd > 0 ? n.loadEventEnd : 0;
+        if (ms) track('perf', ms < 2000 ? 'fast' : ms < 5000 ? 'ok' : ms < 10000 ? 'slow' : 'very_slow'); } catch (_) {}
+    }, 0));
+    let sessionDone = false;
+    function endSession() {
+      if (sessionDone) return; sessionDone = true;
+      const min = (Date.now() - started) / 60000;
+      track('session', min < 1 ? 'lt1' : min < 5 ? '1_5' : min < 15 ? '5_15' : 'gt15');
+      track('depth', screens <= 1 ? '1' : screens <= 3 ? '2_3' : screens <= 7 ? '4_7' : '8plus');
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { endSession(); flush(true); } else sessionDone = false; });
+    root.addEventListener('pagehide', () => { endSession(); flush(true); });
     setInterval(() => flush(false), FLUSH_MS);
   }
 
@@ -131,8 +201,8 @@
   }
   function details() {
     const items = he()
-      ? ['באילו מסכים ונושאים משתמשים (למשל "זכויות", "קורות חיים").', 'נושא כללי של שאלה בצ\'אט, בלי הטקסט עצמו.', 'אם האתר בעברית או באנגלית, ובנייד או במחשב.', 'תקלות טכניות.', 'לא נשלחים שם, פרטי שירות, תוכן שיחות, פרטי המסע או מזהה כלשהו.']
-      : ['Which screens and topics are used (for example "rights", "CV").', 'The general topic of a chat question, never the text.', 'Hebrew or English, phone or computer.', 'Technical errors.', 'No name, service details, chat content, Journey details or any identifier is sent.'];
+      ? ['באילו מסכים, כלים ונושאים משתמשים (למשל "זכויות", "קורות חיים").', 'נושא כללי של שאלה בצ\'אט, בלי הטקסט עצמו, ואם תשובת ה-AI הצליחה וכמה זמן לקחה.', 'מצב הרוח שבחרת (1 עד 5), כמספר בלבד.', 'שפה, סוג מכשיר ומערכת הפעלה, מאיפה הגעת בפעם הראשונה (למשל וואטסאפ), וכמה זמן עבר מהביקור הראשון.', 'מהירות טעינה, אורך ביקור ותקלות טכניות.', 'לא נשלחים שם, פרטי שירות, תוכן שיחות, פרטי המסע או מזהה כלשהו.']
+      : ['Which screens, tools and topics are used (for example "rights", "CV").', 'The general topic of a chat question, never the text, and whether the AI reply worked and how long it took.', 'The mood you picked (1 to 5), as a number only.', 'Language, device type and operating system, where your first visit came from (for example WhatsApp), and how long since your first visit.', 'Loading speed, visit length and technical errors.', 'No name, service details, chat content, Journey details or any identifier is sent.'];
     return el('details', {}, el('summary', {}, tr('What is counted?', 'מה נספר?')), el('ul', {}, items.map(t => el('li', {}, t))));
   }
   function decide(status) {
@@ -189,5 +259,5 @@
     if (allowed()) { restoreQueue(); presence(); }
     root.addEventListener('load', () => setTimeout(maybeAsk, 6000));
   }
-  root.MomentumStats = {track, flush, settings, ask, topicOf, enabled: () => enabled, consent};
+  root.MomentumStats = {track, flush, settings, ask, topicOf, ai, enabled: () => enabled, consent};
 })(window);

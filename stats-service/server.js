@@ -38,7 +38,22 @@ const EVENTS = {
   sim: ["start", "done"],
   skills: ["start", "done", "add_cv", "all36"],
   journey: ["open", "add_goals", "add_actions", "add_education", "add_cvs", "add_skills", "done_goals", "done_actions", "done_education", "pdf", "share"],
-  error: /^[a-z0-9_.-]{1,40}:\d{1,6}$/i
+  error: /^[a-z0-9_.-]{1,40}:\d{1,6}$/i,
+  mood: ["1", "2", "3", "4", "5"],
+  today: ["done"],
+  share: ["app"],
+  voice: ["speak", "listen"],
+  search: /^[a-zA-Z][a-zA-Z0-9_-]{1,29}$/,
+  ai: ["ok", "error", "timeout", "canceled", "offline"],
+  ai_time: ["lt5", "5_15", "15_30", "gt30"],
+  perf: ["fast", "ok", "slow", "very_slow"],
+  offline: ["-"],
+  session: ["lt1", "1_5", "5_15", "gt15"],
+  depth: ["1", "2_3", "4_7", "8plus"],
+  source: ["direct", "whatsapp", "facebook", "instagram", "tiktok", "telegram", "google", "x", "linkedin", "email", "other"],
+  os: ["ios", "android", "windows", "mac", "linux", "other"],
+  age: ["d0", "d1_6", "w1_4", "m1_3", "m3plus"],
+  pref: ["theme_dark", "theme_light", "info_only", "motion_reduce", "text_large", "onboarded"]
 };
 const LANGS = new Set(["he", "en"]);
 const DEVICES = new Set(["mobile", "tablet", "desktop"]);

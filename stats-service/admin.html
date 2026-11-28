@@ -366,6 +366,35 @@ dialog.dlg::backdrop{background:rgb(30 21 17/42%);-webkit-backdrop-filter:blur(5
   .gd :is(.metric,.panel,.lane,.dock,button,.stage){border:1px solid CanvasText}
   .dock a[aria-current="page"]{border:2px solid Highlight}
 }
+
+/* Language switch, like the app's עב / EN pill */
+.langsw{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--inner);gap:2px}
+.langsw button{min-width:40px;min-height:38px;border:0;border-radius:999px;background:transparent;font-size:12.5px;font-weight:800;padding:0 10px}
+.langsw button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
+.gate-top{display:flex;justify-content:flex-end;margin:-10px -6px 6px}
+.chart{direction:inherit}
+.tip{direction:inherit}
+.bars5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:6px}
+.bars5 div{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.bars5 i{display:block;width:70%;max-width:34px;border-radius:7px 7px 3px 3px;background:var(--series);transform-origin:center bottom}
+.bars5 span{font-size:11px;color:var(--muted);font-weight:700;text-align:center;line-height:1.2}
+.bars5 b{font-size:11.5px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{border-radius:12px;background:var(--inner);padding:9px 10px}
+.kpi span{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.kpi strong{display:block;font-size:20px;font-weight:800;margin-top:3px;letter-spacing:-.02em}
+html[dir="ltr"] .dock-side{right:auto;left:-24px}
+html[dir="ltr"] .dtip{right:auto;left:calc(100% + 8px)}
+html[dir="ltr"] .ind{inset:0 auto auto 0}
+html[dir="ltr"] .fill{transform-origin:left center}
+html[dir="ltr"] .xax{margin:9px 0 0 42px}
+html[dir="ltr"] .reveal{animation-name:revealL}
+@keyframes revealL{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+html[dir="ltr"] .prompt{animation-name:typeL}
+@keyframes typeL{from{clip-path:inset(0 100% 0 0)}}
+html[dir="ltr"] .tbl th:first-child{border-radius:8px 0 0 8px}html[dir="ltr"] .tbl th:last-child{border-radius:0 8px 8px 0}
+html[dir="ltr"] .ib .dot{inset:9px 9px auto auto}
+@media (max-width:760px){.top{grid-template-columns:minmax(0,1fr) auto}.langsw button{min-height:36px;min-width:36px;padding:0 8px}}
 </style>
 </head>
 <body>
@@ -373,13 +402,14 @@ dialog.dlg::backdrop{background:rgb(30 21 17/42%);-webkit-backdrop-filter:blur(5
   <div class="scene" aria-hidden="true"></div>
   <main class="gate" id="gate" hidden>
     <section class="gate-card glass" id="gateCard" aria-labelledby="gateTitle">
+      <div class="gate-top" id="gateLang"></div>
       <div class="gate-mark" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-      <h1 id="gateTitle">מבט צוות</h1>
-      <p>אזור פנימי לצוות המלווה. הסיסמה נבדקת בשרת.</p>
+      <h1 id="gateTitle"></h1>
+      <p id="gateText"></p>
       <form id="gateForm" autocomplete="off">
-        <label class="sr" for="pw">סיסמה</label>
-        <input id="pw" type="password" autocomplete="current-password" placeholder="סיסמה" required>
-        <button class="btn" type="submit">כניסה</button>
+        <label class="sr" for="pw" id="pwLabel"></label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+        <button class="btn" type="submit" id="gateBtn"></button>
         <div class="err" id="gateErr" role="alert"></div>
       </form>
     </section>
@@ -391,11 +421,39 @@ dialog.dlg::backdrop{background:rgb(30 21 17/42%);-webkit-backdrop-filter:blur(5
 'use strict';
 var root=document.getElementById('gd'),gate=document.getElementById('gate'),appEl=document.getElementById('app');
 var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var THEME_KEY='momentum-admin-theme';
+var THEME_KEY='momentum-admin-theme',LANG_KEY='momentum-admin-lang';
 function lget(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
-/* ---------- Server calls ---------- */
+/* ---------- Language ---------- */
+var LANG=lget(LANG_KEY)==='en'?'en':'he';
+function T(he,en){return LANG==='en'?en:he}
+function L(pair){return pair?(LANG==='en'?pair[1]:pair[0]):''}
+function applyLang(){
+  var h=document.documentElement;h.lang=LANG;h.dir=LANG==='en'?'ltr':'rtl';
+  document.title=T('מבט צוות · המלווה','Team overview · Companion');
+  nf=new Intl.NumberFormat(LANG==='en'?'en-US':'he-IL');
+}
+function langSwitch(onChange){
+  var w=el('div',{class:'langsw',role:'group','aria-label':T('שפה','Language')});
+  [['he','עב'],['en','EN']].forEach(function(o){
+    w.appendChild(el('button',{type:'button',lang:o[0],'aria-pressed':LANG===o[0]?'true':'false',onclick:function(){
+      if(LANG===o[0])return;LANG=o[0];lset(LANG_KEY,LANG);applyLang();onChange();
+    }},[o[1]]));
+  });
+  return w;
+}
+function paintGate(){
+  document.getElementById('gateTitle').textContent=T('מבט צוות','Team overview');
+  document.getElementById('gateText').textContent=T('אזור פנימי לצוות המלווה. הסיסמה נבדקת בשרת.','Internal area for the Companion team. The password is checked on the server.');
+  document.getElementById('pwLabel').textContent=T('סיסמה','Password');
+  document.getElementById('pw').placeholder=T('סיסמה','Password');
+  document.getElementById('gateBtn').textContent=T('כניסה','Sign in');
+  document.getElementById('gateErr').textContent='';
+  var g=document.getElementById('gateLang');g.innerHTML='';g.appendChild(langSwitch(paintGate));
+}
+
+/* ---------- Server ---------- */
 function api(path,opts){
   opts=opts||{};
   return fetch('/admin/api/'+path,{method:opts.method||'GET',credentials:'same-origin',
@@ -408,16 +466,16 @@ document.getElementById('gateForm').addEventListener('submit',function(e){
   err.textContent='';
   api('login',{method:'POST',body:{password:input.value}}).then(function(r){
     if(r.ok){input.value='';showApp();return}
-    err.textContent=r.__status===429?'יותר מדי ניסיונות. נסה שוב בעוד רבע שעה.':r.__status===503?'הסיסמה עוד לא הוגדרה בשרת (ADMIN_PASSWORD_HASH).':'הסיסמה לא נכונה.';
+    err.textContent=r.__status===429?T('יותר מדי ניסיונות. נסה שוב בעוד רבע שעה.','Too many attempts. Try again in 15 minutes.'):r.__status===503?T('הסיסמה עוד לא הוגדרה בשרת (ADMIN_PASSWORD_HASH).','No password is set on the server yet (ADMIN_PASSWORD_HASH).'):T('הסיסמה לא נכונה.','Wrong password.');
     input.select();card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
-  }).catch(function(){err.textContent='אין חיבור לשרת.'});
+  }).catch(function(){err.textContent=T('אין חיבור לשרת.','Cannot reach the server.')});
 });
-function showGate(){appEl.hidden=true;appEl.innerHTML='';gate.hidden=false;document.getElementById('pw').focus()}
+function showGate(){appEl.hidden=true;appEl.innerHTML='';gate.hidden=false;paintGate();document.getElementById('pw').focus()}
 function showApp(){gate.hidden=true;appEl.hidden=false;build()}
 function logout(){api('logout',{method:'POST'}).finally(showGate)}
 
 /* ---------- Helpers ---------- */
-var NS='http://www.w3.org/2000/svg';
+var NS='http://www.w3.org/2000/svg',nf=new Intl.NumberFormat('he-IL');
 function el(tag,attrs,kids){
   var n=document.createElement(tag);
   if(attrs)for(var k in attrs){var v=attrs[k];if(v==null||v===false)continue;
@@ -432,28 +490,34 @@ var ICONS={
   trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
   bars:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   funnel:'<path d="M3 4h18l-7 9v6l-4 2v-8z"/>',
-  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  gauge:'<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
   moon:'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
   lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',
   cap:'<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
   chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',
   heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
   route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
   up:'<path d="M7 17 17 7M8 7h9v9"/>',down:'<path d="M7 7l10 10M17 8v9H8"/>',
-  arrowL:'<path d="M19 12H5M12 19l-7-7 7-7"/>',chev:'<path d="m15 18-6-6 6-6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  arrow:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
   dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',alert:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
-  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   call:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
   file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
   shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
-  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  mic:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',
+  wifi:'<path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-2.4-1.6M12 20h.01"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'
 };
-function ic(name){var s=document.createElementNS(NS,'svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=ICONS[name]||'';return s}
-var nf=new Intl.NumberFormat('he-IL');
+function ic(name){var s=document.createElementNS(NS,'svg');s.setAttribute('class','i');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML=ICONS[name]||'';
+  if(name==='arrow'&&LANG==='en')s.style.transform='scaleX(-1)';return s}
 function fmt(v,f){if(f==='pct')return (isFinite(v)?v:0).toFixed(0)+'%';return nf.format(Math.round(v||0))}
 function counter(value,format){
   var vis=el('span',{'aria-hidden':'true','data-count':value,'data-format':format||'n',text:fmt(reduced?value:0,format)});
@@ -463,50 +527,70 @@ function runCounters(scope){
   var nodes=scope.querySelectorAll('[data-count]');
   if(reduced){nodes.forEach(function(n){n.textContent=fmt(+n.dataset.count,n.dataset.format)});return}
   var start=performance.now();
-  nodes.forEach(function(n,i){var target=+n.dataset.count,f=n.dataset.format,delay=90+i*18,dur=700;
+  nodes.forEach(function(n,i){var target=+n.dataset.count,f=n.dataset.format,delay=90+Math.min(i,20)*18,dur=700;
     (function step(t){var p=Math.min(1,Math.max(0,(t-start-delay)/dur));n.textContent=fmt(target*(1-Math.pow(1-p,3)),f);if(p<1)requestAnimationFrame(step)})(start)});
 }
-var enterK=0;function enter(n){n.classList.add('enter');n.style.setProperty('--k',enterK++);return n}
+var enterK=0;function enter(n){n.classList.add('enter');n.style.setProperty('--k',Math.min(enterK++,14));return n}
 
 /* ---------- Labels ---------- */
-var PAGE_LABEL={feel:'איך אני מרגיש',distress:'לא מרגיש בסדר',rights:'זכויות',practical:'עבודה, לימודים וכסף',money:'כסף',work:'עבודה',interview:'טיפים לראיון',
-  studies:'לימודים',travel:'טיולים',family:'משפחה',onboarding:'מסך פתיחה',help:'הגדרות ועזרה',tools:'הכלים שלי',cv:'קורות חיים',interviewsim:'סימולטור ראיון',
-  profile:'פרופיל חוזקות',deadlines:'המועדים שלי',deposit:'מתכנן פיקדון',scholarships:'מלגות',afterlist:'הרשימה אחרי השחרור',glossary:'מילון מונחים',
-  fieldquiz:'שאלון תחומים',contacts:'טלפונים',grantplan:'מתכנן מענק',clear:'מחיקת נתונים'};
-var RIGHT_LABEL={discharge_grant:'מענק שחרור',personal_deposit:'פיקדון אישי',tax_credit_points:'נקודות זיכוי במס',bituach_leumi_exemption:'פטור מדמי ביטוח לאומי',
-  preferred_work_grant:'מענק עבודה מועדפת',public_transport_free:'תחבורה ציבורית חינם',arnona:'הנחה בארנונה',unemployment:'דמי אבטלה'};
-var CALL_LABEL={'1201':'ער"ן','1-800-363-363':'נט"ל','*8944':'נפש אחת','*5266':'האגף לחיילים משוחררים','*6050':'ביטוח לאומי','1111':'פניות הציבור צה"ל','101':'מד"א','100':'משטרה'};
-var TOPIC_LABEL={rights:'זכויות',money:'כסף',work:'עבודה',studies:'לימודים',mind:'בריאות נפשית',other:'אחר'};
+var PAGE_LABEL={feel:['איך אני מרגיש','How I feel'],distress:['לא מרגיש בסדר','Not feeling okay'],rights:['זכויות','Rights'],practical:['עבודה, לימודים וכסף','Work, studies & money'],
+  money:['כסף','Money'],work:['עבודה','Work'],interview:['טיפים לראיון','Interview tips'],studies:['לימודים','Studies'],travel:['טיולים','Travel'],family:['משפחה','Family'],
+  onboarding:['מסך פתיחה','Onboarding'],help:['הגדרות ועזרה','Settings & help'],tools:['הכלים שלי','My tools'],cv:['קורות חיים','CV'],interviewsim:['סימולטור ראיון','Interview simulator'],
+  profile:['פרופיל חוזקות','Strengths profile'],deadlines:['המועדים שלי','My dates'],deposit:['מתכנן פיקדון','Deposit planner'],scholarships:['מלגות','Scholarships'],
+  afterlist:['הרשימה אחרי השחרור','After-discharge list'],glossary:['מילון מונחים','Glossary'],fieldquiz:['שאלון תחומים','Field quiz'],contacts:['טלפונים','Phone numbers'],
+  grantplan:['מתכנן מענק','Grant planner'],clear:['מחיקת נתונים','Delete data']};
+var RIGHT_LABEL={discharge_grant:['מענק שחרור','Discharge grant'],personal_deposit:['פיקדון אישי','Personal deposit'],tax_credit_points:['נקודות זיכוי במס','Tax credit points'],
+  bituach_leumi_exemption:['פטור מדמי ביטוח לאומי','National Insurance exemption'],preferred_work_grant:['מענק עבודה מועדפת','Preferred work grant'],
+  public_transport_free:['תחבורה ציבורית חינם','Free public transport'],arnona:['הנחה בארנונה','Arnona discount'],unemployment:['דמי אבטלה','Unemployment benefit']};
+var CALL_LABEL={'1201':['ער"ן','ERAN'],'1-800-363-363':['נט"ל','NATAL'],'*8944':['נפש אחת','Nefesh Achat'],'*5266':['האגף לחיילים משוחררים','Discharged Soldiers Division'],
+  '*6050':['ביטוח לאומי','National Insurance'],'1111':['פניות הציבור צה"ל','IDF inquiries'],'101':['מד"א','MDA'],'100':['משטרה','Police']};
+var TOPIC_LABEL={rights:['זכויות','Rights'],money:['כסף','Money'],work:['עבודה','Work'],studies:['לימודים','Studies'],mind:['בריאות נפשית','Mental health'],other:['אחר','Other']};
 var TOPIC_TONE={rights:'coral',money:'ochre',work:'teal',studies:'sky',mind:'plum',other:'ink'};
-function label(map,k){return map[k]||k}
+var SOURCE_LABEL={direct:['ישיר','Direct'],whatsapp:['וואטסאפ','WhatsApp'],facebook:['פייסבוק','Facebook'],instagram:['אינסטגרם','Instagram'],tiktok:['טיקטוק','TikTok'],
+  telegram:['טלגרם','Telegram'],google:['גוגל','Google'],x:['X / טוויטר','X / Twitter'],linkedin:['לינקדאין','LinkedIn'],email:['מייל','Email'],other:['אחר','Other']};
+var OS_LABEL={ios:['iPhone / iPad','iPhone / iPad'],android:['אנדרואיד','Android'],windows:['Windows','Windows'],mac:['Mac','Mac'],linux:['Linux','Linux'],other:['אחר','Other']};
+var AGE_LABEL={d0:['ביום הראשון','First day'],d1_6:['1 עד 6 ימים','1-6 days'],w1_4:['1 עד 4 שבועות','1-4 weeks'],m1_3:['1 עד 3 חודשים','1-3 months'],m3plus:['3 חודשים ומעלה','3+ months']};
+var SESSION_LABEL={lt1:['פחות מדקה','Under 1 min'],'1_5':['1 עד 5 דקות','1-5 min'],'5_15':['5 עד 15 דקות','5-15 min'],gt15:['מעל 15 דקות','Over 15 min']};
+var DEPTH_LABEL={'1':['מסך אחד','1 screen'],'2_3':['2 עד 3 מסכים','2-3 screens'],'4_7':['4 עד 7 מסכים','4-7 screens'],'8plus':['8 מסכים ומעלה','8+ screens']};
+var PERF_LABEL={fast:['מהירה (עד 2 שניות)','Fast (under 2 s)'],ok:['סבירה (2 עד 5)','OK (2-5 s)'],slow:['איטית (5 עד 10)','Slow (5-10 s)'],very_slow:['איטית מאוד (10+)','Very slow (10 s+)']};
+var AITIME_LABEL={lt5:['עד 5 שניות','Under 5 s'],'5_15':['5 עד 15 שניות','5-15 s'],'15_30':['15 עד 30 שניות','15-30 s'],gt30:['מעל 30 שניות','Over 30 s']};
+var AI_LABEL={ok:['הצליחו','Succeeded'],error:['שגיאה','Error'],timeout:['זמן ההמתנה עבר','Timed out'],canceled:['בוטלו','Canceled'],offline:['בלי אינטרנט','Offline']};
+var PREF_LABEL={theme_dark:['מצב כהה','Dark mode'],theme_light:['מצב בהיר','Light mode'],info_only:['"מידע בלבד"','Information only'],motion_reduce:['פחות תנועה','Reduced motion'],text_large:['טקסט גדול','Large text'],onboarded:['סיימו פתיחה','Finished onboarding']};
+var SEARCH_LABEL={plusRightsSearch:['חיפוש בזכויות','Rights search']};
+var MOOD_LABEL=[['קשה מאוד','Very hard'],['קשה','Hard'],['ככה','So-so'],['טוב','Good'],['מצוין','Great']];
+function label(map,k){return map[k]?L(map[k]):k}
 
 /* ---------- Data model ---------- */
 var D=null,state={view:'command',days:30};
 function model(raw){
   var tot={},prev={},daily={},days=[];
   raw.rows.forEach(function(r){var d=r[0],e=r[1],k=r[2],n=r[3];
-    (tot[e]=tot[e]||{})[k]=((tot[e]||{})[k]||0)+n;
+    var t=tot[e]=tot[e]||{};t[k]=(t[k]||0)+n;
     var dd=daily[d]=daily[d]||{};(dd[e]=dd[e]||{})[k]=(dd[e][k]||0)+n;});
   raw.prev.forEach(function(r){(prev[r[0]]=prev[r[0]]||{})[r[1]]=r[2]});
   // Charts start on the first day that has data, so a new service does not show weeks of zeros.
   var first=raw.firstDay&&raw.firstDay>raw.from?raw.firstDay:raw.from;
   var start=new Date(first+'T12:00:00Z'),end=new Date(raw.to+'T12:00:00Z');
   for(var x=start;x<=end;x=new Date(x.getTime()+86400000))days.push(x.toISOString().slice(0,10));
-  return {raw:raw,tot:tot,prev:prev,daily:daily,days:days,
-    sum:function(e,k){var t=tot[e]||{};if(k!=null)return t[k]||0;var s=0;for(var q in t)s+=t[q];return s},
-    psum:function(e,k){var t=prev[e]||{};if(k!=null)return t[k]||0;var s=0;for(var q in t)s+=t[q];return s},
-    keys:function(e){var t=tot[e]||{};return Object.keys(t).map(function(k){return{key:k,v:t[k]}}).sort(function(a,b){return b.v-a.v})},
-    series:function(e,k){return days.map(function(d){var x=(daily[d]||{})[e]||{};if(k!=null)return x[k]||0;var s=0;for(var q in x)s+=x[q];return s})},
-    empty:raw.rows.length===0};
+  var m={raw:raw,tot:tot,prev:prev,daily:daily,days:days,empty:raw.rows.length===0};
+  m.sum=function(e,k){var t=tot[e]||{};if(k!=null)return t[k]||0;var s=0;for(var q in t)s+=t[q];return s};
+  m.psum=function(e,k){var t=prev[e]||{};if(k!=null)return t[k]||0;var s=0;for(var q in t)s+=t[q];return s};
+  m.keys=function(e){var t=tot[e]||{};return Object.keys(t).map(function(k){return{key:k,v:t[k]}}).sort(function(a,b){return b.v-a.v})};
+  m.series=function(e,k){return days.map(function(d){var x=(daily[d]||{})[e]||{};if(k!=null)return x[k]||0;var s=0;for(var q in x)s+=x[q];return s})};
+  var dev={},lang={};raw.split.forEach(function(x){lang[x[0]]=(lang[x[0]]||0)+x[2];dev[x[1]]=(dev[x[1]]||0)+x[2]});
+  tot._device=dev;tot._lang=lang;
+  return m;
 }
-function change(cur,prv){if(!prv)return cur?'חדש':null;var c=(cur-prv)/prv*100;return (c>=0?'+':'−')+Math.abs(c).toFixed(0)+'%'}
-function shortDay(d){var p=d.split('-');return (+p[2])+'.'+(+p[1])}
-/* Long periods are grouped by week so charts stay readable. */
+function change(cur,prv){if(!prv)return cur?T('חדש','New'):null;var c=(cur-prv)/prv*100;return (c>=0?'+':'−')+Math.abs(c).toFixed(0)+'%'}
+function chg(e,k){return change(D.sum(e,k),D.psum(e,k))}
+function shortDay(d){var p=d.split('-');return LANG==='en'?(+p[1])+'/'+(+p[2]):(+p[2])+'.'+(+p[1])}
+function weekly(){return D.days.length>31}
 function bucket(values){
-  if(D.days.length<=31)return{labels:D.days.map(shortDay),values:values};
+  if(!weekly())return{labels:D.days.map(shortDay),values:values};
   var labels=[],out=[];for(var i=0;i<values.length;i+=7){labels.push(shortDay(D.days[i]));out.push(values.slice(i,i+7).reduce(function(a,b){return a+b},0))}
   return{labels:labels,values:out};
 }
+function pct(a,b){return b?a/b*100:0}
 
 /* ---------- Building blocks ---------- */
 function panel(title,sub,action,body,cls){
@@ -514,8 +598,9 @@ function panel(title,sub,action,body,cls){
 }
 function metric(title,icon,value,opt){
   opt=opt||{};var cap=[];
-  if(opt.change){var neg=opt.change.charAt(0)==='−';cap.push(el('span',{class:'delta','data-attn':(opt.attn?!neg:neg)?'true':null},[opt.change!=='חדש'?ic(neg?'down':'up'):null,opt.change]))}
-  cap.push(el('span',{text:opt.detail||'לעומת התקופה הקודמת'}));
+  if(opt.change){var neg=opt.change.charAt(0)==='−';var bad=opt.lowerIsBetter?!neg&&opt.change!==T('חדש','New'):neg;
+    cap.push(el('span',{class:'delta','data-attn':bad?'true':null},[/^[+−]/.test(opt.change)?ic(neg?'down':'up'):null,opt.change]))}
+  cap.push(el('span',{text:opt.detail||T('לעומת התקופה הקודמת','vs previous period')}));
   return enter(el('article',{class:'metric','data-tone':opt.tone||null},[
     el('div',{class:'mh'},[el('span',{text:title}),el('span',{class:'micon'},[ic(icon)])]),
     el('strong',{class:'mv'},[counter(value,opt.format)]),el('div',{class:'mc'},cap)]));
@@ -527,12 +612,12 @@ function legend(entries,toggle){
     return el('button',{type:'button','aria-pressed':en.on?'true':'false',onclick:function(){toggle(en.id,this)}},kids);
   }));
 }
-function emptyNote(t){return el('p',{class:'empty',text:t||'עוד אין נתונים לתקופה הזו.'})}
+function emptyNote(t){return el('p',{class:'empty',text:t||T('עוד אין נתונים לתקופה הזו.','No data for this period yet.')})}
 function stackChart(items,labels,tones,title){
   var max=Math.max.apply(null,items.map(function(i){return i.a+i.b}).concat([1]))*1.11;
   var readout=el('span',{class:'readout','aria-live':'polite'}),every=Math.ceil(items.length/8);
   var cols=items.map(function(it,idx){
-    var bar=el('span',{class:'bar grow-y',style:'height:'+((it.a+it.b)/max*100)+'%;--k:'+idx},[el('i',{'data-tone':tones[1],style:'flex-grow:'+it.b}),el('i',{'data-tone':tones[0],style:'flex-grow:'+it.a})]);
+    var bar=el('span',{class:'bar grow-y',style:'height:'+((it.a+it.b)/max*100)+'%;--k:'+Math.min(idx,20)},[el('i',{'data-tone':tones[1],style:'flex-grow:'+it.b}),el('i',{'data-tone':tones[0],style:'flex-grow:'+it.a})]);
     function show(){cols.forEach(function(c){c.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');readout.textContent=it.label+' · '+fmt(it.a+it.b)}
     var b=el('button',{type:'button',class:'col','aria-pressed':'false','aria-label':it.label+': '+fmt(it.a)+' '+labels[0]+', '+fmt(it.b)+' '+labels[1],onmouseenter:show,onfocus:show,onclick:show},[
       el('span',{class:'col-t','aria-hidden':'true'},[bar]),el('span',{class:'col-l','aria-hidden':'true',text:idx%every===0?it.label:''})]);
@@ -544,31 +629,32 @@ function stackChart(items,labels,tones,title){
 function curve(pts){return pts.reduce(function(p,pt,i){if(!i)return 'M '+pt[0]+' '+pt[1];var pr=pts[i-1],m=(pt[0]+pr[0])/2;return p+' C '+m+' '+pr[1]+', '+m+' '+pt[1]+', '+pt[0]+' '+pt[1]},'')}
 function niceMax(v){if(v<=4)return 4;var p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;var n=m<=1?1:m<=2?2:m<=4?4:m<=5?5:10;var r=n*p;return r%4?r*(m<=2?2:1):r}
 function lineChart(labels,series,opt){
-  opt=opt||{};var H=204,W=600;
+  opt=opt||{};var H=204,W=600,rtl=LANG!=='en';
   var vis=series.filter(function(s){return!s.off});
-  var max=niceMax(Math.max.apply(null,[].concat.apply([1],(vis.length?vis:series).map(function(s){return s.v})))*1.1);
+  var max=opt.max||niceMax(Math.max.apply(null,[].concat.apply([1],(vis.length?vis:series).map(function(s){return s.v})))*1.1);
   var n=Math.max(1,labels.length-1);
-  function pts(v){return v.map(function(val,i){return[W-i*W/n,H-val/max*H]})}
+  function X(i){return rtl?W-i*W/n:i*W/n}
+  function pts(v){return v.map(function(val,i){return[X(i),H-val/max*H]})}
   var ticks=[max,max*.75,max*.5,max*.25,0];
   var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,preserveAspectRatio:'none','aria-hidden':'true'});
   ticks.forEach(function(t,i){svg.appendChild(sv('line',{class:'gl',x1:0,x2:W,y1:H*i/4,y2:H*i/4}))});
   var g=sv('g',{class:'reveal'});
   if(opt.area){var id='f'+Math.random().toString(36).slice(2,8),d=curve(pts(series[0].v));
     svg.appendChild(sv('defs',null,[sv('linearGradient',{id:id,x1:0,x2:0,y1:0,y2:1},[sv('stop',{offset:0,'stop-color':'var(--teal)','stop-opacity':'.30'}),sv('stop',{offset:1,'stop-color':'var(--teal)','stop-opacity':'.02'})])]));
-    g.appendChild(sv('path',{d:d+' L 0 '+H+' H '+W+' Z',fill:'url(#'+id+')'}))}
+    g.appendChild(sv('path',{d:d+' L '+X(series[0].v.length-1)+' '+H+' L '+X(0)+' '+H+' Z',fill:'url(#'+id+')'}))}
   series.forEach(function(s){g.appendChild(sv('path',{class:'path','data-tone':s.tone,'data-off':s.off?'true':'false',d:curve(pts(s.v))}))});
   svg.appendChild(g);var cursor=sv('g');svg.appendChild(cursor);
   var tip=el('div',{class:'tip',hidden:true});
   var plot=el('div',{class:'plot',onmouseleave:function(){cursor.innerHTML='';tip.hidden=true}},[svg]);
-  function show(i){cursor.innerHTML='';var x=W-i*W/n;cursor.appendChild(sv('line',{class:'cursor',x1:x,x2:x,y1:0,y2:H}));
+  function show(i){cursor.innerHTML='';var x=X(i);cursor.appendChild(sv('line',{class:'cursor',x1:x,x2:x,y1:0,y2:H}));
     tip.innerHTML='';tip.appendChild(el('strong',{text:labels[i]}));
     series.forEach(function(s){if(s.off)return;cursor.appendChild(sv('circle',{cx:x,cy:H-s.v[i]/max*H,r:4,fill:'var(--series)','data-tone':s.tone}));
-      tip.appendChild(el('span',null,[el('span',null,[el('i',{'data-tone':s.tone}),s.label]),el('b',{text:fmt(s.v[i])})]))});
-    tip.style.setProperty('--x',(100-i/n*100)+'%');tip.hidden=false}
-  plot.appendChild(el('div',{class:'zones'},labels.map(function(l,i){return el('button',{type:'button','aria-label':l+', '+series.filter(function(s){return!s.off}).map(function(s){return s.label+' '+fmt(s.v[i])}).join(', '),onmouseenter:function(){show(i)},onfocus:function(){show(i)},onclick:function(){show(i)}})})));
+      tip.appendChild(el('span',null,[el('span',null,[el('i',{'data-tone':s.tone}),s.label]),el('b',{text:fmt(s.v[i],opt.format)})]))});
+    tip.style.setProperty('--x',(x/W*100)+'%');tip.hidden=false}
+  plot.appendChild(el('div',{class:'zones'},labels.map(function(l,i){return el('button',{type:'button','aria-label':l+', '+series.filter(function(s){return!s.off}).map(function(s){return s.label+' '+fmt(s.v[i],opt.format)}).join(', '),onmouseenter:function(){show(i)},onfocus:function(){show(i)},onclick:function(){show(i)}})})));
   plot.appendChild(tip);
   var step=Math.ceil(labels.length/8);
-  return el('figure',{class:'chart','aria-label':opt.title||''},[el('div',{class:'line-main'},[el('div',{class:'yax','aria-hidden':'true'},ticks.map(function(t){return el('span',{text:t?fmt(t):'0'})})),plot]),
+  return el('figure',{class:'chart','aria-label':opt.title||''},[el('div',{class:'line-main'},[el('div',{class:'yax','aria-hidden':'true'},ticks.map(function(t){return el('span',{text:t?fmt(t,opt.format):'0'})})),plot]),
     el('div',{class:'xax','aria-hidden':'true'},labels.map(function(l,i){return el('span',{text:i%step===0||i===labels.length-1?l:''})}))]);
 }
 function ring(mix,total,names,tones,unit){
@@ -587,220 +673,288 @@ function ring(mix,total,names,tones,unit){
     [el('span',null,[el('i',{'data-tone':tones[i],'aria-hidden':'true'}),names[i]]),el('span',{class:'track','aria-hidden':'true'},[el('i',{class:'fill grow-x','data-tone':tones[i],style:'width:'+r+'%;--k:'+i})]),el('strong',{text:r.toFixed(0)+'%'})])});
   return el('div',{class:'ring-wrap'},[el('div',{class:'ring'},[svg,el('div',{class:'ring-c'},[big,small])]),el('div',{class:'mix'},btns)]);
 }
-function split(event,keys,names,tones,unit){
-  var vals=keys.map(function(k){return D.sum(event,k)}),t=vals.reduce(function(a,b){return a+b},0);
+var TONES=['coral','ink','teal','ochre','sky','plum'];
+function split(event,keys,map,unit){
+  var list=keys?keys.map(function(k){return{key:k,v:D.sum(event,k)}}).filter(function(x){return x.v}):D.keys(event);
+  list=list.slice(0,6);var t=list.reduce(function(a,b){return a+b.v},0);
   if(!t)return emptyNote();
-  return ring(vals.map(function(v){return v/t*100}),t,names,tones,unit);
+  return ring(list.map(function(x){return x.v/t*100}),t,list.map(function(x){return label(map||{},x.key)}),TONES,unit||T('ביקורים','visits'));
 }
 function rank(items,tone,map,limit){
-  items=items.slice(0,limit||10);
+  items=items.filter(function(x){return x.v}).slice(0,limit||10);
   if(!items.length)return emptyNote();
   var max=items[0].v||1;
   return el('ol',{class:'rank'},items.map(function(it,i){
-    return el('li',null,[el('span',{class:'n',text:i+1}),el('span',{class:'nm'},[el('b',{text:map?label(map,it.key):it.key,title:it.key}),el('span',{class:'track','aria-hidden':'true'},[el('i',{class:'fill grow-x','data-tone':tone,style:'width:'+(it.v/max*100)+'%;--k:'+i})])]),el('span',{class:'v'},[counter(it.v)])]);
+    var name=it.label||(map?label(map,it.key):it.key);
+    return el('li',null,[el('span',{class:'n',text:i+1}),el('span',{class:'nm'},[el('b',{text:name,title:it.key}),el('span',{class:'track','aria-hidden':'true'},[el('i',{class:'fill grow-x','data-tone':tone,style:'width:'+(it.v/max*100)+'%;--k:'+i})])]),el('span',{class:'v'},[counter(it.v)])]);
   }));
 }
+function ordered(event,keys,map){return keys.map(function(k){return{key:k,label:label(map,k),v:D.sum(event,k)}})}
 function funnel(steps,tone){
   var first=steps[0].v||0;
-  if(!first&&!steps.some(function(s){return s.v}))return emptyNote();
+  if(!steps.some(function(s){return s.v}))return emptyNote();
   return el('ol',{class:'rank funnel'},steps.map(function(s,i){
-    var pct=first?s.v/first*100:0;
-    return el('li',null,[el('span',{class:'n',text:i+1}),el('span',{class:'nm'},[el('b',{text:s.label}),el('span',{class:'track','aria-hidden':'true'},[el('i',{class:'fill grow-x','data-tone':tone,style:'width:'+Math.min(100,pct)+'%;--k:'+i})])]),
-      el('span',{class:'v'},[counter(s.v),i?el('small',{text:' · '+pct.toFixed(0)+'%'}):null])]);
+    var p=first?s.v/first*100:0;
+    return el('li',null,[el('span',{class:'n',text:i+1}),el('span',{class:'nm'},[el('b',{text:s.label}),el('span',{class:'track','aria-hidden':'true'},[el('i',{class:'fill grow-x','data-tone':tone,style:'width:'+Math.min(100,p)+'%;--k:'+i})])]),
+      el('span',{class:'v'},[counter(s.v),i?el('small',{text:' · '+p.toFixed(0)+'%'}):null])]);
   }));
 }
+function care(icon,tone,title,text,action){
+  var li=el('span',{class:'li'},[ic(icon)]);
+  if(tone)li.style.cssText='color:var(--'+tone+');background:color-mix(in srgb,var(--'+tone+') 12%,var(--inner))';
+  return el('div',{class:'care'},[li,el('div',null,[el('strong',null,[title]),el('small',{text:text})]),action||null]);
+}
+function kpis(list){return el('div',{class:'kpis'},list.map(function(k){return el('div',{class:'kpi'},[el('span',{text:k[0]}),el('strong',{text:k[1]})])}))}
 
 /* ---------- Views ---------- */
 function commandView(){
-  var days=Math.max(1,D.days.length),visits=D.sum('active_day'),pv=D.psum('active_day');
-  var newU=D.sum('active_day','new'),ret=D.sum('active_day','return');
-  var doneJ=['done_goals','done_actions','done_education'].reduce(function(s,k){return s+D.sum('journey',k)},0);
+  var days=Math.max(1,D.days.length),visits=D.sum('active_day');
+  var newU=D.sum('active_day','new');
+  var doneJ=['done_goals','done_actions','done_education'].reduce(function(s,k){return s+D.sum('journey',k)},0),pdoneJ=['done_goals','done_actions','done_education'].reduce(function(s,k){return s+D.psum('journey',k)},0);
   var onbStart=D.sum('onb','step1'),onbDone=D.sum('onb','done');
-  var daily=D.days.map(function(d,i){return{label:shortDay(d),a:D.series('active_day','return')[i],b:D.series('active_day','new')[i]}});
-  if(days>31){var w=[];for(var i=0;i<daily.length;i+=7){var ch=daily.slice(i,i+7);w.push({label:ch[0].label,a:ch.reduce(function(s,x){return s+x.a},0),b:ch.reduce(function(s,x){return s+x.b},0)})}daily=w}
-  var hero=panel('ביקורים של משתמשים','משתמש שנכנס ביום מסוים נספר פעם אחת באותו יום',null,[
+  var rs=D.series('active_day','return'),ns=D.series('active_day','new');
+  var daily=D.days.map(function(d,i){return{label:shortDay(d),a:rs[i],b:ns[i]}});
+  if(weekly()){var w=[];for(var i=0;i<daily.length;i+=7){var ch=daily.slice(i,i+7);w.push({label:ch[0].label,a:ch.reduce(function(s,x){return s+x.a},0),b:ch.reduce(function(s,x){return s+x.b},0)})}daily=w}
+  var c=change(visits,D.psum('active_day'));
+  var hero=panel(T('ביקורים של משתמשים','User visits'),T('משתמש שנכנס ביום מסוים נספר פעם אחת באותו יום','Each person counts once per day they visit'),null,[
     el('div',{class:'hero-n'},[counter(visits)]),
-    el('div',{class:'mc',style:'margin-top:7px'},[change(visits,pv)?el('span',{class:'delta','data-attn':change(visits,pv).charAt(0)==='−'?'true':null},[change(visits,pv)]):null,el('span',{text:'לעומת '+state.days+' הימים שלפני'})]),
-    el('div',{class:'hero-actions'},[el('button',{type:'button',class:'btn',onclick:function(){go('trends')}},['למגמות',ic('arrowL')]),el('button',{type:'button',class:'btn2',onclick:function(){go('metrics')}},['למדדים',ic('arrowL')])]),
-    el('div',{class:'streams','aria-label':'פילוח'},[
-      el('div',null,[el('span',{text:'משתמשים חדשים'}),el('strong',{text:fmt(newU)})]),
-      el('div',null,[el('span',{text:'ממוצע ביום'}),el('strong',{text:fmt(visits/days)})]),
-      el('div',null,[el('span',{text:'השבוע (ייחודיים)'}),el('strong',{text:fmt(thisWeek())})])])
+    el('div',{class:'mc',style:'margin-top:7px'},[c?el('span',{class:'delta','data-attn':c.charAt(0)==='−'?'true':null},[c]):null,el('span',{text:T('לעומת '+state.days+' הימים שלפני','vs the '+state.days+' days before')})]),
+    el('div',{class:'hero-actions'},[el('button',{type:'button',class:'btn',onclick:function(){go('trends')}},[T('למגמות','Trends'),ic('arrow')]),el('button',{type:'button',class:'btn2',onclick:function(){go('audience')}},[T('לקהל','Audience'),ic('arrow')])]),
+    el('div',{class:'streams'},[
+      el('div',null,[el('span',{text:T('משתמשים חדשים','New users')}),el('strong',{text:fmt(newU)})]),
+      el('div',null,[el('span',{text:T('ממוצע ביום','Daily average')}),el('strong',{text:fmt(visits/days)})]),
+      el('div',null,[el('span',{text:T('השבוע (ייחודיים)','This week (unique)')}),el('strong',{text:fmt(thisWeek())})])])
   ]);
   var summary=enter(el('div',{class:'grid summary'},[
-    metric('כרטיסי זכויות שנפתחו','book',D.sum('right'),{change:change(D.sum('right'),D.psum('right')),tone:'teal'}),
-    metric('עניין במלגות','cap',D.sum('sch'),{change:change(D.sum('sch'),D.psum('sch'))}),
-    metric('שאלות בצ\'אט','chat',D.sum('chat'),{change:change(D.sum('chat'),D.psum('chat'))}),
-    metric('צעדים במסע שהושלמו','route',doneJ,{change:change(doneJ,['done_goals','done_actions','done_education'].reduce(function(s,k){return s+D.psum('journey',k)},0))})
+    metric(T('כרטיסי זכויות שנפתחו','Rights cards opened'),'book',D.sum('right'),{change:chg('right'),tone:'teal'}),
+    metric(T('עניין במלגות','Scholarship interest'),'cap',D.sum('sch'),{change:chg('sch')}),
+    metric(T('שאלות בצ\'אט','Chat questions'),'chat',D.sum('chat'),{change:chg('chat')}),
+    metric(T('צעדים במסע שהושלמו','Journey steps done'),'route',doneJ,{change:change(doneJ,pdoneJ)})
   ]));
-  var chart=panel('ביקורים לפי '+(days>31?'שבוע':'יום'),'חוזרים וחדשים',null,[D.sum('active_day')?stackChart(daily,['חוזרים','חדשים'],['ink','teal'],'ביקורים'):emptyNote()]);
-  var distress=D.sum('page','distress');
-  var side=el('div',{class:'grid row3'},[
-    panel('"לא מרגיש בסדר"','פתיחות של המסך, ספירה בלבד',null,[el('div',{class:'care'},[el('span',{class:'li'},[ic('heart')]),el('div',null,[
-      el('strong',null,[counter(distress),' פתיחות']),
-      el('small',{text:'בלי זהות ובלי תוכן. שיחות לקווי סיוע מהמסך: '+fmt(['1201','1-800-363-363','*8944'].reduce(function(s,k){return s+D.sum('call',k)},0))+'.'})])])]),
-    panel('מסך הפתיחה','כמה מסיימים אותו',null,[el('div',{class:'care'},[el('span',{class:'li',style:'color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,var(--inner))'},[ic('route')]),el('div',null,[
-      el('strong',{text:onbStart?Math.round(onbDone/onbStart*100)+'% מסיימים':'עוד אין נתונים'}),el('small',{text:fmt(onbDone)+' סיימו, '+fmt(D.sum('onb','skip'))+' דילגו, מתוך '+fmt(onbStart)+' שהתחילו.'})]),
-      el('button',{type:'button',class:'ib','aria-label':'למשפכים',onclick:function(){go('funnels')}},[ic('arrowL')])])]),
-    errorsPanel(true)
+  var chart=panel(weekly()?T('ביקורים לפי שבוע','Visits by week'):T('ביקורים לפי יום','Visits by day'),T('חוזרים וחדשים','Returning and new'),null,[visits?stackChart(daily,[T('חוזרים','Returning'),T('חדשים','New')],['ink','teal'],T('ביקורים','Visits')):emptyNote()]);
+  var moods=[1,2,3,4,5].map(function(k){return D.sum('mood',String(k))}),mmax=Math.max.apply(null,moods.concat([1]));
+  var moodTotal=moods.reduce(function(a,b){return a+b},0);
+  var moodPanel=panel(T('מצב רוח','Mood check-ins'),T('בחירות 1 עד 5, ספירה בלבד','Picks 1 to 5, counts only'),null,[moodTotal?el('div',{class:'bars5'},moods.map(function(v,i){
+    return el('div',null,[el('b',{text:fmt(v)}),el('i',{class:'grow-y','data-tone':['coral','coral','ochre','teal','teal'][i],style:'height:'+Math.max(3,v/mmax*80)+'%;--k:'+i}),el('span',{text:L(MOOD_LABEL[i])})])})):emptyNote()]);
+  var distress=D.sum('page','distress'),lines=['1201','1-800-363-363','*8944'].reduce(function(s,k){return s+D.sum('call',k)},0);
+  var row=el('div',{class:'grid row3'},[
+    panel(T('"לא מרגיש בסדר"','"Not feeling okay"'),T('פתיחות של המסך, ספירה בלבד','Screen openings, counts only'),null,[care('heart',null,el('span',null,[counter(distress),' ',T('פתיחות','openings')]),T('בלי זהות ובלי תוכן. לחיצות על קווי סיוע: ','No identity, no content. Help-line calls: ')+fmt(lines)+'.')]),
+    moodPanel,
+    panel(T('מסך הפתיחה','Onboarding'),T('כמה מסיימים אותו','How many finish it'),null,[care('route','teal',onbStart?Math.round(onbDone/onbStart*100)+T('% מסיימים','% finish'):T('עוד אין נתונים','No data yet'),
+      T(fmt(onbDone)+' סיימו, '+fmt(D.sum('onb','skip'))+' דילגו, מתוך '+fmt(onbStart)+' שהתחילו.',fmt(onbDone)+' finished, '+fmt(D.sum('onb','skip'))+' skipped, of '+fmt(onbStart)+' who started.'),
+      el('button',{type:'button',class:'ib','aria-label':T('לכלים ולמשפכים','Tools & funnels'),onclick:function(){go('tools')}},[ic('arrow')]))])
   ]);
-  return el('div',{class:'grid cmd'},[hero,summary,chart,side]);
+  return el('div',{class:'grid cmd'},[hero,summary,chart,row]);
 }
-function thisWeek(){ // unique this week: active_week counts since Monday of this week
+function thisWeek(){
   var today=new Date(D.raw.to+'T12:00:00Z'),dow=(today.getUTCDay()+6)%7,s=0;
   for(var i=0;i<=dow;i++){var d=new Date(today.getTime()-i*86400000).toISOString().slice(0,10);s+=((D.daily[d]||{}).active_week||{})['-']||0}
   return s;
 }
-function errorsPanel(compact){
-  var list=D.keys('error');
-  var body=list.length?(compact?[el('div',{class:'care'},[el('span',{class:'li'},[ic('alert')]),el('div',null,[el('strong',{text:fmt(D.sum('error'))+' תקלות'}),el('small',{text:'הנפוצה: '+list[0].key})])])]:[rank(list,'coral',null,12)]):[emptyNote('לא נרשמו תקלות. מצוין.')];
-  return panel('תקלות באתר',compact?'שגיאות JavaScript שנרשמו':'קובץ ושורה, בלי שום פרט על המשתמש',null,body);
-}
 function trendsView(){
   var act=bucket(D.series('active_day'));
-  var topics=['rights','money','work','studies','mind','other'].map(function(k){var b=bucket(D.series('chat',k));return{id:k,label:TOPIC_LABEL[k],tone:TOPIC_TONE[k],v:b.values,off:false}});
-  var host=el('div');function draw(){host.innerHTML='';host.appendChild(D.sum('chat')?lineChart(act.labels,topics,{title:'נושאי שאלות'}):emptyNote())}draw();
+  var topics=['rights','money','work','studies','mind','other'].map(function(k){return{id:k,label:L(TOPIC_LABEL[k]),tone:TOPIC_TONE[k],v:bucket(D.series('chat',k)).values,off:false}});
+  var host=el('div');function draw(){host.innerHTML='';host.appendChild(D.sum('chat')?lineChart(act.labels,topics,{title:T('נושאי שאלות','Question topics')}):emptyNote())}draw();
   var leg=legend(topics.map(function(t){return{id:t.id,label:t.label,tone:t.tone,on:true}}),function(id,btn){var t=topics.filter(function(x){return x.id===id})[0];
     if(!t.off&&topics.filter(function(x){return!x.off}).length===1)return;t.off=!t.off;btn.setAttribute('aria-pressed',t.off?'false':'true');draw()});
   var pages=D.keys('page').slice(0,4).map(function(p,i){return{id:p.key,label:label(PAGE_LABEL,p.key),tone:['coral','teal','ochre','sky'][i],v:bucket(D.series('page',p.key)).values}});
-  var ai=D.sum('ai_consent','granted'),aiNo=D.sum('ai_consent','declined');
+  var mood=bucket(D.series('mood')).values,moodLow=bucket(D.days.map(function(d){var x=(D.daily[d]||{}).mood||{};return (x['1']||0)+(x['2']||0)})).values;
   return el('div',{class:'grid'},[
     el('div',{class:'grid metrics'},[
-      metric('ביקורים','users',D.sum('active_day'),{change:change(D.sum('active_day'),D.psum('active_day')),tone:'teal'}),
-      metric('שאלות בצ\'אט','chat',D.sum('chat'),{change:change(D.sum('chat'),D.psum('chat'))}),
-      metric('מסכים שנפתחו','book',D.sum('page'),{change:change(D.sum('page'),D.psum('page'))}),
-      metric('אישרו AI','shield',ai+aiNo?ai/(ai+aiNo)*100:0,{format:'pct',detail:fmt(ai)+' אישרו, '+fmt(aiNo)+' סירבו'})
+      metric(T('ביקורים','Visits'),'users',D.sum('active_day'),{change:chg('active_day'),tone:'teal'}),
+      metric(T('שאלות בצ\'אט','Chat questions'),'chat',D.sum('chat'),{change:chg('chat')}),
+      metric(T('מסכים שנפתחו','Screens opened'),'book',D.sum('page'),{change:chg('page')}),
+      metric(T('שיתופי האפליקציה','App shares'),'share',D.sum('share'),{change:chg('share')})
     ]),
     el('div',{class:'grid two'},[
-      panel('ביקורים לאורך זמן',D.days.length>31?'לפי שבוע':'לפי יום',null,[D.sum('active_day')?lineChart(act.labels,[{id:'a',label:'ביקורים',tone:'teal',v:act.values}],{area:true,title:'ביקורים'}):emptyNote()]),
-      panel('המסכים המובילים לאורך זמן','4 המסכים הנפתחים ביותר',pages.length?legend(pages):null,[pages.length?lineChart(act.labels,pages,{title:'מסכים'}):emptyNote()])
+      panel(T('ביקורים לאורך זמן','Visits over time'),weekly()?T('לפי שבוע','By week'):T('לפי יום','By day'),null,[D.sum('active_day')?lineChart(act.labels,[{id:'a',label:T('ביקורים','Visits'),tone:'teal',v:act.values}],{area:true,title:T('ביקורים','Visits')}):emptyNote()]),
+      panel(T('המסכים המובילים','Top screens'),T('4 המסכים הנפתחים ביותר','The 4 most opened screens'),pages.length?legend(pages):null,[pages.length?lineChart(act.labels,pages,{title:T('מסכים','Screens')}):emptyNote()])
     ]),
-    panel('נושאי השאלות בצ\'אט','הנושא מזוהה בטלפון, הטקסט עצמו לא נשלח. לחיצה על נושא מסתירה או מציגה אותו',leg,[host])
+    panel(T('נושאי השאלות בצ\'אט','Chat question topics'),T('הנושא מזוהה בטלפון, הטקסט עצמו לא נשלח. לחיצה על נושא מסתירה או מציגה אותו','Classified on the phone; the text is never sent. Click a topic to hide or show it'),leg,[host]),
+    panel(T('מצב רוח לאורך זמן','Mood over time'),T('כל הבחירות מול "קשה" ו"קשה מאוד"','All check-ins vs "hard" and "very hard"'),legend([{label:T('כל הבחירות','All check-ins'),tone:'teal'},{label:T('קשה / קשה מאוד','Hard / very hard'),tone:'coral'}]),
+      [D.sum('mood')?lineChart(act.labels,[{id:'m',label:T('כל הבחירות','All'),tone:'teal',v:mood},{id:'l',label:T('קשה / קשה מאוד','Hard'),tone:'coral',v:moodLow}],{title:T('מצב רוח','Mood')}):emptyNote()])
   ]);
 }
-function metricsView(){
-  var calls=D.keys('call').map(function(c){return{key:c.key,v:c.v,label:label(CALL_LABEL,c.key)}});
+function contentView(){
+  var calls=D.keys('call').map(function(c){return{key:c.key,v:c.v,label:(CALL_LABEL[c.key]?L(CALL_LABEL[c.key])+' · ':'')+c.key}});
+  var searches=D.keys('search').map(function(s){return{key:s.key,v:s.v,label:SEARCH_LABEL[s.key]?L(SEARCH_LABEL[s.key]):s.key}});
   return el('div',{class:'grid'},[
     el('div',{class:'grid metrics'},[
-      metric('כרטיסי זכויות','book',D.sum('right'),{change:change(D.sum('right'),D.psum('right')),tone:'teal'}),
-      metric('עניין במלגות','cap',D.sum('sch'),{change:change(D.sum('sch'),D.psum('sch'))}),
-      metric('קישורים לאתרים רשמיים','link',D.sum('link'),{change:change(D.sum('link'),D.psum('link'))}),
-      metric('שיחות טלפון מהאפליקציה','call',D.sum('call'),{change:change(D.sum('call'),D.psum('call'))})
-    ]),
-    el('div',{class:'grid two'},[
-      panel('כרטיסי הזכויות הנפתחים ביותר','פתיחת כרטיס במסך הזכויות',null,[rank(D.keys('right'),'coral',RIGHT_LABEL)]),
-      panel('מכשירים','לפי ביקורים',null,[split('_device',['mobile','desktop','tablet'],['נייד','מחשב','טאבלט'],['coral','ink','teal'],'ביקורים')])
+      metric(T('כרטיסי זכויות','Rights cards'),'book',D.sum('right'),{change:chg('right'),tone:'teal'}),
+      metric(T('עניין במלגות','Scholarship interest'),'cap',D.sum('sch'),{change:chg('sch')}),
+      metric(T('קישורים לאתרים רשמיים','Official links opened'),'link',D.sum('link'),{change:chg('link')}),
+      metric(T('שיחות טלפון מהאפליקציה','Calls from the app'),'call',D.sum('call'),{change:chg('call')})
     ]),
     el('div',{class:'grid half'},[
-      panel('המסכים הנפתחים ביותר',null,null,[rank(D.keys('page'),'teal',PAGE_LABEL,12)]),
-      panel('עניין במלגות','לחיצה על הקישור הרשמי או שמירה במסע',null,[rank(D.keys('sch'),'teal',null,10)])
+      panel(T('כרטיסי הזכויות הנפתחים ביותר','Most opened rights cards'),T('פתיחת כרטיס במסך הזכויות','Card opened on the rights screen'),null,[rank(D.keys('right'),'coral',RIGHT_LABEL)]),
+      panel(T('המסכים הנפתחים ביותר','Most opened screens'),null,null,[rank(D.keys('page'),'teal',PAGE_LABEL,12)])
     ]),
     el('div',{class:'grid half'},[
-      panel('טלפונים שנלחצו',null,null,[rank(calls.map(function(c){return{key:c.label+' · '+c.key,v:c.v}}),'ochre',null,10)]),
-      panel('אתרים רשמיים שנפתחו',null,null,[rank(D.keys('link'),'sky',null,10)])
+      panel(T('עניין במלגות','Scholarship interest'),T('לחיצה על הקישור הרשמי או שמירה במסע','Official link clicked or saved to the Journey'),null,[rank(D.keys('sch'),'teal',null,10)]),
+      panel(T('אתרים רשמיים שנפתחו','Official sites opened'),null,null,[rank(D.keys('link'),'sky',null,10)])
     ]),
     el('div',{class:'grid half'},[
-      panel('שפה','לפי ביקורים',null,[split('_lang',['he','en'],['עברית','אנגלית'],['teal','ochre'],'ביקורים')]),
-      panel('איך פותחים','אפליקציה מותקנת מול דפדפן',null,[split('display',['standalone','browser'],['מותקנת','דפדפן'],['plum','ink'],'ביקורים')])
+      panel(T('טלפונים שנלחצו','Phone numbers pressed'),null,null,[rank(calls,'ochre',null,10)]),
+      panel(T('חיפושים','Searches'),T('כמה פעמים חיפשו, בלי מה שהוקלד','How often people searched, never what they typed'),null,[rank(searches,'plum',null,8)])
     ])
   ]);
 }
-function funnelsView(){
+function toolsView(){
   var s=function(e,k){return D.sum(e,k)};
   return el('div',{class:'grid'},[
     el('div',{class:'grid metrics'},[
-      metric('קורות חיים שהורדו','file',s('cv','pdf'),{change:change(s('cv','pdf'),D.psum('cv','pdf')),tone:'teal'}),
-      metric('ראיונות שהסתיימו','chat',s('sim','done'),{change:change(s('sim','done'),D.psum('sim','done'))}),
-      metric('שאלוני חוזקות שהושלמו','shield',s('skills','done'),{change:change(s('skills','done'),D.psum('skills','done'))}),
-      metric('PDF של המסע','dl',s('journey','pdf')+s('journey','share'),{detail:fmt(s('journey','share'))+' נשלחו ליועץ'})
+      metric(T('קורות חיים שהורדו','CVs downloaded'),'file',s('cv','pdf'),{change:chg('cv','pdf'),tone:'teal'}),
+      metric(T('ראיונות שהסתיימו','Interviews finished'),'chat',s('sim','done'),{change:chg('sim','done')}),
+      metric(T('שאלוני חוזקות שהושלמו','Strength checks done'),'shield',s('skills','done'),{change:chg('skills','done')}),
+      metric(T('צעד היום שבוצע','"Today\'s step" done'),'route',s('today','done'),{change:chg('today','done')})
     ]),
     el('div',{class:'grid half'},[
-      panel('מסך הפתיחה','מכל מי שהתחיל',null,[funnel([{label:'שלב 1, ברוכים הבאים',v:s('onb','step1')},{label:'שלב 2',v:s('onb','step2')},{label:'שלב 3',v:s('onb','step3')},{label:'שלב 4',v:s('onb','step4')},{label:'סיימו',v:s('onb','done')}],'teal')]),
-      panel('שאלון החוזקות',null,null,[funnel([{label:'התחילו (12 כישורים)',v:s('skills','start')+s('skills','all36')},{label:'ראו תוצאות',v:s('skills','done')},{label:'הוסיפו לקורות החיים',v:s('skills','add_cv')}],'coral')])
+      panel(T('מסך הפתיחה','Onboarding'),T('מכל מי שהתחיל','Of everyone who started'),null,[funnel([{label:T('שלב 1, ברוכים הבאים','Step 1, welcome'),v:s('onb','step1')},{label:T('שלב 2','Step 2'),v:s('onb','step2')},{label:T('שלב 3','Step 3'),v:s('onb','step3')},{label:T('שלב 4','Step 4'),v:s('onb','step4')},{label:T('סיימו','Finished'),v:s('onb','done')}],'teal')]),
+      panel(T('שאלון החוזקות','Strengths questionnaire'),null,null,[funnel([{label:T('התחילו','Started'),v:s('skills','start')+s('skills','all36')},{label:T('ראו תוצאות','Saw results'),v:s('skills','done')},{label:T('הוסיפו לקורות החיים','Added to CV'),v:s('skills','add_cv')}],'coral')])
     ]),
     el('div',{class:'grid half'},[
-      panel('קורות חיים',null,null,[funnel([{label:'פתחו את המסך',v:s('page','cv')},{label:'הורידו PDF',v:s('cv','pdf')}],'ochre')]),
-      panel('סימולטור הראיון',null,null,[funnel([{label:'פתחו את המסך',v:s('page','interviewsim')},{label:'התחילו ראיון',v:s('sim','start')},{label:'סיימו ראיון',v:s('sim','done')}],'sky')])
+      panel(T('קורות חיים','CV builder'),null,null,[funnel([{label:T('פתחו את המסך','Opened the screen'),v:s('page','cv')},{label:T('הורידו PDF','Downloaded PDF'),v:s('cv','pdf')}],'ochre')]),
+      panel(T('סימולטור הראיון','Interview simulator'),null,null,[funnel([{label:T('פתחו את המסך','Opened the screen'),v:s('page','interviewsim')},{label:T('התחילו ראיון','Started'),v:s('sim','start')},{label:T('סיימו ראיון','Finished'),v:s('sim','done')}],'sky')])
     ]),
     el('div',{class:'grid half'},[
-      panel('המסע שלי','רשומות שנוספו והושלמו',null,[rank([
-        {key:'יעדים שנוספו',v:s('journey','add_goals')},{key:'צעדים שנוספו',v:s('journey','add_actions')},{key:'צעדים שהושלמו',v:s('journey','done_actions')},
-        {key:'יעדים שהושגו',v:s('journey','done_goals')},{key:'לימודים שנוספו',v:s('journey','add_education')},{key:'קורות חיים שנשמרו',v:s('journey','add_cvs')}
-      ].filter(function(x){return x.v}).sort(function(a,b){return b.v-a.v}),'teal')]),
-      panel('הסכמה ל-AI',null,null,[rank([{key:'אישרו',v:s('ai_consent','granted')},{key:'סירבו',v:s('ai_consent','declined')},{key:'ביטלו אחר כך',v:s('ai_consent','withdrawn')}].filter(function(x){return x.v}),'plum')])
+      panel(T('המסע שלי','My Journey'),T('רשומות שנוספו והושלמו','Records added and completed'),null,[rank([
+        {key:'a',label:T('צעדים שנוספו','Steps added'),v:s('journey','add_actions')},{key:'b',label:T('צעדים שהושלמו','Steps completed'),v:s('journey','done_actions')},
+        {key:'c',label:T('יעדים שנוספו','Goals added'),v:s('journey','add_goals')},{key:'d',label:T('יעדים שהושגו','Goals achieved'),v:s('journey','done_goals')},
+        {key:'e',label:T('לימודים שנוספו','Studies added'),v:s('journey','add_education')},{key:'f',label:T('קורות חיים שנשמרו','CVs saved'),v:s('journey','add_cvs')},
+        {key:'g',label:T('PDF של המסע','Journey PDF'),v:s('journey','pdf')},{key:'h',label:T('נשלח ליועץ','Shared with a counselor'),v:s('journey','share')}
+      ].sort(function(a,b){return b.v-a.v}),'teal',null,8)]),
+      panel(T('הסכמות','Consent'),T('AI חיצוני','External AI'),null,[funnel([{label:T('נשאלו ואישרו','Agreed'),v:s('ai_consent','granted')},{label:T('ביטלו אחר כך','Withdrew later'),v:s('ai_consent','withdrawn')}],'plum'),
+        el('p',{class:'empty',text:T('סירבו: ','Declined: ')+fmt(s('ai_consent','declined'))})])
+    ])
+  ]);
+}
+function audienceView(){
+  var visits=D.sum('active_day');
+  var prefs=['theme_dark','text_large','info_only','motion_reduce'].map(function(k){return{key:k,label:L(PREF_LABEL[k])+' · '+fmt(pct(D.sum('pref',k),D.sum('pref','theme_dark')+D.sum('pref','theme_light')),'pct'),v:D.sum('pref',k)}});
+  return el('div',{class:'grid'},[
+    el('div',{class:'grid metrics'},[
+      metric(T('משתמשים חדשים','New users'),'users',D.sum('active_day','new'),{change:chg('active_day','new'),tone:'teal'}),
+      metric(T('ביקורים חוזרים','Return visits'),'refresh',D.sum('active_day','return'),{change:chg('active_day','return'),detail:fmt(pct(D.sum('active_day','return'),visits),'pct')+T(' מהביקורים',' of visits')}),
+      metric(T('פתחו כאפליקציה מותקנת','Opened as installed app'),'phone',D.sum('display','standalone'),{detail:fmt(pct(D.sum('display','standalone'),D.sum('display')),'pct')+T(' מהביקורים',' of visits')}),
+      metric(T('התקנות חדשות','New installs'),'dl',D.sum('install'),{change:chg('install')})
     ]),
-    errorsPanel(false)
+    el('div',{class:'grid half'},[
+      panel(T('מאיפה הגיעו','Where people came from'),T('בביקור הראשון בלבד','First visit only'),null,[split('source',null,SOURCE_LABEL,T('משתמשים','users'))]),
+      panel(T('כמה זמן אחרי הביקור הראשון','Time since first visit'),T('בכל ביקור, כדי לראות מי חוזר','At each visit, to see who comes back'),null,[funnel(ordered('age',['d0','d1_6','w1_4','m1_3','m3plus'],AGE_LABEL),'teal')])
+    ]),
+    el('div',{class:'grid half'},[
+      panel(T('מכשירים','Devices'),T('לפי ביקורים','By visits'),null,[split('_device',['mobile','desktop','tablet'],{mobile:['נייד','Phone'],desktop:['מחשב','Computer'],tablet:['טאבלט','Tablet']})]),
+      panel(T('מערכת הפעלה','Operating system'),null,null,[split('os',null,OS_LABEL)])
+    ]),
+    el('div',{class:'grid half'},[
+      panel(T('שפה','Language'),T('לפי ביקורים','By visits'),null,[split('_lang',['he','en'],{he:['עברית','Hebrew'],en:['אנגלית','English']})]),
+      panel(T('הגדרות שמשתמשים בחרו','Settings people use'),T('אחוז מהביקורים','Share of visits'),null,[rank(prefs,'ochre',null,6)])
+    ]),
+    el('div',{class:'grid half'},[
+      panel(T('אורך ביקור','Visit length'),null,null,[funnel(ordered('session',['lt1','1_5','5_15','gt15'],SESSION_LABEL),'sky')]),
+      panel(T('מסכים בביקור','Screens per visit'),null,null,[funnel(ordered('depth',['1','2_3','4_7','8plus'],DEPTH_LABEL),'plum')])
+    ])
+  ]);
+}
+function qualityView(){
+  var aiAll=D.sum('ai'),aiOk=D.sum('ai','ok');
+  var okS=bucket(D.series('ai','ok')).values,badS=bucket(D.days.map(function(d){var x=(D.daily[d]||{}).ai||{};return (x.error||0)+(x.timeout||0)+(x.offline||0)})).values,lab=bucket(D.series('ai')).labels;
+  var fast=D.sum('perf','fast')+D.sum('perf','ok');
+  return el('div',{class:'grid'},[
+    el('div',{class:'grid metrics'},[
+      metric(T('תשובות AI שהצליחו','AI replies that worked'),'zap',pct(aiOk,aiAll),{format:'pct',tone:'teal',detail:fmt(aiOk)+T(' מתוך ',' of ')+fmt(aiAll)}),
+      metric(T('תשובה תוך 15 שניות','Reply within 15 s'),'clock',pct(D.sum('ai_time','lt5')+D.sum('ai_time','5_15'),D.sum('ai_time')),{format:'pct',detail:T('מהתשובות שהצליחו','of successful replies')}),
+      metric(T('טעינה מהירה','Fast loading'),'gauge',pct(fast,D.sum('perf')),{format:'pct',detail:T('עד 5 שניות','under 5 s')}),
+      metric(T('תקלות באתר','Site errors'),'alert',D.sum('error'),{change:chg('error'),lowerIsBetter:true})
+    ]),
+    el('div',{class:'grid two'},[
+      panel(T('תשובות AI לאורך זמן','AI replies over time'),T('הצליחו מול נכשלו','Worked vs failed'),legend([{label:T('הצליחו','Worked'),tone:'teal'},{label:T('נכשלו','Failed'),tone:'coral'}]),[aiAll?lineChart(lab,[{id:'o',label:T('הצליחו','Worked'),tone:'teal',v:okS},{id:'b',label:T('נכשלו','Failed'),tone:'coral',v:badS}],{title:'AI'}):emptyNote()]),
+      panel(T('תוצאות בקשות AI','AI request outcomes'),null,null,[split('ai',['ok','error','timeout','canceled','offline'],AI_LABEL,T('בקשות','requests'))])
+    ]),
+    el('div',{class:'grid half'},[
+      panel(T('זמן המתנה לתשובת AI','AI waiting time'),null,null,[funnel(ordered('ai_time',['lt5','5_15','15_30','gt30'],AITIME_LABEL),'teal')]),
+      panel(T('מהירות טעינת האתר','Page load speed'),null,null,[funnel(ordered('perf',['fast','ok','slow','very_slow'],PERF_LABEL),'ochre')])
+    ]),
+    el('div',{class:'grid half'},[
+      panel(T('תקלות באתר','Site errors'),T('קובץ ושורה, בלי שום פרט על המשתמש','File and line, nothing about the user'),null,[rank(D.keys('error'),'coral',null,12)]),
+      panel(T('קול וחיבור','Voice and connection'),null,null,[kpis([
+        [T('הקראת תשובות','Replies read aloud'),fmt(D.sum('voice','speak'))],[T('דיבור למיקרופון','Spoke to the mic'),fmt(D.sum('voice','listen'))],
+        [T('שימוש בלי אינטרנט','Used offline'),fmt(D.sum('offline'))],[T('AI בלי אינטרנט','AI while offline'),fmt(D.sum('ai','offline'))]])])
+    ])
   ]);
 }
 
 /* ---------- Shell ---------- */
-var VIEWS=[
-  {id:'command',label:'תמונת מצב',short:'מצב',icon:'home',desc:'מה קורה באפליקציה עכשיו.'},
-  {id:'trends',label:'מגמות',short:'מגמות',icon:'trend',desc:'ביקורים, מסכים ונושאי שאלות לאורך זמן.'},
-  {id:'metrics',label:'מדדים',short:'מדדים',icon:'bars',desc:'זכויות, מלגות, טלפונים, אתרים, מכשירים ושפה.'},
-  {id:'funnels',label:'משפכים וכלים',short:'משפכים',icon:'funnel',desc:'כמה מתחילים וכמה מסיימים כל כלי.'}
-];
+function VIEWS(){return[
+  {id:'command',label:T('תמונת מצב','Overview'),short:T('מצב','Overview'),icon:'home',desc:T('מה קורה באפליקציה עכשיו.','What is happening in the app now.')},
+  {id:'trends',label:T('מגמות','Trends'),short:T('מגמות','Trends'),icon:'trend',desc:T('ביקורים, מסכים, נושאי שאלות ומצב רוח לאורך זמן.','Visits, screens, question topics and mood over time.')},
+  {id:'content',label:T('תוכן','Content'),short:T('תוכן','Content'),icon:'bars',desc:T('זכויות, מלגות, אתרים רשמיים, טלפונים וחיפושים.','Rights, scholarships, official sites, phone numbers and searches.')},
+  {id:'tools',label:T('כלים ומשפכים','Tools & funnels'),short:T('כלים','Tools'),icon:'funnel',desc:T('כמה מתחילים וכמה מסיימים כל כלי.','How many start and finish each tool.')},
+  {id:'audience',label:T('קהל','Audience'),short:T('קהל','Audience'),icon:'users',desc:T('מאיפה מגיעים, מי חוזר, מכשירים, שפה והגדרות.','Where people come from, who returns, devices, language and settings.')},
+  {id:'quality',label:T('איכות וביצועים','Quality'),short:T('איכות','Quality'),icon:'gauge',desc:T('תשובות AI, מהירות, תקלות וחיבור.','AI replies, speed, errors and connection.')}
+]}
+function viewIds(){return VIEWS().map(function(v){return v.id})}
 var shell={};
 function dock(side){
   var ind=el('span',{class:'ind','aria-hidden':'true'});
-  var nav=el('nav',{class:'dock glass '+(side?'dock-side':'dock-bottom'),'aria-label':side?'קיצורי מסכים':'מסכים'},[ind].concat(VIEWS.map(function(v){
+  var nav=el('nav',{class:'dock glass '+(side?'dock-side':'dock-bottom'),'aria-label':side?T('קיצורי מסכים','Shortcuts'):T('מסכים','Views')},[ind].concat(VIEWS().map(function(v){
     return el('a',{href:'#'+v.id,'aria-label':v.label,'data-view':v.id,onclick:function(e){if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();go(v.id)}},
       [ic(v.icon),el('span',{class:'t','aria-hidden':'true',text:v.label}),el('span',{class:'s','aria-hidden':'true',text:v.short}),side?el('span',{class:'dtip','aria-hidden':'true',text:v.label}):null]);
   })));nav._ind=ind;return nav;
 }
 function placeIndicators(){[shell.side,shell.bottom].forEach(function(nav){if(!nav)return;var cur=nav.querySelector('[aria-current="page"]');if(!cur||!cur.offsetWidth)return;
-  var ind=nav._ind,right=nav.clientWidth-cur.offsetLeft-cur.offsetWidth;ind.style.width=cur.offsetWidth+'px';ind.style.height=cur.offsetHeight+'px';
-  ind.style.transform='translate('+(-right)+'px,'+cur.offsetTop+'px)';requestAnimationFrame(function(){ind.dataset.ready='true'})})}
+  var ind=nav._ind;ind.style.width=cur.offsetWidth+'px';ind.style.height=cur.offsetHeight+'px';
+  var x=LANG==='en'?cur.offsetLeft:-(nav.clientWidth-cur.offsetLeft-cur.offsetWidth);
+  ind.style.transform='translate('+x+'px,'+cur.offsetTop+'px)';requestAnimationFrame(function(){ind.dataset.ready='true'})})}
+var ro=null;
 function build(){
   appEl.innerHTML='';
   var t=lget(THEME_KEY);if(t==='dark'||t==='light')root.dataset.theme=t;
   var themeBtn=el('button',{type:'button',class:'ib',onclick:function(){root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';lset(THEME_KEY,root.dataset.theme);syncTheme()}});
-  function syncTheme(){var dark=root.dataset.theme==='dark';themeBtn.innerHTML='';themeBtn.appendChild(ic(dark?'sun':'moon'));themeBtn.setAttribute('aria-label',dark?'מצב בהיר':'מצב כהה');themeBtn.title=themeBtn.getAttribute('aria-label')}
+  function syncTheme(){var dark=root.dataset.theme==='dark';themeBtn.innerHTML='';themeBtn.appendChild(ic(dark?'sun':'moon'));themeBtn.setAttribute('aria-label',dark?T('מצב בהיר','Light mode'):T('מצב כהה','Dark mode'));themeBtn.title=themeBtn.getAttribute('aria-label')}
   syncTheme();
   shell.updated=el('span',{class:'prompt'});
   var top=el('header',{class:'top glass'},[
-    el('div',{class:'brand'},[el('span',{class:'logo','aria-hidden':'true'},[ic('route')]),el('div',null,[el('strong',{text:'המלווה'}),el('small',{text:'מבט צוות'})])]),
-    el('button',{type:'button',class:'ask','aria-label':'רענון הנתונים',onclick:function(){load(true)}},[el('span',{class:'orb','aria-hidden':'true'}),shell.updated,ic('refresh')]),
-    el('div',{class:'actions'},[themeBtn,el('button',{type:'button',class:'ib','aria-label':'ייצוא CSV',title:'ייצוא CSV',onclick:exportCsv},[ic('dl')]),el('button',{type:'button',class:'ib','aria-label':'יציאה',title:'יציאה',onclick:logout},[ic('lock')])])
+    el('div',{class:'brand'},[el('span',{class:'logo','aria-hidden':'true'},[ic('route')]),el('div',null,[el('strong',{text:T('המלווה','Companion')}),el('small',{text:T('מבט צוות','Team overview')})])]),
+    el('button',{type:'button',class:'ask','aria-label':T('רענון הנתונים','Refresh data'),onclick:function(){load(true)}},[el('span',{class:'orb','aria-hidden':'true'}),shell.updated,ic('refresh')]),
+    el('div',{class:'actions'},[langSwitch(function(){build()}),themeBtn,el('button',{type:'button',class:'ib','aria-label':T('ייצוא CSV','Export CSV'),title:T('ייצוא CSV','Export CSV'),onclick:exportCsv},[ic('dl')]),el('button',{type:'button',class:'ib','aria-label':T('יציאה','Sign out'),title:T('יציאה','Sign out'),onclick:logout},[ic('lock')])])
   ]);
   shell.title=el('h1',{id:'vt'});shell.desc=el('p');
-  shell.period=el('div',{class:'period',role:'group','aria-label':'תקופה'},[7,30,90].map(function(d){
-    return el('button',{type:'button','data-p':d,'aria-pressed':d===state.days?'true':'false',onclick:function(){state.days=d;load(true)}},[d+' '+(d===7?'ימים':'יום')]);
+  shell.period=el('div',{class:'period',role:'group','aria-label':T('תקופה','Period')},[7,30,90].map(function(d){
+    return el('button',{type:'button','data-p':d,'aria-pressed':d===state.days?'true':'false',onclick:function(){state.days=d;load(true)}},[LANG==='en'?d+' days':d+' '+(d===7?'ימים':'יום')]);
   }));
   shell.content=el('div',{class:'content'});
-  shell.note=el('span',{class:'sample'},[el('i',{'aria-hidden':'true'}),'נתונים אמיתיים, רק ממי שהסכים לספירה האנונימית']);
+  shell.note=el('span',{class:'sample'},[el('i',{'aria-hidden':'true'}),el('span')]);
   shell.scroll=el('div',{class:'scroll'},[el('header',{class:'vhead'},[el('div',null,[shell.title,shell.desc,shell.note]),el('div',{class:'vact'},[shell.period])]),shell.content]);
   shell.side=dock(true);shell.bottom=dock(false);
   appEl.appendChild(el('div',{class:'wrap'},[top,el('div',{class:'stage-wrap'},[shell.side,el('main',{class:'stage','aria-labelledby':'vt'},[shell.scroll]),shell.bottom]),
-    el('footer',{class:'foot'},[el('span',{text:'סכומים אנונימיים בלבד'}),el('span',{text:'אזור פנימי · לא מקושר מהאפליקציה'})])]));
+    el('footer',{class:'foot'},[el('span',{text:T('סכומים אנונימיים בלבד','Anonymous totals only')}),el('span',{text:T('אזור פנימי · לא מקושר מהאפליקציה','Internal area · not linked from the app')})])]));
   state.view=fromHash();
-  if(window.ResizeObserver)new ResizeObserver(placeIndicators).observe(appEl);
+  if(window.ResizeObserver){if(ro)ro.disconnect();ro=new ResizeObserver(placeIndicators);ro.observe(appEl)}
   load(false);
 }
 function load(animate){
   shell.content.classList.add('out');
   api('stats?days='+state.days).then(function(r){
     if(r.__status===401){showGate();return}
-    if(r.__status!==200){shell.content.classList.remove('out');shell.content.innerHTML='';shell.content.appendChild(emptyNote('לא הצלחתי לטעון נתונים מהשרת. נסה לרענן.'));return}
+    if(r.__status!==200){shell.content.classList.remove('out');shell.content.innerHTML='';shell.content.appendChild(emptyNote(T('לא הצלחתי לטעון נתונים מהשרת. נסה לרענן.','Could not load data. Try refreshing.')));return}
     D=model(r);
-    // Device and language splits come from the visit counts.
-    var dev={},lang={};r.split.forEach(function(x){lang[x[0]]=(lang[x[0]]||0)+x[2];dev[x[1]]=(dev[x[1]]||0)+x[2]});
-    D.tot._device=dev;D.tot._lang=lang;
-    shell.updated.textContent='עודכן '+new Date(r.generatedAt).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' · לחיצה לרענון';
-    shell.note.lastChild.textContent=D.empty?'עוד אין נתונים. הם יופיעו אחרי שמשתמשים יסכימו לספירה האנונימית.':'נתונים אמיתיים, רק ממי שהסכים לספירה האנונימית'+(r.firstDay?' · מאז '+shortDay(r.firstDay):'');
+    shell.updated.textContent=T('עודכן ','Updated ')+new Date(r.generatedAt).toLocaleTimeString(LANG==='en'?'en-GB':'he-IL',{hour:'2-digit',minute:'2-digit'})+T(' · לחיצה לרענון',' · click to refresh');
+    shell.note.lastChild.textContent=D.empty?T('עוד אין נתונים. הם יופיעו אחרי שמשתמשים יסכימו לספירה האנונימית.','No data yet. It appears once people agree to anonymous counting.')
+      :T('נתונים אמיתיים, רק ממי שהסכים לספירה האנונימית','Real data, only from people who agreed to anonymous counting')+(r.firstDay?T(' · מאז ',' · since ')+shortDay(r.firstDay):'');
     render(animate);
-  }).catch(function(){shell.content.classList.remove('out');shell.content.innerHTML='';shell.content.appendChild(emptyNote('אין חיבור לשרת.'))});
+  }).catch(function(){shell.content.classList.remove('out');shell.content.innerHTML='';shell.content.appendChild(emptyNote(T('אין חיבור לשרת.','Cannot reach the server.')))});
 }
-function fromHash(){var h=location.hash.slice(1);return VIEWS.some(function(v){return v.id===h})?h:'command'}
+function fromHash(){var h=location.hash.slice(1);return viewIds().indexOf(h)>-1?h:'command'}
 function render(animate){
   if(!D)return;
-  var v=VIEWS.filter(function(x){return x.id===state.view})[0];
+  var v=VIEWS().filter(function(x){return x.id===state.view})[0];
   shell.title.textContent=v.label;shell.desc.textContent=v.desc;
   shell.period.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.p===state.days?'true':'false')});
   [shell.side,shell.bottom].forEach(function(nav){nav.querySelectorAll('a').forEach(function(a){if(a.dataset.view===state.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})});
   placeIndicators();enterK=0;
-  var node=state.view==='trends'?trendsView():state.view==='metrics'?metricsView():state.view==='funnels'?funnelsView():commandView();
-  shell.content.innerHTML='';shell.content.appendChild(node);
+  var V={trends:trendsView,content:contentView,tools:toolsView,audience:audienceView,quality:qualityView}[state.view]||commandView;
+  shell.content.innerHTML='';shell.content.appendChild(V());
   shell.content.classList.remove('out','in');
   if(animate&&!reduced){void shell.content.offsetWidth;shell.content.classList.add('in')}
   runCounters(shell.content);
@@ -819,12 +973,13 @@ addEventListener('popstate',function(){if(!appEl.hidden&&shell.content)change_(f
 addEventListener('hashchange',function(){if(!appEl.hidden&&shell.content)change_(fromHash())});
 function exportCsv(){
   if(!D)return;
-  var rows=[['יום','אירוע','מפתח','כמות']].concat(D.raw.rows);
+  var rows=[[T('יום','Day'),T('אירוע','Event'),T('מפתח','Key'),T('כמות','Count')]].concat(D.raw.rows);
   var text='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
   var url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
   var a=el('a',{href:url,download:'companion-usage-'+D.raw.from+'-'+D.raw.to+'.csv'});document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},0);
 }
 
+applyLang();
 api('me').then(function(r){if(r.ok)showApp();else showGate()}).catch(showGate);
 })();
 </script>
