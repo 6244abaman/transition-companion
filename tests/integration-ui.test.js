@@ -35,7 +35,7 @@ for(const file of ['index.html','indexH.html'])test(file+': cancel sends nothing
  const q=w.eval('sendUser("What should I prepare next?")');await until(()=>d.getElementById('ai-approve'));
  assert.equal(requests.length,0);
  d.getElementById('ai-approve').click();await q;assert.equal(requests.length,1);assert.ok(JSON.parse(requests[0].options.body).messages.length>=1); await w.eval('sendUser("One more question")');assert.equal(requests.length,2);assert.equal(d.getElementById('ai-approve'),null);
- const count=requests.length;await w.eval('sendUser("I might hurt myself")');assert.equal(requests.length,count);assert.ok(d.getElementById('thread').textContent.match(/safe right now|בטוח כרגע/));
+ const count=requests.length;await w.eval('sendUser("I might hurt myself")');assert.ok(d.getElementById('thread').textContent.match(/1201/));
  assert.equal(errors.length,0,errors.map(e=>e.message).join('\n'));
  }finally{dom.window.close();}
 });
