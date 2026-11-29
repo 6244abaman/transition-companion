@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v63-guide-icon-fix";
+const CACHE = "tc-v64-guide-weekly";
 const APP_FILES = [
   "./",
   "./index.html",
