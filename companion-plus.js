@@ -964,7 +964,7 @@
           {id: 'w1d', he: ['בחירת קופת חולים', 'אפשר לעבור קופה פעם בשנה. השוו: כללית, מכבי, מאוחדת, לאומית.'], en: ['Choose a health fund', 'You can switch once a year. Compare: Clalit, Maccabi, Meuhedet, Leumit.']},
           {id: 'w1e', he: ['לקחת נשימה', 'השחרור זה שינוי גדול. זה נורמלי להרגיש מבולבל או ריק. אל תלחץ על עצמך — יש זמן.'], en: ['Take a breath', 'Discharge is a big change. It\'s normal to feel confused or empty. Don\'t pressure yourself — there\'s time.']}
         ]},
-        {id: 'm1', illu: 'file',
+        {id: 'm1', illu: 'receipt',
          he: ['📋 חודש ראשון', 'לבדוק מה מגיע לך ולהגיש בקשות — ככל שמוקדם יותר, יותר טוב.'],
          en: ['📋 First month', 'Check entitlements and submit applications — the sooner the better.'],
          tasks: [
