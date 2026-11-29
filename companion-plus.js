@@ -809,7 +809,7 @@
     const RIGHT_ICON = {discharge_grant: ['banknote', 'money'], personal_deposit: ['piggy', 'money'], tax_credit_points: ['percent', 'money'], preferred_work_grant: ['briefcase', 'work'], public_transport_free: ['bus', 'transport'], arnona: ['building', 'home'], bituach_leumi_exemption: ['shield', 'health'], unemployment: ['handcoins', 'money'], income_support: ['handcoins', 'money'], mimadim_lelimudim: ['cap', 'study'], lone_soldiers_extra: ['users', 'journey']};
     const e = P.service && P.monthsServed ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
     const key = c.id === 'discharge_grant' && e && e.grant ? '≈ ' + money(e.grant) : c.id === 'personal_deposit' && e && e.deposit ? '≈ ' + money(e.deposit)
-      : c.id === 'preferred_work_grant' && KB.data.rights_and_benefits.preferred_work_grant.amount_2026_number ? money(KB.data.rights_and_benefits.preferred_work_grant.amount_2026_number) : '';
+      : c.id === 'preferred_work_grant' && KB.data.rights_and_benefits.preferred_work_grant.amount_2026_number ? money(KB.data.rights_and_benefits.preferred_work_grant.amount_2026_number) + tr(' (if eligible)', ' (בזכאות)') : '';
     const first = c.lines[0] || '';
     const details = h('details', {class: 'plus-card plus-right plus-right-fold', 'data-right': c.id},
       h('summary', {class: 'plus-right-sum'}, (RIGHT_ILLU[c.id] ? illu(RIGHT_ILLU[c.id], 44, 'plus-right-illu') : icon((RIGHT_ICON[c.id] || ['info'])[0], 'plus-right-ico topic-' + ((RIGHT_ICON[c.id] || [, 'tasks'])[1]))),
@@ -1215,9 +1215,9 @@
         : tr('up to ', 'עד ') + money(2 * (r.tax_credit_points.point_value_2026_monthly || 0)) + tr(' / month', ' לחודש');
       const items = [
         {icon: 'gift', title: r.discharge_grant.name_he, amount: valid ? (e.grant ? '≈ ' + money(e.grant) : tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה')) : money(e.grantRate) + perMonth, target: 'discharge_grant'},
-        {icon: 'coins', title: r.personal_deposit.name_he, amount: valid && e.deposit ? '≈ ' + money(e.deposit) : money(e.depositRate) + perMonth, target: 'personal_deposit'},
+        {icon: 'coins', title: r.personal_deposit.name_he, amount: valid ? (e.deposit ? '≈ ' + money(e.deposit) : tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה')) : money(e.depositRate) + perMonth, target: 'personal_deposit'},
         {icon: 'star', title: tr('Tax credit points', 'נקודות זיכוי'), amount: tax, target: 'tax_credit_points'},
-        {icon: 'briefcase', title: tr('Preferred work', 'עבודה מועדפת'), amount: money(r.preferred_work_grant.amount_2026_number || 0), target: 'preferred_work_grant'}
+        {icon: 'briefcase', title: tr('Preferred work', 'עבודה מועדפת'), amount: money(r.preferred_work_grant.amount_2026_number || 0) + tr(' if you work in an approved sector', ' אם תעבוד בענף מאושר'), target: 'preferred_work_grant'}
       ];
       cards.replaceChildren(...items.map(it => h('button', {type: 'button', class: 'plus-sum-card', onclick: () => { const el = document.querySelector('[data-right="' + it.target + '"]'); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({behavior: 'smooth', block: 'start'}); } }},
         h('span', {class: 'plus-sum-ico'}, icon(it.icon)),
@@ -1226,11 +1226,17 @@
       note.textContent = valid ? tr('This is an estimate for ' + m + ' months of service. Your exact amount is in your personal area.', 'זו הערכה לפי ' + m + ' חודשי שירות. את הסכום המדויק תראה באזור האישי.')
         : tr('Enter your months of service to see your own amounts.', 'הכנס כמה חודשים שירתת כדי לראות את הסכומים שלך.');
     };
-    const save = () => {
+    const persist = () => {
       const m = Number(months.value);
-      P.service = svc.value; P.gender = gen.value; P.monthsServed = Number.isInteger(m) && m > 0 && m <= 60 ? m : ''; store(); paint();
+      P.service = svc.value; P.gender = gen.value; P.monthsServed = Number.isInteger(m) && m > 0 && m <= 60 ? m : ''; store();
     };
-    svc.addEventListener('change', save); gen.addEventListener('change', save); months.addEventListener('input', save);
+    // Re-render the whole page so every amount below (the rights cards) recomputes
+    // from the same saved inputs — no stale numbers left from a previous calculation.
+    const rerender = () => { const cur = pageStack[pageStack.length - 1]; if (cur && !page.hidden) showPage(cur, false); else paint(); };
+    svc.addEventListener('change', () => { persist(); rerender(); });
+    gen.addEventListener('change', () => { persist(); rerender(); });
+    months.addEventListener('input', () => { persist(); paint(); });
+    months.addEventListener('change', rerender);
     paint();
     wrap.append(form, note, noteExtra, cards);
     const w = (KB.data.important_warnings || [])[0];
