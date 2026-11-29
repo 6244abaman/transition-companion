@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v87-yiud44-mimadim";
+const CACHE = "tc-v88-ai-knowledge-rule";
 const APP_FILES = [
   "./",
   "./index.html",
