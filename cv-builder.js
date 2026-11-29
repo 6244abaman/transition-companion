@@ -126,7 +126,11 @@
     /* ---------- AI polish (optional, never invents) ---------- */
     // AI "career writer": rewrites only from the facts given, suggests (never applies silently), and asks for missing real numbers.
     let suggestion = null;
-    async function polish(statusEl, mode) {
+    // Shared, prominent AI state so the loading/error is unmissable on every step.
+    let aiState = {busy: false, error: '', mode: ''};
+    const scrollToSel = sel => requestAnimationFrame(() => { const el = root && root.querySelector(sel); if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); });
+    async function polish(mode) {
+      if (aiState.busy) return;
       const c = cv(), H = c.lang === 'he';
       const system = [
         H ? 'You are a senior Israeli career counsellor who writes CVs for discharged IDF soldiers. Write in natural, professional Hebrew.' : 'You are a senior career counsellor who writes CVs for discharged Israeli soldiers. Write in natural, professional English.',
@@ -141,15 +145,21 @@
       const prompt = ['Target role: ' + (c.headline || 'not given'), 'Military role: ' + (c.milRole || ''), 'Years: ' + [c.milFrom, c.milTo].filter(Boolean).join('-'), 'People led: ' + (c.people || 'not given'),
         'Systems/equipment/processes: ' + (c.systems || 'not given'), 'Results: ' + (c.results || 'not given'), 'Free story: ' + (c.story || ''), 'Current bullets: ' + c.bullets.filter(Boolean).join(' | '),
         'Civilian jobs: ' + (c.jobs || 'none'), (window.MomentumProfile && window.MomentumProfile.aiSummary()) || '', 'Education: ' + (c.education || ''), 'Skills: ' + (c.skills || ''), 'Current summary: ' + (c.summary || ''), c.jobAd ? 'Job ad:\n' + c.jobAd.slice(0, 2500) : ''].join('\n');
-      statusEl.textContent = tr('Writing with AI (after your approval)…', 'ה-AI כותב (אחרי אישור שלך)…');
+      aiState = {busy: true, error: '', mode}; suggestion = null; paint();
+      scrollToSel('.cv-ai-loading');
       try {
         const raw = await aiText(system, prompt, 1400);
-        const json = JSON.parse((raw.match(/\{[\s\S]*\}/) || [raw])[0]);
+        const m = raw.match(/\{[\s\S]*\}/);
+        if (!m) throw new Error(tr('the AI reply was not in the expected format', 'תשובת ה-AI לא הגיעה בפורמט צפוי'));
+        const json = JSON.parse(m[0]);
         const arr = v => Array.isArray(v) ? v.map(String).map(x => x.trim()).filter(Boolean) : [];
-        suggestion = {mode, role: String(json.role || '').trim(), headline: String(json.headline || '').trim(), summary: String(json.summary || '').trim(), bullets: arr(json.bullets).slice(0, 7), skills: arr(json.skills).slice(0, 8), tips: arr(json.tips).slice(0, 4), questions: arr(json.questions).slice(0, 3)};
-        statusEl.textContent = ''; paint();
+        const sug = {mode, role: String(json.role || '').trim(), headline: String(json.headline || '').trim(), summary: String(json.summary || '').trim(), bullets: arr(json.bullets).slice(0, 7), skills: arr(json.skills).slice(0, 8), tips: arr(json.tips).slice(0, 4), questions: arr(json.questions).slice(0, 3)};
+        if (!sug.summary && !sug.bullets.length && !sug.skills.length && !sug.headline && !sug.role) throw new Error(tr('the AI did not return usable text', 'ה-AI לא החזיר טקסט שמיש'));
+        suggestion = sug; aiState = {busy: false, error: '', mode}; paint();
+        scrollToSel('.cv-ai');
       } catch (e) {
-        statusEl.textContent = e.canceled ? tr('Nothing was sent.', 'לא נשלח כלום.') : tr('Could not get AI wording: ', 'לא הצלחתי לקבל ניסוח מה-AI: ') + e.message + tr(', the civilian translator works without AI.', ', המתרגם האזרחי עובד גם בלי AI.');
+        aiState = {busy: false, mode, error: e.canceled ? tr('Nothing was sent, you canceled.', 'לא נשלח כלום, ביטלת.') : (tr('Could not reach the AI writer. ', 'לא הצלחתי להגיע לכותב ה-AI. ') + (e.message || ''))}; paint();
+        scrollToSel('.cv-ai-error');
       }
     }
     function suggestionCard() {
@@ -172,6 +182,31 @@
           btn(tr('Keep mine', 'להשאיר שלי'), () => { suggestion = null; paint(); }, 'plus-link')),
         h('p', {class: 'plus-muted'}, tr('AI can be wrong. It was told never to invent facts, still, check that every line is true.', 'AI יכול לטעות. הוא הונחה לא להמציא עובדות, ובכל זאת בדוק שכל שורה נכונה.')));
     }
+    // Prominent, unmissable loading / error state for the AI writer (replaces the old tiny status line).
+    const dots = () => [h('span', {class: 'sim-ai-dot'}), h('span', {class: 'sim-ai-dot'}), h('span', {class: 'sim-ai-dot'})];
+    function aiPanel() {
+      if (aiState.busy) {
+        return h('div', {class: 'sim-ai-loading cv-ai-loading', role: 'status', 'aria-live': 'assertive'},
+          ...dots(),
+          h('span', {}, aiState.mode === 'full'
+            ? tr('The AI is writing your CV, about 10–20 seconds…', 'ה-AI כותב את קורות החיים שלך, בערך 10–20 שניות…')
+            : tr('The AI is improving your lines…', 'ה-AI משפר את השורות שלך…')));
+      }
+      if (aiState.error) {
+        return h('div', {class: 'cv-ai-error', role: 'alert', 'aria-live': 'assertive'},
+          h('strong', {}, tr('The AI could not finish', 'ה-AI לא הצליח לסיים')),
+          h('p', {}, aiState.error),
+          h('div', {class: 'plus-row'},
+            btn(tr('Try again', 'לנסות שוב'), () => polish(aiState.mode), 'plus-btn primary'),
+            btn(tr('Close', 'סגירה'), () => { aiState = {busy: false, error: '', mode: ''}; paint(); }, 'plus-link')),
+          h('p', {class: 'plus-muted'}, tr('Your CV is safe. The civilian translator and every field still work without AI.', 'קורות החיים שלך שמורים. המתרגם האזרחי וכל השדות עובדים גם בלי AI.')));
+      }
+      return null;
+    }
+    // AI trigger that turns into a clear "working…" button while the request runs, so a click never feels dead.
+    const aiBtn = (label, mode, cls) => (aiState.busy && aiState.mode === mode)
+      ? h('button', {type: 'button', class: (cls || 'plus-btn') + ' is-busy', disabled: true, 'aria-busy': 'true'}, ...dots(), h('span', {}, tr('Writing…', 'כותב…')))
+      : btn(label, () => polish(mode), cls);
 
     /* ---------- quality check (local, instant) ---------- */
     function quality() {
@@ -217,7 +252,6 @@
     }
     function stepService() {
       const c = cv();
-      const status = h('p', {class: 'plus-muted', 'aria-live': 'polite'});
       const warn = h('p', {class: 'cv-jargon', 'aria-live': 'polite'});
       const checkJargon = () => { const j = jargonFound([c.milRole, c.results, ...c.bullets].join(' ')); warn.textContent = j.length ? tr('Military words an interviewer may not know: ', 'מילים צבאיות שמראיין אולי לא יבין: ') + j.join(', ') + tr(', press “Translate to civilian lines”.', ', לחץ על "תרגם לשורות אזרחיות".') : ''; };
       const bulletsBox = h('div', {class: 'cv-bullets'});
@@ -237,8 +271,8 @@
         field('results', tr('A result or improvement (only if true)', 'תוצאה או שיפור (רק אם זה נכון)')),
         h('div', {class: 'plus-row'},
           btn(tr('Translate to civilian lines', 'תרגם לשורות אזרחיות'), () => { if (c.milRole) c.milRole = civilian(c.milRole); c.bullets = c.bullets.map(b => pro(civilian(b))); const add = localBullets(c).filter(b => !c.bullets.includes(b)); c.bullets.push(...add); if (!add.length) toast(tr('Add a few details first', 'כדאי להוסיף קודם כמה פרטים')); store(); paintBullets(); refreshPreview(); checkJargon(); }, 'plus-btn primary'),
-          P.infoOnly ? null : btn(tr('Write it better with AI ✨', 'ה-AI ינסח לי יותר טוב ✨'), () => polish(status, 'service'), 'plus-btn cv-ai-btn')),
-        status, suggestionCard(), warn,
+          P.infoOnly ? null : aiBtn(tr('Write it better with AI ✨', 'ה-AI ינסח לי יותר טוב ✨'), 'service', 'plus-btn cv-ai-btn')),
+        aiPanel(), suggestionCard(), warn,
         (() => { const M = window.MomentumProfile; const sug = M ? M.cvBullets().map(b => pro(civilian(b))).filter(b => !c.bullets.includes(b)) : [];
           let rated = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); rated = a && a.answers ? Object.keys(a.answers).length : 0; } catch (_) {}
           const link = rated ? null : h('a', {class: 'cv-from-profile cv-skills-link', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, h('b', {}, tr('Not sure what to write?', 'לא בטוח מה לכתוב?')), h('small', {}, tr('The 5-minute strengths check turns your service into ready CV lines', 'שאלון החוזקות (5 דקות) הופך את השירות לשורות מוכנות לקורות חיים')));
@@ -261,7 +295,6 @@
       const M = window.MomentumProfile;
       const profSkills = M && M.active() ? M.skills().slice(0, 8).map(s => s.name).filter(n => !splitList(c.skills).includes(n)) : [];
       const aboutTxt = M && M.active() ? M.about() : '';
-      const status = h('p', {class: 'plus-muted', 'aria-live': 'polite'});
       return [h('h2', {class: 'cv-step-title'}, tr('Education, skills and summary', 'השכלה, כישורים ותקציר')),
         field('jobs', tr('Civilian jobs (one per line: years | job, place — what you did)', 'עבודות אזרחיות (שורה לכל אחת: שנים | תפקיד, מקום — מה עשית)'), {placeholder: tr('2022–2023 | Sales assistant, Super-Pharm — customer service and cash register', '2022–2023 | מוכר, סופר-פארם — שירות לקוחות וקופה')}, true),
         field('education', tr('Education & courses (one per line)', 'השכלה וקורסים (שורה לכל אחד)'), {placeholder: tr('Full matriculation — 2022\nFirst-aid course — 2024', 'בגרות מלאה — 2022\nקורס עזרה ראשונה — 2024')}, true),
@@ -278,8 +311,8 @@
           field('jobAd', tr('Job ad text, the AI will match your real experience to it', 'טקסט המודעה, ה-AI יתאים אליה את הניסיון האמיתי שלך'), {rows: '5'}, true)),
         P.infoOnly ? null : h('div', {class: 'cv-ai-cta'}, illu('pen', 40), h('div', {}, h('strong', {}, tr('Let AI write a professional CV from your details', 'ה-AI יכתוב לך קורות חיים מקצועיים מהפרטים שלך')),
           h('p', {}, tr('Summary, service lines and skills, like a career counsellor. Uses only what you wrote; you approve every change.', 'תקציר, שורות שירות וכישורים, כמו יועץ קריירה. רק ממה שכתבת; אתה מאשר כל שינוי.'))),
-          btn(tr('Write my CV with AI ✨', 'כתוב לי עם AI ✨'), () => polish(status, 'full'), 'plus-btn primary')),
-        status, suggestionCard(), quality()];
+          aiBtn(tr('Write my CV with AI ✨', 'כתוב לי עם AI ✨'), 'full', 'plus-btn primary')),
+        aiPanel(), suggestionCard(), quality()];
     }
     function paint() {
       const steps = [stepDetails, stepService, stepMore];
