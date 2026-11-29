@@ -544,8 +544,11 @@
     if (false) return rowCard('plus-sage', 'bag', tr('How much might I get?', 'כמה אולי מגיע לי?'), tr('Enter your months of service', 'הכנס כמה חודשים שירתת'), () => showPage('rights'));
     const e = KB.estimate(P.service, P.monthsServed, P.gender);
     if (!e || !e.grantRate) return null;
-    const value = e.grant !== null ? '≈ ' + money(e.grant) : money(e.grantRate) + tr(' per month served', ' לכל חודש שירות');
-    return slimRow('piggy', tr('My estimate: ', 'ההערכה שלי: ') + value, tr('Grant and deposit, updated ', 'מענק ופיקדון, עודכן ') + asOfLabel(e.asOf), () => showPage('rights'), 'plus-est-row');
+    const grantTxt = e.grant !== null ? '≈ ' + money(e.grant) : money(e.grantRate) + tr(' /mo', ' לחודש');
+    const depTxt = e.deposit !== null ? '≈ ' + money(e.deposit) : (e.depositRate ? money(e.depositRate) + tr(' /mo', ' לחודש') : '');
+    const title = tr('Grant ', 'מענק ') + grantTxt + (depTxt ? tr(' · Deposit ', ' · פיקדון ') + depTxt : '');
+    const sub = tr('Grant = free to use · deposit = approved purposes only · updated ', 'מענק = כסף חופשי · פיקדון = רק למטרות מאושרות · עודכן ') + asOfLabel(e.asOf);
+    return slimRow('piggy', title, sub, () => showPage('rights'), 'plus-est-row');
   }
   let todayOpen = false;
   /* One smart, dismissible nudge on Home, built only from what the user already gave the app. */
@@ -959,26 +962,26 @@
          en: ['🗓️ Week 1 — Urgent basics', 'First week: set up the civilian basics everything else depends on.'],
          tasks: [
           {id: 'w1a', he: ['חשבון בנק אזרחי', 'אם אין לך חשבון אזרחי פעיל, פתח אחד. קח תעודת זהות ותעודת שחרור. המענק והפיקדון מועברים רק לחשבון אזרחי — בלי זה הכסף תקוע.'], en: ['Civilian bank account', 'If you don\'t have an active civilian account, open one. Bring ID and discharge certificate. Grant and deposit go only to a civilian account.']},
-          {id: 'w1b', he: ['להוציא תעודת שחרור דיגיטלית', 'הורד את תעודת השחרור מאתר "מתפ"ש / אכ"א" ושמור אותה גם בטלפון וגם בענן. תצטרך אותה המון פעמים השנה.'], en: ['Save your discharge certificate', 'Download it and keep a copy on your phone and in the cloud. You\'ll need it many times this year.']},
+          {id: 'w1b', he: ['להוציא תעודת שחרור דיגיטלית', 'אפשר להוריד את תעודת השחרור מהארנק הדיגיטלי של צה"ל / האזור האישי, ולשמור עותק בטלפון ובענן. תצטרך אותה המון פעמים השנה.'], en: ['Save your discharge certificate', 'Download it from the IDF digital wallet / your personal area, and keep a copy on your phone and in the cloud. You\'ll need it many times this year.']},
           {id: 'w1c', he: ['תעודת זהות ביומטרית', 'אם יש לך רק ת"ז ישנה, הזמן ביומטרית דרך אתר רשות האוכלוסין או בסניף. חובה לרוב הפעולות הרשמיות.'], en: ['Biometric ID', 'If you only have an old ID, order a biometric one via the Population Authority site or a branch. Required for most official procedures.']},
-          {id: 'w1d', he: ['לוודא שיוך לקופת חולים', 'אחרי שחרור אתה חוזר להיות אזרח מבוטח. היכנס לאתר ביטוח לאומי וּוַדא שאתה משויך לקופה ושהסטטוס מעודכן.'], en: ['Confirm health fund', 'After discharge you return to civilian insurance. Check Bituach Leumi that you\'re assigned to a fund and status is updated.'], ext: 'bituach_leumi'},
+          {id: 'w1d', he: ['קופת חולים', 'ברוב המקרים חוזרים אוטומטית לקופה שהיית בה לפני הצבא, אין צורך לעשות כלום. אם משהו נראה לא מעודכן, אפשר לבדוק באתר ביטוח לאומי.'], en: ['Health fund', 'In most cases you return automatically to the fund you were in before the army — nothing to do. If something looks off, you can check on the Bituach Leumi site.'], ext: 'bituach_leumi'},
           {id: 'w1e', he: ['לקחת נשימה', 'השבוע הראשון מבלבל. זה נורמלי להרגיש ריק או בלי כיוון. אל תלחץ על עצמך לפתור הכל ביום אחד.'], en: ['Take a breath', 'The first week is disorienting. Feeling empty or without direction is normal. Don\'t pressure yourself to solve everything at once.']}
         ]},
         {id: 'w2', illu: 'banknote',
          he: ['💵 שבוע 2 — הכסף נכנס לתמונה', 'עכשיו מתחברים למערכות ורואים מה מגיע ומה כבר נכנס.'],
          en: ['💵 Week 2 — Money comes in', 'Connect to the systems and see what\'s due and what already arrived.'],
          tasks: [
-          {id: 'w2a', he: ['להקים חשבון באתר אגף והחיילים המשוחררים', 'זה המקום הרשמי לכל הזכויות הכספיות: מענק, פיקדון, מימושים. הזדהה והקם חשבון — הכל מתנהל משם.'], en: ['Set up your discharged-soldiers account', 'The official hub for all financial rights: grant, deposit, redemptions. Register — everything runs from there.'], link: 'rights', ext: 'personal_area'},
-          {id: 'w2b', he: ['לבדוק שהמענק נכנס', 'מענק השחרור מועבר אוטומטית לחשבון. בדוק שהוא הגיע ושהסכום תואם את מה שמופיע באתר.'], en: ['Check the grant arrived', 'The discharge grant transfers automatically. Verify it arrived and matches the amount shown on the site.'], link: 'rights', ext: 'agaf_keren'},
+          {id: 'w2a', he: ['להיכנס לאזור האישי באתר האגף והקרן לחיילים משוחררים', 'זה המקום הרשמי לכל הזכויות הכספיות: מענק, פיקדון, מימושים. הזדהה באזור האישי — הכל מתנהל משם.'], en: ['Log in to your personal area on the Discharged Soldiers Fund site', 'The official hub for all financial rights: grant, deposit, redemptions. Sign in to your personal area — everything runs from there.'], link: 'rights', ext: 'personal_area'},
+          {id: 'w2b', he: ['לבדוק שהמענק נכנס', 'מענק השחרור מועבר אוטומטית לחשבון, בדרך כלל עד 60 יום מהשחרור (חייל בודד יכול לקבל מקדמה מהר יותר). בדוק שהוא הגיע ושהסכום תואם את מה שמופיע באתר.'], en: ['Check the grant arrived', 'The discharge grant transfers automatically, usually within 60 days of discharge (a lone soldier can get an advance sooner). Verify it arrived and matches the site.'], link: 'rights', ext: 'agaf_keren'},
           {id: 'w2c', he: ['לבדוק את יתרת הפיקדון', 'הפיקדון הוא כסף נפרד שנצבר לך. היכנס ובדוק כמה יש. אל תמהר לממש — יש כללים מה מותר לשלם מהפיקדון.'], en: ['Check your deposit balance', 'The deposit is separate saved money. Log in and see the balance. Don\'t rush to use it — there are rules on what it can pay for.'], link: 'deposit', ext: 'agaf_keren'},
-          {id: 'w2d', he: ['להבין מענק מול פיקדון', 'שני דברים שונים: המענק הוא כסף חופשי שנכנס מיד. הפיקדון מיועד ללימודים/דיור/עסק (או מזומן בהמשך). חשוב לא להתבלבל.'], en: ['Grant vs. deposit', 'Two different things: the grant is free cash that arrives now. The deposit is for studies/housing/business (or cash later). Don\'t confuse them.'], link: 'money'}
+          {id: 'w2d', he: ['להבין מענק מול פיקדון', 'שני דברים שונים: המענק הוא כסף חופשי (מגיע בדרך כלל עד 60 יום) ואפשר להשתמש בו לכל מטרה, כולל טיול. הפיקדון מיועד רק למטרות מאושרות — לימודים, דיור, עסק, נהיגה, נישואין — ולא לטיול. חשוב לא להתבלבל.'], en: ['Grant vs. deposit', 'Two different things: the grant is free money (usually within 60 days), usable for anything, including travel. The deposit is only for approved purposes — studies, housing, business, driving, marriage — not travel. Don\'t confuse them.'], link: 'money'}
         ]},
         {id: 'w3', illu: 'wallet',
          he: ['📋 שבוע 3 — מיפוי זכויות', 'לראות את כל התמונה: מה עוד מגיע לך מעבר למענק.'],
          en: ['📋 Week 3 — Map your rights', 'See the full picture: what else you\'re entitled to beyond the grant.'],
          tasks: [
           {id: 'w3a', he: ['נקודות זיכוי במס הכנסה', 'משוחררים מקבלים נקודות זיכוי נוספות למשך תקופה אחרי השחרור. אם אתה מתחיל לעבוד — מלא טופס 101 ובקש אותן.'], en: ['Tax credit points', 'Discharged soldiers get extra tax credit points for a period after discharge. If you start working, fill form 101 and claim them.'], link: 'money', ext: 'taxes'},
-          {id: 'w3b', he: ['הנחות ארנונה ותחבורה', 'יש הנחות בארנונה ובתחבורה הציבורית למשוחררים. בדוק באתר הרשות המקומית שלך ובאגף מה מגיע לך.'], en: ['Arnona & transport discounts', 'There are arnona and public-transport discounts for discharged soldiers. Check your municipality and the discharge site.'], link: 'rights', ext: 'transport'},
+          {id: 'w3b', he: ['פטור ארנונה ונסיעות חינם', 'משוחררים זכאים לפטור מארנונה (עד כ-4 חודשים מהשחרור, על דירה בבעלותך או בשכירות) ולנסיעות חינם בתחבורה הציבורית למשך 12 חודשים. בדוק את התנאים ברשות המקומית ובאגף.'], en: ['Arnona exemption & free transport', 'Discharged soldiers get an arnona exemption (up to ~4 months from discharge, on an apartment you own or rent) and free public transport for 12 months. Check terms with your municipality and the department.'], link: 'rights', ext: 'transport'},
           {id: 'w3c', he: ['זכויות חייל בודד (אם רלוונטי)', 'אם היית חייל בודד, יש זכויות מורחבות גם אחרי השחרור — דיור, מימון, ליווי. אל תוותר עליהן.'], en: ['Lone-soldier rights (if relevant)', 'If you were a lone soldier, there are extended post-discharge rights — housing, funding, support. Don\'t miss them.'], link: 'rights'},
           {id: 'w3d', he: ['לרכז את כל המסמכים', 'תעודת שחרור, אישורי מענק, פרטי פיקדון — שים הכל בתיקייה אחת בטלפון/ענן. יחסוך לך כאב ראש בהמשך.'], en: ['Gather all documents', 'Discharge certificate, grant confirmations, deposit details — keep them in one folder on your phone/cloud. Saves headaches later.']}
         ]},
@@ -995,9 +998,9 @@
          en: ['📝 Month 2 — Go deeper', 'Start building: CV, budget, and checking study options.'],
          tasks: [
           {id: 'm2a', he: ['לבנות קורות חיים ראשונים', 'גם אם אתה לא מחפש עבודה עכשיו. תרגם את התפקיד הצבאי לשפה אזרחית. המלווה יכול לעזור לך לבנות אחד מאפס.'], en: ['Build a first CV', 'Even if not job hunting now. Translate your military role to civilian language. The Companion can help build one from scratch.'], link: 'work'},
-          {id: 'm2b', he: ['לתכנן תקציב מהמענק', 'המענק לא נמשך לנצח. עשה חשבון פשוט: כמה יש, כמה יוצא בחודש, לכמה זמן זה מחזיק. ככה לא מתים בהפתעות.'], en: ['Budget from the grant', 'The grant doesn\'t last forever. Simple math: how much you have, monthly spend, how long it lasts. No surprises.'], link: 'money'},
+          {id: 'm2b', he: ['לתכנן תקציב מהמענק', 'המענק לא נמשך לנצח. עשה חשבון פשוט: כמה יש, כמה יוצא בחודש, לכמה זמן זה מחזיק — כדי שלא תופתע באמצע החודש.'], en: ['Budget from the grant', 'The grant doesn\'t last forever. Simple math: how much you have, monthly spend, how long it lasts — so you aren\'t caught short mid-month.'], link: 'money'},
           {id: 'm2c', he: ['לבדוק מכינות ולימודים', 'אם לימודים על הפרק — בדוק מכינה קדם-אקדמית, תאריכי הרשמה ומימון. חלק מהמסלולים נסגרים מוקדם.'], en: ['Check mechina & studies', 'If studies are on the table — check pre-academic mechina, registration dates and funding. Some tracks close early.'], link: 'studies', ext: 'mimadim'},
-          {id: 'm2d', he: ['אם טסים: להתחיל לתכנן', 'טיול דורש תכנון: תקציב, ביטוח, יעדים, זמן. אפשר לממן טיול מאושר מהפיקדון — בדוק את התנאים מראש.'], en: ['If traveling: start planning', 'A trip needs planning: budget, insurance, destinations, timing. An approved trip can be funded from the deposit — check terms first.'], link: 'travel'}
+          {id: 'm2d', he: ['אם טסים: להתחיל לתכנן', 'טיול דורש תכנון: תקציב, ביטוח, יעדים, זמן. אפשר לממן טיול מכסף המענק (כסף חופשי), אבל לא מהפיקדון — טיול אינו אחת המטרות המאושרות שלו.'], en: ['If traveling: start planning', 'A trip needs planning: budget, insurance, destinations, timing. You can fund a trip from the grant (free money), but not from the deposit — travel is not one of its approved purposes.'], link: 'travel'}
         ]},
         {id: 'm3', illu: 'compass',
          he: ['🎯 חודש 3 — מתגבשים', 'הכיוון מתחיל להתברר. הזמן לצעדים קונקרטיים.'],
@@ -1023,7 +1026,7 @@
          tasks: [
           {id: 'y1a', he: ['רישיון נהיגה בהנחה', 'משוחררים זכאים להנחה על שיעורי נהיגה ורישיון. בדוק את התנאים ונצל לפני שהזכאות נגמרת.'], en: ['Discounted driver\'s license', 'Discharged soldiers get a discount on lessons and license. Check terms and use it before eligibility ends.']},
           {id: 'y1b', he: ['קורסים מקצועיים', 'יש קורסים בחינם או בהנחה למשוחררים: הייטק, מקצועות טכניים, שיווק דיגיטלי ועוד. בדוק באגף ובעמותות.'], en: ['Professional courses', 'Free or discounted courses for discharged soldiers: tech, trades, digital marketing. Check the department and NGOs.'], ext: 'agaf_keren'},
-          {id: 'y1c', he: ['לממש הנחות שנתיות', 'ארנונה, תחבורה, אירועי תרבות — חלק מההנחות תקפות לשנה מהשחרור. וַדא שאתה מנצל אותן בפועל.'], en: ['Use yearly discounts', 'Arnona, transport, cultural events — some are valid for a year from discharge. Make sure you actually use them.'], link: 'rights', ext: 'transport'},
+          {id: 'y1c', he: ['לממש הטבות מוגבלות-בזמן', 'נסיעות חינם בתחבורה הציבורית תקפות ל-12 חודשים מהשחרור, ופטור הארנונה הוא רק לחודשים הראשונים. יש גם הנחות באירועי תרבות. וַדא שאתה מנצל אותן בזמן.'], en: ['Use time-limited benefits', 'Free public transport is valid for 12 months from discharge, and the arnona exemption only for the first months. There are also cultural-event discounts. Use them in time.'], link: 'rights', ext: 'transport'},
           {id: 'y1d', he: ['זכויות מילואים', 'אם אתה משרת מילואים: תגמול, הגנה מפיטורים, ימי היערכות. חשוב לדעת מה מגיע לך לפני שאתה צריך את זה.'], en: ['Reserve duty rights', 'If you serve in reserves: compensation, protection from dismissal, prep days. Know your rights before you need them.'], link: 'rights', ext: 'bituach_leumi'},
           {id: 'y1e', he: ['לסכם ולהסתכל קדימה', 'שנה עברה. מה סגרת, מה עוד פתוח, לאן אתה הולך מכאן. המסע לא נגמר — הוא רק משנה צורה.'], en: ['Summarize and look ahead', 'A year passed. What\'s done, what\'s open, where next. The journey doesn\'t end — it just changes shape.']}
         ]}
@@ -1327,7 +1330,7 @@
           month, h('div', {class: 'plus-wiz-chips'}, chip('notYet', tr('Not discharged yet', 'עוד לא השתחררתי'))), nav()];
       }
       if (step === 2) {
-        const months = h('input', {type: 'number', id: 'plusMonths', min: '1', max: '60', inputmode: 'numeric', value: D.months, placeholder: '32', 'aria-label': tr('Months of service', 'חודשי שירות')});
+        const months = h('input', {type: 'number', id: 'plusMonths', min: '1', max: '60', inputmode: 'numeric', value: D.months, placeholder: tr('e.g. 32', 'למשל 32'), 'aria-label': tr('Months of service', 'חודשי שירות')});
         months.addEventListener('input', () => { D.months = months.value; });
         const step2 = d => () => { const v = Math.min(60, Math.max(1, (Number(months.value) || 0) + d)); months.value = v; D.months = v; };
         return [h('h1', {class: 'plus-wiz-title'}, tr('How did you serve?', 'איך שירתת?')),
@@ -1410,7 +1413,18 @@
     // ("What's new" removed at the owner's request, 27 Nov 2026)
     put(wrap, section(tr('Invite a friend', 'להזמין חבר'), h('p', {class: 'plus-muted'}, tr('Shares only the app link, never your information.', 'משתף רק את הקישור לאפליקציה, אף פעם לא את המידע שלך.')),
       btn(tr('Share the app', 'שיתוף האפליקציה'), invite, 'plus-btn')));
+    // Start over — a single, honest, complete wipe (device only)
+    put(wrap, section(tr('Start over', 'להתחיל מחדש'),
+      h('p', {class: 'plus-muted'}, tr('Deletes everything saved on this device — your name, details, estimate, CV, strengths profile, skills, the discharge-guide checklist and all conversations. Cannot be undone. Use it if you are handing the device to someone else or want a clean start.', 'מוחק את כל מה ששמור במכשיר — השם, הפרטים, ההערכה, קורות החיים, פרופיל החוזקות, המיומנויות, הסימונים במדריך השחרור וכל השיחות. אי אפשר לבטל. השתמשו בזה אם מעבירים את המכשיר למישהו אחר או רוצים להתחיל נקי.')),
+      btn(tr('Delete everything and start over', 'למחוק הכול ולהתחיל מחדש'), eraseEverything, 'plus-btn danger')));
     return wrap;
+  }
+  function eraseEverything() {
+    if (!confirm(tr('Delete everything saved on this device and start over? This removes your name, details, CV, strengths profile, skills and all conversations. It cannot be undone.', 'למחוק את כל מה ששמור במכשיר ולהתחיל מחדש? זה מוחק את השם, הפרטים, קורות החיים, פרופיל החוזקות, המיומנויות וכל השיחות. אי אפשר לבטל.'))) return;
+    try { if (window.MomentumProfile && window.MomentumProfile.clear) window.MomentumProfile.clear(); } catch (_) {}
+    try { localStorage.clear(); } catch (_) {}
+    try { sessionStorage.clear(); } catch (_) {}
+    location.href = edition() === 'he' ? './indexH.html' : './index.html';
   }
   function hiddenLabel(id) {
     const [kind, key] = id.split(':');

@@ -9,7 +9,7 @@
       /(?:להתאבד|לשים קץ לחיי|לפגוע בעצמי|להרוג את עצמי|רוצה למות|אובדני|אובדנית|בלעתי כדורים|לפגוע במישהו)/.test(s);
   }
   function reply(lang){return lang==='he'?
-    'תודה שאמרת לי. האם אתה בטוח כרגע? אם יש סכנה מיידית, פנה עכשיו לשירותי החירום או לאדם שנמצא לידך. אם אפשר, התרחק מדברים שעלולים לשמש לפגיעה ואל תישאר לבד. אפשר לפתוח כאן את אפשרויות העזרה האנושית. לא התקשרתי ולא הודעתי לאיש, והיישום אינו מנוטר. מה יכול לעזור לך להיות בטוח בדקות הקרובות?':
-    'Thank you for telling me. Are you safe right now? If there is immediate danger, contact emergency services or someone nearby now. If you can, move away from anything you could use to hurt yourself or someone else, and stay with a trusted person. You can open human support here. I have not contacted anyone, and this app is not monitored. What would help you stay safe in the next few minutes?';}
+    'תודה ששיתפת איתי. אם יש סכנה מיידית עכשיו, חשוב לפנות לעזרה מיד:\n• מד"א 101 · משטרה 100\n• ער"ן, קו חירום 24/7, חינם ואנונימי: 1201\n• נט"ל, קו חם: 1-800-363-363\n• נפש אחת: *8944\nאם אפשר, כדאי לא להישאר לבד עכשיו ולהתרחק מכל דבר שעלול לשמש לפגיעה. אפשר גם לפתוח כאן את אפשרויות העזרה האנושית. לא התקשרתי ולא הודעתי לאף אחד, והיישום אינו מנוטר. מה יכול לעזור לך עכשיו, בדקות הקרובות?':
+    'Thank you for telling me. If there is immediate danger right now, please reach out for help now:\n• Emergency services: 101 (ambulance) · 100 (police)\n• ERAN emotional first aid, 24/7, free and anonymous: 1201\n• NATAL helpline: 1-800-363-363\n• Nefesh Achat: *8944\nIf you can, try not to be alone right now, and move away from anything that could be used for harm. You can also open human support here. I have not contacted anyone, and this app is not monitored. What would help you right now, in the next few minutes?';}
   root.MomentumSafety={urgent,reply};
 })(window);
