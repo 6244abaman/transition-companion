@@ -1677,7 +1677,7 @@ async function retryLiveAI(){
   S.practice=false;save();
   let last=S.messages.length-1;
   while(last>=0&&S.messages[last].role!=="user"){last--;}
-  if(last<0){$("input").focus();return;}
+  if(last<0){$("input").focus({preventScroll: true});return;}
   S.messages=S.messages.slice(0,last+1);save();renderThread();
   sendingUserMessage=true;showThinking();
   try{
@@ -2170,7 +2170,7 @@ const TRANSITION_TOPICS = [
 function paintTopicPanel(){
  const he=S.lang==="he";
  const updates=$("benefitsUpdates");
- if(updates){updates.hidden=S.activeTopic!=="updates";if(!updates.hidden&&window.MomentumBenefits)window.MomentumBenefits.mount(updates,S.lang,text=>{$("input").value=text;$("input").focus();$("composer").scrollIntoView?.({block:"nearest"});});}
+ if(updates){updates.hidden=S.activeTopic!=="updates";if(!updates.hidden&&window.MomentumBenefits)window.MomentumBenefits.mount(updates,S.lang,text=>{$("input").value=text;$("input").focus({preventScroll: true});$("composer").scrollIntoView?.({block:"nearest"});});}
  const shortcut=$("openBenefitsUpdates");if(shortcut)shortcut.textContent=he?"מידע והטבות מעודכנים":"Updated Information and Benefits";
  $("topicTitle").textContent=he?"במה תרצה עזרה?":"What would you like help with?";
  $("topicHint").textContent=he?"בחר נושא. העוזר מגיב לנושא שבחרת.":"Choose a topic. The assistant responds to the topic you choose.";

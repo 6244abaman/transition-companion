@@ -513,7 +513,7 @@
         note(tr('Copy it from WhatsApp, email or a PDF and paste it here. The Companion explains it in simple words and what to do next. It is sent to the AI only after your approval.', 'מעתיקים מוואטסאפ, מייל או PDF ומדביקים כאן. המלווה מסביר במילים פשוטות ומה עושים עכשיו. נשלח ל-AI רק אחרי שאישרת.')),
         ta, h('div', {class: 'plus-row'},
           P.infoOnly ? note(tr('Information-only mode is on.', 'מצב "מידע בלבד" פעיל.')) : btn(tr('Explain it to me', 'תסביר לי'), () => {
-            const v = ta.value.trim(); if (!v) { ta.focus(); return; }
+            const v = ta.value.trim(); if (!v) { ta.focus({preventScroll: true}); return; }
             openTopic('rights', tr('Explain this official letter in simple words: what it says, whether I need to do something, and by when. Do not guess facts that are not written.\n\n', 'תסביר לי את המכתב הרשמי הזה במילים פשוטות: מה כתוב, האם אני צריך לעשות משהו, ועד מתי. אל תנחש פרטים שלא כתובים.\n\n') + v.slice(0, 4000));
           }, 'plus-btn primary'),
           btn(tr('Glossary', 'מילון מונחים'), () => showPage('glossary'), 'plus-link'))));
@@ -710,7 +710,7 @@
       return h('div', {}, section(tr('Practice an interview', 'תרגול ראיון עבודה'),
         note(tr('Answer in writing or out loud. Then the Companion can give feedback (sent only after your approval).', 'עונים בכתב או בקול. אחר כך המלווה יכול לתת משוב (נשלח רק אחרי אישור).')),
         q, ta, h('div', {class: 'plus-row'},
-          P.infoOnly ? null : btn(tr('Get feedback', 'לקבל משוב'), () => { const a = ta.value.trim(); if (!a) { ta.focus(); return; } openTopic('applications', tr('Job interview practice. Question: "', 'תרגול ראיון עבודה. השאלה: "') + Qs[i] + tr('". My answer: "', '". התשובה שלי: "') + a + tr('". Give short, kind feedback and one improved version.', '". תן משוב קצר ועדין וגרסה משופרת אחת.')); }, 'plus-btn primary'),
+          P.infoOnly ? null : btn(tr('Get feedback', 'לקבל משוב'), () => { const a = ta.value.trim(); if (!a) { ta.focus({preventScroll: true}); return; } openTopic('applications', tr('Job interview practice. Question: "', 'תרגול ראיון עבודה. השאלה: "') + Qs[i] + tr('". My answer: "', '". התשובה שלי: "') + a + tr('". Give short, kind feedback and one improved version.', '". תן משוב קצר ועדין וגרסה משופרת אחת.')); }, 'plus-btn primary'),
           btn(tr('Next question', 'שאלה הבאה'), () => { i = (i + 1) % Qs.length; paint(); }, 'plus-btn'),
           btn(tr('Tips', 'טיפים'), () => showPage('interview'), 'plus-link'))));
     }

@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v79-no-scroll-jump";
+const CACHE = "tc-v80-preventscroll-everywhere";
 const APP_FILES = [
   "./",
   "./index.html",

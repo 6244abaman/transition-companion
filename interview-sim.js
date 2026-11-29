@@ -305,7 +305,7 @@
             h('button', {type: 'button', class: (P.simStyle || 'standard') === id ? 'on' : '', 'aria-pressed': String((P.simStyle || 'standard') === id), onclick: () => { P.simStyle = id; store(); paint(); }}, he() ? he_ : en)))),
           he() ? h('div', {}, h('b', {}, 'שפת הראיון'), h('div', {class: 'sim-seg'}, [['he', 'עברית'], ['en', 'אנגלית (תרגול)']].map(([id, l]) =>
             h('button', {type: 'button', class: (P.simLang || 'he') === id ? 'on' : '', 'aria-pressed': String((P.simLang || 'he') === id), onclick: () => { P.simLang = id; store(); paint(); }}, l)))) : null) : null,
-          btn(tr('Start the interview', 'להתחיל את הראיון'), () => { if (!target.value.trim() && !P.simTrack) { target.focus(); toast(tr('Write the job, or tap one of the options', 'לכתוב משרה, או לבחור אחת האפשרויות')); return; } start(); }, 'plus-btn primary sim-cta')),
+          btn(tr('Start the interview', 'להתחיל את הראיון'), () => { if (!target.value.trim() && !P.simTrack) { target.focus({preventScroll: true}); toast(tr('Write the job, or tap one of the options', 'לכתוב משרה, או לבחור אחת האפשרויות')); return; } start(); }, 'plus-btn primary sim-cta')),
         h('div', {class: 'sim-settings'},
           h('label', {}, h('span', {}, tr('Interviewer voice', 'הקול של המראיין')), voiceSel),
           !vs.length && synth ? h('small', {class: 'plus-muted'}, tr('No voice for this language on this device, the questions will be shown as text.', 'אין במכשיר קול לשפה הזו, השאלות יוצגו כטקסט.')) : null),
@@ -330,7 +330,7 @@
       const builder = h('details', {class: 'sim-plan'}, h('summary', {}, tr('Build it step by step (' + plan.length + ' short parts)', 'לבנות שלב אחרי שלב (' + plan.length + ' חלקים קצרים)')),
         h('ol', {class: 'sim-plan-list'}, fields.map((f, k) => h('li', {}, h('small', {}, tr(plan[k][0], plan[k][1])), f))),
         btn(tr('Put it together', 'לחבר לתשובה'), () => { const parts = fields.map(f => f.value.trim()).filter(Boolean).map(x => /[.!?]$/.test(x) ? x : x + '.');
-          if (!parts.length) { fields[0].focus(); return; } ta.value = parts.join(' '); startClock(); count(); ta.focus(); toast(tr('Your answer is ready, read it out loud once', 'התשובה מוכנה, כדאי לקרוא אותה בקול פעם אחת')); }, 'plus-btn'));
+          if (!parts.length) { fields[0].focus({preventScroll: true}); return; } ta.value = parts.join(' '); startClock(); count(); ta.focus({preventScroll: true}); toast(tr('Your answer is ready, read it out loud once', 'התשובה מוכנה, כדאי לקרוא אותה בקול פעם אחת')); }, 'plus-btn'));
       let rec = null;
       const mic = SR ? btn(tr('Voice', 'בקול'), () => {
         if (rec) { rec.stop(); return; }
@@ -355,7 +355,7 @@
         h('div', {class: 'sim-answer-card'}, h('small', {class: 'sim-you'}, tr('Your answer', 'התשובה שלך')), ta, h('div', {class: 'sim-answer-foot'}, live, mic)),
         st.ai ? null : builder,
         h('div', {class: 'sim-actions'},
-          btn(st.ai ? tr('Send to the interviewer', 'לשלוח למראיין') : tr('Check my answer', 'לבדוק את התשובה'), () => { if (words(ta.value).length < 3) { ta.focus(); toast(tr('Write or say an answer first', 'קודם לכתוב או להגיד תשובה')); return; }
+          btn(st.ai ? tr('Send to the interviewer', 'לשלוח למראיין') : tr('Check my answer', 'לבדוק את התשובה'), () => { if (words(ta.value).length < 3) { ta.focus({preventScroll: true}); toast(tr('Write or say an answer first', 'קודם לכתוב או להגיד תשובה')); return; }
             if (rec) rec.stop(); if (timer) clearInterval(timer); submitAnswer(ta.value.trim(), t0 ? Math.round((Date.now() - t0) / 1000) : 0); }, 'plus-btn primary sim-cta')),
         h('button', {type: 'button', class: 'plus-link sim-skip', onclick: () => { st.answers[st.i] = {q: qtext(), a: '', res: null}; if (st.ai && st.i < st.total - 1 && !st.qs[st.i + 1]) fallbackQuestion(); next(); }}, tr('Skip this question', 'לדלג על השאלה'))];
     }

@@ -108,7 +108,7 @@ if (typeof document !== 'undefined') {
     body.replaceChildren();
     button(label('Close chats ✕','סגירת שיחות ✕'), () => {
       panel.open = false;
-      panel.querySelector('summary').focus();
+      panel.querySelector('summary').focus({preventScroll: true});
     }).classList.add('close-chats');
     button(label('+ New chat','+ שיחה חדשה'), () => resume(ChatHistory.select(S,-1))).classList.add('new-chat');
     const find = add('input','');
@@ -203,7 +203,7 @@ if (typeof document !== 'undefined') {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && panel.open) {
       panel.open = false;
-      panel.querySelector('summary').focus();
+      panel.querySelector('summary').focus({preventScroll: true});
     }
   });
   document.addEventListener('companion:chat-updated', draw);

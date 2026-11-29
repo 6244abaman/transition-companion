@@ -90,7 +90,7 @@
     const input = h('input', {type: 'text', maxlength: '160', placeholder: tr('e.g. Check my grant arrived', 'למשל: לבדוק שהמענק הגיע'), 'aria-label': tr('First small step', 'צעד ראשון קטן')});
     const ideas = [tr('Check my grant arrived', 'לבדוק שהמענק הגיע'), tr('Give form 101 at work', 'למסור טופס 101 בעבודה'), tr('Update my Rav-Kav profile', 'לעדכן פרופיל ברב-קו')];
     const add = t => {
-      t = (t || input.value).trim(); if (!t) { input.focus(); return; }
+      t = (t || input.value).trim(); if (!t) { input.focus({preventScroll: true}); return; }
       if (attempt(() => Store.upsert('actions', {title: t, status: 'todo', dueDate: todayKey()})) !== null) { say(tr('Your first step is saved ✓', 'הצעד הראשון שלך נשמר ✓')); paintAll(); }
     };
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
@@ -256,7 +256,7 @@
     const nice = (() => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(he() ? 'he-IL' : 'en-GB', {weekday: 'long', day: 'numeric', month: 'long'}); })();
     const input = h('input', {type: 'text', maxlength: '160', placeholder: tr('A small step for this day…', 'צעד קטן ליום הזה…'), 'aria-label': tr('New step', 'צעד חדש')});
     const add = () => {
-      const t = input.value.trim(); if (!t) { input.focus(); return; }
+      const t = input.value.trim(); if (!t) { input.focus({preventScroll: true}); return; }
       if (attempt(() => Store.upsert('actions', {title: t, status: 'todo', dueDate: k})) !== null) { say(tr('Step added to ' + nice + ' ✓', 'הצעד נוסף ל' + nice + ' ✓')); selectedDay = k; paintAll(); }
     };
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });

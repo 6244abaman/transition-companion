@@ -30,7 +30,7 @@
     d.append(node('p',copy('Your messages and relevant context included in each request will be processed by an external AI provider: ','ההודעות שלך וההקשר הרלוונטי הכלול בכל בקשה יעובדו על ידי ספק AI חיצוני: ',l)+provider),node('p',destination),node('p',copy('Sharing includes recent conversation messages, relevant conversation state, system instructions and any Journey profile categories you enable. Automatic background AI requests use the same consent. No data is sent before you agree.','השיתוף כולל הודעות אחרונות, מצב השיחה הרלוונטי, הנחיות מערכת וקטגוריות פרופיל המסע שבחרת לשתף. אותה הסכמה חלה גם על בקשות AI אוטומטיות ברקע. לא יישלח מידע לפני הסכמתך.',l)),node('p',copy('Consent stays active in this browser until you withdraw it in Settings. We ask again if the provider or data-sharing scope changes.','ההסכמה נשמרת בדפדפן זה עד לביטולה בהגדרות. נבקש שוב אם הספק או היקף השיתוף ישתנו.',l)));
     return new Promise((resolve,reject)=>{
       const focus=document.activeElement;let settled=false;
-      const finish=ok=>{if(settled)return;settled=true;pending=null;d.close();d.remove();focus?.focus();if(ok)resolve(id);else reject(canceled());};
+      const finish=ok=>{if(settled)return;settled=true;pending=null;d.close();d.remove();focus?.focus({preventScroll: true});if(ok)resolve(id);else reject(canceled());};
       const agree=node('button',copy('Agree and continue','מסכים/ה ולהמשיך',l));agree.id='ai-approve';agree.type='button';agree.onclick=()=>{if(identity(destination,provider)!==id){finish(false);return;}try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','granted');}catch(_){}write({status:'granted',identity:id,provider,destination,scope:scope(),count:0,lastMessageId:null,at:new Date().toISOString()});finish(true);};
       const cancel=node('button',copy('Cancel','ביטול',l));cancel.id='ai-cancel';cancel.type='button';cancel.onclick=()=>{try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','declined');}catch(_){}write({status:'declined'});finish(false);};
       d.oncancel=e=>{e.preventDefault();cancel.click();};pending={cancel:()=>finish(false)};
@@ -40,7 +40,7 @@
         choice.style.cssText = 'width:auto;max-width:100%;min-height:44px;padding:8px 16px;border:2px solid #376164;border-radius:8px;background:#fff;color:#183d39;font:inherit;cursor:pointer';
         choices.append(choice);
       }
-      d.append(choices);document.body.append(d);d.showModal();cancel.focus();
+      d.append(choices);document.body.append(d);d.showModal();cancel.focus({preventScroll: true});
     });
   }
   function settings(l=lang()){
@@ -49,8 +49,8 @@
     const status=node('p',read()?.status==='granted'?copy('Consent is active.','ההסכמה פעילה.',l):copy('Consent is not active.','ההסכמה אינה פעילה.',l));
     const explanation=node('p',copy('Withdrawing consent stops future sharing of messages and context, including background requests. It does not undo previous transfers.','ביטול ההסכמה מפסיק שיתוף עתידי של הודעות והקשר, כולל בקשות ברקע. הוא אינו מבטל העברות שכבר בוצעו.',l));
     const button=node('button',copy('Withdraw consent','ביטול הסכמה',l));button.id='ai-withdraw';button.type='button';button.onclick=()=>{withdraw();status.textContent=copy('Consent withdrawn. Future sharing has stopped.','ההסכמה בוטלה. השיתוף העתידי הופסק.',l);status.setAttribute('role','status');button.disabled=true;};
-    const close=node('button',copy('Close','סגירה',l));close.type='button';const focus=document.activeElement;const finish=()=>{d.close();d.remove();focus?.focus();};close.onclick=finish;d.oncancel=e=>{e.preventDefault();finish();};
-    d.append(status,explanation,button,close);document.body.append(d);d.showModal();button.focus();
+    const close=node('button',copy('Close','סגירה',l));close.type='button';const focus=document.activeElement;const finish=()=>{d.close();d.remove();focus?.focus({preventScroll: true});};close.onclick=finish;d.oncancel=e=>{e.preventDefault();finish();};
+    d.append(status,explanation,button,close);document.body.append(d);d.showModal();button.focus({preventScroll: true});
   }
   function reminder(l){
     document.getElementById('ai-consent-reminder')?.remove();

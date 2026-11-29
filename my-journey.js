@@ -534,7 +534,7 @@
     });
     const dialog=$("editDialog");
     if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
-    const first=$("field-title");if(first)first.focus();
+    const first=$("field-title");if(first)first.focus({preventScroll: true});
   }
   function closeEditor(){
     const dialog=$("editDialog");
@@ -548,7 +548,7 @@
       if(k==="bullets")payload[k]=field.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
       else payload[k]=field.value;
     });
-    if(!payload.title||!payload.title.trim()){notify(T().error+T().titleField+" required",true);$("field-title").focus();return;}
+    if(!payload.title||!payload.title.trim()){notify(T().error+T().titleField+" required",true);$("field-title").focus({preventScroll: true});return;}
     const result=tryAction(()=>Store.upsert(editType,payload));
     if(!result)return;
     closeEditor();notify(T().saved);view(editType);
@@ -622,7 +622,7 @@
       $("passwordCancel").onclick=()=>finish(null);
       dialog.oncancel=ev=>{ev.preventDefault();finish(null)};
       if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
-      one.focus();
+      one.focus({preventScroll: true});
     });
   }
   async function encryptedExport(){

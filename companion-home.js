@@ -181,7 +181,7 @@
     link.click();setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && more.open) { more.open = false;summary.focus(); }
+    if (e.key === 'Escape' && more.open) { more.open = false;summary.focus({preventScroll: true}); }
   });
   const language = $('btnLang');
   if (language) language.addEventListener('click', () => setTimeout(refresh, 0));
