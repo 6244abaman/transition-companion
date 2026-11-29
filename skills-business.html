@@ -226,12 +226,19 @@ function resultsView(){
     el('div',{class:'row'},el('button',{type:'button',class:'btn ghost',id:'export',onclick:()=>{const blob=new Blob([JSON.stringify({version:1,assessment:state},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),l=el('a',{href:u,download:'momentum-skills-assessment.json'});document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}},t('Export','ייצוא')),
       el('button',{type:'button',class:'btn ghost',id:'delete',onclick:()=>{if(confirm(t('Delete the saved skills assessment from this device?','למחוק את השאלון השמור מהמכשיר?'))){localStorage.removeItem(KEY);try{if(window.MomentumJourney)window.MomentumJourney.write(p=>{p.skills=[];return p});for(const k of ['gtc_v2_state','gtc_H_state']){const p=JSON.parse(localStorage.getItem(k)||'null');if(p&&p.profile){delete p.profile.businessSkills;localStorage.setItem(k,JSON.stringify(p))}}}catch(e){}state={role:'soldier',focus:'',ids:[],position:0,answers:{},view:'start'};paint();toast(t('Deleted','נמחק'))}}},t('Delete my answers','מחיקת התשובות'))))];
 }
+let paintKey=null;
 function paint(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';document.title=t('Momentum | Strengths from your service','מומנטום | החוזקות מהשירות');
   $('title').textContent=t('Strengths from your service','החוזקות מהשירות');$('language').textContent=lang==='he'?'EN':'עב';
   $('back').href=companion();$('back').textContent=lang==='he'?'→':'←';$('back').setAttribute('aria-label',t('Back to the Companion','חזרה למלווה'));
+  const key=state.view+':'+(state.view==='q'?state.position:'');
+  const scroller=document.scrollingElement||document.documentElement, keepY=scroller.scrollTop;
   const v=state.view==='q'&&state.ids.length?qView():state.view==='results'?resultsView():startView();
   $('app').replaceChildren(...v.filter(Boolean));
+  // Keep the scroll position when re-rendering the same question (e.g. tapping a rating); reset only on a real view/question change.
+  if(key===paintKey){requestAnimationFrame(()=>{try{scroller.scrollTop=keepY}catch(e){}});}
+  else{try{scroller.scrollTop=0}catch(e){}}
+  paintKey=key;
 }
 paint();
 </script>

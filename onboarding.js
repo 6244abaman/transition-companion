@@ -12,7 +12,7 @@
     $('interests').hidden = number !== 2;
     $('setupProgress').value = number || 1;
     paint();
-    if (number) $(number === 1 ? 'background' : 'interests').querySelector('h2').focus();
+    if (number) $(number === 1 ? 'background' : 'interests').querySelector('h2').focus({preventScroll: true});
     $('welcome').scrollTop = 0;
   }
   function paint() {
@@ -64,7 +64,7 @@
     pushMsg('assistant',reply,{kind:'setup',topic:S.activeTopic});
     save();
     paintTopicPanel();
-    $('input').focus();
+    $('input').focus({preventScroll: true});
   }
   $('finishSetup').onclick = () => finish(false);
   $('ownQuestion').onclick = () => finish(true);

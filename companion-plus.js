@@ -316,7 +316,7 @@
     if (topic && typeof prepareTopic === 'function') prepareTopic(topic);
     else if (window.CompanionHome) window.CompanionHome.continueChat();
     setNav('chat');
-    if (question && $('input')) { $('input').value = question; $('input').focus(); }
+    if (question && $('input')) { $('input').value = question; $('input').focus({preventScroll: true}); }
   }
 
   /* ================================================================
@@ -682,7 +682,7 @@
       card.append(h('p', {class: 'plus-muted'}, tr('Something you can do in 15 minutes. Skipping is fine too.', 'משהו שאפשר לעשות ב-15 דקות. גם לדלג זה בסדר.')), input,
         h('div', {class: 'plus-choices'}, stepIdeas().slice(0, 4).map(idea => btn('+ ' + idea, () => { const rec = saveAction(idea, tr('Small step for today', 'צעד קטן להיום'), t); if (rec) { P.todayStep = {date: t, id: rec.id}; store(); toast(tr('Your step for today is set ✓', 'הצעד להיום נקבע ✓')); renderHome(); } }, 'plus-chip'))),
         h('div', {class: 'plus-row'}, btn(tr('Save step', 'שמירת הצעד'), () => {
-          const v = input.value.trim(); if (!v) { input.focus(); return; }
+          const v = input.value.trim(); if (!v) { input.focus({preventScroll: true}); return; }
           const rec = saveAction(v, tr('Small step for today', 'צעד קטן להיום'), t);
           if (rec) { P.todayStep = {date: t, id: rec.id}; store(); renderHome(); }
         }, 'plus-btn primary'), suggestStepButton(input)));
@@ -726,7 +726,7 @@
       ? ['לבדוק את המענק באזור האישי', 'לבדוק כמה יש בפיקדון', 'לשלוח טופס 101 למעסיק', 'לקבוע שיחה במרכז צעירים', 'לכתוב 3 שורות על מה שעשיתי בשירות', 'לצאת להליכה של 20 דקות']
       : ['Check my grant in the personal area', 'Check my deposit balance', 'Give form 101 to my employer', 'Book a talk at a youth center', 'Write 3 lines about what I did in service', 'Take a 20-minute walk'];
     let k = 0; const mineIdeas = stepIdeas().length ? stepIdeas() : ideas;
-    return btn(tr('Suggest one for me', 'תציע לי משהו שמתאים'), () => { input.value = mineIdeas[k++ % mineIdeas.length]; input.focus(); }, 'plus-link');
+    return btn(tr('Suggest one for me', 'תציע לי משהו שמתאים'), () => { input.value = mineIdeas[k++ % mineIdeas.length]; input.focus({preventScroll: true}); }, 'plus-link');
   }
 
   /* -------- personal recommendation -------- */
