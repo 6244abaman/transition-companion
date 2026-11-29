@@ -383,9 +383,9 @@
       return [head,
         cur.aiError ? h('div', {class: 'sim-ai-off'}, h('p', {}, cur.aiError === 'canceled' ? tr('Not sent to the AI. Here are quick checks instead.', 'לא נשלח ל-AI. הנה בדיקות מהירות במקום.') : tr('The AI interviewer did not answer (connection). Quick checks below, or try again.', 'המראיין ה-AI לא ענה (חיבור). בדיקות מהירות למטה, או לנסות שוב.')),
           btn(tr('Try the AI again', 'לנסות שוב את ה-AI'), () => { cur.aiError = null; submitAnswer(cur.a, cur.sec); }, 'plus-link')) : null,
-        h('div', {class: 'sim-score'}, h('div', {class: 'sim-ring', style: '--p:' + pct}, h('b', {}, pct + '%')),
-          h('div', {}, h('strong', {}, pct >= 85 ? tr('Strong answer!', 'תשובה חזקה!') : pct >= 60 ? tr('Good, a couple of fixes', 'טוב, כמה תיקונים קטנים') : tr('A good start, let us sharpen it', 'התחלה טובה, בוא נחדד')),
-            h('small', {}, tr(r.n + ' words', r.n + ' מילים') + ', ' + tr('quick checks', 'בדיקות מהירות')))),
+        h('div', {class: 'sim-checks-head'},
+          h('strong', {}, tr('Quick checks', 'בדיקות מהירות')),
+          h('small', {}, tr('No AI score yet — ' + r.score + ' of ' + r.max + ' checks passed', 'עדיין בלי ציון AI — ' + r.score + ' מתוך ' + r.max + ' בדיקות עברו') + ' · ' + tr(r.n + ' words', r.n + ' מילים'))),
         h('div', {class: 'sim-marked'}, h('small', {}, mk.count ? tr('Your answer, marked words to change', 'התשובה שלך, מסומן מה כדאי לשנות') : tr('Your answer', 'התשובה שלך')), h('p', {}, ...mk.nodes)),
         misses.length ? h('ul', {class: 'sim-checks'}, misses.map(x => h('li', {class: 'no'}, h('span', {class: 'sim-mark', 'aria-hidden': 'true'}, '!'), h('div', {}, h('b', {}, x.text), h('small', {}, x.fix))))) : null,
         r.items.some(x => x.ok) ? h('div', {class: 'sim-passed'}, h('small', {}, tr('Already good:', 'כבר טוב:')), ...r.items.filter(x => x.ok).map(x => h('span', {class: 'sim-pass'}, '✓ ' + x.text))) : null,
@@ -394,7 +394,8 @@
     function doneScreen() {
       const done = st.answers.filter(a => a && a.res);
       const val = a => a.ai && a.ai.score ? Math.max(1, Math.min(10, Number(a.ai.score) || 1)) * 10 : a.res.pct;
-      const avg = done.length ? Math.round(done.reduce((s, a) => s + val(a), 0) / done.length) : 0;
+      const scored = done.filter(a => a.ai && a.ai.score);
+      const avg = scored.length ? Math.round(scored.reduce((s, a) => s + val(a), 0) / scored.length) : null;
       const missCount = {};
       done.forEach(a => a.res.items.forEach(x => { if (!x.ok) missCount[x.text] = (missCount[x.text] || 0) + 1; }));
       const focus = Object.entries(missCount).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
@@ -403,7 +404,7 @@
       try { if (window.MomentumStats) window.MomentumStats.track('sim', 'done'); } catch (_) {} 
       P.simHistory = [...(P.simHistory || []), {d: new Date().toISOString().slice(0, 10), track: st.track, avg, n: done.length}].slice(-20); store();
       return [
-        h('div', {class: 'sim-hero'}, illu('award', 64), h('div', {}, h('h1', {}, tr('Interview finished', 'הראיון הסתיים')), h('p', {}, tr(done.length + ' answers, average ' + avg + '%', done.length + ' תשובות, ממוצע ' + avg + '%')))),
+        h('div', {class: 'sim-hero'}, illu('award', 64), h('div', {}, h('h1', {}, tr('Interview finished', 'הראיון הסתיים')), h('p', {}, avg !== null ? tr(done.length + ' answers, average ' + avg + '%', done.length + ' תשובות, ממוצע ' + avg + '%') : tr(done.length + ' answers practised', done.length + ' תשובות תורגלו')))),
         rep,
         st.ai ? null : focus.length ? h('div', {class: 'plus-card'}, h('strong', {}, tr('Your focus for next time', 'על מה לעבוד בפעם הבאה')), h('ul', {class: 'plus-list'}, focus.map(f => h('li', {}, f)))) : h('div', {class: 'plus-card'}, h('strong', {}, tr('Excellent, no repeating mistakes.', 'מצוין, אין טעויות שחוזרות על עצמן.'))),
         best && best.a ? h('div', {class: 'plus-card'}, h('strong', {}, tr('Your strongest answer', 'התשובה הכי חזקה שלך')), h('p', {class: 'plus-muted'}, best.q), h('p', {}, best.ai && best.ai.better ? clean(best.ai.better, 1200) : best.a),

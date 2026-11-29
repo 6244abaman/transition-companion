@@ -518,6 +518,8 @@ html[data-motion="reduce"] .plus-mood-act.is-breathing .plus-mood-ill { animatio
 .sim-skip { align-self:center;background:none;border:0;font:inherit;color:var(--text-3);text-decoration:underline;cursor:pointer; }
 .sim-score { display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--mr-l);padding:14px; }
 .sim-score small { display:block;color:var(--text-3); }
+.sim-checks-head { background:var(--surface);border:1px solid var(--border);border-radius:var(--mr-l);padding:12px 14px; }
+.sim-checks-head small { display:block;color:var(--text-3);margin-top:3px; }
 .sim-ring { --p:0;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#3FB37F calc(var(--p)*1%), #E8E3D9 0);flex:0 0 auto; }
 .sim-ring b { width:52px;height:52px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:15px; }
 .sim-checks { list-style:none;margin:0;padding:0;display:grid;gap:6px; }
