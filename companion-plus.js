@@ -415,7 +415,7 @@
     if ($('plusChatName')) $('plusChatName').textContent = tr('Your Companion', 'המלווה שלך');
     if ($('plusOnlineText')) $('plusOnlineText').textContent = navigator.onLine === false ? tr('Offline', 'לא מחובר') : 'Online';
     if ($('plusHistoryBtn')) $('plusHistoryBtn').setAttribute('aria-label', tr('Previous conversations', 'שיחות קודמות'));
-    const input = $('input'); if (input) input.placeholder = tr('Type a message...', 'הקלד הודעה...');
+    const input = $('input'); if (input) input.placeholder = tr('Type a message...', 'הקלדת הודעה...');
   }
   function moveConsent() {
     const cs = $('btnAIConsentSettings'), items = document.querySelector('.companion-more-items');
@@ -452,7 +452,7 @@
   let moodOpen = false;
   function moodRow() {
     const t = todayStr(), today = P.moods.find(m => m.d === t);
-    const card = h('div', {class: 'plus-mood-card', role: 'group', 'aria-label': tr('How do you feel today?', 'איך אתה מרגיש היום?')},
+    const card = h('div', {class: 'plus-mood-card', role: 'group', 'aria-label': tr('How do you feel today?', 'איך ההרגשה היום?')},
       MOODS.map(m => h('button', {type: 'button', class: 'plus-mood-item', 'aria-pressed': String(!!today && today.v === m.v), onclick: () => {
         try { if (window.MomentumStats) window.MomentumStats.track('mood', String(m.v)); } catch (_) {} P.moods = [...P.moods.filter(x => x.d !== t), {d: t, v: m.v, note: (today && today.note) || ''}].slice(-90); store();
         moodOpen = true; renderHome();
@@ -627,7 +627,7 @@
     plusHome.append(
       h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
       h('p', {class: 'plus-hello-line'}, stageLine()),
-      h('p', {class: 'plus-hello-sub'}, tr('How are you feeling today?', 'איך אתה מרגיש היום?')),
+      h('p', {class: 'plus-hello-sub'}, tr('How are you feeling today?', 'איך ההרגשה היום?')),
       moodRow()
     );
     const grid = h('div', {class: 'plus-home-grid'});
@@ -917,7 +917,7 @@
     feel() {
       const wrap = h('div');
       const t = todayStr(), todays = P.moods.find(m => m.d === t);
-      put(wrap, h('h1', {class: 'plus-title'}, tr('How are you feeling today?', 'איך אתה מרגיש היום?')),
+      put(wrap, h('h1', {class: 'plus-title'}, tr('How are you feeling today?', 'איך ההרגשה היום?')),
         h('p', {class: 'plus-soft plus-pill'}, KB && KB.data ? KB.data.emotional_support.normalization : tr('Many people feel empty, confused or without direction after discharge. That is completely normal.', 'הרבה אנשים מרגישים ריקים, מבולבלים או חסרי כיוון אחרי השחרור. זה נורמלי לגמרי.')));
       const faces = MOODS.map(m => face(m));
       const row = h('div', {class: 'plus-mood', role: 'group', 'aria-label': tr('Mood from 1 to 5', 'מצב רוח מ-1 עד 5')});
