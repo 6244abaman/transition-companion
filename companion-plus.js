@@ -171,6 +171,7 @@
     money: {icon: 'coins', title: ['Money', 'כסף']}, work: {icon: 'briefcase', title: ['Work & CV', 'עבודה וקורות חיים']},
     studies: {icon: 'compass', title: ['Studies', 'לימודים']}, travel: {icon: 'compass', title: ['Travel', 'טיולים ונסיעות']},
     family: {icon: 'talk', title: ['Relationships & family', 'מערכות יחסים ומשפחה']}, feel: {icon: 'talk', title: ['How I feel', 'איך אני מרגיש']},
+    guide: {icon: 'book', title: ['Discharge guide', 'מדריך שחרור']},
     distress: {icon: 'heart', title: ['Human help', 'עזרה אנושית']}, help: {icon: 'person', title: ['Me', 'אישי']},
     onboarding: {icon: 'person', title: ['Getting to know you', 'היכרות קצרה']}, interview: {icon: 'briefcase', title: ['Job interview', 'ראיון עבודה']}
   };
@@ -426,11 +427,12 @@
   const HOME_BUTTONS = [
     {id: 'rights', icon: 'wallet', illu: 'wallet', topic: 'money', he: ['מה מגיע לי', '(מענק, פיקדון, נקודות זיכוי)', 'מענק, פיקדון, נקודות זיכוי ועוד, בשפה פשוטה.'], en: ['What I am entitled to', '(grant, deposit, tax points)', 'Grant, deposit, tax points and more, in plain words.']},
     {id: 'practical', icon: 'briefcase', illu: 'briefcase', topic: 'study', he: ['עבודה / לימודים / כסף', '', 'קורות חיים, לימודים, תקציב, טיול ומשפחה.'], en: ['Work / studies / money', '', 'CV, studies, budget, travel and family.']},
-    {id: 'feel', icon: 'heart', illu: 'heart', topic: 'health', he: ['איך אני מרגיש עכשיו', '', 'לדבר, לפרוק, או לבדוק מה שלומך, בלי שיפוט.'], en: ['How I feel right now', '', 'Talk, vent or check in with yourself, no judgment.']},
+    {id: 'guide', icon: 'book', illu: 'book', topic: 'guide', he: ['מדריך שחרור', '', 'צעד אחרי צעד: מה לעשות אחרי השחרור.'], en: ['Discharge guide', '', 'Step by step: what to do after discharge.']},
     {id: 'journey', icon: 'map', illu: 'map', topic: 'journey', he: ['המסע שלי', '', 'המטרות, הכישורים והצעדים שלך במקום אחד.'], en: ['My Journey', '', 'Your goals, skills and steps in one place.']}
   ];
   function homeAction(id) {
     if (id === 'journey') { location.href = journeyUrl('overview'); return; }
+    if (id === 'guide') { showPage('guide'); return; }
     showPage(id);
   }
 
@@ -943,6 +945,39 @@
         h('p', {}, tr('You can write to the Companion. It is not a person and does not replace help, but it will listen and help you find the next step.', 'אפשר לכתוב למלווה. הוא לא אדם ולא מחליף עזרה, אבל הוא יקשיב ויעזור למצוא את הצעד הבא.')),
         btn(tr('Write to the Companion', 'לכתוב למלווה'), () => openTopic('support'), 'plus-btn')));
       put(wrap, h('p', {class: 'plus-muted'}, tr('This app does not contact anyone and is not monitored.', 'האפליקציה לא פונה לאף אחד ואינה מנוטרת.')));
+      return wrap;
+    },
+    /* ----- Discharge guide: step-by-step timeline ----- */
+    guide() {
+      const wrap = h('div');
+      put(wrap, h('h1', {class: 'plus-title'}, tr('Discharge guide', 'מדריך שחרור')),
+        h('p', {class: 'plus-soft plus-pill'}, tr('Step by step, what to do after discharge. Tap each step to open.', 'צעד אחרי צעד, מה לעשות אחרי השחרור. לוחצים על כל שלב כדי לפתוח.')));
+      const steps = [
+        {he: ['שבוע ראשון', 'לפתוח חשבון בנק אזרחי, להוציא תעודת זהות חדשה, להירשם לביטוח לאומי ולקופת חולים.'],
+         en: ['First week', 'Open a civilian bank account, get a new ID, register with Bituach Leumi and health fund.']},
+        {he: ['חודש ראשון', 'לבדוק מה מגיע לך (מענק, פיקדון), להגיש בקשות, לבדוק נקודות זיכוי במס הכנסה.'],
+         en: ['First month', 'Check your entitlements (grant, deposit), submit applications, check tax credit points.']},
+        {he: ['שלושה חודשים', 'לתכנן כיוון — עבודה, לימודים, מכינה, טיול. לבנות קורות חיים.'],
+         en: ['Three months', 'Plan direction — work, studies, mechina, travel. Build a CV.']},
+        {he: ['חצי שנה', 'לעקוב אחרי פיקדון, לוודא שהמענק הגיע, לבדוק מלגות ולימודים.'],
+         en: ['Six months', 'Track deposit, verify grant arrived, check scholarships and studies.']},
+        {he: ['שנה ראשונה', 'לנצל את שנת ההטבות — רישיון, קורסים, הנחות. לבדוק זכויות מילואים.'],
+         en: ['First year', 'Use the benefits year — license, courses, discounts. Check reserve duty rights.']}
+      ];
+      steps.forEach((s, i) => {
+        const title = he() ? s.he[0] : s.en[0];
+        const body = he() ? s.he[1] : s.en[1];
+        const detail = h('details', {class: 'plus-card plus-right-fold'},
+          h('summary', {class: 'plus-right-sum'},
+            illu(i === 0 ? 'checklist' : i === 1 ? 'file' : i === 2 ? 'compass' : i === 3 ? 'coins' : 'award', 44, 'plus-right-illu'),
+            h('span', {class: 'plus-right-head'}, h('strong', {}, title)),
+            icon('chevron', 'plus-right-chev')),
+          h('div', {class: 'plus-right-body'}, h('p', {}, body)));
+        wrap.append(detail);
+      });
+      if (!P.infoOnly) put(wrap, h('div', {class: 'plus-row'},
+        askButton('guide', tr('What should I do first after discharge?', 'מה כדאי לעשות ראשון אחרי השחרור?'))));
+      put(wrap, h('p', {class: 'plus-muted'}, tr('General guidance only, based on common timelines. Your situation may differ.', 'הכוונה כללית בלבד, על פי לוחות זמנים נפוצים. המצב שלך עשוי להיות שונה.')));
       return wrap;
     },
     /* ----- Rights & benefits ----- */
