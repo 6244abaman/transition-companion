@@ -215,7 +215,7 @@
       const left = h('p', {class: 'plus-plan-left', 'aria-live': 'polite'});
       const fields = BUCKETS.map(([k, label]) => {
         const inp = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: G.parts[k] || '', 'aria-label': label});
-        inp.addEventListener('input', () => { G.parts[k] = Number(inp.value) || 0; store(); calc(); });
+        inp.addEventListener('input', () => { G.parts[k] = Math.min(1000000, Math.max(0, Math.round(Number(inp.value) || 0))); store(); calc(); });
         return h('label', {class: 'plus-plan-field'}, h('span', {}, label), inp);
       });
       function calc() {
@@ -224,7 +224,7 @@
         left.textContent = tr('Planned: ', 'תוכנן: ') + money(used) + ', ' + (rest >= 0 ? tr('Not yet planned: ', 'עוד לא תוכנן: ') + money(rest) : tr('Over by ', 'חריגה של ') + money(-rest));
         left.classList.toggle('is-over', rest < 0);
       }
-      total.addEventListener('input', () => { G.total = Number(total.value) || ''; G.totalEdited = !!total.value; store(); calc(); });
+      total.addEventListener('input', () => { G.total = total.value === '' ? '' : Math.min(1000000, Math.max(0, Math.round(Number(total.value) || 0))); G.totalEdited = !!total.value; store(); calc(); });
       put(wrap, section(tr('Plan your grant your way', 'לתכנן את המענק בדרך שלך'),
         note(tr('The grant is free money, you decide. Write how much you want for each thing. This is a planning aid, not financial advice.', 'המענק הוא כסף חופשי, אתה מחליט. כתוב כמה תרצה לכל דבר. זה כלי תכנון, לא ייעוץ פיננסי.')),
         h('label', {class: 'plus-plan-field plus-plan-total'}, h('span', {}, tr('Grant amount (₪)', 'סכום המענק (₪)')), total),

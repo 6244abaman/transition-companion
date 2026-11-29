@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v72-neutral-wording";
+const CACHE = "tc-v73-titles-grant-validation";
 const APP_FILES = [
   "./",
   "./index.html",
