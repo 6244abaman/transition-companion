@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v68-interview-scoring";
+const CACHE = "tc-v69-inclusive-text";
 const APP_FILES = [
   "./",
   "./index.html",

@@ -867,7 +867,7 @@
     if (P.service) parts.push(tr('Service: ', 'שירות: ') + (KB.SERVICE_LABEL[P.service] || P.service));
     if (P.lone) parts.push(tr('lone soldier', 'חייל/ת בודד/ה'));
     if (P.reservist) parts.push(tr('reservist', 'משרת/ת מילואים'));
-    const m = monthsSinceDischarge(); if (m !== null) parts.push(tr(m + ' months since discharge', m + ' חודשים מהשחרור'));
+    const m = monthsSinceDischarge(); if (m !== null) parts.push(m === 0 ? tr('first month after discharge', 'החודש הראשון אחרי השחרור') : tr(m + ' months since discharge', m + ' חודשים מהשחרור'));
     if (!parts.length) return h('p', {class: 'plus-muted'}, tr('Tip: answer 3 quick questions in Help → "My details" to highlight what is relevant to you.', 'טיפ: אפשר לענות על 3 שאלות קצרות בעזרה → "הפרטים שלי" כדי להדגיש מה רלוונטי לך.'));
     return h('p', {class: 'plus-soft plus-pill'}, parts.join(', '));
   }
@@ -1314,7 +1314,7 @@
         const lang = S.lang === 'he' ? 'he' : 'en';
         return [sun,
           h('h1', {class: 'plus-wiz-title plus-wiz-display'}, tr('Thank you for your service. Truly.', 'תודה על השירות. באמת.')),
-          h('p', {class: 'plus-wiz-sub'}, tr('On behalf of everyone your service protected, in Israel and Jews everywhere: thank you. What you gave in these years is not something to take for granted.', 'בשם כל מי שהשירות שלך שמר עליו, בישראל ובעם היהודי בכל מקום: תודה. מה שנתת בשנים האלה לא מובן מאליו.')),
+          h('p', {class: 'plus-wiz-sub'}, tr('On behalf of everyone your service protected, here and everywhere: thank you. What you gave in these years is not something to take for granted.', 'בשם כל מי שהשירות שלך שמר עליו, כאן ובכל מקום: תודה. מה שנתת בשנים האלה לא מובן מאליו.')),
           h('a', {class: 'plus-wiz-note plus-wiz-note-link', href: './skills-business.html?lang=' + lang},
             illu('award', 34, 'plus-wiz-note-ill'),
             h('span', {}, h('b', {}, tr('The army taught you more than you think', 'הצבא לימד אותך יותר ממה שנדמה')),
