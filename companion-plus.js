@@ -310,7 +310,7 @@
     if (mode) startMode(mode); else maybeOfferModes();
   }
   function openTopic(id, question) {
-    if (P.infoOnly) { toast(tr('Information-only mode is on. Turn it off in Help to chat.', 'מצב "מידע בלבד" פעיל. אפשר לכבות אותו בעזרה כדי לשוחח.')); return; }
+    if (P.infoOnly) { toast(tr('Information-only mode is on. Turn it off in the Me tab to chat.', 'מצב "מידע בלבד" פעיל. אפשר לכבות אותו בלשונית אישי כדי לשוחח.')); return; }
     const topic = typeof TRANSITION_TOPICS !== 'undefined' && TRANSITION_TOPICS.find(t => t[0] === id);
     hidePage(); hub.hidden = true;
     if (topic && typeof prepareTopic === 'function') prepareTopic(topic);
@@ -413,7 +413,7 @@
   }
   function paintChatHead() {
     if ($('plusChatName')) $('plusChatName').textContent = tr('Your Companion', 'המלווה שלך');
-    if ($('plusOnlineText')) $('plusOnlineText').textContent = navigator.onLine === false ? tr('Offline', 'לא מחובר') : 'Online';
+    if ($('plusOnlineText')) $('plusOnlineText').textContent = navigator.onLine === false ? tr('Offline', 'לא מחובר') : tr('Online', 'מחובר');
     if ($('plusHistoryBtn')) $('plusHistoryBtn').setAttribute('aria-label', tr('Previous conversations', 'שיחות קודמות'));
     const input = $('input'); if (input) input.placeholder = tr('Type a message...', 'הקלדת הודעה...');
   }
@@ -791,7 +791,7 @@
   function notRelevantButton(id, label) {
     return btn(tr('Not relevant to me', 'לא רלוונטי לי'), () => {
       if (!P.hidden.includes(id)) P.hidden = [...P.hidden, id]; store();
-      toast(tr('Hidden. You can restore it in Help.', 'הוסתר. אפשר להחזיר בעזרה.') + (label ? ' (' + label + ')' : ''));
+      toast(tr('Hidden. You can restore it in the Me tab.', 'הוסתר. אפשר להחזיר בלשונית אישי.') + (label ? ' (' + label + ')' : ''));
       showPage(pageStack.pop() || 'rights');
     }, 'plus-link');
   }
@@ -868,7 +868,7 @@
     if (P.lone) parts.push(tr('lone soldier', 'חייל/ת בודד/ה'));
     if (P.reservist) parts.push(tr('reservist', 'משרת/ת מילואים'));
     const m = monthsSinceDischarge(); if (m !== null) parts.push(m === 0 ? tr('first month after discharge', 'החודש הראשון אחרי השחרור') : tr(m + ' months since discharge', m + ' חודשים מהשחרור'));
-    if (!parts.length) return h('p', {class: 'plus-muted'}, tr('Tip: answer 3 quick questions in Help → "My details" to highlight what is relevant to you.', 'טיפ: אפשר לענות על 3 שאלות קצרות בעזרה → "הפרטים שלי" כדי להדגיש מה רלוונטי לך.'));
+    if (!parts.length) return h('p', {class: 'plus-muted'}, tr('Tip: answer 3 quick questions in Me → "My details" to highlight what is relevant to you.', 'טיפ: אפשר לענות על 3 שאלות קצרות בלשונית אישי → "הפרטים שלי" כדי להדגיש מה רלוונטי לך.'));
     return h('p', {class: 'plus-soft plus-pill'}, parts.join(', '));
   }
 
