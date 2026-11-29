@@ -145,6 +145,7 @@
         h('ul', {class: 'dp-facts'},
           h('li', {}, pd.timing || tr('Usable from about day 14 after discharge.', 'אפשר לממש בערך מהיום ה-14 אחרי השחרור.')),
           h('li', {}, tr('Only inside Israel, only for the 6 uses below.', 'רק בתוך ישראל, ורק ל-6 המטרות למטה.')),
+          h('li', {}, tr('Rent and trips abroad are not approved uses (the grant can cover those).', 'שכירות וטיול לחו"ל אינם מהמטרות המאושרות (את אלה אפשר מהמענק).')),
           h('li', {}, pd.after_5_years || tr('After 5 years the balance moves to your bank account.', 'אחרי 5 שנים היתרה עוברת לחשבון הבנק.')))));
 
       // 3. the 6 uses as mini-cards + a personal split plan
@@ -442,6 +443,7 @@
     function apartment() {
       const wrap = h('div');
       wrap.append(
+        note(tr('Paying rent: the personal deposit cannot pay rent — but the discharge grant (free money) can.', 'לתשלום שכירות: אי אפשר לשלם שכירות מהפיקדון האישי — אבל כן אפשר ממענק השחרור (כסף חופשי).')),
         section(tr('Before you sign', 'לפני שחותמים'), steps([
           tr('Read the whole contract. Check rent, dates, who fixes what, and the exit/notice terms.', 'לקרוא את כל החוזה. לבדוק שכירות, תאריכים, מי מתקן מה, ותנאי יציאה והודעה מוקדמת.'),
           tr('Ask what guarantee is required: guarantors, bank guarantee, promissory note or cash deposit. Know the risk of each.', 'לשאול איזו ערבות נדרשת: ערבים, ערבות בנקאית, שטר חוב או פיקדון כספי. להבין את הסיכון בכל אחת.'),
