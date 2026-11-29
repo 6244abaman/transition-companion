@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v91-unemployment-deposit-total";
+const CACHE = "tc-v92-kb-sync-contacts-1111";
 const APP_FILES = [
   "./",
   "./index.html",

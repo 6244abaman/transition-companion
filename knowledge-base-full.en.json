@@ -38,7 +38,7 @@
         "combat_support_32_months": "about 18,100 ₪",
         "other_24_months": "about 11,000 ₪"
       },
-      "timing": "Within 60 days of discharge, to the bank account that received your service salary (keep it open). Lone soldiers – an advance within 14 days; if it did not arrive – IDF hotline 1111 ext. 2.",
+      "timing": "Within 60 days of discharge, to the bank account that received your service salary (keep it open). Lone soldiers – an advance within 14 to 30 days; if it did not arrive – the Mofet centre on WhatsApp 050-9741790.",
       "notes": "Training months count at a lower rate: combat soldiers' 4 training months as combat support, combat support's 2 training months as 'other'. Months count up to 32 for men and 24 for women. The exact amount is in your personal area.",
       "official_url": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/Grant.aspx",
       "max_months": {
@@ -49,7 +49,7 @@
         "combat": 4,
         "combat_support": 2
       },
-      "appeal": "If 60 days passed without payment, or the amount does not match your service: check your personal area, and contact the IDF service centre on 1111 or the Division for Discharged Soldiers on *5266."
+      "appeal": "If 60 days passed with no payment: check your personal area and contact the Sha'ar LaAtid unit (WhatsApp 03-7374789 or atid@digital.idf.il). To appeal the service type or length (which sets the amount): the IDF public-inquiries officer on 1111, ext. 5 (one page also says 5 then 4). To update the bank account the grant goes to: the IDF Mofet centre on 1111, ext. 2. Division for Discharged Soldiers on *5266."
     },
     "personal_deposit": {
       "name_he": "Personal deposit",
@@ -64,7 +64,7 @@
       ],
       "after_5_years": "The balance is transferred automatically to the bank account in your personal area, free for any purpose.",
       "how_to_claim": "Through the personal area on the Department and Fund website",
-      "timing": "Usable from day 14 after discharge. Your data appears in the personal area about a week after discharge.",
+      "timing": "Usable from day 14 after discharge. Your data appears in the personal area about one to two weeks after discharge.",
       "amounts_per_month_2026_oct": {
         "combat": 994.41,
         "combat_support": 828.67,
@@ -83,7 +83,7 @@
         "combat_support": 2
       },
       "notes": "Months count up to 32 for men and 24 for women. Training months count at a lower rate (as with the grant). Usable only inside Israel. If you changed bank account – update it in the personal area.",
-      "appeal": "If the deposit amount does not match your service – IDF public inquiries 1111 ext. 5."
+      "appeal": "If the deposit amount does not match your service: the Sha'ar LaAtid unit (WhatsApp 03-7374789 or email atid@digital.idf.il). To appeal the service type or length: IDF public inquiries on 1111, ext. 5. Division on *5266."
     },
     "tax_credit_points": {
       "name_he": "Income tax credit points",
@@ -92,7 +92,7 @@
         "men_23plus_or_women_22plus": 2,
         "12_to_23_months": 1
       },
-      "estimated_monthly_saving_2_points": "about 480 ₪",
+      "estimated_monthly_saving_2_points": "484 ₪",
       "how_to_claim": "Form 101 with your employer, or tax coordination",
       "point_value_2026_monthly": 242,
       "not_automatic": "Tax credit points are not automatic — you must request them on Form 101 with your employer.",
@@ -109,7 +109,7 @@
     "preferred_work_grant": {
       "name_he": "Preferred / required work grant",
       "amount_2026": "about 11,461 ₪ for 6 months",
-      "eligibility": "Usually 24 months of service + work in approved sectors",
+      "eligibility": "For soldiers discharged from regular service (even if not completed), and those who finished 24 months of national service, + work in approved sectors",
       "sectors": [
         "Industry",
         "Construction",
@@ -133,7 +133,7 @@
       "partial_agriculture_number": 7641,
       "rates_url": "https://www.btl.gov.il/benefits/Demobilized_Soldier/Pages/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%94%D7%A7%D7%A6%D7%91%D7%94.aspx",
       "checked": "2026-11-27",
-      "partial_note": "Those who worked 4 months (100 work days) in agriculture or packing houses get a partial grant of 7,641 ₪ (from 1 Jan 2026). Anyone who received unemployment benefit in the 11 months before the work gets a reduced grant.",
+      "partial_note": "Those who worked 4 months (100 work days) in agriculture get a partial grant of 7,641 ₪ (from 1 Jan 2026). Anyone who received unemployment benefit in the 11 months before the work gets a reduced grant.",
       "work_window_months": 24,
       "claim_deadline_months": 42
     },
@@ -146,13 +146,13 @@
     },
     "arnona": {
       "name_he": "Municipal tax (arnona) discount / exemption",
-      "notes": "Full arnona exemption for up to 4 months from discharge from mandatory service, on 70 m² (90 m² with 5+ residents). Only for an apartment you own or rent — not your parents' home. Request it from the local authority.",
+      "notes": "Full arnona exemption for up to 4 months from discharge from mandatory service, on 70 m² (90 m² if more than four family members live with you). Only for an apartment you own or rent — not your parents' home. Request it from the local authority.",
       "duration": "4 months from discharge",
       "official_url": "https://www.kolzchut.org.il/he/פטור_מארנונה_לחיילים_בשירות_חובה_וחיילים_משוחררים"
     },
     "unemployment": {
       "name_he": "Unemployment benefit",
-      "notes": "In the first year after discharge you need 12 months of work out of 18, and up to 6 months of service count, so in practice about 6 months of work. The amount depends on your wage, and is at least ₪144.62 a day for a discharged soldier (per National Insurance), for up to 70 days. If you start vocational training through the Employment Service in the first year, no qualifying period is needed. Receiving unemployment before preferred work can reduce the preferred-work grant.",
+      "notes": "The general qualifying condition is 12 months of work out of the 18 before you register. In the first year after discharge, up to 6 months of service count toward that period, so in practice about 6 months of work is enough. The amount depends on your wage, and is at least ₪144.62 a day for a discharged soldier (per National Insurance), for up to 70 days. If you start vocational training through the Employment Service in the first year, no qualifying period is needed. Receiving unemployment before preferred work can reduce the preferred-work grant.",
       "official_url": "https://www.btl.gov.il/English Homepage/Benefits/Unemployment Insurance/Pages/standing-army.aspx"
     }
   },
@@ -264,11 +264,11 @@
       "Loneliness",
       "Difficulty finding direction"
     ],
-    "normalization": "Most discharged soldiers go through a period of confusion or emptiness. It is normal and does not mean something is wrong.",
+    "normalization": "A period of confusion or emptiness after discharge is common. It is normal and does not mean something is wrong.",
     "normalization_sentences": [
       "It is normal to feel empty or directionless after discharge.",
-      "Most discharged soldiers change direction at least once.",
-      "Most people feel more stable after 3–6 months.",
+      "Changing direction, sometimes more than once, is a natural part of the transition.",
+      "Feelings tend to settle with time, at each person's own pace.",
       "You do not have to decide your whole life in the first month."
     ]
   },
@@ -352,7 +352,7 @@
     },
     {
       "question": "What is the difference between the grant and the deposit?",
-      "answer": "The discharge grant is free money transferred to your bank account and can be used for anything (including travel). The personal deposit is savings meant for approved purposes (studies, driving, business, apartment, marriage) in the first 5 years, and then becomes free."
+      "answer": "The discharge grant is free money transferred to your bank account and can be used for anything (including travel). The personal deposit is savings meant for approved purposes (studies, professional courses, driving, business, apartment, marriage) in the first 5 years, and then becomes free."
     },
     {
       "question": "Are tax credit points automatic?",
@@ -396,5 +396,5 @@
     "Amounts change — always check the official site.",
     "Tax credit points are not automatic — you must ask your employer for them."
   ],
-  "grant_vs_deposit": "The discharge grant is free money transferred to your bank account and can be used for any purpose (including a trip). The personal deposit is savings meant for approved purposes (studies, driving, business, apartment, marriage) in the first 5 years, and then becomes free to use."
+  "grant_vs_deposit": "The discharge grant is free money transferred to your bank account and can be used for any purpose (including a trip). The personal deposit is savings meant for approved purposes (studies, professional courses, driving, business, apartment, marriage) in the first 5 years, and then becomes free to use."
 }
