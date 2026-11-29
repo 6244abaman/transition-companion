@@ -18,7 +18,7 @@
   /* ---------------- preferences (local only) ---------------- */
   const DEFAULTS = {v: 1, name: '', onboarded: false, dischargeMonth: '', notDischarged: false, service: '', lone: false,
     reservist: false, monthsServed: '', pressing: '', hidden: [], theme: 'light', textSize: 'normal', reduceMotion: false,
-    infoOnly: false, moods: [], days: [], backupRemindedAt: '', seenVersion: '', todayStep: null, chatMode: ''};
+    infoOnly: false, moods: [], days: [], backupRemindedAt: '', seenVersion: '', todayStep: null, chatMode: '', guideChecks: []};
   function load() {
     try { const v = JSON.parse(localStorage.getItem(PKEY) || 'null'); return v && typeof v === 'object' ? {...DEFAULTS, ...v} : {...DEFAULTS}; }
     catch (_) { return {...DEFAULTS}; }
@@ -947,37 +947,111 @@
       put(wrap, h('p', {class: 'plus-muted'}, tr('This app does not contact anyone and is not monitored.', 'האפליקציה לא פונה לאף אחד ואינה מנוטרת.')));
       return wrap;
     },
-    /* ----- Discharge guide: step-by-step timeline ----- */
+    /* ----- Discharge guide: comprehensive checklist with progress ----- */
     guide() {
+      if (!P.guideChecks) P.guideChecks = [];
+      const isChecked = id => P.guideChecks.includes(id);
+      const toggle = id => { if (isChecked(id)) P.guideChecks = P.guideChecks.filter(x => x !== id); else P.guideChecks.push(id); store(); showPage('guide', false); };
       const wrap = h('div');
-      put(wrap, h('h1', {class: 'plus-title'}, tr('Discharge guide', 'מדריך שחרור')),
-        h('p', {class: 'plus-soft plus-pill'}, tr('Step by step, what to do after discharge. Tap each step to open.', 'צעד אחרי צעד, מה לעשות אחרי השחרור. לוחצים על כל שלב כדי לפתוח.')));
-      const steps = [
-        {he: ['שבוע ראשון', 'לפתוח חשבון בנק אזרחי, להוציא תעודת זהות חדשה, להירשם לביטוח לאומי ולקופת חולים.'],
-         en: ['First week', 'Open a civilian bank account, get a new ID, register with Bituach Leumi and health fund.']},
-        {he: ['חודש ראשון', 'לבדוק מה מגיע לך (מענק, פיקדון), להגיש בקשות, לבדוק נקודות זיכוי במס הכנסה.'],
-         en: ['First month', 'Check your entitlements (grant, deposit), submit applications, check tax credit points.']},
-        {he: ['שלושה חודשים', 'לתכנן כיוון — עבודה, לימודים, מכינה, טיול. לבנות קורות חיים.'],
-         en: ['Three months', 'Plan direction — work, studies, mechina, travel. Build a CV.']},
-        {he: ['חצי שנה', 'לעקוב אחרי פיקדון, לוודא שהמענק הגיע, לבדוק מלגות ולימודים.'],
-         en: ['Six months', 'Track deposit, verify grant arrived, check scholarships and studies.']},
-        {he: ['שנה ראשונה', 'לנצל את שנת ההטבות — רישיון, קורסים, הנחות. לבדוק זכויות מילואים.'],
-         en: ['First year', 'Use the benefits year — license, courses, discounts. Check reserve duty rights.']}
+      const STEPS = [
+        {id: 'w1', illu: 'checklist',
+         he: ['🗓️ שבוע ראשון', 'הדברים הכי דחופים — לסדר את הבסיס האזרחי שלך.'],
+         en: ['🗓️ First week', 'Most urgent — set up your civilian basics.'],
+         tasks: [
+          {id: 'w1a', he: ['פתיחת חשבון בנק אזרחי', 'אם אין לך חשבון אזרחי, פתח אחד. קח תעודת זהות ותעודת שחרור. המענק והפיקדון מועברים רק לחשבון אזרחי.'], en: ['Open a civilian bank account', 'If you don\'t have one, open it. Bring your ID and discharge certificate. Grants and deposits go only to a civilian account.']},
+          {id: 'w1b', he: ['הוצאת תעודת זהות ביומטרית', 'הזמן דרך אתר רשות האוכלוסין או בסניף הדואר. עולה כ-100 ₪. חובה לכל פעולה רשמית.'], en: ['Get a biometric ID', 'Order through the Population Authority site or at the post office. About 100₪. Required for all official procedures.']},
+          {id: 'w1c', he: ['הרשמה לביטוח לאומי', 'אחרי שחרור אתה רשום אוטומטית, אבל היכנס לאתר ולוודא שהסטטוס מעודכן ושאתה משויך לקופת חולים.'], en: ['Register with Bituach Leumi', 'After discharge you\'re registered automatically, but check the site to verify status and health fund assignment.']},
+          {id: 'w1d', he: ['בחירת קופת חולים', 'אפשר לעבור קופה פעם בשנה. השוו: כללית, מכבי, מאוחדת, לאומית.'], en: ['Choose a health fund', 'You can switch once a year. Compare: Clalit, Maccabi, Meuhedet, Leumit.']},
+          {id: 'w1e', he: ['לקחת נשימה', 'השחרור זה שינוי גדול. זה נורמלי להרגיש מבולבל או ריק. אל תלחץ על עצמך — יש זמן.'], en: ['Take a breath', 'Discharge is a big change. It\'s normal to feel confused or empty. Don\'t pressure yourself — there\'s time.']}
+        ]},
+        {id: 'm1', illu: 'file',
+         he: ['📋 חודש ראשון', 'לבדוק מה מגיע לך ולהגיש בקשות — ככל שמוקדם יותר, יותר טוב.'],
+         en: ['📋 First month', 'Check entitlements and submit applications — the sooner the better.'],
+         tasks: [
+          {id: 'm1a', he: ['לבדוק את המענק', 'מענק השחרור מגיע אוטומטית לחשבון. הסכום תלוי בסוג השירות ובתפקיד. בדוק שהוא הגיע.'], en: ['Check your grant', 'The discharge grant arrives automatically. Amount depends on service type. Verify it arrived.'], link: 'rights'},
+          {id: 'm1b', he: ['להבין את הפיקדון', 'כסף שנצבר לך במהלך השירות. אפשר להשתמש בו ללימודים, דירה, עסק, או לחכות ולקבל מזומן אחרי 3-5 שנים.'], en: ['Understand your deposit', 'Money saved during service. Use for studies, apartment, business, or wait 3-5 years for cash.'], link: 'deposit'},
+          {id: 'm1c', he: ['נקודות זיכוי במס', 'משוחררים מקבלים נקודות זיכוי נוספות. יכול לחסוך אלפי שקלים בשנה. תבקש מהמעסיק טופס 101.'], en: ['Tax credit points', 'Discharged soldiers get extra credit points. Can save thousands per year. Ask employer for form 101.'], link: 'money'},
+          {id: 'm1d', he: ['בקשה למענק לימודים / מכינה', 'בדוק מה מגיע לך: מכינה קדם-אקדמית, סיוע במימון, מלגות. ככל שמגישים מוקדם יותר — יש יותר אפשרויות.'], en: ['Apply for study grants / mechina', 'Check what you\'re entitled to: mechina, funding, scholarships. Earlier = more options.'], link: 'studies'},
+          {id: 'm1e', he: ['זכויות נוספות', 'הנחה בארנונה, הנחה בתחבורה, קורסים מקצועיים בחינם ועוד. תלוי בסוג השירות.'], en: ['Additional rights', 'Arnona discount, transport discount, free courses. Depends on service type.'], link: 'rights'}
+        ]},
+        {id: 'm3', illu: 'compass',
+         he: ['🧭 שלושה חודשים', 'הזמן לבחור כיוון — בלי לחץ, אבל עם תכנון.'],
+         en: ['🧭 Three months', 'Time to choose direction — no pressure, but with planning.'],
+         tasks: [
+          {id: 'm3a', he: ['לבנות קורות חיים', 'תרגם את הניסיון הצבאי לשפה אזרחית. המלווה יכול לעזור לך לבנות קורות חיים.'], en: ['Build a CV', 'Translate military experience to civilian language. The Companion can help you build one.'], link: 'work'},
+          {id: 'm3b', he: ['לחשוב על כיוון', 'עבודה, לימודים, או שניהם. אין תשובה נכונה אחת. תשתמש בכלי הכישורים כדי להבין מה מתאים לך.'], en: ['Think about direction', 'Work, studies, or both. No single right answer. Use the skills tool to find your fit.'], link: 'practical'},
+          {id: 'm3c', he: ['לתכנן תקציב', 'המענק לא נמשך לנצח. כמה כסף יש, כמה יוצא בחודש, כמה זמן זה מחזיק.'], en: ['Plan a budget', 'The grant doesn\'t last forever. How much you have, monthly expenses, how long it lasts.'], link: 'money'},
+          {id: 'm3d', he: ['לתכנן טיול (אם רלוונטי)', 'תכנון מראש: תקציב, ביטוח, יעדים. אפשר להשתמש בפיקדון לטיול מאושר.'], en: ['Plan a trip (if relevant)', 'Plan ahead: budget, insurance, destinations. You can use deposit for an approved trip.'], link: 'travel'},
+          {id: 'm3e', he: ['הכנה לראיון עבודה', 'אם מתחילים לחפש עבודה, תתאמנו. יש פה סימולציית ראיון שעוזרת להתכונן.'], en: ['Prepare for interviews', 'If job hunting, practice. There\'s an interview simulator here.'], link: 'work'}
+        ]},
+        {id: 'm6', illu: 'coins',
+         he: ['💰 חצי שנה', 'לעקוב, לוודא שהכל הגיע, ולנצל מה שמגיע.'],
+         en: ['💰 Six months', 'Follow up, verify everything arrived, use what you\'re entitled to.'],
+         tasks: [
+          {id: 'm6a', he: ['לוודא שהמענק הגיע במלואו', 'בדוק בחשבון שהסכום תואם. אם חסר — פנה לאגף שחרור.'], en: ['Verify full grant arrived', 'Check your account matches. If short — contact discharge department.'], link: 'rights'},
+          {id: 'm6b', he: ['לעקוב אחרי הפיקדון', 'היכנס לאתר ובדוק את הסכום. ההחלטה מה לעשות עם הפיקדון היא מההחלטות הכי גדולות שלך.'], en: ['Track your deposit', 'Check the site. What to do with the deposit is one of your biggest decisions.'], link: 'deposit'},
+          {id: 'm6c', he: ['מלגות ומימון ללימודים', 'בדוק קרנות, מלגות הצטיינות, מלגות סוציו-אקונומיות.'], en: ['Scholarships and study funding', 'Check funds, excellence scholarships, socioeconomic grants.'], link: 'studies'},
+          {id: 'm6d', he: ['מערכות יחסים ומשפחה', 'חצי שנה אחרי שחרור — הרבה מרגישים שינוי במערכות היחסים. זה נורמלי. אפשר לדבר על זה.'], en: ['Relationships and family', 'Six months post-discharge — many feel relationship changes. That\'s normal.'], link: 'family'},
+          {id: 'm6e', he: ['לעדכן כיוון אם צריך', 'התוכניות מחודש שלישי — עדיין מתאימות? זה בסדר לשנות כיוון.'], en: ['Update direction if needed', 'Plans from month three — still fit? It\'s okay to change course.']}
+        ]},
+        {id: 'y1', illu: 'award',
+         he: ['🏆 שנה ראשונה', 'לנצל את שנת ההטבות לפני שנגמרת.'],
+         en: ['🏆 First year', 'Use the benefits year before it ends.'],
+         tasks: [
+          {id: 'y1a', he: ['רישיון נהיגה', 'משוחררים מקבלים הנחה משמעותית. תנצלו לפני שפג התוקף.'], en: ['Driver\'s license', 'Discharged soldiers get a big discount. Use before it expires.']},
+          {id: 'y1b', he: ['קורסים מקצועיים', 'קורסים בחינם או בהנחה: הייטק, חשמל, שיווק דיגיטלי ועוד. בדוק באתר עמותת הסל.'], en: ['Professional courses', 'Free or discounted courses: tech, electrical, digital marketing. Check the Sal Foundation.']},
+          {id: 'y1c', he: ['הנחות ופטורים', 'ארנונה, תחבורה ציבורית, תרבות — הנחות תקפות לשנה. תוודאו שאתם מנצלים.'], en: ['Discounts and exemptions', 'Arnona, transport, culture — discounts valid for a year. Make sure you use them.'], link: 'rights'},
+          {id: 'y1d', he: ['זכויות מילואים', 'פיצויים, ימי חופש מהעבודה, הגנה מפיטורים. חשוב לדעת.'], en: ['Reserve duty rights', 'Compensation, leave from work, protection from dismissal. Important to know.'], link: 'rights'},
+          {id: 'y1e', he: ['לסכם ולהסתכל קדימה', 'שנה עברה. מה סגרת, מה עוד פתוח, לאן הולכים. המסע ממשיך.'], en: ['Summarize and look ahead', 'A year passed. What\'s done, what\'s open, where next. The journey continues.']}
+        ]}
       ];
-      steps.forEach((s, i) => {
-        const title = he() ? s.he[0] : s.en[0];
-        const body = he() ? s.he[1] : s.en[1];
+      // Progress bar
+      const allTasks = STEPS.flatMap(s => s.tasks.map(t => t.id));
+      const done = allTasks.filter(id => isChecked(id)).length;
+      const pct = allTasks.length ? Math.round(done / allTasks.length * 100) : 0;
+      const bar = h('div', {class: 'plus-card', style: 'padding:14px 16px'},
+        h('div', {style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'},
+          h('strong', {}, tr('Your progress', 'ההתקדמות שלך')),
+          h('span', {style: 'font-size:14px;color:var(--text-3)'}, done + ' / ' + allTasks.length)),
+        h('div', {style: 'height:8px;border-radius:4px;background:var(--border);overflow:hidden'},
+          h('div', {style: 'height:100%;border-radius:4px;background:var(--plus-accent,#3FB37F);width:' + pct + '%;transition:width .3s'})));
+      put(wrap, h('h1', {class: 'plus-title'}, tr('Discharge guide', 'מדריך שחרור')),
+        h('p', {class: 'plus-soft plus-pill'}, tr('Everything you need after discharge, step by step. Check off what you\'ve done.', 'כל מה שצריך אחרי השחרור, צעד אחרי צעד. סמנו וי על מה שעשיתם.')),
+        bar);
+      STEPS.forEach(s => {
+        const stepTitle = he() ? s.he[0] : s.en[0];
+        const stepDesc = he() ? s.he[1] : s.en[1];
+        const stepDone = s.tasks.filter(t => isChecked(t.id)).length;
+        const stepTotal = s.tasks.length;
+        const taskEls = s.tasks.map((t, ti) => {
+          const title = he() ? t.he[0] : t.en[0];
+          const desc = he() ? t.he[1] : t.en[1];
+          const checked = isChecked(t.id);
+          const last = ti === s.tasks.length - 1;
+          const cb = h('button', {type: 'button', class: 'plus-guide-check' + (checked ? ' checked' : ''), 'aria-pressed': String(checked), 'aria-label': title, onclick: e => { e.stopPropagation(); toggle(t.id); }});
+          cb.innerHTML = checked ? '<svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="5" fill="var(--plus-accent,#3FB37F)"/><path d="M6.5 11l3.5 3.5 5.5-6.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            : '<svg width="22" height="22" viewBox="0 0 22 22"><rect x=".75" y=".75" width="20.5" height="20.5" rx="5" fill="none" stroke="var(--border-strong,#bbb)" stroke-width="1.5"/></svg>';
+          const row = h('div', {class: 'plus-guide-task' + (checked ? ' done' : ''), style: 'display:flex;gap:12px;align-items:flex-start;padding:10px 0' + (last ? '' : ';border-bottom:1px solid var(--border,#eee)')},
+            cb,
+            h('div', {style: 'flex:1;min-width:0'},
+              h('strong', {style: checked ? 'text-decoration:line-through;opacity:.55' : ''}, title),
+              h('p', {style: 'margin:4px 0 0;font-size:13.5px;color:var(--text-2);line-height:1.5' + (checked ? ';opacity:.45' : '')}, desc),
+              t.link && PAGES[t.link] ? h('button', {type: 'button', style: 'background:none;border:none;color:var(--plus-accent,#3FB37F);font:inherit;font-size:13px;font-weight:700;padding:4px 0;cursor:pointer', onclick: e => { e.stopPropagation(); showPage(t.link); }}, tr('Open in app →', 'פתח באפליקציה →')) : null));
+          return row;
+        });
+        const counter = h('span', {style: 'font-size:12px;font-weight:700;color:' + (stepDone === stepTotal ? 'var(--plus-accent,#3FB37F)' : 'var(--text-3)') + ';white-space:nowrap;margin-inline-end:8px'}, stepDone === stepTotal ? '✓' : stepDone + '/' + stepTotal);
         const detail = h('details', {class: 'plus-card plus-right-fold'},
           h('summary', {class: 'plus-right-sum'},
-            illu(i === 0 ? 'checklist' : i === 1 ? 'file' : i === 2 ? 'compass' : i === 3 ? 'coins' : 'award', 44, 'plus-right-illu'),
-            h('span', {class: 'plus-right-head'}, h('strong', {}, title)),
+            illu(s.illu, 44, 'plus-right-illu'),
+            h('span', {class: 'plus-right-head'}, h('strong', {}, stepTitle), h('small', {style: 'display:block;margin-top:2px;color:var(--text-3);font-size:13px'}, stepDesc)),
+            counter,
             icon('chevron', 'plus-right-chev')),
-          h('div', {class: 'plus-right-body'}, h('p', {}, body)));
+          h('div', {class: 'plus-right-body'}, ...taskEls));
         wrap.append(detail);
       });
       if (!P.infoOnly) put(wrap, h('div', {class: 'plus-row'},
         askButton('guide', tr('What should I do first after discharge?', 'מה כדאי לעשות ראשון אחרי השחרור?'))));
-      put(wrap, h('p', {class: 'plus-muted'}, tr('General guidance only, based on common timelines. Your situation may differ.', 'הכוונה כללית בלבד, על פי לוחות זמנים נפוצים. המצב שלך עשוי להיות שונה.')));
+      put(wrap, h('p', {class: 'plus-muted'}, tr('General guidance. Your situation may differ. Progress saved only on your device.', 'הכוונה כללית. המצב שלך עשוי להיות שונה. ההתקדמות נשמרת רק במכשיר שלך.')));
       return wrap;
     },
     /* ----- Rights & benefits ----- */
