@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v88-ai-knowledge-rule";
+const CACHE = "tc-v89-ai-scholarships-contacts";
 const APP_FILES = [
   "./",
   "./index.html",

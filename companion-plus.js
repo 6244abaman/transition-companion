@@ -1635,11 +1635,17 @@
   /* ================================================================
      AI CONTEXT — knowledge base + (opt-in) personal context
      ================================================================ */
+  let toolsAPI = null;
   function promptContext(lastUserText) {
     const parts = [];
     const now = new Date(), iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     parts.push('TODAY: ' + iso(now) + ' (Israel). Use this date for anything time-related ("how long do I have", "is it too late").');
     if (KB) { const k = KB.promptContext(lastUserText, {topic: S.activeTopic || ''}); if (k) parts.push(k); }
+    if (toolsAPI) {
+      const txt = ((lastUserText || '') + ' ' + (S.activeTopic || '')).toLowerCase();
+      if (/scholar|מלג|study fund|מימון ללימ|לימודים|תואר|מכינה/.test(txt)) { try { const sc = toolsAPI.aiScholarships(); if (sc) parts.push('OFFICIAL SCHOLARSHIPS (name | who | dates | official link — use these exact names, dates and links; if a link is missing, tell them to open the Scholarships tool; never invent one):\n' + sc); } catch (_) {} }
+      if (/phone|number|טלפון|מספר|contact|מוקד|ערעור|לפנות|ליצור קשר|למי פונים/.test(txt)) { try { const cc = toolsAPI.aiContacts(); if (cc) parts.push('OFFICIAL CONTACTS (give the exact number from here; never invent a phone number):\n' + cc); } catch (_) {} }
+    }
     if (window.MomentumProfile) { try { window.MomentumProfile.noteChat(lastUserText); const ps = window.MomentumProfile.aiSummary(); if (ps) parts.push(ps); } catch (_) {} }
     if (PAGES.tools) parts.push('APP TOOLS the soldier can open from Home > My tools: My dates (personal deadlines from the discharge date, add to phone calendar), Deposit planner, Grant planner, After-discharge checklist, Phone numbers & places (tap to call, Waze), Scholarships, Payslip guide, Glossary. Mention the relevant one by name when it helps.');
     if (P.chatMode === 'talk' && !S.activeTopic) parts.push('CONVERSATION MODE: the soldier chose "I just want to talk". Listen first, reflect briefly, normalize the feelings, and do not push tasks or lists unless they ask.');
@@ -1682,7 +1688,7 @@
   const TOOL_CTX = {h, btn, tr, he, icon, illu, put, P, store, toast, saveAction, showPage, openTopic, KB, money, section, list, askButton, aiText, Journey, goChat, todayStr};
   [window.MomentumTools, window.MomentumCV, window.MomentumInterview, window.MomentumProfileUI, window.MomentumGuided].forEach(factory => {
     if (typeof factory !== 'function') return;
-    try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); }
+    try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); if (factory === window.MomentumTools && T && typeof T.aiScholarships === 'function') toolsAPI = T; }
     catch (e) { console.warn('tools', e); }
   });
   window.MomentumPlus = {promptContext, showPage, goHome, goChat, prefs: () => ({...P}), renderHome};

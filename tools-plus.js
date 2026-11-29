@@ -812,7 +812,10 @@
         letters: {icon: 'send', title: ['Ready letters', 'מכתבים מוכנים']}, explain: {icon: 'help', title: ['Explain a letter', 'להסביר מכתב']},
         fieldquiz: {icon: 'compass', title: ['Which field fits me?', 'איזה תחום מתאים לי?']}, studypaths: {icon: 'bulb', title: ['Study paths', 'מסלולי לימוד']},
         lost: {icon: 'heart', title: ['Lost direction', 'איבדתי כיוון']}, summary: {icon: 'history', title: ['My month', 'החודש שלי']}, install: {icon: 'logo', title: ['App on my phone', 'אפליקציה בטלפון']}
-      }
+      },
+      // Compact, verified data for the AI chat context — so the companion offers real scholarships/contacts instead of inventing them.
+      aiScholarships: () => SCH().map(s => '- ' + s.name + (s.who ? ' | ' + s.who : '') + (s.when ? ' | ' + s.when : '') + (s.url ? ' | ' + s.url : '')).join('\n'),
+      aiContacts: () => CONTACTS.filter(c => c.tel).map(c => '- ' + c.name + ': ' + c.tel + (c.note ? ' (' + c.note + ')' : '')).join('\n')
     };
   };
 })();
