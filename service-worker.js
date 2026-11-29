@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v84-deposit-uses-mimadim";
+const CACHE = "tc-v85-exemption-arnona";
 const APP_FILES = [
   "./",
   "./index.html",
