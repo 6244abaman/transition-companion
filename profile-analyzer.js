@@ -55,7 +55,7 @@
   const ENV = [['office', 'Office', 'משרד'], ['field', 'Outdoors / field', 'שטח'], ['people', 'With people', 'מול אנשים'], ['quiet', 'Quiet', 'שקט'], ['dynamic', 'Fast-paced', 'דינמי']];
 
   /* ---------- store ---------- */
-  const blank = () => ({v: 1, enabled: true, shareWithAI: true, military: {roles: '', activities: []}, school: {liked: [], stoodOut: '', activities: ''}, feedback: [],
+  const blank = () => ({v: 1, enabled: true, shareWithAI: false, military: {roles: '', activities: []}, school: {liked: [], stoodOut: '', activities: ''}, feedback: [],
     self: {strengths: [], workStyle: '', learnStyle: '', environment: []}, deep: {values: [], pace: '', structure: ''}, chat: {}, hidden: [], about: '', aboutEdited: false, updated: ''});
   function read() {
     let p; try { p = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { p = null; }
@@ -221,7 +221,7 @@
       const toggle = (labelTxt, key) => { const c = h('input', {type: 'checkbox'}); c.checked = !!p[key]; c.addEventListener('change', () => { const q = MP.read(); q[key] = c.checked; MP.write(q); paint(); }); return h('label', {class: 'pa-toggle'}, c, h('span', {}, labelTxt)); };
       return [h('div', {class: 'pa-card'}, toggle(tr('Use my profile to personalise the app', 'להשתמש בפרופיל כדי להתאים את האפליקציה'), 'enabled'),
           toggle(tr('Include it when I talk to the AI (chat, interview, CV)', 'לכלול אותו כשאני מדבר עם ה-AI (צ\'אט, ראיון, קורות חיים)'), 'shareWithAI'),
-          h('p', {class: 'plus-muted'}, tr('Everything stays on this phone. Nothing here was guessed, it all comes from what you wrote or chose.', 'הכול נשאר בטלפון הזה. שום דבר כאן לא נוחש, הכול ממה שכתבת או בחרת.'))),
+          h('p', {class: 'plus-muted'}, tr('Everything stays on this phone. The entries here come from what you wrote, chose, or said in the chat — each one shows its source.', 'הכול נשאר בטלפון הזה. מה שמופיע כאן מגיע ממה שכתבת, בחרת או אמרת בצ\'אט — ליד כל פריט מצוין המקור.'))),
         h('h3', {class: 'pa-h3'}, tr('Skills the app sees', 'כישורים שהאפליקציה רואה')),
         sk.length ? h('div', {class: 'pa-card'}, ...sk.map(s => row(s.name + (s.strong ? ' ★' : ''), tr('from: ', 'מקור: ') + s.sources.map(x => srcL[x] || x).join(' + ') + (s.strong ? tr(', seen in more than one place', ', מופיע ביותר ממקום אחד') : ''),
           () => { const q = MP.read(); q.hidden = [...new Set([...q.hidden, s.id])]; delete q.chat[s.id]; q.self.strengths = q.self.strengths.filter(x => x !== s.id); MP.write(q); paint(); })))
