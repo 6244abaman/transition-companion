@@ -197,7 +197,7 @@
       put(wrap, section(tr('Good to know', 'כדאי לדעת'),
         fold(tr('What is NOT allowed', 'מה אי אפשר'), h('ul', {class: 'plus-list'}, [tr('Rent is not one of the approved uses.', 'שכירות דירה היא לא אחת המטרות המאושרות.'), tr('A trip abroad is not an approved use.', 'טיול לחו"ל הוא לא מטרה מאושרת.'), tr('Use outside Israel is not possible.', 'אי אפשר לממש מחוץ לישראל.')].map(x => h('li', {}, x)))),
         fold(tr('Deposit or grant, what is the difference?', 'פיקדון או מענק, מה ההבדל?'), h('p', {}, tr('The discharge grant is paid to your bank and is yours for anything. The deposit is only for the 6 uses for 5 years; after that the balance goes to your bank.', 'מענק השחרור מועבר לבנק ומותר לכל דבר. הפיקדון רק ל-6 המטרות במשך 5 שנים; אחרי זה היתרה עוברת לבנק.'))),
-        fold(tr('The amount looks wrong', 'הסכום נראה לא נכון'), h('p', {}, pd.appeal || tr('IDF public inquiries 1111, extension 5.', 'פניות הציבור של צה"ל 1111 שלוחה 5.')), h('a', {class: 'plus-link', href: 'tel:1111'}, tr('Call 1111', 'חיוג ל-1111'))),
+        fold(tr('The amount looks wrong', 'הסכום נראה לא נכון'), h('p', {}, pd.appeal || tr('The Shaar LaAtid unit, WhatsApp 03-7374789 or atid@digital.idf.il.', 'מנהלת שער לעתיד, בוואטסאפ 03-7374789 או במייל atid@digital.idf.il.')), h('a', {class: 'plus-link', href: 'tel:03-7374789'}, tr('Call 03-7374789', 'חיוג ל-03-7374789'))),
         fold(tr('Changed bank account?', 'החלפת חשבון בנק?'), h('p', {}, tr('Update it in the personal area, so the balance after 5 years reaches the right account.', 'לעדכן באזור האישי, כדי שהיתרה אחרי 5 שנים תגיע לחשבון הנכון.'))),
         fold(tr('Who can help me plan?', 'מי יכול לעזור לתכנן?'), h('p', {}, tr('The Division for Discharged Soldiers (*5266, also WhatsApp) and the local youth centres offer free guidance.', 'האגף לחיילים משוחררים (*5266, יש גם וואטסאפ) ומרכזי הצעירים נותנים ליווי חינם.')))), verify());
       paintPlan(); paintCards();
@@ -278,7 +278,7 @@
     const CONTACTS = [
       {group: 'rights', name: tr('Division for Discharged Soldiers', 'האגף לחיילים משוחררים ומילואים'), tel: '*5266', note: tr('Rights, grant, deposit. WhatsApp too.', 'זכויות, מענק, פיקדון. יש גם וואטסאפ.'), url: HACHVANA},
       {group: 'rights', name: tr('National Insurance', 'ביטוח לאומי'), tel: '*6050', note: tr('Preferred work, unemployment, exemption.', 'עבודה מועדפת, אבטלה, פטור.'), url: 'https://www.btl.gov.il/'},
-      {group: 'rights', name: tr('IDF public inquiries (deposit amount appeal)', 'פניות הציבור צה"ל (ערעור על סכום הפיקדון)'), tel: '1111', note: tr('Extension 5.', 'שלוחה 5.')},
+      {group: 'rights', name: tr('Shaar LaAtid unit (deposit / service appeals)', 'מנהלת שער לעתיד (ערעור על פיקדון או שירות)'), tel: '03-7374789', note: tr('WhatsApp, or atid@digital.idf.il', 'וואטסאפ, או atid@digital.idf.il')},
       {group: 'support', name: tr('ERAN — emotional first aid', 'ער"ן, עזרה ראשונה נפשית'), tel: '1201', note: tr('24/7, anonymous.', '24/7, אנונימי.'), url: 'https://www.eran.org.il/'},
       {group: 'support', name: tr('NATAL — trauma helpline', 'נט"ל, קו סיוע לטראומה'), tel: '1-800-363-363', note: tr('Free helpline.', 'קו סיוע חינמי.'), url: 'https://www.natal.org.il/'},
       {group: 'support', name: tr('"Nefesh Achat", support line for veterans', '"נפש אחת", קו תמיכה ללוחמים ומשוחררים'), tel: '*8944', note: tr('24/7, by the Defense Ministry with NATAL.', '24/7, של משרד הביטחון בשיתוף נט"ל.')},
