@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v76-label-consistency";
+const CACHE = "tc-v77-journey-footer-i18n";
 const APP_FILES = [
   "./",
   "./index.html",

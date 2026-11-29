@@ -55,6 +55,7 @@
       deleteHelp: "You can delete only My Journey, or also delete your saved skills assessment and Companion conversations. Export first if you need a copy.",
       deleteAllText: "Also erase saved skills and both Companion conversation histories",
       deleteButton: "Delete local data",
+      legal: "Privacy Policy · Terms · Accessibility",
       footer: "Momentum Transition Companion, Your journey belongs to you. This is a local-first prototype, not an emergency service or secure document vault.",
       activeGoals: "Active goals", pendingActions: "Open actions", confirmedSkills: "Confirmed skill examples", savedCVs: "Saved CVs",
       emptySkills: "No skill ratings yet. The assessment will help you find them.",
@@ -142,6 +143,7 @@
       deleteHelp: "אפשר למחוק רק את 'המסע שלי', או גם את ההערכה והשיחות השמורות בדפדפן. מומלץ לייצא תחילה.",
       deleteAllText: "למחוק גם את הערכת המיומנויות ואת היסטוריות השיחה בשתי השפות",
       deleteButton: "מחיקת המידע המקומי",
+      legal: "מדיניות פרטיות · תנאים · נגישות",
       footer: "מומנטום, עוזר המעבר, המסע שייך לכם. זוהי גרסת ניסיון מקומית, ולא שירות חירום או כספת מסמכים מאובטחת.",
       activeGoals: "מטרות פעילות", pendingActions: "פעולות פתוחות", confirmedSkills: "דוגמאות מיומנות מאושרות", savedCVs: "טיוטות קורות חיים",
       emptySkills: "עדיין אין דירוגי מיומנויות. אפשר להתחיל בהערכה.",
@@ -239,7 +241,7 @@
       ["importLabel","importLabel"],["importModeLabel","importModeLabel"],["importButton","importButton"],
       ["legacyHeading","legacyHeading"],["legacyHelp","legacyHelp"],["deleteHeading","deleteHeading"],
       ["deleteHelp","deleteHelp"],["deleteAllText","deleteAllText"],["deleteButton","deleteButton"],
-      ["saveRecord","save"],["cancelRecord","cancel"],["footerText","footer"]
+      ["saveRecord","save"],["cancelRecord","cancel"],["footerText","footer"],["legalLinks","legal"]
     ].forEach(x => setText(x[0], x[1]));
     $("homeLink").href = "./" + (lang === "he" ? "indexH.html" : "index.html") + "#home";
     $("skillsLink").href = "./skills-business.html?lang=" + lang;
