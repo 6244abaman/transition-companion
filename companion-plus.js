@@ -11,6 +11,8 @@
   const Journey = () => window.MomentumJourney || null;
   const PKEY = 'momentum-companion-plus-v1';
   const VERSION = '2026.11.26-full-brief';
+  // Remember which discharge-guide steps are open, so checking a task does not collapse the week.
+  const guideOpenSteps = new Set();
   const he = () => S.lang === 'he';
   const tr = (en, hb) => he() ? hb : en;
   const edition = () => (typeof KEY !== 'undefined' && KEY === 'gtc_H_state') ? 'he' : 'en';
@@ -1045,13 +1047,13 @@
       const bar = h('div', {class: 'plus-card', style: 'padding:14px 16px'},
         h('div', {style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'},
           h('strong', {}, tr('Your progress', 'ההתקדמות שלך')),
-          h('span', {style: 'font-size:14px;color:var(--text-3)'}, done + ' / ' + allTasks.length)),
+          h('span', {dir: 'ltr', style: 'font-size:14px;color:var(--text-3);unicode-bidi:isolate'}, done + ' / ' + allTasks.length)),
         h('div', {style: 'height:8px;border-radius:4px;background:var(--border);overflow:hidden'},
           h('div', {style: 'height:100%;border-radius:4px;background:var(--plus-accent,#3FB37F);width:' + pct + '%;transition:width .3s'})));
       put(wrap, h('h1', {class: 'plus-title'}, tr('Discharge guide', 'מדריך שחרור')),
         h('p', {class: 'plus-soft plus-pill'}, tr('Everything you need after discharge, step by step. Check off what you\'ve done.', 'כל מה שצריך אחרי השחרור, צעד אחרי צעד. סמנו וי על מה שעשיתם.')),
         bar);
-      STEPS.forEach(s => {
+      STEPS.forEach((s, si) => {
         const stepTitle = he() ? s.he[0] : s.en[0];
         const stepDesc = he() ? s.he[1] : s.en[1];
         const stepDone = s.tasks.filter(t => isChecked(t.id)).length;
@@ -1077,8 +1079,8 @@
               links.length ? h('div', {style: 'display:flex;flex-wrap:wrap;gap:16px;margin-top:6px'}, ...links) : null));
           return row;
         });
-        const counter = h('span', {style: 'font-size:12px;font-weight:700;color:' + (stepDone === stepTotal ? 'var(--plus-accent,#3FB37F)' : 'var(--text-3)') + ';white-space:nowrap;margin-inline-end:8px'}, stepDone === stepTotal ? '✓' : stepDone + '/' + stepTotal);
-        const detail = h('details', {class: 'plus-card plus-right-fold'},
+        const counter = h('span', {dir: 'ltr', style: 'font-size:12px;font-weight:700;unicode-bidi:isolate;color:' + (stepDone === stepTotal ? 'var(--plus-accent,#3FB37F)' : 'var(--text-3)') + ';white-space:nowrap;margin-inline-end:8px'}, stepDone === stepTotal ? '✓' : stepDone + '/' + stepTotal);
+        const detail = h('details', {class: 'plus-card plus-right-fold', open: guideOpenSteps.has(si) || undefined, ontoggle: e => { if (e.target.open) guideOpenSteps.add(si); else guideOpenSteps.delete(si); }},
           h('summary', {class: 'plus-right-sum'},
             illu(s.illu, 44, 'plus-right-illu'),
             h('span', {class: 'plus-right-head'}, h('strong', {}, stepTitle), h('small', {style: 'display:block;margin-top:2px;color:var(--text-3);font-size:13px'}, stepDesc)),

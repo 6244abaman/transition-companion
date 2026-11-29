@@ -57,7 +57,7 @@
         {id: 'transport', date: addMonths(D, 12), title: tr('Free public transport ends', 'סוף הנסיעות החינם בתחבורה הציבורית'), text: tr('12 months from discharge. Remember to validate every ride.', '12 חודשים מהשחרור. חובה לתקף כל נסיעה.'), url: (r.public_transport_free || {}).official_url || HACHVANA},
         {id: 'unemployment', date: addMonths(D, 12), title: tr('First year: unemployment option', 'השנה הראשונה: אפשרות לדמי אבטלה'), text: tr('Discharged soldiers may get unemployment benefit in the first year after working 6 months. Check conditions at National Insurance.', 'משוחררים יכולים לקבל דמי אבטלה בשנה הראשונה אחרי 6 חודשי עבודה. לבדוק תנאים בביטוח לאומי.'), url: 'https://www.btl.gov.il/'},
         {id: 'tax', date: addMonths(D, 36), title: tr('Extra tax credit points end', 'סוף נקודות הזיכוי של השחרור'), text: tr('The points last 36 months, but only if you ask for them on form 101 at work. Missed months can be refunded later.', 'הנקודות נמשכות 36 חודשים, רק אם ביקשת אותן בטופס 101 בעבודה. חודשים שפוספסו אפשר לקבל בהחזר מס.'), url: (r.tax_credit_points || {}).official_url},
-        {id: 'preferred-window', date: addMonths(D, 24), title: tr('Preferred work: last month to complete the 6 months', 'עבודה מועדפת: סוף החלון להשלים 6 חודשי עבודה'), text: tr('The 6 full months (150 work days) must be completed within 24 months of discharge. Start early enough.', 'את 6 החודשים המלאים (150 ימי עבודה) צריך להשלים בתוך 24 חודשים מהשחרור. כדאי להתחיל בזמן.'), url: (r.preferred_work_grant || {}).official_url},
+        {id: 'preferred-window', date: addMonths(D, 24), title: tr('Preferred work: last month to complete the 6 months', 'עבודה מועדפת: סוף החלון להשלים 6 חודשי עבודה'), text: tr('The 6 full months (150 work days), full-time in an approved sector and not office work, must be completed within 24 months of discharge. Reserve days in that period extend the window. If you start such work for the first time in the second year, you first need the period that qualifies you for unemployment benefit.', 'את 6 החודשים המלאים (150 ימי עבודה), במשרה מלאה בענף מאושר ולא בעבודה משרדית, צריך להשלים בתוך 24 חודשים מהשחרור. ימי מילואים בתוך התקופה מאריכים את החלון. מי שמתחיל עבודה כזו לראשונה בשנה השנייה — צריך קודם לצבור את תקופת העבודה שמזכה בדמי אבטלה.'), url: (r.preferred_work_grant || {}).official_url},
         {id: 'preferred', date: addMonths(D, 42), title: tr('Preferred-work grant: last day to file the claim', 'מענק עבודה מועדפת: מועד אחרון להגשת התביעה'), text: tr('File the claim with National Insurance after finishing 6 months of work, and no later than 42 months after discharge.', 'מגישים את התביעה לביטוח לאומי אחרי שמסיימים 6 חודשי עבודה, ולא יאוחר מ-42 חודשים מהשחרור.'), url: (r.preferred_work_grant || {}).official_url},
         {id: 'mimadim', date: addMonths(D, 60), title: tr('Mimadim: first request deadline', 'ממדים ללימודים: מועד אחרון לבקשה ראשונה'), text: tr('First request usually within 5 years of discharge.', 'בקשה ראשונה בדרך כלל עד 5 שנים מהשחרור.'), url: 'https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/UniformToStudies.aspx'},
         {id: 'deposit-5y', date: addMonths(D, 60), title: tr('5 years: deposit balance released', '5 שנים: יתרת הפיקדון משתחררת'), text: tr('After 5 years the remaining deposit is transferred to your updated bank account. Keep your bank details current.', 'אחרי 5 שנים יתרת הפיקדון מועברת לחשבון הבנק המעודכן. כדאי לוודא שפרטי הבנק מעודכנים.'), url: HACHVANA}
@@ -72,7 +72,8 @@
         out.replaceChildren();
         const v = input.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { out.append(note(tr('Enter your discharge date (or the expected one) to see your personal dates.', 'הכנס את תאריך השחרור (או התאריך הצפוי) כדי לראות את המועדים שלך.'))); return; }
         const [y, m, d] = v.split('-').map(Number); const D = new Date(y, m - 1, d);
-        if (fromMonth && !P.dischargeDate) out.append(h('p', {class: 'plus-sch-why'}, tr('Using the month you gave at the start, set the exact day for exact dates.', 'לפי החודש שמסרת בהתחלה, כדאי לבחור את היום המדויק כדי שהמועדים יהיו מדויקים.')));
+        if (!P.datesSeen) { P.datesSeen = true; store(); }
+        if (fromMonth && !P.dischargeDate) { const monLabel = new Date(P.dischargeMonth + '-01T12:00:00').toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'}); out.append(h('p', {class: 'plus-sch-why'}, tr('Using the month you gave at the start (' + monLabel + '), set the exact day for exact dates.', 'לפי החודש שמסרת בהתחלה (' + monLabel + '), כדאי לבחור את היום המדויק כדי שהמועדים יהיו מדויקים.'))); }
         const items = deadlineItems(D), now = new Date(); now.setHours(0, 0, 0, 0);
         const next = items.find(i => i.date >= now);
         out.append(h('div', {class: 'plus-row'},
@@ -608,7 +609,7 @@
         [J && J.cvs && J.cvs.length, tr('CV started', 'קורות חיים בדרך')],
         [(P.afterChecks || []).includes('tax'), tr('Tax points handled', 'נקודות זיכוי טופלו')],
         [(P.afterChecks || []).includes('deposit'), tr('Deposit checked', 'הפיקדון נבדק')],
-        [P.dischargeDate || P.dischargeMonth, tr('Dates in place', 'המועדים מסודרים')],
+        [P.datesSeen || P.dischargeDate, tr('Dates in place', 'המועדים מסודרים')],
         [J && (J.skills || []).some(x => x.confirmed), tr('Skills confirmed', 'כישורים אושרו')],
         [doneAll >= 5, tr('5 steps done', '5 צעדים הושלמו')]
       ];
@@ -649,13 +650,16 @@
       if (!e) { wrap.append(section(tr('First, your service details', 'קודם, פרטי השירות'), note(tr('Enter service type and months to calculate.', 'צריך להזין סוג שירות וחודשים כדי לחשב.')), btn(tr('Enter details', 'להזין פרטים'), () => showPage('rights'), 'plus-btn primary'))); return wrap; }
       const taxMax = e.taxMonthly ? e.taxMonthly[1] * ((r.tax_credit_points || {}).duration_months || 36) : 0;
       const pw = (r.preferred_work_grant || {}).amount_2026_number || 0;
+      // Preferred-work must be completed within 24 months of discharge; don't present it as available once the window has closed.
+      const Dp = P.dischargeDate ? new Date(P.dischargeDate) : (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null);
+      const prefClosed = Dp ? (new Date() > addMonths(Dp, 24)) : false;
       const rows = [
         [tr('Discharge grant', 'מענק שחרור'), e.grant, tr('Automatic', 'אוטומטי')],
         [tr('Personal deposit', 'פיקדון אישי'), e.deposit, tr('For approved uses', 'למטרות מאושרות')],
         [tr('Tax credit points (36 months, max)', 'נקודות זיכוי (36 חודשים, לכל היותר)'), taxMax, tr('Only if you work and ask on form 101', 'רק אם עובדים ומבקשים בטופס 101')],
-        [tr('Preferred-work grant', 'מענק עבודה מועדפת'), pw, tr('Only if you work in an approved sector', 'רק אם עובדים בענף מאושר')]
+        [tr('Preferred-work grant', 'מענק עבודה מועדפת'), prefClosed ? 0 : pw, prefClosed ? tr('The 24-month window has passed', 'החלון של 24 החודשים עבר') : tr('Only if you work in an approved sector, within 24 months of discharge', 'רק אם עובדים בענף מאושר, בתוך 24 חודשים מהשחרור')]
       ];
-      const sure = (e.grant || 0) + (e.deposit || 0), maybe = taxMax + pw;
+      const sure = (e.grant || 0) + (e.deposit || 0), maybe = taxMax + (prefClosed ? 0 : pw);
       wrap.append(section(tr('Everything together (estimate)', 'הכול ביחד (הערכה)'),
         h('ul', {class: 'plus-contacts'}, rows.map(([n, v, c]) => h('li', {}, h('div', {}, h('strong', {}, n), h('small', {}, c)), h('strong', {}, v ? '≈ ' + money(v) : '—')))),
         h('div', {class: 'plus-stats'}, h('div', {}, h('strong', {}, money(sure)), h('small', {}, tr('grant + deposit', 'מענק + פיקדון'))), h('div', {}, h('strong', {}, money(maybe)), h('small', {}, tr('possible if you work', 'אפשרי אם עובדים'))), h('div', {}, h('strong', {}, money(sure + maybe)), h('small', {}, tr('total, at most', 'סך הכול, לכל היותר')))),
