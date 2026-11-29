@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v82-correct-contacts";
+const CACHE = "tc-v83-verified-values";
 const APP_FILES = [
   "./",
   "./index.html",
