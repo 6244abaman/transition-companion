@@ -257,7 +257,7 @@ body{background:radial-gradient(ellipse at 8% 0%,#E2F1E9,transparent 55%),radial
 .mentor-face{position:relative;width:156px;height:180px;flex:0 0 156px;overflow:hidden;border-radius:22px;background:#D9E8E1;border:4px solid #fff;box-shadow:0 3px 14px #183D3915}
 .mentor-face img{position:absolute;width:300%;height:auto;max-width:none;left:-55%;top:-30%}
 .mentor-copy h2{font-family:'Frank Ruhl Libre',serif;font-size:25px;line-height:1.2;margin-bottom:6px}.mentor-copy p{font-size:14px;line-height:1.6;color:var(--ink-2)}
-.quick-start{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.quick-start button{padding:13px 9px;border:1px solid var(--line);border-radius:15px;background:#fff;font-weight:600}.quick-start button:hover{border-color:var(--olive);background:var(--olive-soft)}
+.quick-start{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}.quick-start button{padding:13px 9px;border:1px solid var(--line);border-radius:15px;background:#fff;font-weight:600;font-size:13.5px;line-height:1.35;display:flex;flex-direction:column;align-items:center;gap:4px}.quick-start button .qs-icon{font-size:22px}.quick-start button .qs-label{font-weight:700}.quick-start button .qs-sub{font-weight:400;font-size:12px;color:var(--ink-2)}.quick-start button:hover{border-color:var(--olive);background:var(--olive-soft)}
 @media(max-width:540px){.mentor-portrait{align-items:flex-start}.mentor-face{width:96px;height:112px;flex-basis:96px;border-radius:17px}.mentor-copy h2{font-size:21px}.quick-start{grid-template-columns:1fr}}
 .welcome-hero{position:relative;padding:30px 28px;margin-bottom:22px;border:1px solid #C4DBCE;border-radius:28px;background:linear-gradient(125deg,#E0F0E6,#F8FCF9 70%);overflow:hidden}
 .welcome-hero:before{content:"";position:absolute;width:160px;height:160px;inset-inline-end:-75px;top:-75px;border:24px solid #FFFFFF70;border-radius:50%;pointer-events:none}
@@ -358,7 +358,9 @@ html[dir="rtl"] .turn.them{border-radius:22px 22px 5px 22px}
 
     <p><button class="linkish" id="openBenefitsUpdates" type="button">Updated Information and Benefits</button></p>
     <div class="quick-start">
-      <button id="quickOkay"></button><button id="quickUnsure"></button><button id="quickAsk"></button>
+      <button id="quickCareer" type="button"><span class="qs-icon">💼</span><span class="qs-label">Work</span><span class="qs-sub">Career direction</span></button>
+      <button id="quickStudy" type="button"><span class="qs-icon">🎓</span><span class="qs-label">Study</span><span class="qs-sub">Route & institution</span></button>
+      <button id="quickRights" type="button"><span class="qs-icon">📋</span><span class="qs-label">Rights</span><span class="qs-sub">Benefits & grants</span></button>
     </div>
     <div class="start-callout" id="startCallout"></div>
     <p class="tiny" id="wTiny"></p>
@@ -1152,9 +1154,13 @@ function paintStatic(){
   $("btnStart").textContent = S.lang === "he" ? "התחל, פשוט דבר איתי" : "Start, Just Talk to Me";
   $("mentorTitle").textContent = S.lang === "he" ? "אני כאן בשביל השלב הבא." : "I'm here for what comes next.";
   $("mentorText").textContent = S.lang === "he" ? "לא צריך לדעת בדיוק מה אתה רוצה. אפשר לדבר על עבודה, לימודים, זכויות, נסיעות, כסף, מערכות יחסים או פשוט על מה שמעסיק אותך עכשיו." : "You don't need to know exactly what you want. We can talk about work, education, rights, travel, money, relationships, or simply what's on your mind.";
-  $("quickOkay").textContent = S.lang === "he" ? "אני בסדר" : "I'm doing okay";
-  $("quickUnsure").textContent = S.lang === "he" ? "לא בטוח" : "Not sure";
-  $("quickAsk").textContent = S.lang === "he" ? "יש לי שאלה" : "I'd rather just ask something";
+  const he = S.lang === "he";
+  $("quickCareer").querySelector(".qs-label").textContent = he ? "עבודה" : "Work";
+  $("quickCareer").querySelector(".qs-sub").textContent = he ? "כיוון מקצועי" : "Career direction";
+  $("quickStudy").querySelector(".qs-label").textContent = he ? "לימודים" : "Study";
+  $("quickStudy").querySelector(".qs-sub").textContent = he ? "מסלול ומוסד" : "Route & institution";
+  $("quickRights").querySelector(".qs-label").textContent = he ? "זכויות" : "Rights";
+  $("quickRights").querySelector(".qs-sub").textContent = he ? "הטבות ומענקים" : "Benefits & grants";
   $("startCallout").textContent = S.lang === "he" ? "מוכנים להתחיל?" : "READY TO BEGIN?";
   $("wTiny").textContent = t.tiny;
   $("btnDiag").textContent = t.diag;
@@ -1203,9 +1209,9 @@ function startWith(text){
   if(text) setTimeout(()=>sendUser(text), 120);
 }
 $("btnStart").onclick = () => startWith("");
-$("quickOkay").onclick = () => startWith(S.lang==="he" ? "אני בסדר. בוא נדבר על מה הלאה." : "I'm doing okay. Let's talk about what's next.");
-$("quickUnsure").onclick = () => startWith(S.lang==="he" ? "אני לא בטוח מה אני רוצה לעשות הלאה." : "I'm not sure what I want to do next.");
-$("quickAsk").onclick = () => startWith(S.lang==="he" ? "יש לי שאלה ספציפית." : "I have a specific question.");
+$("quickCareer").onclick = () => { const t=TRANSITION_TOPICS.find(t=>t[0]==="career"); if(t) prepareTopic(t); else startWith(S.lang==="he"?"אני רוצה לבדוק אפשרויות עבודה.":"I want to explore work options."); };
+$("quickStudy").onclick = () => { const t=TRANSITION_TOPICS.find(t=>t[0]==="study"); if(t) prepareTopic(t); else startWith(S.lang==="he"?"אני רוצה לתכנן לימודים.":"I want to plan my studies."); };
+$("quickRights").onclick = () => { const t=TRANSITION_TOPICS.find(t=>t[0]==="rights"); if(t) prepareTopic(t); else startWith(S.lang==="he"?"אני רוצה לבדוק זכויות והטבות.":"I want to check rights and benefits."); };
 
 /* Connection diagnostic — tells apart "wrong path", "server asleep", "no key",
    and "wrong reply shape", which otherwise all look identical (silent fallback). */
