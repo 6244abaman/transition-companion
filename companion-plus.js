@@ -958,8 +958,8 @@
       const wrap = h('div');
       const STEPS = [
         {id: 'w1', illu: 'checklist',
-         he: ['🗓️ שבוע 1 — הבסיס הדחוף', 'השבוע הראשון: לסדר את הבסיס האזרחי שבלעדיו קשה להתקדם.'],
-         en: ['🗓️ Week 1 — Urgent basics', 'First week: set up the civilian basics everything else depends on.'],
+         he: ['שבוע 1 — הבסיס הדחוף', 'השבוע הראשון: לסדר את הבסיס האזרחי שבלעדיו קשה להתקדם.'],
+         en: ['Week 1 — Urgent basics', 'First week: set up the civilian basics everything else depends on.'],
          tasks: [
           {id: 'w1a', he: ['חשבון בנק אזרחי', 'אם אין לך חשבון אזרחי פעיל, פתח אחד. קח תעודת זהות ותעודת שחרור. המענק והפיקדון מועברים רק לחשבון אזרחי — בלי זה הכסף תקוע.'], en: ['Civilian bank account', 'If you don\'t have an active civilian account, open one. Bring ID and discharge certificate. Grant and deposit go only to a civilian account.']},
           {id: 'w1b', he: ['להוציא תעודת שחרור דיגיטלית', 'אפשר להוריד את תעודת השחרור מהארנק הדיגיטלי של צה"ל / האזור האישי, ולשמור עותק בטלפון ובענן. תצטרך אותה המון פעמים השנה.'], en: ['Save your discharge certificate', 'Download it from the IDF digital wallet / your personal area, and keep a copy on your phone and in the cloud. You\'ll need it many times this year.']},
@@ -968,8 +968,8 @@
           {id: 'w1e', he: ['לקחת נשימה', 'השבוע הראשון מבלבל. זה נורמלי להרגיש ריק או בלי כיוון. אל תלחץ על עצמך לפתור הכל ביום אחד.'], en: ['Take a breath', 'The first week is disorienting. Feeling empty or without direction is normal. Don\'t pressure yourself to solve everything at once.']}
         ]},
         {id: 'w2', illu: 'banknote',
-         he: ['💵 שבוע 2 — הכסף נכנס לתמונה', 'עכשיו מתחברים למערכות ורואים מה מגיע ומה כבר נכנס.'],
-         en: ['💵 Week 2 — Money comes in', 'Connect to the systems and see what\'s due and what already arrived.'],
+         he: ['שבוע 2 — הכסף נכנס לתמונה', 'עכשיו מתחברים למערכות ורואים מה מגיע ומה כבר נכנס.'],
+         en: ['Week 2 — Money comes in', 'Connect to the systems and see what\'s due and what already arrived.'],
          tasks: [
           {id: 'w2a', he: ['להיכנס לאזור האישי באתר האגף והקרן לחיילים משוחררים', 'זה המקום הרשמי לכל הזכויות הכספיות: מענק, פיקדון, מימושים. הזדהה באזור האישי — הכל מתנהל משם.'], en: ['Log in to your personal area on the Discharged Soldiers Fund site', 'The official hub for all financial rights: grant, deposit, redemptions. Sign in to your personal area — everything runs from there.'], link: 'rights', ext: 'personal_area'},
           {id: 'w2b', he: ['לבדוק שהמענק נכנס', 'מענק השחרור מועבר אוטומטית לחשבון, בדרך כלל עד 60 יום מהשחרור (חייל בודד יכול לקבל מקדמה מהר יותר). בדוק שהוא הגיע ושהסכום תואם את מה שמופיע באתר.'], en: ['Check the grant arrived', 'The discharge grant transfers automatically, usually within 60 days of discharge (a lone soldier can get an advance sooner). Verify it arrived and matches the site.'], link: 'rights', ext: 'agaf_keren'},
@@ -977,8 +977,8 @@
           {id: 'w2d', he: ['להבין מענק מול פיקדון', 'שני דברים שונים: המענק הוא כסף חופשי (מגיע בדרך כלל עד 60 יום) ואפשר להשתמש בו לכל מטרה, כולל טיול. הפיקדון מיועד רק למטרות מאושרות — לימודים, דיור, עסק, נהיגה, נישואין — ולא לטיול. חשוב לא להתבלבל.'], en: ['Grant vs. deposit', 'Two different things: the grant is free money (usually within 60 days), usable for anything, including travel. The deposit is only for approved purposes — studies, housing, business, driving, marriage — not travel. Don\'t confuse them.'], link: 'money'}
         ]},
         {id: 'w3', illu: 'wallet',
-         he: ['📋 שבוע 3 — מיפוי זכויות', 'לראות את כל התמונה: מה עוד מגיע לך מעבר למענק.'],
-         en: ['📋 Week 3 — Map your rights', 'See the full picture: what else you\'re entitled to beyond the grant.'],
+         he: ['שבוע 3 — מיפוי זכויות', 'לראות את כל התמונה: מה עוד מגיע לך מעבר למענק.'],
+         en: ['Week 3 — Map your rights', 'See the full picture: what else you\'re entitled to beyond the grant.'],
          tasks: [
           {id: 'w3a', he: ['נקודות זיכוי במס הכנסה', 'משוחררים מקבלים נקודות זיכוי נוספות למשך תקופה אחרי השחרור. אם אתה מתחיל לעבוד — מלא טופס 101 ובקש אותן.'], en: ['Tax credit points', 'Discharged soldiers get extra tax credit points for a period after discharge. If you start working, fill form 101 and claim them.'], link: 'money', ext: 'taxes'},
           {id: 'w3b', he: ['פטור ארנונה ונסיעות חינם', 'משוחררים זכאים לפטור מארנונה (עד כ-4 חודשים מהשחרור, על דירה בבעלותך או בשכירות) ולנסיעות חינם בתחבורה הציבורית למשך 12 חודשים. בדוק את התנאים ברשות המקומית ובאגף.'], en: ['Arnona exemption & free transport', 'Discharged soldiers get an arnona exemption (up to ~4 months from discharge, on an apartment you own or rent) and free public transport for 12 months. Check terms with your municipality and the department.'], link: 'rights', ext: 'transport'},
@@ -986,16 +986,16 @@
           {id: 'w3d', he: ['לרכז את כל המסמכים', 'תעודת שחרור, אישורי מענק, פרטי פיקדון — שים הכל בתיקייה אחת בטלפון/ענן. יחסוך לך כאב ראש בהמשך.'], en: ['Gather all documents', 'Discharge certificate, grant confirmations, deposit details — keep them in one folder on your phone/cloud. Saves headaches later.']}
         ]},
         {id: 'w4', illu: 'signpost',
-         he: ['🧭 שבוע 4 — צעד ראשון לכיוון', 'בלי לחץ לבחור הכל עכשיו — רק להתחיל להבין מה מתאים לך.'],
-         en: ['🧭 Week 4 — First step toward direction', 'No pressure to decide everything — just start understanding what fits you.'],
+         he: ['שבוע 4 — צעד ראשון לכיוון', 'בלי לחץ לבחור הכל עכשיו — רק להתחיל להבין מה מתאים לך.'],
+         en: ['Week 4 — First step toward direction', 'No pressure to decide everything — just start understanding what fits you.'],
          tasks: [
           {id: 'w4a', he: ['שאלון הכישורים', 'מלא את שאלון 36 הכישורים באפליקציה. הוא מתרגם מה שעשית בצבא לשפה אזרחית ומראה לאן זה יכול להוביל.'], en: ['Skills questionnaire', 'Fill the 36-skills questionnaire. It translates your army experience to civilian terms and shows where it can lead.'], link: 'practical'},
           {id: 'w4b', he: ['לחשוב: עבודה, לימודים, או טיול', 'אין תשובה נכונה אחת. יש כאלה שעובדים קודם, לומדים, או טסים. רק תתחיל לחשוב מה מושך אותך.'], en: ['Consider: work, studies, or travel', 'No single right answer. Some work first, study, or travel. Just start thinking about what pulls you.'], link: 'practical'},
           {id: 'w4c', he: ['לדבר עם מישהו שעבר את זה', 'חבר שהשתחרר לפניך, בן משפחה, או מדריך. לשמוע מניסיון אמיתי שווה הרבה יותר מלחפש לבד.'], en: ['Talk to someone who\'s been there', 'A friend discharged before you, family, or a mentor. Real experience beats searching alone.']}
         ]},
         {id: 'm2', illu: 'pen',
-         he: ['📝 חודש 2 — העמקה', 'מתחילים לבנות: קורות חיים, תקציב, ובדיקת לימודים.'],
-         en: ['📝 Month 2 — Go deeper', 'Start building: CV, budget, and checking study options.'],
+         he: ['חודש 2 — העמקה', 'מתחילים לבנות: קורות חיים, תקציב, ובדיקת לימודים.'],
+         en: ['Month 2 — Go deeper', 'Start building: CV, budget, and checking study options.'],
          tasks: [
           {id: 'm2a', he: ['לבנות קורות חיים ראשונים', 'גם אם אתה לא מחפש עבודה עכשיו. תרגם את התפקיד הצבאי לשפה אזרחית. המלווה יכול לעזור לך לבנות אחד מאפס.'], en: ['Build a first CV', 'Even if not job hunting now. Translate your military role to civilian language. The Companion can help build one from scratch.'], link: 'work'},
           {id: 'm2b', he: ['לתכנן תקציב מהמענק', 'המענק לא נמשך לנצח. עשה חשבון פשוט: כמה יש, כמה יוצא בחודש, לכמה זמן זה מחזיק — כדי שלא תופתע באמצע החודש.'], en: ['Budget from the grant', 'The grant doesn\'t last forever. Simple math: how much you have, monthly spend, how long it lasts — so you aren\'t caught short mid-month.'], link: 'money'},
@@ -1003,8 +1003,8 @@
           {id: 'm2d', he: ['אם טסים: להתחיל לתכנן', 'טיול דורש תכנון: תקציב, ביטוח, יעדים, זמן. אפשר לממן טיול מכסף המענק (כסף חופשי), אבל לא מהפיקדון — טיול אינו אחת המטרות המאושרות שלו.'], en: ['If traveling: start planning', 'A trip needs planning: budget, insurance, destinations, timing. You can fund a trip from the grant (free money), but not from the deposit — travel is not one of its approved purposes.'], link: 'travel'}
         ]},
         {id: 'm3', illu: 'compass',
-         he: ['🎯 חודש 3 — מתגבשים', 'הכיוון מתחיל להתברר. הזמן לצעדים קונקרטיים.'],
-         en: ['🎯 Month 3 — Taking shape', 'Direction is getting clearer. Time for concrete steps.'],
+         he: ['חודש 3 — מתגבשים', 'הכיוון מתחיל להתברר. הזמן לצעדים קונקרטיים.'],
+         en: ['Month 3 — Taking shape', 'Direction is getting clearer. Time for concrete steps.'],
          tasks: [
           {id: 'm3a', he: ['להחליט כיוון ראשוני', 'עבודה, לימודים, שניהם, או עוד חודשים של אוויר. החלטה ראשונית — לא חוזה לכל החיים. אפשר לעדכן אותה.'], en: ['Pick an initial direction', 'Work, studies, both, or more breathing room. An initial choice — not a life contract. You can revise it.'], link: 'practical'},
           {id: 'm3b', he: ['הכנה לראיונות עבודה', 'אם אתה מתחיל להתראיין, תתאמן. יש פה סימולציית ראיון שנותנת לך משוב אמיתי לפני שאתה מול מעסיק.'], en: ['Prep for interviews', 'If you\'re starting to interview, practice. There\'s an interview simulator that gives real feedback before you face an employer.'], link: 'work'},
@@ -1012,8 +1012,8 @@
           {id: 'm3d', he: ['לבדוק מלגות', 'קרנות, מלגות הצטיינות, מלגות על רקע סוציו-אקונומי. יש הרבה כסף שלא נדרש כי אנשים לא מגישים.'], en: ['Check scholarships', 'Funds, excellence scholarships, socioeconomic grants. Lots of money goes unclaimed because people don\'t apply.'], link: 'studies', ext: 'mimadim'}
         ]},
         {id: 'm6', illu: 'coins',
-         he: ['💰 חצי שנה — מעקב וּבקרה', 'לוודא שהכל קרה כמו שצריך, ולעדכן את הכיוון.'],
-         en: ['💰 Six months — Follow up', 'Make sure everything happened right, and update your direction.'],
+         he: ['חצי שנה — מעקב וּבקרה', 'לוודא שהכל קרה כמו שצריך, ולעדכן את הכיוון.'],
+         en: ['Six months — Follow up', 'Make sure everything happened right, and update your direction.'],
          tasks: [
           {id: 'm6a', he: ['לוודא שהמענק הגיע במלואו', 'בדוק שהסכום בחשבון תואם את מה שמגיע לך. אם חסר או לא ברור — פנה לאגף, לא מתביישים לשאול.'], en: ['Verify the full grant', 'Check the account matches what you\'re owed. If something\'s off — contact the department, no shame in asking.'], link: 'rights'},
           {id: 'm6b', he: ['להחליט מה עושים עם הפיקדון', 'זו אחת ההחלטות הכספיות הכי גדולות שלך: לממש ללימודים/דיור, או לחכות ולקבל מזומן בהמשך. אל תחליט בפזיזות.'], en: ['Decide on the deposit', 'One of your biggest financial decisions: use it for studies/housing, or wait for cash later. Don\'t decide rashly.'], link: 'deposit', ext: 'agaf_keren'},
@@ -1021,8 +1021,8 @@
           {id: 'm6d', he: ['לעדכן את הכיוון', 'התוכניות מחודש 3 — עדיין מתאימות? זה לגמרי בסדר לשנות. עדכן את עצמך לפי מה שאתה יודע עכשיו.'], en: ['Update your direction', 'Plans from month 3 — still fit? Totally fine to change. Update based on what you know now.']}
         ]},
         {id: 'y1', illu: 'award',
-         he: ['🏆 שנה ראשונה — לנצל את ההטבות', 'חלק מההטבות תקפות רק לתקופה. לנצל לפני שנסגרות.'],
-         en: ['🏆 First year — Use the benefits', 'Some benefits are time-limited. Use them before they close.'],
+         he: ['שנה ראשונה — לנצל את ההטבות', 'חלק מההטבות תקפות רק לתקופה. לנצל לפני שנסגרות.'],
+         en: ['First year — Use the benefits', 'Some benefits are time-limited. Use them before they close.'],
          tasks: [
           {id: 'y1a', he: ['רישיון נהיגה בהנחה', 'משוחררים זכאים להנחה על שיעורי נהיגה ורישיון. בדוק את התנאים ונצל לפני שהזכאות נגמרת.'], en: ['Discounted driver\'s license', 'Discharged soldiers get a discount on lessons and license. Check terms and use it before eligibility ends.']},
           {id: 'y1b', he: ['קורסים מקצועיים', 'יש קורסים בחינם או בהנחה למשוחררים: הייטק, מקצועות טכניים, שיווק דיגיטלי ועוד. בדוק באגף ובעמותות.'], en: ['Professional courses', 'Free or discounted courses for discharged soldiers: tech, trades, digital marketing. Check the department and NGOs.'], ext: 'agaf_keren'},

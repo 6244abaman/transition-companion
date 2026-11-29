@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v70-text-cleanup";
+const CACHE = "tc-v71-no-header-emoji";
 const APP_FILES = [
   "./",
   "./index.html",
