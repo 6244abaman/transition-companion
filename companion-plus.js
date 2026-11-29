@@ -123,7 +123,10 @@
     if (!e) return null;
     const parts = [];
     if (e.trainingMonths) parts.push(tr(e.trainingMonths + ' training months are counted at the lower rate.', e.trainingMonths + ' חודשי הכשרה נספרים בתעריף הנמוך יותר.'));
-    if (e.capped) parts.push(tr('Counted up to ' + e.countedMonths + ' months.', 'נספרים עד ' + e.countedMonths + ' חודשים.'));
+    if (e.capped) {
+      parts.push(tr('You entered ' + P.monthsServed + ' months; the calculation counts ' + e.countedMonths + '.', 'הזנת ' + P.monthsServed + ' חודשים; בחישוב נספרו ' + e.countedMonths + '.'));
+      if (P.gender === 'f') parts.push(tr('The official deposit page states up to 24 months for a female soldier, and the law explicitly limits only unpaid service. Your binding amount appears in the personal area.', 'הדף הרשמי של הפיקדון מציין עד 24 חודשים לחיילת, והחוק מגביל במפורש רק תקופת שירות ללא תשלום. הסכום הקובע מופיע באזור האישי.'));
+    }
     if (!P.gender) parts.push(tr('Choose male/female soldier for an exact cap (32/24 months) and tax points.', 'כדאי לבחור חייל/חיילת, זה משנה את התקרה (32/24 חודשים) ואת נקודות הזיכוי.'));
     return parts.length ? h('p', {class: 'plus-muted'}, parts.join(' ')) : null;
   }
@@ -544,8 +547,12 @@
     if (false) return rowCard('plus-sage', 'bag', tr('How much might I get?', 'כמה אולי מגיע לי?'), tr('Enter your months of service', 'הכנס כמה חודשים שירתת'), () => showPage('rights'));
     const e = KB.estimate(P.service, P.monthsServed, P.gender);
     if (!e || !e.grantRate) return null;
-    const grantTxt = e.grant !== null ? '≈ ' + money(e.grant) : money(e.grantRate) + tr(' /mo', ' לחודש');
-    const depTxt = e.deposit !== null ? '≈ ' + money(e.deposit) : (e.depositRate ? money(e.depositRate) + tr(' /mo', ' לחודש') : '');
+    if (e.grant === null) {
+      // Below the 12-month threshold entered: do not show a per-month figure that implies a sum is due (matches the calculator).
+      return slimRow('piggy', tr('Grant & deposit', 'מענק ופיקדון'), tr('Usually needs at least 12 months of service — see "What am I entitled to"', 'בדרך כלל דרושים לפחות 12 חודשי שירות — ראו "מה מגיע לי"'), () => showPage('rights'), 'plus-est-row');
+    }
+    const grantTxt = '≈ ' + money(e.grant);
+    const depTxt = e.deposit !== null ? '≈ ' + money(e.deposit) : '';
     const title = tr('Grant ', 'מענק ') + grantTxt + (depTxt ? tr(' · Deposit ', ' · פיקדון ') + depTxt : '');
     const sub = tr('Grant = free to use · deposit = approved purposes only · updated ', 'מענק = כסף חופשי · פיקדון = רק למטרות מאושרות · עודכן ') + asOfLabel(e.asOf);
     return slimRow('piggy', title, sub, () => showPage('rights'), 'plus-est-row');
@@ -961,7 +968,7 @@
          he: ['שבוע 1 — הבסיס הדחוף', 'השבוע הראשון: לסדר את הבסיס האזרחי שבלעדיו קשה להתקדם.'],
          en: ['Week 1 — Urgent basics', 'First week: set up the civilian basics everything else depends on.'],
          tasks: [
-          {id: 'w1a', he: ['חשבון בנק אזרחי', 'אם אין לך חשבון אזרחי פעיל, פתח אחד. קח תעודת זהות ותעודת שחרור. המענק והפיקדון מועברים רק לחשבון אזרחי — בלי זה הכסף תקוע.'], en: ['Civilian bank account', 'If you don\'t have an active civilian account, open one. Bring ID and discharge certificate. Grant and deposit go only to a civilian account.']},
+          {id: 'w1a', he: ['חשבון הבנק שלך', 'אל תסגור את חשבון הבנק שאליו נכנסה משכורת השירות — לשם מועברים המענק והפיקדון. כדאי להשאיר אותו פעיל. אם צריך לעדכן פרטי חשבון, עושים זאת באזור האישי.'], en: ['Your bank account', 'Do not close the bank account your service salary went to — that is where the grant and deposit are sent. Keep it active. If account details need updating, do it in the personal area.']},
           {id: 'w1b', he: ['להוציא תעודת שחרור דיגיטלית', 'אפשר להוריד את תעודת השחרור מהארנק הדיגיטלי של צה"ל / האזור האישי, ולשמור עותק בטלפון ובענן. תצטרך אותה המון פעמים השנה.'], en: ['Save your discharge certificate', 'Download it from the IDF digital wallet / your personal area, and keep a copy on your phone and in the cloud. You\'ll need it many times this year.']},
           {id: 'w1c', he: ['תעודת זהות ביומטרית', 'אם יש לך רק ת"ז ישנה, הזמן ביומטרית דרך אתר רשות האוכלוסין או בסניף. חובה לרוב הפעולות הרשמיות.'], en: ['Biometric ID', 'If you only have an old ID, order a biometric one via the Population Authority site or a branch. Required for most official procedures.']},
           {id: 'w1d', he: ['קופת חולים', 'ברוב המקרים חוזרים אוטומטית לקופה שהיית בה לפני הצבא, אין צורך לעשות כלום. אם משהו נראה לא מעודכן, אפשר לבדוק באתר ביטוח לאומי.'], en: ['Health fund', 'In most cases you return automatically to the fund you were in before the army — nothing to do. If something looks off, you can check on the Bituach Leumi site.'], ext: 'bituach_leumi'},
@@ -1223,7 +1230,7 @@
         h('span', {class: 'plus-sum-ico'}, icon(it.icon)),
         h('span', {class: 'plus-sum-text'}, h('strong', {class: 'plus-sum-title'}, it.title), h('span', {class: 'plus-sum-amount'}, it.amount), h('small', {}, asOf, icon('refresh', 'plus-sum-ref'))))));
       const en2 = valid ? estimateNote(e) : null; noteExtra.replaceChildren(...(en2 ? [en2] : []));
-      note.textContent = valid ? tr('This is an estimate for ' + m + ' months of service. Your exact amount is in your personal area.', 'זו הערכה לפי ' + m + ' חודשי שירות. את הסכום המדויק תראה באזור האישי.')
+      note.textContent = valid ? tr('This is an estimate for ' + m + ' months of service. Your exact amount is in your personal area.', 'זו הערכה לפי ' + m + ' חודשי שירות. הסכום המדויק מופיע באזור האישי.')
         : tr('Enter your months of service to see your own amounts.', 'הכנס כמה חודשים שירתת כדי לראות את הסכומים שלך.');
     };
     const persist = () => {
