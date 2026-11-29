@@ -316,7 +316,7 @@
     const CHECKED = '2026-11-27';
     const SCH = () => [
       {group: 'gov', name: tr('Mimadim (Uniform to Studies)', 'ממדים ללימודים'), url: 'https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/UniformToStudies.aspx', src: tr('Division for Discharged Soldiers', 'האגף לחיילים משוחררים'),
-        desc: tr('Covers up to about 85% of tuition each year, topped up to about 100% in the final year. Since May 2026 it can be combined with Mil-GO.', 'מכסה עד כ-85% משכר הלימוד בכל שנה, ובשנה האחרונה השלמה לכ-100%. ממאי 2026 אפשר לשלב עם מיל-GO.'), who: tr('Combat; lone soldiers, new immigrants, minorities, families receiving family payments', 'לוחמים; חיילים בודדים, עולים, בני מיעוטים, מקבלי תשלומי משפחה'), when: tr('Once a year in the personal area (in 2026-27: opened 8 Nov 2026, deadline 31 Aug 2027)', 'פעם בשנה באזור האישי (תשפ"ז: נפתח 8.11.2026, אחרון 31.8.2027)')},
+        desc: tr('Covers up to about 85% of tuition each year, topped up to about 100% in the final year. Since May 2026 it can be combined with Mil-GO.', 'מכסה עד כ-85% משכר הלימוד בכל שנה, ובשנה האחרונה השלמה לכ-100%. ממאי 2026 אפשר לשלב עם מיל-GO.'), who: tr('Combat soldiers with a gold-honour discharge; lone soldiers (honour discharge + lone-soldier recognition through end of service + full, proper service); new immigrants, minorities, families receiving family payments', 'לוחמים עם תעודת שחרור בכבוד-זהב; חיילים בודדים (שחרור בכבוד + הכרה כבודד עד תום השירות + שירות מלא ותקין); עולים, בני מיעוטים, מקבלי תשלומי משפחה'), when: tr('Once a year in the personal area (in 2026-27: opened 8 Nov 2026, deadline 31 Aug 2027)', 'פעם בשנה באזור האישי (תשפ"ז: נפתח 8.11.2026, אחרון 31.8.2027)')},
       {group: 'gov', name: tr('Mil-GO (Council for Higher Education)', 'מיל-GO (המל"ג)'), url: 'https://che.org.il/scholarships/milgo/', src: tr('CHE / Ministry of Education', 'המל"ג / משרד החינוך'),
         desc: tr('Need-based study grant in four tiers: 5,000 / 7,500 / 10,000 / 12,480 ₪, for a bachelor degree or mechina.', 'מלגה לפי מצב סוציו-אקונומי בארבע מדרגות: 5,000 / 7,500 / 10,000 / 12,480 ₪, לתואר ראשון ולמכינות.'), who: tr('Bachelor and mechina students, by socio-economic status', 'סטודנטים לתואר ראשון ולמכינות, לפי מצב סוציו-אקונומי'), when: tr('The next round will be announced by the CHE', 'מועד ההרשמה הבא יפורסם על ידי המל"ג')},
       {group: 'periphery', name: tr('Yiud 44, studying in the periphery', 'ייעוד 44, לומדים בפריפריה'), url: 'https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/Perypheria44.aspx', src: tr('Kol Zchut (Division information)', 'כל זכות (מידע של האגף)'),
@@ -347,7 +347,7 @@
       const list = h('div');
       const fmt = d => new Date(d).toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'numeric', year: 'numeric'});
       // Matching uses ONLY what the soldier told the app (service type, lone soldier, periphery, reserves) against the "who" line.
-      const why = s => { if (!s.who) return []; const w = s.who.toLowerCase(), r = [];
+      const why = s => { if (!s.who) return []; if (/Yiud 44|ייעוד 44/.test(s.name)) return []; /* Yiud 44 depends on the institution being in a priority area, not on residence or reserves — do not auto-match. */ const w = s.who.toLowerCase(), r = [];
         if (P.service === 'combat' && /combat|לוחמ|קרבי/.test(w)) r.push(tr('combat service', 'שירות קרבי'));
         if (P.service === 'support' && /תומכי לחימה|combat support/.test(w)) r.push(tr('combat support', 'תומך לחימה'));
         if (P.lone && /בודד|lone/.test(w)) r.push(tr('lone soldier', 'חייל בודד'));
@@ -356,7 +356,7 @@
         return r; };
       const card = s => h('article', {class: 'plus-sch' + (why(s).length ? ' plus-sch-match' : '')},
         why(s).length ? h('p', {class: 'plus-sch-why'}, tr('Fits your details: ', 'מתאים לפי הפרטים שלך: ') + why(s).join(', ')) : null,
-        h('div', {class: 'plus-sch-top'}, h('strong', {}, s.name), s.url ? h('span', {class: 'plus-badge-ok'}, tr('Official link', 'קישור רשמי')) : h('span', {class: 'plus-badge-check'}, tr('To check', 'לבדיקה'))),
+        h('div', {class: 'plus-sch-top'}, h('strong', {}, s.name), s.url ? h('span', {class: 'plus-badge-ok'}, tr('Official link', 'קישור רשמי')) : ((s.group === 'institution' || s.group === 'city') ? null : h('span', {class: 'plus-badge-check'}, tr('To check', 'לבדיקה')))),
         h('p', {}, s.desc),
         s.who ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Who: ', 'למי: ')), s.who) : null,
         s.when ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('When: ', 'מתי: ')), s.when) : null,
