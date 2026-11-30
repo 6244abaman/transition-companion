@@ -393,3 +393,30 @@ body:has(#companionHomeHub:not([hidden])) .plus-lang { display:inline-flex; orde
 .plus-sum-fields :is(select,input) { min-height:46px; padding:8px 10px; border:1px solid var(--border-strong,#B9AD95); border-radius:var(--mr-s); font:inherit; font-size:16px; background:var(--surface,#fff); color:var(--text,#17201B); }
 .plus-sum-note { margin:0 2px 10px; font-size:13px; }
 .plus-sum-wrap .plus-sum { margin-top:0; }
+
+/* ===================================================================
+   Guided tour (first-run short tour + on-demand "Explain the site")
+   Gray dim, spotlight, RTL-aware popover in the site's own tokens.
+   No design change to the rest of the app; this layer only appears
+   while a tour is running and is removed when it ends.
+   =================================================================== */
+:root { --mg-dim: rgba(28,34,30,.55); }
+html[data-theme="dark"] { --mg-dim: rgba(6,10,9,.66); }
+.mg-root { position:fixed; inset:0; z-index:2147483000; }
+.mg-overlay { position:fixed; inset:0; background:transparent; } /* catches clicks so the spotlit element is not interactive */
+.mg-spot { position:fixed; border-radius:14px; box-shadow:0 0 0 9999px var(--mg-dim); outline:2px solid var(--plus-accent); outline-offset:0; pointer-events:none; }
+.mg-spot.mg-anim, .mg-pop.mg-anim { transition:top .22s ease, left .22s ease, width .22s ease, height .22s ease; }
+.mg-pop { position:fixed; top:0; left:0; width:min(340px,calc(100vw - 24px)); box-sizing:border-box;
+  background:var(--surface,#fff); color:var(--ink,#17201B); border:1px solid var(--line,#D8CBB4);
+  border-radius:var(--mr-m); box-shadow:0 18px 48px rgba(23,32,27,.30); padding:14px 16px; font:inherit; }
+.mg-count { margin:0 0 6px; font-size:12px; font-weight:700; color:var(--ink-2,#5b6560); letter-spacing:.01em; }
+.mg-text { margin:0 0 14px; font-size:15px; line-height:1.55; color:var(--ink,#17201B); }
+.mg-btns { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.mg-btns-main { display:flex; align-items:center; gap:8px; }
+.mg-pop .mg-skip { background:none; border:0; color:var(--ink-2,#5b6560); text-decoration:underline; text-underline-offset:3px;
+  font:inherit; font-weight:650; cursor:pointer; min-height:44px; padding:6px 4px; }
+.mg-pop .mg-back { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:9px 15px;
+  border:1px solid #7a9b91; border-radius:var(--mr-s); background:var(--paper,#fff); color:var(--plus-accent); font:inherit; font-weight:700; cursor:pointer; }
+.mg-pop .mg-next { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:9px 17px;
+  border:1px solid var(--plus-accent); border-radius:var(--mr-s); background:var(--plus-accent); color:#fff; font:inherit; font-weight:750; cursor:pointer; }
+html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }

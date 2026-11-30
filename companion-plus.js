@@ -23,7 +23,7 @@
   /* ---------------- preferences (local only) ---------------- */
   const DEFAULTS = {v: 1, name: '', onboarded: false, dischargeMonth: '', notDischarged: false, service: '', lone: false,
     reservist: false, monthsServed: '', pressing: '', hidden: [], theme: 'light', textSize: 'normal', reduceMotion: false,
-    infoOnly: false, moods: [], days: [], backupRemindedAt: '', seenVersion: '', todayStep: null, chatMode: '', guideChecks: []};
+    infoOnly: false, moods: [], days: [], backupRemindedAt: '', seenVersion: '', todayStep: null, chatMode: '', guideChecks: [], tourShown: false};
   function load() {
     try { const v = JSON.parse(localStorage.getItem(PKEY) || 'null'); return v && typeof v === 'object' ? {...DEFAULTS, ...v} : {...DEFAULTS}; }
     catch (_) { return {...DEFAULTS}; }
@@ -193,6 +193,7 @@
   const page = h('main', {class: 'screen plus-page', id: 'plusPage', hidden: true, tabindex: '-1'});
   hub.before(page);
   let pageStack = [];
+  let wizardJustFinished = false; // armed by the first-run wizard; consumed once Home settles (see the guided tour)
   function hideScreens() {
     ['welcome', 'chat', 'composer'].forEach(id => { if ($(id)) $(id).hidden = true; });
     hub.hidden = true;
@@ -662,17 +663,18 @@
       PAGES.afterlist && (P.afterChecks || []).length < 12 ? slim('checklist', tr('After-discharge checklist', 'הרשימה אחרי השחרור'), tr((P.afterChecks || []).length + ' of 12 done, tick as you go', (P.afterChecks || []).length + ' מתוך 12 בוצעו, מסמנים תוך כדי'), () => showPage('afterlist')) : null,
       (() => { let n = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); n = a && a.answers ? Object.values(a.answers).filter(x => x && typeof x.rating === 'number').length : 0; } catch (_) {}
         return slim('award', n ? tr('My strengths from service', 'החוזקות שלי מהשירות') : tr('What did the army teach you?', 'מה הצבא לימד אותך?'), n ? tr(n + ' skills rated, see results and CV lines', n + ' כישורים דורגו, תוצאות ושורות לקורות חיים') : tr('5-minute skills check, turns service into CV lines', 'שאלון כישורים של 5 דקות, הופך את השירות לשורות בקורות חיים'), () => { location.href = './skills-business.html?lang=' + S.lang; }, 'plus-skills-row'); })(),
-      PAGES.cv ? slim('pen', tr('Build my CV', 'בנה קורות חיים'), tr('Guided, with a clean PDF', 'מודרך, עם PDF נקי'), () => showPage('cv')) : null,
+      PAGES.cv ? slim('pen', tr('Build my CV', 'בנה קורות חיים'), tr('Guided, with a clean PDF', 'מודרך, עם PDF נקי'), () => showPage('cv'), 'plus-cv-row') : null,
       PAGES.profile && window.MomentumProfile ? (window.MomentumProfile.has() ? slim('compass', tr('My strengths profile', 'פרופיל החוזקות שלי'), tr(window.MomentumProfile.completion().done + ' of 5 parts, edit or see what the app knows', window.MomentumProfile.completion().done + ' מתוך 5 חלקים, לערוך או לראות מה האפליקציה יודעת'), () => showPage('profile'))
         : slim('compass', tr('Discover your strengths', 'לגלות את החוזקות שלך'), tr('Optional, makes your CV and suggestions personal', 'לא חובה, הופך את קורות החיים וההמלצות לאישיים'), () => showPage('profile'))) : null,
       PAGES.interviewsim ? slim('talk', tr('Interview simulator', 'סימולטור ראיון עבודה'), tr('Practice out loud, get feedback right away', 'מתרגלים בקול, מקבלים משוב מיד'), () => showPage('interviewsim')) : null,
-      PAGES.tools ? slim('checklist', tr('My tools', 'הכלים שלי'), tr('Dates, deposit, phone numbers, scholarships', 'מועדים, פיקדון, טלפונים, מלגות'), () => showPage('tools')) : null);
+      PAGES.tools ? slim('checklist', tr('My tools', 'הכלים שלי'), tr('Dates, deposit, phone numbers, scholarships', 'מועדים, פיקדון, טלפונים, מלגות'), () => showPage('tools'), 'plus-tools-row') : null);
     plusHome.append(shortcuts);
     const faq = quickChips();
     if (faq) plusHome.append(h('details', {class: 'plus-home-more', open: homeFaqOpen || undefined, ontoggle: e => { homeFaqOpen = e.currentTarget.open; }}, h('summary', {}, h('span', {}, tr('Common questions', 'שאלות נפוצות')), h('span', {class: 'plus-right-chev', 'aria-hidden': 'true'})), faq));
     const one = backupCard() || recommendationCard();
     if (one) plusHome.append(h('div', {class: 'plus-cards'}, one));
     plusHome.append(distressBtn(), privacyLine());
+    maybeAutoTour();
   }
 
   /* -------- small step for today + progress -------- */
@@ -1309,6 +1311,8 @@
   /* ---------------- onboarding (first visit only, all skippable) ---------------- */
   // Welcome wizard (27 Nov 2026): one friendly question per screen, big illustrated choices, skip anytime.
   function onboardingForm() {
+    // Is this the first-run welcome wizard (not "Edit my details")? Only the first run arms the one-time guided tour.
+    const firstRunWizard = !P.onboarded;
     const D = {name: P.name || '', notYet: !!P.notDischarged, month: P.dischargeMonth || '', service: P.service || '', gender: P.gender || '', months: P.monthsServed || '', lone: !!P.lone, reservist: !!P.reservist, pressing: P.pressing || ''};
     let step = 0;
     const STEPS = 4;
@@ -1393,7 +1397,7 @@
       // Each step opens from the top so its title and "step X of Y" are visible, not mid-scroll.
       requestAnimationFrame(() => { try { wrap.scrollIntoView({block: 'start'}); } catch (_) {} const sc = wrap.closest('.plus-page, .plus-sheet, main') || window; try { sc.scrollTo ? sc.scrollTo(0, 0) : (sc.scrollTop = 0); } catch (_) {} });
     }
-    function skip() { ST('onb', 'skip'); if (!P.onboarded && !S.started) P.seenVersion = VERSION; P.onboarded = true; if (D.name) P.name = D.name; store(); goHome(); }
+    function skip() { ST('onb', 'skip'); if (!P.onboarded && !S.started) P.seenVersion = VERSION; P.onboarded = true; if (D.name) P.name = D.name; store(); if (firstRunWizard) wizardJustFinished = true; goHome(); }
     function finish() {
       ST('onb', 'done');
       P.name = (D.name || '').slice(0, 30);
@@ -1409,6 +1413,8 @@
       // Always land on the home screen after onboarding, whatever the interest choice was.
       // The choice is still saved (P.pressing) and used to tailor suggestions on the home screen.
       pageStack = [];
+      // Arm the one-time guided tour: it runs once, when Home is next shown and settled.
+      if (firstRunWizard) wizardJustFinished = true;
       goHome();
     }
     paint();
@@ -1420,6 +1426,10 @@
     const wrap = h('div', {}, h('h1', {class: 'plus-title'}, tr('Help', 'עזרה')));
     put(wrap, distressBtn(), humanHelpSection());
     if ($('btnHelp')) put(wrap, btn(tr('More support options in the app', 'אפשרויות תמיכה נוספות באפליקציה'), () => { hidePage(); goChat(); $('btnHelp').click(); }, 'plus-link'));
+    // Explain the site — a short guided walk-through, replayable any time. Not a question to the Companion; nothing is sent to the AI.
+    put(wrap, section(tr('Getting to know the site', 'להכיר את האתר'),
+      h('p', {class: 'plus-muted'}, tr('A short walk-through that shows what is here and where everything lives. Start it whenever you like.', 'סיור קצר שמראה מה יש באתר ואיפה כל דבר נמצא. אפשר להפעיל מתי שרוצים.')),
+      btn(tr('Explain the site', 'הסבר על האתר'), () => { Guide.startFull(); }, 'plus-btn')));
     // Display
     const sel = (id, value, opts, onchange) => { const s = h('select', {id, onchange}); opts.forEach(([v, l]) => s.append(h('option', {value: v, selected: v === value || undefined}, l))); return s; };
     put(wrap, section(tr('Display', 'תצוגה'),
@@ -1692,6 +1702,187 @@
       if (facts.length) parts.push('SOLDIER-PROVIDED BACKGROUND (opted in; self-reported; do not infer eligibility from it): ' + facts.join('; ') + '.');
     }
     return parts.length ? '\n\n' + parts.join('\n\n') : '';
+  }
+
+  /* ================================================================
+     GUIDED TOUR — first-run short tour + on-demand "Explain the site"
+     --------------------------------------------------------------
+     Self-contained, dependency-free spotlight engine. It only ever
+     points at what is already on Home; it never opens the chat, never
+     sends anything to the AI, never touches amounts, eligibility,
+     the deposit/grant maths, the wizard or P.onboarded.
+     • Gray dim (not black), spotlight hole, RTL Hebrew popover in the
+       site's own fonts/colours (CSS variables), "X מתוך Y" progress,
+       visible הבא / הקודם / סיום / דלג.
+     • Clicking the dim never closes it; the spotlit element is NOT
+       interactive during a step (disableActiveInteraction).
+     • Missing elements are skipped while building, so the count is right.
+     • Honours "reduce animations" (site setting and OS preference).
+     ================================================================ */
+  const Guide = (function () {
+    let active = null; // {steps, i, onEnd, cleanup}
+    const anim = () => !reduceMotion();
+    function el(sel) { try { return document.querySelector(sel); } catch (_) { return null; } }
+    // A step: {find:()=>Element|null, he, en, center?:true}. center = a middle-of-screen card with no spotlight.
+    function build(defs) {
+      const out = [];
+      defs.forEach(d => {
+        if (d.center) { out.push({center: true, he: d.he, en: d.en}); return; }
+        const node = typeof d.find === 'function' ? d.find() : el(d.find);
+        if (node) out.push({node, he: d.he, en: d.en});
+      });
+      return out;
+    }
+    function root() {
+      let r = $('mgRoot');
+      if (!r) {
+        r = h('div', {id: 'mgRoot', class: 'mg-root', 'aria-hidden': 'false'});
+        r.innerHTML = '<div id="mgOverlay" class="mg-overlay"></div><div id="mgSpot" class="mg-spot" aria-hidden="true"></div>';
+        document.body.appendChild(r);
+      }
+      return r;
+    }
+    function place(step) {
+      const r = root(), spot = $('mgSpot'), pop = $('mgPop');
+      const vw = window.innerWidth, vh = window.innerHeight, pad = 8, gap = 12, margin = 12;
+      if (step.center || !step.node) {
+        spot.style.display = 'none';
+        pop.style.maxWidth = Math.min(360, vw - 24) + 'px';
+        // Measure then centre.
+        const pr = pop.getBoundingClientRect();
+        pop.style.top = Math.max(margin, (vh - pr.height) / 2) + 'px';
+        pop.style.left = Math.max(margin, (vw - pr.width) / 2) + 'px';
+        return;
+      }
+      const rect = step.node.getBoundingClientRect();
+      spot.style.display = 'block';
+      spot.style.top = (rect.top - pad) + 'px';
+      spot.style.left = (rect.left - pad) + 'px';
+      spot.style.width = (rect.width + pad * 2) + 'px';
+      spot.style.height = (rect.height + pad * 2) + 'px';
+      pop.style.maxWidth = Math.min(340, vw - 24) + 'px';
+      const pr = pop.getBoundingClientRect();
+      const below = rect.bottom + gap, above = rect.top - gap - pr.height;
+      let top;
+      if (below + pr.height + margin <= vh) top = below;          // prefer under the element
+      else if (above >= margin) top = above;                      // else above it
+      else top = Math.max(margin, Math.min(vh - pr.height - margin, below)); // else clamp, don't leave screen
+      let left = rect.left + rect.width / 2 - pr.width / 2;
+      left = Math.max(margin, Math.min(left, vw - pr.width - margin));
+      pop.style.top = top + 'px';
+      pop.style.left = left + 'px';
+    }
+    function render() {
+      if (!active) return;
+      const step = active.steps[active.i], total = active.steps.length;
+      const r = root();
+      let pop = $('mgPop');
+      if (!pop) { pop = h('div', {id: 'mgPop', class: 'mg-pop', role: 'dialog', 'aria-modal': 'true', 'aria-live': 'polite'}); r.appendChild(pop); }
+      pop.dir = he() ? 'rtl' : 'ltr';
+      pop.classList.toggle('mg-anim', anim());
+      const last = active.i >= total - 1;
+      pop.replaceChildren(
+        h('p', {class: 'mg-count'}, tr((active.i + 1) + ' of ' + total, (active.i + 1) + ' מתוך ' + total)),
+        h('p', {class: 'mg-text'}, he() ? step.he : step.en),
+        h('div', {class: 'mg-btns'},
+          btn(tr('Skip', 'דלג'), () => end('skip'), 'mg-skip'),
+          h('div', {class: 'mg-btns-main'},
+            active.i > 0 ? btn(tr('Back', 'הקודם'), () => go(-1), 'mg-back') : null,
+            btn(last ? tr('Done', 'סיום') : tr('Next', 'הבא'), () => last ? end('done') : go(1), 'mg-next')))
+      );
+      // Bring the target into view, then position once layout has settled.
+      if (step.node && !step.center) { try { step.node.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'auto'}); } catch (_) {} }
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (active) place(step); }));
+    }
+    function go(delta) { if (!active) return; active.i = Math.max(0, Math.min(active.steps.length - 1, active.i + delta)); render(); }
+    function end(reason) {
+      if (!active) return;
+      const done = active.onEnd; active.cleanup(); const a = active; active = null;
+      const r = $('mgRoot'); if (r) r.remove();
+      try { if (done) done(reason); } catch (_) {}
+    }
+    function start(steps, onEnd) {
+      if (active || !steps.length) { if (onEnd && !steps.length) { try { onEnd('empty'); } catch (_) {} } return false; }
+      const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); end('skip'); } };
+      const onMove = () => { if (active) { const s = active.steps[active.i]; if (s) place(s); } };
+      document.addEventListener('keydown', onKey, true);
+      window.addEventListener('resize', onMove, true);
+      active = {steps, i: 0, onEnd, cleanup() { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onMove, true); }};
+      // Overlay click never closes the tour (it just sits there).
+      root().querySelector('#mgOverlay').addEventListener('click', e => e.stopPropagation());
+      render();
+      return true;
+    }
+    // Wait until Home is actually shown and its grid is laid out, then call cb. Gives up quietly after a few seconds.
+    function whenHomeReady(cb) {
+      let tries = 0;
+      (function loop() {
+        tries++;
+        const ready = hub && !hub.hidden && page.hidden && document.querySelector('.plus-home-grid') &&
+          !document.documentElement.classList.contains('mp-booting') &&
+          !document.documentElement.classList.contains('mp-onb');
+        if (ready) { setTimeout(cb, anim() ? 220 : 0); return; }
+        if (tries > 120) return; // ~ a few seconds; give up without fuss
+        requestAnimationFrame(loop);
+      })();
+    }
+    function blocked() {
+      return !!active || document.documentElement.classList.contains('mp-onb') ||
+        document.documentElement.classList.contains('mp-booting');
+    }
+    // ---- the short, one-time tour: Lavi's four things (+ the estimate row if it is on screen) ----
+    function shortDefs() {
+      return build([
+        {find: '.plus-chat-entry', he: 'כאן מדברים עם המלווה. הוא לא אדם, אבל זמין בכל שעה, וכלום לא נשלח לפני שאתה מאשר.', en: 'Here you talk with the Companion. Not a person, but here any time — and nothing is sent before you approve.'},
+        {find: '.plus-home-btn[data-home="rights"]', he: '"מה מגיע לי": מענק, פיקדון ונקודות זיכוי, בשפה פשוטה. כאן גם מגיעים לפיקדון.', en: '"What I am entitled to": grant, deposit and tax points in plain words. The deposit lives here too.'},
+        {find: '.plus-est-row', he: 'הערכה גסה בלבד, לפי מה שסיפרת. המספרים המחייבים הם תמיד של הגורמים הרשמיים.', en: 'A rough estimate only, from what you told me. The binding numbers are always the official ones.'},
+        {find: '.plus-cv-row', he: '"בנה קורות חיים": מודרך, שלב אחרי שלב, עם PDF נקי בסוף.', en: '"Build my CV": guided, step by step, with a clean PDF at the end.'},
+        {find: '.plus-home-btn[data-home="journey"]', he: '"המסע שלי": המטרות, הכישורים והצעדים שלך נשמרים כאן, רק במכשיר הזה.', en: '"My Journey": your goals, skills and steps are kept here, only on this device.'}
+      ]);
+    }
+    function startAuto() {
+      if (blocked() || P.tourShown) return;
+      const steps = shortDefs();
+      const settle = () => { P.tourShown = true; store(); }; // never show the auto tour again, however it ended
+      if (!start(steps, settle)) { settle(); }
+    }
+    // ---- the fuller, on-demand walk-through: every main area, where everything lives ----
+    function fullDefs() {
+      return build([
+        {center: true, he: 'סיור קצר על כל האתר: מה יש, ואיפה כל דבר נמצא. אפשר לדלג בכל רגע, ולחזור לכאן מתי שרוצים.', en: 'A short walk through the whole site: what is here, and where everything lives. Skip any time, and come back whenever you like.'},
+        {find: '.plus-mood-card', he: 'בדיקת הרגשה יומית. לא חובה, וזה נשמר רק אצלך.', en: 'A daily mood check-in. Optional, and kept only on your device.'},
+        {find: '.plus-home-btn[data-home="rights"]', he: '"מה מגיע לי": מענק, פיקדון ונקודות זיכוי.', en: '"What I am entitled to": grant, deposit and tax points.'},
+        {find: '.plus-home-btn[data-home="practical"]', he: '"עבודה / לימודים / כסף": קורות חיים, לימודים, תקציב, טיול ומשפחה.', en: '"Work / studies / money": CV, studies, budget, travel and family.'},
+        {find: '.plus-home-btn[data-home="guide"]', he: '"מדריך שחרור": צעד אחרי צעד, מה לעשות אחרי השחרור.', en: '"Discharge guide": step by step, what to do after discharge.'},
+        {find: '.plus-home-btn[data-home="journey"]', he: '"המסע שלי": המטרות, הכישורים והצעדים שלך במקום אחד.', en: '"My Journey": your goals, skills and steps in one place.'},
+        {find: '.plus-chat-entry', he: 'מכאן מדברים עם המלווה. כלום לא נשלח לפני שאתה מאשר.', en: 'Here you talk with the Companion. Nothing is sent before you approve.'},
+        {find: '.plus-today-row', he: 'צעד קטן אחד להיום. גם לדלג זה בסדר.', en: 'One small step for today. Skipping is fine too.'},
+        {find: '.plus-est-row', he: 'הערכה גסה של המענק והפיקדון, לפי מה שסיפרת.', en: 'A rough estimate of the grant and deposit, from what you told me.'},
+        {find: '.plus-cv-row', he: '"בנה קורות חיים", מודרך, עם PDF נקי.', en: '"Build my CV", guided, with a clean PDF.'},
+        {find: '.plus-tools-row', he: '"הכלים שלי" היא הכניסה לכל הכלים: מועדים, מתכנן פיקדון, טלפונים, מלגות ועוד.', en: '"My tools" is the way in to everything: dates, the deposit planner, phone numbers, scholarships and more.'},
+        {find: '.plus-home-more', he: '"שאלות נפוצות" — תשובות קצרות, נפתחות בלחיצה.', en: '"Common questions" — short answers, open on tap.'},
+        {find: '.plus-distress', he: 'אם משהו קשה, "אני לא מרגיש בסדר" פותח רשימה רגועה של מי לפנות. תמיד אפשר לדלג מכאן כדי להגיע לזה מיד.', en: 'If something is hard, "I\'m not feeling okay" opens a calm list of who to reach. You can always skip from here to get there straight away.'},
+        {find: '#plusNav', he: 'הסרגל למטה: בית, צ\'אט, המסע שלי, ואישי — שם נמצאים התצוגה, הפרטים, הפרטיות וההסבר הזה עצמו.', en: 'The bar at the bottom: Home, Chat, My Journey, and Personal — where display, your details, privacy and this very explanation live.'},
+        {find: '#plusLang', he: 'כאן מחליפים בין עברית לאנגלית. לכל שפה יש היסטוריית שיחות משלה.', en: 'Switch between Hebrew and English here. Each language keeps its own conversations.'}
+      ]);
+    }
+    function startFull() {
+      if (blocked()) return;
+      const back = page.hidden ? null : (pageStack[pageStack.length - 1] || 'help');
+      const run = () => whenHomeReady(() => {
+        if (active) return;
+        start(fullDefs(), () => { if (back) showPage(back); });
+      });
+      if (page.hidden) run(); else { goHome(); run(); }
+    }
+    return {isActive: () => !!active, startAuto, startFull};
+  })();
+  // After Home settles following the first-run wizard, run the one-time tour (once, ever).
+  function maybeAutoTour() {
+    if (!wizardJustFinished || P.tourShown || Guide.isActive()) return;
+    if (!(hub && !hub.hidden && page.hidden)) return;
+    wizardJustFinished = false; // consume: one attempt per wizard completion
+    setTimeout(() => { try { Guide.startAuto(); } catch (_) {} }, 400);
   }
 
   /* ================================================================
