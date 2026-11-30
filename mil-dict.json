@@ -1,0 +1,320 @@
+{
+  "version": "2026-12-01",
+  "locale": ["he", "en"],
+  "note": "Military→civilian dictionary. DATA ONLY. All translations are common usage in the Israeli job market, NOT an official IDF equivalence (no 'official' note value exists). Team sizes vary, so no number is ever written into a soldier's line; 'ask' holds the question used when a number is missing. Seeded set: ranks, ~45 roles across the arrays, jargon, courses, per-level templates. Extend by adding entries, not code.",
+  "levels": ["entry", "team_lead", "manager", "senior_manager", "executive"],
+  "skills": {
+    "leadership": { "he": "ניהול והובלת צוות", "en": "Team leadership", "type": "soft" },
+    "people_management": { "he": "ניהול אנשים, שיחות אישיות ומשוב", "en": "People management", "type": "soft" },
+    "mentoring": { "he": "חניכה וליווי מקצועי", "en": "Mentoring", "type": "soft" },
+    "pressure": { "he": "עבודה תחת לחץ", "en": "Working under pressure", "type": "soft" },
+    "decision": { "he": "קבלת החלטות מהירה", "en": "Fast decision-making", "type": "soft" },
+    "resilience": { "he": "חוסן והתמדה", "en": "Resilience & perseverance", "type": "soft" },
+    "teamwork": { "he": "עבודת צוות", "en": "Teamwork", "type": "soft" },
+    "discipline": { "he": "משמעת עצמית", "en": "Self-discipline", "type": "soft" },
+    "responsibility": { "he": "אחריות אישית", "en": "Ownership", "type": "soft" },
+    "reliability": { "he": "אמינות ועמידה בהתחייבויות", "en": "Reliability", "type": "soft" },
+    "communication": { "he": "תקשורת בין-אישית", "en": "Communication", "type": "soft" },
+    "presentation": { "he": "הצגה מול קהל", "en": "Presenting", "type": "soft" },
+    "empathy": { "he": "אמפתיה והקשבה", "en": "Empathy", "type": "soft" },
+    "confidentiality": { "he": "שמירה על סודיות ודיסקרטיות", "en": "Confidentiality", "type": "soft" },
+    "discretion": { "he": "דיסקרטיות", "en": "Discretion", "type": "soft" },
+    "public_facing": { "he": "עבודה מול קהל", "en": "Public-facing work", "type": "soft" },
+    "de_escalation": { "he": "הרגעת מצבים מתוחים", "en": "De-escalation", "type": "soft" },
+    "service": { "he": "שירותיות", "en": "Customer service", "type": "soft" },
+    "flexibility": { "he": "גמישות והסתגלות", "en": "Adaptability", "type": "soft" },
+    "learning_speed": { "he": "למידה מהירה", "en": "Fast learner", "type": "soft" },
+    "patience": { "he": "סבלנות", "en": "Patience", "type": "soft" },
+    "attention": { "he": "קשב לפרטים", "en": "Attention to detail", "type": "soft" },
+    "multitasking": { "he": "ריבוי משימות", "en": "Multitasking", "type": "soft" },
+    "calm": { "he": "קור רוח", "en": "Composure", "type": "soft" },
+    "planning": { "he": "תכנון וארגון", "en": "Planning & organization", "type": "soft" },
+    "organization": { "he": "סדר וארגון", "en": "Organization", "type": "soft" },
+    "time_management": { "he": "ניהול זמן", "en": "Time management", "type": "soft" },
+    "coordination": { "he": "תיאום בין גורמים", "en": "Cross-team coordination", "type": "soft" },
+    "scheduling": { "he": "שיבוץ וסידור עבודה", "en": "Scheduling", "type": "hard" },
+    "shift_work": { "he": "עבודה במשמרות", "en": "Shift work", "type": "neutral" },
+    "shift_management": { "he": "ניהול משמרת", "en": "Shift supervision", "type": "hard" },
+    "reporting": { "he": "דיווח מדויק", "en": "Accurate reporting", "type": "hard" },
+    "writing": { "he": "כתיבה מקצועית", "en": "Professional writing", "type": "hard" },
+    "analysis": { "he": "ניתוח מידע", "en": "Data/information analysis", "type": "hard" },
+    "research": { "he": "מחקר", "en": "Research", "type": "hard" },
+    "data": { "he": "עבודה עם נתונים", "en": "Data analysis", "type": "hard" },
+    "monitoring": { "he": "ניטור ובקרה", "en": "Monitoring", "type": "hard" },
+    "technical_ops": { "he": "הפעלת מערכות טכנולוגיות", "en": "Technical systems operation", "type": "hard" },
+    "maintenance": { "he": "תחזוקה מונעת", "en": "Preventive maintenance", "type": "hard" },
+    "troubleshooting": { "he": "אבחון ופתרון תקלות", "en": "Troubleshooting", "type": "hard" },
+    "quality": { "he": "בקרת איכות", "en": "Quality control", "type": "hard" },
+    "documentation": { "he": "תיעוד", "en": "Documentation", "type": "hard" },
+    "safety": { "he": "בטיחות ונהלים", "en": "Safety & procedures", "type": "hard" },
+    "compliance": { "he": "עמידה בנהלים ותקנים", "en": "Compliance", "type": "hard" },
+    "inventory": { "he": "ניהול מלאי", "en": "Inventory management", "type": "hard" },
+    "logistics": { "he": "לוגיסטיקה", "en": "Logistics", "type": "hard" },
+    "procurement": { "he": "רכש", "en": "Procurement", "type": "hard" },
+    "training": { "he": "הדרכה", "en": "Training delivery", "type": "hard" },
+    "content_dev": { "he": "פיתוח תוכן הדרכה", "en": "Training content development", "type": "hard" },
+    "assessment": { "he": "הערכת ביצועים", "en": "Performance assessment", "type": "hard" },
+    "recruiting": { "he": "גיוס ומיון", "en": "Recruiting & screening", "type": "hard" },
+    "interviewing": { "he": "ראיון", "en": "Interviewing", "type": "hard" },
+    "hr_admin": { "he": "מנהלת משאבי אנוש", "en": "HR administration", "type": "hard" },
+    "case_management": { "he": "ליווי וניהול מקרים", "en": "Case management", "type": "hard" },
+    "onboarding": { "he": "קליטת עובדים", "en": "Onboarding", "type": "hard" },
+    "emergency": { "he": "ניהול מצבי חירום", "en": "Emergency response", "type": "hard" },
+    "care": { "he": "טיפול ועזרה ראשונה", "en": "Patient care", "type": "hard" },
+    "coding": { "he": "פיתוח תוכנה", "en": "Software development", "type": "hard" },
+    "it_ops": { "he": "תפעול מערכות מחשוב", "en": "IT operations", "type": "hard" },
+    "networking": { "he": "רשתות תקשורת", "en": "Networking", "type": "hard" },
+    "security": { "he": "אבטחה", "en": "Security", "type": "hard" },
+    "languages": { "he": "שפות", "en": "Languages", "type": "hard" },
+    "driving": { "he": "נהיגה", "en": "Driving", "type": "hard" },
+    "physical": { "he": "כושר גופני", "en": "Physical fitness", "type": "neutral" },
+    "precision": { "he": "דיוק", "en": "Precision", "type": "soft" },
+    "continuous_improvement": { "he": "שיפור מתמיד והפקת לקחים", "en": "Continuous improvement", "type": "soft" },
+    "gis": { "he": "מערכות מידע גאוגרפיות", "en": "GIS", "type": "hard" },
+    "food": { "he": "עבודה במטבח מוסדי", "en": "Institutional kitchen work", "type": "hard" },
+    "hygiene": { "he": "תקני היגיינה", "en": "Hygiene standards", "type": "hard" },
+    "problem_solving": { "he": "פתרון בעיות", "en": "Problem solving", "type": "soft" },
+    "vigilance": { "he": "ערנות", "en": "Vigilance", "type": "soft" }
+  },
+  "ranks": [
+    { "id": "rank.tora", "abbr": ["טור'"], "key": "טוראי", "gender": { "f": "טוראית" }, "en": "Private", "advice": "omit", "out": { "he": "", "en": "" } },
+    { "id": "rank.rabat", "abbr": ["רב\"ט"], "key": "רב טוראי", "en": "Corporal", "advice": "omit", "out": { "he": "", "en": "" } },
+    { "id": "rank.samal", "key": "סמל", "gender": { "f": "סמלת" }, "en": "Sergeant", "advice": "role_not_rank", "out": { "he": "", "en": "" } },
+    { "id": "rank.segen", "key": "סגן", "en": "Lieutenant", "advice": "officer_optional", "out": { "he": "קצין/ה", "en": "Officer, IDF" } },
+    { "id": "rank.seren", "key": "סרן", "en": "Captain", "advice": "officer_optional", "out": { "he": "קצין/ה", "en": "Officer, IDF" } },
+    { "id": "rank.rasan", "abbr": ["רס\"ן"], "key": "רב סרן", "en": "Major", "advice": "role_not_rank", "out": { "he": "", "en": "" } },
+    { "id": "rank.saal", "abbr": ["סא\"ל"], "key": "סגן אלוף", "en": "Lieutenant Colonel", "advice": "role_not_rank", "out": { "he": "", "en": "" } }
+  ],
+  "entries": [
+    {
+      "id": "role.squad_commander", "kind": "role", "family": "command", "level": "team_lead",
+      "key": "מפקד כיתה", "abbr": ["מ\"כ", "מכ"], "synonyms": ["מפקדת כיתה", "מ\"כית", "מכ\"ית", "מכית"], "translit": ["mem kaf", "squad commander", "squad leader"], "matchWithoutQuotes": true,
+      "gender": { "m": "מפקד כיתה", "f": "מפקדת כיתה" }, "ambiguous": false,
+      "out": { "he": { "title": ["ראש צוות", "מוביל/ת צוות"], "industry": { "defense": "מפקד/ת כיתה (מ\"כ)", "retail": "ניהול משמרת וצוות" } }, "en": { "title": ["Team Leader"], "industry": { "defense": "Squad Leader" } } },
+      "skills": ["leadership", "mentoring", "decision", "pressure", "training"],
+      "ask": [{ "field": "people", "he": "על כמה אנשים היית אחראי/ת?", "en": "How many people were you responsible for?" }],
+      "templates": ["team_lead.cv.team", "team_lead.linkedin", "team_lead.interview"], "note": "common_usage"
+    },
+    {
+      "id": "role.platoon_commander", "kind": "role", "family": "command", "level": "manager",
+      "key": "מפקד מחלקה", "abbr": ["מ\"מ", "ממ"], "synonyms": ["מפקדת מחלקה", "מ\"מית", "ממית"], "translit": ["mem mem", "platoon commander", "platoon leader"], "matchWithoutQuotes": true,
+      "misspellings": ["מ\"ממ"], "gender": { "m": "מפקד מחלקה", "f": "מפקדת מחלקה" }, "ambiguous": false,
+      "contextGuard": { "notInside": ["ממוצע", "ממש"], "requiresBoundary": true },
+      "out": { "he": { "title": ["מנהל/ת צוות"], "industry": { "defense": "מפקד/ת מחלקה (מ\"מ)", "retail": "ניהול משמרת וצוות" } }, "en": { "title": ["Team Manager"], "industry": { "defense": "Platoon Leader" } } },
+      "skills": ["leadership", "people_management", "planning", "decision", "responsibility"],
+      "ask": [{ "field": "people", "he": "על כמה אנשים היית אחראי/ת?", "en": "How many people were you responsible for?" }, { "field": "leads", "he": "היו תחתיך ראשי צוות? כמה?", "en": "Did you have team leads under you? How many?" }],
+      "templates": ["manager.cv.team", "manager.cv.training", "manager.linkedin", "manager.interview"], "note": "common_usage"
+    },
+    {
+      "id": "role.company_commander", "kind": "role", "family": "command", "level": "senior_manager",
+      "key": "מפקד פלוגה", "abbr": ["מ\"פ", "מפ"], "synonyms": ["מפקדת פלוגה", "מ\"פית"], "translit": ["mem pe", "company commander"], "matchWithoutQuotes": true,
+      "gender": { "m": "מפקד פלוגה", "f": "מפקדת פלוגה" }, "ambiguous": false,
+      "out": { "he": { "title": ["מנהל/ת יחידה"], "industry": { "defense": "מפקד/ת פלוגה (מ\"פ)" } }, "en": { "title": ["Unit Manager"], "industry": { "defense": "Company Commander" } } },
+      "skills": ["people_management", "planning", "logistics", "decision", "coordination"],
+      "ask": [{ "field": "people", "he": "כמה אנשים היו ביחידה?", "en": "How many people were in the unit?" }, { "field": "leads", "he": "כמה מנהלים תחתיך?", "en": "How many managers under you?" }],
+      "templates": ["senior_manager.cv.unit", "senior_manager.linkedin", "senior_manager.interview"], "note": "common_usage"
+    },
+    {
+      "id": "role.deputy_company", "kind": "role", "family": "command", "level": "senior_manager",
+      "key": "סגן מפקד פלוגה", "abbr": ["סמ\"פ", "סממ\"פ", "סמפ"], "synonyms": ["סגן מ\"פ"], "translit": ["deputy company commander"], "matchWithoutQuotes": true,
+      "out": { "he": { "title": ["סגן מנהל יחידה"], "industry": { "defense": "סגן מפקד פלוגה (סמ\"פ)" } }, "en": { "title": ["Deputy Unit Manager"], "industry": { "defense": "Deputy Company Commander" } } },
+      "skills": ["planning", "logistics", "coordination", "responsibility"],
+      "ask": [{ "field": "people", "he": "כמה אנשים ביחידה?", "en": "How many people in the unit?" }],
+      "templates": ["senior_manager.cv.unit"], "note": "common_usage"
+    },
+    {
+      "id": "role.rasap", "kind": "role", "family": "logistics", "level": "manager",
+      "key": "רב סמל פלוגתי", "abbr": ["רס\"פ", "רספ"], "synonyms": ["רב סמל פלוגתי"], "translit": ["rasap"], "matchWithoutQuotes": true,
+      "out": { "he": { "title": ["אחראי/ת לוגיסטיקה, ציוד ומשאבים של יחידה"] }, "en": { "title": ["Unit Logistics & Operations Manager"] } },
+      "skills": ["logistics", "inventory", "organization", "coordination"],
+      "ask": [{ "field": "people", "he": "לכמה אנשים סיפקת?", "en": "How many people did you supply?" }],
+      "templates": ["manager.cv.logistics"], "note": "common_usage"
+    },
+    {
+      "id": "role.magad", "kind": "role", "family": "command", "level": "executive",
+      "key": "מפקד גדוד", "abbr": ["מג\"ד", "מגד"], "synonyms": ["סמג\"ד", "סגן מפקד גדוד"], "translit": ["magad", "battalion commander"], "matchWithoutQuotes": true,
+      "out": { "he": { "title": ["מנהל/ת ארגון של מאות אנשים"] }, "en": { "title": ["Head of Organization (several hundred staff)"] } },
+      "skills": ["leadership", "people_management", "planning", "decision"],
+      "ask": [{ "field": "people", "he": "כמה אנשים? כמה מנהלים ישירים?", "en": "How many people? How many direct managers?" }],
+      "templates": ["executive.cv.org"], "note": "verify_with_user"
+    },
+    {
+      "id": "role.mashakit_tash", "kind": "role", "family": "hr", "level": "manager",
+      "key": "מש\"קית ת\"ש", "abbr": ["מש\"קית תש", "משקית תש"], "synonyms": ["מש\"ק ת\"ש", "מש\"קית תנאי שירות", "קצינת ת\"ש"], "translit": ["mashakit tash", "welfare nco"], "matchWithoutQuotes": true,
+      "out": { "he": { "title": ["רכז/ת רווחה"] }, "en": { "title": ["Welfare Coordinator"] } },
+      "skills": ["empathy", "case_management", "confidentiality", "coordination", "communication"],
+      "ask": [{ "field": "people", "he": "בכמה אנשים טיפלת?", "en": "How many people did you support?" }],
+      "templates": ["team_lead.cv.welfare"], "note": "common_usage"
+    },
+    {
+      "id": "role.mashak", "kind": "role", "family": "hr", "level": "team_lead",
+      "key": "מש\"ק", "abbr": ["מש\"קית", "משק", "משקית"], "synonyms": ["מפקד שאינו קצין"], "translit": ["mashak"], "matchWithoutQuotes": true,
+      "ambiguous": true,
+      "out": { "he": { "title": ["רכז/ת (לפי תחום)"] }, "en": { "title": ["Coordinator (by field)"] } },
+      "skills": ["coordination", "organization"],
+      "ask": [{ "field": "domain", "he": "באיזה תחום היית מש\"ק/ית? כמה אנשים?", "en": "In what field, and how many people?" }],
+      "note": "verify_with_user"
+    },
+    {
+      "id": "role.madrich", "kind": "role", "family": "hr", "level": "team_lead",
+      "key": "מדריך", "abbr": ["מ\"ד"], "synonyms": ["מדריכה", "מדריכים", "מדריכות"], "translit": ["madrich", "instructor"],
+      "gender": { "m": "מדריך", "f": "מדריכה" },
+      "out": { "he": { "title": ["מדריך/ה; הכשרת קבוצות"] }, "en": { "title": ["Instructor; Trainer"] } },
+      "skills": ["training", "presentation", "assessment", "patience"],
+      "ask": [{ "field": "cohorts", "he": "כמה חניכים בכל מחזור?", "en": "How many trainees per cohort?" }],
+      "templates": ["team_lead.cv.training"], "note": "common_usage"
+    },
+    {
+      "id": "role.lohem", "kind": "role", "family": "combat", "level": "entry",
+      "key": "לוחם", "synonyms": ["לוחמת", "לוחמים", "לוחם חי\"ר", "לוחמת קרבית", "קרבי", "קרבית"], "translit": ["lohem", "combat soldier"],
+      "gender": { "m": "לוחם", "f": "לוחמת" },
+      "out": { "he": { "title": ["שירות קרבי: עבודה בצוות בתנאי לחץ ושטח, משמעת עצמית ועמידה בסטנדרטים גבוהים"] }, "en": { "title": ["Served in a demanding field role: teamwork under pressure, self-discipline, high standards"], "industry": { "defense": "Combat Soldier" } } },
+      "skills": ["pressure", "teamwork", "discipline", "resilience", "physical"],
+      "templates": ["entry.cv.tasks", "entry.linkedin", "entry.interview"], "note": "common_usage"
+    },
+    {
+      "id": "role.tankist", "kind": "role", "family": "combat", "level": "entry",
+      "key": "טנקיסט", "synonyms": ["שריונר", "טנקיסטית", "איש צוות טנק"], "translit": ["tankist"],
+      "out": { "he": { "title": ["עבודה בצוות קטן וצמוד בהפעלת ותחזוקת כלי טכני מורכב"] }, "en": { "title": ["Crew member operating and maintaining complex equipment in a tight-knit team"] } },
+      "skills": ["teamwork", "technical_ops", "maintenance", "pressure"],
+      "note": "common_usage"
+    },
+    {
+      "id": "role.matak", "kind": "role", "family": "combat", "level": "team_lead",
+      "key": "מפקד טנק", "abbr": ["מט\"ק", "מטק"], "translit": ["crew commander"], "matchWithoutQuotes": true,
+      "out": { "he": { "title": ["ראש צוות של 4 בהפעלת כלי טכני מורכב"] }, "en": { "title": ["Crew Leader (team of 4), complex equipment"] } },
+      "skills": ["leadership", "technical_ops", "pressure"], "note": "common_usage"
+    },
+    {
+      "id": "role.tatzpitanit", "kind": "role", "family": "ops_room", "level": "entry",
+      "key": "תצפיתנית", "synonyms": ["תצפיתן", "תצפיתניות", "תצפיתנים", "תצפיטנית"], "translit": ["observer", "surveillance operator"],
+      "out": { "he": { "title": ["תצפיתנית: ניטור רציף של מערכות ומסכים, זיהוי חריגות ודיווח מיידי ומדויק"] }, "en": { "title": ["Monitoring operator: continuous surveillance, anomaly detection, immediate accurate reporting"] } },
+      "skills": ["attention", "monitoring", "reporting", "pressure"], "note": "common_usage"
+    },
+    {
+      "id": "role.hamal", "kind": "role", "family": "ops_room", "level": "entry",
+      "key": "חמ\"ליסט", "abbr": ["חמ\"ל", "חמל"], "synonyms": ["חמ\"לית", "חמ\"ליסטית", "חמליסטית", "חמ\"ליסט"], "translit": ["hamal", "control room operator"], "matchWithoutQuotes": true,
+      "out": { "he": { "title": ["עבודה במוקד שליטה ובקרה: ניהול אירועים בזמן אמת, ריבוי משימות ותיאום בין גורמים"] }, "en": { "title": ["Control-room operator: real-time incident management, multitasking, coordination"] } },
+      "skills": ["multitasking", "pressure", "coordination", "reporting"], "note": "common_usage"
+    },
+    {
+      "id": "role.intel", "kind": "role", "family": "intel", "level": "entry",
+      "key": "מודיעין", "synonyms": ["חייל מודיעין", "חיילת מודיעין", "איש מודיעין"], "translit": ["intelligence"],
+      "out": { "he": { "title": ["ניתוח מידע: איסוף, מיון וניתוח כמויות גדולות של מידע, זיהוי דפוסים והצגת מסקנות"] }, "en": { "title": ["Information analyst: collecting, sorting and analyzing large volumes of data, identifying patterns"] } },
+      "skills": ["analysis", "research", "writing", "attention"], "note": "common_usage"
+    },
+    {
+      "id": "role.developer", "kind": "role", "family": "tech", "level": "entry",
+      "key": "מתכנת", "synonyms": ["מתכנתת", "מפתח", "מפתחת"], "translit": ["developer", "programmer"],
+      "out": { "he": { "title": ["פיתוח תוכנה"] }, "en": { "title": ["Software developer"] } },
+      "skills": ["coding", "problem_solving", "teamwork"], "note": "common_usage"
+    },
+    {
+      "id": "role.hovesh", "kind": "role", "family": "medical", "level": "entry",
+      "key": "חובש", "synonyms": ["חובשת", "חובש קרבי", "חובשת קרבית", "חובש מרפאה"], "translit": ["medic", "combat medic"],
+      "gender": { "m": "חובש", "f": "חובשת" },
+      "out": { "he": { "title": ["חובש/ת: מתן טיפול רפואי ראשוני, ניהול מצבי חירום ואחריות על ציוד רפואי"] }, "en": { "title": ["Medic: first-line medical care, emergency management, medical equipment"] } },
+      "skills": ["emergency", "calm", "responsibility", "care"], "note": "common_usage"
+    },
+    {
+      "id": "role.paramedic", "kind": "role", "family": "medical", "level": "team_lead",
+      "key": "פראמדיק", "synonyms": ["פראמדיקית"], "translit": ["paramedic"],
+      "out": { "he": { "title": ["פראמדיק/ית צבאי/ת: טיפול רפואי מתקדם במצבי חירום, הובלת צוות רפואי בשטח"] }, "en": { "title": ["Military paramedic: advanced emergency care, led medical teams"] } },
+      "skills": ["emergency", "leadership", "decision", "care"], "note": "needs_civil_cert"
+    },
+    {
+      "id": "role.apsanai", "kind": "role", "family": "logistics", "level": "entry",
+      "key": "אפסנאי", "synonyms": ["אפסנאית", "נשקייה", "נשקיית"], "translit": ["quartermaster", "inventory coordinator"],
+      "out": { "he": { "title": ["ניהול מחסן ומלאי, קליטה והנפקת ציוד, ספירות מלאי ודיוק ברישום"] }, "en": { "title": ["Warehouse & inventory coordinator"] } },
+      "skills": ["inventory", "attention", "organization"], "note": "common_usage"
+    },
+    {
+      "id": "role.nahag", "kind": "role", "family": "driver", "level": "entry",
+      "key": "נהג", "synonyms": ["נהגת"], "translit": ["driver"],
+      "gender": { "m": "נהג", "f": "נהגת" },
+      "out": { "he": { "title": ["נהג/ת: הסעת אנשים וציוד, תחזוקה שוטפת של הרכב ועמידה בלוחות זמנים"] }, "en": { "title": ["Driver: transport of people/equipment, vehicle upkeep, punctuality"] } },
+      "skills": ["driving", "reliability", "safety"], "note": "common_usage"
+    },
+    {
+      "id": "role.tabah", "kind": "role", "family": "kitchen", "level": "entry",
+      "key": "טבח", "synonyms": ["טבחית"], "translit": ["cook"],
+      "out": { "he": { "title": ["טבח/ית במטבח מוסדי: הכנת ארוחות להמונים, עמידה בתקני היגיינה ובלו\"ז"] }, "en": { "title": ["Institutional cook: high-volume meal preparation, hygiene standards"] } },
+      "skills": ["food", "hygiene", "time_management"], "note": "common_usage"
+    },
+    {
+      "id": "role.shin_gimel", "kind": "role", "family": "guard", "level": "entry",
+      "key": "ש\"ג", "abbr": ["שג"], "synonyms": ["שמירות", "שומר"], "translit": ["access control", "gate security"], "matchWithoutQuotes": true,
+      "out": { "he": { "title": ["אבטחה ובקרת כניסה למתקן, עבודה במשמרות"] }, "en": { "title": ["Access control & facility security, shift work"] } },
+      "skills": ["security", "reliability", "shift_work", "attention"], "note": "common_usage"
+    },
+    {
+      "id": "role.maabat", "kind": "role", "family": "guard", "level": "entry",
+      "key": "מאבטח", "abbr": ["מאב\"ט"], "synonyms": ["מאבטחת"], "translit": ["security officer"],
+      "out": { "he": { "title": ["מאבטח/ת"] }, "en": { "title": ["Security officer"] } },
+      "skills": ["security", "vigilance"], "note": "needs_civil_cert"
+    },
+    {
+      "id": "role.paklit", "kind": "role", "family": "hr", "level": "entry",
+      "key": "פק\"לית", "abbr": ["פקלית"], "translit": [], "matchWithoutQuotes": true,
+      "ambiguous": true,
+      "out": { "he": { "title": [] }, "en": { "title": [] } },
+      "ask": [{ "field": "role", "he": "מה כלל התפקיד של פק\"לית? אפשר לכתוב במילים פשוטות?", "en": "What did this role involve, in plain words?" }],
+      "note": "verify_with_user"
+    }
+  ],
+  "ambiguousAbbr": [
+    { "abbr": "מפק\"צ", "he": "לא חד-משמעי (לרוב מפקד צוות). לשאול.", "ask": "מה היה התפקיד בפועל ועל כמה אנשים?" },
+    { "abbr": "קמ\"ץ", "he": "וריאציה לא ודאית של קמב\"ץ. לאמת.", "ask": "זה קצין/ת מבצעים? מה כלל התפקיד?" },
+    { "abbr": "בק\"ר", "he": "לא חד-משמעי (בקרה? ביקורת?).", "ask": "מה הכוונה ב-בק\"ר?" },
+    { "abbr": "תע\"ב", "he": "לא חד-משמעי.", "ask": "מה הכוונה ב-תע\"ב?" }
+  ],
+  "jargon": [
+    { "k": "פיקדתי", "he": "ניהלתי", "en": "managed", "skill": "leadership" },
+    { "k": "פיקוד", "he": "ניהול", "en": "leadership" },
+    { "k": "מפקד", "he": "מנהל", "en": "manager" },
+    { "k": "לוחמים", "he": "אנשי צוות", "en": "team members" },
+    { "k": "חיילים", "he": "אנשים", "en": "staff" },
+    { "k": "כיתה", "he": "צוות", "en": "team" },
+    { "k": "מחלקה", "he": "צוות", "en": "team" },
+    { "k": "פלוגה", "he": "יחידה", "en": "unit" },
+    { "k": "גדוד", "he": "ארגון של מאות אנשים", "en": "organization of several hundred people" },
+    { "k": "חטיבה", "he": "ארגון גדול", "en": "large organization" },
+    { "k": "בסיס", "he": "מתקן", "en": "facility" },
+    { "k": "תחקיר", "he": "הפקת לקחים ושיפור תהליכים", "en": "debrief / lessons learned", "skill": "continuous_improvement" },
+    { "k": "חפיפה", "he": "העברת משמרת מסודרת", "en": "shift handover", "skill": "reliability" },
+    { "k": "קליטה", "he": "קליטת עובדים חדשים", "en": "onboarding", "skill": "onboarding" },
+    { "k": "מש\"ק", "he": "רכז", "en": "coordinator" },
+    { "k": "ת\"ש", "he": "רווחה", "en": "welfare" },
+    { "k": "משא\"ן", "he": "משאבי אנוש", "en": "HR" },
+    { "k": "אג\"ם", "he": "מבצעים ותכנון", "en": "operations & planning" },
+    { "k": "פז\"ם", "he": "ותק", "en": "seniority" },
+    { "k": "שבצ\"ק", "he": "סידור עבודה", "en": "shift roster", "skill": "scheduling" },
+    { "k": "מצטיין", "he": "עובד מצטיין", "en": "outstanding performer" }
+  ],
+  "courses": [
+    { "id": "course.makim", "forms": ["קורס מ\"כים", "קורס מפקדים", "קורס מ\"כ"], "he": "קורס ניהול והובלת צוותים", "en": "Team Leadership Course (IDF)" },
+    { "id": "course.officers", "forms": ["קורס קצינים"], "he": "קורס קצינים: הכשרת ניהול ופיקוד", "en": "IDF Officer Training Course" },
+    { "id": "course.medics", "forms": ["קורס חובשים"], "he": "קורס חובשים: עזרה ראשונה ורפואת חירום בסיסית", "en": "Military Medic Course" },
+    { "id": "course.instructors", "forms": ["קורס מדריכים", "קורס מדריכות"], "he": "קורס מדריכים: פדגוגיה, בניית מערכי שיעור והעברת הדרכה", "en": "Instructor Training Course" },
+    { "id": "course.intel", "forms": ["קורס מודיעין"], "he": "קורס ניתוח מידע", "en": "Information Analysis Course" }
+  ],
+  "templates": {
+    "entry.cv.tasks": { "he": "ביצוע משימות מורכבות בצוות, בתנאי לחץ ובלוחות זמנים צפופים, תוך עמידה בסטנדרטים גבוהים", "he_noNumber": "ביצוע משימות מורכבות בצוות, בתנאי לחץ ובלוחות זמנים צפופים, תוך עמידה בסטנדרטים גבוהים", "en": "Executed complex team tasks under pressure and tight timelines while meeting high standards", "en_noNumber": "Executed complex team tasks under pressure and tight timelines while meeting high standards", "requires": [], "optional": [] },
+    "entry.linkedin": { "he": "שירתתי {duration?:{duration} }בתפקיד תובעני שבו למדתי לעבוד בצוות צמוד, לשמור על ריכוז לאורך זמן ולתפקד גם כשלא נוח.", "he_noNumber": "שירתתי בתפקיד תובעני שבו למדתי לעבוד בצוות צמוד, לשמור על ריכוז לאורך זמן ולתפקד גם כשלא נוח.", "en": "I served in a demanding role where I learned to work in a tight team, stay focused for long stretches and perform under pressure.", "en_noNumber": "I served in a demanding role where I learned to work in a tight team, stay focused for long stretches and perform under pressure.", "requires": [], "optional": ["duration"] },
+    "entry.interview": { "he": "בצבא הייתי בתפקיד קרבי. הדבר הכי משמעותי שלמדתי שם הוא לעבוד בצוות כשהלחץ גבוה, ולא לוותר על הסטנדרט.", "he_noNumber": "בצבא הייתי בתפקיד קרבי. הדבר הכי משמעותי שלמדתי שם הוא לעבוד בצוות כשהלחץ גבוה, ולא לוותר על הסטנדרט.", "en": "In the army I served in a field role. The biggest thing I learned is how to work as a team under real pressure without dropping the standard.", "en_noNumber": "In the army I served in a field role. The biggest thing I learned is how to work as a team under real pressure without dropping the standard.", "requires": [], "optional": [] },
+    "team_lead.cv.team": { "he": "הובלת צוות של {people} אנשים: חלוקת משימות, הדרכה מקצועית וליווי אישי", "he_noNumber": "הובלת צוות ביום-יום: חלוקת משימות, הדרכה וליווי אישי", "en": "Led a team of {people}: task allocation, professional training and personal support", "en_noNumber": "Led a team day to day: task allocation, training and personal support", "requires": ["people"], "optional": [] },
+    "team_lead.cv.training": { "he": "הכשרת מחזורים של משתתפים, כולל בניית מערכי הדרכה ומשוב אישי", "he_noNumber": "הכשרת מחזורים של משתתפים, כולל בניית מערכי הדרכה ומשוב אישי", "en": "Trained cohorts of participants, building lesson plans and giving individual feedback", "en_noNumber": "Trained cohorts of participants, building lesson plans and giving individual feedback", "requires": [], "optional": ["cohorts"] },
+    "team_lead.cv.welfare": { "he": "ליווי {people} עובדים בנושאי רווחה וטיפול בפניות רגישות בדיסקרטיות מלאה", "he_noNumber": "ליווי עובדים בנושאי רווחה וטיפול בפניות רגישות בדיסקרטיות מלאה", "en": "Supported {people} staff on welfare matters, handling sensitive cases with full discretion", "en_noNumber": "Supported staff on welfare matters, handling sensitive cases with full discretion", "requires": ["people"], "optional": [] },
+    "team_lead.linkedin": { "he": "בשירות הובלתי צוות{people?: של {people} אנשים}. הייתי אחראי/ת על ההכשרה שלהם, על חלוקת העבודה ועל כך שכל אחד יקבל את מה שהוא צריך.", "he_noNumber": "בשירות הובלתי צוות. הייתי אחראי/ת על ההכשרה שלהם ועל חלוקת העבודה.", "en": "During my service I led a team{people?: of {people}}, responsible for their training, work allocation and individual support.", "en_noNumber": "During my service I led a team, responsible for their training and work allocation.", "requires": [], "optional": ["people"] },
+    "team_lead.interview": { "he": "הובלתי צוות{people?: של {people} אנשים}, ולמדתי שהעבודה האמיתית של מנהל היא לדאוג שכל אחד בצוות יצליח, ולא רק לחלק משימות.", "he_noNumber": "הובלתי צוות, ולמדתי שהעבודה האמיתית של מנהל היא לדאוג שכל אחד בצוות יצליח.", "en": "I led a team{people?: of {people}} and learned that a manager's real job is making sure each person succeeds, not just handing out tasks.", "en_noNumber": "I led a team and learned that a manager's real job is making sure each person succeeds.", "requires": [], "optional": ["people"] },
+    "manager.cv.team": { "he": "ניהול צוות של {people} אנשים{leads?: ו-{leads} ראשי צוות}, כולל תכנון עבודה, הערכת ביצועים וקבלת החלטות בזמן אמת", "he_noNumber": "ניהול צוות וראשי צוות, כולל תכנון עבודה, הערכת ביצועים וקבלת החלטות בזמן אמת", "en": "Managed a team of {people}{leads?: including {leads} team leads}: work planning, performance reviews and real-time decisions", "en_noNumber": "Managed a team including team leads: work planning, performance reviews and real-time decisions", "requires": ["people"], "optional": ["leads"] },
+    "manager.cv.training": { "he": "תכנון והובלה של תוכניות הכשרה ל-{people} משתתפים", "he_noNumber": "תכנון והובלה של תוכניות הכשרה", "en": "Planned and led training programs for {people} participants", "en_noNumber": "Planned and led training programs", "requires": ["people"], "optional": [] },
+    "manager.cv.logistics": { "he": "ניהול לוגיסטיקה ומלאי ליחידה של {people} אנשים, תיאום ספקים ועמידה בלוחות זמנים", "he_noNumber": "ניהול לוגיסטיקה ומלאי ליחידה, תיאום ספקים ועמידה בלוחות זמנים", "en": "Managed logistics and inventory for a {people}-person unit, coordinating suppliers and meeting deadlines", "en_noNumber": "Managed logistics and inventory for a unit, coordinating suppliers and meeting deadlines", "requires": ["people"], "optional": [] },
+    "manager.linkedin": { "he": "שירתתי כקצין/ה וניהלתי צוות{people?: של {people} אנשים}. הייתי אחראי/ת על תכנון, ביצוע ותוצאות, ועל הפיתוח האישי של כל אחד מאנשי הצוות.", "he_noNumber": "שירתתי כקצין/ה וניהלתי צוות. הייתי אחראי/ת על תכנון, ביצוע ותוצאות.", "en": "I served as an officer managing a team{people?: of {people}}, owning planning, execution and results as well as each person's development.", "en_noNumber": "I served as an officer managing a team, owning planning, execution and results.", "requires": [], "optional": ["people"] },
+    "manager.interview": { "he": "ניהלתי{people?: {people} אנשים}, כולל ראשי צוות. כשמשהו לא עבד, עצרנו, עשינו תחקיר ושינינו את השיטה.", "he_noNumber": "ניהלתי צוות, כולל ראשי צוות. כשמשהו לא עבד, עצרנו, עשינו תחקיר ושינינו את השיטה.", "en": "I managed{people?: {people} people}, including team leads. When something didn't work, we stopped, debriefed and changed the method.", "en_noNumber": "I managed a team, including team leads. When something didn't work, we stopped, debriefed and changed the method.", "requires": [], "optional": ["people"] },
+    "senior_manager.cv.unit": { "he": "ניהול יחידה של {people} אנשים{leads?: ו-{leads} מנהלים}: תכנון, הקצאת משאבים ואחריות כוללת על תוצאות", "he_noNumber": "ניהול יחידה ומנהלים: תכנון, הקצאת משאבים ואחריות כוללת על תוצאות", "en": "Managed a {people}-person unit{leads?: with {leads} managers}: planning, resource allocation and end-to-end accountability", "en_noNumber": "Managed a unit with managers: planning, resource allocation and end-to-end accountability", "requires": ["people"], "optional": ["leads"] },
+    "senior_manager.linkedin": { "he": "שימשתי כמנהל/ת יחידה{people?: של {people} אנשים}. ניהלתי תכנון, משאבים ואנשים במצבים משתנים.", "he_noNumber": "שימשתי כמנהל/ת יחידה. ניהלתי תכנון, משאבים ואנשים במצבים משתנים.", "en": "I managed a unit{people?: of {people}}, leading planning, resources and people in changing conditions.", "en_noNumber": "I managed a unit, leading planning, resources and people in changing conditions.", "requires": [], "optional": ["people"] },
+    "senior_manager.interview": { "he": "הייתי אחראי/ת על{people?: {people} אנשים}. הדבר החשוב שלמדתי הוא לבנות מנהלים טובים תחתיי, כי לבד לא מצליחים.", "he_noNumber": "הייתי אחראי/ת על יחידה. הדבר החשוב שלמדתי הוא לבנות מנהלים טובים תחתיי.", "en": "I was responsible for{people?: {people} people}. The key lesson: build strong managers under you, because no one succeeds alone.", "en_noNumber": "I was responsible for a unit. The key lesson: build strong managers under you.", "requires": [], "optional": ["people"] },
+    "executive.cv.org": { "he": "ניהול ארגון של {people} אנשים, הובלת מנהלים בכירים ואחריות כוללת", "he_noNumber": "ניהול ארגון גדול, הובלת מנהלים בכירים ואחריות כוללת", "en": "Led an organization of {people}, directing senior managers with end-to-end accountability", "en_noNumber": "Led a large organization, directing senior managers with end-to-end accountability", "requires": ["people"], "optional": [] }
+  }
+}

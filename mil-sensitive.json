@@ -1,0 +1,195 @@
+{
+  "version": "2026-12-01",
+  "note": "Sensitive lexicon + rules for the military→civilian translator. Data only; logic lives in mil-translate.js. All unit/operation names here were published publicly; the goal is to DETECT them in the soldier's own text, never to expose anything. Severity order: block > private > warn > notice. Lavi's decisions encoded: known units = notice (advise only), Swords of Iron allowed, Israeli cities never flagged, PDF blocked on block/private.",
+  "severityOrder": ["block", "private", "warn", "notice", "jargon", "review"],
+  "categories": {
+    "location_ops": {
+      "severity": "block", "color": "red",
+      "explain": { "he": "מיקום של פעילות צבאית לא נכנס לקו\"ח. מעסיקים לא צריכים אותו כדי להבין מה עשית.", "en": "Military locations don't belong in a CV, and employers don't need them." },
+      "suggest": { "he": ["", "בשטח", "בסביבה מבצעית מורכבת"], "en": ["", "in the field", "in a complex operational environment"] },
+      "autoRemove": true, "inAcceptAll": false, "redactForAI": true, "blocksPdf": true
+    },
+    "base_soft": {
+      "severity": "warn", "color": "orange",
+      "explain": { "he": "שם של בסיס לרוב לא נדרש. לפעמים זה רק 'איפה התגייסתי'. ההחלטה שלך.", "en": "A base name is rarely needed; sometimes it's just where you enlisted. Your call." },
+      "suggest": { "he": ["", "מתקן צבאי"], "en": ["", "a military facility"] },
+      "autoRemove": false, "inAcceptAll": true, "redactForAI": true, "blocksPdf": false
+    },
+    "unit_known": {
+      "severity": "notice", "color": "amber",
+      "explain": { "he": "ממליצים להוריד את שם היחידה: לרוב הוא לא נדרש בקו\"ח, ואפשר לספר עליו בראיון. ההחלטה שלך.", "en": "We recommend removing the unit name; it's rarely needed on a CV. Your call." },
+      "suggest": { "he": ["יחידה קרבית", "יחידת שטח", ""], "en": ["a field unit", ""] },
+      "autoRemove": false, "inAcceptAll": false, "redactForAI": false, "blocksPdf": false
+    },
+    "unit_number": {
+      "severity": "warn", "color": "orange",
+      "explain": { "he": "מספר של יחידה הוא פרט מזהה שלא עוזר למעסיק. לרוב עדיף בלי.", "en": "A unit number is an identifying detail that doesn't help an employer." },
+      "suggest": { "he": ["יחידה קרבית", ""], "en": ["a field unit", ""] },
+      "autoRemove": true, "inAcceptAll": true, "redactForAI": true, "blocksPdf": false
+    },
+    "unit_secret": {
+      "severity": "block", "color": "red",
+      "explain": { "he": "פרטים מזהים על יחידה כזו עדיף לא לכתוב בכלל. כתבנו במקום זה את סוג התפקיד.", "en": "Identifying details about such a unit are best left out. We wrote the type of role instead." },
+      "suggest": { "he": ["יחידה טכנולוגית", "יחידת מודיעין", ""], "en": ["a technology unit", "an intelligence unit", ""] },
+      "autoRemove": true, "inAcceptAll": false, "redactForAI": true, "blocksPdf": true
+    },
+    "operation": {
+      "severity": "warn", "color": "orange",
+      "explain": { "he": "שם של מבצע מושך את השיחה למקום אחר. עדיף להראות מה למדת ואיך תפקדת.", "en": "An operation name pulls the conversation elsewhere. Better to show what you learned." },
+      "suggest": { "he": ["בתקופת פעילות מבצעית אינטנסיבית", "בתקופת לחימה", ""], "en": ["during an intensive operational period", ""] },
+      "autoRemove": true, "inAcceptAll": true, "redactForAI": true, "blocksPdf": false
+    },
+    "weapon_system": {
+      "severity": "block", "color": "red",
+      "explain": { "he": "שמות של נשק ומערכות לא עוזרים למעסיק להבין את התפקיד. הוא כן מבין 'ציוד טכני מורכב'.", "en": "Weapon and system names don't help an employer understand the role." },
+      "suggest": { "he": ["ציוד טכני מורכב", "מערכות טכנולוגיות מתקדמות", ""], "en": ["complex technical equipment", "advanced technology systems", ""] },
+      "autoRemove": true, "inAcceptAll": false, "redactForAI": true, "blocksPdf": true
+    },
+    "weapon_generic": {
+      "severity": "warn", "color": "orange",
+      "explain": { "he": "סוג כללי של נשק עדיף לרוב להשאיר בחוץ, ולכתוב 'ציוד'.", "en": "A generic weapon type is usually better written as 'equipment'." },
+      "suggest": { "he": ["ציוד", "כלי מורכב", ""], "en": ["equipment", ""] },
+      "autoRemove": false, "inAcceptAll": true, "redactForAI": true, "blocksPdf": false
+    },
+    "ops_numbers": {
+      "severity": "block", "color": "red",
+      "explain": { "he": "נתונים על פעילות מבצעית לא נכנסים לקו\"ח. מספר שכדאי לכתוב הוא כמה אנשים הובלת או כמה זמן.", "en": "Operational figures don't belong in a CV. A number worth writing is how many people you led." },
+      "suggest": { "he": ["ביצוע משימות מורכבות בתנאי לחץ", "עבודה בסטנדרט ביצוע גבוה לאורך זמן"], "en": ["executing complex tasks under pressure", ""] },
+      "autoRemove": true, "inAcceptAll": false, "redactForAI": true, "blocksPdf": true
+    },
+    "classified": {
+      "severity": "block", "color": "red",
+      "explain": { "he": "על דברים מסווגים אי אפשר לכתוב, גם לא בעקיפין. כתבנו את מה שכן אפשר להגיד: איך עבדת.", "en": "Classified matters can't be written, even indirectly. We kept what can be said: how you worked." },
+      "suggest": { "he": ["ניתוח מידע", "עבודה עם מידע רגיש", "עבודה בסביבה מאובטחת ומחויבות לשמירת סודיות"], "en": ["information analysis", "working with sensitive information", ""] },
+      "autoRemove": true, "inAcceptAll": false, "redactForAI": true, "blocksPdf": true
+    },
+    "clearance": {
+      "severity": "warn", "color": "orange",
+      "explain": { "he": "אפשר לציין שיש לך סיווג, בלי לפרט רמה או סיבה. כדאי לבדוק מה הנחו אותך בשחרור.", "en": "You can mention you hold a clearance, without the level or reason." },
+      "suggest": { "he": ["בעל/ת סיווג ביטחוני"], "en": ["holds a security clearance"] },
+      "autoRemove": false, "inAcceptAll": false, "redactForAI": false, "blocksPdf": false
+    },
+    "casualties_graphic": {
+      "severity": "block", "color": "red",
+      "explain": { "he": "זה חלק כבד מהשירות, ומקומו לא בקו\"ח. מה שכן אפשר להראות זה איך תפקדת.", "en": "This is a heavy part of service and doesn't belong in a CV. What can be shown is how you functioned." },
+      "suggest": { "he": ["", "תפקוד ושמירה על שיקול דעת במצבים קשים מאוד"], "en": ["", "composure and judgment in very difficult situations"] },
+      "autoRemove": true, "inAcceptAll": false, "redactForAI": true, "blocksPdf": true, "mayShowHelp": true
+    },
+    "medical_private": {
+      "severity": "private", "color": "purple",
+      "explain": { "he": "מידע רפואי או אישי לא חייב להופיע בקו\"ח, ובדרך כלל עדיף שלא. אם תרצה לשתף מעסיק, זו החלטה שלך, בזמן שלך.", "en": "Medical or personal information doesn't have to appear in a CV, and usually shouldn't. If you choose to share it, that's your decision." },
+      "suggest": { "he": [""], "en": [""] },
+      "autoRemove": true, "inAcceptAll": false, "redactForAI": true, "blocksPdf": true, "blocksChat": false, "neverTranslate": true, "mayShowRights": true
+    },
+    "security_org": {
+      "severity": "block", "color": "red",
+      "explain": { "he": "לגופים כאלה יש כללים משלהם על מה מותר לספר. כדאי לבדוק מה אמרו לך, ובינתיים כתבנו בצורה כללית.", "en": "Such agencies have their own rules on what may be shared. We wrote it generally for now." },
+      "suggest": { "he": ["שירות בגוף ממשלתי", "ארגון ממשלתי", ""], "en": ["service in a government body", ""] },
+      "autoRemove": true, "inAcceptAll": false, "redactForAI": true, "blocksPdf": true
+    },
+    "disciplinary": {
+      "severity": "private", "color": "purple",
+      "explain": { "he": "זה לא חייב להופיע בקו\"ח. מה שחשוב זה מה עשית ולמדת.", "en": "This doesn't have to appear in a CV. What matters is what you did and learned." },
+      "suggest": { "he": [""], "en": [""] },
+      "autoRemove": true, "inAcceptAll": false, "redactForAI": true, "blocksPdf": true, "neverTranslate": true
+    },
+    "people_names": {
+      "severity": "warn", "color": "orange",
+      "explain": { "he": "עדיף לא לכתוב שמות של אנשים אחרים. אפשר להוסיף ממליצים בנפרד, אחרי שתשאל אותם.", "en": "Better not to name other people. References can be added separately." },
+      "suggest": { "he": ["המפקד הישיר שלי", "מנהל היחידה"], "en": ["my direct manager"] },
+      "autoRemove": false, "inAcceptAll": true, "redactForAI": true, "blocksPdf": false
+    },
+    "belittling_slang": {
+      "severity": "warn", "color": "orange",
+      "explain": { "he": "כל תפקיד בצבא בנה אצלך משהו. בוא ננסח את זה כמו שמעסיק יבין.", "en": "Every army role built something. Let's phrase it so an employer gets it." },
+      "suggest": { "he": ["שירות בתפקיד תומך / מנהלי"], "en": ["a support / administrative role"] },
+      "autoRemove": false, "inAcceptAll": false, "redactForAI": false, "blocksPdf": false, "mayAsk": true
+    },
+    "award_merit": {
+      "severity": "warn", "color": "orange",
+      "explain": { "he": "ההכרה שקיבלת חשובה ושווה לכתוב אותה. את הנסיבות עדיף להשאיר בחוץ.", "en": "The recognition is worth writing; the circumstances are better left out." },
+      "suggest": { "he": ["קיבלתי ציון לשבח על תפקוד יוצא דופן"], "en": ["Commendation for exceptional performance"] },
+      "autoRemove": false, "inAcceptAll": false, "redactForAI": false, "blocksPdf": false
+    },
+    "coords": {
+      "severity": "block", "color": "red",
+      "explain": { "he": "נתוני מיקום מדויקים לא נכנסים לקו\"ח.", "en": "Precise location data doesn't belong in a CV." },
+      "suggest": { "he": [""], "en": [""] },
+      "autoRemove": true, "inAcceptAll": false, "redactForAI": true, "blocksPdf": true
+    },
+    "review": {
+      "severity": "review", "color": "slate",
+      "explain": { "he": "לא הכרנו את זה. מעסיק כנראה גם לא. אפשר לכתוב במילים פשוטות מה עשית?", "en": "We don't recognize this. An employer probably won't either. Can you describe it plainly?" },
+      "suggest": { "he": [""], "en": [""] },
+      "autoRemove": false, "inAcceptAll": false, "redactForAI": false, "blocksPdf": false
+    }
+  },
+  "allowedTerms": [
+    { "id": "allow.swords_of_iron", "forms": ["חרבות ברזל", "מלחמת חרבות ברזל"], "translit": ["swords of iron", "iron swords"], "note": "החלטת לביא: מותר, נשאר כברירת מחדל, לא מסומן" }
+  ],
+  "allowedPlaces": {
+    "note": "החלטת לביא: ערים בישראל לא מסומנות בשום הקשר",
+    "israeliCities": ["תל אביב", "תל-אביב", "ירושלים", "חיפה", "באר שבע", "באר-שבע", "פתח תקווה", "פתח-תקווה", "ראשון לציון", "אשדוד", "נתניה", "רחובות", "חדרה", "רעננה", "הרצליה", "כפר סבא", "מודיעין", "בית שמש", "אשקלון", "בני ברק", "רמת גן", "חולון", "בת ים", "נהריה", "עפולה", "טבריה", "צפת", "אילת", "דימונה", "קריית גת", "קריית שמונה"],
+    "latin": ["tel aviv", "jerusalem", "haifa", "beer sheva", "petah tikva", "rishon lezion", "netanya", "rehovot", "herzliya"]
+  },
+  "civilAbbrAllow": ["בע\"מ", "עו\"ד", "רו\"ח", "ד\"ר", "פרופ'", "מנכ\"ל", "סמנכ\"ל", "ת\"א", "י-ם", "ב\"ש", "בי\"ס", "ביה\"ס", "ת\"ז", "מע\"מ", "ש\"ח", "ש\"ש", "צה\"ל", "משה\"ב", "ארה\"ב", "יו\"ר", "ע\"ר", "חו\"ל", "ח\"כ", "אח\"כ", "וכו'", "וכד'", "לפנה\"צ", "אחה\"צ", "כ\"ט", "י\"ב", "רמב\"ם", "ת\"פ", "יח\"ל", "פנמ\"י"],
+  "terms": [
+    { "id": "loc.gaza", "cat": "location_ops", "forms": ["עזה", "רצועת עזה", "הרצועה", "עזתי", "רפיח", "רפ\"ח", "חאן יונס", "ח'אן יונס", "חאן יוניס", "ג'באליה", "ג'בליה", "שג'אעייה", "שוג'אעיה", "בית חאנון", "בית להיא", "דיר אל בלח", "נוסייראת", "ציר פילדלפי", "פילדלפי", "ציר נצרים", "עוטף", "עוטף עזה"], "translit": ["gaza", "gaza strip", "aza", "rafah", "khan yunis", "khan younis", "jabalia", "jabaliya", "shujaiya", "beit hanoun", "gaza envelope", "otef"] },
+    { "id": "loc.lebanon", "cat": "location_ops", "forms": ["לבנון", "דרום לבנון", "ביירות", "צור", "צידון", "בינת ג'בייל", "מרון א-ראס", "עייתא א-שעב", "הליטני", "הרצועה הביטחונית"], "translit": ["lebanon", "south lebanon", "beirut", "litani"] },
+    { "id": "loc.judea_samaria", "cat": "location_ops", "forms": ["יהודה ושומרון", "איו\"ש", "יו\"ש", "השטחים", "ג'נין", "שכם", "חברון", "טול כרם", "טולכרם", "קלקיליה", "רמאללה", "יריחו", "נור א-שמס", "בלאטה"], "translit": ["judea and samaria", "west bank", "jenin", "nablus", "shechem", "hebron", "tulkarm", "ramallah", "jericho"] },
+    { "id": "loc.borders", "cat": "location_ops", "forms": ["גבול הצפון", "גבול לבנון", "גבול סוריה", "גבול מצרים", "גבול ירדן", "קו התפר", "החרמון", "רמת הגולן"], "translit": ["northern border", "syrian border", "egyptian border", "mount hermon", "golan heights"] },
+    { "id": "loc.generic_ops", "cat": "location_ops", "forms": ["גזרה", "גזרת", "מוצב", "מוצבים", "שטח אש", "שטח צבאי סגור"], "translit": ["sector", "outpost"] },
+    { "id": "base.known", "cat": "base_soft", "forms": ["צאלים", "שבטה", "אליקים", "נבטים", "רמון", "חצרים", "תל נוף", "פלמחים", "חצור", "רמת דוד", "עובדה", "שדה דב", "ניצנים", "צריפין", "תל השומר", "בקו\"ם", "הקריה"], "translit": ["tzeelim", "shivta", "nevatim", "palmachim", "tel nof"] },
+    { "id": "unit.golani", "cat": "unit_known", "forms": ["גולני", "גולנצ'יק", "גולנצי", "גולאני"], "translit": ["golani"] },
+    { "id": "unit.givati", "cat": "unit_known", "forms": ["גבעתי", "גבעטי"], "translit": ["givati"] },
+    { "id": "unit.tzanhanim", "cat": "unit_known", "forms": ["צנחנים", "הצנחנים", "צנחן", "צנחנית", "צנכנים"], "translit": ["tzanhanim", "paratroopers"] },
+    { "id": "unit.nahal", "cat": "unit_known", "forms": ["נחל", "הנח\"ל", "נח\"ל"], "translit": ["nahal"] },
+    { "id": "unit.kfir", "cat": "unit_known", "forms": ["כפיר"], "translit": ["kfir"] },
+    { "id": "unit.caracal", "cat": "unit_known", "forms": ["קרקל", "קרקל"], "translit": ["caracal"] },
+    { "id": "unit.bardelas", "cat": "unit_known", "forms": ["ברדלס"], "translit": ["bardelas"] },
+    { "id": "unit.engineering", "cat": "unit_known", "forms": ["הנדסה קרבית", "חובלה"], "translit": ["combat engineering"] },
+    { "id": "unit.armor", "cat": "unit_known", "forms": ["שריון", "חיל השריון"], "translit": ["armored corps"] },
+    { "id": "unit.special", "cat": "unit_known", "forms": ["מגלן", "דובדבן", "דוכיפת", "אגוז", "יהלום", "שלדג", "רימון", "מטכ\"ל", "סיירת מטכ\"ל", "שייטת", "שייטת 13", "שלדג", "669", "לוטר", "עוקץ", "מגלניסט", "שלדגיסט", "שייטניק", "דובדבנ'יק"], "translit": ["maglan", "duvdevan", "egoz", "yahalom", "shaldag", "sayeret matkal", "matkal", "shayetet", "shayetet 13", "s13", "flotilla 13", "669", "oketz"] },
+    { "id": "unit.border_police", "cat": "unit_known", "forms": ["מג\"ב", "משמר הגבול"], "translit": ["border police", "magav"] },
+    { "id": "unit.8200", "cat": "unit_secret", "forms": ["8200", "יחידה 8200", "שמונה מאתיים"], "translit": ["unit 8200", "8200"] },
+    { "id": "unit.9900", "cat": "unit_secret", "forms": ["9900", "יחידה 9900"], "translit": ["unit 9900", "9900"] },
+    { "id": "unit.81", "cat": "unit_secret", "forms": ["יחידה 81"], "translit": ["unit 81"] },
+    { "id": "org.shabak", "cat": "security_org", "forms": ["שב\"כ", "שירות הביטחון הכללי", "מלמ\"ב"], "translit": ["shin bet", "shabak", "shin-bet"] },
+    { "id": "org.mossad", "cat": "security_org", "forms": ["מוסד", "המוסד"], "translit": ["mossad"] },
+    { "id": "org.yamam", "cat": "security_org", "forms": ["ימ\"מ", "מסתערבים"], "translit": ["yamam"] },
+    { "id": "op.known", "cat": "operation", "forms": ["צוק איתן", "עופרת יצוקה", "עמוד ענן", "שומר החומות", "עלות השחר", "מגן ושובר", "צפון ראשון", "עין איתנה"], "translit": ["protective edge", "cast lead", "pillar of defense", "guardian of the walls", "breaking dawn", "shield and arrow", "northern arrows"] },
+    { "id": "weap.systems", "cat": "weapon_system", "forms": ["כיפת ברזל", "קלע דוד", "מרכבה", "נמר", "נמ\"ר", "נגמ\"ש", "אכזרית", "תבור", "מיקרו תבור", "נגב", "מאג", "ספייק", "מטאדור", "d9", "D9"], "translit": ["iron dome", "david's sling", "merkava", "namer", "achzarit", "tavor", "x95", "negev", "spike", "matador", "d9"] },
+    { "id": "weap.generic", "cat": "weapon_generic", "forms": ["נשק", "רובה", "מקלע", "מטול", "טנק", "תותח", "רחפן", "כטב\"ם", "מסוק", "צלף", "קלע"], "translit": ["rifle", "machine gun", "tank", "cannon", "drone", "uav", "sniper"] },
+    { "id": "class.markers", "cat": "classified", "forms": ["מסווג", "סודי", "סודי ביותר", "שמור", "מידור", "סיווג ביטחוני", "שיטת", "מקורות", "יומינט", "סיגינט", "ויזינט", "איכון", "יירוט תקשורת", "סייבר התקפי"], "translit": ["classified", "top secret", "sigint", "humint", "visint", "compartmentalized"] },
+    { "id": "class.clearance", "cat": "clearance", "forms": ["יש לי סיווג", "בעל סיווג", "סיווג סודי ביותר", "סיווג גבוה"], "translit": ["secret clearance", "security clearance"] },
+    { "id": "cas.words", "cat": "casualties_graphic", "forms": ["נהרג", "נהרגו", "נפל בקרב", "חלל", "חללים", "הרוג", "הרוגים", "איבדתי", "איבדנו", "הרגתי", "הרגנו", "חיסלתי", "חיסלנו", "גופות"], "translit": ["killed", "kia", "fallen", "eliminated", "neutralized"] },
+    { "id": "med.profile", "cat": "medical_private", "forms": ["פרופיל 21", "פרופיל 24", "פרופיל 25", "פרופיל 45", "פרופיל 64", "פרופיל 72", "פרופיל 82", "פרופיל 97", "פרופיל נמוך", "פרופיל נפשי"], "translit": ["profile 21", "profile 24"] },
+    { "id": "med.mental", "cat": "medical_private", "forms": ["פוסט טראומה", "פוסט-טראומה", "פוסטטראומה", "ptsd", "PTSD", "הלם קרב", "תגובת קרב", "דיכאון", "חרדה", "קב\"ן", "טיפול פסיכולוגי", "אשפוז"], "translit": ["ptsd", "shell shock", "combat stress"] },
+    { "id": "med.disability", "cat": "medical_private", "forms": ["נכה צה\"ל", "נכות", "אחוזי נכות", "אגף השיקום", "גימלים", "פטור", "שוחררתי על רקע", "שחרור מוקדם"], "translit": ["disability", "idf disabled"] },
+    { "id": "disc.words", "cat": "disciplinary", "forms": ["כלא", "כלא 4", "כלא 6", "כלא 10", "ריתוק", "שפיטה", "הודחתי", "הדחה", "נזרקתי מקורס", "עריק", "נפקד", "מצ\"ח"], "translit": ["military prison", "court martial"] },
+    { "id": "slang.belittle", "cat": "belittling_slang", "forms": ["מסטבה", "מסטבא", "ג'ובניק", "ג'ובניקית", "חפיפניק", "פז\"מניק", "חפיף"], "translit": ["jobnik"] },
+    { "id": "award.tzalash", "cat": "award_merit", "forms": ["צל\"ש", "ציון לשבח", "עיטור המופת", "עיטור האומץ", "עיטור העוז"], "translit": ["commendation", "medal of valor"] }
+  ],
+  "patterns": [
+    { "id": "pat.unit_frame_number", "cat": "unit_number", "re": "(?:גדוד|גדודי|חטיבה|חטיבת|אוגדה|אוגדת|יחידה|יחידת|פלוגה|פלוגת|סוללה|טייסת|כנף|בה\"ד|מחנה)\\s*(?:מס'?\\s*)?(?:\\d{1,4}|[א-ת]'|[א-ת]\"[א-ת])", "flags": "g" },
+    { "id": "pat.base_name", "cat": "base_soft", "re": "(?:בסיס|במחנה|מחנה|מוצב|בבה\"ד|בה\"ד)\\s+(?!נתונים|מידע|הנתונים|לקוחות|הלקוחות|משתמשים|ידע|הידע)[\\u05D0-\\u05EA'\"]{2,20}", "flags": "g" },
+    { "id": "pat.op_named", "cat": "operation", "re": "מבצע\\s+\"[^\"]{2,30}\"", "flags": "g" },
+    { "id": "pat.war_named", "cat": "operation", "re": "מלחמת\\s+(?!חרבות\\s+ברזל)[\\u05D0-\\u05EA\"' ]{2,25}", "flags": "g" },
+    { "id": "pat.oct7", "cat": "operation", "re": "(?:ה-?)?(?:7|שבעה)\\s*(?:ב?אוקטובר|[./]10(?:[./]\\d{2,4})?)", "flags": "g" },
+    { "id": "pat.ops_num_noun", "cat": "ops_numbers", "re": "\\d{1,5}\\s+(?:[\\u05D0-\\u05EA]+\\s+){0,2}(?:פשיטות|פשיטה|מעצרים|עצורים|מחבלים|מטרות|חיסולים|רקטות|טילים|יירוטים|מנהרות|בתים|כפרים|פיגועים|תקיפות|ירי)", "flags": "g" },
+    { "id": "pat.ops_num_verb", "cat": "ops_numbers", "re": "(?:פשטנו|עצרנו|חיסלנו|הרגנו|יירטנו|תקפנו|השמדנו|פוצצנו)\\s+(?:על\\s+)?(?:כ-?)?\\d{1,5}", "flags": "g" },
+    { "id": "pat.profile", "cat": "medical_private", "re": "(?:פרופיל)\\s*(?:21|24|25|31|45|64|72|82|97|נמוך|רפואי|נפשי)", "flags": "g" },
+    { "id": "pat.classified", "cat": "classified", "re": "(?:סודי(?:\\s+ביותר)?|מסווג(?:ת|ים|ות)?|מידור|סיווג\\s+ביטחוני)", "flags": "g" },
+    { "id": "pat.weapon_model", "cat": "weapon_system", "re": "(?:M-?16|M-?4|X-?95|D-?9|F-?1[56]|F-?35|AH-?64|UH-?60|CH-?53|RPG(?:-?7)?)", "flags": "gi" },
+    { "id": "pat.coords", "cat": "coords", "re": "נ\"צ\\s*\\d{4,10}", "flags": "g" },
+    { "id": "pat.rank_name", "cat": "people_names", "re": "(?:טוראי|רב\"ט|סמל|סמ\"ר|רס\"ל|רס\"ר|רס\"ן|סג\"ם|סגן|סרן|סא\"ל|אל\"ם|תא\"ל|אלוף)\\s+[\\u05D0-\\u05EA]{2,}", "flags": "g" }
+  ],
+  "contextRules": [
+    { "id": "ctx.role_name", "cat": "people_names", "lead": ["מ\"כ", "מ\"מ", "מ\"פ", "מג\"ד", "מח\"ט", "רס\"ר", "רס\"פ", "קמב\"ץ"], "optional": ["שלי", "היה", "הוא"], "nameAfter": true }
+  ],
+  "responsibilityGuards": ["פיקדתי", "פיקדתי על", "אחראי", "אחראית", "אחראי על", "ניהלתי", "הובלתי", "אחריות על"],
+  "tests": {
+    "note": "Negative anchors the engine must never flag (see §24.11, §28.1 cases 47-54).",
+    "neverFlag": ["ממוצע 95", "מבצע סוף עונה", "בסיס נתונים", "צוות של 5 אנשים", "יח\"ל", "פסיכומטרי", "מאבטח", "גזניה"]
+  }
+}
