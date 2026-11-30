@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v104-gender-profile";
+const CACHE = "tc-v105-emergency-studies";
 const APP_FILES = [
   "./",
   "./index.html",

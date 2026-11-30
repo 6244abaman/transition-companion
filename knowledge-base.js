@@ -100,10 +100,10 @@
       {name: 'ער"ן, עזרה ראשונה נפשית', contact: '1201', tel: '1201', note: 'קו טלפוני 24/7, אנונימי. אפשר גם בצ\'אט באתר ער"ן.'},
       {name: 'נט"ל, קו סיוע לטראומה', contact: '1-800-363-363', tel: '1800363363', note: 'קו סיוע חינמי לנפגעי טראומה על רקע לאומי.'},
       {name: '"נפש אחת", קו תמיכה ללוחמים ומשוחררים', contact: '*8944', tel: '*8944', note: '24/7, של משרד הביטחון בשיתוף נט"ל.'},
-      {name: 'מצב חירום', contact: 'מד"א 101, משטרה 100', tel: '101', note: 'אם יש סכנה מיידית לך או למישהו אחר.'},
+      {name: 'מד"א — חירום רפואי', contact: '101', tel: '101', note: 'אם יש סכנה מיידית לך או למישהו אחר.'},
+      {name: 'משטרה', contact: '100', tel: '100', note: 'במצב חירום או סכנה.'},
       {name: 'תוכנית עמית', contact: 'אפליקציה', note: 'טיפולים וסדנאות רווחה נפשית לחיילים משוחררים.'},
       {name: 'אגף השיקום', contact: 'משרד הביטחון', note: 'טיפול נפשי ותמיכה למי שנפגע בשירות.'},
-      {name: 'מומנטום', contact: 'סדנאות וליווי', note: 'ליווי במעבר לאזרחות, סדנאות וקהילה.'},
       {name: 'מרכזי צעירים', contact: 'לפי אזור', note: 'ייעוץ והכוונה חינם ללימודים, עבודה וזכויות.'}
     ]
   };
@@ -186,10 +186,10 @@
       {name: 'ERAN — emotional first aid', contact: '1201', tel: '1201', note: '24/7 phone line, anonymous. There is also a chat on the ERAN website.'},
       {name: 'NATAL — trauma helpline', contact: '1-800-363-363', tel: '1800363363', note: 'Free helpline for trauma related to national events.'},
       {name: '"Nefesh Achat", support line for veterans', contact: '*8944', tel: '*8944', note: '24/7, by the Defense Ministry with NATAL.'},
-      {name: 'Emergency', contact: 'MDA 101, Police 100', tel: '101', note: 'If you or someone else is in immediate danger.'},
+      {name: 'MDA — medical emergency', contact: '101', tel: '101', note: 'If you or someone else is in immediate danger.'},
+      {name: 'Police', contact: '100', tel: '100', note: 'In an emergency or danger.'},
       {name: 'Amit program', contact: 'App', note: 'Therapy and wellness workshops for discharged soldiers.'},
       {name: 'Rehabilitation Department, Ministry of Defense', contact: 'Ministry of Defense', note: 'Mental health treatment and support for those injured in service.'},
-      {name: 'Momentum', contact: 'Workshops and guidance', note: 'Support in the transition to civilian life, workshops and community.'},
       {name: 'Youth centers', contact: 'By region', note: 'Free counseling and guidance for studies, work and rights.'}
     ]
   };

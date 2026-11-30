@@ -751,7 +751,7 @@
     const confirmed = p ? p.skills.filter(x => x.confirmed && x.evidence).length + (p.lifeSkills || []).length + (p.manualSkills || []).length : 0;
     const card = (title, body, actions) => h('div', {class: 'plus-card plus-rec'}, h('strong', {}, title), h('p', {}, body), h('div', {class: 'plus-row'}, actions));
     if (/studies|לימוד|תואר|ממדים|study/i.test(text))
-      return card(tr('You mentioned studies', 'ראיתי שדיברת על לימודים'),
+      return card(tr('You chose studies', 'בחרת בלימודים'),
         tr('Here are options that may fit, check Mimadim, preparatory programs and scholarships.', 'הנה אפשרויות שאולי מתאימות לך, ממדים ללימודים, מכינות ומלגות.') + (confirmed ? ' ' + tr('The Companion can also match them to your confirmed skills.', 'המלווה יכול גם להתאים אותן לכישורים שאישרת.') : ''),
         [window.MomentumProfile && window.MomentumProfile.studyDirections().length ? h('small', {class: 'plus-muted'}, tr('From your profile: ', 'מהפרופיל שלך: ') + window.MomentumProfile.studyDirections().slice(0, 3).join(', ')) : null,
          btn(tr('Study options', 'אפשרויות לימוד'), () => showPage('studies')), confirmed && !P.infoOnly ? btn(tr('Match to my skills', 'התאמה לכישורים שלי'), () => openTopic('study', tr('Suggest study options that fit my confirmed skills.', 'הצע לי אפשרויות לימוד שמתאימות לכישורים שאישרתי.')), 'plus-link') : null]);
