@@ -137,7 +137,7 @@
         return;
       }
       const href = a.getAttribute('href') || '';
-      if (/^tel:/i.test(href)) { track('call', href.slice(4).replace(/[^\d*-]/g, '').slice(0, 16)); return; }
+      if (/^tel:/i.test(href)) { track('call', 'support-line'); return; }
       let u; try { u = new URL(a.href, location.href); } catch (_) { return; }
       if (!/^https?:$/.test(u.protocol) || u.host === location.host) return;
       track('link', u.hostname.replace(/^www\./, '').toLowerCase());
@@ -250,7 +250,14 @@
     const hub = document.getElementById('companionHomeHub');
     const busy = !hub || hub.hidden || document.querySelector('dialog[open]') || document.documentElement.classList.contains('mp-onb')
       || document.documentElement.classList.contains('mp-sheet-open') || document.documentElement.classList.contains('mp-booting');
-    if (busy) { if ((maybeAsk.tries = (maybeAsk.tries || 0) + 1) < 6) setTimeout(maybeAsk, 20000); return; }
+    if (busy) {
+      // While onboarding or the splash is still open, keep checking without spending the retry budget,
+      // so the ask still appears once the user reaches Home, even if onboarding took over two minutes.
+      const stillOnboarding = document.documentElement.classList.contains('mp-onb') || document.documentElement.classList.contains('mp-booting');
+      if (stillOnboarding) { setTimeout(maybeAsk, 20000); return; }
+      if ((maybeAsk.tries = (maybeAsk.tries || 0) + 1) < 12) setTimeout(maybeAsk, 20000);
+      return;
+    }
     ask();
   }
 
