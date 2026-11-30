@@ -1667,7 +1667,9 @@
       if (/phone|number|טלפון|מספר|contact|מוקד|ערעור|לפנות|ליצור קשר|למי פונים/.test(txt)) { try { const cc = toolsAPI.aiContacts(); if (cc) parts.push('OFFICIAL CONTACTS (give the exact number from here; never invent a phone number):\n' + cc); } catch (_) {} }
     }
     if (window.MomentumProfile) { try { window.MomentumProfile.noteChat(lastUserText); const ps = window.MomentumProfile.aiSummary(); if (ps) parts.push(ps); } catch (_) {} }
-    if (PAGES.tools) parts.push('APP TOOLS the soldier can open from Home > My tools: My dates (personal deadlines from the discharge date, add to phone calendar), Deposit planner, Grant planner, After-discharge checklist, Phone numbers & places (tap to call, Waze), Scholarships, Payslip guide, Glossary. Mention the relevant one by name when it helps.');
+    if (PAGES.tools) parts.push(tr(
+      'APP TOOLS the soldier can open from Home > My tools: My dates (personal deadlines from the discharge date, add to phone calendar), Deposit planner, Grant planner, After-discharge checklist, Phone numbers & places (tap to call, Waze), Scholarships, Payslip guide, Glossary. Mention the relevant one by its English name when it helps.',
+      'כלים באפליקציה שאפשר לפתוח מהבית > הכלים שלי (הזכר אותם בשמם העברי המדויק הזה): "המועדים שלי" (מועדים אישיים לפי חודש השחרור, עם הוספה ליומן), "מתכנן פיקדון", "מתכנן מענק", "הרשימה אחרי השחרור", "טלפונים ומקומות" (הקשה לחיוג ו-Waze), "מלגות", "מדריך תלוש", "מילון מונחים". הזכר את הכלי הרלוונטי בשמו כשזה עוזר.'));
     if (P.chatMode === 'talk' && !S.activeTopic) parts.push('CONVERSATION MODE: the soldier chose "I just want to talk". Listen first, reflect briefly, normalize the feelings, and do not push tasks or lists unless they ask.');
     if (P.chatMode === 'practical' && !S.activeTopic) parts.push('CONVERSATION MODE: the soldier chose "I want to do something practical". Be concrete and end with one small next step.');
     const j = journey();
