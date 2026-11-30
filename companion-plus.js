@@ -653,6 +653,10 @@
     });
     plusHome.append(grid);
     if (!P.infoOnly) plusHome.append(h('button', {type: 'button', class: 'plus-chat-entry', onclick: () => goChat()}, h('span', {}, tr('Talk with the Companion', 'דבר עם המלווה')), icon('chat')));
+    // Prominent, calm entry point to the guided walk-through (also available in the Personal tab).
+    plusHome.append(h('div', {class: 'plus-explain-wrap'},
+      h('button', {type: 'button', class: 'plus-explain-home', onclick: () => Guide.startFull()},
+        icon('compass', 'plus-explain-ico'), h('span', {}, tr('Explain the site', 'הסבר על האתר')))));
     // Calm home (progressive disclosure): one "today" item, one short shortcut list, everything else folded.
     put(plusHome, todayRow());
     { const nd = smartNudge(); if (nd) plusHome.append(nd); }
@@ -1720,16 +1724,29 @@
      • Honours "reduce animations" (site setting and OS preference).
      ================================================================ */
   const Guide = (function () {
-    let active = null; // {steps, i, onEnd, cleanup}
+    let active = null; // {steps, i, onEnd, cleanup, t}
     const anim = () => !reduceMotion();
     function el(sel) { try { return document.querySelector(sel); } catch (_) { return null; } }
-    // A step: {find:()=>Element|null, he, en, center?:true}. center = a middle-of-screen card with no spotlight.
+    // ---- which screen are we on, and how to get to the one a step needs ----
+    function onChat() { return page.hidden && hub && hub.hidden; }      // chat view: both the plus-page and the home hub are hidden
+    function onHome() { return hub && !hub.hidden && page.hidden; }
+    function ensureHome() { if (!onHome()) goHome(); }
+    function ensurePage(id) { if (page.hidden || pageStack[pageStack.length - 1] !== id) showPage(id); }
+    function ensureChat() { if (P.infoOnly) { ensurePage('rights'); return; } if (!onChat()) goChat(); } // goChat only shows the view; nothing is sent, no consent
+    // A def may be a home highlight {hi:'<selector>'}, an "enter" step {nav:fn} shown as a centred card inside that screen,
+    // or a plain centred card {center:true}. `avail` decides inclusion so the "X of Y" count stays right.
     function build(defs) {
       const out = [];
       defs.forEach(d => {
-        if (d.center) { out.push({center: true, he: d.he, en: d.en}); return; }
-        const node = typeof d.find === 'function' ? d.find() : el(d.find);
-        if (node) out.push({node, he: d.he, en: d.en});
+        const ok = d.avail ? !!d.avail() : (d.hi ? !!el(d.hi) : true);
+        if (!ok) return;
+        out.push({
+          screen: d.screen || (d.nav ? d.nav : ensureHome),
+          find: d.hi || null,
+          center: !!d.center || !!d.nav || !d.hi,
+          settle: d.settle,
+          he: d.he, en: d.en
+        });
       });
       return out;
     }
@@ -1742,19 +1759,20 @@
       }
       return r;
     }
-    function place(step) {
-      const r = root(), spot = $('mgSpot'), pop = $('mgPop');
+    // target is {node:Element} for a spotlight, or {center:true} for a middle-of-screen card.
+    function place(target) {
+      const spot = $('mgSpot'), pop = $('mgPop');
+      if (!spot || !pop) return;
       const vw = window.innerWidth, vh = window.innerHeight, pad = 8, gap = 12, margin = 12;
-      if (step.center || !step.node) {
+      if (target.center || !target.node) {
         spot.style.display = 'none';
         pop.style.maxWidth = Math.min(360, vw - 24) + 'px';
-        // Measure then centre.
         const pr = pop.getBoundingClientRect();
         pop.style.top = Math.max(margin, (vh - pr.height) / 2) + 'px';
         pop.style.left = Math.max(margin, (vw - pr.width) / 2) + 'px';
         return;
       }
-      const rect = step.node.getBoundingClientRect();
+      const rect = target.node.getBoundingClientRect();
       spot.style.display = 'block';
       spot.style.top = (rect.top - pad) + 'px';
       spot.style.left = (rect.left - pad) + 'px';
@@ -1790,21 +1808,32 @@
             active.i > 0 ? btn(tr('Back', 'הקודם'), () => go(-1), 'mg-back') : null,
             btn(last ? tr('Done', 'סיום') : tr('Next', 'הבא'), () => last ? end('done') : go(1), 'mg-next')))
       );
-      // Bring the target into view, then position once layout has settled.
-      if (step.node && !step.center) { try { step.node.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'auto'}); } catch (_) {} }
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (active) place(step); }));
+      // Show the card centred straight away; hide the old spotlight while the screen changes.
+      const spot = $('mgSpot'); if (spot) spot.style.display = 'none';
+      place({center: true});
+      // Take the step to the screen it belongs on (home / a page / the chat view), then settle and point at it.
+      if (step.screen) { try { step.screen(); } catch (_) {} }
+      const wait = step.settle != null ? step.settle : (anim() ? 360 : 140);
+      clearTimeout(active.t);
+      active.t = setTimeout(() => {
+        if (!active) return;
+        const node = step.center ? null : (step.find ? el(step.find) : null);
+        if (node) { try { node.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'auto'}); } catch (_) {} }
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (active) place(node ? {node} : {center: true}); }));
+      }, wait);
     }
-    function go(delta) { if (!active) return; active.i = Math.max(0, Math.min(active.steps.length - 1, active.i + delta)); render(); }
+    function go(delta) { if (!active) return; clearTimeout(active.t); active.i = Math.max(0, Math.min(active.steps.length - 1, active.i + delta)); render(); }
     function end(reason) {
       if (!active) return;
-      const done = active.onEnd; active.cleanup(); const a = active; active = null;
+      clearTimeout(active.t);
+      const done = active.onEnd; active.cleanup(); active = null;
       const r = $('mgRoot'); if (r) r.remove();
       try { if (done) done(reason); } catch (_) {}
     }
     function start(steps, onEnd) {
       if (active || !steps.length) { if (onEnd && !steps.length) { try { onEnd('empty'); } catch (_) {} } return false; }
       const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); end('skip'); } };
-      const onMove = () => { if (active) { const s = active.steps[active.i]; if (s) place(s); } };
+      const onMove = () => { if (!active) return; const s = active.steps[active.i]; const node = s.center ? null : (s.find ? el(s.find) : null); place(node ? {node} : {center: true}); };
       document.addEventListener('keydown', onKey, true);
       window.addEventListener('resize', onMove, true);
       active = {steps, i: 0, onEnd, cleanup() { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onMove, true); }};
@@ -1830,40 +1859,52 @@
       return !!active || document.documentElement.classList.contains('mp-onb') ||
         document.documentElement.classList.contains('mp-booting');
     }
-    // ---- the short, one-time tour: Lavi's four things (+ the estimate row if it is on screen) ----
+    // Availability helpers for "enter" steps (so the count only includes steps we can really show).
+    const canChat = () => !P.infoOnly && !!el('.plus-chat-entry');
+    const canCv = () => !!el('.plus-cv-row');
+    const canTools = () => !!el('.plus-tools-row');
+    // ---- the short, one-time tour: now longer, and it actually steps INTO chat, the deposit page and the CV builder ----
     function shortDefs() {
       return build([
-        {find: '.plus-chat-entry', he: 'כאן מדברים עם המלווה. הוא לא אדם, אבל זמין בכל שעה, וכלום לא נשלח לפני שאתה מאשר.', en: 'Here you talk with the Companion. Not a person, but here any time — and nothing is sent before you approve.'},
-        {find: '.plus-home-btn[data-home="rights"]', he: '"מה מגיע לי": מענק, פיקדון ונקודות זיכוי, בשפה פשוטה. כאן גם מגיעים לפיקדון.', en: '"What I am entitled to": grant, deposit and tax points in plain words. The deposit lives here too.'},
-        {find: '.plus-est-row', he: 'הערכה גסה בלבד, לפי מה שסיפרת. המספרים המחייבים הם תמיד של הגורמים הרשמיים.', en: 'A rough estimate only, from what you told me. The binding numbers are always the official ones.'},
-        {find: '.plus-cv-row', he: '"בנה קורות חיים": מודרך, שלב אחרי שלב, עם PDF נקי בסוף.', en: '"Build my CV": guided, step by step, with a clean PDF at the end.'},
-        {find: '.plus-home-btn[data-home="journey"]', he: '"המסע שלי": המטרות, הכישורים והצעדים שלך נשמרים כאן, רק במכשיר הזה.', en: '"My Journey": your goals, skills and steps are kept here, only on this device.'}
+        {hi: '.plus-mood-card', he: 'נתחיל מכאן: בדיקת הרגשה קצרה ליום. לא חובה, ונשמר רק אצלך במכשיר.', en: 'Let\'s start here: a short daily mood check-in. Optional, and kept only on your device.'},
+        {hi: '.plus-chat-entry', he: 'כאן מדברים עם המלווה — לא אדם, אבל זמין בכל שעה. בוא ניכנס רגע לראות.', en: 'Here you talk with the Companion — not a person, but here any time. Let\'s step inside for a moment.'},
+        {nav: ensureChat, avail: canChat, he: 'זאת שיחת המלווה. כותבים כאן, אבל כלום לא נשלח החוצה לפני שאתה מאשר. נחזור הביתה.', en: 'This is the Companion chat. You type here, but nothing is sent out before you approve. Let\'s head back home.'},
+        {hi: '.plus-home-btn[data-home="rights"]', he: '"מה מגיע לי": מענק, פיקדון ונקודות זיכוי, בשפה פשוטה. נלחץ כדי לראות מבפנים.', en: '"What I\'m entitled to": grant, deposit and tax points, in plain words. Let\'s open it to see inside.'},
+        {nav: () => ensurePage('rights'), he: 'זה עמוד הזכויות, וכאן נמצא גם הפיקדון. המספרים הם הערכה — הסכום הקובע תמיד של הגורם הרשמי.', en: 'This is the entitlements page, and the deposit lives here too. The numbers are an estimate — the binding amount is always the official one.'},
+        {hi: '.plus-est-row', he: 'הערכה גסה שלך למענק ולפיקדון, לפי מה שסיפרת באשף.', en: 'Your rough estimate of the grant and deposit, from what you told the wizard.'},
+        {hi: '.plus-cv-row', he: '"בנה קורות חיים": מודרך, שלב אחרי שלב. ניכנס לראות.', en: '"Build my CV": guided, step by step. Let\'s look inside.'},
+        {nav: () => ensurePage('cv'), avail: canCv, he: 'בונים כאן קורות חיים בעברית, ובסוף מקבלים PDF נקי. נחזור הביתה.', en: 'You build a CV here, and get a clean PDF at the end. Let\'s head back home.'},
+        {hi: '.plus-home-btn[data-home="journey"]', he: '"המסע שלי": המטרות, הכישורים והצעדים שלך נשמרים כאן, רק במכשיר הזה. זהו — אתה מכיר את הבית.', en: '"My Journey": your goals, skills and steps are kept here, only on this device. That\'s it — you know your way around.'}
       ]);
     }
     function startAuto() {
       if (blocked() || P.tourShown) return;
       const steps = shortDefs();
-      const settle = () => { P.tourShown = true; store(); }; // never show the auto tour again, however it ended
-      if (!start(steps, settle)) { settle(); }
+      const done = () => { P.tourShown = true; store(); ensureHome(); }; // never again; and always leave the user back on Home
+      if (!start(steps, done)) { done(); }
     }
-    // ---- the fuller, on-demand walk-through: every main area, where everything lives ----
+    // ---- the fuller, on-demand walk-through: every main area, stepping into the key pages ----
     function fullDefs() {
       return build([
-        {center: true, he: 'סיור קצר על כל האתר: מה יש, ואיפה כל דבר נמצא. אפשר לדלג בכל רגע, ולחזור לכאן מתי שרוצים.', en: 'A short walk through the whole site: what is here, and where everything lives. Skip any time, and come back whenever you like.'},
-        {find: '.plus-mood-card', he: 'בדיקת הרגשה יומית. לא חובה, וזה נשמר רק אצלך.', en: 'A daily mood check-in. Optional, and kept only on your device.'},
-        {find: '.plus-home-btn[data-home="rights"]', he: '"מה מגיע לי": מענק, פיקדון ונקודות זיכוי.', en: '"What I am entitled to": grant, deposit and tax points.'},
-        {find: '.plus-home-btn[data-home="practical"]', he: '"עבודה / לימודים / כסף": קורות חיים, לימודים, תקציב, טיול ומשפחה.', en: '"Work / studies / money": CV, studies, budget, travel and family.'},
-        {find: '.plus-home-btn[data-home="guide"]', he: '"מדריך שחרור": צעד אחרי צעד, מה לעשות אחרי השחרור.', en: '"Discharge guide": step by step, what to do after discharge.'},
-        {find: '.plus-home-btn[data-home="journey"]', he: '"המסע שלי": המטרות, הכישורים והצעדים שלך במקום אחד.', en: '"My Journey": your goals, skills and steps in one place.'},
-        {find: '.plus-chat-entry', he: 'מכאן מדברים עם המלווה. כלום לא נשלח לפני שאתה מאשר.', en: 'Here you talk with the Companion. Nothing is sent before you approve.'},
-        {find: '.plus-today-row', he: 'צעד קטן אחד להיום. גם לדלג זה בסדר.', en: 'One small step for today. Skipping is fine too.'},
-        {find: '.plus-est-row', he: 'הערכה גסה של המענק והפיקדון, לפי מה שסיפרת.', en: 'A rough estimate of the grant and deposit, from what you told me.'},
-        {find: '.plus-cv-row', he: '"בנה קורות חיים", מודרך, עם PDF נקי.', en: '"Build my CV", guided, with a clean PDF.'},
-        {find: '.plus-tools-row', he: '"הכלים שלי" היא הכניסה לכל הכלים: מועדים, מתכנן פיקדון, טלפונים, מלגות ועוד.', en: '"My tools" is the way in to everything: dates, the deposit planner, phone numbers, scholarships and more.'},
-        {find: '.plus-home-more', he: '"שאלות נפוצות" — תשובות קצרות, נפתחות בלחיצה.', en: '"Common questions" — short answers, open on tap.'},
-        {find: '.plus-distress', he: 'אם משהו קשה, "אני לא מרגיש בסדר" פותח רשימה רגועה של מי לפנות. תמיד אפשר לדלג מכאן כדי להגיע לזה מיד.', en: 'If something is hard, "I\'m not feeling okay" opens a calm list of who to reach. You can always skip from here to get there straight away.'},
-        {find: '#plusNav', he: 'הסרגל למטה: בית, צ\'אט, המסע שלי, ואישי — שם נמצאים התצוגה, הפרטים, הפרטיות וההסבר הזה עצמו.', en: 'The bar at the bottom: Home, Chat, My Journey, and Personal — where display, your details, privacy and this very explanation live.'},
-        {find: '#plusLang', he: 'כאן מחליפים בין עברית לאנגלית. לכל שפה יש היסטוריית שיחות משלה.', en: 'Switch between Hebrew and English here. Each language keeps its own conversations.'}
+        {center: true, he: 'סיור על כל האתר: מה יש, איפה כל דבר נמצא, וגם ניכנס לכמה מסכים מבפנים. אפשר לדלג בכל רגע.', en: 'A walk through the whole site: what\'s here, where everything lives, and we\'ll step inside a few screens too. Skip any time.'},
+        {hi: '.plus-mood-card', he: 'בדיקת הרגשה יומית. לא חובה, ונשמר רק אצלך.', en: 'A daily mood check-in. Optional, and kept only on your device.'},
+        {hi: '.plus-home-btn[data-home="rights"]', he: '"מה מגיע לי": מענק, פיקדון ונקודות זיכוי. ניכנס לראות.', en: '"What I\'m entitled to": grant, deposit and tax points. Let\'s open it.'},
+        {nav: () => ensurePage('rights'), he: 'עמוד הזכויות — וכאן גם הפיקדון. המספרים הם הערכה; הסכום הקובע תמיד של הגורם הרשמי.', en: 'The entitlements page — and the deposit is here too. The numbers are an estimate; the binding amount is always the official one.'},
+        {hi: '.plus-home-btn[data-home="practical"]', he: '"עבודה / לימודים / כסף": קורות חיים, לימודים, תקציב, טיול ומשפחה.', en: '"Work / studies / money": CV, studies, budget, travel and family.'},
+        {hi: '.plus-home-btn[data-home="guide"]', he: '"מדריך שחרור": צעד אחרי צעד, מה לעשות אחרי השחרור.', en: '"Discharge guide": step by step, what to do after discharge.'},
+        {hi: '.plus-home-btn[data-home="journey"]', he: '"המסע שלי": המטרות, הכישורים והצעדים שלך במקום אחד.', en: '"My Journey": your goals, skills and steps in one place.'},
+        {hi: '.plus-chat-entry', he: 'מכאן מדברים עם המלווה. ניכנס רגע.', en: 'Here you talk with the Companion. Let\'s step in for a moment.'},
+        {nav: ensureChat, avail: canChat, he: 'שיחת המלווה. כלום לא נשלח החוצה לפני שאתה מאשר. נחזור הביתה.', en: 'The Companion chat. Nothing is sent out before you approve. Let\'s head back home.'},
+        {hi: '.plus-today-row', he: 'צעד קטן אחד להיום. גם לדלג זה בסדר.', en: 'One small step for today. Skipping is fine too.'},
+        {hi: '.plus-est-row', he: 'הערכה גסה של המענק והפיקדון, לפי מה שסיפרת.', en: 'A rough estimate of the grant and deposit, from what you told me.'},
+        {hi: '.plus-cv-row', he: '"בנה קורות חיים", מודרך. ניכנס לראות.', en: '"Build my CV", guided. Let\'s look inside.'},
+        {nav: () => ensurePage('cv'), avail: canCv, he: 'כאן בונים קורות חיים ומקבלים PDF נקי. נחזור הביתה.', en: 'Here you build a CV and get a clean PDF. Let\'s head back home.'},
+        {hi: '.plus-tools-row', he: '"הכלים שלי" — הכניסה לכל הכלים. ניכנס.', en: '"My tools" — the way in to everything. Let\'s open it.'},
+        {nav: () => ensurePage('tools'), avail: canTools, he: 'כאן הכול: מועדים, מתכנן הפיקדון, טלפונים, מלגות ועוד. נחזור הביתה.', en: 'Everything is here: dates, the deposit planner, phone numbers, scholarships and more. Let\'s head back home.'},
+        {hi: '.plus-home-more', he: '"שאלות נפוצות" — תשובות קצרות, נפתחות בלחיצה.', en: '"Common questions" — short answers, open on tap.'},
+        {hi: '.plus-distress', he: 'אם משהו קשה, "אני לא מרגיש בסדר" פותח רשימה רגועה של מי לפנות.', en: 'If something is hard, "I\'m not feeling okay" opens a calm list of who to reach.'},
+        {hi: '#plusNav', he: 'הסרגל למטה: בית, צ\'אט, המסע שלי, ואישי — שם נמצאים התצוגה, הפרטים, הפרטיות וההסבר הזה עצמו.', en: 'The bar at the bottom: Home, Chat, My Journey, and Personal — where display, your details, privacy and this explanation live.'},
+        {hi: '#plusLang', he: 'כאן מחליפים בין עברית לאנגלית. לכל שפה יש היסטוריית שיחות משלה.', en: 'Switch between Hebrew and English here. Each language keeps its own conversations.'}
       ]);
     }
     function startFull() {
@@ -1871,9 +1912,9 @@
       const back = page.hidden ? null : (pageStack[pageStack.length - 1] || 'help');
       const run = () => whenHomeReady(() => {
         if (active) return;
-        start(fullDefs(), () => { if (back) showPage(back); });
+        start(fullDefs(), () => { if (back) showPage(back); else ensureHome(); }); // land back where we started, or on Home
       });
-      if (page.hidden) run(); else { goHome(); run(); }
+      if (onHome()) run(); else { goHome(); run(); }
     }
     return {isActive: () => !!active, startAuto, startFull};
   })();

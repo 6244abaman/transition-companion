@@ -420,3 +420,12 @@ html[data-theme="dark"] { --mg-dim: rgba(6,10,9,.66); }
 .mg-pop .mg-next { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:9px 17px;
   border:1px solid var(--plus-accent); border-radius:var(--mr-s); background:var(--plus-accent); color:#fff; font:inherit; font-weight:750; cursor:pointer; }
 html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
+
+/* Prominent "Explain the site" entry on Home (calm, not a 5th big tile) */
+.plus-explain-wrap { text-align:center; margin:4px 0 2px; }
+.plus-explain-home { display:inline-flex; align-items:center; gap:8px; min-height:42px; padding:8px 18px;
+  border:1px solid #b5d6c8; border-radius:var(--mr-pill); background:var(--plus-accent-soft); color:var(--plus-accent);
+  font:inherit; font-weight:750; font-size:14px; cursor:pointer; }
+.plus-explain-home:hover, .plus-explain-home:focus-visible { border-color:var(--plus-accent); }
+.plus-explain-home:active { transform:scale(.98); }
+.plus-explain-ico { width:18px; height:18px; flex:0 0 auto; }
