@@ -1948,11 +1948,18 @@
     return {isActive: () => !!active, startAuto, startFull};
   })();
   // After Home settles following the first-run wizard, run the one-time tour (once, ever).
+  // Armed when a user lands on Home fresh from onboarding, so the guided tour
+  // runs right after sign-up. full=true runs the walk that steps into the key
+  // screens (the "explain the site" demo); the old wizard uses the short one.
+  let autoTourFull = false;
+  function armTour(full) { wizardJustFinished = true; autoTourFull = !!full; }
   function maybeAutoTour() {
-    if (!wizardJustFinished || P.tourShown || Guide.isActive()) return;
+    if (!wizardJustFinished || Guide.isActive()) return;
+    if (!autoTourFull && P.tourShown) return; // the short auto-tour is once-only; the full sign-up demo always runs
     if (!(hub && !hub.hidden && page.hidden)) return;
-    wizardJustFinished = false; // consume: one attempt per wizard completion
-    setTimeout(() => { try { Guide.startAuto(); } catch (_) {} }, 400);
+    wizardJustFinished = false; // consume: one attempt per completion
+    const full = autoTourFull; autoTourFull = false;
+    setTimeout(() => { try { full ? Guide.startFull() : Guide.startAuto(); } catch (_) {} }, 400);
   }
 
   /* ================================================================
@@ -1976,7 +1983,7 @@
     try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); if (factory === window.MomentumTools && T && typeof T.aiScholarships === 'function') toolsAPI = T; }
     catch (e) { console.warn('tools', e); }
   });
-  window.MomentumPlus = {promptContext, showPage, goHome, goChat, prefs: () => ({...P}), renderHome};
+  window.MomentumPlus = {promptContext, showPage, goHome, goChat, prefs: () => ({...P}), renderHome, armTour};
   new MutationObserver(paintAll).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   new MutationObserver(() => { if (!hub.hidden) { hidePage(); if (performance.now() - lastHomeRender > 120) renderHome(); setNav('home'); } }).observe(hub, {attributes: true, attributeFilter: ['hidden']});
   if ($('chat')) new MutationObserver(() => { if (!$('chat').hidden) { setNav('chat'); decorateTurns(); paintChatHead(); paintSavePill(); paintTools(); } }).observe($('chat'), {attributes: true, attributeFilter: ['hidden']});

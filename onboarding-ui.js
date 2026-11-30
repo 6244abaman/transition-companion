@@ -422,6 +422,9 @@ window.MomentumOnboarding = function (ctx) {
     createJourneyRecords();
     try { if (ctx.toast) ctx.toast(profile().me.name ? Copy.done.savedName.replace('{name}', profile().me.name) : Copy.done.saved); } catch (e) {}
     refreshHome();
+    // Arm the guided site tour so it runs once the user lands on Home — this is
+    // the "explain the site" demo that should follow sign-up.
+    try { if (window.MomentumPlus && window.MomentumPlus.armTour) window.MomentumPlus.armTour(true); } catch (e) {}
     goHome(); // ← Lavi's correction: straight to Home, no summary screen
   }
 
