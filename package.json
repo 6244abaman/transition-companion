@@ -23,7 +23,8 @@
     "test:knowledge": "node tests/knowledge-store.test.js",
     "test:nextgen": "npm --prefix next-generation test",
     "dev:nextgen": "npm --prefix next-generation start",
-    "test:mil": "node tests/mil-detect.test.js && node tests/mil-data.test.js"
+    "test:mil": "node tests/mil-detect.test.js && node tests/mil-data.test.js",
+    "test:onboarding": "node tests/onboarding-logic.test.js"
   },
   "devDependencies": {
     "jsdom": "^24.0.0"

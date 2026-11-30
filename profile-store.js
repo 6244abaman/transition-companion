@@ -1,0 +1,288 @@
+/*
+ * profile-store.js — window.TCProfile: the single source of truth for the
+ * onboarding profile (tc-profile-v2), per build-spec §8. onboarding-signup.
+ *
+ * Device-only (localStorage). No server, no account. Validates every write
+ * against the schema's allowed values (§8.3); rejects unknown values without
+ * throwing. Writes back to the legacy keys (syncLegacy, §8.6) so existing
+ * screens keep working, and builds a profile from the old keys once (migrate,
+ * §8.5). Node-testable: falls back to an in-memory store when localStorage is
+ * absent and exports the API via module.exports.
+ */
+(function (root) {
+  'use strict';
+  var KEY = 'tc-profile-v2';
+
+  // ---- storage shim (works in the browser and in Node tests) ----
+  var mem = {};
+  function LS() { try { return root && root.localStorage ? root.localStorage : null; } catch (e) { return null; } }
+  var storageWarned = false;
+  function readRaw() { var ls = LS(); try { return ls ? ls.getItem(KEY) : (KEY in mem ? mem[KEY] : null); } catch (e) { return KEY in mem ? mem[KEY] : null; } }
+  function writeRaw(s) { var ls = LS(); try { if (ls) ls.setItem(KEY, s); else mem[KEY] = s; } catch (e) { mem[KEY] = s; if (!storageWarned) { storageWarned = true; emitStorageError(); } } }
+
+  // ---- default profile (§8.3) ----
+  function fresh() {
+    return {
+      schema: 'tc-profile', version: 2, createdAt: '', updatedAt: '',
+      onboarding: { status: 'not_started', step: '', skipped: [], flowVersion: '2026-12-v3b', completedAt: '' },
+      me: { name: '', address: '' },
+      calc: { genderForCalc: '' },
+      service: {
+        status: '', enlistDate: '', dischargeDate: '', datePrecision: 'day',
+        expectedDischarge: '', expectedPrecision: 'month',
+        continuedKeva: false, kevaExitDate: '', kevaExitPlanned: false,
+        monthsServed: null, monthsConfirmed: false, earlyReason: '',
+        type: '', certificate: '', certificateExpected: false
+      },
+      reserve: { status: '', daysSinceOct23: '', combat30in2026: '', lastRound: '' },
+      now: { status: [], updatedAt: '', employmentService: '', preferredStart: '', preferredFullTime: '', taxForm101: '', studyYear: '' },
+      education: { bagrut: '', psychometric: '', prior: '', psyMonth: '', degreeStatus: '' },
+      home: { locality: '', localityCode: '', region: '', priorityArea: null, registered5of6: '', livesElsewhere: false, actualLocality: '', localitiesFileVersion: '' },
+      living: { type: '', leaseOnName: '', sleepSafe: '' },
+      groups: { lone: false, oleh: false, tashmash: false, minority: false, ethiopian: false, haredi: false, wounded: false, orphan: false, none: false, undisclosed: false, woundedRecognized: '' },
+      needs: { selected: [], updatedAt: '' },
+      goals: { selected: [], fields: [], studyField: '', studyStage: '', first: '', text: '', setAt: '' },
+      sharing: { withAI: false, aiFields: [] }
+    };
+  }
+
+  // ---- allowed values (§8.3). '' always allowed for string fields. ----
+  var ENUM = {
+    'onboarding.status': ['not_started', 'later', 'in_progress', 'done', 'skipped'],
+    'me.address': ['m', 'f', 'n'],
+    'calc.genderForCalc': ['m', 'f'],
+    'service.status': ['discharged', 'serving', 'national_serving', 'national_done', 'keva_serving'],
+    'service.datePrecision': ['day', 'month'], 'service.expectedPrecision': ['day', 'month'],
+    'service.earlyReason': ['medical', 'other', 'undisclosed'],
+    'service.type': ['combat', 'support', 'other', 'national', 'civ_mid', 'civ_split'],
+    'service.certificate': ['gold', 'silver_combat', 'silver', 'bronze', 'none', 'unknown'],
+    'reserve.status': ['no', 'yes_combat', 'yes_noncombat', 'not_called'],
+    'reserve.daysSinceOct23': ['lt14', '14-29', '30-49', '50-99', '100plus', 'unknown'],
+    'reserve.combat30in2026': ['yes', 'no', 'unknown'],
+    'reserve.lastRound': ['now', 'lt2m', 'gt2m'],
+    'now.employmentService': ['yes', 'no', 'didnt_know'],
+    'now.preferredFullTime': ['yes', 'no', 'unsure'],
+    'now.taxForm101': ['yes', 'no', 'unknown'],
+    'now.studyYear': ['first', 'later'],
+    'education.bagrut': ['full', 'partial', 'none', 'no12', 'abroad', 'unknown'],
+    'education.psychometric': ['done', 'planning', 'no'],
+    'education.prior': ['none', 'course', 'practical_eng', 'degree_started', 'degree_done'],
+    'education.degreeStatus': ['ongoing', 'stopped'],
+    'home.region': ['north', 'haifa', 'center', 'tel_aviv', 'jerusalem', 'south', 'judea_samaria'],
+    'home.registered5of6': ['yes', 'no', 'unsure'],
+    'living.type': ['parents', 'rent', 'own', 'soldier_home', 'unsettled'],
+    'living.leaseOnName': ['self', 'other', 'unknown'],
+    'living.sleepSafe': ['yes', 'not_always'],
+    'groups.woundedRecognized': ['yes', 'pending', 'no', 'undisclosed'],
+    'goals.studyStage': ['accepted', 'applied', 'not_yet', 'later']
+  };
+  var ENUM_ARRAY = {
+    'now.status': ['work_full', 'work_part', 'work_preferred', 'job_seeking', 'lost_job_reserve', 'studying', 'training', 'mechina', 'not_working'],
+    'needs.selected': ['money', 'direction', 'job', 'rights', 'housing', 'mood', 'lonely', 'none', 'undisclosed'],
+    'goals.selected': ['study', 'job', 'fast_money', 'big_trip', 'business', 'driving', 'own_place', 'bagrut_psy', 'marriage', 'money_order', 'rest', 'unsure'],
+    'goals.fields': ['tech_cs', 'engineering', 'business', 'health', 'education', 'psych_social', 'law_social', 'design_media', 'security', 'trades', 'hospitality', 'agri_env', 'sport', 'unsure']
+  };
+
+  function getPath(o, path) { return path.split('.').reduce(function (x, k) { return x == null ? x : x[k]; }, o); }
+  function setPath(o, path, v) { var ks = path.split('.'), last = ks.pop(); var t = ks.reduce(function (x, k) { if (x[k] == null || typeof x[k] !== 'object') x[k] = {}; return x[k]; }, o); t[last] = v; }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function validValue(path, v) {
+    if (ENUM_ARRAY[path]) { if (!Array.isArray(v)) return false; return v.every(function (x) { return ENUM_ARRAY[path].indexOf(x) >= 0; }); }
+    if (ENUM[path]) { return v === '' || ENUM[path].indexOf(v) >= 0; }
+    return true; // free text / dates / numbers / booleans validated by callers
+  }
+
+  // ---- state ----
+  var cache = null;
+  function load() {
+    if (cache) return cache;
+    var raw = readRaw();
+    if (raw) { try { cache = Object.assign(fresh(), JSON.parse(raw)); return cache; } catch (e) {} }
+    cache = null; // signal "not present" so migrate() can run
+    return cache;
+  }
+  function ensure() {
+    var p = load();
+    if (p) return p;
+    // try to build from legacy keys; otherwise a fresh profile
+    var migrated = buildFromLegacy();
+    cache = migrated || fresh();
+    if (!cache.createdAt) cache.createdAt = nowISO();
+    return cache;
+  }
+  function persist() { cache.updatedAt = nowISO(); try { writeRaw(JSON.stringify(cache)); } catch (e) {} emit(); try { syncLegacy(); } catch (e) {} }
+  function nowISO() { try { return new Date().toISOString(); } catch (e) { return ''; } }
+
+  // ---- events ----
+  var listeners = [];
+  function emit() {
+    listeners.slice().forEach(function (fn) { try { fn(clone(cache)); } catch (e) {} });
+    try { if (root && root.dispatchEvent && typeof CustomEvent !== 'undefined') root.dispatchEvent(new CustomEvent('tc-profile-changed', { detail: clone(cache) })); } catch (e) {}
+  }
+  function emitStorageError() { try { if (root && root.dispatchEvent && typeof CustomEvent !== 'undefined') root.dispatchEvent(new CustomEvent('tc-storage-error')); } catch (e) {} }
+
+  // ---- legacy bridge (§8.5, §8.6) ----
+  var legacyP = null, legacyStore = null;
+  function lsGet(key) { var ls = LS(); try { return ls ? ls.getItem(key) : (mem[key] || null); } catch (e) { return null; } }
+  function lsJSON(key) { try { return JSON.parse(lsGet(key) || 'null'); } catch (e) { return null; } }
+
+  function buildFromLegacy() {
+    var P = legacyP || lsJSON('momentum-companion-plus-v1');
+    if (!P) return null;
+    var prof = fresh();
+    var any = false;
+    function take(v) { if (v != null && v !== '') any = true; return v; }
+    if (P.name) prof.me.name = take(P.name);
+    if (P.gender === 'm' || P.gender === 'f') prof.me.address = take(P.gender);
+    if (P.notDischarged === true) prof.service.status = take('serving');
+    else if (P.dischargeDate || P.dischargeMonth) prof.service.status = take('discharged');
+    if (P.dischargeDate) prof.service.dischargeDate = take(P.dischargeDate);
+    else if (P.dischargeMonth) { prof.service.dischargeDate = take(P.dischargeMonth); prof.service.datePrecision = 'month'; }
+    else { var prep = lsJSON('tc-benefits-preparation-v1'); if (prep && prep.profile && prep.profile.date) prof.service.dischargeDate = take(prep.profile.date); }
+    if (P.service) prof.service.type = take(P.service);
+    else { var gs = lsJSON('gtc_H_state'); if (gs && gs.profile && gs.profile.background && gs.profile.background.serviceType) prof.service.type = take(gs.profile.background.serviceType); }
+    if (P.monthsServed != null && P.monthsServed !== '') { prof.service.monthsServed = take(Number(P.monthsServed)); prof.service.monthsConfirmed = true; }
+    if (P.lone) prof.groups.lone = take(true);
+    if (P.reservist === true) prof.reserve.status = take('yes_noncombat');
+    if (P.periphery != null) prof.home.priorityArea = take(!!P.periphery);
+    if (P.pressing) { var map = { studies: 'study', work: 'job', money: 'money_order', feelings: 'rest' }; prof.goals.first = map[P.pressing] || ''; if (prof.goals.first) any = true; }
+    if (!any) return null;
+    prof.onboarding.status = 'in_progress';
+    prof.createdAt = nowISO();
+    return prof;
+  }
+
+  function syncLegacy() {
+    var p = cache; if (!p) return;
+    var d = derived();
+    var P = legacyP || lsJSON('momentum-companion-plus-v1') || {};
+    P.name = p.me.name;
+    P.gender = (p.me.address === 'm' || p.me.address === 'f') ? p.me.address : (p.calc.genderForCalc || '');
+    P.notDischarged = d.mode === 'pre';
+    if (d.mode === 'pre') { P.dischargeMonth = ''; P.dischargeDate = ''; }
+    else { P.dischargeDate = p.service.dischargeDate || ''; P.dischargeMonth = p.service.datePrecision === 'month' ? (p.service.dischargeDate || '') : (P.dischargeMonth || ''); }
+    P.service = p.service.type;
+    if (p.service.monthsServed != null) P.monthsServed = p.service.monthsServed;
+    P.lone = !!p.groups.lone;
+    P.reservist = /^yes/.test(p.reserve.status || '');
+    P.periphery = p.home.priorityArea === true;
+    P.pressing = pressingFrom(p);
+    if (p.onboarding.status && p.onboarding.status !== 'not_started') P.onboarded = true;
+    if (legacyP) { Object.keys(P).forEach(function (k) { legacyP[k] = P[k]; }); if (typeof legacyStore === 'function') { try { legacyStore(); } catch (e) {} } }
+    else { try { var ls = LS(); if (ls) ls.setItem('momentum-companion-plus-v1', JSON.stringify(P)); else mem['momentum-companion-plus-v1'] = JSON.stringify(P); } catch (e) {} }
+    // tc-benefits-preparation-v1
+    try {
+      var prep = lsJSON('tc-benefits-preparation-v1') || { profile: {} }; prep.profile = prep.profile || {};
+      prep.profile.date = d.mode === 'pre' ? p.service.expectedDischarge : p.service.dischargeDate;
+      prep.profile.service = (p.service.monthsServed != null && p.service.monthsServed >= 12) ? '12' : (p.service.earlyReason === 'medical' ? 'medical' : 'other');
+      var ls2 = LS(); if (ls2) ls2.setItem('tc-benefits-preparation-v1', JSON.stringify(prep)); else mem['tc-benefits-preparation-v1'] = JSON.stringify(prep);
+    } catch (e) {}
+  }
+  function pressingFrom(p) {
+    var g = p.goals.first, mg = { study: 'studies', job: 'work', fast_money: 'work', money_order: 'money', rest: 'feelings' };
+    if (g && mg[g]) return mg[g]; if (g) return 'unsure';
+    var n = (p.needs.selected || [])[0], mn = { money: 'money', rights: 'money', mood: 'feelings', lonely: 'feelings', job: 'work', direction: 'unsure' };
+    return n && mn[n] ? mn[n] : '';
+  }
+
+  // ---- derived values (§8.4). Computed each call, never stored. ----
+  function monthsBetween(a, b) {
+    if (!a || !b) return null;
+    var pa = parseDate(a), pb = parseDate(b); if (!pa || !pb) return null;
+    var n = (pb.y - pa.y) * 12 + (pb.m - pa.m);
+    if (pa.d != null && pb.d != null && pb.d < pa.d) n -= 1;
+    return n;
+  }
+  function parseDate(s) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(s || '')); if (!m) return null; return { y: +m[1], m: +m[2], d: m[3] ? +m[3] : null }; }
+  function monthsServed(p) {
+    var end = p.service.status === 'serving' || p.service.status === 'national_serving' ? p.service.expectedDischarge : p.service.dischargeDate;
+    if (p.service.monthsConfirmed && p.service.monthsServed != null) return p.service.monthsServed;
+    return monthsBetween(p.service.enlistDate, end);
+  }
+
+  function derived() {
+    var p = ensure();
+    var d = {};
+    var s = p.service.status;
+    d.mode = (s === 'serving' || s === 'national_serving') ? 'pre' : (s === 'keva_serving') ? 'keva' : (s === 'discharged' || s === 'national_done') ? 'post' : null;
+    d.baseDate = d.mode === 'pre' ? p.service.expectedDischarge : p.service.dischargeDate;
+    var today = todayISO();
+    d.daysToDischarge = d.mode === 'pre' ? daysBetween(today, firstOfMonth(d.baseDate)) : null;
+    d.monthsSinceDischarge = (d.mode === 'post' || d.mode === 'keva') ? monthsBetween(d.baseDate, today) : null;
+    var ms = p.service.monthsServed != null ? p.service.monthsServed : monthsServed(p);
+    d.monthsServed = ms;
+    d.kevaMonths = monthsBetween(p.service.dischargeDate, p.service.kevaExitDate);
+    d.grantEligibleByLength = (ms != null && ms >= 12) || p.service.earlyReason === 'medical';
+    d.mimadimExtended = (p.service.continuedKeva || s === 'keva_serving') && (d.kevaMonths != null && d.kevaMonths >= 12);
+    var gender = (p.me.address === 'm' || p.me.address === 'f') ? p.me.address : (p.calc.genderForCalc || '');
+    d.estimate = (root.MomentumKB && root.MomentumKB.estimate) ? root.MomentumKB.estimate(p.service.type, ms, gender) : null;
+    d.reserveActive = ['30-49', '50-99', '100plus'].indexOf(p.reserve.daysSinceOct23) >= 0 ||
+      (p.reserve.daysSinceOct23 === '14-29' && (d.monthsSinceDischarge == null || d.monthsSinceDischarge < 36));
+    d.reserveJobProtection = /^yes/.test(p.reserve.status || '') && ['now', 'lt2m'].indexOf(p.reserve.lastRound) >= 0 && (p.now.status || []).some(function (x) { return /^work_/.test(x); });
+    d.windowYears = (p.groups.lone || d.reserveActive) ? 10 : 5;
+    d.femaleCapNote = gender === 'f' && ms != null && ms > 24;
+    d.urgentHelp = p.living.sleepSafe === 'not_always';
+    d.maybe = computeMaybe(p, d, gender);
+    return d;
+  }
+  function computeMaybe(p, d, gender) {
+    var m = {};
+    var dis = p.service.dischargeDate, cert = p.service.certificate;
+    m.amit = inRange(dis, '2023-10-07', '2025-12-31') ||
+      (afterOrEq(dis, '2026-01-01') && ['gold', 'silver_combat', 'silver'].indexOf(cert) >= 0) ||
+      (p.reserve.status === 'yes_combat' && ['50-99', '100plus'].indexOf(p.reserve.daysSinceOct23) >= 0);
+    m.reserveTaxPoints = p.reserve.status === 'yes_combat' && p.reserve.combat30in2026 === 'yes';
+    m.impact = ['combat', 'support'].indexOf(p.service.type) >= 0 && (p.needs.selected || []).indexOf('money') >= 0;
+    m.mimadim = (p.service.type === 'combat' && cert === 'gold') ||
+      (['gold', 'silver_combat', 'silver', 'bronze'].indexOf(cert) >= 0 && (p.groups.lone || p.groups.oleh || p.groups.tashmash || p.groups.minority));
+    m.mashpiim = ['combat', 'support'].indexOf(p.service.type) >= 0 && ['gold', 'silver_combat', 'silver'].indexOf(cert) >= 0 &&
+      (p.groups.lone || p.groups.tashmash || p.groups.minority || p.groups.ethiopian || p.groups.oleh || p.groups.haredi);
+    m.periphery45 = p.home.priorityArea === true && p.home.registered5of6 !== 'no';
+    m.arnona = ['rent', 'own'].indexOf(p.living.type) >= 0 && d.monthsSinceDischarge != null && d.monthsSinceDischarge <= 4;
+    m.loneRent = p.groups.lone && p.living.type === 'rent' && d.monthsSinceDischarge != null && d.monthsSinceDischarge <= 12;
+    m.niExemption = !(p.now.status || []).some(function (x) { return /^work_/.test(x); }) && d.monthsSinceDischarge != null && d.monthsSinceDischarge <= 2;
+    m.taxRefund = ['no', 'unknown'].indexOf(p.now.taxForm101) >= 0;
+    m.employmentServiceStep = (p.now.status || []).indexOf('job_seeking') >= 0 && ['no', 'didnt_know'].indexOf(p.now.employmentService) >= 0;
+    m.kevaUnemployment = p.service.continuedKeva || (p.service.status === 'keva_serving' && !!p.service.kevaExitDate);
+    m.hatzdaa = (cert && cert !== 'none' && d.monthsSinceDischarge != null && d.monthsSinceDischarge <= 36) || /^yes/.test(p.reserve.status || '');
+    return m;
+  }
+  function todayISO() { try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; } }
+  function firstOfMonth(s) { var p = parseDate(s); if (!p) return null; return p.y + '-' + pad(p.m) + '-' + (p.d != null ? pad(p.d) : '01'); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function daysBetween(a, b) { if (!a || !b) return null; var da = Date.parse(a + 'T00:00:00Z'), db = Date.parse((b || '').length === 7 ? b + '-01T00:00:00Z' : b + 'T00:00:00Z'); if (isNaN(da) || isNaN(db)) return null; return Math.round((db - da) / 86400000); }
+  function inRange(s, a, b) { return s && cmp(s, a) >= 0 && cmp(s, b) <= 0; }
+  function afterOrEq(s, a) { return s && cmp(s, a) >= 0; }
+  function cmp(a, b) { var x = (a || '').slice(0, 7), y = (b || '').slice(0, 7); return x < y ? -1 : x > y ? 1 : 0; }
+
+  // ---- public API ----
+  var API = {
+    get: function () { return clone(ensure()); },
+    set: function (path, value) {
+      if (!validValue(path, value)) { try { if (root.console) root.console.warn('TCProfile: invalid value for ' + path, value); } catch (e) {} return false; }
+      ensure(); setPath(cache, path, value); persist(); return true;
+    },
+    patch: function (obj) {
+      ensure(); var ok = true;
+      Object.keys(obj).forEach(function (path) { if (!validValue(path, obj[path])) { ok = false; try { if (root.console) root.console.warn('TCProfile: invalid value for ' + path, obj[path]); } catch (e) {} return; } setPath(cache, path, obj[path]); });
+      persist(); return ok;
+    },
+    derived: derived,
+    monthsBetween: monthsBetween,
+    on: function (fn) { listeners.push(fn); return function () { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; },
+    attachLegacy: function (P, store) { legacyP = P; legacyStore = store; if (!load()) { var m = buildFromLegacy(); if (m) { cache = m; persist(); } } },
+    syncLegacy: syncLegacy,
+    migrate: function () { if (load()) return cache; var m = buildFromLegacy(); if (m) { cache = m; persist(); } return cache; },
+    clearAll: function () {
+      var keys = ['tc-profile-v2', 'momentum-companion-plus-v1', 'momentum-profile-v1', 'momentum-soldier-journey-v1', 'momentum-business-skills-v1', 'tc-benefits-preparation-v1', 'gtc_H_state'];
+      var ls = LS();
+      keys.forEach(function (k) { try { if (ls) ls.removeItem(k); delete mem[k]; } catch (e) {} });
+      cache = null;
+    },
+    _fresh: fresh, _reset: function () { cache = null; mem = {}; legacyP = null; }
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  if (root) root.TCProfile = API;
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
