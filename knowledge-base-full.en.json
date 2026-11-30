@@ -655,6 +655,96 @@
       "phones": [
         "*5266"
       ]
+    },
+    "engineers_funding": {
+      "title": "Funding for practical-engineer / technician studies",
+      "match": [
+        "practical engineer",
+        "technician",
+        "engineering diploma"
+      ],
+      "summary": "The Division funds 90% of tuition for technician or practical-engineer studies at colleges recognised by the government institute for technological training, per the page's criteria. Window: discharged soldiers and national-service finishers up to 5 years from end of service; lone soldiers and active reservists up to 10 years. Per the page, there is no funding in the third year.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx"
+      ],
+      "phones": []
+    },
+    "mechina_funding": {
+      "title": "Funding for a pre-academic mechina",
+      "match": [
+        "mechina",
+        "pre-academic",
+        "preparatory"
+      ],
+      "summary": "Funding is split by group — not one flat 'full funding for all' — and is conditioned on 80% attendance. Lone soldiers (up to 10 years from discharge at registration): full tuition and living stipend, automatic. Combat soldiers with a gold honor certificate (up to 5 years): full tuition automatic, stipend by socio-economic conditions. Olim (up to 7 years in Israel): full tuition and stipend. Ethiopian-community, minorities and haredi IDF-discharged (up to 5 years): per the table. Active reservists (up to 10 years): by conditions. If eligibility ends mid-continuous mechina, funding continues to the end. Those not eligible may fund it from the deposit.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/TwelveYearsStudies/Pages/PreAcademic.aspx"
+      ],
+      "phones": []
+    },
+    "study_counseling": {
+      "title": "Counseling for studies and employment",
+      "match": [
+        "counseling",
+        "guidance",
+        "advisor",
+        "study counseling"
+      ],
+      "summary": "A free personal counseling session for studies and employment, at municipal youth centres or with the Division's district advisors. In regular service and for NCS volunteers — in the last 3 months before discharge. Discharged soldiers and NCS finishers — up to 5 years from discharge; lone soldiers — up to 10 years. There is also a free online career assessment (Abchonet) for every discharged soldier and NCS finisher, with a report emailed.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Consultation/Pages/default.aspx"
+      ],
+      "phones": []
+    },
+    "external_scholarships": {
+      "title": "External-fund scholarships on the Division site — ISEF, Heseg",
+      "match": [
+        "isef",
+        "heseg",
+        "external scholarship",
+        "fund scholarship"
+      ],
+      "summary": "The Division lists scholarships from external funds (don't mark a personal match). ISEF: a first-degree scholarship, between 23,000 and 28,000 NIS a year per the page, with about 90 hours of activity a year. Heseg (for lone soldiers): recognition as a lone soldier in the IDF (not children of emissaries), at least half the service, full and proper service — males at least 24 months, females at least 12; a first degree at a recognised institution in Israel (not the Open University), priority to combat soldiers.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/Scholarship/Pages/ISEF.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/Scholarship/Pages/HesegFoundation.aspx"
+      ],
+      "phones": []
+    },
+    "amit_program": {
+      "title": "Amit — mental-health program",
+      "match": [
+        "amit",
+        "mental health",
+        "therapy",
+        "counselling sessions"
+      ],
+      "summary": "Amit is a series of 12 therapy sessions (individual or couples), plus workshops and training. Program line *5261. Eligibility groups (per the page, briefly): discharged until 31.12.2025 — reservists who served over 30 days between 7.10.2023 and 31.12.2025, and regular-service discharged in that period; those discharging from 1.1.2026 — reservists in combat-array units at least 50 days since 7.10.2023, regular-service with a gold or silver honor certificate, and further keva groups on the page. Eligibility opens automatically within 14 days of discharge, valid until 31.12.2027. ERAN 1201 remains the first emergency line; Amit is after it. Don't tell a person they are eligible — give the groups and point to the line.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/amit-program.aspx"
+      ],
+      "phones": [
+        "*5261",
+        "1201"
+      ]
+    },
+    "reserve_tax_points": {
+      "title": "Tax credit points for combat reservists, and tax refunds",
+      "match": [
+        "reserve tax points",
+        "4 points",
+        "tax refund",
+        "form 135",
+        "reserve credit points"
+      ],
+      "summary": "Per the 2026 tax-authority leaflet: from 2026, combat-array soldiers who reported for reserve of at least 30 days are entitled to up to 4 credit points in the following year, claimed with an IDF eligibility confirmation on form 101, part H, section 16. Don't compute how many points a person gets. A tax refund can be filed up to 6 years back (e.g. in 2026 for 2020–2025); info centre 02-5656400 or *4954; form 135 with a copy of the discharge certificate (and medical confirmations if the discharge was medical). Don't change 242, 484 or the 22/23-month rule.",
+      "links": [
+        "https://www.gov.il/BlobFolder/guide/guide-to-discharged-soldier/he/Guides_misim-alon-2026-toda-lahyal.pdf"
+      ],
+      "phones": [
+        "02-5656400",
+        "*4954"
+      ]
     }
   }
 }
