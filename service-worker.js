@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v106-journey-singular";
+const CACHE = "tc-v107-might-fit";
 const APP_FILES = [
   "./",
   "./index.html",

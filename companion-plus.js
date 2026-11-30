@@ -826,7 +826,7 @@
     const details = h('details', {class: 'plus-card plus-right plus-right-fold', 'data-right': c.id},
       h('summary', {class: 'plus-right-sum'}, (RIGHT_ILLU[c.id] ? illu(RIGHT_ILLU[c.id], 44, 'plus-right-illu') : icon((RIGHT_ICON[c.id] || ['info'])[0], 'plus-right-ico topic-' + ((RIGHT_ICON[c.id] || [, 'tasks'])[1]))),
         h('span', {class: 'plus-right-head'}, h('strong', {}, c.title), h('small', {}, key || (first.length > 70 ? first.slice(0, 68) + '…' : first)),
-          forMe(c) ? h('span', {class: 'plus-for-me'}, tr('For you: ', 'מתאים לך: ') + forMe(c)) : null),
+          forMe(c) ? h('span', {class: 'plus-for-me'}, tr('Might fit, if: ', 'אולי מתאים, אם: ') + forMe(c)) : null),
         icon('chevron', 'plus-right-chev')));
     const box = h('div', {class: 'plus-right-body'});
     details.append(box);
