@@ -396,5 +396,125 @@
     "Amounts change — always check the official site.",
     "Tax credit points are not automatic — you must ask your employer for them."
   ],
-  "grant_vs_deposit": "The discharge grant is free money transferred to your bank account and can be used for any purpose (including a trip). The personal deposit is savings meant for approved purposes (studies, professional courses, driving, business, apartment, marriage) in the first 5 years, and then becomes free to use."
+  "grant_vs_deposit": "The discharge grant is free money transferred to your bank account and can be used for any purpose (including a trip). The personal deposit is savings meant for approved purposes (studies, professional courses, driving, business, apartment, marriage) in the first 5 years, and then becomes free to use.",
+  "extra_topics": {
+    "btl_appeal": {
+      "title": "Appealing a National Insurance decision",
+      "match": [
+        "appeal",
+        "labor court",
+        "national insurance",
+        "legal aid"
+      ],
+      "summary": "Appeal a National Insurance (BTL) decision to the regional labor court within 12 months of the decision being delivered. Without representation you may file at any labor court and it is forwarded to the competent one. Free legal aid is available from the Ministry of Justice legal-aid bureaus by area; the district decides whether to grant it and its scope — not automatic. Courts info centre: 077-270-3333 or *3852.",
+      "links": [
+        "https://www.btl.gov.il/benefits/%D7%A2%D7%A8%D7%A2%D7%95%D7%A8%20%D7%A2%D7%9C%20%D7%94%D7%97%D7%9C%D7%98%D7%95%D7%AA%20%D7%94%D7%9E%D7%95%D7%A1%D7%93%20%D7%9C%D7%91%D7%99%D7%98%D7%95%D7%97%20%D7%9C%D7%90%D7%95%D7%9E%D7%99/Pages/%D7%A1%D7%99%D7%95%D7%A2%20%D7%9E%D7%A9%D7%A4%D7%98%D7%99.aspx"
+      ],
+      "phones": [
+        "077-270-3333",
+        "*3852"
+      ]
+    },
+    "unemployment_submit": {
+      "title": "Unemployment benefit — deadline and documents",
+      "match": [
+        "unemployment",
+        "claim",
+        "employment service",
+        "payslips",
+        "submit"
+      ],
+      "summary": "Register at the Employment Service as early as possible once work stops — registering and attending are a condition. File the claim and documents within 12 months of your first attendance; filing later pays only for the 12 months before filing, and only if you were eligible then. File within the time even if some documents are missing. Possible documents: last 6 months' payslips plus an employer letter on the reason and date work stopped; discharge certificate (if discharged in the last 1.5 years); confirmation from the national-service body; training-referral confirmation. Don't ask the user to gather documents and don't assume everyone needs all of them.",
+      "links": [
+        "https://www.btl.gov.il/benefits/Unemployment/Pages/submit.aspx"
+      ],
+      "phones": []
+    },
+    "reserve_pay": {
+      "title": "Reserve-duty pay",
+      "match": [
+        "reserve",
+        "reserve pay",
+        "miluim"
+      ],
+      "summary": "Reserve pay is the daily wage plus 40%. An employee's daily wage is the gross of the 3 months before service divided by 90 — don't compute it for the person. A student in higher education, someone not working, or someone earning below minimum wage: the daily wage is figured at 328.76 NIS (from 01.01.2026). A self-employed person who usually gets automatic payment from IDF data and didn't receive it within 3 weeks of the end of service files a personal claim at a BTL branch with the military confirmation (form 3010).",
+      "links": [
+        "https://www.btl.gov.il/benefits/Reserve_Service/Pages/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%94%D7%A7%D7%A6%D7%91%D7%94.aspx"
+      ],
+      "phones": []
+    },
+    "employment_committee": {
+      "title": "Employment committee — protecting a reservist's job",
+      "match": [
+        "employment committee",
+        "dismissal",
+        "layoff",
+        "unpaid leave",
+        "reservist",
+        "fired",
+        "dismiss"
+      ],
+      "summary": "An employer who wants to dismiss a reservist during service, or cut scope/income including unpaid leave during the protection period, needs a committee permit. Under the 1949 law dismissal because of reserve service is forbidden; if service exceeds two days the ban also covers the 30 days after discharge, except by committee permit. Committees sit in Jerusalem, Tel Aviv (Kiryat Ono), Haifa and Be'er Sheva. A decision may be appealed to the regional labor court within 20 days of notice, only in the district where the workplace actually is. Department line: *5266.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/employment.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ]
+    },
+    "hazdaa_club": {
+      "title": "BeHatzdaa club",
+      "match": [
+        "behatzdaa",
+        "club",
+        "club benefits"
+      ],
+      "summary": "The BeHatzdaa club, set up by the Division and IDF manpower, offers honorably-discharged soldiers and active reservists subsidised culture, leisure and welfare, including for family. From 15.10.2017 benefit payments are only via the club's credit card, given free. For membership eligibility call the IDF on 1111. Service line: 072-2585685, Sun–Thu 9:00–17:00. More on the 'discharge with honor' certificate: Sha'ar LaAtid WhatsApp 03-7374789 or atid@digital.idf.il. Don't say every discharged soldier is a member.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/hazdaaClub.aspx"
+      ],
+      "phones": [
+        "1111",
+        "072-2585685",
+        "03-7374789"
+      ]
+    },
+    "income_support": {
+      "title": "Income support for discharged soldiers",
+      "match": [
+        "income support",
+        "benefit",
+        "no income"
+      ],
+      "summary": "Someone not working or on a low income (up to 3,654 NIS/month) is advised to check eligibility for income support; if married, the spouse must also meet the conditions; BTL has a calculator. Not eligible: under 20 (except special cases), a student at an institution granting a certificate, a yeshiva student, a kibbutz/collective-moshav member, or an owner/user of a vehicle (incl. motorcycle) worth over 46,138. The claim is from the month of filing, not retroactive, and you must register as a job-seeker. Amounts for ages 20–24 (from 01.01.2026): single reporting to the employment service 1,661; single exempt from reporting 2,076. Eligibility starts the month after the discharge month, provided you registered that month. Don't say everyone is eligible and don't compute.",
+      "links": [
+        "https://www.btl.gov.il/benefits/Income_support/Pages/SolidersCoronaHh.aspx"
+      ],
+      "phones": []
+    },
+    "minimum_wage": {
+      "title": "Minimum wage (general work fact, not a discharge benefit)",
+      "match": [
+        "minimum wage"
+      ],
+      "summary": "National Insurance minimum-wage figures, age 18+, from 01.04.2026: monthly 6,443.85 NIS; daily (6-day week) 257.75; daily (5-day week) 297.4; hourly (186 hours) 34.64; hourly (182 hours) 35.4. This is a general labor-law fact, not a discharge benefit. Don't compute for the person and don't add youth or disability rates.",
+      "links": [
+        "https://www.gov.il/he/pages/minimum-wage"
+      ],
+      "phones": []
+    },
+    "abchonet": {
+      "title": "Abchonet — career assessment",
+      "match": [
+        "abchonet",
+        "assessment",
+        "career assessment"
+      ],
+      "summary": "Abchonet is a free online career assessment in the personal area. Eligible: discharged soldiers and national-service finishers up to 5 years from discharge, lone soldiers up to 10. It takes about 45 minutes, once only, and results come by email within a business day (if not within 24 hours, technical support). Results are stored by the company and advisors see them only if the person books counseling. Don't send assessment results to the AI. Technical support: support@keinan-sheffy.co.il, Sun–Thu 8:00–17:00, Fri 8:00–13:00.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Career-Assessment-Platform.aspx"
+      ],
+      "phones": []
+    }
+  }
 }

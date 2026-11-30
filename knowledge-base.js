@@ -297,6 +297,11 @@
     if (o.topic === 'travel') topics.add('travel');
     if (o.topic === 'support' || o.topic === 'family') topics.add('emotional');
     const parts = [];
+    // Verified extra topics: include only the records whose keywords match this message, so the chat
+    // has the real facts (amounts, phones, links) without bloating the context or dropping a section.
+    const extra = D().extra_topics || {}, lc = text.toLowerCase();
+    const extraHit = Object.keys(extra).filter(k => (extra[k].match || []).some(w => lc.includes(String(w).toLowerCase()))).slice(0, 3);
+    if (extraHit.length) { const picked = {}; extraHit.forEach(k => { picked[k] = extra[k]; }); parts.push({extra_topics: picked}); }
     if (topics.has('money')) parts.push({rights_and_benefits: D().rights_and_benefits, grant_vs_deposit: D().grant_vs_deposit});
     if (topics.has('studies')) parts.push({studies: D().studies, personal_deposit_uses: D().rights_and_benefits && D().rights_and_benefits.personal_deposit && D().rights_and_benefits.personal_deposit.approved_uses});
     if (topics.has('work')) parts.push({work_and_career: D().work_and_career, preferred_work_grant: D().rights_and_benefits && D().rights_and_benefits.preferred_work_grant, tax_credit_points: D().rights_and_benefits && D().rights_and_benefits.tax_credit_points, skills_translation_examples: D().skills_translation_examples});
