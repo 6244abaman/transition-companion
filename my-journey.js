@@ -372,6 +372,9 @@
     if(!records.length)return empty(root,T()["empty"+(type==="cvs"?"CVs":type==="education"?"Education":type==="goals"?"Goals":"Actions")]);
     records.forEach(x=>{
       const card=e("div","record");
+      // Clicking anywhere on the card (except an actual control) opens the editor, not only the pencil.
+      card.style.cursor="pointer";
+      card.addEventListener("click",ev=>{if(ev.target.closest("button,a,input,select,textarea"))return;openEditor(type,x);});
       const row=e("div","heading");row.append(e("h3",null,x.title),
         pill(T()[STATUS_LABELS[x.status]],x.status==="done"||x.status==="achieved"||x.status==="completed"));
       card.appendChild(row);

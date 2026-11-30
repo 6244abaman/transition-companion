@@ -714,7 +714,9 @@
     const m = monthsSinceDischarge(), out = [], add = (en, he_) => out.push(tr(en, he_));
     const J = journey(), titles = new Set(J ? J.actions.map(a => a.title) : []);
     if (!P.dischargeMonth && !P.notDischarged) add('Add my discharge month to get my personal dates', 'להוסיף את חודש השחרור כדי לקבל מועדים אישיים');
-    if (m !== null && m < 2) { add('Check the grant reached my account', 'לבדוק שהמענק הגיע לחשבון'); add('Give form 101 to my employer for tax points', 'למסור טופס 101 למעסיק בשביל נקודות זיכוי'); }
+    // The grant can take up to 60 days, so only suggest checking it arrived once that window has passed.
+    if (m !== null && m >= 2) add('Check the grant reached my account', 'לבדוק שהמענק הגיע לחשבון');
+    if (P.pressing === 'work') add('If you start working, give form 101 for tax points', 'אם מתחילים לעבוד — למסור טופס 101 לנקודות זיכוי');
     if (P.lone) add('Check the extra benefits for lone soldiers', 'לבדוק את ההטבות הנוספות לחייל בודד');
     if (P.pressing === 'studies') add('Check Mimadim eligibility in the personal area', 'לבדוק זכאות לממדים באזור האישי');
     if (P.pressing === 'work' || (m !== null && m >= 1)) add('Check preferred-work eligibility', 'לבדוק זכאות לעבודה מועדפת');
@@ -1328,6 +1330,14 @@
         const greet = h('p', {class: 'plus-wiz-greet', 'aria-live': 'polite'}, D.name ? tr('Nice to meet you, ' + D.name + '!', 'נעים להכיר, ' + D.name + '!') : '');
         const sun = h('div', {class: 'plus-wiz-sun', 'aria-hidden': 'true'}); sun.innerHTML = '<svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="wzS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC36B"/><stop offset="1" stop-color="#FF7A4D"/></linearGradient><radialGradient id="wzG"><stop offset="0" stop-color="#FFC36B" stop-opacity=".55"/><stop offset="1" stop-color="#FFC36B" stop-opacity="0"/></radialGradient><clipPath id="wzC"><rect width="320" height="118"/></clipPath></defs><circle class="wz-glow" cx="222" cy="52" r="70" fill="url(#wzG)"/><g clip-path="url(#wzC)"><circle class="wz-sun" cx="222" cy="50" r="22" fill="url(#wzS)"/></g><path d="M0 118 72 64l30 26 38-46 52 52 26-22 102 44Z" fill="#2F5A46"/><path d="M140 44l-14 18 8-4 6 6 6-6 8 3" fill="none" stroke="#F5F1E9" stroke-width="2.2" stroke-linejoin="round"/><path d="M0 118h320" stroke="#1B3529" stroke-width="3"/></svg>';
         const lang = S.lang === 'he' ? 'he' : 'en';
+        // Editing existing details: a short form, no discharge blessing or welcome.
+        if (P.onboarded) {
+          return [
+            h('h1', {class: 'plus-wiz-title'}, tr('Edit your details', 'עריכת פרטים')),
+            h('p', {class: 'plus-wiz-sub'}, tr('Change anything you like. Everything else stays as it is.', 'אפשר לשנות כל דבר. כל השאר יישאר כפי שהוא.')),
+            h('label', {class: 'plus-wiz-label', for: 'plusName'}, tr('What should I call you?', 'איך לקרוא לך?')), name, greet,
+            nav(tr('Next', 'הבא'))];
+        }
         return [sun,
           h('h1', {class: 'plus-wiz-title plus-wiz-display'}, tr('Thank you for your service. Truly.', 'תודה על השירות. באמת.')),
           h('p', {class: 'plus-wiz-sub'}, tr('On behalf of everyone your service protected, here and everywhere: thank you. What you gave in these years is not something to take for granted.', 'בשם כל מי שהשירות שלך שמר עליו, כאן ובכל מקום: תודה. מה שנתת בשנים האלה לא מובן מאליו.')),
