@@ -8,8 +8,8 @@
     const {h, btn, tr, he, illu, P, store, toast, showPage, aiText, Journey} = ctx;
     const ACCENT = '#1F3A5F', ACCENT2 = '#2E6B8A', GREY = '#55606A';
 
-    const blank = () => ({lang: he() ? 'he' : 'en', first: '', last: '', phone: '', email: '', city: '', linkedin: '', headline: '', summary: '',
-      milRole: '', milFrom: '', milTo: '', story: '', people: '', systems: '', results: '', bullets: [], jobs: '', education: '', skills: '', computer: '', languages: '', extra: '', refs: true, jobAd: ''});
+    const blank = () => ({lang: he() ? 'he' : 'en', first: (P && P.name) ? String(P.name).slice(0, 30) : '', last: '', phone: '', email: '', city: '', linkedin: '', headline: '', summary: '',
+      milRole: '', milFrom: '', milTo: '', story: '', people: '', systems: '', results: '', bullets: [], jobs: '', education: '', skills: '', computer: '', languages: '', extra: '', refs: false, jobAd: ''});
     const cv = () => { if (!P.cv || typeof P.cv !== 'object') P.cv = blank(); const b = blank(); for (const k in b) if (P.cv[k] === undefined) P.cv[k] = b[k]; if (!Array.isArray(P.cv.bullets)) P.cv.bullets = []; return P.cv; };
     let step = 0;
 
@@ -38,7 +38,9 @@
       [W('תרגילים'), 'אימונים מעשיים'],
       [W('שמירות'), 'משמרות אבטחה'],
       [W('חיילים'), 'אנשים'],
-      [W('לוחמים'), 'אנשי צוות']
+      [W('לוחמים'), 'אנשי צוות'],
+      [W('חי"?ר'), 'כוחות קרקעיים'],
+      [W('נשק'), 'ציוד מבצעי']
     ];
     const JARGON_EN = [[/\bsquad leader\b/gi, 'team leader'], [/\bplatoon\b/gi, 'team'], [/\bcompany\b/gi, 'unit'], [/\bbattalion\b/gi, 'organisation of several hundred people'],
       [/\bsoldiers\b/gi, 'people'], [/\bmission(s)?\b/gi, 'project$1'], [/\bdrills\b/gi, 'hands-on training'], [/\bguard duty\b/gi, 'security shifts'], [/\boperational\b/gi, 'operations']];
@@ -219,7 +221,7 @@
         [bl.length >= 3 && bl.length <= 7, tr('3–6 clear service lines', '3–6 שורות שירות ברורות')],
         [/\d/.test(all), tr('At least one real number (people, hours, results)', 'לפחות מספר אמיתי אחד (אנשים, שעות, תוצאות)')],
         [!jargonFound(all).length, tr('No military jargon', 'בלי ז׳רגון צבאי')],
-        [H ? !/(^|\s)(הובלתי|ניהלתי|עבדתי|הדרכתי|טיפלתי)(\s|$)/.test(all) : !/(^|\.\s*)I\s/.test(all), tr('Professional style (no "I did")', 'סגנון מקצועי (בלי "עשיתי")')],
+        [H ? !/(^|\s)(הובלתי|ניהלתי|עבדתי|הדרכתי|טיפלתי|הייתי|היית|הייתה|אחראי היית|עשיתי)(\s|$)/.test(all) : !/(^|\.\s*)I\s/.test(all), tr('Professional style (no "I did")', 'סגנון מקצועי (בלי "עשיתי")')],
         [splitList(c.skills).length >= 3, tr('At least 3 skills', 'לפחות 3 כישורים')]
       ];
       const ok = items.filter(x => x[0]).length;
