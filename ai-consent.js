@@ -66,7 +66,7 @@
     // Check again immediately before dispatch: withdrawal or scope changes while awaiting consent block it.
     if(start!==generation||!valid(id)||id!==identity(destination,provider))throw canceled();
     const controller=new AbortController();active.add(controller);let sent=false;
-    const timer=setTimeout(()=>controller.abort(),25000);
+    const timer=setTimeout(()=>controller.abort(),45000);
     try{
       const result=root.fetch(destination,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});sent=true;
       if(options.userMessageId){const s=read();if(s.lastMessageId!==options.userMessageId){s.lastMessageId=options.userMessageId;s.count=(s.count||0)+1;write(s);if(s.count%100===0)reminder(l);}}
