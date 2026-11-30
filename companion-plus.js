@@ -1753,42 +1753,50 @@
     function root() {
       let r = $('mgRoot');
       if (!r) {
-        r = h('div', {id: 'mgRoot', class: 'mg-root', 'aria-hidden': 'false'});
-        r.innerHTML = '<div id="mgOverlay" class="mg-overlay"></div><div id="mgSpot" class="mg-spot" aria-hidden="true"></div>';
+        r = h('div', {id: 'mgRoot', class: 'mg-root' + (anim() ? ' mg-anim' : ''), 'aria-hidden': 'false'});
+        // Four constant-grey strips frame a clear "hole"; moving the hole glides, so the dim never flashes.
+        // A transparent catcher over everything keeps the spotlit element non-interactive. A soft ring outlines the hole.
+        r.innerHTML =
+          '<div id="mgDimT" class="mg-dim"></div><div id="mgDimB" class="mg-dim"></div>' +
+          '<div id="mgDimL" class="mg-dim"></div><div id="mgDimR" class="mg-dim"></div>' +
+          '<div id="mgRing" class="mg-ring" aria-hidden="true"></div>' +
+          '<div id="mgCatch" class="mg-catch"></div>';
         document.body.appendChild(r);
+        if (anim()) { r.style.opacity = '0'; requestAnimationFrame(() => { r.style.opacity = '1'; }); }
       }
       return r;
     }
-    // target is {node:Element} for a spotlight, or {center:true} for a middle-of-screen card.
+    // target is {node:Element} for a spotlight, or {center:true} for a middle-of-screen card (hole collapses, whole screen dims).
     function place(target) {
-      const spot = $('mgSpot'), pop = $('mgPop');
-      if (!spot || !pop) return;
+      const T = $('mgDimT'), B = $('mgDimB'), L = $('mgDimL'), R = $('mgDimR'), ring = $('mgRing'), pop = $('mgPop');
+      if (!T || !pop) return;
       const vw = window.innerWidth, vh = window.innerHeight, pad = 8, gap = 12, margin = 12;
-      if (target.center || !target.node) {
-        spot.style.display = 'none';
-        pop.style.maxWidth = Math.min(360, vw - 24) + 'px';
-        const pr = pop.getBoundingClientRect();
+      let hx, hy, hw, hh, haveNode = target.node && !target.center;
+      if (haveNode) {
+        const rect = target.node.getBoundingClientRect();
+        hx = Math.max(0, rect.left - pad); hy = Math.max(0, rect.top - pad);
+        hw = Math.min(vw - hx, rect.width + pad * 2); hh = Math.min(vh - hy, rect.height + pad * 2);
+        if (hw <= 1 || hh <= 1 || rect.bottom < 0 || rect.top > vh) haveNode = false; // off-screen / collapsed → treat as centre
+      }
+      if (!haveNode) { hx = vw / 2; hy = vh / 2; hw = 0; hh = 0; } // collapsed hole = full dim
+      const setBox = (elm, t, l, w, hgt) => { elm.style.top = t + 'px'; elm.style.left = l + 'px'; elm.style.width = Math.max(0, w) + 'px'; elm.style.height = Math.max(0, hgt) + 'px'; };
+      setBox(T, 0, 0, vw, hy);
+      setBox(B, hy + hh, 0, vw, vh - (hy + hh));
+      setBox(L, hy, 0, hx, hh);
+      setBox(R, hy, hx + hw, vw - (hx + hw), hh);
+      if (ring) { setBox(ring, hy, hx, hw, hh); ring.style.opacity = haveNode ? '1' : '0'; }
+      // Position the card: under the element if it fits, else above, else centred; always kept on-screen.
+      pop.style.maxWidth = Math.min(haveNode ? 340 : 360, vw - 24) + 'px';
+      const pr = pop.getBoundingClientRect();
+      if (!haveNode) {
         pop.style.top = Math.max(margin, (vh - pr.height) / 2) + 'px';
         pop.style.left = Math.max(margin, (vw - pr.width) / 2) + 'px';
         return;
       }
-      const rect = target.node.getBoundingClientRect();
-      spot.style.display = 'block';
-      spot.style.top = (rect.top - pad) + 'px';
-      spot.style.left = (rect.left - pad) + 'px';
-      spot.style.width = (rect.width + pad * 2) + 'px';
-      spot.style.height = (rect.height + pad * 2) + 'px';
-      pop.style.maxWidth = Math.min(340, vw - 24) + 'px';
-      const pr = pop.getBoundingClientRect();
-      const below = rect.bottom + gap, above = rect.top - gap - pr.height;
-      let top;
-      if (below + pr.height + margin <= vh) top = below;          // prefer under the element
-      else if (above >= margin) top = above;                      // else above it
-      else top = Math.max(margin, Math.min(vh - pr.height - margin, below)); // else clamp, don't leave screen
-      let left = rect.left + rect.width / 2 - pr.width / 2;
-      left = Math.max(margin, Math.min(left, vw - pr.width - margin));
-      pop.style.top = top + 'px';
-      pop.style.left = left + 'px';
+      const below = hy + hh + gap, above = hy - gap - pr.height;
+      let top = (below + pr.height + margin <= vh) ? below : (above >= margin ? above : Math.max(margin, Math.min(vh - pr.height - margin, below)));
+      let left = Math.max(margin, Math.min(hx + hw / 2 - pr.width / 2, vw - pr.width - margin));
+      pop.style.top = top + 'px'; pop.style.left = left + 'px';
     }
     function render() {
       if (!active) return;
@@ -1797,7 +1805,6 @@
       let pop = $('mgPop');
       if (!pop) { pop = h('div', {id: 'mgPop', class: 'mg-pop', role: 'dialog', 'aria-modal': 'true', 'aria-live': 'polite'}); r.appendChild(pop); }
       pop.dir = he() ? 'rtl' : 'ltr';
-      pop.classList.toggle('mg-anim', anim());
       const last = active.i >= total - 1;
       pop.replaceChildren(
         h('p', {class: 'mg-count'}, tr((active.i + 1) + ' of ' + total, (active.i + 1) + ' מתוך ' + total)),
@@ -1808,18 +1815,19 @@
             active.i > 0 ? btn(tr('Back', 'הקודם'), () => go(-1), 'mg-back') : null,
             btn(last ? tr('Done', 'סיום') : tr('Next', 'הבא'), () => last ? end('done') : go(1), 'mg-next')))
       );
-      // Show the card centred straight away; hide the old spotlight while the screen changes.
-      const spot = $('mgSpot'); if (spot) spot.style.display = 'none';
-      place({center: true});
-      // Take the step to the screen it belongs on (home / a page / the chat view), then settle and point at it.
+      // Cross-fade the card: fade out, move the spotlight + card while hidden, fade back in. No snapping.
+      r.classList.add('mg-busy');
+      // Take the step to the screen it belongs on (home / a page / the chat view).
       if (step.screen) { try { step.screen(); } catch (_) {} }
-      const wait = step.settle != null ? step.settle : (anim() ? 360 : 140);
+      if (step.center) place({center: true}); // collapse the hole right away so the screen swap happens under a full, steady dim
+      const wait = step.settle != null ? step.settle : (anim() ? (step.center ? 380 : 230) : (step.center ? 120 : 80));
       clearTimeout(active.t);
       active.t = setTimeout(() => {
         if (!active) return;
         const node = step.center ? null : (step.find ? el(step.find) : null);
         if (node) { try { node.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'auto'}); } catch (_) {} }
-        requestAnimationFrame(() => requestAnimationFrame(() => { if (active) place(node ? {node} : {center: true}); }));
+        place(node ? {node} : {center: true}); // spotlight glides to the target
+        requestAnimationFrame(() => { if (active) r.classList.remove('mg-busy'); }); // card fades in at its new spot
       }, wait);
     }
     function go(delta) { if (!active) return; clearTimeout(active.t); active.i = Math.max(0, Math.min(active.steps.length - 1, active.i + delta)); render(); }
@@ -1827,7 +1835,11 @@
       if (!active) return;
       clearTimeout(active.t);
       const done = active.onEnd; active.cleanup(); active = null;
-      const r = $('mgRoot'); if (r) r.remove();
+      const r = $('mgRoot');
+      if (r) {
+        if (anim()) { r.style.opacity = '0'; setTimeout(() => { if ($('mgRoot') === r) r.remove(); }, 200); } // fade out, then go
+        else r.remove();
+      }
       try { if (done) done(reason); } catch (_) {}
     }
     function start(steps, onEnd) {
@@ -1838,7 +1850,7 @@
       window.addEventListener('resize', onMove, true);
       active = {steps, i: 0, onEnd, cleanup() { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onMove, true); }};
       // Overlay click never closes the tour (it just sits there).
-      root().querySelector('#mgOverlay').addEventListener('click', e => e.stopPropagation());
+      root().querySelector('#mgCatch').addEventListener('click', e => e.stopPropagation());
       render();
       return true;
     }

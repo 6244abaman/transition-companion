@@ -403,9 +403,13 @@ body:has(#companionHomeHub:not([hidden])) .plus-lang { display:inline-flex; orde
 :root { --mg-dim: rgba(28,34,30,.55); }
 html[data-theme="dark"] { --mg-dim: rgba(6,10,9,.66); }
 .mg-root { position:fixed; inset:0; z-index:2147483000; }
-.mg-overlay { position:fixed; inset:0; background:transparent; } /* catches clicks so the spotlit element is not interactive */
-.mg-spot { position:fixed; border-radius:14px; box-shadow:0 0 0 9999px var(--mg-dim); outline:2px solid var(--plus-accent); outline-offset:0; pointer-events:none; }
-.mg-spot.mg-anim, .mg-pop.mg-anim { transition:top .22s ease, left .22s ease, width .22s ease, height .22s ease; }
+.mg-root.mg-anim { transition:opacity .2s ease; }
+.mg-dim { position:fixed; background:var(--mg-dim); pointer-events:none; } /* four strips frame a clear hole */
+.mg-catch { position:fixed; inset:0; background:transparent; } /* blocks clicks so the spotlit element is not interactive */
+.mg-ring { position:fixed; border-radius:14px; outline:2px solid var(--plus-accent); outline-offset:0; pointer-events:none; opacity:0; }
+.mg-anim .mg-dim, .mg-anim .mg-ring { transition:top .26s ease, left .26s ease, width .26s ease, height .26s ease, opacity .2s ease; }
+.mg-anim .mg-pop { transition:opacity .16s ease; }
+.mg-root.mg-busy .mg-pop { opacity:0; } /* hidden while the spotlight glides, then faded back in */
 .mg-pop { position:fixed; top:0; left:0; width:min(340px,calc(100vw - 24px)); box-sizing:border-box;
   background:var(--surface,#fff); color:var(--ink,#17201B); border:1px solid var(--line,#D8CBB4);
   border-radius:var(--mr-m); box-shadow:0 18px 48px rgba(23,32,27,.30); padding:14px 16px; font:inherit; }
