@@ -138,14 +138,18 @@
         H ? 'You are a senior Israeli career counsellor who writes CVs for discharged IDF soldiers. Write in natural, professional Hebrew.' : 'You are a senior career counsellor who writes CVs for discharged Israeli soldiers. Write in natural, professional English.',
         'HARD RULES: Never invent experience, numbers, ranks, dates, employers, courses, tools or achievements. Use only facts in the input. If a strong bullet needs a number that was not given, do not add one, instead add a short question to "questions".',
         'Translate every military term and acronym into plain civilian language an HR recruiter understands. No classified or unit-identifying detail.',
+        'Never output unit names or numbers, operation names, locations, weapons or system names, operational numbers, casualties, medical or mental-health information, or anything classified, even if present in the input.',
+        'If you see a placeholder like [הוסר], do not try to guess what was removed. Do not claim official equivalence between military and civilian roles or certifications.',
         H ? 'Hebrew style: action nouns, not first person (הובלת צוות של 12 אנשים, not הובלתי).' : 'English style: start each bullet with a strong past-tense verb, no "I".',
         'Bullets: one line each, Action + context + result (only real results), 3-6 bullets, most relevant to the target job first.',
         'Summary: 2-3 lines, who I am + strongest proven strengths + what job I want. No clichés like "hard-working team player" without evidence.',
         c.jobAd ? 'Tailor wording to the job ad: reuse its keywords only where the facts truly match; list matching skills first.' : '',
         'Return ONLY valid JSON: {"headline":"civilian job title","role":"civilian name for the military role","summary":"...","bullets":["..."],"skills":["up to 8, only supported by the input"],"tips":["2-4 concrete improvements"],"questions":["0-3 questions asking for real numbers or facts"]}'
       ].filter(Boolean).join('\n');
-      const prompt = ['Target role: ' + (c.headline || 'not given'), 'Military role: ' + (c.milRole || ''), 'Years: ' + [c.milFrom, c.milTo].filter(Boolean).join('-'), 'People led: ' + (c.people || 'not given'),
-        'Systems/equipment/processes: ' + (c.systems || 'not given'), 'Results: ' + (c.results || 'not given'), 'Free story: ' + (c.story || ''), 'Current bullets: ' + c.bullets.filter(Boolean).join(' | '),
+      // Redactor (§25.2): strip block/private details on-device before anything is sent to the AI. Guarded.
+      const rd = s => { try { return (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available()) ? (window.MomentumMil.redact(String(s == null ? '' : s)).text || '') : (s == null ? '' : String(s)); } catch (_) { return s == null ? '' : String(s); } };
+      const prompt = ['Target role: ' + (c.headline || 'not given'), 'Military role: ' + (rd(c.milRole) || ''), 'Years: ' + [c.milFrom, c.milTo].filter(Boolean).join('-'), 'People led: ' + (c.people || 'not given'),
+        'Systems/equipment/processes: ' + (rd(c.systems) || 'not given'), 'Results: ' + (rd(c.results) || 'not given'), 'Free story: ' + rd(c.story), 'Current bullets: ' + c.bullets.filter(Boolean).map(rd).join(' | '),
         'Civilian jobs: ' + (c.jobs || 'none'), (window.MomentumProfile && window.MomentumProfile.aiSummary()) || '', 'Education: ' + (c.education || ''), 'Skills: ' + (c.skills || ''), 'Current summary: ' + (c.summary || ''), c.jobAd ? 'Job ad:\n' + c.jobAd.slice(0, 2500) : ''].join('\n');
       aiState = {busy: true, error: '', mode}; suggestion = null; paint();
       scrollToSel('.cv-ai-loading');
@@ -301,7 +305,7 @@
             c.bullets = c.bullets.map(b => pro(civilian(b))); const add = localBullets(c).filter(b => !c.bullets.includes(b)); c.bullets.push(...add); if (!add.length) toast(tr('Add a few details first', 'כדאי להוסיף קודם כמה פרטים')); store(); paintBullets(); refreshPreview(); checkJargon(); }, 'plus-btn primary'),
           P.infoOnly ? null : aiBtn(tr('Write it better with AI ✨', 'ה-AI ינסח לי יותר טוב ✨'), 'service', 'plus-btn cv-ai-btn')),
         aiPanel(), suggestionCard(), warn, milBox,
-        (() => { const M = window.MomentumProfile; const sug = M ? M.cvBullets().map(b => pro(civilian(b))).filter(b => !c.bullets.includes(b)) : [];
+        (() => { const M = window.MomentumProfile; const rdp = b => { try { return (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available()) ? (window.MomentumMil.redact(String(b || '')).text || b) : b; } catch (_) { return b; } }; const sug = M ? M.cvBullets().map(b => pro(civilian(rdp(b)))).filter(b => b && !c.bullets.includes(b)) : [];
           let rated = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); rated = a && a.answers ? Object.keys(a.answers).length : 0; } catch (_) {}
           const link = rated ? null : h('a', {class: 'cv-from-profile cv-skills-link', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, h('b', {}, tr('Not sure what to write?', 'לא בטוח מה לכתוב?')), h('small', {}, tr('The 5-minute strengths check turns your service into ready CV lines', 'שאלון החוזקות (5 דקות) הופך את השירות לשורות מוכנות לקורות חיים')));
           if (!sug.length) return link;

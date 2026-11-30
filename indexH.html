@@ -1698,10 +1698,19 @@ async function retryLiveAI(){
   }finally{sendingUserMessage=false;}
 }
 let sendingUserMessage = false, lastSentText = "", lastSentAt = 0;
-async function sendUser(text){
+async function sendUser(text, milOpts){
   if(sendingUserMessage)return;
   text = (text||"").trim();
   if (!text) return;
+  // Military→civilian pre-send check (§25.7). Guarded: no module ⇒ sends as before.
+  try {
+    if (!(milOpts&&milOpts.bypassMil) && window.MomentumMilUI && window.MomentumMilUI.available()) {
+      const intercepted = window.MomentumMilUI.chatGuard(text, S.lang,
+        t => sendUser(t, {bypassMil:true}),
+        t => sendUser(t, {bypassMil:true}));
+      if (intercepted) return;
+    }
+  } catch(_){}
   // A double tap must not send the same text twice.
   const now=Date.now();
   if(lastSentText===text&&now-lastSentAt<600)return;

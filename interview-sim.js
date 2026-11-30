@@ -104,6 +104,13 @@
     function analyse(ans, q) {
       const t = String(ans || '').trim(), n = words(t).length, out = [], kind = kindOf(q || {}), [lo, hi] = LEN[kind] || [30, 170];
       const add = (ok, en, he_, fix_en, fix_he, weight) => out.push({ok, w: weight || 1, text: tr(en, he_), fix: ok ? '' : tr(fix_en, fix_he)});
+      // Sensitive details to keep out of an interview answer (§26.8). Guarded.
+      try {
+        if (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available()) {
+          const sens = window.MomentumMil.detect(t, {jargon: false, fallback: false}).filter(f => f.severity === 'block' || f.severity === 'private');
+          if (sens.length) add(false, 'Nothing better left unsaid', 'בלי פרטים שעדיף לא לספר', 'Some of this (location/unit/weapon/medical) is better kept out of an interview. Say what you did, not the operational detail.', 'חלק מזה (מיקום/יחידה/נשק/רפואי) עדיף לא להגיד בראיון. לספר מה עשית, לא את הפרט המבצעי.', 2);
+        }
+      } catch (_) {}
       // 1. content that THIS question needs
       if (kind === 'intro') { add(T.goal.test(t), 'Ends with what you are looking for', 'סוגר במה שאתה מחפש', 'Finish with one sentence: what you want now and why this place.', 'לסיים במשפט אחד: מה אתה מחפש עכשיו ולמה דווקא כאן.', 2); add(/\d|שירת|בצבא|בשירות|השירות|army|service|served/i.test(t) || has(t, JARGON).length > 0, 'Mentions your service briefly', 'מזכיר את השירות בקצרה', 'Add one sentence about what you did in service, in civilian words.', 'להוסיף משפט אחד על מה שעשית בשירות, במילים אזרחיות.'); }
       if (kind === 'army') { add(T.action.test(t), 'Your own actions', 'מה אתה עשית', 'Describe what YOU did, with action words: "I led", "I organised".', 'לתאר מה אתה עשית, עם פעלים: "הובלתי", "ארגנתי".', 2); add(/(למדתי|הבנתי|learned|taught me)/i.test(t), 'What you learned', 'מה למדת', 'Add: "From this I learned…".', 'להוסיף: "מזה למדתי…".', 2); }
@@ -265,6 +272,8 @@
     function saveToCv(text) {
       if (!P.cv || typeof P.cv !== 'object') P.cv = {lang: he() ? 'he' : 'en', bullets: []};
       if (!Array.isArray(P.cv.bullets)) P.cv.bullets = [];
+      // Strip any block/private detail before it lands in the CV draft (§26.8). Guarded.
+      try { if (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available()) { const r = window.MomentumMil.redact(String(text)); if (r && r.text) text = r.text; } } catch (_) {}
       const line = String(text).replace(/\s+/g, ' ').trim();
       const short = line.length > 180 ? line.slice(0, line.lastIndexOf(' ', 175)) + '…' : line;
       P.cv.bullets.push(short); store();

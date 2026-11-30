@@ -138,5 +138,34 @@
     try { box.querySelector('.mil-gate-fix').focus(); } catch (e) {}
   }
 
-  w.MomentumMilUI = { panel: panel, guardPdf: guardPdf, available: available };
+  // Chat pre-send bar (§25.7). Returns true if it intercepted (showed the bar and did NOT send);
+  // false if there's nothing to flag and the caller should send normally.
+  // Medical/mental (private) never blocks in chat — it only shows the question once per session.
+  var privateShown = false;
+  function chatGuard(text, lang, proceed, proceedRedacted) {
+    if (!available()) return false;
+    var findings;
+    try { findings = Mil().detect(text, { jargon: false, fallback: false }); } catch (e) { return false; }
+    var blocks = findings.filter(function (f) { return f.severity === 'block'; });
+    var privs = findings.filter(function (f) { return f.severity === 'private'; });
+    var show = blocks.length > 0 || (privs.length > 0 && !privateShown);
+    if (!show) return false;
+    if (privs.length) privateShown = true;
+    var n = blocks.length + privs.length;
+    var composer = d.getElementById('composer'); if (!composer) return false;
+    var old = d.getElementById('milChatBar'); if (old) old.remove();
+    function done() { var b = d.getElementById('milChatBar'); if (b) b.remove(); }
+    var bar = h('div', { id: 'milChatBar', class: 'mil-chatbar', role: 'status' }, [
+      h('span', { class: 'mil-chatbar-t', text: T(lang, 'בהודעה יש פרטים שעדיף לא לשלוח (' + n + '). להסיר לפני שליחה?', 'This message has details you may not want to send (' + n + '). Remove them first?') }),
+      h('div', { class: 'mil-chatbar-btns' }, [
+        h('button', { type: 'button', class: 'mil-btn mil-btn-primary', onclick: function () { done(); var r = text; try { r = Mil().redact(text).text; } catch (e) {} proceedRedacted ? proceedRedacted(r) : proceed(r); }, text: T(lang, 'הסר ושלח', 'Remove & send') }),
+        h('button', { type: 'button', class: 'mil-btn', onclick: function () { done(); proceed(text); }, text: T(lang, 'שלח כמו שזה', 'Send as is') }),
+        h('button', { type: 'button', class: 'mil-btn', onclick: function () { done(); var inp = d.getElementById('input'); if (inp) { inp.value = text; try { inp.focus({ preventScroll: true }); } catch (e) {} } }, text: T(lang, 'ערוך', 'Edit') })
+      ])
+    ]);
+    composer.parentNode.insertBefore(bar, composer);
+    return true;
+  }
+
+  w.MomentumMilUI = { panel: panel, guardPdf: guardPdf, chatGuard: chatGuard, available: available };
 })(window, document);
