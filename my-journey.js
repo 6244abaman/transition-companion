@@ -289,7 +289,9 @@
       [profile.cvs.length,T().savedCVs]
     ];
     const root=$("stats");root.replaceChildren();
-    items.forEach(x=>{const card=e("div","stat");card.append(e("strong",null,x[0]),e("span",null,x[1]));root.appendChild(card)});
+    // Hebrew reads "1 מטרות" wrong; show the singular label when the count is exactly 1.
+    const SING_HE={"מטרות פעילות":"מטרה פעילה","פעולות פתוחות":"פעולה פתוחה","דוגמאות מיומנות מאושרות":"דוגמת מיומנות מאושרת","טיוטות קורות חיים":"טיוטת קורות חיים"};
+    items.forEach(x=>{const card=e("div","stat");const label=(x[0]===1&&SING_HE[x[1]])?SING_HE[x[1]]:x[1];card.append(e("strong",null,x[0]),e("span",null,label));root.appendChild(card)});
     const actions=$("nextSnapshot");actions.replaceChildren();
     const upcoming=profile.actions.filter(x=>x.status!=="done").sort(byDue).slice(0,5);
     if(!upcoming.length)empty(actions,T().emptyActions);
