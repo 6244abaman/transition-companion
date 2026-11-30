@@ -46,3 +46,7 @@ html[data-theme="dark"] .mil-btn-primary { color:#0e2420; }
 html[data-theme="dark"] .mil-chatbar { background:#352c18; border-color:#6a5a33; }
 .mil-chatbar-t { font-size:13.5px; font-weight:650; }
 .mil-chatbar-btns { display:flex; flex-wrap:wrap; gap:7px; }
+
+/* explicit suggestion (solution) line inside a card */
+.mil-sug { margin:0; font-size:13.5px; line-height:1.45; color:var(--ink,#17201B); }
+.mil-sug b { color:var(--plus-accent,#175c4f); }

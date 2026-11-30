@@ -88,6 +88,12 @@
         isNotice ? h('span', { class: 'mil-tag', text: T(lang, 'המלצה', 'Recommendation') }) : null
       ]);
       var expl = h('p', { class: 'mil-expl', text: he(lang) ? (x.explain || '') : (x.explainEn || x.explain || '') });
+      // Explicit "what to do" line (the solution), alongside the explanation (the problem).
+      var altWord = (x.suggestions || []).filter(function (s) { return s; })[0] || '';
+      var sugText = removal
+        ? (altWord ? T(lang, 'להסיר, או "', 'Remove, or "') + altWord + '"' : T(lang, 'להסיר', 'Remove it'))
+        : (altWord || T(lang, 'להסיר', 'Remove it'));
+      var sugLine = h('p', { class: 'mil-sug' }, [h('b', { text: T(lang, 'הצעה: ', 'Suggestion: ') }), d.createTextNode(sugText)]);
       var actions = h('div', { class: 'mil-actions' }, buttons());
       function buttons() {
         if (isNotice) {
@@ -103,7 +109,7 @@
         b.push(h('button', { type: 'button', class: 'mil-btn', onclick: function () { SESSION_IGNORE[x._ignKey] = true; rerender(); }, text: T(lang, 'התעלם', 'Ignore') }));
         return b;
       }
-      return h('div', { class: 'mil-card', role: 'group' }, [head, expl, actions]);
+      return h('div', { class: 'mil-card', role: 'group' }, [head, expl, sugLine, actions]);
     }
     rerender();
     wrap.milRefresh = rerender;
