@@ -80,9 +80,33 @@ window.MomentumOnboarding = function (ctx) {
     try { var t = container.querySelector('.ob-title'); if (t) t.focus({ preventScroll: false }); } catch (e) {}
   }
 
+  // The welcome mark: Momentum's horizon — a sunrise over two ridges, drawn the
+  // way the splash does (stroke reveal, spline ease). This is the one bold
+  // moment; everything after it stays quiet.
+  function heroMark() {
+    var wrap = h('div', { class: 'ob-hero-mark', 'aria-hidden': 'true' });
+    wrap.innerHTML =
+      '<svg viewBox="0 0 132 108" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+      '<linearGradient id="obSun" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#FFC36B"/><stop offset="1" stop-color="#FF7A4D"/></linearGradient>' +
+      '<radialGradient id="obGlow"><stop offset="0" stop-color="#FFC36B" stop-opacity=".5"/>' +
+      '<stop offset="1" stop-color="#FFC36B" stop-opacity="0"/></radialGradient>' +
+      '<clipPath id="obClip"><rect x="0" y="0" width="132" height="78"/></clipPath>' +
+      '</defs>' +
+      '<circle class="ob-sun-glow" cx="66" cy="66" r="40" fill="url(#obGlow)"/>' +
+      '<g clip-path="url(#obClip)"><circle class="ob-sun" cx="66" cy="70" r="15" fill="url(#obSun)"/></g>' +
+      '<path class="ob-peak ob-peak-back" d="M4 78 46 36l20 22 20-16 42 36z" fill="currentColor" opacity=".28"/>' +
+      '<path class="ob-peak ob-peak-front" d="M18 78 54 44l16 17 15-12 29 29z" fill="currentColor" opacity=".9"/>' +
+      '<path class="ob-horizon" d="M8 80c30-8 86-8 116 0" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
+      '</svg>';
+    return wrap;
+  }
+
   function introScreen() {
     var c = Copy.intro;
     return h('div', { class: 'ob-screen ob-intro' },
+      heroMark(),
       h('h1', { class: 'ob-title', tabindex: '-1' }, c.title),
       h('p', { class: 'ob-lead' }, c.line),
       h('p', { class: 'ob-small' }, c.small),
@@ -98,11 +122,13 @@ window.MomentumOnboarding = function (ctx) {
     var ct = Logic.counterText(p, id);
     try { document.title = 'שאלה ' + ct.n + ' מתוך ' + ct.m + ': ' + q.short + ' · Transition Companion'; } catch (e) {}
 
+    var frac = ct.m ? Math.max(0.06, Math.min(1, ct.n / ct.m)) : 0;
     var bar = h('div', { class: 'ob-bar' },
       h('button', { type: 'button', class: 'ob-nav ob-back', 'aria-label': Copy.buttons.back, onclick: back }, icon('back')),
       h('span', { class: 'ob-count', 'aria-live': 'polite' }, 'שאלה ' + ct.n + ' מתוך ' + ct.m),
       h('button', { type: 'button', class: 'ob-nav ob-skip', onclick: skip }, Copy.buttons.skip),
-      h('button', { type: 'button', class: 'ob-x', 'aria-label': Copy.buttons.stop, onclick: stop }, '✕'));
+      h('button', { type: 'button', class: 'ob-x', 'aria-label': Copy.buttons.stop, onclick: stop }, '✕'),
+      h('div', { class: 'ob-progress', 'aria-hidden': 'true' }, h('i', { style: '--ob-p:' + frac.toFixed(3) })));
 
     var body = h('div', { class: 'ob-body' });
     buildQuestion(q, body);

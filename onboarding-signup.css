@@ -104,3 +104,95 @@ html[data-theme="dark"] .ob-err { color: #f3c5c5; background: #3a1f1f; border-co
 
 @media (prefers-reduced-motion: reduce) { .ob-screen, .ob-branches, .ob-goal-extras { scroll-behavior: auto; } }
 @media (min-width: 900px) { .ob-screen { max-width: 560px; margin-inline: auto; } }
+
+/* ============================================================================
+   Sign-up visual upgrade — extends Momentum's own identity (Frank Ruhl Libre
+   display serif, pine + rising-amber, the splash's horizon/stroke-reveal
+   motion). One bold moment: the welcome sunrise. Everything else stays quiet.
+   Pattern: the final, visible state is the BASE style; each keyframe only
+   supplies the "from", with `both` fill — so prefers-reduced-motion is handled
+   by turning animation off, and nothing can get stuck invisible.
+   ========================================================================= */
+.ob-root { --ob-ease: cubic-bezier(.2,.7,.2,1); }
+
+/* ---- welcome ---- */
+.ob-intro { justify-content: center; gap: 14px; max-width: 34rem; }
+.ob-hero-mark { width: 118px; margin: 0 0 2px -2px; color: var(--plus-accent, #175c4f); }
+.ob-hero-mark svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* the thanks line, in the app's display serif — its emotional voice */
+.ob-intro .ob-title {
+  font-family: 'Frank Ruhl Libre', serif; font-weight: 500;
+  font-size: clamp(2rem, 8.4vw, 2.7rem); line-height: 1.16; letter-spacing: -.01em;
+  color: var(--ink, #17201B);
+}
+.ob-intro .ob-lead { max-width: 30rem; color: var(--ink, #17201B); }
+.ob-intro .ob-small { color: var(--ink-2, #5b6560); }
+
+/* orchestrated page-load: horizon draws, sun rises, ridges set, then copy.
+   Scoped to named children so the mark itself isn't double-moved. */
+.ob-intro .ob-title { animation: ob-rise .6s var(--ob-ease) both; animation-delay: .42s; }
+.ob-intro .ob-lead  { animation: ob-rise .6s var(--ob-ease) both; animation-delay: .54s; }
+.ob-intro .ob-small { animation: ob-rise .6s var(--ob-ease) both; animation-delay: .62s; }
+.ob-intro .ob-cta   { animation: ob-rise .6s var(--ob-ease) both; animation-delay: .72s; }
+@keyframes ob-rise { from { opacity: 0; transform: translateY(13px); } }
+
+.ob-horizon { stroke-dasharray: 240; stroke-dashoffset: 0; animation: ob-draw .72s var(--ob-ease) both; }
+@keyframes ob-draw { from { stroke-dashoffset: 240; } }
+.ob-peak-front { animation: ob-ridge .6s var(--ob-ease) .22s both; }
+.ob-peak-back  { animation: ob-ridge .6s var(--ob-ease) .32s both; }
+@keyframes ob-ridge { from { opacity: 0; transform: translateY(10px); } }
+.ob-sun { transform-box: fill-box; transform-origin: center; animation: ob-sunrise 1s var(--ob-ease) .18s both; }
+@keyframes ob-sunrise { from { opacity: 0; transform: translateY(15px); } }
+.ob-sun-glow { animation: ob-fade .9s var(--ob-ease) .5s both; }
+@keyframes ob-fade { from { opacity: 0; } }
+.ob-peak-front, .ob-peak-back, .ob-sun { transform: none; }
+
+/* ---- the one attention cue: a slow breathing on the start button ---- */
+.ob-intro .ob-cta .ob-primary { animation: ob-rise .6s var(--ob-ease) .72s both, ob-breathe 3.6s ease-in-out 1.9s infinite; }
+@keyframes ob-breathe {
+  0%, 100% { box-shadow: 0 9px 22px -14px rgba(23,92,79,.55); }
+  50%      { box-shadow: 0 12px 30px -10px rgba(23,92,79,.8); }
+}
+
+/* ---- question screens: a single settle on the content, never the sticky bar ---- */
+.ob-body { animation: ob-rise .34s var(--ob-ease) both; }
+.ob-title { font-size: 1.5rem; letter-spacing: -.01em; color: var(--ink, #17201B); }
+.ob-details { animation: ob-fade .3s var(--ob-ease) both; }
+.ob-money { animation: ob-rise .4s var(--ob-ease) both; }
+
+/* ---- horizon progress under the top bar ---- */
+.ob-progress { position: absolute; inset-inline: 0; bottom: 0; height: 3px; border-radius: 3px; overflow: hidden;
+  background: var(--plus-accent-soft, #eaf5ef); }
+.ob-progress i { display: block; height: 100%; transform-origin: right center; transform: scaleX(var(--ob-p, 0));
+  background: linear-gradient(90deg, var(--plus-accent, #175c4f), #FFC36B 58%, #FF7A4D);
+  animation: ob-grow .5s var(--ob-ease) both; }
+@keyframes ob-grow { from { transform: scaleX(0); } }
+
+/* ---- tactile interaction (answers the tap; no decorative hover lifts) ---- */
+.ob-card, .ob-chip, .ob-radio { transition: border-color .18s var(--ob-ease), background .18s var(--ob-ease),
+  color .18s var(--ob-ease), transform .12s var(--ob-ease), box-shadow .18s var(--ob-ease); }
+.ob-card:active, .ob-chip:active, .ob-radio:active { transform: scale(.98); }
+.ob-input, .ob-textarea { transition: border-color .16s var(--ob-ease), box-shadow .16s var(--ob-ease); }
+.ob-input:focus, .ob-textarea:focus { box-shadow: 0 0 0 4px var(--plus-accent-soft, #eaf5ef); }
+.ob-primary { transition: transform .14s var(--ob-ease), box-shadow .2s var(--ob-ease), filter .2s var(--ob-ease); }
+.ob-primary:active { transform: translateY(1px) scale(.995); }
+
+/* keyboard focus floor */
+.ob-card:focus-visible, .ob-chip:focus-visible, .ob-radio:focus-visible,
+.ob-nav:focus-visible, .ob-x:focus-visible, .ob-primary:focus-visible {
+  outline: 2px solid var(--plus-accent, #175c4f); outline-offset: 2px; }
+
+/* dark mode: warm the breathing + keep the progress track legible */
+html[data-theme="dark"] .ob-intro .ob-cta .ob-primary { animation: ob-rise .6s var(--ob-ease) .72s both, ob-breathe-d 3.6s ease-in-out 1.9s infinite; }
+@keyframes ob-breathe-d {
+  0%, 100% { box-shadow: 0 9px 22px -14px rgba(127,209,185,.3); }
+  50%      { box-shadow: 0 12px 30px -10px rgba(127,209,185,.5); }
+}
+
+/* respect reduced motion: bases are already the final state, so just stop */
+@media (prefers-reduced-motion: reduce) {
+  .ob-intro .ob-title, .ob-intro .ob-lead, .ob-intro .ob-small, .ob-intro .ob-cta,
+  .ob-intro .ob-cta .ob-primary, .ob-horizon, .ob-peak-front, .ob-peak-back, .ob-sun, .ob-sun-glow,
+  .ob-body, .ob-details, .ob-money, .ob-progress i { animation: none !important; }
+}
