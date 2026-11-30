@@ -1,0 +1,41 @@
+/* mil-ui.css — military→civilian translator UI. Uses the site's own tokens
+   so it adapts to light/dark. Appears only when there is something to show. */
+.mil-panel { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+.mil-panel:empty { display:none; }
+.mil-bar { display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:9px 12px; border-radius:var(--mr-s,10px); background:var(--plus-accent-soft,#eaf5ef);
+  color:var(--ink,#17201B); font:inherit; font-weight:650; font-size:14px; border:1px solid #bfe0d2; }
+.mil-bar-block { background:#fbeaea; border-color:#e7b7b7; }
+html[data-theme="dark"] .mil-bar-block { background:#3a1f1f; border-color:#6b3a3a; }
+.mil-bar-t { flex:1; }
+.mil-accept-all { background:none; border:1px solid currentColor; border-radius:var(--mr-s,8px);
+  color:var(--plus-accent,#175c4f); font:inherit; font-weight:700; font-size:13px; padding:5px 10px; min-height:36px; cursor:pointer; }
+.mil-card { border:1px solid var(--line,#D8CBB4); border-radius:var(--mr-m,14px); background:var(--surface,#fff);
+  padding:11px 13px; display:flex; flex-direction:column; gap:7px; }
+.mil-card-h { display:flex; align-items:center; gap:8px; }
+.mil-dot { width:11px; height:11px; border-radius:50%; flex:0 0 auto; }
+.mil-dot-red { background:#d64545; } .mil-dot-orange { background:#e08a2e; }
+.mil-dot-purple { background:#8a5cd6; } .mil-dot-amber { background:#d6a63a; }
+.mil-dot-slate { background:#6b7a86; } .mil-dot-blue { background:#3a7bd6; }
+.mil-term { font-weight:750; color:var(--ink,#17201B); }
+.mil-tag { margin-inline-start:auto; font-size:12px; font-weight:700; color:var(--plus-accent,#175c4f);
+  background:var(--plus-accent-soft,#eaf5ef); border-radius:999px; padding:2px 9px; }
+.mil-expl { margin:0; font-size:13.5px; line-height:1.5; color:var(--ink-2,#5b6560); }
+.mil-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.mil-btn { min-height:40px; padding:7px 14px; border:1px solid #7a9b91; border-radius:var(--mr-s,10px);
+  background:var(--paper,#fff); color:var(--plus-accent,#175c4f); font:inherit; font-weight:700; font-size:13.5px; cursor:pointer; }
+.mil-btn-primary { background:var(--plus-accent,#175c4f); border-color:var(--plus-accent,#175c4f); color:#fff; }
+html[data-theme="dark"] .mil-btn-primary { color:#0e2420; }
+.mil-btn:active { transform:scale(.98); }
+/* pre-PDF gate */
+.mil-gate { position:fixed; inset:0; z-index:2147482000; background:rgba(20,26,22,.55);
+  display:flex; align-items:center; justify-content:center; padding:18px; }
+.mil-gate-box { width:min(460px,100%); max-height:86vh; overflow:auto; box-sizing:border-box;
+  background:var(--surface,#fff); color:var(--ink,#17201B); border:1px solid var(--line,#D8CBB4);
+  border-radius:var(--mr-l,18px); box-shadow:0 20px 56px rgba(23,32,27,.34); padding:20px; font:inherit; }
+.mil-gate-title { margin:0 0 8px; font-size:18px; font-weight:800; }
+.mil-gate-body { margin:0 0 10px; font-size:14.5px; color:var(--ink-2,#5b6560); }
+.mil-gate-list { margin:0 0 12px; padding-inline-start:18px; display:flex; flex-direction:column; gap:7px; font-size:14px; line-height:1.45; }
+.mil-gate-how { margin:0 0 6px; font-size:13.5px; }
+.mil-gate-soft { margin:0 0 12px; font-size:13px; color:var(--ink-2,#5b6560); }
+.mil-gate-fix { width:100%; min-height:46px; font-size:15px; }

@@ -255,7 +255,28 @@
     function stepService() {
       const c = cv();
       const warn = h('p', {class: 'cv-jargon', 'aria-live': 'polite'});
-      const checkJargon = () => { const j = jargonFound([c.milRole, c.results, ...c.bullets].join(' ')); warn.textContent = j.length ? tr('Military words an interviewer may not know: ', 'מילים צבאיות שמראיין אולי לא יבין: ') + j.join(', ') + tr(', press “Translate to civilian lines”.', ', לחץ על "תרגם לשורות אזרחיות".') : ''; };
+      // Military→civilian sensitive-info panel (mil-ui.js). Guarded: if the module
+      // isn't loaded, this is a no-op and the CV builder behaves exactly as before.
+      const milBox = h('div', {class: 'cv-mil'});
+      const milFields = () => {
+        const fs = [
+          {key: 'milRole', get: () => c.milRole || '', set: v => { c.milRole = v; }},
+          {key: 'story', get: () => c.story || '', set: v => { c.story = v; }},
+          {key: 'systems', get: () => c.systems || '', set: v => { c.systems = v; }},
+          {key: 'results', get: () => c.results || '', set: v => { c.results = v; }},
+          {key: 'summary', get: () => c.summary || '', set: v => { c.summary = v; }},
+          {key: 'headline', get: () => c.headline || '', set: v => { c.headline = v; }}
+        ];
+        c.bullets.forEach((_, i) => fs.push({key: 'bullet' + i, get: () => c.bullets[i] || '', set: v => { c.bullets[i] = v; }}));
+        return fs;
+      };
+      const renderMil = () => {
+        try {
+          if (!(window.MomentumMilUI && window.MomentumMilUI.available())) { milBox.replaceChildren(); return; }
+          milBox.replaceChildren(window.MomentumMilUI.panel(milFields(), he() ? 'he' : 'en', () => { store(); refreshPreview(); paintBullets(); }));
+        } catch (_) { try { milBox.replaceChildren(); } catch (e) {} }
+      };
+      const checkJargon = () => { const j = jargonFound([c.milRole, c.results, ...c.bullets].join(' ')); warn.textContent = j.length ? tr('Military words an interviewer may not know: ', 'מילים צבאיות שמראיין אולי לא יבין: ') + j.join(', ') + tr(', press “Translate to civilian lines”.', ', לחץ על "תרגם לשורות אזרחיות".') : ''; renderMil(); };
       const bulletsBox = h('div', {class: 'cv-bullets'});
       const paintBullets = () => {
         bulletsBox.replaceChildren(...c.bullets.map((b, i) => {
@@ -272,9 +293,14 @@
         h('div', {class: 'cv-grid'}, field('people', tr('How many people did you lead? (number, optional)', 'כמה אנשים הובלת? (מספר, לא חובה)'), {inputmode: 'numeric'}), field('systems', tr('Equipment / systems / processes', 'ציוד / מערכות / תהליכים'))),
         field('results', tr('A result or improvement (only if true)', 'תוצאה או שיפור (רק אם זה נכון)')),
         h('div', {class: 'plus-row'},
-          btn(tr('Translate to civilian lines', 'תרגם לשורות אזרחיות'), () => { if (c.milRole) c.milRole = civilian(c.milRole); c.bullets = c.bullets.map(b => pro(civilian(b))); const add = localBullets(c).filter(b => !c.bullets.includes(b)); c.bullets.push(...add); if (!add.length) toast(tr('Add a few details first', 'כדאי להוסיף קודם כמה פרטים')); store(); paintBullets(); refreshPreview(); checkJargon(); }, 'plus-btn primary'),
+          btn(tr('Translate to civilian lines', 'תרגם לשורות אזרחיות'), () => {
+            // Prefer the military-dictionary role title when it recognises the role; otherwise the existing jargon map.
+            let milTitle = null;
+            try { if (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available() && c.milRole) { const tx = window.MomentumMil.translate(c.milRole, {lang: he() ? 'he' : 'en'}); if (tx && tx.lines && tx.lines[0]) milTitle = tx.lines[0]; } } catch (_) {}
+            if (c.milRole) c.milRole = milTitle || civilian(c.milRole);
+            c.bullets = c.bullets.map(b => pro(civilian(b))); const add = localBullets(c).filter(b => !c.bullets.includes(b)); c.bullets.push(...add); if (!add.length) toast(tr('Add a few details first', 'כדאי להוסיף קודם כמה פרטים')); store(); paintBullets(); refreshPreview(); checkJargon(); }, 'plus-btn primary'),
           P.infoOnly ? null : aiBtn(tr('Write it better with AI ✨', 'ה-AI ינסח לי יותר טוב ✨'), 'service', 'plus-btn cv-ai-btn')),
-        aiPanel(), suggestionCard(), warn,
+        aiPanel(), suggestionCard(), warn, milBox,
         (() => { const M = window.MomentumProfile; const sug = M ? M.cvBullets().map(b => pro(civilian(b))).filter(b => !c.bullets.includes(b)) : [];
           let rated = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); rated = a && a.answers ? Object.keys(a.answers).length : 0; } catch (_) {}
           const link = rated ? null : h('a', {class: 'cv-from-profile cv-skills-link', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, h('b', {}, tr('Not sure what to write?', 'לא בטוח מה לכתוב?')), h('small', {}, tr('The 5-minute strengths check turns your service into ready CV lines', 'שאלון החוזקות (5 דקות) הופך את השירות לשורות מוכנות לקורות חיים')));
@@ -335,6 +361,13 @@
         h('p', {class: 'plus-muted'}, tr('Nothing leaves your phone unless you press an AI button and approve. The PDF has no logo or watermark.', 'שום דבר לא יוצא מהטלפון אלא אם לחצת על כפתור AI ואישרת. ב-PDF אין לוגו או סימן מים.')));
     }
     async function download() {
+      // Final safety check (§26.6): if a blocking detail (location/weapon/medical/…) is still
+      // in the CV, show the gate and stop the download. Guarded: no module ⇒ old behaviour.
+      try {
+        const c = cv();
+        const allText = [c.milRole, c.headline, c.summary, c.results, c.systems, c.story, ...(c.bullets || [])].filter(Boolean).join('\n');
+        if (window.MomentumMilUI && window.MomentumMilUI.available() && !window.MomentumMilUI.guardPdf(allText, he() ? 'he' : 'en')) return;
+      } catch (_) {}
       try { const r = await makePdf(); if (!r) return; r.doc.download(r.file); try { if (window.MomentumStats) window.MomentumStats.track('cv', 'pdf'); } catch (_) {}  toast(r.doc.pageCount > 1 ? tr('Downloaded ✓, tip: try to keep it to one page.', 'ירד ✓, טיפ: עדיף לקצר לעמוד אחד.') : tr('Your CV is downloading ✓', 'קורות החיים יורדים ✓')); saveJourney(true); }
       catch (e) { toast(tr('Could not create the PDF: ', 'לא הצלחתי ליצור PDF: ') + e.message); }
     }
