@@ -15,6 +15,9 @@
   const guideOpenSteps = new Set();
   const he = () => S.lang === 'he';
   const tr = (en, hb) => he() ? hb : en;
+  // Gendered Hebrew: pick masculine / feminine by the known gender, else a neutral slash form.
+  // Usage: tr('English', gword('זכר', 'נקבה', 'ניטרלי')). When no neutral is given, falls back to the slash of both or masculine.
+  const gword = (m, f, neutral) => (P && P.gender === 'f') ? f : (P && P.gender === 'm') ? m : (neutral !== undefined ? neutral : m);
   const edition = () => (typeof KEY !== 'undefined' && KEY === 'gtc_H_state') ? 'he' : 'en';
 
   /* ---------------- preferences (local only) ---------------- */
@@ -100,7 +103,7 @@
   const journeyUrl = tab => './my-journey.html?lang=' + S.lang + '#' + tab;
 
   /* ---------------- encouragement ---------------- */
-  const CHEERS_HE = ['כל הכבוד שחזרת היום.', 'זה בסדר לא לדעת עדיין.', 'צעד קטן הוא עדיין צעד.', 'אין לוח זמנים אחד נכון למעבר.', 'מותר לנוח גם בתוך תקופה של שינוי.', 'עצם זה שאתה בודק, זו כבר התקדמות.'];
+  const CHEERS_HE = ['כל הכבוד שחזרת היום.', 'זה בסדר לא לדעת עדיין.', 'צעד קטן הוא עדיין צעד.', 'אין לוח זמנים אחד נכון למעבר.', 'מותר לנוח גם בתוך תקופה של שינוי.', 'עצם זה שבאת לבדוק, זו כבר התקדמות.'];
   const CHEERS_EN = ['Good to see you back today.', "It's okay not to know yet.", 'A small step is still a step.', "There's no single right timeline for this transition.", "It's okay to rest in a time of change.", 'Checking things out is already progress.'];
   const cheer = () => { const list = he() ? CHEERS_HE : CHEERS_EN; return list[(new Date().getDate() + P.days.length) % list.length]; };
 
@@ -115,7 +118,7 @@
   }
   function privacyLine() {
     return h('p', {class: 'plus-privacy-line'}, icon('lock', 'plus-inline-ico'), ' ' + tr('Everything you write is saved only on this device. A message goes to the AI only after you approve.',
-      'מה שאתה כותב נשאר אצלך בטלפון. ל-AI יוצא רק מה שאישרת.'));
+      'מה שכותבים נשאר אצלך בטלפון. ל-AI יוצא רק מה שאישרת.'));
   }
   const money = n => n === null || n === undefined ? '—' : (KB ? KB.fmtMoney(n) : String(n));
   const SERVICE_OPTIONS = () => [['combat', tr('Combat', 'לוחם/ת')], ['support', tr('Combat support', 'תומך/ת לחימה')], ['other', tr('Other / rear', 'אחר / עורפי')], ['national', tr('National-civilian service', 'שירות לאומי-אזרחי')], ['civ_mid', tr('Civilian track (intermediate)', 'מסלול אזרחי ביניים')], ['civ_split', tr('Civilian track (split)', 'מסלול אזרחי מפוצל')]];
@@ -478,7 +481,7 @@
     };
     let title, acts;
     if (v <= 2) {
-      title = lowRun ? tr('A few hard days in a row. That is a good reason to talk to someone.', 'כמה ימים קשים ברצף. זו סיבה טובה לדבר עם מישהו.') : tr('Thanks for being honest. A hard day is allowed.', 'תודה שאתה כן. מותר שיהיה יום קשה.');
+      title = lowRun ? tr('A few hard days in a row. That is a good reason to talk to someone.', 'כמה ימים קשים ברצף. זו סיבה טובה לדבר עם מישהו.') : tr('Thanks for being honest. A hard day is allowed.', gword('תודה שאתה כן. מותר שיהיה יום קשה.', 'תודה שאת כנה. מותר שיהיה יום קשה.', 'תודה על הכנות. מותר שיהיה יום קשה.'));
       acts = [action('phone', tr('Talk to a person now', 'לדבר עם אדם עכשיו'), tr('ERAN 1201, free, anonymous, 24/7', 'ער"ן 1201, חינם, אנונימי, 24/7'), null, 'tel:1201'),
         action('heart', tr('One minute of breathing', 'דקה של נשימה'), tr('In 4, hold 4, out 6', 'שאיפה 4, עצירה 4, נשיפה 6'), e => breathe(e.currentTarget)),
         P.infoOnly ? null : action('talk', tr('Write it to the Companion', 'לכתוב למלווה'), tr('Not a person, but it listens', 'לא אדם, אבל מקשיב'), () => openTopic('support')),
@@ -515,7 +518,7 @@
 
   /* -------- compact rows: estimate + small step -------- */
   function distressBtn() {
-    const b = btn(tr("I'm not feeling okay", 'אני לא מרגיש בסדר'), () => showPage('distress'), 'plus-distress');
+    const b = btn(tr("I'm not feeling okay", gword('אני לא מרגיש בסדר', 'אני לא מרגישה בסדר', 'אני לא מרגיש/ה בסדר')), () => showPage('distress'), 'plus-distress');
     return b;
   }
   function rowCard(cls, iconName, label, value, onclick, note) {
@@ -528,7 +531,7 @@
     const pr = M.read(); if (!pr.enabled) return null;
     const dirs = kind === 'study' ? M.studyDirections() : M.workDirections();
     if (!dirs.length) return h('button', {type: 'button', class: 'plus-profile-invite', onclick: () => showPage('profile')}, illu('compass', 40),
-      h('span', {}, h('b', {}, kind === 'study' ? tr('Not sure what to study?', 'לא בטוח מה ללמוד?') : tr('Which jobs fit you?', 'איזו עבודה מתאימה לך?')),
+      h('span', {}, h('b', {}, kind === 'study' ? tr('Not sure what to study?', gword('לא בטוח מה ללמוד?','לא בטוחה מה ללמוד?','לא בטוח/ה מה ללמוד?')) : tr('Which jobs fit you?', 'איזו עבודה מתאימה לך?')),
         h('small', {}, tr('A short optional questionnaire tailors these suggestions to you', 'שאלון קצר (לא חובה) יתאים את ההמלצות אליך'))));
     return h('section', {class: 'plus-card plus-profile-dirs'}, h('div', {class: 'plus-profile-dirs-head'}, illu('compass', 36), h('div', {}, h('b', {}, kind === 'study' ? tr('Directions to check, from your answers', 'כיוונים לבדוק, לפי התשובות שלך') : tr('Directions that fit your profile', 'כיוונים שמתאימים לפרופיל שלך')),
         h('small', {}, (M.basis(kind) ? tr('Based on ', 'על סמך ') + M.basis(kind) + '. ' : '') + tr('Ideas to explore, not a verdict.', 'רעיונות לבדיקה, לא קביעה.')))),
@@ -1289,9 +1292,9 @@
   }
   function decisionTree() {
     const D = KB.data && KB.data.practical_guides && KB.data.practical_guides.decision_tree; if (!D) return null;
-    const labels = {not_sure: tr("I'm not sure", 'אני לא בטוח'), want_studies: tr('I want to study', 'אני רוצה ללמוד'), want_work: tr('I want to work', 'אני רוצה לעבוד'), want_travel: tr('I want to travel', 'אני רוצה לטייל'), feel_stuck: tr('I feel stuck', 'אני מרגיש תקוע')};
+    const labels = {not_sure: tr("I'm not sure", gword('אני לא בטוח','אני לא בטוחה','אני לא בטוח/ה')), want_studies: tr('I want to study', 'אני רוצה ללמוד'), want_work: tr('I want to work', 'אני רוצה לעבוד'), want_travel: tr('I want to travel', 'אני רוצה לטייל'), feel_stuck: tr('I feel stuck', gword('אני מרגיש תקוע','אני מרגישה תקועה','אני מרגיש/ה תקוע/ה'))};
     const out = h('p', {class: 'plus-soft plus-pill', hidden: true, 'aria-live': 'polite'});
-    return section(tr('Not sure where to start?', 'לא בטוח מאיפה להתחיל?'), h('div', {class: 'plus-row'}, Object.keys(D).map(k => btn(labels[k] || k, () => { out.hidden = false; out.textContent = D[k]; }, 'plus-btn'))), out);
+    return section(tr('Not sure where to start?', gword('לא בטוח מאיפה להתחיל?','לא בטוחה מאיפה להתחיל?','לא בטוח/ה מאיפה להתחיל?')), h('div', {class: 'plus-row'}, Object.keys(D).map(k => btn(labels[k] || k, () => { out.hidden = false; out.textContent = D[k]; }, 'plus-btn'))), out);
   }
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); toast(tr('Copied ✓', 'הועתק ✓')); }
@@ -1364,7 +1367,7 @@
       return [h('h1', {class: 'plus-wiz-title'}, tr('What would help you most right now?', 'מה הכי יעזור לך עכשיו?')),
         h('div', {class: 'plus-wiz-grid'}, choice('pressing', 'money', tr('Money', 'כסף'), 'piggy'), choice('pressing', 'rights', tr('My rights', 'מה מגיע לי'), 'wallet'),
           choice('pressing', 'work', tr('Work', 'עבודה'), 'briefcase'), choice('pressing', 'studies', tr('Studies', 'לימודים'), 'cap'),
-          choice('pressing', 'feelings', tr('How I feel', 'איך אני מרגיש'), 'heart'), choice('pressing', 'unsure', tr('Not sure yet', 'עוד לא יודע'), 'compass')),
+          choice('pressing', 'feelings', tr('How I feel', gword('איך אני מרגיש','איך אני מרגישה','איך אני מרגיש/ה')), 'heart'), choice('pressing', 'unsure', tr('Not sure yet', gword('עוד לא יודע','עוד לא יודעת','עוד לא יודע/ת')), 'compass')),
         nav(tr('Done, let\'s go', 'סיימתי, יאללה'))];
     }
     function paint() {
@@ -1490,7 +1493,7 @@
   function paintTools() {
     tools.hidden = !hasUserMessages();
     tools.replaceChildren(
-      btn(tr("I'm not feeling okay", 'אני לא מרגיש בסדר'), () => showPage('distress'), 'plus-chip plus-chip-soft'),
+      btn(tr("I'm not feeling okay", gword('אני לא מרגיש בסדר', 'אני לא מרגישה בסדר', 'אני לא מרגיש/ה בסדר')), () => showPage('distress'), 'plus-chip plus-chip-soft'),
       btn(tr('Summary & next step', 'סיכום וצעד הבא'), summarize, 'plus-chip'),
       btn(tr('Skip this question', 'דילוג על השאלה'), skipQuestion, 'plus-chip')
     );
@@ -1515,7 +1518,7 @@
     const bar = h('div', {id: 'plusModes', class: 'plus-qrs', role: 'group', 'aria-label': tr('How would you like to start?', 'איך תרצה להתחיל?')},
       pill('talk', tr('I just want to talk', 'אני רק רוצה לדבר'), () => startMode('talk')),
       pill('check', tr('I want to do something practical', 'אני רוצה לעשות משהו מעשי'), () => startMode('practical')),
-      pill('heart', tr("I'm not feeling okay", 'אני לא מרגיש בסדר'), () => showPage('distress')),
+      pill('heart', tr("I'm not feeling okay", gword('אני לא מרגיש בסדר', 'אני לא מרגישה בסדר', 'אני לא מרגיש/ה בסדר')), () => showPage('distress')),
       btn(tr('Skip', 'דילוג'), () => bar.remove(), 'plus-qr-skip'));
     const thread = $('thread'); if (thread) thread.after(bar); else tools.after(bar);
     setTimeout(() => { const c = $('chat'); if (c) c.scrollTop = c.scrollHeight; }, 60);
