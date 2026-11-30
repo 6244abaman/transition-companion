@@ -66,7 +66,10 @@
     function deadlines() {
       const wrap = h('div');
       const fromMonth = !P.dischargeDate && /^\d{4}-\d{2}$/.test(P.dischargeMonth || '');
-      const input = h('input', {type: 'date', id: 'plusDischargeDate', value: P.dischargeDate || (fromMonth ? P.dischargeMonth + '-01' : ''), 'aria-label': tr('Discharge date', 'תאריך השחרור')});
+      /* E7: a pre-discharge user has no discharge date yet (syncLegacy clears it), so offer the expected date they gave at sign-up as the starting value. */
+      let preExpected = '', isPre = false;
+      try { const M = window.TCProfile; if (M && M.derived) { const d = M.derived(); if (d && d.mode === 'pre' && d.baseDate) { isPre = true; preExpected = /^\d{4}-\d{2}$/.test(d.baseDate) ? d.baseDate + '-01' : (/^\d{4}-\d{2}-\d{2}$/.test(d.baseDate) ? d.baseDate : ''); } } } catch (_) {}
+      const input = h('input', {type: 'date', id: 'plusDischargeDate', value: P.dischargeDate || (fromMonth ? P.dischargeMonth + '-01' : '') || preExpected, 'aria-label': isPre ? tr('Expected discharge date', 'תאריך השחרור הצפוי') : tr('Discharge date', 'תאריך השחרור')});
       const out = h('div', {id: 'plusDeadlines'});
       const paint = () => {
         out.replaceChildren();
@@ -74,6 +77,7 @@
         const [y, m, d] = v.split('-').map(Number); const D = new Date(y, m - 1, d);
         if (!P.datesSeen) { P.datesSeen = true; store(); }
         if (fromMonth && !P.dischargeDate) { const monLabel = new Date(P.dischargeMonth + '-01T12:00:00').toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'}); out.append(h('p', {class: 'plus-sch-why'}, tr('Using the month you gave at the start (' + monLabel + '), set the exact day for exact dates.', 'לפי החודש שמסרת בהתחלה (' + monLabel + '), כדאי לבחור את היום המדויק כדי שהמועדים יהיו מדויקים.'))); }
+        else if (isPre && !P.dischargeDate) { out.append(h('p', {class: 'plus-sch-why'}, tr('These are projected from your expected discharge date. They will update once your real date is set.', 'אלה מועדים משוערים לפי תאריך השחרור הצפוי שלך. הם יתעדכנו כשייקבע התאריך המדויק.'))); }
         const items = deadlineItems(D), now = new Date(); now.setHours(0, 0, 0, 0);
         const next = items.find(i => i.date >= now);
         out.append(h('div', {class: 'plus-row'},
@@ -97,7 +101,7 @@
         if (/^\d{4}-\d{2}/.test(input.value)) P.dischargeMonth = input.value.slice(0, 7);
         store(); paint();
       });
-      put(wrap, section(tr('When were you discharged?', 'מתי השתחררת?'), input,
+      put(wrap, section(isPre ? tr('When do you expect to be discharged?', 'מתי צפוי השחרור שלך?') : tr('When were you discharged?', 'מתי השתחררת?'), input,
         note(tr('Saved only on this device. The calendar file opens in Google Calendar or the iPhone calendar, with a reminder a week before.', 'נשמר רק במכשיר. קובץ היומן נפתח ביומן גוגל או ביומן של האייפון, עם תזכורת שבוע לפני.'))), out, verify());
       paint();
       return wrap;
@@ -302,7 +306,7 @@
       groups.forEach(([g, title]) => wrap.append(section(title, h('ul', {class: 'plus-contacts'}, CONTACTS.filter(c => c.group === g).map(c => h('li', {},
         h('div', {}, h('strong', {}, c.name), c.note ? h('small', {}, c.note) : null),
         h('div', {class: 'plus-row'},
-          c.tel ? h('a', {class: 'plus-btn primary plus-call', href: 'tel:' + c.tel.replace(/[^\d*#+]/g, '')}, icon('phone', 'plus-inline-ico'), ' ' + c.tel) : null,
+          c.tel ? h('a', Object.assign({class: 'plus-btn primary plus-call', href: 'tel:' + c.tel.replace(/[^\d*#+]/g, '')}, g === 'support' ? {'data-no-track': ''} : {}), icon('phone', 'plus-inline-ico'), ' ' + c.tel) : null,
           c.url ? ext(c.tel ? tr('Site', 'אתר') : tr('Open chat', 'לפתוח צ\'אט'), c.url) : null)))))));
       wrap.append(h('div', {class: 'plus-row'}, btn(tr('Save all numbers to my contacts', 'לשמור את כל המספרים באנשי הקשר'), () => download('momentum-contacts.vcf', 'text/vcard', vcf()), 'plus-btn')));
       wrap.append(section(tr('Find a place near me', 'למצוא מקום קרוב אליי'), h('ul', {class: 'plus-contacts'}, PLACES.map(([label, q]) => h('li', {}, h('strong', {}, label),
@@ -806,6 +810,7 @@
       return wrap;
     }
 
+    try { window.MomentumDeadlineItems = deadlineItems; } catch (_) {} /* E6: let the pre-discharge card reuse the real deadline list */
     return {
       pages: {tools, deadlines, deposit: depositPlanner, grantplan: grantPlanner, afterlist: checklistPage, contacts, scholarships, payslip, glossary,
         total, psychometric, interviewprep: interview, links: linksHub, apartment, insurance, letters, explain: explainLetter, fieldquiz: fieldQuiz, studypaths: studyPaths, lost: lostDirection, summary, install},

@@ -478,14 +478,14 @@
     note.value = today.note || '';
     note.addEventListener('change', () => { const m = P.moods.find(x => x.d === t); if (m) { m.note = note.value.trim().slice(0, 140); store(); toast(tr('Saved ✓', 'נשמר ✓')); } });
     const dots = h('div', {class: 'plus-mood-week', 'aria-label': tr('Last 7 check-ins', '7 הבדיקות האחרונות')}, recent.map(m => h('i', {class: 'mv' + m.v, title: m.d})));
-    const action = (ill, title, sub, onclick, href) => {
+    const action = (ill, title, sub, onclick, href, noTrack) => {
       const inner = [illu(ill, 34, 'plus-mood-ill'), h('span', {}, h('b', {}, title), sub ? h('small', {}, sub) : null)];
-      return href ? h('a', {class: 'plus-mood-act', href}, ...inner) : h('button', {type: 'button', class: 'plus-mood-act', onclick}, ...inner);
+      return href ? h('a', noTrack ? {class: 'plus-mood-act', href, 'data-no-track': ''} : {class: 'plus-mood-act', href}, ...inner) : h('button', {type: 'button', class: 'plus-mood-act', onclick}, ...inner);
     };
     let title, acts;
     if (v <= 2) {
       title = lowRun ? tr('A few hard days in a row. That is a good reason to talk to someone.', 'כמה ימים קשים ברצף. זו סיבה טובה לדבר עם מישהו.') : tr('Thanks for being honest. A hard day is allowed.', gword('תודה שאתה כן. מותר שיהיה יום קשה.', 'תודה שאת כנה. מותר שיהיה יום קשה.', 'תודה על הכנות. מותר שיהיה יום קשה.'));
-      acts = [action('phone', tr('Talk to a person now', 'לדבר עם אדם עכשיו'), tr('ERAN 1201, free, anonymous, 24/7', 'ער"ן 1201, חינם, אנונימי, 24/7'), null, 'tel:1201'),
+      acts = [action('phone', tr('Talk to a person now', 'לדבר עם אדם עכשיו'), tr('ERAN 1201, free, anonymous, 24/7', 'ער"ן 1201, חינם, אנונימי, 24/7'), null, 'tel:1201', true),
         action('heart', tr('One minute of breathing', 'דקה של נשימה'), tr('In 4, hold 4, out 6', 'שאיפה 4, עצירה 4, נשיפה 6'), e => breathe(e.currentTarget)),
         P.infoOnly ? null : action('talk', tr('Write it to the Companion', 'לכתוב למלווה'), tr('Not a person, but it listens', 'לא אדם, אבל מקשיב'), () => openTopic('support')),
         action('users', tr('More human help', 'עוד עזרה אנושית'), tr('Calm list of who to call', 'רשימה רגועה למי לפנות'), () => showPage('distress'))];

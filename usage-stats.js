@@ -136,6 +136,7 @@
         if (b) { const n = b.closest('.plus-sch').querySelector('.plus-sch-top strong'); if (n) track('sch', n.textContent.trim().slice(0, 60)); }
         return;
       }
+      if (a.closest('[data-no-track]')) return; /* E13: honour an explicit opt-out on sensitive links (e.g. wellbeing/crisis numbers) */
       const href = a.getAttribute('href') || '';
       if (/^tel:/i.test(href)) { track('call', 'support-line'); return; }
       let u; try { u = new URL(a.href, location.href); } catch (_) { return; }
