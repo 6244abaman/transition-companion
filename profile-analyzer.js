@@ -151,7 +151,7 @@
     const {h, btn, tr, he, illu, toast, showPage, aiText, P} = ctx;
     const MP = window.MomentumProfile;
     let part = 0, root = null, mode = 'menu';
-    const PARTS = [['service', 'Your service', 'השירות שלך', 'flag'], ['school', 'High school', 'תיכון', 'book'], ['feedback', 'What others say', 'מה אחרים אומרים', 'users'], ['self', 'How you work', 'איך אתה עובד', 'compass'], ['deep', 'Deeper (optional)', 'להעמיק (לא חובה)', 'heart']];
+    const PARTS = [['service', 'Your service', 'השירות שלך', 'flag'], ['school', 'High school', 'תיכון', 'book'], ['feedback', 'What others say', 'מה אחרים אומרים', 'users'], ['self', 'How you work', 'איך את/ה עובד/ת', 'compass'], ['deep', 'Deeper (optional)', 'להעמיק (לא חובה)', 'heart']];
     const chipSet = (list, selected, onToggle, multi) => h('div', {class: 'pa-chips'}, list.map(([id, en, he_]) => h('button', {type: 'button', class: 'pa-chip' + (selected.includes(id) ? ' on' : ''), 'aria-pressed': String(selected.includes(id)), onclick: () => onToggle(id)}, he() ? he_ : en)));
     const txt = (val, ph, on, rows) => { const el = rows ? h('textarea', {rows: String(rows), placeholder: ph, class: 'pa-in'}) : h('input', {type: 'text', placeholder: ph, class: 'pa-in'}); el.value = val || ''; el.addEventListener('input', () => on(el.value)); return el; };
     const skillChoices = SKILLS.map(s => [s[0], s[1], s[2]]);
@@ -181,7 +181,7 @@
       const list = h('div', {class: 'pa-acts'});
       const paintFb = () => list.replaceChildren(...p.feedback.map((f, i) => h('div', {class: 'pa-act'},
         h('div', {class: 'pa-act-top'}, chipSet([['friend', 'Friend', 'חבר'], ['family', 'Family', 'משפחה'], ['commander', 'Commander', 'מפקד'], ['other', 'Other', 'אחר']], [f.from], id => { f.from = id; MP.write(p); paintFb(); }), btn('✕', () => { p.feedback.splice(i, 1); MP.write(p); paintFb(); }, 'pa-del')),
-        txt(f.text, tr('What did they say about you? (their words if you remember)', 'מה הם אמרו עליך? (במילים שלהם אם אתה זוכר)'), v => { f.text = v; MP.write(p); }, 2))));
+        txt(f.text, tr('What did they say about you? (their words if you remember)', 'מה הם אמרו עליך? (במילים שלהם אם את/ה זוכר/ת)'), v => { f.text = v; MP.write(p); }, 2))));
       paintFb();
       return [h('p', {class: 'plus-muted'}, tr('Optional. Often others see strengths we take for granted.', 'לא חובה. לפעמים אחרים רואים חוזקות שאנחנו לוקחים כמובנות מאליהן.')), list,
         btn(tr('+ Add a remark', '+ להוסיף משפט'), () => { p.feedback.push({from: 'friend', text: ''}); MP.write(p); paintFb(); }, 'plus-btn')];
@@ -189,8 +189,8 @@
     function selfForm(p) {
       const re = () => paint();
       return [h('b', {class: 'pa-h'}, tr('Your strengths (pick up to 5)', 'החוזקות שלך (עד 5)')), chipSet(skillChoices, p.self.strengths, id => { const s = p.self.strengths; p.self.strengths = s.includes(id) ? s.filter(x => x !== id) : s.length >= 5 ? s : [...s, id]; MP.write(p); re(); }),
-        h('b', {class: 'pa-h'}, tr('You work best…', 'אתה עובד הכי טוב…')), chipSet(WORKSTYLE, [p.self.workStyle], id => { p.self.workStyle = p.self.workStyle === id ? '' : id; MP.write(p); re(); }),
-        h('b', {class: 'pa-h'}, tr('You learn best…', 'אתה לומד הכי טוב…')), chipSet(LEARN, [p.self.learnStyle], id => { p.self.learnStyle = p.self.learnStyle === id ? '' : id; MP.write(p); re(); }),
+        h('b', {class: 'pa-h'}, tr('You work best…', 'את/ה עובד/ת הכי טוב…')), chipSet(WORKSTYLE, [p.self.workStyle], id => { p.self.workStyle = p.self.workStyle === id ? '' : id; MP.write(p); re(); }),
+        h('b', {class: 'pa-h'}, tr('You learn best…', 'את/ה לומד/ת הכי טוב…')), chipSet(LEARN, [p.self.learnStyle], id => { p.self.learnStyle = p.self.learnStyle === id ? '' : id; MP.write(p); re(); }),
         h('b', {class: 'pa-h'}, tr('Where you feel good working', 'איפה טוב לך לעבוד')), chipSet(ENV, p.self.environment, id => { const e = p.self.environment; p.self.environment = e.includes(id) ? e.filter(x => x !== id) : [...e, id]; MP.write(p); re(); })];
     }
     function deepForm(p) {
@@ -245,7 +245,7 @@
       const p = MP.read(), c = MP.completion(p), sk = MP.skills(p).slice(0, 5), started = MP.has(p);
       return [h('div', {class: 'pa-hero'}, h('div', {}, h('small', {class: 'sim-kicker'}, tr('Optional, in parts, private', 'לא חובה, בחלקים, פרטי')),
           h('h2', {}, tr('Get to know your strengths', 'להכיר את החוזקות שלך')),
-          h('p', {}, tr('A few short parts about your service, school and how you work. The app then quietly tailors your CV, interview practice, chat and suggestions.', 'כמה חלקים קצרים על השירות, התיכון ואיך אתה עובד. האפליקציה תתאים בשקט את קורות החיים, תרגול הראיון, הצ\'אט וההמלצות.'))), illu('compass', 66)),
+          h('p', {}, tr('A few short parts about your service, school and how you work. The app then quietly tailors your CV, interview practice, chat and suggestions.', 'כמה חלקים קצרים על השירות, התיכון ואיך את/ה עובד/ת. האפליקציה תתאים בשקט את קורות החיים, תרגול הראיון, הצ\'אט וההמלצות.'))), illu('compass', 66)),
         h('div', {class: 'pa-progress'}, h('span', {}, tr(c.done + ' of ' + c.of + ' parts', c.done + ' מתוך ' + c.of + ' חלקים')), h('div', {class: 'sim-prog'}, h('i', {style: 'width:' + Math.round(c.done / c.of * 100) + '%'}))),
         h('div', {class: 'pa-parts'}, PARTS.map(([id, en, he_, ill], i) => h('button', {type: 'button', class: 'pa-part' + (c.parts[i] ? ' done' : ''), onclick: () => { mode = 'form'; part = i; paint(); }},
           illu(ill, 36), h('span', {}, h('b', {}, he() ? he_ : en), h('small', {}, c.parts[i] ? tr('Done, tap to edit', 'מולא, לעריכה') : tr('A minute or two', 'דקה-שתיים'))), h('span', {class: 'pa-tick', 'aria-hidden': 'true'}, c.parts[i] ? '✓' : '')))),
