@@ -279,7 +279,7 @@
         "Enhanced housing rights",
         "Longer validity for some benefits (up to 10 years)",
         "Additional support",
-        "Help with rent in the first year after discharge (amount and conditions in the personal area; months in a soldiers' home after discharge shorten the period)",
+        "Help with rent in the first year after discharge (up to 1,200 NIS a month, up to 12 months; exact amount and conditions in the personal area)",
         "Help funding the psychometric exam — check the terms in the Division guide for discharged lone soldiers"
       ],
       "official_url": "https://www.hachvana.mod.gov.il/",
@@ -578,6 +578,83 @@
         "https://www.gov.il/he/pages/rental-assistance-for-olim"
       ],
       "phones": []
+    },
+    "lone_soldier_rent": {
+      "title": "Rent assistance for lone soldiers",
+      "match": [
+        "lone soldier rent",
+        "rent lone",
+        "single soldier rent",
+        "rent assistance lone",
+        "help with rent"
+      ],
+      "summary": "Monthly assistance for lone soldiers rose from 1,000 to 1,200 NIS from November 2026: up to 1,200 a month, up to 12 rental months, up to 14,400 in the first year. If rent is below 1,200 you get what you actually pay. It covers rent only (not arnona, electricity, gas or house committee). Paid in two instalments, each up to 7,200, up to 6 rental months. Money reaches the account within 14 business days of an SMS confirming the request; if not, *5266. From 1.7.2026 attach a declaration form signed also by the landlord and submit in the personal area. Register in the first year; conditions may change.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/Rent.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ]
+    },
+    "lone_soldier_rent_retro": {
+      "title": "Retroactive 200 NIS rent refund for lone soldiers",
+      "match": [
+        "retroactive refund",
+        "200 rent",
+        "rent difference"
+      ],
+      "summary": "An extra refund for those who already received rent assistance in 2026, whose lease includes July 2026 or later, and whose monthly rent is over 1,000 NIS: the difference of 200 NIS for each rental month from July 2026 that already received assistance. Per the page it is paid during November 2026, directly to the account, with no further request. Example: someone who got assistance for May–October over 1,000 gets a refund for July–October, 800 NIS. Don't promise 200 a month without the conditions. If not received, check the personal area or *5266.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/rent-retroactive-2026.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ]
+    },
+    "lone_soldier_lodging": {
+      "title": "Lodging in a soldiers' home for lone soldiers, and the lone-soldier line",
+      "match": [
+        "lodging",
+        "soldiers home",
+        "place to sleep",
+        "lone soldier line"
+      ],
+      "summary": "Discharged lone soldiers needing temporary lodging, and those who lived in a soldiers' home during service and need to extend, may apply within half a year of discharge, for 3 months (exceptional extensions are considered). Apply in the personal area; the approval is emailed within 48 hours, and if not, *5266 extension 5. The lone-soldier line (extension 5) helps with entering the personal area and information on rights, Sun–Thu 08:00–18:00, *5266. Don't replace it with 1111.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/sleepingArraingment.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ]
+    },
+    "lone_soldier_psychometric": {
+      "title": "Psychometric refunds for lone soldiers",
+      "match": [
+        "psychometric",
+        "psychometric refund",
+        "prep course refund"
+      ],
+      "summary": "For discharged lone soldiers, up to 5 years from the end of mandatory service: a one-time refund of the psychometric exam registration fee, provided the exam registration date is after discharge. Also a one-time refund of up to 1,500 NIS to the account for a prep course, within the same 5-year window, provided the course payment receipt date is after discharge and the institution is recognised for deposit use. Don't write 'full funding'.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/PsichometriExam.aspx"
+      ],
+      "phones": []
+    },
+    "deposit_after_5_years": {
+      "title": "The deposit after 5 years",
+      "match": [
+        "deposit after 5 years",
+        "deposit 5 years",
+        "release deposit",
+        "withdraw deposit"
+      ],
+      "summary": "At the end of 5 years from the end of regular or national-civilian service, the deposit balance transfers automatically to the bank account within up to 60 business days — make sure the account is active. If details aren't current an SMS asks you to update them in the personal area. Withdrawal at the postal bank: up to 10,000 NIS in cash, above that a transfer to the account; the money waits at the branch 45 days from transfer approval. If 50 days passed from the end of the 5 years and no SMS, *5266. Someone with only a foreign account emails pikadon_5@mod.gov.il. Don't pay anyone offering early release.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/GrantAndDeposit/DepositAfter5/Pages/default.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ]
     }
   }
 }
