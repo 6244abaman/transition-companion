@@ -745,6 +745,69 @@
         "02-5656400",
         "*4954"
       ]
+    },
+    "national_service": {
+      "title": "National-civilian service — confirmations and benefits",
+      "match": [
+        "national service",
+        "civic service",
+        "service confirmation"
+      ],
+      "summary": "The completion confirmation is emailed automatically at the end of service (if there are no attendance-report delays — check with the coordinator; if it didn't arrive, check spam). Eligibility for the completion certificate and benefits requires at least 12 months of service; 24 months earns an increased grant and extra benefits; under 12 months isn't counted as national service. National Insurance unemployment rules apply after 24 months, or to a female who served at least 6 months and married within 30 days. Authority public inquiries: 02-541-1519 (also WhatsApp), sl@ncs.gov.il.",
+      "links": [
+        "https://www.ncs.gov.il/faq/",
+        "https://www.ncs.gov.il/contact/"
+      ],
+      "phones": [
+        "02-541-1519"
+      ]
+    },
+    "deposit_course_cancel": {
+      "title": "Cancelling a course paid from the deposit",
+      "match": [
+        "course cancellation",
+        "deposit refund",
+        "cancel studies",
+        "cancellation fee"
+      ],
+      "summary": "You can't realise a deposit payment after the course has fully ended. Payment goes from the postal bank to the institution, only after verifying it is recognised. When studies stop and money must be returned, the institution sends a cheque for the refund payable to the Ministry of Defense, with the student's name and ID, and the student deposits it at the postal bank. Cancellation fees: up to 30 days before the course starts — none; from 30 days to the start — up to 10%; up to a third of the sessions — up to 40% (50% if a group discount was given). The procedure is in force from 01.01.2025. Soldier inquiries to the fund: *5266.",
+      "links": [
+        "https://www.gov.il/he/service/recognition-of-discharged-soldiers"
+      ],
+      "phones": [
+        "*5266"
+      ]
+    },
+    "mimadim_conditions": {
+      "title": "Mimadim study grant — eligibility conditions",
+      "match": [
+        "mimadim",
+        "mimadim eligibility",
+        "uniform to studies"
+      ],
+      "summary": "Mimadim is for discharged soldiers who did full, proper service plus one of: a combat soldier with a gold honor certificate; or honor plus one of the groups — parental-support entitlement, a lone soldier recognised to end of service, Arabs/Druze/Circassians, or those defined as olim during service. Not eligible (per the page): national-service finishers; practical-engineer/technician/mechina/vocational training; and studies during high school or regular service. The grant is 100% of the Council for Higher Education tuition (up to the ceiling), as a refund at year end. Yiud 44: Mimadim only from the second year; Yiud 45 can be combined. Don't mark 'suits you' or say 'you are entitled' — give the conditions and point to the personal area.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/UniformToStudies.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ]
+    },
+    "employment_training": {
+      "title": "Employment training and courses",
+      "match": [
+        "vocational training",
+        "employment training",
+        "professional course",
+        "courses"
+      ],
+      "summary": "Ministry of Labor courses, also for discharged soldiers and national-service finishers, through the Employment Service — you can apply in the first year after discharge, subsidised, with no prior work period (cost and courses vary; ask the employment advisers). Someone who completed 24 months of service and was accepted in the first year to one of the courses may apply to National Insurance for unemployment benefit or income support during the training. During vocational training you don't report to the Employment Service but submit a monthly attendance confirmation. Don't invent a list of courses, prices or dates. Fund line: *5266.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/HachsharotTaasuka.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ]
     }
   }
 }
