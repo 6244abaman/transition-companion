@@ -768,7 +768,7 @@
     if (/feel|רגש|מרגיש|feelings/i.test(text))
       return card(tr('How are you, really?', 'מה שלומך באמת?'), tr('A short check-in can help.', 'בדיקה קצרה יכולה לעזור.'), [btn(tr('Check in', 'בדיקה קצרה'), () => showPage('feel'))]);
     if (!confirmed)
-      return card(tr('What did the army teach you that employers want?', 'מה למדת בצבא שמעסיקים מחפשים?'), tr('A short questionnaire turns your service into words that work on a CV.', 'שאלון קצר שהופך את השירות שלך למילים שעובדות בקורות חיים.'), [h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + S.lang}, tr('36 skills assessment', 'שאלון 36 הכישורים'))]);
+      return card(tr('What did the army teach you that employers want?', 'מה למדת בצבא שמעסיקים מחפשים?'), tr('A short questionnaire turns your service into words that work on a CV.', 'שאלון קצר שהופך את השירות שלך למילים שעובדות בקורות חיים.'), [h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + S.lang}, tr('12-skill assessment', 'שאלון 12 הכישורים'))]);
     return null;
   }
 
@@ -1006,7 +1006,7 @@
          he: ['שבוע 4 — צעד ראשון לכיוון', 'בלי לחץ לבחור הכל עכשיו — רק להתחיל להבין מה מתאים לך.'],
          en: ['Week 4 — First step toward direction', 'No pressure to decide everything — just start understanding what fits you.'],
          tasks: [
-          {id: 'w4a', he: ['שאלון הכישורים', 'מלא את שאלון 36 הכישורים באפליקציה. הוא מתרגם מה שעשית בצבא לשפה אזרחית ומראה לאן זה יכול להוביל.'], en: ['Skills questionnaire', 'Fill the 36-skills questionnaire. It translates your army experience to civilian terms and shows where it can lead.'], link: 'practical'},
+          {id: 'w4a', he: ['שאלון הכישורים', 'מלא את שאלון 12 הכישורים באפליקציה. הוא מתרגם מה שעשית בצבא לשפה אזרחית ומראה לאן זה יכול להוביל.'], en: ['Skills questionnaire', 'Fill the 12-skills questionnaire. It translates your army experience to civilian terms and shows where it can lead.'], link: 'practical'},
           {id: 'w4b', he: ['לחשוב: עבודה, לימודים, או טיול', 'אין תשובה נכונה אחת. יש כאלה שעובדים קודם, לומדים, או טסים. רק תתחיל לחשוב מה מושך אותך.'], en: ['Consider: work, studies, or travel', 'No single right answer. Some work first, study, or travel. Just start thinking about what pulls you.'], link: 'practical'},
           {id: 'w4c', he: ['לדבר עם מישהו שעבר את זה', 'חבר שהשתחרר לפניך, בן משפחה, או מדריך. לשמוע מניסיון אמיתי שווה הרבה יותר מלחפש לבד.'], en: ['Talk to someone who\'s been there', 'A friend discharged before you, family, or a mentor. Real experience beats searching alone.']}
         ]},
@@ -1127,7 +1127,7 @@
         ['money', 'coins', tr('Money', 'כסף'), tr('Grant, deposit, tax points, budget', 'מענק, פיקדון, נקודות זיכוי, תקציב')],
         ['work', 'briefcase', tr('Work & CV', 'עבודה וקורות חיים'), tr('Preferred work, CV, interviews', 'עבודה מועדפת, קורות חיים, ראיונות')],
         ['studies', 'cap', tr('Studies', 'לימודים'), tr('Mimadim, mechina, bagrut, scholarships', 'ממדים, מכינה, בגרויות, מלגות')],
-        ['skills', 'award', tr('My skills', 'הכישורים שלי'), tr('36-skill assessment and translation', 'שאלון 36 כישורים ותרגום לאזרחות')],
+        ['skills', 'award', tr('My skills', 'הכישורים שלי'), tr('12-skill assessment and translation', 'שאלון 12 כישורים ותרגום לאזרחות')],
         ['travel', 'map', tr('Travel', 'טיולים ונסיעות'), tr('Budget, insurance, funding', 'תקציב, ביטוח, מימון')],
         ['family', 'house', tr('Relationships & family', 'מערכות יחסים ומשפחה'), tr('Coming back home', 'החזרה הביתה')],
         ['feel', 'talk', tr('Emotional support', 'תמיכה רגשית'), tr('Talk or find human help', 'לדבר או למצוא עזרה אנושית')]
@@ -1171,7 +1171,7 @@
       put(wrap, h('div', {class: 'plus-row'}, askButton('cv', tr('Help me build my CV from my real experience.', 'תעזור לי לבנות קורות חיים מהניסיון האמיתי שלי.')),
         PAGES.cv ? btn(tr('Build my CV', 'בנה קורות חיים'), () => showPage('cv'), 'plus-btn primary') : null,
         PAGES.interviewsim ? btn(tr('Interview simulator', 'סימולטור ראיון'), () => showPage('interviewsim'), 'plus-btn primary') : null,
-        h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + S.lang}, tr('36 skills assessment', 'שאלון 36 הכישורים')),
+        h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + S.lang}, tr('12-skill assessment', 'שאלון 12 הכישורים')),
         h('a', {class: 'plus-btn', href: journeyUrl('cvs')}, tr('My CV drafts', 'טיוטות קורות החיים שלי'))));
       return wrap;
     },
@@ -1390,6 +1390,8 @@
         h('div', {class: 'plus-wiz-body', 'data-step': String(step)}, ...screen()));
       const first = wrap.querySelector('.plus-wiz-body input:not([disabled]), .plus-wiz-body .plus-wiz-choice');
       if (first && step > 0 && matchMedia('(pointer: fine)').matches) first.focus({preventScroll: true});
+      // Each step opens from the top so its title and "step X of Y" are visible, not mid-scroll.
+      requestAnimationFrame(() => { try { wrap.scrollIntoView({block: 'start'}); } catch (_) {} const sc = wrap.closest('.plus-page, .plus-sheet, main') || window; try { sc.scrollTo ? sc.scrollTo(0, 0) : (sc.scrollTop = 0); } catch (_) {} });
     }
     function skip() { ST('onb', 'skip'); if (!P.onboarded && !S.started) P.seenVersion = VERSION; P.onboarded = true; if (D.name) P.name = D.name; store(); goHome(); }
     function finish() {
