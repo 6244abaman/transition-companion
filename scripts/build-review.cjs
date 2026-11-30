@@ -57,6 +57,15 @@ function buildReview(root = path.resolve(__dirname, '..')) {
 <title>Transition Companion</title></head><body>
 <p><a href="./app/indexH.html">פתיחת המלווה בעברית</a></p><p><a href="./app/index.html" lang="en" dir="ltr">Open in English</a></p>
 <script>location.replace(new URL('./app/indexH.html',location.href).href);</script></body></html>\n`, 'utf8');
+  // Friendly 404 for unmatched routes (Render serves /404.html): a Hebrew sentence and a link home,
+  // never a blank "Not Found".
+  fs.writeFileSync(path.join(output, '404.html'), `<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>הדף לא נמצא</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5F1E9;color:#1B3529;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:center;padding:24px}main{max-width:420px}h1{font-size:22px;margin:0 0 10px}p{font-size:16px;line-height:1.6;color:#2F5A46;margin:0 0 20px}a{display:inline-block;background:#2F5A46;color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;font-weight:700}a.en{background:none;color:#2F5A46;text-decoration:underline;padding:8px;font-weight:400;font-size:14px}</style></head>
+<body><main><h1>הדף לא נמצא</h1><p>הכתובת הזאת לא קיימת, אבל אפשר לחזור למסך הבית ולהמשיך מכאן.</p>
+<p><a href="/app/indexH.html">חזרה למלווה</a></p>
+<p><a class="en" href="/app/index.html" lang="en" dir="ltr">Page not found — open the Companion</a></p></main></body></html>\n`, 'utf8');
   const info = {app:'transition-companion-review', commit:/^[a-f0-9]{40}$/.test(revision) ? revision : null, builtAt:new Date().toISOString()};
   fs.writeFileSync(path.join(output, 'build-info.json'), JSON.stringify(info, null, 2)+'\n');
   return {output, files:PUBLIC_FILES.length, info};
