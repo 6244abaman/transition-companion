@@ -404,9 +404,12 @@
         "appeal",
         "labor court",
         "national insurance",
-        "legal aid"
+        "legal aid",
+        "claims committee",
+        "rejected",
+        "claim rejected"
       ],
-      "summary": "Appeal a National Insurance (BTL) decision to the regional labor court within 12 months of the decision being delivered. Without representation you may file at any labor court and it is forwarded to the competent one. Free legal aid is available from the Ministry of Justice legal-aid bureaus by area; the district decides whether to grant it and its scope — not automatic. Courts info centre: 077-270-3333 or *3852.",
+      "summary": "Appeal a National Insurance (BTL) decision to the regional labor court within 12 months of the decision being delivered. Without representation you may file at any labor court and it is forwarded to the competent one. Free legal aid is available from the Ministry of Justice legal-aid bureaus by area; the district decides whether to grant it and its scope — not automatic. Courts info centre: 077-270-3333 or *3852. If a benefit claim was rejected you may first ask the claims committee to reconsider (form BL/910, within 6 months of the rejection letter) — it meets monthly, without the claimant present, and its decision is only a non-binding recommendation, and it doesn't deal with income support. The right to sue in the labor court is preserved, within 12 months of the rejection letter.",
       "links": [
         "https://www.btl.gov.il/benefits/%D7%A2%D7%A8%D7%A2%D7%95%D7%A8%20%D7%A2%D7%9C%20%D7%94%D7%97%D7%9C%D7%98%D7%95%D7%AA%20%D7%94%D7%9E%D7%95%D7%A1%D7%93%20%D7%9C%D7%91%D7%99%D7%98%D7%95%D7%97%20%D7%9C%D7%90%D7%95%D7%9E%D7%99/Pages/%D7%A1%D7%99%D7%95%D7%A2%20%D7%9E%D7%A9%D7%A4%D7%98%D7%99.aspx"
       ],
@@ -437,11 +440,13 @@
         "reserve pay",
         "miluim"
       ],
-      "summary": "Reserve pay is the daily wage plus 40%. An employee's daily wage is the gross of the 3 months before service divided by 90 — don't compute it for the person. A student in higher education, someone not working, or someone earning below minimum wage: the daily wage is figured at 328.76 NIS (from 01.01.2026). A self-employed person who usually gets automatic payment from IDF data and didn't receive it within 3 weeks of the end of service files a personal claim at a BTL branch with the military confirmation (form 3010).",
+      "summary": "Reserve pay is the daily wage plus 40%. An employee's daily wage is the gross of the 3 months before service divided by 90 — don't compute it for the person. A student in higher education, someone not working, or someone earning below minimum wage: the daily wage is figured at 328.76 NIS (from 01.01.2026). A self-employed person who usually gets automatic payment from IDF data and didn't receive it within 3 weeks of the end of service files a personal claim at a BTL branch with the military confirmation (form 3010). 24-hour automatic reserve line: 02-6463010.",
       "links": [
         "https://www.btl.gov.il/benefits/Reserve_Service/Pages/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%94%D7%A7%D7%A6%D7%91%D7%94.aspx"
       ],
-      "phones": []
+      "phones": [
+        "02-6463010"
+      ]
     },
     "employment_committee": {
       "title": "Employment committee — protecting a reservist's job",
@@ -469,7 +474,7 @@
         "club",
         "club benefits"
       ],
-      "summary": "The BeHatzdaa club, set up by the Division and IDF manpower, offers honorably-discharged soldiers and active reservists subsidised culture, leisure and welfare, including for family. From 15.10.2017 benefit payments are only via the club's credit card, given free. For membership eligibility call the IDF on 1111. Service line: 072-2585685, Sun–Thu 9:00–17:00. More on the 'discharge with honor' certificate: Sha'ar LaAtid WhatsApp 03-7374789 or atid@digital.idf.il. Don't say every discharged soldier is a member.",
+      "summary": "The BeHatzdaa club, set up by the Division and IDF manpower, offers honorably-discharged soldiers (up to 3 years from discharge) and active reservists subsidised culture, leisure and welfare, including for family. From 15.10.2017 benefit payments are only via the club's credit card, given free. For membership eligibility call the IDF on 1111. Service line: 072-2585685, Sun–Thu 9:00–17:00. More on the 'discharge with honor' certificate: Sha'ar LaAtid WhatsApp 03-7374789 or atid@digital.idf.il. Don't say every discharged soldier is a member.",
       "links": [
         "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/hazdaaClub.aspx"
       ],
@@ -513,6 +518,64 @@
       "summary": "Abchonet is a free online career assessment in the personal area. Eligible: discharged soldiers and national-service finishers up to 5 years from discharge, lone soldiers up to 10. It takes about 45 minutes, once only, and results come by email within a business day (if not within 24 hours, technical support). Results are stored by the company and advisors see them only if the person books counseling. Don't send assessment results to the AI. Technical support: support@keinan-sheffy.co.il, Sun–Thu 8:00–17:00, Fri 8:00–13:00.",
       "links": [
         "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Career-Assessment-Platform.aspx"
+      ],
+      "phones": []
+    },
+    "reserve_studies": {
+      "title": "Studies/benefits for active reservists",
+      "match": [
+        "reservist studies",
+        "active reserve",
+        "reserve study benefits",
+        "study reservist",
+        "reserve student"
+      ],
+      "summary": "Study benefits for reservists: someone who did at least 20 active reserve days accumulated over 3 consecutive years (or part of them), or who is within 3 years of discharge and did at least 14 reserve days over 2 consecutive years. The page also mentions extra aid for wartime reservists under a government decision (link on the page). Don't count days for the person and don't invent an amount.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/Education-for-Miluim.aspx"
+      ],
+      "phones": []
+    },
+    "kupat_holim": {
+      "title": "Returning to your HMO after discharge",
+      "match": [
+        "hmo",
+        "health fund",
+        "kupat holim",
+        "health insurance"
+      ],
+      "summary": "After discharge you return automatically to the HMO you were in before service — don't say you must re-register. If the information didn't reach the HMO, send a copy of the discharge certificate to the National Insurance health-registry (fax 02-6462029 or email mirshamb@nioi.gov.il) and they renew within 24 hours. If you don't know which HMO you belong to: 02-6462000, Sun–Thu 09:00–13:00.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/Benefits/migufey/Pages/kupot.aspx"
+      ],
+      "phones": [
+        "02-6462029",
+        "02-6462000"
+      ]
+    },
+    "orphans": {
+      "title": "Orphans of Israel's wars",
+      "match": [
+        "orphan",
+        "bereaved"
+      ],
+      "summary": "Discharged soldiers who are orphans of Israel's wars are entitled to help from the Division and from the Families, Commemoration and Heritage department. The page defines an orphan as someone orphaned before age 21. Don't invent amounts — point to the official page and the Division.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/OrphenSoldiers/Pages/default.aspx"
+      ],
+      "phones": []
+    },
+    "olim_rent": {
+      "title": "Rent assistance for olim — soldier / national-service track",
+      "match": [
+        "oleh",
+        "olim",
+        "immigrant soldier",
+        "rent assistance oleh"
+      ],
+      "summary": "Only the soldier or national-civilian-service track — not the general olim table, and not for every discharged soldier. An oleh holding an oleh certificate who serves mandatory or national-civilian service and enlisted within 30 months of receiving oleh status is entitled to rent assistance for the whole service, up to 36 months. Monthly amounts: 500 NIS (oleh soldier / NCS), 750 NIS (lone). After discharge, assistance equal to what they received as a soldier for a further period equal to the service length. Don't say it is automatic. Page updated 16.11.2026.",
+      "links": [
+        "https://www.gov.il/he/pages/rental-assistance-for-olim"
       ],
       "phones": []
     }
