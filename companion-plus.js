@@ -561,7 +561,10 @@
     }
     const grantTxt = '≈ ' + money(e.grant);
     const depTxt = e.deposit !== null ? '≈ ' + money(e.deposit) : '';
-    const title = tr('Grant ', 'מענק ') + grantTxt + (depTxt ? tr(' · Deposit ', ' · פיקדון ') + depTxt : '');
+    // onboarding-signup (E12): label the estimate by mode (pre / keva).
+    let modePrefix = '';
+    try { const dv = window.TCProfile && window.TCProfile.derived(); if (dv && dv.mode === 'pre') modePrefix = tr('Expected at discharge: ', 'צפוי בשחרור: '); else if (dv && dv.mode === 'keva') modePrefix = tr('For compulsory service: ', 'על שירות החובה: '); } catch (_) {}
+    const title = modePrefix + tr('Grant ', 'מענק ') + grantTxt + (depTxt ? tr(' · Deposit ', ' · פיקדון ') + depTxt : '');
     const sub = tr('Grant = free to use · deposit = approved purposes only · updated ', 'מענק = כסף חופשי · פיקדון = רק למטרות מאושרות · עודכן ') + asOfLabel(e.asOf);
     return slimRow('piggy', title, sub, () => showPage('rights'), 'plus-est-row');
   }
@@ -620,6 +623,8 @@
     return t === 'morning' ? tr('Good morning', 'בוקר טוב') : t === 'day' ? tr('Hello', 'שלום') : t === 'evening' ? tr('Good evening', 'ערב טוב') : tr('Good night', 'לילה טוב');
   }
   function stageLine() {
+    // onboarding-signup (E4): pre-discharge / keva stage line takes over when relevant.
+    try { const s = window.TCHomeStageLine && window.TCHomeStageLine(); if (s) return s; } catch (_) {}
     const m = monthsSinceDischarge();
     if (m === null) return tr('Here to make the time after the army easier.', 'כאן כדי שהתקופה שאחרי הצבא תהיה קלה יותר.');
     if (m === 0) return tr('Your first month as a civilian. No pressure, one step at a time.', 'החודש הראשון באזרחות. בלי לחץ, צעד אחד בכל פעם.');
@@ -686,6 +691,8 @@
         else if (op.status === 'in_progress') { const left = window.TCOnboardingLogic.visibleQuestions(window.TCProfile.get()).length; card = [oc.inProgress.text.replace('{N}', left), oc.inProgress.btn]; }
         if (card) plusHome.append(h('div', {class: 'plus-cards'}, h('div', {class: 'plus-card plus-rec'}, h('p', {}, card[0]), btn(card[1], () => showPage('onboarding'), 'plus-btn primary'))));
       }
+      // onboarding-signup (E5): pre-discharge / keva cards.
+      if (window.TCHomeCards) window.TCHomeCards({h, btn, showPage, icon}).forEach(c => plusHome.append(c));
     } catch (_) {}
     plusHome.append(distressBtn(), privacyLine());
     maybeAutoTour();

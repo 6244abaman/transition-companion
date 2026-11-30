@@ -501,5 +501,9 @@ window.MomentumOnboarding = function (ctx) {
   function fmt(n) { try { return Number(n).toLocaleString('he-IL'); } catch (e) { return String(n); } }
   function bidiNums(s) { return s; }
 
-  return { pages: { onboarding: render }, heads: { onboarding: { icon: 'compass', title: ['Getting started', 'הרשמה'] } } };
+  function predischarge() { try { return window.TCPreDischargePage ? window.TCPreDischargePage(ctx) : h('div'); } catch (e) { return h('div'); } }
+  return {
+    pages: { onboarding: render, predischarge: predischarge },
+    heads: { onboarding: { icon: 'compass', title: ['Getting started', 'הרשמה'] }, predischarge: { icon: 'calendar', title: ['Before discharge', 'לפני השחרור'] } }
+  };
 };
