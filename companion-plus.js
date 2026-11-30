@@ -109,8 +109,10 @@
 
   /* ---------------- trust helpers: date + source, honest privacy line ---------------- */
   function asOfLabel(v) {
+    // One user-facing date format everywhere: Israeli DD.MM.YYYY (e.g. 27.11.2026), never the computer 2026-11-27.
+    const full = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ''); if (full) return full[3] + '.' + full[2] + '.' + full[1];
     const m = /^(\d{4})-(\d{2})/.exec(v || ''); if (!m) return v || '';
-    try { return new Date(Number(m[1]), Number(m[2]) - 1, 1).toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'}); } catch (_) { return v; }
+    return m[2] + '.' + m[1];
   }
   function sourceLine(src) {
     if (!src) return null;
@@ -795,7 +797,7 @@
      ================================================================ */
   const section = (title, ...kids) => h('section', {class: 'plus-card'}, h('h2', {}, title), ...kids);
   const disclaimer = () => h('p', {class: 'plus-disclaimer', role: 'note'}, icon('info', 'plus-inline-ico'), ' ' + (KB ? (he() ? KB.DISCLAIMER_HE : KB.DISCLAIMER_EN) : '') +
-    (KB && KB.data ? ' ' + tr('Knowledge base updated: ', 'מאגר הידע עודכן: ') + KB.data.metadata.last_updated + '.' : ''));
+    (KB && KB.data ? ' ' + tr('Knowledge base updated: ', 'מאגר הידע עודכן: ') + asOfLabel(KB.data.metadata.last_updated) + '.' : ''));
   const hebrewNote = () => null; // the knowledge base now has a full English version
   const askButton = (topic, q) => P.infoOnly ? null : btn(tr('Ask the Companion about this', 'לשאול את המלווה על זה'), () => openTopic(topic, q), 'plus-btn');
   const list = items => h('ul', {class: 'plus-list'}, (items || []).map(x => h('li', {}, x)));

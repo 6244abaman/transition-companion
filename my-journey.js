@@ -181,7 +181,7 @@
       skillsUsed: "נעשה שימוש רק במיומנויות שיש להן דוגמה שאישרתם. זו טיוטה ולא הסמכה.",
       draftLabel: "טיוטה, יש לבדוק כל ניסוח", daysLate: "מועד היעד עבר",
       noData: "טרם נשמר מידע.", general: "כללי",
-      statusExploring: "לבדיקה", statusActive: "פעיל", statusPaused: "מושהה", statusAchieved: "הושג",
+      statusExploring: "בבדיקה", statusActive: "פעיל", statusPaused: "מושהה", statusAchieved: "הושג",
       statusTodo: "לביצוע", statusDoing: "בתהליך", statusDone: "הושלם",
       statusPreparing: "בהכנה", statusApplied: "הוגשה בקשה", statusEnrolled: "נרשמתי",
       statusCompleted: "הסתיים", statusDraft: "טיוטה", statusReady: "מוכן",
