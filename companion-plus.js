@@ -862,10 +862,11 @@
     // 4. eligibility labels
     if (c.elig && c.elig.length) box.append(part(tr('Who it is for', 'למי זה מתאים'), h('div', {class: 'rc-tags'}, c.elig.map(k => h('span', {class: 'rc-tag rc-' + k}, tr(ELIG_L[k][0], ELIG_L[k][1]))))));
     if (rest.length || (c.list && c.list.length)) box.append(part(tr('Details and conditions', 'פרטים ותנאים'), ...rest.map(l => h('p', {}, l)), c.list && c.list.length ? h('strong', {}, c.listTitle || '') : null, c.list && c.list.length ? list(c.list) : null));
-    // 5. how to claim
-    box.append(part(tr('How to claim', 'איך מממשים'), c.how ? h('p', {}, c.how) : h('p', {}, tr('Check your details on the official site and follow the steps there.', 'בודקים את הפרטים באתר הרשמי ופועלים לפי השלבים שם.')),
-      officialUrl || (c.extraLinks || []).length ? h('div', {class: 'plus-row'}, officialUrl ? h('a', {class: 'plus-btn', href: officialUrl, target: '_blank', rel: 'noopener noreferrer'}, tr('Official site ↗', 'לאתר הרשמי ↗')) : null,
-        ...(c.extraLinks || []).map(x => h('a', {class: 'plus-btn', href: x.url, target: '_blank', rel: 'noopener noreferrer'}, x.label + ' ↗'))) : null));
+    // 5. how to claim — only show real steps; otherwise just the official link, never an empty "check the site" filler.
+    const howLinks = (officialUrl || (c.extraLinks || []).length) ? h('div', {class: 'plus-row'}, officialUrl ? h('a', {class: 'plus-btn', href: officialUrl, target: '_blank', rel: 'noopener noreferrer'}, tr('Official site ↗', 'לאתר הרשמי ↗')) : null,
+      ...(c.extraLinks || []).map(x => h('a', {class: 'plus-btn', href: x.url, target: '_blank', rel: 'noopener noreferrer'}, x.label + ' ↗'))) : null;
+    if (c.how) box.append(part(tr('How to claim', 'איך מממשים'), h('p', {}, c.how), howLinks));
+    else if (howLinks) box.append(part(tr('Official site', 'לאתר הרשמי'), howLinks));
     if (c.warning) box.append(h('p', {class: 'plus-warning', role: 'note'}, icon('warn', 'plus-inline-ico'), ' ' + c.warning));
     // 6. save as a step
     const row = h('div', {class: 'plus-row rc-actions'});
