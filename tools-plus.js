@@ -479,25 +479,29 @@
     }
 
     /* Ready-made letters */
+    // Gendered verb for the writer's own voice: feminine/masculine by the saved gender, else a neutral slash form.
+    const gv = (m, f, n) => P.gender === 'f' ? f : P.gender === 'm' ? m : (n || m);
     const LETTERS = () => [
       [tr('Short cover note', 'מכתב מקדים קצר'), tr('Hello [name],\nI am applying for the [role] position. I recently finished my military service as [role in service], where I [one concrete thing you did]. I would be glad to talk.\nThank you,\n[your name], [phone]',
-        'שלום [שם],\nאני מגיש מועמדות למשרת [תפקיד]. סיימתי לאחרונה שירות צבאי כ[תפקיד בשירות], שם [דבר אחד מוחשי שעשית]. אשמח לשוחח.\nתודה,\n[השם שלך], [טלפון]')],
+        'שלום [שם],\nאני ' + gv('מגיש', 'מגישה', 'מגיש/ה') + ' מועמדות למשרת [תפקיד]. סיימתי לאחרונה שירות צבאי כ[תפקיד בשירות], שם [דבר אחד מוחשי שעשית]. אשמח לשוחח.\nתודה,\n[השם שלך], [טלפון]')],
       [tr('Ask for form 106 / payslips', 'בקשת טופס 106 / תלושים'), tr('Hello,\nPlease send me form 106 for [year] and my payslips for [months], for a tax refund request.\nThank you,\n[your name], ID [number]',
         'שלום,\nאבקש לקבל טופס 106 לשנת [שנה] ותלושי שכר לחודשים [חודשים], לצורך בקשת החזר מס.\nתודה,\n[השם שלך], ת"ז [מספר]')],
       [tr('Ask for a preferred-work confirmation', 'בקשת אישור עבודה מועדפת'), tr('Hello,\nI worked at [workplace] from [date] to [date] as preferred work. Please give me the employer confirmation for National Insurance.\nThank you,\n[your name]',
         'שלום,\nעבדתי ב[מקום העבודה] מ-[תאריך] עד [תאריך] בעבודה מועדפת. אבקש אישור מעסיק עבור ביטוח לאומי.\nתודה,\n[השם שלך]')],
       [tr('Thank you after an interview', 'תודה אחרי ראיון'), tr('Hello [name],\nThank you for the interview today. I enjoyed hearing about [something from the interview] and I am still very interested in the role.\nBest,\n[your name]',
-        'שלום [שם],\nתודה על הראיון היום. נהניתי לשמוע על [משהו מהראיון] ואני עדיין מאוד מעוניין בתפקיד.\nבברכה,\n[השם שלך]')],
+        'שלום [שם],\nתודה על הראיון היום. נהניתי לשמוע על [משהו מהראיון] ואני עדיין מאוד ' + gv('מעוניין', 'מעוניינת', 'מעוניין/ת') + ' בתפקיד.\nבברכה,\n[השם שלך]')],
       [tr('Resignation notice', 'הודעה על סיום עבודה'), tr('Hello [name],\nI am giving notice that my last day of work will be [date]. Thank you for the opportunity.\n[your name]',
-        'שלום [שם],\nאני מודיע שיום העבודה האחרון שלי יהיה [תאריך]. תודה על ההזדמנות.\n[השם שלך]')]
+        'שלום [שם],\nאני ' + gv('מודיע', 'מודיעה', 'מודיע/ה') + ' שיום העבודה האחרון שלי יהיה [תאריך]. תודה על ההזדמנות.\n[השם שלך]')]
     ];
     function letters() {
       const wrap = h('div');
       wrap.append(note(tr('Replace the [brackets], then copy or share.', 'מחליפים את מה שבסוגריים [ ], ואז מעתיקים או משתפים.')));
+      const phone = P.cv && P.cv.phone;
       const fill = t => { let x = t; if (P.name) x = x.replace(/\[השם שלך\]|\[Your name\]|\[your name\]/g, P.name);
         const cvRole = P.cv && P.cv.milRole; if (cvRole) x = x.replace(/\[תפקיד בשירות\]|\[role in service\]/g, cvRole);
-        const tgt = P.cv && P.cv.headline; if (tgt) x = x.replace(/\[תפקיד\]|\[role\]/g, tgt); return x; };
-      if (P.name || (P.cv && (P.cv.milRole || P.cv.headline))) wrap.append(h('p', {class: 'plus-sch-why'}, tr('Filled in from your details: ', 'מולא מהפרטים שלך: ') + [P.name && tr('name', 'שם'), P.cv && P.cv.milRole && tr('service role (CV)', 'תפקיד בשירות (קו"ח)'), P.cv && P.cv.headline && tr('target role (CV)', 'תפקיד מבוקש (קו"ח)')].filter(Boolean).join(', ')));
+        const tgt = P.cv && P.cv.headline; if (tgt) x = x.replace(/\[תפקיד\]|\[role\]/g, tgt);
+        if (phone) x = x.replace(/\[טלפון\]|\[phone\]/g, phone); return x; };
+      if (P.name || phone || (P.cv && (P.cv.milRole || P.cv.headline))) wrap.append(h('p', {class: 'plus-sch-why'}, tr('Filled in from your details: ', 'מולא מהפרטים שלך: ') + [P.name && tr('name', 'שם'), P.cv && P.cv.milRole && tr('service role (CV)', 'תפקיד בשירות (קו"ח)'), P.cv && P.cv.headline && tr('target role (CV)', 'תפקיד מבוקש (קו"ח)'), phone && tr('phone', 'טלפון')].filter(Boolean).join(', ')));
       LETTERS().forEach(([title, text]) => {
         const ta = h('textarea', {class: 'plus-letter', rows: '6', 'aria-label': title}); ta.value = fill(text);
         wrap.append(h('details', {class: 'plus-details plus-card'}, h('summary', {}, title), ta,
@@ -522,7 +526,7 @@
 
     /* Which field fits me — a light 6-question quiz */
     const QUIZ = () => [
-      [tr('What did you enjoy most in service?', 'מה הכי נהנית ממנו בשירות?'), [[tr('Leading people', 'להוביל אנשים'), 'people'], [tr('Fixing / technical things', 'לתקן ודברים טכניים'), 'tech'], [tr('Analysing information', 'לנתח מידע'), 'data'], [tr('Helping others', 'לעזור לאחרים'), 'care'], [tr('Action and outdoors', 'אקשן ושטח'), 'field']]],
+      [tr('What did you enjoy most in service?', 'מה הכי נהנית ממנו בשירות?'), [[tr('Leading people', 'להוביל אנשים'), 'people'], [tr('Fixing / technical things', 'לתקן ולעשות דברים טכניים'), 'tech'], [tr('Analysing information', 'לנתח מידע'), 'data'], [tr('Helping others', 'לעזור לאחרים'), 'care'], [tr('Action and outdoors', 'אקשן ושטח'), 'field']]],
       [tr('A good workday for you is…', 'יום עבודה טוב בשבילך זה…'), [[tr('Talking with many people', 'לדבר עם הרבה אנשים'), 'people'], [tr('Building something', 'לבנות משהו'), 'tech'], [tr('Solving a puzzle', 'לפתור בעיה'), 'data'], [tr('Making a difference for someone', 'לעשות שינוי למישהו'), 'care'], [tr('Moving, not sitting', 'לזוז, לא לשבת'), 'field']]],
       [tr('Which would you learn now?', 'מה היית לומד עכשיו?'), [[tr('Management / sales', 'ניהול / מכירות'), 'people'], [tr('Electricity / mechanics / code', 'חשמל / מכונאות / קוד'), 'tech'], [tr('Economics / data', 'כלכלה / נתונים'), 'data'], [tr('Education / health / social work', 'חינוך / בריאות / עבודה סוציאלית'), 'care'], [tr('Security / agriculture / sport', 'ביטחון / חקלאות / ספורט'), 'field']]]
     ];
