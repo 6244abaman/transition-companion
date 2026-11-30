@@ -1220,12 +1220,14 @@
       const valid = Number.isInteger(m) && m > 0 && m <= 60;
       const asOf = tr('Last updated: ', 'עודכן לאחרונה: ') + asOfLabel(KB.data.metadata.amounts_as_of || KB.data.metadata.last_updated);
       const perMonth = tr(' / month served', ' לחודש שירות');
+      const taxZero = e.taxMonthly && !e.taxMonthly[0] && !e.taxMonthly[1];
       const tax = e.taxMonthly ? (e.taxMonthly[0] === e.taxMonthly[1] ? money(e.taxMonthly[0]) : money(e.taxMonthly[0]) + '–' + money(e.taxMonthly[1])) + tr(' / month', ' לחודש')
         : tr('up to ', 'עד ') + money(2 * (r.tax_credit_points.point_value_2026_monthly || 0)) + tr(' / month', ' לחודש');
       const items = [
         {icon: 'gift', title: r.discharge_grant.name_he, amount: valid ? (e.grant ? '≈ ' + money(e.grant) : tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה')) : money(e.grantRate) + perMonth, target: 'discharge_grant'},
         {icon: 'coins', title: r.personal_deposit.name_he, amount: valid ? (e.deposit ? '≈ ' + money(e.deposit) : tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה')) : money(e.depositRate) + perMonth, target: 'personal_deposit'},
-        {icon: 'star', title: tr('Tax credit points', 'נקודות זיכוי'), amount: tax, target: 'tax_credit_points'},
+        // Under 12 months (and not a medical discharge) means 0 points — explain it instead of a bare "0", like the grant/deposit tiles. Full rule + official leaflet are in the tax detail this tile opens.
+        {icon: 'star', title: tr('Tax credit points', 'נקודות זיכוי'), amount: valid && taxZero ? tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה') : tax, target: 'tax_credit_points'},
         {icon: 'briefcase', title: tr('Preferred work', 'עבודה מועדפת'), amount: money(r.preferred_work_grant.amount_2026_number || 0) + tr(' if you work in an approved sector', ' אם תעבוד בענף מאושר'), target: 'preferred_work_grant'}
       ];
       cards.replaceChildren(...items.map(it => h('button', {type: 'button', class: 'plus-sum-card', onclick: () => { const el = document.querySelector('[data-right="' + it.target + '"]'); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({behavior: 'smooth', block: 'start'}); } }},

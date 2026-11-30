@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v93-deadlines-guide-fixes";
+const CACHE = "tc-v94-tax-zero-explain";
 const APP_FILES = [
   "./",
   "./index.html",
