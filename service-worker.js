@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v114-skills12-wizscroll";
+const CACHE = "tc-v115-s37-42-41";
 const APP_FILES = [
   "./",
   "./index.html",
