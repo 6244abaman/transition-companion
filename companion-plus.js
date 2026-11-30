@@ -1332,8 +1332,8 @@
               h('small', {}, tr('Responsibility, working under pressure, leading people, solving problems: employers and colleges look for exactly this.', 'אחריות, עבודה תחת לחץ, הובלת אנשים, פתרון בעיות: מעסיקים ומוסדות לימוד מחפשים בדיוק את זה.')),
               h('em', {}, tr('See which skills you have', 'לראות אילו כישורים יש לך')))),
           h('div', {class: 'plus-wiz-note'}, illu('users', 34, 'plus-wiz-note-ill'),
-            h('span', {}, h('b', {}, tr('The more you share, the more I can help', 'ככל שתספר יותר, אעזור יותר')),
-              h('small', {}, tr('A few details about you make the CV, interview practice and suggestions fit you. You don\'t need everything now: start small and add more whenever you like.', 'כמה פרטים עליך יתאימו לך את קורות החיים, את ההכנה לראיון ואת ההמלצות. לא צריך הכל עכשיו: מתחילים במעט ומוסיפים מתי שנוח.')))),
+            h('span', {}, h('b', {}, tr('A few details help tailor the app to you', 'כמה פרטים יעזרו להתאים לך את האפליקציה')),
+              h('small', {}, tr('They make the CV, interview practice and suggestions fit you, and they stay on your phone. You don\'t need everything now: start small and add more whenever you like.', 'הם יתאימו לך את קורות החיים, את ההכנה לראיון ואת ההמלצות, ונשארים אצלך בטלפון. לא צריך הכל עכשיו: מתחילים במעט ומוסיפים מתי שנוח.')))),
           h('p', {class: 'plus-wiz-congrats'}, tr('Congratulations on finishing your service. This is the start of something good.', 'מזל טוב על השחרור. זו התחלה של משהו טוב.')),
           h('label', {class: 'plus-wiz-label', for: 'plusName'}, tr('What should I call you?', 'איך לקרוא לך?')), name, greet,
           h('ul', {class: 'plus-wiz-trust'}, h('li', {}, tr('Stays on your phone', 'נשמר רק אצלך בטלפון')), h('li', {}, tr('About a minute', 'בערך דקה')), h('li', {}, tr('Skip anything', 'אפשר לדלג על הכל'))),
@@ -1388,10 +1388,10 @@
       P.onboarded = true; store();
       try { S.profile.background = {...(S.profile.background || {}), serviceType: P.service, reserve: P.reservist || !!(S.profile.background || {}).reserve}; save(); } catch (_) {}
       toast(P.name ? tr('Great, ' + P.name + ' ✓', 'מעולה, ' + P.name + ' ✓') : tr('Saved ✓', 'נשמר ✓'));
+      // Always land on the home screen after onboarding, whatever the interest choice was.
+      // The choice is still saved (P.pressing) and used to tailor suggestions on the home screen.
       pageStack = [];
-      if (P.pressing === 'feelings') showPage('feel'); else if (P.pressing === 'money') showPage('money');
-      else if (P.pressing === 'rights') showPage('rights'); else if (P.pressing === 'studies') showPage('studies');
-      else if (P.pressing === 'work') showPage('work'); else goHome();
+      goHome();
     }
     paint();
     return wrap;

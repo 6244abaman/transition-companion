@@ -281,10 +281,10 @@
   const TOPIC_PATTERNS = [
     ['money', /מענק|כסף|פיקדון|פקדון|זיכוי|מס|ביטוח לאומי|אבטלה|ארנונה|רב.?קו|תחבורה|אוטובוס|רכבת|נסיעות חינם|זכאי|זכויות|מגיע לי|הטב|הנח|תלוש|101|grant|deposit|money|tax|unemploy|rav.?kav|bus|train|transport|benefit|entitle|rights|discount|payslip/i],
     ['studies', /לימוד|ללמוד|תואר|ממדים|מכינה|בגרות|פסיכומטרי|מלג|הנדסאי|אוניברסיט|מכללה|קורס|study|studies|degree|scholarship|mechina|psychometric/i],
-    ['work', /עבודה|לעבוד|עובד|קורות חיים|קו"ח|ראיון|מועדפת|נדרשת|קריירה|משרה|מעסיק|job|work|cv|resume|interview|career/i],
+    ['work', /עבודה|לעבוד|עובד|קורות חיים|קו"ח|ראיון|מועדפת|נדרשת|קריירה|משרה|מעסיק|פיטור|שימוע|ועדת תעסוקה|הכשרה|אבחונט|החזר מס|job|work|cv|resume|interview|career|fired|dismiss/i],
     ['travel', /טיול|טיסה|נסיע|חו"ל|ביטוח נסיעות|travel|trip|abroad/i],
     ['emotional', /מרגיש|ריק|בלבול|לחץ|חרדה|בדיד|עצוב|קשה לי|feel|lonely|anxious|empty|stuck|sad/i],
-    ['housing', /דירה|שכירות|דיור|ארנונה|apartment|rent|housing/i],
+    ['housing', /דירה|שכירות|דיור|ארנונה|בית חייל|לינה|קופת חולים|apartment|rent|housing|lodging/i],
     ['special', /בודד|מילואים|שירות לאומי|עולה|lone soldier|reserv|national service|oleh|olim/i]
   ];
   function promptContext(message, opts) {
