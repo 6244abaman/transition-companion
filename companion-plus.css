@@ -506,3 +506,10 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .gd-reflect { background:rgba(23,92,79,.08);border-inline-start:3px solid var(--plus-accent);font-size:13px; }
 .plus-goal-nudge { display:inline-flex;align-items:center;gap:2px;margin:2px 0 4px;padding:7px 13px;border:1px solid var(--plus-accent);border-radius:var(--mr-pill);background:rgba(23,92,79,.07);color:var(--plus-accent);font:inherit;font-size:13px;cursor:pointer;text-align:start; }
 .plus-goal-nudge b { margin-inline-start:2px; }
+/* personalized home tip ("notification") */
+.plus-tip { display:flex;align-items:flex-start;gap:8px;margin:6px 0 2px;padding:10px 12px;border:1px solid var(--line);border-inline-start:3px solid var(--plus-accent);border-radius:12px;background:rgba(23,92,79,.05); }
+.plus-tip-ic { flex:0 0 auto;color:var(--plus-accent);display:inline-flex;width:20px;height:20px;margin-top:1px; }
+.plus-tip-ic svg { width:20px;height:20px; }
+.plus-tip-body { flex:1 1 auto;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);text-align:start;cursor:pointer;padding:0;line-height:1.45; }
+.plus-tip-body b { color:var(--plus-accent);white-space:nowrap; }
+.plus-tip-x { flex:0 0 auto;border:0;background:none;color:var(--ink-2);font-size:15px;cursor:pointer;padding:0 2px;line-height:1; }

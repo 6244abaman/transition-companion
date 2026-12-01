@@ -655,6 +655,35 @@
     return h('button', {type: 'button', class: 'plus-goal-nudge', onclick: () => showPage(page)},
       MomentumPlusIcon ? null : null, h('span', {}, label + extra + ' · '), h('b', {}, tr('continue ›', 'להמשיך ›')));
   }
+  /* a single, honest, time-and-profile-aware personal tip ("notification") on Home.
+     No invented amounts or dates; each tip routes to the tool that has the real detail.
+     Dismissible per day so it never nags. */
+  function personalTip() {
+    let d = null, p = null; try { if (window.TCProfile) { d = window.TCProfile.derived(); p = window.TCProfile.get(); } } catch (_) {}
+    const done = (P.afterChecks || []);
+    const m = monthsSinceDischarge();
+    const cands = [];
+    const add = (id, text, page) => cands.push({id, text, page});
+    if (d && d.maybe) {
+      if (d.maybe.niExemption) add('ni', tr('Not working right now? You may be owed a National Insurance exemption — short window.', 'לא עובד כרגע? ייתכן שמגיע לך פטור מביטוח לאומי — חלון קצר.'), 'total');
+      if (d.maybe.arnona && !done.includes('arnona')) add('arnona', tr('First months after discharge — you can ask your city for an arnona discount.', 'בחודשים הראשונים אחרי השחרור אפשר לבקש הנחת ארנונה מהעירייה.'), 'total');
+      if (d.maybe.taxRefund && !done.includes('tax')) add('tax', tr('Worked during or since service? You may have a tax refund waiting.', 'עבדת בשירות או אחריו? ייתכן שמחכה לך החזר מס.'), 'total');
+      if (d.maybe.loneRent) add('lonerent', tr('As a lone soldier renting, extra rent help may apply — worth checking.', 'כחייל בודד בשכירות, ייתכן סיוע נוסף בשכר דירה — שווה לבדוק.'), 'matches');
+      if (d.maybe.periphery45) add('peri', tr('Living in the periphery opens extra scholarships and grants for you.', 'מגורים בפריפריה פותחים לך מלגות ומענקים נוספים.'), 'matches');
+    }
+    if (p && (p.goals.selected || []).includes('study') && p.education.psychometric === 'planning') add('psy', tr('Psychometric prep can be funded from your deposit.', 'אפשר לממן הכנה לפסיכומטרי מהפיקדון שלך.'), 'psychometric');
+    if (m !== null && m <= 1 && !done.includes('deposit')) add('grant', tr('The discharge grant usually arrives within about 2 months — check it landed.', 'מענק השחרור בדרך כלל נכנס תוך כחודשיים — ודא שנכנס.'), 'total');
+    if (!cands.length) return null;
+    // most relevant first; skip one dismissed today
+    const today = todayStr ? todayStr() : new Date().toISOString().slice(0, 10);
+    const dism = (P.tipDismissed && P.tipDismissed.date === today) ? (P.tipDismissed.ids || []) : [];
+    const pick = cands.find(c => !dism.includes(c.id));
+    if (!pick) return null;
+    return h('div', {class: 'plus-tip'},
+      h('span', {class: 'plus-tip-ic', 'aria-hidden': 'true'}, MomentumPlusIcon ? MomentumPlusIcon('bulb') : '💡'),
+      h('button', {type: 'button', class: 'plus-tip-body', onclick: () => showPage(pick.page)}, h('span', {}, pick.text), h('b', {}, ' ' + tr('check ›', 'לבדוק ›'))),
+      h('button', {type: 'button', class: 'plus-tip-x', 'aria-label': tr('Dismiss', 'סגירה'), onclick: () => { const t = (P.tipDismissed && P.tipDismissed.date === today) ? P.tipDismissed : {date: today, ids: []}; t.ids = (t.ids || []).concat(pick.id); P.tipDismissed = t; store(); renderHome(); }}, '✕'));
+  }
   function applyTimeOfDay() { const r = document.documentElement; ['morning', 'day', 'evening', 'night'].forEach(k => r.classList.toggle('mp-tod-' + k, k === timeOfDay())); }
   applyTimeOfDay(); setInterval(applyTimeOfDay, 10 * 60 * 1000);
   let lastHomeRender = 0;
@@ -670,7 +699,8 @@
       h('p', {class: 'plus-hello-line'}, stageLine()),
       goalNudge(),
       h('p', {class: 'plus-hello-sub'}, tr('How are you feeling today?', 'איך ההרגשה היום?')),
-      moodRow()
+      moodRow(),
+      personalTip()
     );
     const grid = h('div', {class: 'plus-home-grid'});
     HOME_BUTTONS.forEach(b => {
