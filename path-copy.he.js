@@ -41,7 +41,7 @@
     next: 'הבא',
     build: 'בנה לי את המסלול',
     // questionnaire
-    situationTitle: 'כמה דברים עליך',
+    situationTitle: 'ספר לי קצת על המצב שלך, ואתאים את המסלול בדיוק אליך',
     outcomeLabel: 'איך זה ייראה כשתגיע לשם? (משפט אחד, לא חובה)',
     outcomePlaceholder: 'לדוגמה: "מתחיל תואר, רגוע מבחינה כלכלית".',
     obstacleLabel: 'מה הכי עלול לעכב אותך?',

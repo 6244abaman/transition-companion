@@ -25,6 +25,8 @@
     }
     function typeMeta(t) { return L.typeMeta(t, Copy); }
     function profile() { try { return window.TCProfile ? window.TCProfile.get() : null; } catch (e) { return null; } }
+    function firstName() { var n = ''; try { var p = profile(); n = (p && p.me && p.me.name) || (ctx.P && ctx.P.name) || ''; } catch (e) {} return String(n || '').trim().split(/\s+/)[0] || ''; }
+    function greet(txt) { var n = firstName(); return n ? n + ', ' + txt : txt; }
     function prefillAnswers(type) {
       var a = {}, p = profile();
       if (type === 'degree' && p && p.education) { a.bagrut = p.education.bagrut ? 'yes' : ''; a.psychometric = p.education.psychometric ? 'yes' : ''; }
@@ -109,7 +111,7 @@
       if (!paths.length) {
         return h('div', { class: 'pa-screen pa-empty' },
           routeMark(),
-          h('h1', { class: 'pa-title', tabindex: '-1' }, U.emptyTitle),
+          h('h1', { class: 'pa-title', tabindex: '-1' }, greet(U.emptyTitle)),
           h('p', { class: 'pa-lead' }, U.emptyLead),
           h('p', { class: 'pa-small' }, U.manyNote + ' ' + U.savedLocal),
           h('div', { class: 'pa-cta' }, btn(U.emptyCta, startPick, 'plus-btn primary pa-primary')));
@@ -159,7 +161,7 @@
       });
       pickFootRef = h('div', { class: 'pa-foot', hidden: picked.length === 0 }, btn(U.pickContinue + ' (' + picked.length + ')', continuePick, 'plus-btn primary pa-primary'));
       return h('div', { class: 'pa-screen' }, topbar(U.pickTitle, function () { picked = []; view = 'home'; paint(); }),
-        h('div', { class: 'pa-body' }, h('h1', { class: 'pa-title', tabindex: '-1' }, U.pickTitle), h('p', { class: 'pa-sub' }, U.pickLead), grid), pickFootRef);
+        h('div', { class: 'pa-body' }, h('h1', { class: 'pa-title', tabindex: '-1' }, greet(U.pickTitle)), h('p', { class: 'pa-sub' }, U.pickLead), grid), pickFootRef);
     }
     function updatePickFoot() {
       if (!pickFootRef) return;
@@ -270,7 +272,7 @@
       var meta = typeMeta(draft.type) || {};
       var pv = preview();
       var body = h('div', { class: 'pa-body' });
-      body.append(h('h1', { class: 'pa-title', tabindex: '-1' }, U.suggestTitle));
+      body.append(h('h1', { class: 'pa-title', tabindex: '-1' }, greet(U.suggestTitle)));
       body.append(h('p', { class: 'pa-sub' }, U.suggestLead));
 
       // the proposal card
