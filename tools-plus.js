@@ -92,11 +92,16 @@
         out.append(h('div', {class: 'plus-row'},
           btn(tr('Add all to my calendar', 'להוסיף הכול ליומן'), () => download('momentum-dates.ics', 'text/calendar', ics(items.filter(i => i.date >= now))), 'plus-btn primary'),
           shareBtn(tr('My dates after discharge', 'המועדים שלי אחרי השחרור'), () => items.map(i => fmtDate(i.date) + ', ' + i.title).join('\n'))));
+        const daysTo = x => Math.round((x - now) / 864e5);
+        const soon = items.filter(i => i.date >= now && daysTo(i.date) <= 30);
+        if (soon.length) out.append(h('p', {class: 'plus-card gd-urgent dl-soon'}, '⏳ ' + tr('In the next 30 days: ' + soon.map(i => i.title + ' (' + daysTo(i.date) + 'd)').join(' · '), 'ב-30 הימים הקרובים: ' + soon.map(i => i.title + ' (בעוד ' + daysTo(i.date) + ' ימים)').join(' · '))));
         const ol = h('ol', {class: 'plus-timeline'});
+        const olPast = h('ol', {class: 'plus-timeline'});
         items.forEach(i => {
-          const past = i.date < now;
-          ol.append(h('li', {class: 'plus-tl-item' + (past ? ' is-past' : '') + (i === next ? ' is-next' : '')},
-            h('span', {class: 'plus-tl-date'}, fmtDate(i.date) + (past ? tr(', passed', ', עבר') : i === next ? tr(', next', ', הבא') : '')),
+          const past = i.date < now, dd = daysTo(i.date);
+          const when = past ? tr(', passed', ', עבר') : dd === 0 ? tr(', today!', ', היום!') : tr(', in ' + dd + ' days', ', בעוד ' + dd + ' ימים');
+          (past ? olPast : ol).append(h('li', {class: 'plus-tl-item' + (past ? ' is-past' : '') + (i === next ? ' is-next' : '') + (!past && dd <= 30 ? ' is-soon' : '')},
+            h('span', {class: 'plus-tl-date'}, fmtDate(i.date) + when + (i === next ? tr(' · next', ' · הבא') : '')),
             h('strong', {}, i.title), h('p', {}, i.text),
             h('div', {class: 'plus-row'},
               past ? null : btn(tr('To calendar', 'ליומן'), () => download('momentum-' + i.id + '.ics', 'text/calendar', ics([i])), 'plus-link'),
@@ -104,6 +109,7 @@
               i.url ? ext(tr('Official info', 'מידע רשמי'), i.url) : null)));
         });
         out.append(ol);
+        if (olPast.children.length) out.append(h('details', {class: 'plus-details dl-past'}, h('summary', {}, tr(olPast.children.length + ' dates already passed', olPast.children.length + ' מועדים שכבר עברו')), olPast));
       };
       input.addEventListener('change', () => {
         P.dischargeDate = input.value;

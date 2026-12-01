@@ -565,3 +565,5 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .bn-progress{margin:6px 0 10px}
 .bn-done-btn{margin-inline-start:auto}
 .dp-use.dp-mine-goal{outline:2px solid var(--plus-accent);outline-offset:-2px}
+.plus-tl-item.is-soon .plus-tl-date{color:#b3261e;font-weight:700}
+.dl-past summary{cursor:pointer;color:var(--ink-soft,#666)}
