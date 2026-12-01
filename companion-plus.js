@@ -1141,7 +1141,8 @@
       const wrap = h('div');
       put(wrap, h('h1', {class: 'plus-title'}, tr("It's okay not to be okay", 'זה בסדר לא להיות בסדר')),
         h('p', {}, tr("Thank you for checking in. You don't have to handle this alone. Talking to a person can help, even when it feels hard to start.", 'תודה שעצרת לבדוק. אתה לא חייב להתמודד עם זה לבד. שיחה עם אדם יכולה לעזור, גם כשקשה להתחיל.')),
-        h('p', {class: 'plus-soft plus-pill'}, tr('If you or someone else is in immediate danger, call 101 (MDA) or 100 (police) now.', 'אם אתה או מישהו אחר בסכנה מיידית, חייג עכשיו 101 (מד"א) או 100 (משטרה).')));
+        h('div', {class: 'plus-soft plus-pill'}, h('p', {}, tr('If you or someone else is in immediate danger, call now:', 'אם אתה או מישהו אחר בסכנה מיידית, חייג עכשיו:')),
+          h('div', {class: 'plus-row'}, h('a', {class: 'plus-btn primary plus-call', href: 'tel:101', 'data-no-track': ''}, tr('101 — MDA', '101 — מד"א')), h('a', {class: 'plus-btn plus-call', href: 'tel:100', 'data-no-track': ''}, tr('100 — Police', '100 — משטרה')))));
       put(wrap, humanHelpSection(), PAGES.contacts ? h('div', {class: 'plus-row'}, btn(tr('All support numbers, tap to call', 'כל מספרי התמיכה, לחיצה לחיוג'), () => showPage('contacts'), 'plus-btn primary')) : null);
       if (!P.infoOnly) put(wrap, section(tr('Prefer to write first?', 'מעדיף לכתוב קודם?'),
         h('p', {}, tr('You can write to the Companion. It is not a person and does not replace help, but it will listen and help you find the next step.', 'אפשר לכתוב למלווה. הוא לא אדם ולא מחליף עזרה, אבל הוא יקשיב ויעזור למצוא את הצעד הבא.')),
@@ -1317,6 +1318,13 @@
         ['family', 'house', tr('Relationships & family', 'מערכות יחסים ומשפחה'), tr('Coming back home', 'החזרה הביתה')],
         ['feel', 'talk', tr('Emotional support', 'תמיכה רגשית'), tr('Talk or find human help', 'לדבר או למצוא עזרה אנושית')]
       ].filter(t => !P.hidden.includes('tile:' + t[0]));
+      // tiles for the person's goals first
+      try {
+        const G = (window.TCProfile && window.TCProfile.get().goals.selected) || [];
+        const want = {studies: ['study', 'bagrut_psy'], work: ['job', 'fast_money', 'business'], money: ['money_order', 'driving', 'own_place', 'marriage'], travel: ['big_trip'], feel: ['rest']};
+        const score = id => (want[id] || []).some(g => G.includes(g)) ? 1 : 0;
+        tiles.sort((a, b) => score(b[0]) - score(a[0]));
+      } catch (_) {}
       const wrap = h('div', {}, h('h1', {class: 'plus-title'}, tr('Work / studies / money', 'עבודה / לימודים / כסף')));
       const grid = h('div', {class: 'plus-tiles'});
       tiles.forEach(([id, icon, title, why]) => grid.append(h('button', {type: 'button', class: 'plus-tile', onclick: () => id === 'skills' ? (location.href = './skills-business.html?lang=' + S.lang) : showPage(id)},
@@ -1347,6 +1355,17 @@
         h('div', {class: 'plus-kits'}, kit('pen', tr('Build my CV', 'בנה קורות חיים'), tr('Guided + clean PDF', 'מודרך + PDF נקי'), 'cv'), kit('talk', tr('Interview simulator', 'סימולטור ראיון'), tr('Practice with feedback', 'תרגול עם משוב'), 'interviewsim'),
           h('a', {class: 'plus-kit plus-kit-wide', href: './skills-business.html?lang=' + S.lang}, illu('award', 46), h('b', {}, tr('Strengths from your service', 'החוזקות מהשירות')), h('small', {}, tr('Rate 12 skills, get CV lines and interview strengths', 'מדרגים 12 כישורים, מקבלים שורות לקו"ח וחוזקות לראיון')))),
         profileBox('work'), hebrewNote(), disclaimer());
+      // personal preferred-work window: 6 months of work must be completed within 24 months of discharge
+      (function pwWindow() {
+        const D = /^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null;
+        if (!D || P.notDischarged) return;
+        const now = new Date(), end = new Date(D); end.setMonth(end.getMonth() + 24);
+        const left = (end.getFullYear() - now.getFullYear()) * 12 + end.getMonth() - now.getMonth();
+        const msg = left <= 0 ? tr('Your 24-month preferred-work window has passed (reserve days can extend it — check with National Insurance).', 'חלון 24 החודשים לעבודה מועדפת עבר (ימי מילואים יכולים להאריך אותו — כדאי לבדוק בביטוח לאומי).')
+          : left < 6 ? tr('Only ' + left + ' months left in your preferred-work window — 6 full months of work are needed, so it may be too late to start now. Check with National Insurance.', 'נשארו רק ' + left + ' חודשים בחלון לעבודה מועדפת — צריך 6 חודשי עבודה מלאים, אז ייתכן שכבר מאוחר להתחיל. כדאי לבדוק בביטוח לאומי.')
+          : tr('You have ' + left + ' months left to complete 6 months of preferred work (24-month window).', 'נשארו לך ' + left + ' חודשים להשלים 6 חודשי עבודה מועדפת (חלון של 24 חודשים).');
+        put(wrap, h('p', {class: left > 0 && left < 9 ? 'plus-card gd-urgent' : 'plus-pill'}, '⏳ ' + msg));
+      })();
       if (pw && !P.hidden.includes('right:' + pw.id)) put(wrap, rightCard(pw));
       put(wrap, section(tr('Preferred work, examples', 'עבודה מועדפת, דוגמאות'), h('p', {}, tr('Approved sectors often include:', 'ענפים שמאושרים לרוב:')), list((KB.data.rights_and_benefits.preferred_work_grant || {}).sectors),
         h('p', {class: 'plus-muted'}, tr('Check the current list of approved employers on the official site before you start.', 'לפני שמתחילים, לבדוק באתר הרשמי את רשימת המעסיקים המאושרים העדכנית.'))));
@@ -1370,14 +1389,27 @@
     studies() {
       const cards = KB.rightsCards().filter(c => c.cat === 'studies').filter(c => !P.hidden.includes('right:' + c.id));
       const dep = KB.rightsCards().find(c => c.id === 'personal_deposit');
-      return h('div', {}, h('h1', {class: 'plus-title'}, tr('Studies', 'לימודים')), profileBox('study'), hebrewNote(), disclaimer(), ...cards.map(rightCard),
+      const kit = (ill, title, sub, id) => PAGES[id] ? h('button', {type: 'button', class: 'plus-kit', onclick: () => showPage(id)}, illu(ill, 46), h('b', {}, title), h('small', {}, sub)) : null;
+      return h('div', {}, h('h1', {class: 'plus-title'}, tr('Studies', 'לימודים')), profileBox('study'),
+        h('div', {class: 'plus-kits'},
+          kit('compass', tr('Which field fits me?', 'איזה תחום מתאים לי?'), tr('A short questionnaire', 'שאלון קצר'), 'fieldquiz'),
+          kit('signpost', tr('Compare study paths', 'השוואת מסלולים'), tr('Degree, practical engineer, mechina…', 'תואר, הנדסאי, מכינה…'), 'studypaths'),
+          kit('cap', tr('Scholarships', 'מלגות'), tr('What fits you + closing dates', 'מה מתאים לך + מועדי סגירה'), 'scholarships'),
+          kit('pencil', tr('Psychometric planner', 'מתכנן פסיכומטרי'), tr('A dated plan to test day', 'תוכנית עם תאריכים עד המבחן'), 'psychometric')),
+        hebrewNote(), disclaimer(), ...cards.map(rightCard),
         dep ? section(tr('Paying with the deposit', 'מימון מהפיקדון'), h('p', {}, tr('The personal deposit can be used for studies, training and psychometric prep.', 'את הפיקדון האישי אפשר לממש ללימודים, הכשרה מקצועית והכנה לפסיכומטרי.')), btn(tr('Deposit details', 'פרטי הפיקדון'), () => showPage('money'), 'plus-link')) : null,
         h('div', {class: 'plus-row'}, askButton('study', tr('Help me compare study options that fit me.', 'תעזור לי להשוות אפשרויות לימוד שמתאימות לי.')),
           h('a', {class: 'plus-btn', href: journeyUrl('education')}, tr('My study plans', 'תוכניות הלימוד שלי'))));
     },
     travel() {
       const T = KB.data && KB.data.travel;
+      const kit = (ill, title, sub, id) => PAGES[id] ? h('button', {type: 'button', class: 'plus-kit', onclick: () => showPage(id)}, illu(ill, 46), h('b', {}, title), h('small', {}, sub)) : null;
       return h('div', {}, h('h1', {class: 'plus-title'}, tr('Travel', 'טיולים ונסיעות')), hebrewNote(),
+        h('p', {class: 'plus-pill'}, tr('A trip is paid from the discharge grant — the personal deposit can\'t fund travel abroad.', 'טיול משולם ממענק השחרור — הפיקדון האישי לא מממן נסיעות לחו"ל.')),
+        h('div', {class: 'plus-kits'},
+          kit('banknote', tr('Grant planner', 'מתכנן מענק'), tr('Set the trip amount, keep a cushion', 'לקבוע סכום לטיול ולהשאיר כרית'), 'grantplan'),
+          kit('shield', tr('Which insurance?', 'איזה ביטוח?'), tr('Travel cover, extreme sports, rescue', 'ביטוח נסיעות, ספורט אתגרי, חילוץ'), 'insurance'),
+          kit('calc', tr('After you\'re back', 'אחרי שחוזרים'), tr('A monthly budget for the return', 'תקציב חודשי לחזרה'), 'budgetplan')),
         section(tr('Funding', 'מימון'), h('p', {}, T.funding)),
         section(tr('Budget and preparation', 'תקציב והכנה'), list(T.budget_tips)),
         section(tr('Common destinations', 'יעדים נפוצים'), h('p', {}, T.common_destinations.join(', '))),
