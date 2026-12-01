@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v223-achievements";
+const CACHE = "tc-v224-filter-chips";
 const APP_FILES = [
   "./",
   "./index.html",

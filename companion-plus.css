@@ -599,3 +599,6 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .sch-saved{border:2px solid #d4a017;border-radius:var(--mr-m,12px);padding:10px}
 .my-contact-add{flex-wrap:wrap}
 .my-contact-add input{flex:1 1 140px;min-height:44px;padding:8px 12px;border:1px solid #7a9b91;border-radius:var(--mr-s);font:inherit;background:var(--paper);color:var(--ink)}
+/* tools search: while searching, hide the grouped grid */
+.is-searching .plus-tools-group{display:none}
+.plus-tools-search{margin-bottom:10px}

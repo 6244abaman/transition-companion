@@ -602,6 +602,7 @@
           btn(tr('Save in My Journey', 'שמור במסע שלי'), () => saveAction(tr('Check scholarship: ', 'לבדוק מלגה: ') + s.name, [s.desc, s.when, s.url].filter(Boolean).join('\n')), 'plus-btn')));
       const toggle = (key, label) => { const c = h('input', {type: 'checkbox'}); c.checked = !!P[key]; c.addEventListener('change', () => { P[key] = c.checked; store(); paint(); }); return h('label', {class: 'plus-sch-tg'}, c, h('span', {}, label)); };
       const mine = h('div');
+      const schChips = h('div', {class: 'plus-chips sch-filter', role: 'group', 'aria-label': tr('Filter scholarships', 'סינון מלגות')});
       const paint = () => {
         const t = q.value.trim().toLowerCase();
         const matches = SCH().filter(s => why(s).length);
@@ -611,7 +612,12 @@
           h('div', {class: 'plus-sch-tgs'}, toggle('lone', tr('Lone soldier', 'חייל בודד')), toggle('periphery', tr('I live in the periphery', 'גר בפריפריה / אזור סיוע')), toggle('reservist', tr('Reservist', 'משרת מילואים'))),
           matches.length ? h('p', {class: 'plus-sch-count'}, tr(matches.length + ' scholarships match your details (marked in green below).', matches.length + ' מלגות מתאימות לפרטים שלך (מסומנות בירוק למטה).'))
             : h('p', {class: 'plus-muted'}, tr('No scholarship is specifically for your details, the general ones below are open to many.', 'אין מלגה שמיועדת במיוחד לפרטים שלך, הכלליות למטה פתוחות לרבים.'))));
-        const srch = s => !t || (s.name + ' ' + s.desc + ' ' + s.who).toLowerCase().includes(t);
+        const passF = s => { const f = P.schFilter || ''; if (f === 'mine') return why(s).length > 0; if (f === 'saved') return isSaved(s); if (f === 'soon') { const e = schEnd(s.when); const d = e ? Math.ceil((e - new Date()) / 864e5) : -1; return d >= 0 && d <= 45; } return true; };
+        const srch = s => (!t || (s.name + ' ' + s.desc + ' ' + s.who).toLowerCase().includes(t)) && passF(s);
+        // filter chips with live counts
+        const cnt = f => { const keep = P.schFilter; P.schFilter = f; const n = SCH().filter(passF).length; P.schFilter = keep; return n; };
+        schChips.replaceChildren(...[['', tr('All', 'הכל')], ['mine', tr('Fits me', 'מתאים לי')], ['soon', tr('Closing soon', 'נסגרות בקרוב')], ['saved', tr('Saved', 'שמורות')]].map(([f, label]) =>
+          h('button', {type: 'button', class: 'plus-chip' + ((P.schFilter || '') === f ? ' on' : ''), 'aria-pressed': String((P.schFilter || '') === f), onclick: () => { P.schFilter = f; store(); paint(); }}, label + ' · ' + cnt(f))));
         const topMatches = SCH().filter(s => why(s).length && srch(s));
         const topSection = topMatches.length ? h('section', {class: 'plus-sch-group plus-sch-toppick'},
           h('h2', {class: 'plus-group-title'}, '✨ ' + tr('Matched to you', 'מותאם בשבילך')),
@@ -630,7 +636,7 @@
       q.addEventListener('input', paint);
       put(wrap, section(tr('Scholarships for discharged soldiers', 'מלגות לחיילים משוחררים'),
         note(tr('Dates and amounts change every year. "To check" means we have not confirmed an official page yet, ask the institution or a youth centre.', 'מועדים וסכומים משתנים כל שנה. "לבדיקה" אומר שעוד לא אימתנו עמוד רשמי, אפשר לשאול במוסד או במרכז הצעירים.')), q),
-        mine, list, h('div', {class: 'plus-row'}, ctx.askButton ? ctx.askButton('study', tr('Which scholarships might fit me?', 'אילו מלגות אולי מתאימות לי?')) : null));
+        mine, schChips, list, h('div', {class: 'plus-row'}, ctx.askButton ? ctx.askButton('study', tr('Which scholarships might fit me?', 'אילו מלגות אולי מתאימות לי?')) : null));
       paint();
       return wrap;
     }
@@ -1098,6 +1104,17 @@
       // the list repaints in place when something is marked handled: handled items sink, progress updates
       const listBox = h('div', {});
       const sinkDone = arr => arr.slice().sort(function (x, y) { return (bnDone(x.item.id) ? 1 : 0) - (bnDone(y.item.id) ? 1 : 0); });
+      // category filter chips (with counts); "all" by default, remembered on the device
+      let cat = P.bnCat || '';
+      const chipBox = h('div', {class: 'plus-chips bn-filter', role: 'group', 'aria-label': tr('Filter by topic', 'סינון לפי נושא')});
+      const paintChips = () => {
+        const all = r.fits.concat(r.check);
+        const cats = (B.categories || []).map(c => [c.id, bnL(c.title), all.filter(x => x.item.cat === c.id).length]).filter(c => c[2] > 0);
+        chipBox.replaceChildren(
+          h('button', {type: 'button', class: 'plus-chip' + (!cat ? ' on' : ''), 'aria-pressed': String(!cat), onclick: () => { cat = ''; P.bnCat = ''; store(); paintChips(); paintList(); }}, tr('All', 'הכל') + ' · ' + all.length),
+          ...cats.map(([id, label, n]) => h('button', {type: 'button', class: 'plus-chip' + (cat === id ? ' on' : ''), 'aria-pressed': String(cat === id), onclick: () => { cat = id; P.bnCat = id; store(); paintChips(); paintList(); }}, label + ' · ' + n)));
+      };
+      const inCat = x => !cat || x.item.cat === cat;
       const paintList = function () {
         const L = [];
         const fitsIds = r.fits.map(function (x) { return x.item.id; });
@@ -1107,20 +1124,20 @@
           h('p', { class: 'plus-muted' }, handled ? tr('You handled ' + handled + ' of the ' + fitsIds.length + ' that fit you', 'טיפלת ב-' + handled + ' מתוך ' + fitsIds.length + ' שמתאימים לך') : tr('Mark each one as you handle it — they move down and you see your progress.', 'מסמנים כל אחד כשמטפלים בו — הוא יורד למטה ורואים התקדמות.'))));
         const card = function (x, kind, goal) { return benefitCard(x.item, x.reason, kind, personalWhy(x.item, pp, dd), goal, paintList); };
         // goal-relevant items (fit first, then worth-checking) bubble to their own top section
-        const goalFits = sinkDone(r.fits.filter(function (x) { return x.boost > 0; })), goalChecks = sinkDone(r.check.filter(function (x) { return x.boost > 0; }));
+        const goalFits = sinkDone(r.fits.filter(inCat).filter(function (x) { return x.boost > 0; })), goalChecks = sinkDone(r.check.filter(inCat).filter(function (x) { return x.boost > 0; }));
         if (goalFits.length + goalChecks.length) {
           L.push(h('h2', { class: 'plus-group-title plus-goal-title' }, tr('For your goals', 'למטרות שלך')));
           goalFits.forEach(function (x) { L.push(card(x, 'fit', true)); });
           goalChecks.forEach(function (x) { L.push(card(x, 'check', true)); });
         }
         const hasGoal = goalFits.length + goalChecks.length > 0;
-        const restFits = sinkDone(r.fits.filter(function (x) { return !(x.boost > 0); })), restChecks = sinkDone(r.check.filter(function (x) { return !(x.boost > 0); }));
+        const restFits = sinkDone(r.fits.filter(inCat).filter(function (x) { return !(x.boost > 0); })), restChecks = sinkDone(r.check.filter(inCat).filter(function (x) { return !(x.boost > 0); }));
         if (restFits.length) { L.push(h('h2', { class: 'plus-group-title' }, tr(hasGoal ? 'Also fits you' : 'Fits you', hasGoal ? 'עוד מתאים לך' : 'מתאים לך'))); restFits.forEach(function (x) { L.push(card(x, 'fit', false)); }); }
         if (restChecks.length) { L.push(h('h2', { class: 'plus-group-title' }, tr('Worth checking', 'כדאי לבדוק'))); restChecks.forEach(function (x) { L.push(card(x, 'check', false)); }); }
         listBox.replaceChildren.apply(listBox, L);
       };
-      paintList();
-      put(wrap, listBox);
+      paintChips(); paintList();
+      put(wrap, chipBox, listBox);
       if (!r.fits.length && !r.check.length) put(wrap, note(tr('Fill in your details in the app so I can match benefits to you.', 'מלא את הפרטים שלך באפליקציה כדי שאוכל להתאים לך זכויות.')));
       put(wrap, h('p', { class: 'plus-muted' }, tr('Registry checked ', 'המאגר נבדק ') + (B.checkedDate || '') + tr('. Amounts and dates change — confirm on the official site.', '. סכומים ומועדים משתנים — לאמת באתר הרשמי.')));
       put(wrap, h('div', { class: 'plus-row' }, btn(tr('Everything I may get', 'כל מה שמגיע לי'), function () { showPage('total'); }, 'plus-link'),
@@ -1876,6 +1893,18 @@
       const recItems = mergedIds.map(id => allItems.find(x => x[0] === id)).filter(Boolean).slice(0, 4);
       if (recItems.length) wrap.append(h('section', {class: 'plus-tools-group plus-tools-rec'}, h('h2', {}, icon('star', 'plus-ico-dot'), tr('Recommended for you', 'מומלץ בשבילך'), h('small', {class: 'plus-rec-why'}, hasGoals ? tr('Based on your goals', 'לפי המטרות שלך') : tr('Based on your strengths profile', 'לפי פרופיל החוזקות שלך'))),
         h('div', {class: 'plus-tools-grid'}, recItems.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool plus-tool-rec', 'data-tool': id, onclick: () => showPage(id)}, illu(TOOL_ILLU[id] || 'star', 44, 'plus-tool-illu'), h('strong', {}, name), h('small', {}, why))))));
+      // quick search across every tool (name + what it does)
+      const tq = h('input', {type: 'search', placeholder: tr('Find a tool… (budget, tax, CV)', 'חיפוש כלי… (תקציב, מס, קורות חיים)'), 'aria-label': tr('Find a tool', 'חיפוש כלי')});
+      const tres = h('div', {class: 'plus-tools-grid', 'aria-live': 'polite'});
+      tq.addEventListener('input', () => {
+        const w = tq.value.trim().toLowerCase();
+        if (!w) { tres.replaceChildren(); wrap.classList.remove('is-searching'); return; }
+        wrap.classList.add('is-searching');
+        const hits = GROUPS().flatMap(g => g[1]).filter(([id, ic, name, why]) => (name + ' ' + why).toLowerCase().includes(w));
+        tres.replaceChildren(...(hits.length ? hits.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool', onclick: () => showPage(id)}, illu(TOOL_ILLU[id] || 'star', 44), h('b', {}, name), h('small', {}, why)))
+          : [h('p', {class: 'plus-muted'}, tr('No tool by that name — try another word, or ask the Companion.', 'אין כלי בשם הזה — לנסות מילה אחרת, או לשאול את המלווה.'))]));
+      });
+      wrap.prepend(h('div', {class: 'plus-search plus-tools-search'}, tq), tres);
       GROUPS().forEach(([title, items], gi) => {
         const topic = ['money', 'tasks', 'study', 'home', 'journey'][gi] || 'tasks';
         const grid = h('div', {class: 'plus-tools-grid'});
