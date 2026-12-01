@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v236-deep-guidance-plans";
+const CACHE = "tc-v237-my-tasks";
 const APP_FILES = [
   "./",
   "./index.html",

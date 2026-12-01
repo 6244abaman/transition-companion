@@ -1576,7 +1576,7 @@
         const C = [];
         const page = (prio, ill, pg, title, desc, label) => { if (PAGES[pg]) C.push({prio, ill, page: pg, title, desc, label}); };
         const link = (prio, ill, href, title, desc, label) => C.push({prio, ill, href, title, desc, label});
-        const talk = (prio, ill, title, desc, label, topic, seed) => { if (!P.infoOnly) C.push({prio, ill, title, desc, label, action: () => openTopic(topic, seed)}); };
+        const talk = (prio, ill, title, desc, label, topic, seed) => { if (!P.infoOnly) C.push({prio, ill, title, desc, label, topic, seed, action: () => openTopic(topic, seed)}); };
         if (g === 'study' || g === 'bagrut_psy') {
           page(2, 'compass', 'fieldquiz', tr('Which field fits me', 'איזה תחום מתאים לי'), (a['study.bagrut'] === 'none' || a['study.bagrut'] === 'partial') ? tr('Includes mechina / completion routes', 'כולל מכינה והשלמות') : tr('Degree directions from your strengths', 'כיווני תואר לפי החוזקות שלך'), tr('Start', 'התחל'));
           page(3, 'signpost', 'studypaths', tr('Study paths & funding', 'מסלולי לימוד ומימון'), tr('Degree / practical / course + scholarships', 'תואר / הנדסאי / קורס + מלגות'), tr('Compare', 'השווה'));
@@ -1655,6 +1655,37 @@
         return bits;
       }
 
+      /* save the plan (into "My saved plans") — returns true when it was new */
+      function savePlanNow() {
+        const title = st.goals.map(goalLabel).join(' · ') || tr('My plan', 'התוכנית שלי');
+        const snap = JSON.parse(JSON.stringify({status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone}));
+        const L = plans();
+        if (st.savedId) { const ex = L.find(x => x.id === st.savedId); if (ex) { Object.assign(ex, {at: todayISO(), title, snap}); store(); return false; } }
+        st.savedId = 'gp' + Date.now().toString(36);
+        L.unshift({id: st.savedId, at: todayISO(), title, snap}); if (L.length > 12) L.length = 12; store();
+        return true;
+      }
+      /* the plan's steps become "My tasks" on the home screen (ticks kept for steps that stay) */
+      function planToTasks(cards) {
+        const old = Array.isArray(P.planTasks) ? P.planTasks : [];
+        const key = c => c.page || c.href || ('talk:' + (c.topic || c.title));
+        P.planTasks = cards.slice(0, 7).map(c => { const k = key(c), prev = old.find(t => t.key === k); return {key: k, title: c.title, desc: c.desc || '', page: c.page || '', href: c.href || '', topic: c.topic || '', seed: c.seed || '', done: !!(prev && prev.done)}; });
+        P.planTasksAt = todayISO();
+        store();
+      }
+      /* one clear way out: save everything and go home, where "My tasks" waits */
+      function finishRow(cards, where) {
+        const go = btn(tr('✓ Save and continue to the home screen', '✓ לשמור ולהמשיך למסך הבית'), () => {
+          savePlanNow(); planToTasks(cards); saveSt();
+          toast(tr('Saved ✓ Your tasks are waiting on the home screen', 'נשמר ✓ המשימות שלך מחכות במסך הבית'));
+          try { if (window.MomentumPlus && window.MomentumPlus.goHome) window.MomentumPlus.goHome(); } catch (_) {}
+        }, 'plus-btn primary gd-save-big');
+        if (where === 'bottom') return h('div', {class: 'gd-save-row gd-save-bottom'}, go);
+        const plansB = plans().length ? btn(tr('My saved plans (', 'התוכניות השמורות שלי (') + plans().length + ')', () => { st.viewPlans = true; paint(); }, 'plus-link') : null;
+        return h('div', {class: 'gd-save-row'}, go,
+          h('p', {class: 'plus-muted gd-save-note'}, tr('The steps below will wait for you on the home screen as "My tasks", with a box to tick each one.', 'הצעדים למטה יחכו לך במסך הבית בתור "המשימות שלי", עם סימון לכל אחד.')),
+          plansB);
+      }
       function finish() {
         persist();
         const p = prof(), a = st.answers, bits = headerBits();
@@ -1713,28 +1744,16 @@
         try { const d = der(); if (d && d.maybe) { if (d.maybe.niExemption) urgent.push(tr('National Insurance exemption — short window', 'פטור מביטוח לאומי — חלון קצר')); if (d.maybe.arnona) urgent.push(tr('Arnona discount — first months only', 'הנחת ארנונה — רק בחודשים הראשונים')); } } catch (_) {}
         box.replaceChildren(section((firstName ? firstName + ', ' : '') + tr('here\'s your personal plan', 'הנה התוכנית האישית שלך'),
           h('p', {class: 'gd-narrative'}, narrative),
-          (() => {
-            // a big, clear save: the plan goes into "My saved plans" (on the phone) and can be reopened any time
-            const already = st.savedId && plans().some(x => x.id === st.savedId);
-            const saveB = btn(already ? tr('Saved ✓', 'נשמר ✓') : tr('💾 Save this plan', '💾 לשמור את התוכנית'), () => {
-              const title = st.goals.map(goalLabel).join(' · ') || tr('My plan', 'התוכנית שלי');
-              const snap = JSON.parse(JSON.stringify({status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone}));
-              const L = plans();
-              if (st.savedId) { const ex = L.find(x => x.id === st.savedId); if (ex) { Object.assign(ex, {at: todayISO(), title, snap}); store(); toast(tr('Plan updated ✓', 'התוכנית עודכנה ✓')); saveB.textContent = tr('Saved ✓', 'נשמר ✓'); return; } }
-              st.savedId = 'gp' + Date.now().toString(36);
-              L.unshift({id: st.savedId, at: todayISO(), title, snap}); if (L.length > 12) L.length = 12; store();
-              toast(tr('Plan saved ✓ — find it under "My saved plans"', 'התוכנית נשמרה ✓ — אפשר למצוא אותה ב"התוכניות השמורות שלי"'));
-              saveB.textContent = tr('Saved ✓', 'נשמר ✓'); saveB.classList.add('is-on'); plansB.hidden = false; plansB.textContent = tr('My saved plans (', 'התוכניות השמורות שלי (') + plans().length + ')';
-            }, 'plus-btn primary gd-save-big');
-            const plansB = btn(tr('My saved plans (', 'התוכניות השמורות שלי (') + plans().length + ')', () => { st.viewPlans = true; paint(); }, 'plus-btn');
-            plansB.hidden = !plans().length;
-            return h('div', {class: 'gd-save-row'}, saveB, plansB, btn(tr('Everything in the app', 'כל הנושאים והכלים באפליקציה'), () => showPage('tools'), 'plus-link'));
-          })(),
+          finishRow(cards, 'top'),
           h('p', {class: 'plus-pill'}, tr('Built from what you told me', 'נבנה ממה שסיפרת') + (bits.length ? ' (' + bits.join(', ') + ')' : '') + tr('. Everything stays on your device.', '. הכל נשאר במכשיר שלך.')),
           urgent.length ? h('p', {class: 'gd-urgent'}, '⏳ ' + tr('Time-sensitive: ', 'דחוף מבחינת זמן: ') + urgent.join(' · ')) : null,
           goalsLine ? h('p', {class: 'plus-muted gd-goals'}, tr('Your goals: ', 'המטרות שלך: ') + goalsLine) : null,
-          (() => { const grid = h('div', {class: 'plus-kits'}); cards.forEach(c => grid.append(planCard(c))); return grid; })(),
+          h('h3', {class: 'gd-steps-h'}, tr('Your first steps', 'הצעדים הראשונים שלך')),
+          (() => { const grid = h('div', {class: 'plus-kits'}); cards.slice(0, 4).forEach(c => grid.append(planCard(c))); return grid; })(),
+          cards.length > 4 ? h('details', {class: 'plus-details gd-more-steps'}, h('summary', {}, tr('More steps in your plan (', 'עוד צעדים בתוכנית (') + (cards.length - 4) + ')'),
+            (() => { const grid = h('div', {class: 'plus-kits'}); cards.slice(4).forEach(c => grid.append(planCard(c))); return grid; })()) : null,
           insights.length ? section(tr('How your goals connect', 'איך המטרות שלך מתחברות'), h('ul', {class: 'plus-list gd-insights'}, insights.map(x => h('li', {}, x)))) : null,
+          finishRow(cards, 'bottom'),
           // keep the plan: as steps in My Journey, or shared as text
           h('div', {class: 'plus-row gd-keep'},
             btn(tr('Save the plan as my steps', 'לשמור את התוכנית כצעדים שלי'), () => {

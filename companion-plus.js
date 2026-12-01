@@ -778,6 +778,33 @@
     // markup never peeks during the splash fade. rAF ensures a paint first.
     try { requestAnimationFrame(() => { try { if (window.__mpReveal) window.__mpReveal(); } catch (_) {} }); } catch (_) { try { if (window.__mpReveal) window.__mpReveal(); } catch (e) {} }
   }
+  /* "My tasks" — the steps of the personal plan, right on the home screen: tick them off, open each,
+     or go back to the whole plan. Ticking never rebuilds the card (no jumping). */
+  function myTasksCard() {
+    const T = Array.isArray(P.planTasks) ? P.planTasks : [];
+    if (!T.length) return null;
+    const countEl = h('span', {class: 'mt-count'});
+    const barEl = h('i');
+    const paintCount = () => { const d = T.filter(t => t.done).length; countEl.textContent = d === T.length ? tr('All done! 🎉', 'הכל בוצע! 🎉') : tr(d + ' of ' + T.length + ' done', d + ' מתוך ' + T.length + ' בוצעו'); barEl.style.width = Math.round(d / T.length * 100) + '%'; };
+    const openTask = t => { if (t.href) { location.href = t.href; return; } if (t.page && PAGES[t.page]) { showPage(t.page); return; } if (t.topic) { try { openTopic(t.topic, t.seed); } catch (_) { goChat(); } } };
+    const list = h('ul', {class: 'mt-list'}, T.map(t => {
+      const cb = h('input', {type: 'checkbox', 'aria-label': tr('Done: ', 'בוצע: ') + t.title});
+      cb.checked = !!t.done;
+      const li = h('li', {class: 'mt-item' + (t.done ? ' is-done' : '')},
+        h('label', {class: 'mt-label'}, cb, h('span', {class: 'mt-text'}, h('b', {}, t.title), t.desc ? h('small', {}, t.desc) : null)),
+        (t.page || t.href || t.topic) ? btn(tr('Open', 'לפתוח'), () => openTask(t), 'plus-btn mt-go') : null);
+      cb.addEventListener('change', () => { t.done = cb.checked; li.classList.toggle('is-done', cb.checked); store(); paintCount(); if (cb.checked) toast(tr('Nice — one more done ✓', 'יפה — עוד משימה בוצעה ✓')); });
+      return li;
+    }));
+    paintCount();
+    return h('section', {class: 'plus-card mt-card', 'aria-label': tr('My tasks', 'המשימות שלי')},
+      h('div', {class: 'mt-head'}, h('h2', {}, tr('My tasks', 'המשימות שלי')), countEl),
+      h('div', {class: 'mt-bar', 'aria-hidden': 'true'}, barEl),
+      list,
+      h('div', {class: 'mt-foot'},
+        btn(tr('My whole plan', 'לכל התוכנית שלי'), () => showPage('guided'), 'plus-link'),
+        btn(tr('Build a new plan', 'לבנות תוכנית חדשה'), () => { try { delete P.guided; store(); } catch (_) {} showPage('guided'); }, 'plus-link')));
+  }
   function renderHome() {
     lastHomeRender = performance.now();
     try { hub.classList.add('plus-ready'); } catch (_) {}
@@ -789,6 +816,7 @@
     put(plusHome,
       h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
       h('p', {class: 'plus-hello-line'}, stageLine()),
+      myTasksCard(),
       goalNudge(),
       nextDeadlineChip(),
       h('p', {class: 'plus-hello-sub'}, tr('How are you feeling today?', 'איך ההרגשה היום?')),
