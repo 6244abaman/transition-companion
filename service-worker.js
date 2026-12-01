@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v226-personal-home-reminders";
+const CACHE = "tc-v227-clear-questions-all-localities";
 const APP_FILES = [
   "./",
   "./index.html",

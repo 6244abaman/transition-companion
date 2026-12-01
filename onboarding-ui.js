@@ -175,6 +175,8 @@ window.MomentumOnboarding = function (ctx) {
   // ---------- build each question kind ----------
   function buildQuestion(q, body) {
     body.append(h('h1', { class: 'ob-title', tabindex: '-1' }, title(q)));
+    // why we ask — every question says it in one plain sentence
+    if (q.why) body.append(h('p', { class: 'ob-why' }, q.why));
     if (q.sub) body.append(h('p', { class: 'ob-sub' }, q.sub));
     var k = q.kind;
     if (k === 'name') return buildName(q, body);
@@ -262,22 +264,41 @@ window.MomentumOnboarding = function (ctx) {
   }
 
   function buildLocality(q, body) {
-    // native suggestions from the localities list (no network, works offline)
-    var listId = 'ob-loc-list';
-    var dl = h('datalist', { id: listId });
-    (window.TC_LOCALITIES || []).forEach(function (l) { dl.append(h('option', { value: l.name })); });
-    var input = h('input', { type: 'text', class: 'ob-input', value: draft.locality || '', maxlength: '40', lang: 'he', dir: 'auto', 'aria-label': q.title, placeholder: 'עיר או יישוב', list: listId, autocomplete: 'off' });
+    // our own suggestion list (the browser's datalist arrow did nothing on Android) — offline, ~1,290 localities
+    var input = h('input', { type: 'text', class: 'ob-input', value: draft.locality || '', maxlength: '40', lang: 'he', dir: 'auto', 'aria-label': q.title, placeholder: 'מתחילים להקליד, למשל: באר', autocomplete: 'off', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'ob-loc-sug' });
+    var sug = h('div', { class: 'ob-loc-sug', id: 'ob-loc-sug', role: 'listbox' });
     var regionUserPicked = !!draft.region, regionBox = h('div');
     var paintRegion = function () { regionBox.replaceChildren(radioGroup(q.regionLegend, q.regions, draft.region, function (v) { draft.region = v; regionUserPicked = true; }, 'ob-regions')); };
-    input.addEventListener('input', function () {
-      draft.locality = input.value; draft.localityMatch = matchLocality(input.value);
+    var choose = function (txt) {
+      draft.locality = txt; draft.localityMatch = matchLocality(txt);
       // a recognised town fills its region — unless the person already chose one themselves
       if (draft.localityMatch && draft.localityMatch.region && !regionUserPicked && draft.region !== draft.localityMatch.region) { draft.region = draft.localityMatch.region; paintRegion(); }
-    });
-    body.append(h('div', { class: 'ob-field' }, input, dl));
+    };
+    var paintSug = function () {
+      var n = normLoc(input.value);
+      if (n.length < 2 || (draft.localityMatch && normLoc(draft.localityMatch.name) === n)) { sug.replaceChildren(); input.setAttribute('aria-expanded', 'false'); return; }
+      var list = window.TC_LOCALITIES || [], starts = [], has = [];
+      for (var i = 0; i < list.length && starts.length < 8; i++) { var k = normLoc(list[i].name); if (k.indexOf(n) === 0) starts.push(list[i]); else if (has.length < 8 && k.indexOf(n) > 0) has.push(list[i]); }
+      var top = starts.concat(has).slice(0, 8);
+      sug.replaceChildren.apply(sug, top.length ? top.map(function (l) {
+        return h('button', { type: 'button', class: 'ob-loc-opt', role: 'option', onclick: function () { input.value = l.name; choose(l.name); paintSug(); paintRegionNeed(); try { input.blur(); } catch (e) {} } }, l.name);
+      }) : [h('p', { class: 'ob-small' }, 'לא מצאנו יישוב בשם הזה — אפשר להשאיר כמו שכתבת ולבחור אזור למטה.')]);
+      input.setAttribute('aria-expanded', top.length ? 'true' : 'false');
+    };
+    var paintRegionNeed = function () {
+      var m = draft.localityMatch, typed = normLoc(input.value).length >= 2;
+      // a recognised place with a known region → no question; otherwise ask, worded for what actually happened
+      var need = regionUserPicked || (typed && !(m && m.region));
+      regionBox.hidden = !need;
+      if (need && !regionBox.childNodes.length) paintRegion();
+      var lg = regionBox.querySelector && regionBox.querySelector('legend');
+      if (lg) lg.textContent = m ? 'באיזה אזור בארץ נמצא ' + m.name + '?' : 'לא מצאנו את היישוב ברשימה. באיזה אזור בארץ הוא?';
+    };
+    input.addEventListener('input', function () { choose(input.value); paintSug(); paintRegionNeed(); });
+    body.append(h('div', { class: 'ob-field' }, input, sug));
     var elsewhere = chip(q.elsewhereChip, !!draft.livesElsewhere, function () { draft.livesElsewhere = !draft.livesElsewhere; elsewhere.setAttribute('aria-pressed', String(draft.livesElsewhere)); elsewhere.classList.toggle('on', draft.livesElsewhere); });
     body.append(h('div', { class: 'ob-chips' }, elsewhere));
-    paintRegion(); body.append(regionBox);
+    paintRegion(); body.append(regionBox); paintRegionNeed();
   }
   function matchLocality(txt) {
     var list = window.TC_LOCALITIES || [];
@@ -285,7 +306,7 @@ window.MomentumOnboarding = function (ctx) {
     for (var i = 0; i < list.length; i++) { if (normLoc(list[i].name) === n) return list[i]; }
     return null;
   }
-  function normLoc(s) { return String(s || '').replace(/["'ְ-ׇ]/g, '').replace(/קרית/g, 'קריית').trim(); }
+  function normLoc(s) { return String(s || '').replace(/["'׳״ְ-ׇ]/g, '').replace(/קרית/g, 'קריית').replace(/[-־–]/g, ' ').replace(/\s+/g, ' ').trim(); }
 
   function buildGoals(q, body) {
     var sel = draft.selected || (draft.selected = []);

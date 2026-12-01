@@ -985,10 +985,25 @@
       }
       const paint = () => {
         box.replaceChildren();
-        const q = nextQ();
+        // clear, self-standing wording + why we ask (same idea as the guided questionnaire)
+        const FQ = {
+          i1: [['In the army, which part of the job did you enjoy most?', 'בצבא, איזה חלק בתפקיד הכי נהנית ממנו?'], ['There\'s no right answer — it points to the kind of work that will suit you.', 'אין תשובה נכונה — זה מכוון לסוג העבודה שיתאים לך.'],
+            {people: ['Leading and guiding people', 'להוביל ולהדריך אנשים'], tech: ['Fixing, building, working with equipment', 'לתקן, לבנות, לעבוד עם ציוד'], data: ['Analysing information and planning', 'לנתח מידע ולתכנן'], care: ['Helping and supporting people', 'לעזור ולתמוך באנשים'], field: ['Action and outdoor work', 'אקשן ועבודת שטח']}],
+          i2: [['If you could study anything, which area?', 'אם היית יכול ללמוד כל דבר — איזה תחום?'], null, null],
+          bagrut: [['Do you have a bagrut (matriculation) certificate?', 'יש לך תעודת בגרות?'], ['Most degrees need a full bagrut; without one there are other routes.', 'רוב התארים דורשים בגרות מלאה; בלעדיה יש מסלולים אחרים.'],
+            {full: ['Yes, full bagrut', 'כן, בגרות מלאה'], partial: ['Partial — some exams missing', 'חלקית — חסרות בחינות'], none: ['No bagrut', 'אין לי בגרות']}],
+          bagrutAvg: [['Roughly, what is your bagrut average?', 'בערך, מה ממוצע הבגרות שלך?'], ['With bonus points for advanced (5-unit) subjects. An estimate is fine.', 'כולל הבונוסים על מקצועות מוגברים (5 יחידות). מספיקה הערכה.'], null],
+          psy: [['Have you taken the psychometric exam?', 'עשית את המבחן הפסיכומטרי?'], ['The university entrance exam. Some routes don\'t need it (practical engineer, courses, the Open University).', 'מבחן הכניסה לאוניברסיטאות. יש מסלולים שלא צריכים אותו (הנדסאי, קורסים, האוניברסיטה הפתוחה).'],
+            {done: ['Yes, I took it', 'כן, עשיתי'], no: ['Not yet', 'עוד לא'], exempt: ['Exempt / using an alternative', 'פטור / במסלול חלופי']}],
+          psyBand: [['Roughly, what was your psychometric score?', 'בערך, מה היה הציון שלך בפסיכומטרי?'], ['Out of 800. An estimate is fine.', 'מתוך 800. מספיקה הערכה.'], null],
+          length: [['How long are you willing to study?', 'כמה זמן אתה מוכן להשקיע בלימודים?'], null, {short: ['A few months (a course)', 'כמה חודשים (קורס)'], mid: ['About 2 years', 'בערך שנתיים'], long: ['3–4 years (a degree)', '3–4 שנים (תואר)'], any: ['Flexible', 'גמיש']}],
+          style: [['How do you prefer to learn?', 'איך אתה מעדיף ללמוד?'], null, {academic: ['Theory, lectures and reading', 'עיוני — הרצאות וקריאה'], hands: ['Hands-on, practical', 'מעשי — עם הידיים'], mix: ['A mix of both', 'שילוב של שניהם']}]
+        };
+        const q0 = nextQ(), f = q0 && FQ[q0.id];
+        const q = !f ? q0 : Object.assign({}, q0, {q: tr(f[0][0], f[0][1]), hint: f[1] ? tr(f[1][0], f[1][1]) : '', opts: q0.opts.map(([l, v]) => f[2] && f[2][v] ? [tr(f[2][v][0], f[2][v][1]), v] : [l, v])});
         if (q) {
           const asked = countAsked();
-          box.append(section(tr('Question ', 'שאלה ') + (asked + 1) + '/' + totalAsked(), h('p', {}, h('strong', {}, q.q)),
+          box.append(section(tr('Question ', 'שאלה ') + (asked + 1) + '/' + totalAsked(), h('p', {class: 'gd-q'}, h('strong', {}, q.q)), q.hint ? h('p', {class: 'gd-hint'}, q.hint) : null,
             h('div', {class: 'plus-choices'}, q.opts.map(([label, v]) => btn(label, () => {
               if (q.id === 'i1' || q.id === 'i2') { st.interest[v] = (st.interest[v] || 0) + 1; }
               st[q.id] = v; paint();
@@ -1260,6 +1275,95 @@
         return Q;
       }
 
+      // Every guided question in words that stand on their own: a clear question, why we ask / what a term means,
+      // and answers that make sense without the question. [en, he] pairs; option labels keyed by value.
+      const CLARIFY = {
+        status: {q: ['Where are you in your service right now?', 'איפה אתה עומד היום מבחינת השירות?'], hint: ['So the plan fits your stage — what matters before discharge is different from a year after.', 'כדי שהתוכנית תתאים לשלב שלך — מה שחשוב לפני השחרור שונה ממה שחשוב שנה אחריו.'],
+          opts: {pre: ['Still serving — discharge is coming', 'עדיין בשירות — השחרור מתקרב'], recent: ['Discharged in the last year', 'השתחררתי בשנה האחרונה'], past: ['Discharged more than a year ago', 'השתחררתי לפני יותר משנה'], reserve: ['Discharged and doing reserve duty', 'משוחרר ועושה מילואים']}},
+        goals: {q: ['What do you want to get done in the coming period? Pick everything that fits.', 'מה אתה רוצה לעשות בתקופה הקרובה? אפשר לבחור כמה.']},
+        timeline: {q: ['When do you want to start working on these goals?', 'מתי אתה רוצה להתחיל לפעול על המטרות האלה?'], hint: ['If it\'s soon, the plan starts with what is urgent.', 'אם זה בקרוב, התוכנית תתחיל ממה שדחוף.'],
+          opts: {now: ['Right now', 'כבר עכשיו'], soon: ['In a month or two', 'בעוד חודש-חודשיים'], later: ['Later on', 'יותר מאוחר'], unsure: ['Not sure yet', 'עוד לא בטוח']}},
+        periphery: {q: ['Do you live in the periphery or a national-priority area?', 'אתה גר בפריפריה או ביישוב בעדיפות לאומית?'], hint: ['For example the Negev, the Galilee, the Arava or the Golan. These areas have extra grants and scholarships.', 'למשל בנגב, בגליל, בערבה או ברמת הגולן. באזורים האלה יש מענקים ומלגות נוספים.'],
+          opts: {yes: ['Yes', 'כן'], no: ['No', 'לא'], na: ['Not sure', 'לא בטוח']}},
+        lone: {q: ['Were you recognised as a lone soldier in the army?', 'היית מוכר בצבא כחייל בודד?'], hint: ['A lone soldier is a soldier without family support in Israel. They get extra rights after discharge (rent, grants).', 'חייל בודד הוא חייל בלי תמיכה של משפחה בארץ. מגיעות לו זכויות נוספות אחרי השחרור (שכירות, מענקים).'],
+          opts: {yes: ['Yes, I was a lone soldier', 'כן, הייתי חייל בודד'], no: ['No', 'לא']}},
+
+        'study.bagrut': {q: ['Do you have a bagrut (matriculation) certificate?', 'יש לך תעודת בגרות?'], hint: ['Most degrees require a full bagrut. Without one there are other routes (a mechina, completing exams).', 'רוב התארים דורשים בגרות מלאה. בלעדיה יש מסלולים אחרים (מכינה, השלמת בחינות).'],
+          opts: {full: ['Yes, full bagrut', 'כן, בגרות מלאה'], partial: ['Partial — some exams missing', 'חלקית — חסרות לי בחינות'], none: ['No bagrut / didn\'t finish 12th grade', 'אין לי בגרות / לא סיימתי י"ב']}},
+        'study.psy': {q: ['Have you taken the psychometric exam?', 'עשית את המבחן הפסיכומטרי?'], hint: ['The university entrance exam. Needed for most degrees (not for practical-engineer studies or courses).', 'מבחן הכניסה לאוניברסיטאות. צריך אותו לרוב התארים (לא להנדסאי ולא לקורסים).'],
+          opts: {done: ['Yes, I took it', 'כן, עשיתי'], planning: ['Not yet, but I plan to', 'עוד לא, אבל אני מתכנן'], no: ['Not planning to', 'לא מתכנן לעשות']}},
+        'study.type': {q: ['What kind of studies interests you?', 'איזה סוג לימודים מעניין אותך?'], hint: ['A degree takes 3–4 years, practical engineer about 2, a professional course a few months.', 'תואר לוקח 3–4 שנים, הנדסאי בערך שנתיים, קורס מקצועי כמה חודשים.'],
+          opts: {degree: ['An academic degree (university / college)', 'תואר אקדמי (אוניברסיטה / מכללה)'], practical: ['Practical engineer / technician', 'הנדסאי / טכנאי'], course: ['A short professional course', 'קורס מקצועי קצר'], unsure: ['Don\'t know yet', 'עוד לא יודע']}},
+        'study.field': {q: ['Which field would you like to study?', 'באיזה תחום היית רוצה ללמוד?'], hint: ['A general direction is enough — it helps find scholarships and the right institutions.', 'מספיק כיוון כללי — זה עוזר למצוא מלגות ומוסדות מתאימים.']},
+        'study.complete': {q: ['To start studying without a full bagrut — which route suits you?', 'כדי להתחיל ללמוד בלי בגרות מלאה — איזה מסלול מתאים לך?'], hint: ['A mechina is a preparatory year that replaces the bagrut for admission. Both are often funded for discharged soldiers.', 'מכינה היא שנת הכנה שמחליפה את הבגרות בקבלה ללימודים. שני המסלולים לרוב ממומנים לחיילים משוחררים.'],
+          opts: {bagrut: ['Complete the missing bagrut exams', 'להשלים את בחינות הבגרות שחסרות'], mechina: ['A pre-academic mechina', 'מכינה קדם-אקדמית'], unsure: ['Don\'t know yet', 'עוד לא יודע']}},
+        'study.psy_prep': {q: ['How do you plan to prepare for the psychometric exam?', 'איך אתה מתכנן להתכונן לפסיכומטרי?'], hint: ['A prep course can be paid from the personal deposit.', 'קורס הכנה אפשר לממן מהפיקדון האישי.'],
+          opts: {course: ['A prep course', 'קורס הכנה'], self: ['On my own (books, online)', 'לבד (ספרים, אונליין)'], unsure: ['Don\'t know yet', 'עוד לא יודע']}},
+        'study.sure': {q: ['How sure are you about the field you chose?', 'עד כמה אתה בטוח בתחום שבחרת?'], hint: ['If you\'re still checking, we\'ll add a short questionnaire to sharpen it.', 'אם אתה עוד בודק, נוסיף שאלון קצר שיעזור לחדד.'],
+          opts: {sure: ['Pretty sure', 'די בטוח'], lean: ['Leaning towards it', 'נוטה לזה'], checking: ['Still checking', 'עוד בודק']}},
+
+        'job.dir': {q: ['Do you know what kind of job you\'re looking for?', 'אתה יודע איזו עבודה אתה מחפש?'], hint: ['Even a rough direction helps — we\'ll match a CV and interview practice to it.', 'גם כיוון כללי עוזר — נתאים אליו קורות חיים ותרגול ראיון.'],
+          opts: {yes: ['Yes, I know what I want', 'כן, אני יודע מה אני רוצה'], some: ['Roughly', 'בערך'], no: ['Not yet', 'עוד לא']}},
+        'job.field': {q: ['In which field do you want to work?', 'באיזה תחום אתה רוצה לעבוד?']},
+        'job.explore': {q: ['How would you like to find a work direction?', 'איך תרצה למצוא כיוון לעבודה?'],
+          opts: {talk: ['Talk it through with the Companion', 'לדבר על זה עם המלווה'], quiz: ['A short fit questionnaire', 'שאלון התאמה קצר'], try: ['Try a few jobs and see', 'לנסות כמה עבודות ולראות']}},
+        'job.exp': {q: ['Do you have experience or training in this field?', 'יש לך ניסיון או הכשרה בתחום הזה?'], hint: ['Experience from the army counts too.', 'גם ניסיון מהצבא נחשב.'],
+          opts: {yes: ['Yes', 'כן'], some: ['A little', 'קצת'], no: ['Not yet', 'עוד לא']}},
+        'job.need': {q: ['What matters most to you in your first job?', 'מה הכי חשוב לך בעבודה הראשונה?'],
+          opts: {money: ['Earning well, quickly', 'להרוויח טוב ומהר'], grow: ['Learning and moving up', 'ללמוד ולהתקדם'], stable: ['A stable, secure job', 'עבודה יציבה ובטוחה'], flex: ['Flexible hours', 'שעות גמישות']}},
+        'job.train': {q: ['Does the job you want require a course or training?', 'העבודה שאתה רוצה דורשת קורס או הכשרה?'], hint: ['There are free / subsidised courses for discharged soldiers.', 'יש קורסים בחינם או במימון לחיילים משוחררים.'],
+          opts: {yes: ['Yes', 'כן'], no: ['No / not sure', 'לא / לא בטוח']}},
+
+        'fm.state': {q: ['"Preferred work" (agriculture, hotels, construction…) pays an extra grant. Where are you with it?', '"עבודה מועדפת" (חקלאות, מלונאות, בנייה…) מזכה במענק נוסף. איפה אתה עם זה?'], hint: ['You need 6 months of work in an approved field, within 2 years of discharge.', 'צריך 6 חודשי עבודה בתחום מאושר, בתוך שנתיים מהשחרור.'],
+          opts: {working: ['Already working in it', 'כבר עובד בזה'], start: ['Want to start', 'רוצה להתחיל'], what: ['Not sure which jobs count', 'לא יודע אילו עבודות נחשבות']}},
+        'fm.area': {q: ['Which kind of preferred work would suit you?', 'איזה סוג עבודה מועדפת היה מתאים לך?'],
+          opts: {agri: ['Agriculture / outdoors', 'חקלאות / עבודת שטח'], hotel: ['Hotels / tourism', 'מלונאות / תיירות'], build: ['Construction / a factory', 'בנייה / מפעל'], any: ['Open to anything', 'פתוח לכל אחד']}},
+        'fm.when': {q: ['When could you start working?', 'מתי תוכל להתחיל לעבוד?'], opts: {now: ['Right away', 'מיד'], soon: ['In a month or two', 'בעוד חודש-חודשיים'], later: ['Later on', 'יותר מאוחר']}},
+
+        'trip.when': {q: ['About the trip abroad: when are you thinking of flying?', 'על הטיול לחו"ל: מתי אתה חושב לטוס?'], opts: {soon: ['In the next few months', 'בחודשים הקרובים'], later: ['Later this year', 'בהמשך השנה'], unsure: ['Not sure yet', 'עוד לא בטוח']}},
+        'trip.fund': {q: ['How will you pay for the trip?', 'איך תממן את הטיול?'], hint: ['A trip is paid from the discharge grant — the personal deposit can\'t be used for travel.', 'טיול משלמים מהמענק — את הפיקדון האישי אי אפשר להוציא על טיול.'],
+          opts: {work: ['I\'ll work before the trip', 'אעבוד לפני הטיול'], grant: ['From the discharge grant', 'ממענק השחרור'], unsure: ['Not decided yet', 'עוד לא החלטתי']}},
+        'trip.saved': {q: ['Have you started saving for the trip?', 'התחלת לחסוך לטיול?'], opts: {yes: ['Yes', 'כן'], no: ['Not yet', 'עוד לא']}},
+
+        'biz.stage': {q: ['About your business: how far along is it?', 'על העסק שלך: באיזה שלב הוא?'], opts: {idea: ['Just an idea for now', 'בינתיים רק רעיון'], plan: ['I have a plan', 'יש לי תוכנית'], started: ['Already started', 'כבר התחלתי']}},
+        'biz.need': {q: ['What does the business need most right now?', 'מה העסק הכי צריך עכשיו?'], opts: {money: ['Money / funding', 'כסף / מימון'], know: ['Knowledge and mentoring', 'ידע וליווי'], customers: ['Customers', 'לקוחות']}},
+        'biz.fund': {q: ['Where would the money for the business come from?', 'מאיפה יבוא הכסף לעסק?'], hint: ['Opening a business is an approved use of the personal deposit. There are also state-guaranteed loans.', 'פתיחת עסק היא שימוש מאושר בפיקדון האישי. יש גם הלוואות בערבות המדינה.'],
+          opts: {deposit: ['From my personal deposit', 'מהפיקדון האישי שלי'], loan: ['A loan', 'הלוואה'], unsure: ['Don\'t know yet', 'עוד לא יודע']}},
+
+        'drive.stage': {q: ['About the driving licence: where are you?', 'על רישיון הנהיגה: איפה אתה עומד?'], opts: {no: ['Haven\'t started lessons', 'עוד לא התחלתי שיעורים'], mid: ['In the middle of lessons', 'באמצע שיעורים'], fund: ['Need help paying for it', 'צריך עזרה במימון']}},
+        'drive.deposit': {q: ['Did you know the personal deposit can pay for driving lessons?', 'ידעת שאפשר לממן שיעורי נהיגה מהפיקדון האישי?'], opts: {yes: ['Yes, I knew', 'כן, ידעתי'], no: ['No — good to know', 'לא — טוב לדעת']}},
+
+        'place.mode': {q: ['About your own place: do you want to rent or buy?', 'על דירה משלך: אתה רוצה לשכור או לקנות?'], opts: {rent: ['Rent', 'לשכור'], buy: ['Buy', 'לקנות'], unsure: ['Don\'t know yet', 'עוד לא יודע']}},
+        'place.who': {q: ['Who are you planning to live with in the new apartment?', 'עם מי אתה מתכנן לגור בדירה החדשה?'], hint: ['It changes the budget: with roommates the rent splits, alone it costs more.', 'זה משנה את התקציב: עם שותפים השכירות מתחלקת, לבד זה יקר יותר.'],
+          opts: {solo: ['Alone — a place just for me', 'לבד — דירה רק שלי'], roommates: ['With roommates (splitting rent)', 'עם שותפים (מתחלקים בשכירות)'], partner: ['With a partner', 'עם בן או בת זוג']}},
+        'place.when': {q: ['When do you want to move into the new apartment?', 'מתי אתה רוצה לעבור לדירה החדשה?'], opts: {soon: ['Within 3 months', 'בתוך 3 חודשים'], year: ['Sometime this year', 'במהלך השנה'], explore: ['Just checking for now', 'בינתיים רק בודק']}},
+        'rent.area': {q: ['What matters most in where you rent?', 'מה הכי חשוב לך במיקום של הדירה?'], opts: {family: ['Near my family', 'קרוב למשפחה'], work: ['Near work or studies', 'קרוב לעבודה או ללימודים'], cheap: ['As cheap as possible', 'כמה שיותר זול'], open: ['No preference', 'אין לי העדפה']}},
+        'rent.budget': {q: ['Do you know how much rent you can afford each month?', 'אתה יודע כמה שכירות אתה יכול לשלם בחודש?'], hint: ['If not, the plan adds a quick check from your income.', 'אם לא, התוכנית תוסיף בדיקה מהירה לפי ההכנסה שלך.'], opts: {yes: ['Yes, roughly', 'כן, בערך'], no: ['No idea', 'אין לי מושג']}},
+        'rent.guarantee': {q: ['Do you have a guarantor or a security deposit for the lease?', 'יש לך ערב או פיקדון בשביל חוזה השכירות?'], hint: ['Landlords usually ask for one: a guarantor is a person who signs that they\'ll pay if you don\'t; a security deposit is money (or a bank guarantee) left with the landlord.', 'בעלי דירות כמעט תמיד מבקשים: ערב הוא אדם שחותם שישלם אם אתה לא תשלם; פיקדון הוא כסף (או ערבות בנקאית) שמשאירים אצל בעל הדירה.'],
+          opts: {yes: ['Yes, I have one', 'כן, יש לי'], no: ['Not yet', 'עוד לא']}},
+        'buy.first': {q: ['Would this be your first apartment (you\'ve never owned one)?', 'זו תהיה הדירה הראשונה שלך (אף פעם לא הייתה לך דירה)?'], hint: ['First-time buyers get state help — for example the Dira BeHanaha lotteries.', 'לרוכשי דירה ראשונה יש סיוע מהמדינה — למשל הגרלות "דירה בהנחה".'], opts: {yes: ['Yes, first apartment', 'כן, דירה ראשונה'], no: ['No', 'לא']}},
+        'buy.savings': {q: ['Do you have savings for the down payment?', 'יש לך חסכונות להון העצמי?'], hint: ['The down payment ("equity") is the part you pay yourself; the bank lends the rest as a mortgage.', 'הון עצמי הוא החלק שמשלמים מהכסף שלך; את השאר הבנק מלווה כמשכנתא.'],
+          opts: {some: ['A little', 'קצת'], no: ['Not yet', 'עוד לא'], yes: ['A decent amount', 'סכום רציני']}},
+        'buy.mortgage': {q: ['Have you checked how big a mortgage you could get?', 'בדקת כמה משכנתא תוכל לקבל?'], hint: ['Banks give a free "approval in principle" — it shows what you can afford.', 'הבנקים נותנים "אישור עקרוני" בחינם — הוא מראה כמה אפשר להרשות.'], opts: {yes: ['Yes', 'כן'], no: ['Not yet', 'עוד לא']}},
+
+        'money.issue': {q: ['What\'s going on with money right now?', 'מה המצב עם הכסף כרגע?'], opts: {tight: ['Money is tight / runs out by month\'s end', 'הכסף לא מספיק / נגמר לפני סוף החודש'], debt: ['I have a debt or an overdraft', 'יש לי חוב או מינוס בבנק'], order: ['It\'s fine, I just want order', 'בסדר, פשוט רוצה סדר']}},
+        'money.income': {q: ['Do you have an income right now?', 'יש לך הכנסה כרגע?'], opts: {steady: ['Yes, a steady salary', 'כן, משכורת קבועה'], some: ['A little / not steady', 'קצת / לא קבועה'], none: ['No income right now', 'אין לי הכנסה כרגע']}},
+        'money.debt': {q: ['Does the debt feel under control?', 'אתה מרגיש שהחוב בשליטה?'], hint: ['There\'s free, confidential financial coaching for this — no judgement.', 'יש לזה ליווי כלכלי חינמי ודיסקרטי — בלי שיפוטיות.'], opts: {ok: ['More or less', 'פחות או יותר'], no: ['Not really', 'לא ממש'], lost: ['No idea where to start', 'אין לי מושג מאיפה להתחיל']}},
+        'money.grant_in': {q: ['Has your discharge grant reached your bank account?', 'מענק השחרור כבר נכנס לחשבון הבנק?'], hint: ['It usually arrives within about two months of discharge.', 'בדרך כלל הוא נכנס תוך כחודשיים מהשחרור.'], opts: {yes: ['Yes', 'כן'], no: ['Not yet', 'עוד לא'], unknown: ['Not sure', 'לא בטוח']}},
+
+        'marry.when': {q: ['When is the wedding planned?', 'מתי מתוכננת החתונה?'], hint: ['A wedding is an approved use of the personal deposit.', 'חתונה היא שימוש מאושר בפיקדון האישי.'], opts: {soon: ['This year', 'השנה'], later: ['In the next year or so', 'בשנה-שנתיים הקרובות'], early: ['We\'re just starting to plan', 'רק מתחילים לתכנן']}},
+        'rest.why': {q: ['You chose to rest a bit. How are you feeling?', 'בחרת לנוח קצת. איך אתה מרגיש?'], hint: ['There\'s no wrong answer — it only helps us suggest the right kind of support.', 'אין תשובה לא נכונה — זה רק עוזר להציע תמיכה מתאימה.'],
+          opts: {tired: ['Just tired — I earned a break', 'פשוט עייף — מגיעה לי הפסקה'], low: ['A bit down', 'קצת במצב רוח ירוד'], over: ['Everything feels like too much', 'הכל מרגיש יותר מדי']}},
+        'unsure.lean': {q: ['If you had to choose a direction now, which would it be?', 'אם היית צריך לבחור עכשיו כיוון, מה היית בוחר?'], opts: {work: ['Working', 'לעבוד'], study: ['Studying', 'ללמוד'], rest: ['Taking a break first', 'קודם הפסקה'], none: ['Honestly, no idea', 'באמת אין לי מושג']}}
+      };
+      const clarify = q => {
+        const c = q && CLARIFY[q.id]; if (!c) return q;
+        const out = Object.assign({}, q);
+        if (c.q) out.q = tr(c.q[0], c.q[1]);
+        if (c.hint) out.hint = tr(c.hint[0], c.hint[1]);
+        if (c.opts && Array.isArray(q.opts)) out.opts = q.opts.map(([label, v]) => c.opts[v] ? [tr(c.opts[v][0], c.opts[v][1]), v] : [label, v]);
+        return out;
+      };
       function nextQ() {
         const p = prof();
         if (!st.status) return {id: 'status', q: tr('Where are you right now?', 'איפה אתה עכשיו?'), opts: [[tr('Before discharge', 'לפני שחרור'), 'pre'], [tr('Discharged recently', 'השתחררתי לאחרונה'), 'recent'], [tr('Discharged a while ago', 'השתחררתי מזמן'), 'past'], [tr('In the reserves', 'במילואים'), 'reserve']]};
@@ -1531,7 +1635,7 @@
         return (firstName ? firstName + ', ' : '') + tr('I already know you\'re ', 'אני כבר יודע שאתה ') + facts.join(', ') + tr('. A few more and I\'ll tailor everything to you.', '. עוד כמה שאלות ואתאים לך הכל אישית.');
       }
       const paint = () => {
-        const q = nextQ();
+        const q = clarify(nextQ());
         if (!q) return finish();
         if (q.multi) return paintMulti(q);
         const answered = (st.status ? 1 : 0) + Object.keys(st.answers).length + (st.periphery ? 1 : 0) + (st.lone ? 1 : 0);
@@ -1552,7 +1656,9 @@
           st.goals.length ? h('p', {class: 'gd-step'}, tr('Question ', 'שאלה ') + (answered + 1) + (remaining <= 2 ? tr(' · almost done', ' · כמעט סיימנו') : '')) : null,
           st.note ? h('p', {class: 'plus-pill gd-reflect'}, st.note) : null,
           (st.goals.length && q.id !== 'goals') ? h('p', {class: 'plus-muted gd-goals'}, tr('Goals: ', 'מטרות: ') + goalsLine) : null,
-          h('p', {}, h('strong', {}, q.q)),
+          q.goal ? h('p', {class: 'gd-about'}, tr('About: ', 'בנושא: ') + goalLabel(q.goal)) : null,
+          h('p', {class: 'gd-q'}, h('strong', {}, q.q)),
+          q.hint ? h('p', {class: 'gd-hint'}, q.hint) : null,
           h('div', {class: 'plus-choices'}, q.opts.map(([label, v]) => btn(label, () => answer(q, v), 'plus-chip'))),
           answered > 0 || st.goals.length ? h('div', {class: 'plus-row'},
             st.goals.length ? btn(tr('Change goals', 'לשנות מטרות'), () => { st.editingGoals = true; st.maxPct = 0; paint(); }, 'plus-link') : null,
