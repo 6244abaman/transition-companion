@@ -630,6 +630,17 @@
       const wrap = h('div');
       const st = {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: ''};
       const box = h('div', {'aria-live': 'polite'});
+      /* sync: if the shared profile already knows bagrut / psychometric (e.g. from
+         onboarding or Personal guidance), don't ask them again here. */
+      try {
+        const sp = window.TCProfile && window.TCProfile.get();
+        if (sp) {
+          const bmap = {full: 'full', partial: 'partial', none: 'none', no12: 'none'};
+          if (bmap[sp.education.bagrut]) st.bagrut = bmap[sp.education.bagrut];
+          if (sp.education.psychometric === 'done') st.psy = 'done';
+          else if (sp.education.psychometric === 'no') st.psy = 'no';
+        }
+      } catch (_) {}
       // build the next question from current answers (conditional branches)
       function nextQ() {
         if (!st.i1) return {id: 'i1', q: tr('What drew you most in service?', 'מה הכי משך אותך בשירות?'), opts: [[tr('Leading people', 'להוביל אנשים'), 'people'], [tr('Fixing / building things', 'לתקן ולבנות דברים'), 'tech'], [tr('Analysing information', 'לנתח מידע'), 'data'], [tr('Helping people', 'לעזור לאנשים'), 'care'], [tr('Action and outdoors', 'אקשן ושטח'), 'field']]};
