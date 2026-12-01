@@ -697,6 +697,13 @@
   function applyTimeOfDay() { const r = document.documentElement; ['morning', 'day', 'evening', 'night'].forEach(k => r.classList.toggle('mp-tod-' + k, k === timeOfDay())); }
   applyTimeOfDay(); setInterval(applyTimeOfDay, 10 * 60 * 1000);
   let lastHomeRender = 0;
+  let splashRevealed = false;
+  function revealWhenReady() {
+    if (splashRevealed) return; splashRevealed = true;
+    // lift the boot splash only now that the real Home is painted, so the old
+    // markup never peeks during the splash fade. rAF ensures a paint first.
+    try { requestAnimationFrame(() => { try { if (window.__mpReveal) window.__mpReveal(); } catch (_) {} }); } catch (_) { try { if (window.__mpReveal) window.__mpReveal(); } catch (e) {} }
+  }
   function renderHome() {
     lastHomeRender = performance.now();
     try { hub.classList.add('plus-ready'); } catch (_) {}
@@ -759,6 +766,7 @@
     } catch (_) {}
     plusHome.append(distressBtn(), privacyLine());
     maybeAutoTour();
+    revealWhenReady();
   }
 
   /* -------- small step for today + progress -------- */
@@ -986,6 +994,30 @@
       h('ul', {class: 'plus-checklist'}, items.map(x => h('li', {}, btn('＋ ' + x, () => saveAction(x, tr('From the checklist', 'מתוך רשימת הבדיקה')), 'plus-link')))));
   }
 
+  /* Inline, highlighted matches: the benefits/scholarships that fit THIS person
+     bubble up right here — no separate "what fits me" button. All the rest stay
+     in the searchable list below. */
+  function personalBenefits() {
+    const B = window.TCBenefits; if (!B || !B.match) return null;
+    let r; try { r = B.match(); } catch (_) { return null; }
+    if (!r) return null;
+    const top = (r.fits || []).slice(0, 3);
+    if (!top.length) return null;
+    const L = x => x ? (he() ? x.he : x.en) : '';
+    let pp = null; try { pp = window.TCProfile && window.TCProfile.get(); } catch (_) {}
+    const loc = pp && pp.home && (pp.home.livesElsewhere ? pp.home.actualLocality : pp.home.locality) || '';
+    const box = h('section', {class: 'plus-card bn-personal'},
+      h('h2', {class: 'bn-personal-h'}, '✨ ' + (loc ? tr('Matched to you in ', 'מותאם בשבילך ב') + loc : tr('Matched to you', 'מותאם בשבילך'))));
+    top.forEach(x => {
+      const e = x.item;
+      box.append(h('button', {type: 'button', class: 'plus-kit plus-kit-wide bn-hit', onclick: () => { if (e.tool && PAGES[e.tool]) showPage(e.tool); else if (e.source && e.source.url) window.open(e.source.url, '_blank', 'noopener'); else if (PAGES.matches) showPage('matches'); }},
+        h('b', {}, L(e.title)), h('small', {}, L(x.reason || e.reason || e.desc))));
+    });
+    const more = (r.fits.length - top.length) + (r.check ? r.check.length : 0);
+    if (PAGES.matches) box.append(h('button', {type: 'button', class: 'plus-link bn-seeall', onclick: () => showPage('matches')}, more > 0 ? tr('See all ' + (r.fits.length + (r.check ? r.check.length : 0)) + ' that fit you ›', 'לכל ' + (r.fits.length + (r.check ? r.check.length : 0)) + ' ההתאמות שלך ›') : tr('See everything that fits me ›', 'לכל מה שמתאים לי ›')));
+    return box;
+  }
+
   function specialGroups() {
     const sg = KB.data && KB.data.special_groups; if (!sg) return null;
     const box = section(tr('Special paths', 'מסלולים מיוחדים'));
@@ -1192,8 +1224,8 @@
     rights() {
       const wrap = h('div');
       put(wrap, h('h1', {class: 'plus-title plus-sr'}, tr('What am I entitled to?', 'מה מגיע לי?')), rightsSummary(), hebrewNote(),
-        PAGES.matches ? h('button', {type: 'button', class: 'plus-kit plus-kit-wide bn-cta', onclick: () => showPage('matches')}, illu('bag', 46), h('b', {}, tr('What fits me', 'מה מתאים לי')), h('small', {}, tr('Personalized to your profile — benefits, scholarships and more matched to you', 'מותאם אישית לפרופיל שלך — זכויות, מלגות ועוד שמתאימים לך'))) : null,
-        PAGES.guided ? h('button', {type: 'button', class: 'plus-kit plus-kit-wide bn-cta', onclick: () => showPage('guided')}, illu('compass', 46), h('b', {}, tr('Personal guidance', 'הכוונה אישית')), h('small', {}, tr('A few questions and I\'ll point you to exactly what fits you', 'כמה שאלות ואני אכוון אותך בדיוק למה שמתאים לך'))) : null,
+        personalBenefits(),
+        PAGES.guided ? h('button', {type: 'button', class: 'plus-link bn-guided-link', onclick: () => showPage('guided')}, tr('Not sure where to start? Answer a few questions ›', 'לא בטוח מאיפה להתחיל? ענה על כמה שאלות ›')) : null,
         grantVsDeposit());
       const input = h('input', {type: 'search', id: 'plusRightsSearch', placeholder: tr('Search: grant, deposit, studies…', 'חיפוש: מענק, פיקדון, לימודים…'), 'aria-label': tr('Search rights and benefits', 'חיפוש בזכויות והטבות')});
       const results = h('div', {id: 'plusRightsResults', 'aria-live': 'polite'});
@@ -1204,7 +1236,7 @@
         const f = faqSection(faq); if (f) results.append(f);
       };
       input.addEventListener('input', draw);
-      put(wrap, h('div', {class: 'plus-search'}, input), checklist(), results, specialGroups(), officialLinks(),
+      put(wrap, h('div', {class: 'plus-search'}, input), results, specialGroups(), officialLinks(),
         h('div', {class: 'plus-row'}, askButton('rights'), PAGES.deadlines ? btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-btn') : null, PAGES.deposit ? btn(tr('Deposit planner', 'מתכנן פיקדון'), () => showPage('deposit'), 'plus-btn') : null), disclaimer());
       draw();
       return wrap;

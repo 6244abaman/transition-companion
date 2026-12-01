@@ -524,3 +524,9 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .bn-you { font-size:13px;font-weight:650;color:var(--plus-accent);background:rgba(23,92,79,.08);border-radius:8px;padding:5px 9px;margin:2px 0 4px; }
 /* prevent flash of the old home hub before the new Home mounts */
 #companionHomeHub:not(.plus-ready) .hub-inner { visibility:hidden; }
+/* inline, highlighted personal matches on the rights page */
+.bn-personal { border:1.5px solid var(--plus-accent);background:linear-gradient(180deg,rgba(23,92,79,.07),rgba(23,92,79,.02)); }
+.bn-personal-h { font-size:15px;color:var(--plus-accent);margin:0 0 8px; }
+.bn-hit { text-align:start;border:1px solid var(--plus-accent);margin-bottom:8px; }
+.bn-hit b { color:var(--plus-accent); }
+.bn-seeall, .bn-guided-link { display:inline-block;margin-top:2px; }
