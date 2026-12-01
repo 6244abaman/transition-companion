@@ -42,6 +42,19 @@
       return a;
     }
     function openTool(go) { if (!go) return; try { showPage(go); } catch (e) {} }
+    function isOverdue(m) { return !m.done && m.date && m.date < todayISO(); }
+    // adaptive re-planning: if the user fell behind, slide the remaining steps so
+    // the next one starts today, keeping what's already done.
+    function catchUp(p) {
+      var ms = p.milestones || [], first = null;
+      for (var i = 0; i < ms.length; i++) { if (!ms[i].done) { first = ms[i]; break; } }
+      if (!first || first.date >= todayISO()) return false;
+      var shift = L.weeksBetween(first.date, todayISO());
+      var next = ms.map(function (m) { return m.done ? m : Object.assign({}, m, { date: L.addWeeks(m.date, shift) }); });
+      Store.update(p.id, { milestones: next, targetDate: next[next.length - 1].date });
+      if (toast) toast('עדכנתי את התאריכים ✓');
+      return true;
+    }
 
     // ---------- calendar ----------
     function icsFor(items) {
@@ -183,6 +196,9 @@
       var wrap = h('div', { class: 'pa-screen' },
         h('div', { class: 'pa-home-head' }, h('h1', { class: 'pa-title', tabindex: '-1' }, U.navTitle),
           btn('+ ' + U.addCta, startPick, 'plus-btn pa-add')));
+      // momentum across all goals
+      var tot = 0, dn = 0; paths.forEach(function (p) { var pr = L.progress(p); tot += pr.total; dn += pr.done; });
+      if (tot) wrap.append(h('p', { class: 'pa-momentum' + (dn >= tot ? ' is-all' : '') }, dn >= tot ? U.momentumDone : U.momentum.replace('{d}', dn).replace('{t}', tot)));
       // the single most urgent next step across every goal
       var urgent = null;
       paths.forEach(function (p) { var n = L.nextMilestone(p); if (n && (!urgent || n.date < urgent.m.date)) urgent = { p: p, m: n }; });
@@ -407,6 +423,10 @@
 
       if (p.planLine) body.append(h('div', { class: 'pa-plan' }, h('b', {}, U.planLine + ' '), h('span', {}, p.planLine)));
 
+      if ((p.milestones || []).some(isOverdue)) body.append(h('div', { class: 'pa-catchup' },
+        h('span', { class: 'pa-catchup-t' }, U.behind),
+        btn(U.catchUp, function () { catchUp(p); paint(); }, 'plus-btn pa-catchup-btn')));
+
       body.append(h('div', { class: 'pa-road-actions' },
         btn('📅 ' + U.allToCal, function () { downloadICS('my-path.ics', p.milestones); }, 'plus-btn pa-cal-all'),
         btn(U.editTarget, function () { retune(p); }, 'plus-btn pa-mini'),
@@ -420,7 +440,8 @@
       return h('div', { class: 'pa-screen pa-road' }, topbar(meta.label || '', function () { view = 'home'; openId = null; paint(); }), body);
     }
     function milestoneItem(p, m, i, isNext) {
-      var li = h('li', { class: 'pa-step domain-' + (m.domain || 'life') + (m.done ? ' is-done' : '') + (isNext ? ' is-next' : '') + (i === p.milestones.length - 1 ? ' is-goal' : '') });
+      var over = isOverdue(m);
+      var li = h('li', { class: 'pa-step domain-' + (m.domain || 'life') + (m.done ? ' is-done' : '') + (isNext ? ' is-next' : '') + (over ? ' is-overdue' : '') + (i === p.milestones.length - 1 ? ' is-goal' : '') });
       var node = h('button', { type: 'button', class: 'pa-node', 'aria-pressed': String(!!m.done), 'aria-label': m.done ? U.undo : U.markDone,
         onclick: function () { Store.setMilestoneDone(p.id, m.key, !m.done); paint(); } }, m.done ? '✓' : String(i + 1));
       var row = h('div', { class: 'pa-step-row' });
@@ -429,7 +450,8 @@
       row.append(btn(U.toCal, function () { downloadICS('step-' + m.key + '.ics', [m]); }, 'plus-btn pa-step-cal'));
       row.append(btn(m.done ? U.done + ' ✓' : U.markDone, function () { Store.setMilestoneDone(p.id, m.key, !m.done); paint(); }, 'plus-btn pa-step-do' + (m.done ? ' on' : '')));
       var card = h('div', { class: 'pa-step-card' },
-        h('div', { class: 'pa-step-top' }, h('span', { class: 'pa-step-date' }, fmtMonth(m.date)), isNext ? h('span', { class: 'pa-step-badge' }, U.nextAction) : null),
+        h('div', { class: 'pa-step-top' }, h('span', { class: 'pa-step-date' }, fmtMonth(m.date)),
+          over ? h('span', { class: 'pa-step-late' }, U.late) : (isNext ? h('span', { class: 'pa-step-badge' }, U.nextAction) : null)),
         h('b', { class: 'pa-step-t' }, m.title), h('p', { class: 'pa-step-d' }, m.detail), row);
       li.append(node, card);
       return li;
@@ -476,8 +498,8 @@
       return h('div', { class: 'pa-screen pa-road' }, topbar(U.combinedTitle, function () { view = 'home'; paint(); }), body);
     }
     function combinedItem(cj, m, i, isNext) {
-      var meta = typeMeta(m.goalType) || {};
-      var li = h('li', { class: 'pa-step domain-' + (m.domain || 'life') + (m.done ? ' is-done' : '') + (isNext ? ' is-next' : '') });
+      var meta = typeMeta(m.goalType) || {}, over = isOverdue(m);
+      var li = h('li', { class: 'pa-step domain-' + (m.domain || 'life') + (m.done ? ' is-done' : '') + (isNext ? ' is-next' : '') + (over ? ' is-overdue' : '') });
       var node = h('button', { type: 'button', class: 'pa-node', 'aria-label': m.done ? U.undo : U.markDone,
         onclick: function () { Store.setMilestoneDone(m.pathId, m.key, !m.done); paint(); } }, m.done ? '✓' : String(i + 1));
       var row = h('div', { class: 'pa-step-row' });
@@ -485,7 +507,8 @@
       if (m.url) row.append(h('a', { class: 'plus-btn pa-step-link', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official));
       row.append(btn(m.done ? U.done + ' ✓' : U.markDone, function () { Store.setMilestoneDone(m.pathId, m.key, !m.done); paint(); }, 'plus-btn pa-step-do' + (m.done ? ' on' : '')));
       var card = h('div', { class: 'pa-step-card' },
-        h('div', { class: 'pa-step-top' }, h('span', { class: 'pa-tag ' + goalTag(m.goalType) }, meta.label || m.goalType), h('span', { class: 'pa-step-date' }, fmtMonth(m.date))),
+        h('div', { class: 'pa-step-top' }, h('span', { class: 'pa-tag ' + goalTag(m.goalType) }, meta.label || m.goalType),
+          over ? h('span', { class: 'pa-step-late' }, U.late) : h('span', { class: 'pa-step-date' }, fmtMonth(m.date))),
         h('b', { class: 'pa-step-t' }, m.title), h('p', { class: 'pa-step-d' }, m.detail), row);
       li.append(node, card);
       return li;

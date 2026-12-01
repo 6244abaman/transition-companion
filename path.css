@@ -294,3 +294,18 @@ html[data-theme="dark"] .pa-tag.g-money{background:#242e1c;color:#a7c988}
 html[data-theme="dark"] .pa-insights-t { color: #f0d9b5; }
 .pa-insight { margin: 0; font-size: .92rem; line-height: 1.5; color: #5b3b0c; }
 html[data-theme="dark"] .pa-insight { color: #ecd6b3; }
+
+/* momentum line, overdue state, catch-up */
+.pa-momentum { margin: -6px 0 0; font-size: .95rem; font-weight: 700; color: var(--plus-accent, #175c4f); }
+.pa-momentum.is-all { color: var(--pa-amber-ink); }
+.pa-step-late { font-size: .72rem; font-weight: 800; color: #fff; background: #d2694a; padding: 3px 10px; border-radius: 999px; }
+html[data-theme="dark"] .pa-step-late { background: #c15a3b; color: #130b08; }
+.pa-step.is-overdue .pa-step-card { border-color: #e6b09a; }
+html[data-theme="dark"] .pa-step.is-overdue .pa-step-card { border-color: #6b4433; }
+.pa-step.is-overdue .pa-node { border-color: #d2694a; color: #b2502f; }
+.pa-catchup { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 13px 15px; border-radius: 14px;
+  background: #fff3ee; border: 1px solid #efc4b3; }
+html[data-theme="dark"] .pa-catchup { background: #352019; border-color: #6b4433; }
+.pa-catchup-t { font-size: .9rem; font-weight: 650; color: #8a3b22; line-height: 1.45; flex: 1 1 160px; }
+html[data-theme="dark"] .pa-catchup-t { color: #f1c3b4; }
+.pa-catchup-btn { min-height: 42px; padding: 9px 16px; font-weight: 750; border-radius: 999px; background: #c15a3b; color: #fff; border-color: #c15a3b; }
