@@ -24,8 +24,19 @@
     emptyCta: 'נתחיל במטרה הראשונה',
     addCta: 'מטרה חדשה',
     manyNote: 'אפשר לנהל כמה מטרות במקביל — כל אחת עם המסלול שלה.',
-    pickTitle: 'מה המטרה?',
-    pickLead: 'אפשר להוסיף עוד מטרות בכל רגע.',
+    pickTitle: 'מה המטרות שלך?',
+    pickLead: 'אפשר לבחור כמה — נבנה מסלול לכל אחת.',
+    pickContinue: 'המשך',
+    multiTitle: 'כמה דברים, ונצא לדרך',
+    multiLead: 'אותן העדפות יחולו על כל המסלולים שבחרת. אפשר לכוונן כל אחד בנפרד אחר כך.',
+    multiBuild: 'בנה את המסלולים',
+    helpTitle: 'לא בטוח? האתר יעזור לך לבחור',
+    helpLead: 'הכלים האלה באתר ממקדים אותך — ואז נחזור לבנות את המסלול.',
+    connectedTitle: 'מחובר לפרופיל שלך',
+    depositEst: 'פיקדון משוער לניצול',
+    grantEst: 'מענק שחרור משוער',
+    seeDeposit: 'מתכנן הפיקדון',
+    seeRights: 'כל מה שמגיע לי',
     back: 'חזרה',
     next: 'הבא',
     build: 'בנה לי את המסלול',
@@ -95,12 +106,22 @@
     {id: 'focused', label: 'אינטנסיבי', note: 'דחוס וממוקד', factor: 0.72}
   ];
 
+  // tools in the app that help the soldier decide, when he answers "I don't know"
+  var helpTools = {
+    degree: [{go: 'fieldquiz', label: 'איזה תחום מתאים לי'}, {go: 'profile', label: 'אבחון החוזקות שלי'}, {go: 'studypaths', label: 'מסלולי לימוד'}],
+    job: [{go: 'profile', label: 'אבחון החוזקות שלי'}, {go: 'fieldquiz', label: 'איזה תחום מתאים לי'}, {go: 'cv', label: 'בניית קורות חיים'}]
+  };
+
   var questions = {
     degree: [
+      {id: 'direction', q: 'כבר יש לך תחום או חוג בראש?', helpTools: helpTools.degree,
+        options: [{v: 'yes', label: 'כן, אני יודע'}, {v: 'some', label: 'יש לי כיוון כללי'}, {v: 'no', label: 'עדיין לא — עזרו לי', help: true}]},
       {id: 'bagrut', q: 'יש לך תעודת בגרות מלאה?', options: [{v: 'yes', label: 'כן'}, {v: 'partial', label: 'חלקית'}, {v: 'no', label: 'אין'}]},
       {id: 'psychometric', q: 'עשית פסיכומטרי (או פטור/חלופה)?', options: [{v: 'yes', label: 'כן'}, {v: 'no', label: 'עדיין לא'}]}
     ],
     job: [
+      {id: 'direction', q: 'יש לך כיוון תעסוקתי?', helpTools: helpTools.job,
+        options: [{v: 'yes', label: 'כן, אני יודע'}, {v: 'some', label: 'בערך'}, {v: 'no', label: 'עדיין לא — עזרו לי', help: true}]},
       {id: 'training', q: 'התפקיד שאתה מכוון אליו דורש קורס או הכשרה?', options: [{v: 'yes', label: 'כן'}, {v: 'no', label: 'לא / לא בטוח'}]}
     ],
     money: [
@@ -108,6 +129,9 @@
     ],
     travel: [], business: [], marriage: []
   };
+
+  // which goal types can be funded from the discharge deposit (for the profile suggestion)
+  var depositGoals = {degree: true, business: true, marriage: true};
 
   // weeks = realistic length of the step; go = in-app page to open; actionLabel = the verb
   var templates = {
@@ -166,5 +190,5 @@
     ]
   };
 
-  return {ui: ui, types: types, obstacles: obstacles, paces: paces, questions: questions, templates: templates};
+  return {ui: ui, types: types, obstacles: obstacles, paces: paces, questions: questions, templates: templates, helpTools: helpTools, depositGoals: depositGoals};
 });

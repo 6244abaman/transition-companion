@@ -12,7 +12,8 @@
     var L = window.TCPathLogic, Copy = window.TCPathCopy, Store = window.TCPath;
     var U = (Copy && Copy.ui) || {};
 
-    var root = null, view = 'home', openId = null, draft = null;
+    var root = null, view = 'home', openId = null, draft = null, picked = [], pickFootRef = null;
+    var money = ctx.money || function (n) { return '~' + Math.round(n).toLocaleString('he-IL') + ' ₪'; };
 
     function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     function fmtMonth(iso) { try { return new Date(iso + 'T12:00:00').toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }); } catch (e) { return iso; } }
@@ -60,7 +61,7 @@
     // ---------- paint ----------
     function render() {
       root = h('div', { class: 'pa-root', dir: 'rtl', lang: 'he' });
-      view = 'home'; openId = null; draft = null;
+      view = 'home'; openId = null; draft = null; picked = [];
       paint();
       return root;
     }
@@ -68,6 +69,7 @@
       if (!root) return;
       root.replaceChildren();
       if (view === 'pick') root.append(pickScreen());
+      else if (view === 'multi') root.append(multiScreen());
       else if (view === 'quiz') root.append(quizScreen());
       else if (view === 'suggest') root.append(suggestScreen());
       else if (view === 'road') root.append(roadScreen(openId));
@@ -143,29 +145,101 @@
         ring(pr.pct));
     }
 
-    // ---------- pick ----------
-    function startPick() { view = 'pick'; draft = null; paint(); }
+    // ---------- pick (multi-select) ----------
+    function startPick() { view = 'pick'; draft = null; picked = []; paint(); }
     function pickScreen() {
       var grid = h('div', { class: 'pa-types' });
       (Copy.types || []).forEach(function (t) {
-        grid.append(h('button', { type: 'button', class: 'pa-type domain-' + t.category, onclick: function () { chooseType(t.id); } },
-          h('span', { class: 'pa-type-ill' }, illu ? illu(t.icon, 32) : null), h('b', {}, t.label), h('small', {}, t.desc)));
+        var sel = picked.indexOf(t.id) >= 0;
+        var b = h('button', { type: 'button', class: 'pa-type domain-' + t.category + (sel ? ' on' : ''), 'aria-pressed': String(sel), onclick: function () {
+          var i = picked.indexOf(t.id); if (i >= 0) picked.splice(i, 1); else picked.push(t.id);
+          b.classList.toggle('on'); b.setAttribute('aria-pressed', String(picked.indexOf(t.id) >= 0)); updatePickFoot();
+        } }, h('span', { class: 'pa-type-check' }), h('span', { class: 'pa-type-ill' }, illu ? illu(t.icon, 32) : null), h('b', {}, t.label), h('small', {}, t.desc));
+        grid.append(b);
       });
-      return h('div', { class: 'pa-screen' }, topbar(U.pickTitle, function () { view = 'home'; paint(); }),
-        h('div', { class: 'pa-body' }, h('h1', { class: 'pa-title', tabindex: '-1' }, U.pickTitle), h('p', { class: 'pa-sub' }, U.pickLead), grid));
+      pickFootRef = h('div', { class: 'pa-foot', hidden: picked.length === 0 }, btn(U.pickContinue + ' (' + picked.length + ')', continuePick, 'plus-btn primary pa-primary'));
+      return h('div', { class: 'pa-screen' }, topbar(U.pickTitle, function () { picked = []; view = 'home'; paint(); }),
+        h('div', { class: 'pa-body' }, h('h1', { class: 'pa-title', tabindex: '-1' }, U.pickTitle), h('p', { class: 'pa-sub' }, U.pickLead), grid), pickFootRef);
+    }
+    function updatePickFoot() {
+      if (!pickFootRef) return;
+      pickFootRef.hidden = picked.length === 0;
+      var b = pickFootRef.querySelector('.pa-primary'); if (b) b.textContent = U.pickContinue + ' (' + picked.length + ')';
+    }
+    function continuePick() {
+      if (picked.length <= 1) { chooseType(picked[0] || (Copy.types[0] && Copy.types[0].id)); picked = []; return; }
+      draft = { types: picked.slice(), answers: {}, obstacle: '', pace: 'normal' }; view = 'multi'; paint();
     }
     function chooseType(type) { draft = { type: type, answers: prefillAnswers(type), obstacle: '', outcome: '', pace: 'normal', deadline: '' }; view = 'quiz'; paint(); }
 
+    // shared setup when several goals are picked at once
+    function multiScreen() {
+      var body = h('div', { class: 'pa-body' });
+      body.append(h('h1', { class: 'pa-title', tabindex: '-1' }, U.multiTitle), h('p', { class: 'pa-sub' }, U.multiLead));
+      var chips = h('div', { class: 'pa-chosen' });
+      draft.types.forEach(function (t) { var m = typeMeta(t) || {}; chips.append(h('span', { class: 'pa-chosen-chip domain-' + (m.category || 'life') }, (illu ? illu(m.icon, 18) : null), (m.label || t))); });
+      body.append(chips);
+      body.append(fieldFromQ({ q: U.obstacleLabel, options: (Copy.obstacles || []).map(function (o) { return { v: o.id, label: o.label }; }) }, draft.obstacle, function (v) { draft.obstacle = v; }));
+      body.append(paceField());
+      var err = h('p', { class: 'pa-err', hidden: true });
+      return h('div', { class: 'pa-screen' }, topbar(U.multiTitle, function () { view = 'pick'; paint(); }), body, err,
+        h('div', { class: 'pa-foot' }, btn(U.multiBuild, function () { if (!draft.obstacle) return showErr(err, U.obstacleLabel); buildMany(); }, 'plus-btn primary pa-primary')));
+    }
+    function buildMany() {
+      var today = todayISO(), made = 0;
+      draft.types.forEach(function (t) {
+        var p = L.buildPath({ type: t, today: today, answers: prefillAnswers(t), obstacle: draft.obstacle, pace: draft.pace }, Copy);
+        Store.create(p); made++;
+      });
+      if (toast) toast(made + ' מסלולים מוכנים ✓');
+      try { window.MomentumStats && window.MomentumStats.track('path', 'create_multi_' + made); } catch (e) {}
+      picked = []; view = 'home'; openId = null; paint();
+    }
+    function paceField() {
+      var paceRow = h('div', { class: 'pa-pace' });
+      (Copy.paces || []).forEach(function (pc) {
+        paceRow.append(h('button', { type: 'button', class: 'pa-pace-opt' + (draft.pace === pc.id ? ' on' : ''), onclick: function () { draft.pace = pc.id; paint(); } }, h('b', {}, pc.label), h('small', {}, pc.note)));
+      });
+      return h('div', { class: 'pa-field' }, h('label', { class: 'pa-label' }, U.paceLabel), paceRow);
+    }
+
     // ---------- quiz ----------
-    function singleField(label, options, current, onpick) {
+    // a single-choice field that, when an option is flagged help:true, reveals
+    // the app's own tools so an unsure soldier can go find the answer first.
+    function fieldFromQ(q, current, onpick) {
       var group = h('div', { class: 'pa-cards' });
-      options.forEach(function (o) {
+      var helpBox = h('div', { class: 'pa-help', hidden: true });
+      function renderHelp(show) {
+        helpBox.replaceChildren();
+        if (show && q.helpTools) {
+          helpBox.hidden = false;
+          helpBox.append(h('b', { class: 'pa-help-t' }, U.helpTitle), h('p', { class: 'pa-help-l' }, U.helpLead));
+          var row = h('div', { class: 'pa-help-row' });
+          q.helpTools.forEach(function (t) { row.append(btn(t.label + ' ›', function () { openTool(t.go); }, 'plus-btn pa-help-go')); });
+          helpBox.append(row);
+        } else { helpBox.hidden = true; }
+      }
+      (q.options || []).forEach(function (o) {
         var b = h('button', { type: 'button', class: 'pa-opt' + (current === o.v ? ' on' : ''), onclick: function () {
-          onpick(o.v); Array.prototype.forEach.call(group.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); clearErr();
+          onpick(o.v); Array.prototype.forEach.call(group.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); clearErr(); renderHelp(!!o.help);
         } }, h('span', { class: 'pa-opt-check' }), h('span', {}, o.label));
         group.append(b);
       });
-      return h('div', { class: 'pa-field' }, h('label', { class: 'pa-label' }, label), group);
+      var cur = (q.options || []).filter(function (o) { return o.v === current; })[0];
+      renderHelp(cur && cur.help);
+      return h('div', { class: 'pa-field' }, h('label', { class: 'pa-label' }, q.q), group, helpBox);
+    }
+    // real profile data, surfaced inside the questionnaire
+    function connectedBlock(type) {
+      var d = null; try { d = window.TCProfile && window.TCProfile.derived ? window.TCProfile.derived() : null; } catch (e) {}
+      if (!d || !d.estimate) return null;
+      var est = d.estimate, rows = [];
+      if (Copy.depositGoals[type] && est.deposit) rows.push({ k: U.depositEst, v: money(est.deposit), go: 'deposit', g: U.seeDeposit });
+      if (type === 'money' && est.grant) rows.push({ k: U.grantEst, v: money(est.grant), go: 'total', g: U.seeRights });
+      if (!rows.length) return null;
+      var box = h('div', { class: 'pa-connected' }, h('span', { class: 'pa-connected-t' }, '◆ ' + U.connectedTitle));
+      rows.forEach(function (r) { box.append(h('div', { class: 'pa-connected-row' }, h('span', { class: 'pa-connected-k' }, r.k), h('b', { class: 'pa-connected-v' }, r.v), btn(r.g + ' ›', function () { openTool(r.go); }, 'plus-btn pa-connected-go'))); });
+      return box;
     }
     function quizScreen() {
       var meta = typeMeta(draft.type) || {};
@@ -173,12 +247,13 @@
       body.append(h('h1', { class: 'pa-title', tabindex: '-1' }, meta.label || ''));
       body.append(h('p', { class: 'pa-sub' }, U.situationTitle));
       (Copy.questions[draft.type] || []).forEach(function (q) {
-        body.append(singleField(q.q, q.options, draft.answers[q.id], function (v) { draft.answers[q.id] = v; }));
+        body.append(fieldFromQ(q, draft.answers[q.id], function (v) { draft.answers[q.id] = v; }));
       });
+      var cb = connectedBlock(draft.type); if (cb) body.append(cb);
       var ta = h('textarea', { class: 'pa-textarea', rows: '2', placeholder: U.outcomePlaceholder, maxlength: '280' }, draft.outcome || '');
       ta.addEventListener('input', function () { draft.outcome = ta.value; });
       body.append(h('div', { class: 'pa-field' }, h('label', { class: 'pa-label' }, U.outcomeLabel), ta));
-      body.append(singleField(U.obstacleLabel, (Copy.obstacles || []).map(function (o) { return { v: o.id, label: o.label }; }), draft.obstacle, function (v) { draft.obstacle = v; }));
+      body.append(fieldFromQ({ q: U.obstacleLabel, options: (Copy.obstacles || []).map(function (o) { return { v: o.id, label: o.label }; }) }, draft.obstacle, function (v) { draft.obstacle = v; }));
       var err = h('p', { class: 'pa-err', hidden: true });
       return h('div', { class: 'pa-screen' }, topbar(meta.label || '', function () { view = 'pick'; paint(); }),
         body, err, h('div', { class: 'pa-foot' }, btn(U.next, function () {
