@@ -1406,6 +1406,13 @@
           goalsLine ? h('p', {class: 'plus-muted gd-goals'}, tr('Your goals: ', 'המטרות שלך: ') + goalsLine) : null,
           (() => { const grid = h('div', {class: 'plus-kits'}); cards.forEach(c => grid.append(planCard(c))); return grid; })(),
           insights.length ? section(tr('How your goals connect', 'איך המטרות שלך מתחברות'), h('ul', {class: 'plus-list gd-insights'}, insights.map(x => h('li', {}, x)))) : null,
+          // keep the plan: as steps in My Journey, or shared as text
+          h('div', {class: 'plus-row gd-keep'},
+            btn(tr('Save the plan as my steps', 'לשמור את התוכנית כצעדים שלי'), () => {
+              let n = 0; cards.slice(0, 6).forEach(c => { try { saveAction(c.title, c.desc || ''); n++; } catch (_) {} });
+              toast(tr(n + ' steps saved to My Journey ✓', n + ' צעדים נשמרו במסע שלי ✓'));
+            }, 'plus-btn primary'),
+            shareBtn(tr('My personal plan', 'התוכנית האישית שלי'), () => [narrative, '', ...cards.slice(0, 6).map(c => '• ' + c.title + (c.desc ? ' — ' + c.desc : '')), ...(urgent.length ? ['', '⏳ ' + urgent.join(' · ')] : [])].join('\n'))),
           h('div', {class: 'plus-row'},
             btn(tr('Change my goals', 'לשנות מטרות'), () => { st.editingGoals = true; st.maxPct = 0; paint(); }, 'plus-link'),
             btn(tr('Start over', 'להתחיל מחדש'), () => { st.status = ''; st.goals = []; st.answers = {}; st.periphery = ''; st.lone = ''; st.editingGoals = false; st.note = ''; st.maxPct = 0; st.askedBy = {}; paint(); }, 'plus-link'),
