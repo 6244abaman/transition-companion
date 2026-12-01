@@ -247,7 +247,32 @@
       desc: T('מרכזי הצעירים נותנים ליווי וייעוץ חינם בבחירת לימודים, תעסוקה וזכויות, ועוזרים להגיש בקשות ולמצוא הטבות מקומיות.', 'Youth centers give free guidance on studies, employment and rights, and help you apply and find local benefits.'),
       source: { name: T('האגף והקרן', 'The Fund'), url: HACHVANA }, verified: CHECKED,
       elig: { everyone: true, localityDependent: true }, tool: 'contacts',
-      reason: T('ליווי חינם בכל יישוב — נקודת פתיחה טובה', 'Free guidance in every locality — a good starting point') }
+      reason: T('ליווי חינם בכל יישוב — נקודת פתיחה טובה', 'Free guidance in every locality — a good starting point') },
+    { id: 'legal_aid', cat: 'support', title: T('סיוע משפטי בזכויות משוחררים', 'Legal aid on discharged-soldier rights'),
+      desc: T('אפשר לקבל סיוע משפטי בנוגע לזכויות חיילים משוחררים — למשל אם זכות נדחתה או לא מומשה כראוי.', 'Legal aid is available regarding discharged-soldier rights — for example if a right was denied or not properly honored.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%96%D7%9B%D7%95%D7%99%D7%95%D7%AA_%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D_%D7%95%D7%9E%D7%A1%D7%99%D7%99%D7%9E%D7%99_%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%9C%D7%90%D7%95%D7%9E%D7%99-%D7%90%D7%96%D7%A8%D7%97%D7%99' }, verified: CHECKED,
+      elig: { everyone: true },
+      reason: T('זמין לכל משוחרר שנתקל בבעיה במימוש זכות', 'For any discharged soldier facing a problem realizing a right') },
+    { id: 'hitech_placement', cat: 'work', title: T('תוכניות השמה בהייטק (רשות החדשנות והאגף)', 'Hi-tech placement programs (Innovation Authority & the Fund)'),
+      desc: T('רשות החדשנות, האגף ומשרד העבודה מפעילים תוכניות הכשרה והשמה בהייטק למשוחררים ולאנשי מילואים — כולל מסלולי "הזנק להייטק" והטמעת AI — כדרך כניסה למשרה ראשונה בתעשייה.', 'The Innovation Authority, the Fund and the Ministry of Labor run hi-tech training and placement programs for discharged soldiers and reservists — including "Heznek LeHi-tech" tracks and AI onboarding — as a route to a first industry job.'),
+      source: { name: T('רשות החדשנות', 'Israel Innovation Authority'), url: 'https://innovationisrael.org.il/' }, verified: CHECKED,
+      elig: { everyone: true },
+      reason: T('מסלול כניסה להייטק למשוחררים ולמילואים', 'An entry route to hi-tech for discharged soldiers and reservists') },
+    { id: 'kemach', cat: 'course', title: T('קרן קמ"ח — קידום מקצועי חרדי', 'Kemach Fund — Haredi career advancement'),
+      desc: T('קרן קמ"ח מסייעת לחרדים בלימודים אקדמיים, הכשרות מקצועיות והשתלבות בתעסוקה, כולל מסלולי הייטק בפריסה ארצית.', 'The Kemach Fund helps Haredim with academic studies, professional training and employment, including nationwide hi-tech tracks.'),
+      source: { name: T('קרן קמ"ח', 'Kemach Fund'), url: '' }, verified: CHECKED,
+      elig: { groups: ['haredi'] },
+      reason: T('אם אתה מהמגזר החרדי', 'If you are from the Haredi community') },
+    { id: 'arab_hitech', cat: 'course', title: T('הכשרות הייטק לחברה הערבית והבדואית', 'Hi-tech training for Arab & Bedouin society'),
+      desc: T('תוכניות ייעודיות (כמו סיראג\' ומסלולי רשות החדשנות) להכשרה והשתלבות של צעירים מהחברה הערבית והבדואית בתעשיית ההייטק.', 'Dedicated programs (such as Siraj and Innovation Authority tracks) to train and integrate young people from Arab and Bedouin society into the hi-tech industry.'),
+      source: { name: T('רשות החדשנות', 'Israel Innovation Authority'), url: 'https://innovationisrael.org.il/' }, verified: CHECKED,
+      elig: { groups: ['minority'] },
+      reason: T('אם אתה בן החברה הערבית/הבדואית', 'If you are from Arab/Bedouin society') },
+    { id: 'olim_benefits', cat: 'local', title: T('הטבות לעולים חדשים', 'New-immigrant benefits'),
+      desc: T('עולים חדשים זכאים להטבות נוספות דרך משרד העלייה והקליטה (אולפן, סיוע בשכר דירה, הטבות לימודים ועוד), בנוסף לזכויות המשוחרר.', 'New immigrants are entitled to extra benefits through the Ministry of Aliyah and Integration (ulpan, rent assistance, study benefits and more), on top of discharged-soldier rights.'),
+      source: { name: T('משרד העלייה והקליטה', 'Ministry of Aliyah and Integration'), url: 'https://www.gov.il/he/departments/moia' }, verified: CHECKED,
+      elig: { groups: ['oleh'] },
+      reason: T('כי סימנת שאתה עולה חדש', 'Because you marked that you are a new immigrant') }
   ];
 
   // --- matcher ---
