@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v143-hero-redesign";
+const CACHE = "tc-v144-benefits-registry";
 const APP_FILES = [
   "./",
   "./index.html",

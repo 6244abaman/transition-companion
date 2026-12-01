@@ -472,3 +472,26 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .ld-card small { line-height:1.5; margin-bottom:4px; }
 .ld-go { margin-top:auto; align-self:stretch; text-align:center; pointer-events:none; }
 @media (min-width:620px){ .ld-kits { grid-template-columns:1fr 1fr 1fr; } }
+
+/* ===== What fits me (benefits registry) ===== */
+.bn-summary { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:4px 0 16px; }
+.bn-stat { padding:14px 10px; border-radius:var(--mr-l); border:1.5px solid var(--line); background:var(--paper); text-align:center; }
+.bn-stat strong { display:block; font-size:1.7rem; font-weight:800; color:var(--ink); line-height:1; }
+.bn-stat small { font-size:12px; color:var(--ink-2); }
+.bn-stat-fit { background:var(--plus-accent-soft); border-color:#b5d6c8; }
+.bn-stat-fit strong { color:var(--plus-accent); }
+.bn-stat-check { background:#fff6ea; border-color:#e7c99b; }
+.bn-stat-check strong { color:#8a5a12; }
+.bn-card { display:flex; flex-direction:column; gap:7px; border-inline-start-width:4px; }
+.bn-fit { border-inline-start-color:var(--plus-accent); }
+.bn-check { border-inline-start-color:#e0a73c; }
+.bn-top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.bn-title { font-size:16px; color:var(--ink); }
+.bn-badge { font-size:11px; font-weight:800; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+.bn-badge-fit { background:var(--plus-accent); color:#fff; }
+.bn-badge-check { background:#f0dcae; color:#7a4e10; }
+.bn-why { margin:0; font-size:13.5px; font-weight:650; color:var(--plus-accent); line-height:1.5; }
+.bn-check .bn-why { color:#8a5a12; }
+.bn-desc { margin:0; font-size:14px; color:var(--ink-2); line-height:1.55; }
+.bn-when { margin:0; font-size:12.5px; }
+.bn-actions { margin-top:2px; gap:16px; }

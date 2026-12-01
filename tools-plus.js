@@ -733,6 +733,38 @@
         h('div', {class: 'plus-row'}, btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-link'), btn(tr('Studies page', 'עמוד הלימודים'), () => showPage('studies'), 'plus-link'))), verify());
     }
 
+    /* ================= WHAT FITS ME (personalized registry match) ================= */
+    function bnL(x) { return x ? (he() ? x.he : x.en) : ''; }
+    function benefitCard(entry, reason, kind) {
+      return h('div', { class: 'plus-card bn-card bn-' + kind },
+        h('div', { class: 'bn-top' }, h('strong', { class: 'bn-title' }, bnL(entry.title)),
+          h('span', { class: 'bn-badge bn-badge-' + kind }, kind === 'fit' ? tr('Fits you', 'מתאים לך') : tr('Worth checking', 'כדאי לבדוק'))),
+        reason ? h('p', { class: 'bn-why' }, bnL(reason)) : null,
+        h('p', { class: 'bn-desc' }, bnL(entry.desc)),
+        entry.timing ? h('p', { class: 'plus-muted bn-when' }, '🗓️ ' + bnL(entry.timing)) : null,
+        h('div', { class: 'plus-row bn-actions' },
+          entry.tool && PAGES[entry.tool] ? btn(tr('Open in app', 'פתח באפליקציה') + ' ›', function () { showPage(entry.tool); }, 'plus-link') : null,
+          entry.source && entry.source.url ? h('a', { class: 'plus-link', href: entry.source.url, target: '_blank', rel: 'noopener noreferrer' }, tr('Official site ↗', 'לאתר הרשמי ↗')) : null));
+    }
+    function matches() {
+      const B = window.TCBenefits;
+      const wrap = h('div', {}, h('h1', { class: 'plus-title' }, tr('What fits me', 'מה מתאים לי')));
+      if (!B || !B.match) { put(wrap, note(tr('Not available right now.', 'לא זמין כרגע.'))); return wrap; }
+      const r = B.match();
+      put(wrap, h('p', { class: 'plus-pill' }, tr('Personalized from what you filled in on this device — it never leaves your phone. This is guidance; always confirm eligibility with the official body.', 'מותאם לפי מה שמילאת במכשיר — המידע לא יוצא מהטלפון. זו הכוונה; תמיד לאמת זכאות מול הגוף הרשמי.')));
+      put(wrap, h('div', { class: 'bn-summary' },
+        h('div', { class: 'bn-stat bn-stat-fit' }, h('strong', {}, String(r.fits.length)), h('small', {}, tr('fit you', 'מתאימים לך'))),
+        h('div', { class: 'bn-stat bn-stat-check' }, h('strong', {}, String(r.check.length)), h('small', {}, tr('worth checking', 'כדאי לבדוק'))),
+        h('div', { class: 'bn-stat' }, h('strong', {}, String(r.total)), h('small', {}, tr('in the registry', 'במאגר')))));
+      if (r.fits.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr('Fits you', 'מתאים לך'))); r.fits.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'fit')); }); }
+      if (r.check.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr('Worth checking', 'כדאי לבדוק'))); r.check.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'check')); }); }
+      if (!r.fits.length && !r.check.length) put(wrap, note(tr('Fill in your details in the app so I can match benefits to you.', 'מלא את הפרטים שלך באפליקציה כדי שאוכל להתאים לך זכויות.')));
+      put(wrap, h('p', { class: 'plus-muted' }, tr('Registry checked ', 'המאגר נבדק ') + (B.checkedDate || '') + tr('. Amounts and dates change — confirm on the official site.', '. סכומים ומועדים משתנים — לאמת באתר הרשמי.')));
+      put(wrap, h('div', { class: 'plus-row' }, btn(tr('Everything I may get', 'כל מה שמגיע לי'), function () { showPage('total'); }, 'plus-link'),
+        P.infoOnly ? null : askButton('rights', tr('Go over what I\'m entitled to with me.', 'תעבור איתי על מה שמגיע לי.'))));
+      return wrap;
+    }
+
     /* Lost direction — a warm, guiding hub for "I have no idea what to do" */
     function lostDirection() {
       const n = (KB && KB.data && KB.data.emotional_support && KB.data.emotional_support.normalization) || '';
@@ -966,10 +998,11 @@
 
     try { window.MomentumDeadlineItems = deadlineItems; } catch (_) {} /* E6: let the pre-discharge card reuse the real deadline list */
     return {
-      pages: {tools, deadlines, deposit: depositPlanner, grantplan: grantPlanner, budgetplan: budgetPlanner, afterlist: checklistPage, contacts, scholarships, payslip, glossary,
+      pages: {tools, deadlines, matches, deposit: depositPlanner, grantplan: grantPlanner, budgetplan: budgetPlanner, afterlist: checklistPage, contacts, scholarships, payslip, glossary,
         total, psychometric, interviewprep: interview, links: linksHub, apartment, insurance, letters, explain: explainLetter, fieldquiz: fieldQuiz, studypaths: studyPaths, lost: lostDirection, summary, install},
       heads: {
         tools: {icon: 'bulb', title: ['My tools', 'הכלים שלי']}, deadlines: {icon: 'calendar', title: ['My dates', 'המועדים שלי']},
+        matches: {icon: 'bag', title: ['What fits me', 'מה מתאים לי']},
         deposit: {icon: 'coins', title: ['Deposit planner', 'מתכנן פיקדון']}, grantplan: {icon: 'gift', title: ['Grant planner', 'מתכנן מענק']}, budgetplan: {icon: 'calc', title: ['Monthly budget', 'תקציב חודשי']},
         afterlist: {icon: 'check', title: ['After discharge', 'אחרי השחרור']}, contacts: {icon: 'person', title: ['Numbers & places', 'טלפונים ומקומות']},
         scholarships: {icon: 'compass', title: ['Scholarships', 'מלגות']}, payslip: {icon: 'wallet', title: ['My payslip', 'התלוש שלי']},

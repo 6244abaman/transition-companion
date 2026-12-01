@@ -1,0 +1,301 @@
+/*
+ * benefits-registry.js — window.TCBenefits
+ * A unified, structured registry of everything a discharged IDF soldier may be
+ * entitled to: rights, grants, the deposit, tax, housing, transport, health,
+ * scholarships, mechina, courses, programs, preferred work, local benefits.
+ *
+ * This is PUBLIC reference data, not personal data. The personal profile stays
+ * on the device (TCProfile). The matcher runs on-device and returns what fits
+ * THIS person, with the reason, so nothing personal ever leaves the phone.
+ *
+ * HONESTY RULES (this is an app for soldiers — wrong info is harmful):
+ *  - Never invent an amount, a date or an eligibility rule. `amount`/`timing`
+ *    carry a value only when it is verified, with `verified` (date) + `source`.
+ *    Unverified specifics stay null and the UI shows "כדאי לבדוק".
+ *  - The matcher reuses TCProfile.derived().maybe (the app's authoritative
+ *    eligibility flags) where one exists; otherwise it evaluates the structured
+ *    `elig` tags and biases toward "check", never a false "you qualify".
+ *
+ * To grow the registry: add entries to ITEMS (with a real source), extend the
+ * category list, don't change the matcher. Every new frontend file must also be
+ * added to scripts/build-review.cjs, the Windows host list and the <script>
+ * tags in indexH.html / index.html.
+ */
+(function (root) {
+  'use strict';
+  function T(he, en) { return { he: he, en: en }; }
+  var CHECKED = '2026-11-27';
+  var HACHVANA = 'https://www.hachvana.mod.gov.il/';
+
+  // Category metadata: id → {title, icon}
+  var CATS = [
+    { id: 'money', title: T('כסף ומענקים', 'Money & grants'), icon: 'banknote' },
+    { id: 'tax', title: T('מסים והחזרים', 'Tax & refunds'), icon: 'percent' },
+    { id: 'housing', title: T('דיור', 'Housing'), icon: 'house' },
+    { id: 'transport', title: T('תחבורה', 'Transport'), icon: 'bus' },
+    { id: 'health', title: T('בריאות וביטוח', 'Health & insurance'), icon: 'shield' },
+    { id: 'study', title: T('לימודים ומימון', 'Studies & funding'), icon: 'cap' },
+    { id: 'scholarship', title: T('מלגות', 'Scholarships'), icon: 'star' },
+    { id: 'course', title: T('קורסים והכשרות', 'Courses & training'), icon: 'bulb' },
+    { id: 'work', title: T('עבודה ותעסוקה', 'Work & employment'), icon: 'briefcase' },
+    { id: 'local', title: T('הטבות מקומיות', 'Local benefits'), icon: 'person' },
+    { id: 'support', title: T('ליווי ותמיכה', 'Guidance & support'), icon: 'heart' }
+  ];
+
+  /* ---- the registry ---- amount/timing null unless verified. elig tags:
+     everyone | serviceType:[] | certificate:[] | groups:[] (any match) |
+     periphery:true | reservist:true | living:[] | withinYears:n |
+     needBased:true | study:true | localityDependent:true | maybe:'<derived key>' */
+  var ITEMS = [
+    // ---- core rights / money ----
+    { id: 'discharge_grant', cat: 'money', title: T('מענק שחרור', 'Discharge grant'),
+      desc: T('כסף חופשי שמגיע אוטומטית לחשבון, בדרך כלל עד 60 יום מהשחרור. הסכום לפי סוג השירות ואורכו.', 'Free money paid automatically, usually within 60 days of discharge. Amount depends on service type and length.'),
+      source: { name: T('האגף והקרן לחיילים משוחררים', 'Discharged Soldiers Fund'), url: HACHVANA + 'GrantAndDeposit/Pages/Grant.aspx' }, verified: CHECKED,
+      elig: { maybe: 'grantByLength', serviceType: null }, tool: 'total',
+      reason: T('מגיע לכל מי ששירת לפחות 12 חודשים', 'For everyone who served at least 12 months') },
+    { id: 'personal_deposit', cat: 'money', title: T('פיקדון אישי', 'Personal deposit'),
+      desc: T('כסף שנצבר לך, למטרות מאושרות (לימודים, דיור, עסק, נהיגה, נישואין) במשך 5 שנים; אחרי זה היתרה עוברת לבנק.', 'Money saved for you, for approved purposes (studies, housing, business, driving, marriage) for 5 years; then the balance goes to your bank.'),
+      source: { name: T('האגף והקרן', 'The Fund'), url: HACHVANA + 'GrantAndDeposit/DepositUpTo5/Pages/default.aspx' }, verified: CHECKED,
+      elig: { everyone: true }, tool: 'deposit',
+      reason: T('לכל משוחרר יש פיקדון אישי', 'Every discharged soldier has a deposit') },
+    { id: 'tax_credit_points', cat: 'tax', title: T('נקודות זיכוי במס', 'Tax credit points'),
+      desc: T('משוחררים מקבלים נקודות זיכוי נוספות למשך תקופה אחרי השחרור. לא מגיע אוטומטית — צריך למלא טופס 101 אצל המעסיק.', 'Discharged soldiers get extra tax credit points for a period. Not automatic — fill form 101 with your employer.'),
+      source: { name: T('רשות המסים', 'Israel Tax Authority'), url: 'https://www.gov.il/he/departments/israel_tax_authority' }, verified: CHECKED,
+      elig: { everyone: true, note: 'work' }, tool: 'payslip',
+      reason: T('מגיע לכל משוחרר שעובד — דרך טופס 101', 'For every discharged soldier who works — via form 101') },
+    { id: 'tax_refund', cat: 'tax', title: T('החזר מס', 'Tax refund'),
+      desc: T('אם עבדת ולא נוצלו נקודות הזיכוי, ייתכן שמגיע לך החזר מס על שנים אחורה.', 'If you worked and the credit points were not applied, you may be owed a refund for past years.'),
+      source: { name: T('רשות המסים', 'Israel Tax Authority'), url: 'https://www.gov.il/he/departments/israel_tax_authority' }, verified: CHECKED,
+      elig: { maybe: 'taxRefund' },
+      reason: T('ייתכן שמגיע לך אם עבדת ולא הגשת טופס 101', 'May apply if you worked without filing form 101') },
+    { id: 'arnona', cat: 'housing', title: T('פטור מארנונה', 'Arnona exemption'),
+      desc: T('פטור מארנונה לחודשים הראשונים אחרי השחרור (עד כ-4 חודשים), על דירה בבעלות או בשכירות. מבקשים ברשות המקומית.', 'Arnona exemption for the first months after discharge (up to ~4 months), on an owned or rented home. Apply at your municipality.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%94%D7%A0%D7%97%D7%94_%D7%91%D7%90%D7%A8%D7%A0%D7%95%D7%A0%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D' }, verified: CHECKED,
+      elig: { maybe: 'arnona', living: ['rent', 'own'] },
+      reason: T('כי יש לך דירה והשתחררת לאחרונה', 'Because you have a home and were recently discharged') },
+    { id: 'public_transport_free', cat: 'transport', title: T('נסיעות חינם בתחבורה ציבורית', 'Free public transport'),
+      desc: T('נסיעות חינם בתחבורה הציבורית למשך 12 חודשים מהשחרור. מעדכנים את פרופיל הרב-קו.', 'Free public transport for 12 months from discharge. Update your Rav-Kav profile.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%A0%D7%A1%D7%99%D7%A2%D7%94_%D7%97%D7%99%D7%A0%D7%9D_%D7%91%D7%AA%D7%97%D7%91%D7%95%D7%A8%D7%94_%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%AA_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D' }, verified: CHECKED,
+      elig: { withinYears: 1 },
+      reason: T('תקף ל-12 חודשים מהשחרור', 'Valid for 12 months from discharge') },
+    { id: 'bituach_leumi_exemption', cat: 'health', title: T('פטור מדמי ביטוח לאומי', 'National Insurance exemption'),
+      desc: T('מי שעוד לא עובד פטור מתשלום דמי ביטוח לאומי בחודשים הראשונים אחרי השחרור.', 'If you are not yet working, you are exempt from National Insurance payments in the first months after discharge.'),
+      source: { name: T('ביטוח לאומי', 'Bituach Leumi'), url: 'https://www.btl.gov.il/' }, verified: CHECKED,
+      elig: { maybe: 'niExemption' },
+      reason: T('כי עדיין אינך עובד, בחודשים הראשונים אחרי השחרור', 'Because you are not yet working, in the first months after discharge') },
+    { id: 'unemployment', cat: 'work', title: T('דמי אבטלה', 'Unemployment benefit'),
+      desc: T('מי שסיים שירות ומחפש עבודה עשוי להיות זכאי לדמי אבטלה דרך לשכת התעסוקה. יש כללים על תקופת אכשרה ועבודה מועדפת.', 'Those who finished service and are job-seeking may be eligible for unemployment via the Employment Service. Rules on qualifying period and preferred work apply.'),
+      source: { name: T('ביטוח לאומי', 'Bituach Leumi'), url: 'https://www.btl.gov.il/benefits/Unemployment/Pages/default.aspx' }, verified: CHECKED,
+      elig: { maybe: 'employmentServiceStep' },
+      reason: T('כי סימנת שאתה מחפש עבודה', 'Because you marked that you are job-seeking') },
+    { id: 'preferred_work', cat: 'work', title: T('מענק עבודה מועדפת', 'Preferred-work grant'),
+      desc: T('מי שעובד 6 חודשים מלאים (כ-150 ימי עבודה) בענף מאושר, בתוך 24 חודש מהשחרור, זכאי למענק. חלון התביעה עד 42 חודש.', 'Working 6 full months (~150 workdays) in an approved sector, within 24 months of discharge, earns a grant. Claim window up to 42 months.'),
+      source: { name: T('ביטוח לאומי', 'Bituach Leumi'), url: 'https://www.btl.gov.il/benefits/Demobilized_Soldier/Pages/default.aspx' }, verified: CHECKED,
+      elig: { serviceType: ['combat', 'support', 'other'], note: 'work' }, tool: 'total',
+      reason: T('בתנאי שתעבוד בענף מאושר — שווה לבדוק', 'If you work in an approved sector — worth checking') },
+    { id: 'hatzdaa', cat: 'support', title: T('אבחון תעסוקתי והכוונה', 'Career assessment & guidance'),
+      desc: T('ליווי והכוונה תעסוקתית חינם למשוחררים, כולל אבחון ותוכנית אישית, דרך האגף ומרכזי הצעירים.', 'Free career guidance and assessment for discharged soldiers, including a personal plan, via the Fund and youth centers.'),
+      source: { name: T('האגף והקרן', 'The Fund'), url: HACHVANA }, verified: CHECKED,
+      elig: { maybe: 'hatzdaa' },
+      reason: T('זמין בשנים הראשונות אחרי השחרור', 'Available in the first years after discharge') },
+
+    // ---- studies: funding ----
+    { id: 'mimadim', cat: 'study', title: T('ממדים ללימודים', 'Mimadim (Uniform to Studies)'),
+      desc: T('מכסה עד כ-85% משכר הלימוד בכל שנה, ובשנה האחרונה השלמה לכ-100%. ממאי 2026 אפשר לשלב עם מיל-GO.', 'Covers up to ~85% of tuition each year, topped up to ~100% in the final year. Since May 2026 combinable with Mil-GO.'),
+      source: { name: T('האגף והקרן', 'The Fund'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/UniformToStudies.aspx' }, verified: CHECKED,
+      timing: T('פעם בשנה באזור האישי (תשפ"ז: 8.11.2026 – 31.8.2027)', 'Once a year in the personal area (2026-27: 8 Nov 2026 – 31 Aug 2027)'),
+      elig: { maybe: 'mimadim', study: true },
+      reason: T('ללוחמים עם תעודת זהב, ולבודדים/עולים/מיעוטים עם תעודת הצטיינות', 'For gold-badge combat soldiers, and lone/oleh/minority with an honour badge') },
+    { id: 'milgo', cat: 'study', title: T('מיל-GO (המל"ג)', 'Mil-GO (CHE)'),
+      desc: T('מלגה לפי מצב סוציו-אקונומי בארבע מדרגות: 5,000 / 7,500 / 10,000 / 12,480 ₪, לתואר ראשון ולמכינות.', 'Need-based grant in four tiers: 5,000 / 7,500 / 10,000 / 12,480 ₪, for a bachelor degree or mechina.'),
+      source: { name: T('המל"ג / משרד החינוך', 'CHE / Ministry of Education'), url: 'https://che.org.il/scholarships/milgo/' }, verified: CHECKED,
+      elig: { study: true, needBased: true },
+      reason: T('לפי מצב סוציו-אקונומי — שווה לבדוק אם אתה לומד', 'By socio-economic status — worth checking if you study') },
+
+    // ---- scholarships (migrated, verified 27 Nov) ----
+    { id: 'yiud44', cat: 'scholarship', title: T('ייעוד 44, לומדים בפריפריה', 'Yiud 44, studying in the periphery'),
+      desc: T('סיוע ללימודים במוסד שנמצא באזור עדיפות לאומית (לפי מיקום המוסד, לא מקום המגורים). בלי התנדבות.', 'Aid for studying at an institution in a national-priority area (by the institution\'s location, not where you live). No volunteering.'),
+      source: { name: T('כל זכות (מידע האגף)', 'Kol Zchut (Division info)'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/Perypheria44.aspx' }, verified: CHECKED,
+      elig: { study: true, localityDependent: true },
+      reason: T('אם המוסד שבו תלמד נמצא באזור עדיפות — שווה לבדוק', 'If your institution is in a priority area — worth checking') },
+    { id: 'yiud45', cat: 'scholarship', title: T('ייעוד 45, תושבי פריפריה', 'Yiud 45, periphery residents'),
+      desc: T('סיוע במימון שנה א\' לתואר למי שגר באזור סיוע.', 'Help funding the first year of a degree for those living in a support area.'),
+      source: { name: T('כל זכות (מידע האגף)', 'Kol Zchut (Division info)'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%99%D7%9E%D7%95%D7%9F_%D7%95%D7%A1%D7%99%D7%95%D7%A2_%D7%91%D7%9C%D7%99%D7%9E%D7%95%D7%93%D7%99%D7%9D' }, verified: CHECKED,
+      elig: { periphery: true, study: true },
+      reason: T('כי סימנת שאתה גר באזור עדיפות לאומית', 'Because you marked that you live in a national-priority area') },
+    { id: 'yiud46', cat: 'scholarship', title: T('ייעוד 46, בוגרי מכינה מהפריפריה', 'Yiud 46, mechina graduates from the periphery'),
+      desc: T('עד 50% משכר הלימוד (מקסימום כ-6,008.5 ₪ בתשפ"ו) לשלוש שנים, נכנס לפיקדון. דורש מכינה במימון הקרן וכתובת באזור עדיפות 5 מתוך 6 השנים שלפני הלימודים.', 'Up to 50% of tuition (max ~6,008.5₪ in 5786) for three years, into the deposit. Needs a fund-funded mechina and a priority-area address for 5 of the 6 years before studies.'),
+      source: { name: T('האגף והקרן', 'The Fund'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/Perypheria46.aspx' }, verified: CHECKED,
+      elig: { periphery: true, study: true },
+      reason: T('לבוגרי מכינה מאזור עדיפות — אם זה אתה, שווה לבדוק', 'For mechina graduates from a priority area — if that\'s you, worth checking') },
+    { id: 'impact', cat: 'scholarship', title: T('IMPACT! (ידידי צה"ל)', 'IMPACT! (FIDF)'),
+      desc: T('מלגה לכל שנת לימוד ועוד ליווי, עם כ-130 שעות התנדבות בשנה.', 'A scholarship for each study year plus mentoring, with ~130 volunteer hours a year.'),
+      source: { name: 'FIDF', url: 'https://www.fidf.org/impact' }, verified: CHECKED,
+      timing: T('בדרך כלל 1 במרץ – 31 במאי', 'Usually 1 March – 31 May'),
+      elig: { maybe: 'impact', serviceType: ['combat', 'support'], study: true, needBased: true },
+      reason: T('ללוחמים ותומכי לחימה לפי מצב סוציו-אקונומי', 'For combat and combat-support by socio-economic need') },
+    { id: 'heseg', cat: 'scholarship', title: T('קרן הישג (HESEG)', 'HESEG Foundation'),
+      desc: T('מלגת שכר לימוד וקיום לאורך כל התואר.', 'Tuition and living support for the whole degree.'),
+      source: { name: T('קרן הישג', 'HESEG'), url: 'https://www.heseg.com' }, verified: CHECKED,
+      timing: T('בדרך כלל 1 במרץ – סוף יוני', 'Usually 1 March – end of June'),
+      elig: { groups: ['lone'], study: true, withinYears: 2 },
+      reason: T('לחיילים בודדים, בדרך כלל עד שנתיים מהשחרור', 'For lone soldiers, usually within 2 years of discharge') },
+    { id: 'gruss', cat: 'scholarship', title: T('קרן גרוס', 'Gruss Foundation'),
+      desc: T('עד 10,000 ₪, מהשנה השנייה, אם מומשו לפחות 6,000 ₪ מהפיקדון ואין מימון ממשלתי/ממדים. לפחות 12 שעות לימוד בשבוע, עד 5 שנים מהשחרור.', 'Up to 10,000₪, from the second year, if at least 6,000₪ of the deposit was redeemed and you get no government/Mimadim funding. 12+ study hours a week, within 5 years.'),
+      source: { name: T('קרן גרוס', 'Gruss Foundation'), url: HACHVANA + 'MainEducation/Scholarship/Pages/Gruss.aspx' }, verified: CHECKED,
+      elig: { groups: ['lone', 'oleh', 'minority', 'ethiopian', 'haredi'], study: true, withinYears: 5 },
+      reason: T('לבודדים, פריפריה, יוצאי אתיופיה, חרדים ובני מיעוטים', 'For lone soldiers, periphery, Ethiopian-Israelis, Haredim and minorities') },
+    { id: 'mashpiim', cat: 'scholarship', title: T('משפיעים בלימודים (קרן רוטשילד)', 'Mashpi\'im BaLimudim (Rothschild)'),
+      desc: T('מלגת קיום בנוסף למימון שכר הלימוד (12,000 ₪ בתשפ"ו).', 'A living stipend on top of tuition funding (12,000₪ in 5786).'),
+      source: { name: T('קרן רוטשילד, יחד למען החייל, האגף', 'Rothschild Foundation, Yachad, the Fund'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/mashpim.aspx' }, verified: CHECKED,
+      timing: T('3.11.2026 – 31.12.2026', '3 Nov – 31 Dec 2026'),
+      elig: { maybe: 'mashpiim', study: true },
+      reason: T('ללוחמים ותומכי לחימה עם תעודת הצטיינות, ואוכלוסיות מיוחדות', 'For combat/support with an honour badge, and special populations') },
+    { id: 'atidim', cat: 'scholarship', title: T('עתידים לתעשייה ולהייטק', 'Atidim for Industry & High-Tech'),
+      desc: T('למתחילים שנה א\' בהנדסה, מדעי המחשב והמדעים המדויקים, עם שילוב בתעשייה.', 'For first-year students in engineering, CS and exact sciences, with a path into industry.'),
+      source: { name: T('עמותת עתידים', 'Atidim'), url: 'https://atidim.org/program/taasya/' }, verified: CHECKED,
+      elig: { periphery: true, study: true },
+      reason: T('לפריפריה חברתית/גיאוגרפית, עדיפות לבודדים ומשוחררים', 'For the social/geographic periphery, priority to lone and discharged soldiers') },
+    { id: 'heznek', cat: 'scholarship', title: T('הזנק לאקדמיה', 'Hazanek LaAkademya'),
+      desc: T('שנים א\' ו-ב\' בלבד (חוץ מרפואה), במוסדות מוכרים, לפריפריה חברתית/גיאוגרפית, אוכלוסיות מגוונות, נפגעי מלחמה ומפונים.', 'First and second year only (except medicine), at recognized institutions, for the social/geographic periphery, diverse populations, war-affected and evacuees.'),
+      source: { name: T('עמותת הזנק לעתיד', 'Hazanek LeAtid'), url: 'https://heznek.org/' }, verified: CHECKED,
+      timing: T('1.6.2026 – 31.12.2026', '1 Jun – 31 Dec 2026'),
+      elig: { periphery: true, study: true },
+      reason: T('לפריפריה ולאוכלוסיות מגוונות בשנים א\'–ב\'', 'For the periphery and diverse populations in years 1–2') },
+    { id: 'institution_sch', cat: 'scholarship', title: T('מלגות מוסד הלימודים', 'Your institution\'s scholarships'),
+      desc: T('בכל אוניברסיטה ומכללה יש מלגות למשוחררים וללוחמים. שואלים בדקנט הסטודנטים.', 'Every university and college has scholarships for discharged and combat soldiers. Ask the Dean of Students.'),
+      source: { name: '', url: '' }, verified: CHECKED,
+      elig: { study: true },
+      reason: T('כמעט בכל מוסד יש מלגה למשוחררים — תמיד שווה לשאול', 'Almost every institution has one for discharged soldiers — always worth asking') },
+
+    // ---- courses / training ----
+    { id: 'division_courses', cat: 'course', title: T('קורסים מקצועיים של האגף', 'The Fund\'s professional courses'),
+      desc: T('האגף ועמותות מפעילים קורסים מקצועיים בהנחה או בחינם למשוחררים — טכנולוגיה, מקצועות טכניים, שיווק ועוד. אפשר גם לממן הכשרה מהפיקדון.', 'The Fund and NGOs run discounted or free professional courses for discharged soldiers — tech, trades, marketing and more. Training can also be funded from the deposit.'),
+      source: { name: T('האגף והקרן', 'The Fund'), url: HACHVANA }, verified: CHECKED,
+      elig: { everyone: true },
+      reason: T('פתוח לכל משוחרר שרוצה להכשיר את עצמו', 'Open to any discharged soldier who wants to train') },
+    { id: 'psychometric_prep', cat: 'course', title: T('מימון הכנה לפסיכומטרי', 'Funded psychometric prep'),
+      desc: T('אפשר לממן קורס הכנה לפסיכומטרי מהפיקדון האישי.', 'A psychometric prep course can be funded from your personal deposit.'),
+      source: { name: T('האגף והקרן', 'The Fund'), url: HACHVANA }, verified: CHECKED,
+      elig: { everyone: true, study: true }, tool: 'psychometric',
+      reason: T('ממומן מהפיקדון — אם אתה מכוון ללימודים', 'Funded from the deposit — if you\'re aiming for studies') },
+
+    // ---- lone soldier / local ----
+    { id: 'lone_extra', cat: 'housing', title: T('זכויות חייל בודד אחרי השחרור', 'Lone-soldier post-discharge rights'),
+      desc: T('לחיילים בודדים יש זכויות מורחבות גם אחרי השחרור — סיוע בדיור ובשכירות, ליווי, וחלון זמן ארוך יותר למימוש זכויות.', 'Lone soldiers have extended rights after discharge — housing and rent assistance, guidance, and a longer window to use benefits.'),
+      source: { name: T('האגף והקרן', 'The Fund'), url: HACHVANA }, verified: CHECKED,
+      elig: { groups: ['lone'] },
+      reason: T('כי סימנת שהיית חייל בודד', 'Because you marked that you were a lone soldier') },
+    { id: 'lone_rent', cat: 'housing', title: T('סיוע בשכר דירה לחייל בודד', 'Rent assistance for lone soldiers'),
+      desc: T('חייל בודד ששוכר דירה עשוי להיות זכאי לסיוע בשכר דירה בחודשים הראשונים אחרי השחרור.', 'A lone soldier renting a home may be eligible for rent assistance in the first months after discharge.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%97%D7%99%D7%99%D7%9C_%D7%91%D7%95%D7%93%D7%93' }, verified: CHECKED,
+      elig: { maybe: 'loneRent' },
+      reason: T('כי אתה חייל בודד ששוכר דירה', 'Because you are a lone soldier who rents') },
+    { id: 'municipal', cat: 'local', title: T('הטבות העירייה ומרכז הצעירים', 'Municipality & youth-center benefits'),
+      desc: T('הרבה רשויות מקומיות נותנות לצעירים תושבי המקום מלגות, הנחות וקורסים. מרכז הצעירים עוזר להגיש ולמצוא מה שמגיע במקום מגוריך.', 'Many local authorities give young residents scholarships, discounts and courses. The youth center helps you apply and find what\'s available where you live.'),
+      source: { name: '', url: '' }, verified: CHECKED,
+      elig: { everyone: true, localityDependent: true }, tool: 'contacts',
+      reason: T('תלוי ביישוב שלך — מרכז הצעירים המקומי יודע מה יש', 'Depends on your locality — your local youth center knows what\'s there') }
+  ];
+
+  // --- matcher ---
+  function anyGroup(p, list) {
+    if (!p || !p.groups) return null; // unknown
+    var known = false, hit = false;
+    (list || []).forEach(function (g) { if (p.groups[g] === true) hit = true; });
+    // "known" = the person disclosed group info at all
+    known = p.groups.none === true || Object.keys(p.groups).some(function (k) { return p.groups[k] === true; });
+    if (hit) return true;
+    if (p.groups.undisclosed === true || !known) return null; // not disclosed → pending
+    return false;
+  }
+
+  function matchOne(e, p, d) {
+    var el = e.elig || {}, reasons = [], pending = false;
+    var reasonText = e.reason || null;
+    // 1) authoritative derived().maybe flag wins when present
+    if (el.maybe) {
+      var mk = el.maybe;
+      var val = mk === 'grantByLength' ? (d && d.grantEligibleByLength) : (d && d.maybe ? d.maybe[mk] : undefined);
+      if (val === true) return { status: 'fit', reason: reasonText };
+      if (val === false) {
+        // not indicated by the profile — hide unless it's broadly checkable
+        if (el.everyone) return { status: 'check', reason: reasonText };
+        return { status: 'no' };
+      }
+      // unknown → check
+      return { status: 'check', reason: reasonText };
+    }
+    if (el.everyone) {
+      // universally applicable; locality/need notes just add a "check" hint but it still shows
+      return { status: 'fit', reason: reasonText };
+    }
+    // 2) structured tags
+    var hardFail = false, positive = false;
+    if (el.serviceType && p && p.service) {
+      var st = p.service.type;
+      if (st) { if (el.serviceType.indexOf(st) >= 0) positive = true; else hardFail = true; }
+      else pending = true;
+    }
+    if (el.certificate && p && p.service) {
+      var ct = p.service.certificate;
+      if (ct && ct !== 'unknown') { if (el.certificate.indexOf(ct) >= 0) positive = true; else hardFail = true; }
+      else pending = true;
+    }
+    if (el.groups) {
+      var g = anyGroup(p, el.groups);
+      if (g === true) positive = true; else if (g === false) hardFail = true; else pending = true;
+    }
+    if (el.periphery) {
+      var pa = p && p.home ? p.home.priorityArea : null;
+      if (pa === true) positive = true; else if (pa === false) hardFail = true; else pending = true;
+    }
+    if (el.reservist) {
+      var rv = d && d.reserveActive;
+      if (rv === true) positive = true; else pending = true;
+    }
+    if (typeof el.withinYears === 'number') {
+      var mo = d ? d.monthsSinceDischarge : null;
+      if (mo != null) { if (mo <= el.withinYears * 12) positive = true; else hardFail = true; }
+      else pending = true;
+    }
+    if (el.living && p && p.living) {
+      if (p.living.type) { if (el.living.indexOf(p.living.type) >= 0) positive = true; else hardFail = true; }
+      else pending = true;
+    }
+    // soft tags that can't be auto-decided → force a "check", never a hard fail
+    if (el.needBased || el.localityDependent) pending = true;
+
+    if (hardFail) return { status: 'no' };
+    if (positive && !pending) return { status: 'fit', reason: reasonText };
+    if (positive || pending) return { status: 'check', reason: reasonText };
+    return { status: 'check', reason: reasonText };
+  }
+
+  function match() {
+    var p = null, d = {};
+    try { p = root.TCProfile ? root.TCProfile.get() : null; } catch (e) {}
+    try { d = root.TCProfile ? root.TCProfile.derived() : {}; } catch (e) {}
+    var fits = [], check = [];
+    ITEMS.forEach(function (e) {
+      var r = matchOne(e, p, d);
+      if (r.status === 'fit') fits.push({ item: e, reason: r.reason });
+      else if (r.status === 'check') check.push({ item: e, reason: r.reason });
+    });
+    return { fits: fits, check: check, total: ITEMS.length };
+  }
+
+  function byCategory() {
+    var map = {};
+    ITEMS.forEach(function (e) { (map[e.cat] = map[e.cat] || []).push(e); });
+    return map;
+  }
+
+  root.TCBenefits = {
+    items: function () { return ITEMS.slice(); },
+    categories: CATS,
+    match: match,
+    byCategory: byCategory,
+    checkedDate: CHECKED
+  };
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
