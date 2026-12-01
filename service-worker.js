@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v180-deep-trees-capped";
+const CACHE = "tc-v181-registry-wave";
 const APP_FILES = [
   "./",
   "./index.html",
