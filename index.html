@@ -2272,8 +2272,16 @@ if(new URLSearchParams(location.search).get("section")==="updates")prepareTopic(
 <script src="./companion-plus.js"></script>
 <script id="journey-offline-register">
 if ("serviceWorker" in navigator && location.protocol === "https:") {
+  // Refresh once when a newer version takes control, so the user never lingers
+  // on the stale (old) version. First-ever visit has no prior controller — no reload.
+  var __mpHadController = !!navigator.serviceWorker.controller, __mpReloaded = false;
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!__mpHadController || __mpReloaded) return;
+    __mpReloaded = true;
+    location.reload();
   });
 }
 </script>

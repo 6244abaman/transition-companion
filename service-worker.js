@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v128-pathx";
+const CACHE = "tc-v129-swreload";
 const APP_FILES = [
   "./",
   "./index.html",

@@ -2279,8 +2279,18 @@ if(new URLSearchParams(location.search).get("section")==="updates")prepareTopic(
 <script src="./companion-plus.js"></script>
 <script id="journey-offline-register">
 if ("serviceWorker" in navigator && location.protocol === "https:") {
+  // Was this page already controlled by a service worker when it loaded?
+  // If so, a controllerchange means a NEW version just took over — refresh once
+  // so the user never lingers on the stale (old) version. On a first-ever visit
+  // there is no prior controller, so we don't reload.
+  var __mpHadController = !!navigator.serviceWorker.controller, __mpReloaded = false;
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!__mpHadController || __mpReloaded) return;
+    __mpReloaded = true;
+    location.reload();
   });
 }
 </script>
