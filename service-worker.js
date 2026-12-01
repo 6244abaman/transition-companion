@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v178-localities-db";
+const CACHE = "tc-v179-deep-trees";
 const APP_FILES = [
   "./",
   "./index.html",

@@ -873,10 +873,17 @@
           if (!psy) Q.push({id: 'study.psy', q: tr('Psychometric exam?', 'פסיכומטרי?'), opts: [[tr('Done it', 'עשיתי'), 'done'], [tr('Want to', 'רוצה לעשות'), 'planning'], [tr('Not planned', 'לא בתוכנית'), 'no']]});
           if (g === 'study' && !prior) Q.push({id: 'study.type', q: tr('What pulls you most?', 'מה הכי מושך אותך ללמוד?'), opts: [[tr('Academic degree', 'תואר אקדמי'), 'degree'], [tr('Practical eng./technician', 'הנדסאי / טכנאי'), 'practical'], [tr('A short course', 'קורס מקצועי קצר'), 'course'], [tr('Not sure', 'עוד לא יודע'), 'unsure']]});
           if (g === 'study' && ['degree', 'practical', 'course'].indexOf(a['study.type']) >= 0) Q.push({id: 'study.field', q: tr('Which area draws you?', 'איזה תחום מושך אותך?'), opts: FIELD_OPTS});
+          // deeper study branches
+          const bg = a['study.bagrut'] || bag;
+          if (bg === 'none' || bg === 'partial' || bg === 'no12') Q.push({id: 'study.complete', q: tr('Want to complete bagrut or do a mechina?', 'רוצה להשלים בגרות או לעשות מכינה?'), opts: [[tr('Complete bagrut', 'להשלים בגרות'), 'bagrut'], [tr('Pre-academic mechina', 'מכינה קדם-אקדמית'), 'mechina'], [tr('Not sure', 'עוד לא יודע'), 'unsure']]});
+          if ((a['study.psy'] || psy) === 'planning') Q.push({id: 'study.psy_prep', q: tr('How will you prep for the psychometric?', 'איך תתכונן לפסיכומטרי?'), opts: [[tr('A course', 'קורס'), 'course'], [tr('On my own', 'עצמאי'), 'self'], [tr('Not sure yet', 'עדיין לא יודע'), 'unsure']]});
+          if (a['study.field'] && a['study.field'] !== 'unsure') Q.push({id: 'study.sure', q: tr('How sure are you about this field?', 'עד כמה אתה בטוח בתחום הזה?'), opts: [[tr('Pretty sure', 'די בטוח'), 'sure'], [tr('Leaning that way', 'נוטה לזה'), 'lean'], [tr('Still checking', 'עדיין בודק'), 'checking']]});
         }
         if (g === 'job') {
           Q.push({id: 'job.dir', q: tr('Do you have a work direction?', 'יש לך כיוון תעסוקתי?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Roughly', 'בערך'), 'some'], [tr('Not yet', 'עדיין לא'), 'no']]});
           if (a['job.dir'] === 'yes' || a['job.dir'] === 'some') Q.push({id: 'job.field', q: tr('Which area?', 'באיזה תחום?'), opts: FIELD_OPTS});
+          if (a['job.dir'] === 'no') Q.push({id: 'job.explore', q: tr('How would you like to find a direction?', 'איך תרצה למצוא כיוון?'), opts: [[tr('Talk it through', 'לדבר על זה'), 'talk'], [tr('A fit questionnaire', 'שאלון התאמה'), 'quiz'], [tr('Try a few jobs', 'לנסות כמה עבודות'), 'try']]});
+          if (a['job.field'] && a['job.field'] !== 'unsure') Q.push({id: 'job.exp', q: tr('Any experience or training in that area?', 'יש לך ניסיון או הכשרה בתחום?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('A little', 'קצת'), 'some'], [tr('None yet', 'עדיין לא'), 'no']]});
           Q.push({id: 'job.need', q: tr('What matters most in your first job?', 'מה הכי חשוב לך בעבודה הראשונה?'), opts: [[tr('Money soon', 'כסף מהר'), 'money'], [tr('Learn & grow', 'ללמוד ולהתקדם'), 'grow'], [tr('Stability', 'יציבות'), 'stable'], [tr('Flexibility', 'גמישות'), 'flex']]});
           Q.push({id: 'job.train', q: tr('Does it need a course or training?', 'צריך קורס או הכשרה בשביל זה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No / not sure', 'לא / לא בטוח'), 'no']]});
         }
@@ -896,6 +903,19 @@
         if (g === 'own_place' && !(p && p.living.type === 'own')) {
           Q.push({id: 'place.mode', q: tr('A place — rent or buy?', 'דירה — שכירות או קנייה?'), opts: [[tr('Rent', 'שכירות'), 'rent'], [tr('Buy', 'קנייה'), 'buy'], [tr('Not sure', 'עדיין לא יודע'), 'unsure']]});
           Q.push({id: 'place.who', q: tr('With whom?', 'עם מי?'), opts: [[tr('On my own', 'לבד'), 'solo'], [tr('With roommates', 'עם שותפים'), 'roommates'], [tr('With a partner', 'עם בן/בת זוג'), 'partner']]});
+          Q.push({id: 'place.when', q: tr('When do you want to move?', 'מתי בא לך לעבור?'), opts: [[tr('Within 3 months', 'תוך 3 חודשים'), 'soon'], [tr('This year', 'השנה'), 'year'], [tr('Just exploring', 'רק בודק'), 'explore']]});
+          // rent sub-tree
+          if (a['place.mode'] === 'rent') {
+            Q.push({id: 'rent.area', q: tr('Where do you want to rent?', 'איפה בא לך לשכור?'), opts: [[tr('Near family', 'קרוב למשפחה'), 'family'], [tr('Near work/studies', 'קרוב לעבודה/לימודים'), 'work'], [tr('Cheapest I can find', 'הכי זול שאפשר'), 'cheap'], [tr('Open', 'פתוח'), 'open']]});
+            Q.push({id: 'rent.budget', q: tr('Do you know what rent you can afford?', 'אתה יודע כמה שכירות אתה יכול להרשות?'), opts: [[tr('Yes, roughly', 'כן, בערך'), 'yes'], [tr('No idea', 'אין לי מושג'), 'no']]});
+            Q.push({id: 'rent.guarantee', q: tr('Do you have a guarantor / deposit for the lease?', 'יש לך ערב / פיקדון לחוזה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not yet', 'עדיין לא'), 'no']]});
+          }
+          // buy sub-tree
+          if (a['place.mode'] === 'buy') {
+            Q.push({id: 'buy.first', q: tr('Is this a first home?', 'זו דירה ראשונה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]});
+            Q.push({id: 'buy.savings', q: tr('Do you have starting savings for a down payment?', 'יש לך חיסכון התחלתי להון עצמי?'), opts: [[tr('Some', 'קצת'), 'some'], [tr('Not yet', 'עדיין לא'), 'no'], [tr('A fair amount', 'סכום לא רע'), 'yes']]});
+            Q.push({id: 'buy.mortgage', q: tr('Have you checked mortgage eligibility?', 'בדקת זכאות למשכנתא?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not yet', 'עדיין לא'), 'no']]});
+          }
         }
         if (g === 'money_order') {
           Q.push({id: 'money.issue', q: tr('What\'s the money issue?', 'מה העניין עם הכסף?'), opts: [[tr('Pressure / running out', 'לחץ / נגמר'), 'tight'], [tr('Debt / overdraft', 'חוב / אוברדרפט'), 'debt'], [tr('Just want order', 'סתם רוצה סדר'), 'order']]});
@@ -936,7 +956,11 @@
           'money.income': {none: tr('No income yet — let\'s protect what you have and check unemployment/exemptions.', 'אין עדיין הכנסה — נשמור על מה שיש ונבדוק אבטלה/פטורים.'), steady: tr('Steady income — good base to build on.', 'הכנסה קבועה — בסיס טוב לבנות עליו.')},
           'timeline': {now: tr('Now it is — let\'s line up the first moves and dates.', 'אז עכשיו — נסדר את הצעדים הראשונים והמועדים.'), soon: tr('A month or two is a healthy runway.', 'חודש-חודשיים זה מרווח בריא.'), later: tr('No rush. We\'ll set it up so nothing expires on you.', 'אין לחץ. נסדר שכלום לא יפוג לך.')},
           'unsure.lean': {work: tr('Leaning toward work — that\'s a direction already.', 'נוטה לעבודה — זה כבר כיוון.'), study: tr('Leaning toward study — we can test it cheaply.', 'נוטה ללימודים — אפשר לבדוק את זה בזול.'), none: tr('No idea is okay. We\'ll find it one step at a time.', 'אין מושג זה בסדר. נמצא את זה צעד-צעד.')},
-          'biz.need': {money: tr('Funding first — the deposit and state-guaranteed loans are built for this.', 'קודם מימון — הפיקדון וההלוואות בערבות מדינה בנויים לזה.'), know: tr('Know-how — Maof gives free guidance.', 'ידע — מעו"ף נותן ליווי חינם.')}
+          'biz.need': {money: tr('Funding first — the deposit and state-guaranteed loans are built for this.', 'קודם מימון — הפיקדון וההלוואות בערבות מדינה בנויים לזה.'), know: tr('Know-how — Maof gives free guidance.', 'ידע — מעו"ף נותן ליווי חינם.')},
+          'place.mode': {rent: tr('Renting first is the common path — let\'s make it affordable and safe.', 'שכירות היא הצעד הנפוץ — נדאג שתהיה אפשרית ובטוחה.'), buy: tr('Buying is big — the deposit is an approved use, and there are first-home routes.', 'קנייה זה גדול — הפיקדון הוא מטרה מאושרת, ויש מסלולי דירה ראשונה.')},
+          'rent.guarantee': {no: tr('No guarantor yet is common — the renting checklist walks you through it.', 'עדיין בלי ערב זה שכיח — הצ\'קליסט מלווה אותך בזה.')},
+          'buy.savings': {no: tr('No savings yet? the deposit and a budget plan are the place to start.', 'עדיין בלי חיסכון? הפיקדון ותוכנית תקציב הם נקודת ההתחלה.')},
+          'buy.first': {yes: tr('First home opens extra state help — worth checking eligibility.', 'דירה ראשונה פותחת סיוע מדינה נוסף — שווה לבדוק זכאות.')}
         };
         return (R[qid] && R[qid][v]) || '';
       }
@@ -989,20 +1013,27 @@
         if (g === 'study' || g === 'bagrut_psy') {
           page(2, 'compass', 'fieldquiz', tr('Which field fits me', 'איזה תחום מתאים לי'), (a['study.bagrut'] === 'none' || a['study.bagrut'] === 'partial') ? tr('Includes mechina / completion routes', 'כולל מכינה והשלמות') : tr('Degree directions from your strengths', 'כיווני תואר לפי החוזקות שלך'), tr('Start', 'התחל'));
           page(3, 'signpost', 'studypaths', tr('Study paths & funding', 'מסלולי לימוד ומימון'), tr('Degree / practical / course + scholarships', 'תואר / הנדסאי / קורס + מלגות'), tr('Compare', 'השווה'));
-          if (a['study.psy'] === 'planning' || a['study.psy'] === 'no' || g === 'bagrut_psy') page(4, 'pencil', 'psychometric', tr('Plan the psychometric', 'לתכנן פסיכומטרי'), tr('Prep can be funded from the deposit', 'אפשר לממן הכנה מהפיקדון'), tr('Plan', 'תכנן'));
+          if ((a['study.psy'] || (p && p.education && p.education.psychometric)) === 'planning' || a['study.psy'] === 'no' || g === 'bagrut_psy') page(4, 'pencil', 'psychometric', tr('Plan the psychometric', 'לתכנן פסיכומטרי'), a['study.psy_prep'] === 'course' ? tr('A course — fundable from the deposit', 'קורס — ניתן לממן מהפיקדון') : tr('Prep can be funded from the deposit', 'אפשר לממן הכנה מהפיקדון'), tr('Plan', 'תכנן'));
+          if (a['study.complete'] === 'mechina' || a['study.complete'] === 'bagrut') page(2.5, 'book', 'studypaths', a['study.complete'] === 'mechina' ? tr('Pre-academic mechina', 'מכינה קדם-אקדמית') : tr('Completing bagrut', 'השלמת בגרות'), tr('Routes and funding to qualify', 'מסלולים ומימון כדי להתקבל'), tr('See', 'ראה'));
           page(6, 'award', 'scholarships', tr('Scholarships that fit you', 'מלגות שמתאימות לך'), tr('Filtered by your details', 'מסוננות לפי הפרטים שלך'), tr('Open', 'פתח'));
         }
         if (g === 'job') {
           page(2, 'pen', 'cv', tr('Build my CV', 'בניית קורות חיים'), tr('Turn service into a civilian CV', 'לתרגם את השירות לקו"ח'), tr('Build', 'בנה'));
-          if (a['job.dir'] !== 'yes') page(3, 'compass', 'fieldquiz', tr('Find a direction', 'למצוא כיוון'), tr('A precise fit questionnaire', 'שאלון התאמה מדויק'), tr('Start', 'התחל'));
+          if (a['job.dir'] !== 'yes') page(3, 'compass', 'fieldquiz', tr('Find a direction', 'למצוא כיוון'), a['job.explore'] === 'try' ? tr('Low-risk ways to test a field', 'דרכים בזול לנסות תחום') : tr('A precise fit questionnaire', 'שאלון התאמה מדויק'), tr('Start', 'התחל'));
+          if (!P.infoOnly && a['job.explore'] === 'talk') talk(2.5, 'talk', tr('Talk it through', 'לדבר על זה'), tr('The companion helps you find a direction', 'המלווה עוזר לך למצוא כיוון'), tr('Start', 'התחל'), 'career', tr('I\'m looking for work but have no clear direction. Help me find one.', 'אני מחפש עבודה אבל אין לי כיוון ברור. תעזור לי למצוא.'));
           page(4, 'talk', 'interviewsim', tr('Interview simulator', 'סימולטור ראיון'), tr('Practice with feedback', 'תרגול עם משוב'), tr('Practice', 'תרגל'));
-          if (a['job.train'] === 'yes') page(5, 'signpost', 'studypaths', tr('Courses & training', 'קורסים והכשרות'), tr('Short routes into the field + funding', 'מסלולים קצרים לתחום + מימון'), tr('Compare', 'השווה'));
+          if (a['job.train'] === 'yes' || a['job.exp'] === 'no') page(5, 'signpost', 'studypaths', tr('Courses & training', 'קורסים והכשרות'), tr('Short routes into the field + funding', 'מסלולים קצרים לתחום + מימון'), tr('Compare', 'השווה'));
         }
         if (g === 'fast_money') { page(2, 'banknote', 'total', tr('What I may get', 'מה מגיע לי'), tr('Preferred-work grant & more', 'מענק עבודה מועדפת ועוד'), tr('Open', 'פתח')); page(5, 'checklist', 'afterlist', tr('After-discharge list', 'רשימה אחרי השחרור'), tr('So you don\'t miss anything', 'כדי לא לפספס כלום'), tr('Open', 'פתח')); }
         if (g === 'big_trip') { page(2, 'calc', 'budgetplan', tr('Save for the trip', 'לחסוך לטיול'), tr('Fund it from the grant, not the deposit', 'מממנים מהמענק, לא מהפיקדון'), tr('Plan', 'תכנן')); page(4, 'banknote', 'total', tr('Money before you fly', 'הכסף לפני הטיסה'), tr('Grant, tax refund, exemptions', 'מענק, החזר מס, פטורים'), tr('Open', 'פתח')); }
         if (g === 'business') { link(2, 'briefcase', './skills-business.html?lang=' + (he() ? 'he' : 'en'), tr('Turn skills into a business', 'להפוך כישורים לעסק'), tr('Map your service strengths first', 'קודם למפות את החוזקות מהשירות'), tr('Open', 'פתח')); page(3, 'banknote', 'total', tr('The deposit funds a business', 'הפיקדון מממן עסק'), tr('Opening a business is an approved use', 'פתיחת עסק היא מטרה מאושרת'), tr('Open', 'פתח')); page(5, 'calc', 'budgetplan', tr('Plan the money side', 'לתכנן את הצד הכספי'), tr('See what you can put in', 'לראות כמה אפשר להכניס'), tr('Plan', 'תכנן')); }
         if (g === 'driving') { page(2, 'banknote', 'total', tr('The deposit funds lessons', 'הפיקדון מממן שיעורים'), tr('Driving lessons are an approved use', 'שיעורי נהיגה הם מטרה מאושרת'), tr('Open', 'פתח')); page(5, 'calc', 'budgetplan', tr('Budget the rest', 'לתקצב את השאר'), tr('Test, lessons, insurance', 'טסט, שיעורים, ביטוח'), tr('Plan', 'תכנן')); }
-        if (g === 'own_place') { page(3, 'calc', 'budgetplan', tr('Can I afford it?', 'האם זה אפשרי לי?'), tr('Rent/mortgage against your income', 'שכירות/משכנתא מול ההכנסה'), tr('Plan', 'תכנן')); page(4, 'banknote', 'total', tr('Money toward a home', 'כסף לכיוון דירה'), tr('Deposit funds buying; lone-soldier rent help', 'הפיקדון מממן קנייה; סיוע שכירות לבודדים'), tr('Open', 'פתח')); if (PAGES.apartment) page(5, 'house', 'apartment', tr('Renting checklist', 'צ\'קליסט שכירות'), tr('Contract, guarantees, what to check', 'חוזה, ערבויות, מה לבדוק'), tr('Open', 'פתח')); }
+        if (g === 'own_place') {
+          page(3, 'calc', 'budgetplan', tr('Can I afford it?', 'האם זה אפשרי לי?'), a['place.mode'] === 'buy' ? tr('Mortgage and down-payment against your income', 'משכנתא והון עצמי מול ההכנסה') : tr('Rent against your income', 'שכירות מול ההכנסה'), tr('Plan', 'תכנן'));
+          page(4, 'banknote', 'total', tr('Money toward a home', 'כסף לכיוון דירה'), a['place.mode'] === 'buy' ? tr('The deposit funds buying a home', 'הפיקדון מממן רכישת דירה') : tr('Lone-soldier rent help & exemptions', 'סיוע שכירות לבודדים ופטורים'), tr('Open', 'פתח'));
+          if (a['place.mode'] === 'rent' && PAGES.apartment) page(2, 'house', 'apartment', tr('Renting checklist', 'צ\'קליסט שכירות'), a['rent.guarantee'] === 'no' ? tr('Contract, guarantor, deposit — what to prepare', 'חוזה, ערב, פיקדון — מה להכין') : tr('Contract and what to check', 'חוזה ומה לבדוק'), tr('Open', 'פתח'));
+          else if (PAGES.apartment) page(5, 'house', 'apartment', tr('Housing checklist', 'צ\'קליסט דיור'), tr('What to check and prepare', 'מה לבדוק ולהכין'), tr('Open', 'פתח'));
+        }
         if (g === 'money_order') { page(2, 'calc', 'budgetplan', tr('Monthly budget', 'תקציב חודשי'), a['money.issue'] === 'debt' ? tr('Map the debt and a way out', 'למפות את החוב ודרך החוצה') : tr('See if your month balances', 'לראות אם החודש מתאזן'), tr('Open', 'פתח')); page(3, 'banknote', 'total', tr('What I\'m entitled to', 'מה מגיע לי'), tr('Grant, deposit, tax, exemptions', 'מענק, פיקדון, מס, פטורים'), tr('Open', 'פתח')); if (a['money.issue'] === 'debt' || a['money.income'] === 'none') link(4, 'lifebuoy', 'https://www.paamonim.org', tr('Free financial coaching', 'ליווי כלכלי חינמי'), tr('Paamonim: a plan to clear debt, at no cost', 'פעמונים: תוכנית לצאת מחובות, בחינם'), tr('Open', 'פתח')); }
         if (g === 'marriage') { page(3, 'banknote', 'total', tr('The deposit funds a wedding', 'הפיקדון מממן חתונה'), tr('Marriage is an approved use', 'נישואין הם מטרה מאושרת'), tr('Open', 'פתח')); page(5, 'calc', 'budgetplan', tr('Plan the budget', 'לתכנן תקציב'), tr('Set a number and save toward it', 'לקבוע סכום ולחסוך אליו'), tr('Plan', 'תכנן')); }
         if (g === 'rest') {
