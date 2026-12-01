@@ -311,7 +311,7 @@
         h('div', {class: 'cv-lang'}, h('span', {}, tr('CV language', 'שפת קורות החיים')),
           h('div', {class: 'plus-wiz-seg'}, ['he', 'en'].map(lg => h('button', {type: 'button', class: c.lang === lg ? 'is-on' : '', onclick: () => { cv().lang = lg; store(); paint(); }}, lg === 'he' ? 'עברית' : 'English')))),
         h('div', {class: 'cv-grid'}, field('first', tr('First name', 'שם פרטי'), {autocomplete: 'given-name'}), field('last', tr('Last name', 'שם משפחה'), {autocomplete: 'family-name'})),
-        field('headline', tr('Job you are aiming for (civilian title)', 'התפקיד שאתה מכוון אליו (שם אזרחי)'), {placeholder: tr('e.g. Operations coordinator', 'למשל: רכז תפעול')}),
+        field('headline', tr('Job you are aiming for (civilian title)', 'לאיזו משרה אתה מגיש? (שם התפקיד כמו במודעות דרושים)'), {placeholder: tr('e.g. Operations coordinator', 'למשל: רכז תפעול')}),
         h('div', {class: 'cv-grid'}, field('phone', tr('Phone', 'טלפון'), {type: 'tel', inputmode: 'tel', dir: 'ltr', autocomplete: 'tel'}), field('email', tr('Email', 'אימייל'), {type: 'email', dir: 'ltr', autocomplete: 'email'})),
         h('div', {class: 'cv-grid'}, field('city', tr('City', 'עיר')), field('linkedin', tr('LinkedIn (optional)', 'לינקדאין (לא חובה)'), {dir: 'ltr'}))];
     }
@@ -357,11 +357,11 @@
       return [h('h2', {class: 'cv-step-title'}, tr('Your service, in civilian words', 'השירות שלך, במילים אזרחיות')),
         field('milRole', tr('What was your role? (plain words)', 'מה היה התפקיד שלך? (במילים פשוטות)'), {placeholder: tr('e.g. Team leader in a field unit', 'למשל: ראש צוות ביחידת שטח')}),
         h('div', {class: 'cv-grid'}, field('milFrom', tr('From (year)', 'משנה'), {inputmode: 'numeric', placeholder: '2023'}), field('milTo', tr('To (year)', 'עד שנה'), {inputmode: 'numeric', placeholder: '2026'})),
-        field('story', tr('Tell it freely, what did you actually do?', 'ספר בחופשיות, מה עשית בפועל?'), {placeholder: tr('Day to day, responsibilities, moments you are proud of…', 'היום-יום, אחריות, רגעים שאתה גאה בהם…')}, true),
-        h('div', {class: 'cv-grid'}, field('people', tr('How many people did you lead? (number, optional)', 'כמה אנשים הובלת? (מספר, לא חובה)'), {inputmode: 'numeric'}), field('systems', tr('Equipment / systems / processes', 'ציוד / מערכות / תהליכים'))),
-        field('results', tr('A result or improvement (only if true)', 'תוצאה או שיפור (רק אם זה נכון)')),
+        field('story', tr('Tell it freely, what did you actually do?', 'מה עשית בפועל בשירות? ספר בחופשיות'), {placeholder: tr('Day to day, responsibilities, moments you are proud of…', 'היום-יום, אחריות, רגעים שאתה גאה בהם…')}, true),
+        h('div', {class: 'cv-grid'}, field('people', tr('How many people did you lead? (number, optional)', 'כמה אנשים הובלת? (מספר, לא חובה)'), {inputmode: 'numeric'}), field('systems', tr('Equipment / systems / processes', 'באיזה ציוד, מערכות או תהליכים עבדת? (לא חובה)'))),
+        field('results', tr('A result or improvement (only if true)', 'הייתה תוצאה או שיפור שהשגת? (רק אם זה נכון)')),
         h('div', {class: 'plus-row'},
-          btn(tr('Translate to civilian lines', 'תרגם לשורות אזרחיות'), () => {
+          btn(tr('Translate to civilian lines', 'להפוך לשורות לקורות חיים'), () => {
             // Prefer the military-dictionary role title when it recognises the role; otherwise the existing jargon map.
             let milTitle = null;
             try { if (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available() && c.milRole) { const tx = window.MomentumMil.translate(c.milRole, {lang: he() ? 'he' : 'en'}); if (tx && tx.lines && tx.lines[0]) milTitle = tx.lines[0]; } } catch (_) {}

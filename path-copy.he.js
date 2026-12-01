@@ -113,14 +113,14 @@
     {id: 'money', label: 'כסף — התקציב מעיק',         ifThen: 'אם התקציב נתקע, אז אבדוק מימון מהפיקדון, מלגה או זכות שעוד לא מימשתי.'},
     {id: 'know',  label: 'לא יודע מאיפה להתחיל',     ifThen: 'אם אני תקוע, אז אפתח את הצעד הבא ואעשה רק אותו — כלום מעבר לזה.'},
     {id: 'motiv', label: 'מוטיבציה — קשה להתמיד',     ifThen: 'אם בא לי לוותר, אז אסמן צעד קטן אחד כבוצע ואזכיר לעצמי למה התחלתי.'},
-    {id: 'other', label: 'משהו אחר',                  ifThen: 'אם משהו יעכב, אז אחזור למסלול ואבחר את הצעד הקטן הבא.'}
+    {id: 'other', label: 'משהו אחר (לא ברשימה)',                  ifThen: 'אם משהו יעכב, אז אחזור למסלול ואבחר את הצעד הקטן הבא.'}
   ];
 
   // pace scales every step's length
   var paces = [
-    {id: 'relaxed', label: 'רגוע', note: 'בנחת, בלי לחץ', factor: 1.4},
-    {id: 'normal',  label: 'מאוזן', note: 'קצב טוב ובר-קיימא', factor: 1.0},
-    {id: 'focused', label: 'אינטנסיבי', note: 'דחוס וממוקד', factor: 0.72}
+    {id: 'relaxed', label: 'רגוע', note: 'בנחת, בלי לחץ — המסלול ייקח יותר זמן', factor: 1.4},
+    {id: 'normal',  label: 'מאוזן', note: 'קצב רגיל שאפשר להחזיק לאורך זמן', factor: 1.0},
+    {id: 'focused', label: 'מהיר', note: 'הרבה צעדים בכל שבוע — מסיימים מוקדם יותר', factor: 0.72}
   ];
 
   // tools in the app that help the soldier decide, when he answers "I don't know"
@@ -138,7 +138,7 @@
     ],
     job: [
       {id: 'direction', q: 'אתה יודע איזו עבודה אתה מחפש?', why: 'גם כיוון כללי מספיק — לפיו נבנה את השלבים: קורות חיים, הכשרה וראיונות.', helpTools: helpTools.job,
-        options: [{v: 'yes', label: 'כן, אני יודע'}, {v: 'some', label: 'בערך'}, {v: 'no', label: 'עדיין לא — עזרו לי', help: true}]},
+        options: [{v: 'yes', label: 'כן, אני יודע'}, {v: 'some', label: 'יש לי כיוון כללי, לא משרה מסוימת'}, {v: 'no', label: 'עדיין לא — עזרו לי', help: true}]},
       {id: 'training', q: 'העבודה שאתה רוצה דורשת קורס או הכשרה קודם?', why: 'אם כן, נוסיף למסלול שלב הכשרה — חלק מהקורסים ממומנים לחיילים משוחררים.', options: [{v: 'yes', label: 'כן, צריך הכשרה'}, {v: 'no', label: 'לא / לא בטוח'}]}
     ],
     money: [
