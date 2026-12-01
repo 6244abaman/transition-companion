@@ -1,35 +1,37 @@
-/* path-ui.js — "המסלול שלי" page. Factory registered in companion-plus.
- * Empty state → goal picker → short WOOP questionnaire → a generated, dated
- * roadmap (vertical timeline) with per-step calendar export. Device-only. */
+/* path-ui.js — "המסלול שלי". Factory registered in companion-plus.
+ * pick a goal → short WOOP questionnaire → the app PROPOSES a duration and a
+ * target date (pace-adjustable) → a dated roadmap where every step is a button
+ * that opens the real tool it needs (CV builder, deposit planner, strengths
+ * questionnaire, budget…). Multiple goals run side by side. Device-only. */
 (function () {
   'use strict';
   if (typeof window === 'undefined') return;
 
   window.MomentumPath = function (ctx) {
-    var h = ctx.h, btn = ctx.btn, icon = ctx.icon, illu = ctx.illu, toast = ctx.toast;
+    var h = ctx.h, btn = ctx.btn, icon = ctx.icon, illu = ctx.illu, toast = ctx.toast, showPage = ctx.showPage;
     var L = window.TCPathLogic, Copy = window.TCPathCopy, Store = window.TCPath;
     var U = (Copy && Copy.ui) || {};
 
-    // flow state (reset each time the page is opened fresh)
-    var root = null, view = 'home', openId = null;
-    var draft = null;
+    var root = null, view = 'home', openId = null, draft = null;
 
     function todayISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-    function fmt(iso) { try { return new Date(iso + 'T12:00:00').toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return iso; } }
+    function fmtMonth(iso) { try { return new Date(iso + 'T12:00:00').toLocaleDateString('he-IL', { month: 'long', year: 'numeric' }); } catch (e) { return iso; } }
+    function fmtDay(iso) { try { return new Date(iso + 'T12:00:00').toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return iso; } }
+    function timeLabel(weeks) {
+      var m = Math.max(1, Math.round(weeks / 4.345));
+      if (weeks < 4) return U.aboutTime + ' ' + Math.max(1, Math.round(weeks)) + ' ' + U.weeks;
+      return U.aboutTime + ' ' + m + ' ' + (m === 1 ? U.month : U.months);
+    }
     function typeMeta(t) { return L.typeMeta(t, Copy); }
     function profile() { try { return window.TCProfile ? window.TCProfile.get() : null; } catch (e) { return null; } }
-
-    // prefill situation answers from the sign-up profile where we can
     function prefillAnswers(type) {
       var a = {}, p = profile();
-      if (type === 'degree' && p && p.education) {
-        a.bagrut = p.education.bagrut ? 'yes' : '';
-        a.psychometric = p.education.psychometric ? 'yes' : '';
-      }
+      if (type === 'degree' && p && p.education) { a.bagrut = p.education.bagrut ? 'yes' : ''; a.psychometric = p.education.psychometric ? 'yes' : ''; }
       return a;
     }
+    function openTool(go) { if (!go) return; try { showPage(go); } catch (e) {} }
 
-    // ---------- calendar (same shape as the rest of the app) ----------
+    // ---------- calendar ----------
     function icsFor(items) {
       var ymd = function (d) { return d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0'); };
       var esc = function (s) { return String(s).replace(/[\\,;]/g, function (m) { return '\\' + m; }).replace(/\n/g, '\\n'); };
@@ -51,13 +53,14 @@
         var a = h('a', { href: URL.createObjectURL(blob), download: name });
         document.body.append(a); a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        if (toast) toast('נוסף ליומן ✓');
       } catch (e) { if (toast) toast('לא ניתן לייצא יומן בדפדפן הזה.'); }
     }
 
     // ---------- paint ----------
     function render() {
       root = h('div', { class: 'pa-root', dir: 'rtl', lang: 'he' });
-      view = Store.list().length ? 'home' : 'home';
+      view = 'home'; openId = null; draft = null;
       paint();
       return root;
     }
@@ -66,19 +69,19 @@
       root.replaceChildren();
       if (view === 'pick') root.append(pickScreen());
       else if (view === 'quiz') root.append(quizScreen());
+      else if (view === 'suggest') root.append(suggestScreen());
       else if (view === 'road') root.append(roadScreen(openId));
       else root.append(homeScreen());
       try { var t = root.querySelector('.pa-title'); if (t && t.focus) t.focus({ preventScroll: true }); } catch (e) {}
+      try { root.scrollTop = 0; } catch (e) {}
     }
-
     function topbar(title, onBack) {
       return h('div', { class: 'pa-bar' },
         onBack ? h('button', { type: 'button', class: 'pa-nav', 'aria-label': U.back, onclick: onBack }, icon('back')) : h('span', {}),
-        h('span', { class: 'pa-bar-t' }, title),
-        h('span', {}));
+        h('span', { class: 'pa-bar-t' }, title), h('span', {}));
     }
 
-    // ---------- home / empty ----------
+    // ---------- marks ----------
     function routeMark() {
       var w = h('div', { class: 'pa-mark', 'aria-hidden': 'true' });
       w.innerHTML = '<svg viewBox="0 0 132 96" fill="none" xmlns="http://www.w3.org/2000/svg">' +
@@ -87,11 +90,18 @@
         '<circle class="pa-m-glow" cx="104" cy="26" r="26" fill="url(#paGlow)"/>' +
         '<path class="pa-m-route" d="M14 86 C 34 70 18 52 44 46 C 70 40 56 24 96 22" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="3 9"/>' +
         '<circle class="pa-m-dot" cx="14" cy="86" r="5" fill="currentColor"/>' +
-        '<g class="pa-m-flag"><path d="M100 22 V6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M100 7 L120 12 L100 18 Z" fill="url(#paFlag)"/></g>' +
-        '</svg>';
+        '<g class="pa-m-flag"><path d="M100 22 V6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M100 7 L120 12 L100 18 Z" fill="url(#paFlag)"/></g></svg>';
+      return w;
+    }
+    function ring(pct) {
+      var w = h('div', { class: 'pa-ring', role: 'img', 'aria-label': pct + '%' });
+      var r = 26, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
+      w.innerHTML = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="' + r + '" class="pa-ring-bg"/>' +
+        '<circle cx="32" cy="32" r="' + r + '" class="pa-ring-fg" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + pct + '%</b>';
       return w;
     }
 
+    // ---------- home ----------
     function homeScreen() {
       var paths = Store.list();
       if (!paths.length) {
@@ -99,26 +109,38 @@
           routeMark(),
           h('h1', { class: 'pa-title', tabindex: '-1' }, U.emptyTitle),
           h('p', { class: 'pa-lead' }, U.emptyLead),
-          h('p', { class: 'pa-small' }, U.savedLocal),
-          h('div', { class: 'pa-cta' }, btn(U.emptyCta, function () { startPick(); }, 'plus-btn primary pa-primary')));
+          h('p', { class: 'pa-small' }, U.manyNote + ' ' + U.savedLocal),
+          h('div', { class: 'pa-cta' }, btn(U.emptyCta, startPick, 'plus-btn primary pa-primary')));
       }
       var wrap = h('div', { class: 'pa-screen' },
         h('div', { class: 'pa-home-head' }, h('h1', { class: 'pa-title', tabindex: '-1' }, U.navTitle),
-          btn(U.addCta, function () { startPick(); }, 'plus-btn pa-add')));
+          btn('+ ' + U.addCta, startPick, 'plus-btn pa-add')));
+      // the single most urgent next step across every goal
+      var urgent = null;
+      paths.forEach(function (p) { var n = L.nextMilestone(p); if (n && (!urgent || n.date < urgent.m.date)) urgent = { p: p, m: n }; });
+      if (urgent) wrap.append(nextActionCard(urgent.p, urgent.m, U.overviewNext));
       paths.forEach(function (p) { wrap.append(pathCard(p)); });
       return wrap;
     }
-
+    function nextActionCard(p, m, label) {
+      var meta = typeMeta(p.type) || {};
+      return h('div', { class: 'pa-hero domain-' + (m.domain || 'life') },
+        h('span', { class: 'pa-hero-eyebrow' }, label),
+        h('b', { class: 'pa-hero-t' }, m.title),
+        h('span', { class: 'pa-hero-meta' }, (meta.label || '') + ' · ' + fmtDay(m.date)),
+        h('div', { class: 'pa-hero-row' },
+          m.go ? btn((m.actionLabel || U.openTool), function () { openTool(m.go); }, 'plus-btn primary pa-hero-go') : btn(U.openNext, function () { openId = p.id; view = 'road'; paint(); }, 'plus-btn primary pa-hero-go'),
+          btn(U.openNext, function () { openId = p.id; view = 'road'; paint(); }, 'plus-btn pa-hero-open')));
+    }
     function pathCard(p) {
       var meta = typeMeta(p.type) || {}, pr = L.progress(p), next = L.nextMilestone(p);
-      var card = h('button', { type: 'button', class: 'pa-card', onclick: function () { openId = p.id; view = 'road'; paint(); } },
-        h('span', { class: 'pa-card-ill domain-' + (meta.category || 'life') }, illu ? illu(meta.icon, 30) : null),
+      return h('button', { type: 'button', class: 'pa-card', onclick: function () { openId = p.id; view = 'road'; paint(); } },
+        h('span', { class: 'pa-card-ill domain-' + (meta.category || 'life') }, illu ? illu(meta.icon, 28) : null),
         h('span', { class: 'pa-card-body' },
           h('b', { class: 'pa-card-t' }, meta.label || p.type),
-          next ? h('small', { class: 'pa-card-next' }, U.nextStep + ': ' + next.title) : h('small', { class: 'pa-card-next' }, 'הושלם 🎉'),
+          next ? h('small', { class: 'pa-card-next' }, next.title + ' · ' + fmtMonth(next.date)) : h('small', { class: 'pa-card-next' }, U.allDone),
           h('span', { class: 'pa-bar-track' }, h('i', { style: 'transform:scaleX(' + (pr.pct / 100).toFixed(3) + ')' }))),
-        h('span', { class: 'pa-card-pct' }, pr.pct + '%'));
-      return card;
+        ring(pr.pct));
     }
 
     // ---------- pick ----------
@@ -127,157 +149,148 @@
       var grid = h('div', { class: 'pa-types' });
       (Copy.types || []).forEach(function (t) {
         grid.append(h('button', { type: 'button', class: 'pa-type domain-' + t.category, onclick: function () { chooseType(t.id); } },
-          h('span', { class: 'pa-type-ill' }, illu ? illu(t.icon, 34) : null),
-          h('b', {}, t.label), h('small', {}, t.desc)));
+          h('span', { class: 'pa-type-ill' }, illu ? illu(t.icon, 32) : null), h('b', {}, t.label), h('small', {}, t.desc)));
       });
-      return h('div', { class: 'pa-screen' },
-        topbar(U.pickTitle, function () { view = 'home'; paint(); }),
+      return h('div', { class: 'pa-screen' }, topbar(U.pickTitle, function () { view = 'home'; paint(); }),
         h('div', { class: 'pa-body' }, h('h1', { class: 'pa-title', tabindex: '-1' }, U.pickTitle), h('p', { class: 'pa-sub' }, U.pickLead), grid));
     }
-    function chooseType(type) {
-      draft = { type: type, answers: prefillAnswers(type), obstacle: '', outcome: '', targetDate: '' };
-      view = 'quiz'; paint();
-    }
+    function chooseType(type) { draft = { type: type, answers: prefillAnswers(type), obstacle: '', outcome: '', pace: 'normal', deadline: '' }; view = 'quiz'; paint(); }
 
-    // ---------- quiz (WOOP) ----------
-    function quizScreen() {
-      var meta = typeMeta(draft.type) || {};
-      var body = h('div', { class: 'pa-body' });
-      body.append(h('h1', { class: 'pa-title', tabindex: '-1' }, 'נכוון את המסלול: ' + (meta.label || '')));
-      body.append(h('p', { class: 'pa-sub' }, 'כמה שאלות קצרות, ואבנה לך מסלול מדורג עד היעד.'));
-
-      // target date + quick chips
-      var dateInput = h('input', { type: 'date', class: 'pa-input pa-date', min: todayISO(), value: draft.targetDate || '' });
-      dateInput.addEventListener('change', function () { draft.targetDate = dateInput.value; clearErr(); });
-      var chips = h('div', { class: 'pa-chips' });
-      [['3 חודשים', 3], ['חצי שנה', 6], ['שנה', 12], ['שנתיים', 24]].forEach(function (c) {
-        chips.append(h('button', { type: 'button', class: 'pa-chip', onclick: function () { var d = new Date(); d.setMonth(d.getMonth() + c[1]); draft.targetDate = d.toISOString().slice(0, 10); dateInput.value = draft.targetDate; markChips(chips, c[1]); clearErr(); } }, c[0]));
-      });
-      body.append(h('div', { class: 'pa-field' }, h('label', { class: 'pa-label' }, U.targetLabel), dateInput, chips, h('p', { class: 'pa-hint' }, U.targetHint)));
-
-      // situation questions (branches)
-      (Copy.questions[draft.type] || []).forEach(function (q) {
-        body.append(singleField(q.q, q.options, draft.answers[q.id], function (v) { draft.answers[q.id] = v; }));
-      });
-
-      // outcome (optional)
-      var ta = h('textarea', { class: 'pa-textarea', rows: '2', placeholder: U.outcomePlaceholder, maxlength: '280' }, draft.outcome || '');
-      ta.addEventListener('input', function () { draft.outcome = ta.value; });
-      body.append(h('div', { class: 'pa-field' }, h('label', { class: 'pa-label' }, U.outcomeLabel), ta));
-
-      // obstacle (WOOP)
-      body.append(singleField(U.obstacleLabel, (Copy.obstacles || []).map(function (o) { return { v: o.id, label: o.label }; }), draft.obstacle, function (v) { draft.obstacle = v; }));
-
-      var err = h('p', { class: 'pa-err', hidden: true });
-      var buildBtn = btn(U.build, function () { tryBuild(err); }, 'plus-btn primary pa-primary');
-      return h('div', { class: 'pa-screen' },
-        topbar(meta.label || '', function () { view = 'pick'; paint(); }),
-        body, err, h('div', { class: 'pa-foot' }, buildBtn));
-    }
-    function clearErr() { var e = root.querySelector('.pa-err'); if (e) e.hidden = true; }
-    function markChips(box, months) {
-      Array.prototype.forEach.call(box.children, function (b, i) { b.classList.toggle('on', [3, 6, 12, 24][i] === months); });
-    }
+    // ---------- quiz ----------
     function singleField(label, options, current, onpick) {
       var group = h('div', { class: 'pa-cards' });
       options.forEach(function (o) {
         var b = h('button', { type: 'button', class: 'pa-opt' + (current === o.v ? ' on' : ''), onclick: function () {
-          current = o.v; onpick(o.v);
-          Array.prototype.forEach.call(group.children, function (x) { x.classList.remove('on'); });
-          b.classList.add('on');
+          onpick(o.v); Array.prototype.forEach.call(group.children, function (x) { x.classList.remove('on'); }); b.classList.add('on'); clearErr();
         } }, h('span', { class: 'pa-opt-check' }), h('span', {}, o.label));
         group.append(b);
       });
       return h('div', { class: 'pa-field' }, h('label', { class: 'pa-label' }, label), group);
     }
-    function tryBuild(err) {
-      if (!draft.targetDate || !/^\d{4}-\d{2}-\d{2}$/.test(draft.targetDate)) { return showErr(err, U.targetLabel); }
-      if (draft.targetDate < todayISO()) { return showErr(err, U.tooLate); }
-      if (!draft.obstacle) { return showErr(err, U.obstacleLabel); }
-      var path = L.buildPath({ type: draft.type, today: todayISO(), targetDate: draft.targetDate, answers: draft.answers, obstacle: draft.obstacle, outcome: draft.outcome }, Copy);
+    function quizScreen() {
+      var meta = typeMeta(draft.type) || {};
+      var body = h('div', { class: 'pa-body' });
+      body.append(h('h1', { class: 'pa-title', tabindex: '-1' }, meta.label || ''));
+      body.append(h('p', { class: 'pa-sub' }, U.situationTitle));
+      (Copy.questions[draft.type] || []).forEach(function (q) {
+        body.append(singleField(q.q, q.options, draft.answers[q.id], function (v) { draft.answers[q.id] = v; }));
+      });
+      var ta = h('textarea', { class: 'pa-textarea', rows: '2', placeholder: U.outcomePlaceholder, maxlength: '280' }, draft.outcome || '');
+      ta.addEventListener('input', function () { draft.outcome = ta.value; });
+      body.append(h('div', { class: 'pa-field' }, h('label', { class: 'pa-label' }, U.outcomeLabel), ta));
+      body.append(singleField(U.obstacleLabel, (Copy.obstacles || []).map(function (o) { return { v: o.id, label: o.label }; }), draft.obstacle, function (v) { draft.obstacle = v; }));
+      var err = h('p', { class: 'pa-err', hidden: true });
+      return h('div', { class: 'pa-screen' }, topbar(meta.label || '', function () { view = 'pick'; paint(); }),
+        body, err, h('div', { class: 'pa-foot' }, btn(U.next, function () {
+          if (!draft.obstacle) { return showErr(err, U.obstacleLabel); }
+          view = 'suggest'; paint();
+        }, 'plus-btn primary pa-primary')));
+    }
+    function clearErr() { var e = root && root.querySelector('.pa-err'); if (e) e.hidden = true; }
+    function showErr(err, msg) { if (err) { err.textContent = msg; err.hidden = false; try { err.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} } }
+
+    // ---------- suggestion (app proposes the time) ----------
+    function preview() { return L.buildPath({ type: draft.type, today: todayISO(), answers: draft.answers, obstacle: draft.obstacle, outcome: draft.outcome, pace: draft.pace, deadline: draft.deadline || '' }, Copy); }
+    function suggestScreen() {
+      var meta = typeMeta(draft.type) || {};
+      var pv = preview();
+      var body = h('div', { class: 'pa-body' });
+      body.append(h('h1', { class: 'pa-title', tabindex: '-1' }, U.suggestTitle));
+      body.append(h('p', { class: 'pa-sub' }, U.suggestLead));
+
+      // the proposal card
+      body.append(h('div', { class: 'pa-propose' },
+        h('span', { class: 'pa-propose-ill' }, illu ? illu(meta.icon, 30) : null),
+        h('div', { class: 'pa-propose-body' },
+          h('b', { class: 'pa-propose-time' }, timeLabel(pv.totalWeeks)),
+          h('span', { class: 'pa-propose-sub' }, U.targetApprox + ': ' + fmtMonth(pv.targetDate) + ' · ' + pv.milestones.length + ' ' + U.stepsCount))));
+      if (pv.warning === 'tight') body.append(h('div', { class: 'pa-warn' }, U.warnTight));
+
+      // pace selector (live)
+      var paceRow = h('div', { class: 'pa-pace' });
+      (Copy.paces || []).forEach(function (pc) {
+        paceRow.append(h('button', { type: 'button', class: 'pa-pace-opt' + (draft.pace === pc.id ? ' on' : ''), onclick: function () { draft.pace = pc.id; paint(); } },
+          h('b', {}, pc.label), h('small', {}, pc.note)));
+      });
+      body.append(h('div', { class: 'pa-field' }, h('label', { class: 'pa-label' }, U.paceLabel), paceRow, h('p', { class: 'pa-hint' }, U.retune)));
+
+      // optional exact deadline
+      var hasD = !!draft.deadline;
+      var toggle = h('button', { type: 'button', class: 'pa-deadline-toggle' + (hasD ? ' on' : ''), onclick: function () { if (draft.deadline) { draft.deadline = ''; } else { draft.deadline = pv.targetDate; } paint(); } }, (hasD ? '✓ ' : '+ ') + U.haveDeadline);
+      body.append(h('div', { class: 'pa-field' }, toggle));
+      if (hasD) {
+        var di = h('input', { type: 'date', class: 'pa-input pa-date', min: todayISO(), value: draft.deadline });
+        di.addEventListener('change', function () { if (di.value && di.value >= todayISO()) { draft.deadline = di.value; paint(); } });
+        body.append(h('div', { class: 'pa-field' }, h('label', { class: 'pa-label' }, U.deadlineLabel), di));
+      }
+
+      return h('div', { class: 'pa-screen' }, topbar(meta.label || '', function () { view = 'quiz'; paint(); }),
+        body, h('div', { class: 'pa-foot' }, btn(U.buildNow, buildIt, 'plus-btn primary pa-primary')));
+    }
+    function buildIt() {
+      var path = preview();
       var rec = Store.create(path);
       if (toast) toast(U.created);
       try { window.MomentumStats && window.MomentumStats.track('path', 'create_' + draft.type); } catch (e) {}
       openId = rec.id; view = 'road'; paint();
     }
-    function showErr(err, msg) { if (err) { err.textContent = msg; err.hidden = false; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
 
     // ---------- roadmap ----------
     function roadScreen(id) {
       var p = Store.get(id);
       if (!p) { view = 'home'; return homeScreen(); }
-      var meta = typeMeta(p.type) || {}, pr = L.progress(p);
+      var meta = typeMeta(p.type) || {}, pr = L.progress(p), next = L.nextMilestone(p);
       var body = h('div', { class: 'pa-body' });
 
-      // header: goal + target + progress ring
       body.append(h('div', { class: 'pa-road-head' },
-        h('div', {}, h('h1', { class: 'pa-title', tabindex: '-1' }, meta.label || p.type),
-          h('p', { class: 'pa-road-target' }, 'יעד: ' + fmt(p.targetDate))),
+        h('div', { class: 'pa-road-head-txt' }, h('h1', { class: 'pa-title', tabindex: '-1' }, meta.label || p.type),
+          h('p', { class: 'pa-road-meta' }, timeLabel(p.totalWeeks || 1) + ' · ' + U.targetApprox + ' ' + fmtMonth(p.targetDate))),
         ring(pr.pct)));
       if (p.outcome) body.append(h('p', { class: 'pa-outcome' }, '״' + p.outcome + '״'));
+      if (next) body.append(nextActionCard(p, next, U.nextAction));
+      else body.append(h('div', { class: 'pa-hero pa-hero-done' }, h('b', { class: 'pa-hero-t' }, U.allDone)));
 
-      // WOOP plan line (if-then implementation intention)
       if (p.planLine) body.append(h('div', { class: 'pa-plan' }, h('b', {}, U.planLine + ' '), h('span', {}, p.planLine)));
-      if (p.warning === 'short') body.append(h('div', { class: 'pa-warn' }, U.warnShort));
 
-      // actions
       body.append(h('div', { class: 'pa-road-actions' },
         btn('📅 ' + U.allToCal, function () { downloadICS('my-path.ics', p.milestones); }, 'plus-btn pa-cal-all'),
-        btn(U.editTarget, function () { editTarget(p); }, 'plus-btn pa-mini'),
-        btn(U.deletePath, function () { if (confirm(U.deleteConfirm)) { Store.remove(p.id); view = 'home'; paint(); } }, 'plus-btn pa-mini pa-danger')));
-      body.append(h('p', { class: 'pa-hint pa-cal-note' }, U.calNote));
+        btn(U.editTarget, function () { retune(p); }, 'plus-btn pa-mini'),
+        btn(U.deletePath, function () { if (confirm(U.deleteConfirm)) { Store.remove(p.id); view = 'home'; openId = null; paint(); } }, 'plus-btn pa-mini pa-danger')));
 
-      // the timeline
       var tl = h('ol', { class: 'pa-tl' });
-      p.milestones.forEach(function (m, i) {
-        tl.append(milestoneItem(p, m, i, i === pr.done && !m.done));
-      });
+      p.milestones.forEach(function (m, i) { tl.append(milestoneItem(p, m, i, next && m.key === next.key)); });
       body.append(tl);
+      body.append(h('p', { class: 'pa-hint pa-cal-note' }, U.calNote));
 
       return h('div', { class: 'pa-screen pa-road' }, topbar(meta.label || '', function () { view = 'home'; openId = null; paint(); }), body);
     }
-
-    function ring(pct) {
-      var w = h('div', { class: 'pa-ring', role: 'img', 'aria-label': pct + '% ' + U.stepsDone });
-      var r = 26, c = 2 * Math.PI * r, off = c * (1 - pct / 100);
-      w.innerHTML = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="' + r + '" class="pa-ring-bg"/>' +
-        '<circle cx="32" cy="32" r="' + r + '" class="pa-ring-fg" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg>' +
-        '<b>' + pct + '%</b>';
-      return w;
-    }
-
     function milestoneItem(p, m, i, isNext) {
-      var li = h('li', { class: 'pa-step domain-' + (m.domain || 'life') + (m.done ? ' is-done' : '') + (isNext ? ' is-next' : '') });
-      var node = h('button', { type: 'button', class: 'pa-node', 'aria-pressed': String(!!m.done), 'aria-label': m.done ? U.done : U.markDone,
+      var li = h('li', { class: 'pa-step domain-' + (m.domain || 'life') + (m.done ? ' is-done' : '') + (isNext ? ' is-next' : '') + (i === p.milestones.length - 1 ? ' is-goal' : '') });
+      var node = h('button', { type: 'button', class: 'pa-node', 'aria-pressed': String(!!m.done), 'aria-label': m.done ? U.undo : U.markDone,
         onclick: function () { Store.setMilestoneDone(p.id, m.key, !m.done); paint(); } }, m.done ? '✓' : String(i + 1));
+      var row = h('div', { class: 'pa-step-row' });
+      if (m.go) row.append(btn((m.actionLabel || U.openTool) + ' ›', function () { openTool(m.go); }, 'plus-btn pa-step-go'));
+      if (m.url) row.append(h('a', { class: 'plus-btn pa-step-link', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official));
+      row.append(btn(U.toCal, function () { downloadICS('step-' + m.key + '.ics', [m]); }, 'plus-btn pa-step-cal'));
+      row.append(btn(m.done ? U.done + ' ✓' : U.markDone, function () { Store.setMilestoneDone(p.id, m.key, !m.done); paint(); }, 'plus-btn pa-step-do' + (m.done ? ' on' : '')));
       var card = h('div', { class: 'pa-step-card' },
-        h('div', { class: 'pa-step-top' }, h('span', { class: 'pa-step-date' }, fmt(m.date)), isNext ? h('span', { class: 'pa-step-badge' }, U.nextStep) : null),
-        h('b', { class: 'pa-step-t' }, m.title),
-        h('p', { class: 'pa-step-d' }, m.detail),
-        h('div', { class: 'pa-step-row' },
-          btn(m.done ? U.done + ' ✓' : U.markDone, function () { Store.setMilestoneDone(p.id, m.key, !m.done); paint(); }, 'plus-btn pa-step-do' + (m.done ? ' on' : '')),
-          btn(U.toCal, function () { downloadICS('step-' + m.key + '.ics', [m]); }, 'plus-btn pa-step-cal'),
-          m.url ? h('a', { class: 'plus-btn pa-step-link', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official) : null));
+        h('div', { class: 'pa-step-top' }, h('span', { class: 'pa-step-date' }, fmtMonth(m.date)), isNext ? h('span', { class: 'pa-step-badge' }, U.nextAction) : null),
+        h('b', { class: 'pa-step-t' }, m.title), h('p', { class: 'pa-step-d' }, m.detail), row);
       li.append(node, card);
       return li;
     }
-
-    function editTarget(p) {
-      var cur = p.targetDate;
-      var v = window.prompt(U.editTarget + ' (YYYY-MM-DD):', cur);
-      if (!v) return;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < todayISO()) { if (toast) toast(U.tooLate); return; }
-      // keep done flags, re-date the milestones to the new target
-      var rebuilt = L.buildPath({ type: p.type, today: todayISO(), targetDate: v, answers: p.answers, obstacle: p.obstacle, outcome: p.outcome }, Copy);
-      var doneKeys = {}; (p.milestones || []).forEach(function (m) { if (m.done) doneKeys[m.key] = true; });
-      rebuilt.milestones.forEach(function (m) { if (doneKeys[m.key]) m.done = true; });
-      Store.update(p.id, { targetDate: v, milestones: rebuilt.milestones, warning: rebuilt.warning });
+    function retune(p) {
+      // cycle pace relaxed→normal→focused, re-date, keep done flags
+      var order = (Copy.paces || []).map(function (x) { return x.id; });
+      var idx = order.indexOf(p.pace); var nextPace = order[(idx + 1) % order.length] || 'normal';
+      var rebuilt = L.buildPath({ type: p.type, today: todayISO(), answers: p.answers, obstacle: p.obstacle, outcome: p.outcome, pace: nextPace }, Copy);
+      var done = {}; (p.milestones || []).forEach(function (m) { if (m.done) done[m.key] = true; });
+      rebuilt.milestones.forEach(function (m) { if (done[m.key]) m.done = true; });
+      Store.update(p.id, { pace: nextPace, targetDate: rebuilt.targetDate, totalWeeks: rebuilt.totalWeeks, milestones: rebuilt.milestones, warning: rebuilt.warning });
+      if (toast) toast('קצב: ' + ((Copy.paces.filter(function (x) { return x.id === nextPace; })[0] || {}).label || ''));
       paint();
     }
 
-    return {
-      pages: { path: render },
-      heads: { path: { icon: 'map', title: ['My Path', 'המסלול שלי'] } }
-    };
+    return { pages: { path: render }, heads: { path: { icon: 'map', title: ['My Path', 'המסלול שלי'] } } };
   };
 })();

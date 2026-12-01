@@ -73,21 +73,38 @@ assert.equal(typeof api.pages.path, 'function', 'factory exposes pages.path');
 
 let root;
 step('empty state renders', () => { localStorage._d = {}; root = api.pages.path(); assert.ok(find(root, '.pa-empty'), 'empty screen present'); });
-step('CTA opens the goal picker', () => { const cta = byText(root, 'מסלול') || find(root, '.pa-primary'); cta.click(); assert.ok(find(root, '.pa-types'), 'type grid present'); });
-step('choosing a type opens the quiz', () => { const t = find(root, '.pa-type'); t.click(); assert.ok(find(root, '.pa-date'), 'date input present'); assert.ok(find(root, '.pa-cards'), 'option groups present'); });
-step('filling the quiz and building creates a roadmap', () => {
-  const date = find(root, '.pa-date'); date.value = '2027-06-01'; (date.handlers.change || []).forEach(fn => fn({}));
-  // pick the first option in every single-choice group (covers obstacle + situation Qs)
-  collect(root, '.pa-opt', []); const opts = []; collect(root, '.pa-opt', opts);
-  // choose one option per group: click the first opt of each .pa-cards group
+step('CTA opens the goal picker', () => { const cta = find(root, '.pa-primary'); cta.click(); assert.ok(find(root, '.pa-types'), 'type grid present'); });
+step('choosing a type opens the quiz', () => { const t = find(root, '.pa-type'); t.click(); assert.ok(find(root, '.pa-cards'), 'option groups present'); });
+step('answering single-choice groups then Next opens the suggestion', () => {
   const groups = []; collect(root, '.pa-cards', groups);
   groups.forEach(g => { const first = g.children.find(c => c.classList.contains('pa-opt')); if (first) first.click(); });
+  const next = byText(root, 'הבא'); assert.ok(next, 'Next button present'); next.click();
+  assert.ok(find(root, '.pa-propose'), 'proposal card present');
+  assert.ok(find(root, '.pa-pace'), 'pace selector present');
+});
+step('changing pace re-renders the proposal', () => {
+  const paceOpts = []; collect(root, '.pa-pace-opt', paceOpts); assert.ok(paceOpts.length >= 2);
+  paceOpts[0].click(); assert.ok(find(root, '.pa-propose'), 'still on suggestion after pace change');
+});
+step('toggling an exact deadline shows the date input', () => {
+  const t = find(root, '.pa-deadline-toggle'); t.click();
+  assert.ok(find(root, '.pa-date'), 'date input appears'); t.click && find(root, '.pa-deadline-toggle').click();
+});
+step('building creates the roadmap', () => {
   const build = byText(root, 'בנה'); assert.ok(build, 'build button present'); build.click();
-  assert.ok(find(root, '.pa-road') || find(root, '.pa-tl'), 'roadmap timeline present');
+  assert.ok(find(root, '.pa-road') && find(root, '.pa-tl'), 'roadmap timeline present');
+  assert.ok(find(root, '.pa-hero'), 'next-action hero present');
 });
 step('a path was stored', () => { assert.equal(window.TCPath.list().length, 1, 'one path saved'); });
+step('a step opens its tool (go action) without throwing', () => { const go = find(root, '.pa-step-go'); if (go) go.click(); });
 step('toggling a milestone node does not throw', () => { const node = find(root, '.pa-node'); node.click(); });
-step('home list renders the saved path', () => { root = api.pages.path(); assert.ok(find(root, '.pa-card'), 'path card present'); });
+step('home shows the next-action hero and the path card', () => { root = api.pages.path(); assert.ok(find(root, '.pa-card'), 'path card present'); assert.ok(find(root, '.pa-hero'), 'home next-action hero present'); });
+step('building a second goal keeps both (multiple goals at once)', () => {
+  find(root, '.pa-add').click(); find(root, '.pa-type').click();
+  const groups = []; collect(root, '.pa-cards', groups); groups.forEach(g => { const f = g.children.find(c => c.classList.contains('pa-opt')); if (f) f.click(); });
+  byText(root, 'הבא').click(); byText(root, 'בנה').click();
+  assert.equal(window.TCPath.list().length, 2, 'two goals stored side by side');
+});
 
 if (failed) { console.error('\nSMOKE FAILED: ' + failed + ' step(s)'); process.exit(1); }
 console.log('\nALL SMOKE STEPS PASSED');
