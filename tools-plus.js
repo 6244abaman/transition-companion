@@ -991,10 +991,46 @@
         const goalsLine = st.goals.map(goalLabel).join(' · ');
         const companionSeed = tr('Based on a short guide I did (', 'לפי שאלון קצר שעשיתי (') + (bits.join(', ') || goalsLine) + tr('). My goals: ', '). המטרות שלי: ') + goalsLine + tr('. Help me plan the next step.', '. תעזור לי לתכנן את הצעד הבא.');
         const companionTopic = st.goals.includes('money_order') || st.goals.includes('fast_money') ? 'money' : st.goals.includes('study') || st.goals.includes('bagrut_psy') ? 'study' : st.goals.includes('job') || st.goals.includes('business') ? 'career' : st.goals.includes('rest') || st.goals.includes('unsure') ? 'support' : 'career';
+        const G = st.goals;
+        // a warm, human read-back built only from what we learned — no invented facts.
+        const narrative = (() => {
+          const d = der(), parts = [];
+          const who = [];
+          const svc = p && {combat: tr('a combat soldier', 'לוחם'), support: tr('combat support', 'תומך לחימה'), other: tr('a soldier', 'חייל')}[p.service.type];
+          if (svc) who.push(svc);
+          const region = p && {north: tr('from the north', 'מהצפון'), south: tr('from the south', 'מהדרום'), haifa: tr('from the Haifa area', 'מאזור חיפה'), jerusalem: tr('from the Jerusalem area', 'מאזור ירושלים'), center: tr('from the center', 'מהמרכז'), tel_aviv: tr('from the Tel Aviv area', 'מאזור תל אביב'), judea_samaria: tr('from Judea & Samaria', 'מיו"ש')}[p.home.region];
+          if (region) who.push(region);
+          if (st.lone === 'yes') who.push(tr('a lone soldier', 'חייל בודד'));
+          let s = (firstName ? firstName + ', ' : '') + tr('I hear you', 'אני שומע אותך');
+          if (who.length) s += ' — ' + who.join(', ');
+          s += '. ';
+          const gl = G.map(goalLabel);
+          if (gl.length === 1) s += tr('You want: ', 'מה שחשוב לך עכשיו: ') + gl[0] + '. ';
+          else if (gl.length > 1) s += tr('On your mind: ', 'על הדעת שלך: ') + gl.slice(0, -1).join(', ') + tr(' and ', ' ו') + gl[gl.length - 1] + '. ';
+          if (st.periphery === 'yes') s += tr('Living in the periphery opens extra scholarships and grants for you. ', 'המגורים בפריפריה פותחים לך מלגות ומענקים נוספים. ');
+          if (a.timeline === 'now') s += tr('You want to start now — so let\'s line up the first moves. ', 'בא לך להתחיל עכשיו — אז בוא נסדר את הצעדים הראשונים. ');
+          return s.trim();
+        })();
+        // cross-goal insights — how one goal helps another (the deposit's approved uses, etc.).
+        const insights = [];
+        const has = k => G.includes(k);
+        const depositGoal = has('study') || has('bagrut_psy') || has('driving') || has('business') || has('own_place') || has('marriage');
+        if (depositGoal && (has('money_order') || has('big_trip') || has('fast_money'))) insights.push(tr('Your deposit can fund studies, training, driving, a business, a home or a wedding — using it for a goal eases the money side.', 'הפיקדון שלך יכול לממן לימודים, הכשרה, נהיגה, עסק, דירה או חתונה — לממש אותו למטרה מקל על הצד הכספי.'));
+        if (has('study') && has('job')) insights.push(tr('You can start working in the field while you study — many do both.', 'אפשר להתחיל לעבוד בתחום תוך כדי הלימודים — הרבה עושים את שניהם.'));
+        if (has('big_trip') && has('fast_money')) insights.push(tr('Grant-earning work before you fly can fund the trip — without touching the deposit.', 'עבודה שמזכה במענק לפני הטיסה יכולה לממן את הטיול — בלי לגעת בפיקדון.'));
+        if (st.periphery === 'yes' && (has('study') || has('bagrut_psy'))) insights.push(tr('As a periphery student you qualify for extra scholarships — check "What fits me".', 'כסטודנט מהפריפריה מגיעות לך מלגות נוספות — בדוק ב"מה מתאים לי".'));
+        if (st.lone === 'yes' && has('own_place')) insights.push(tr('As a lone soldier renting, extra rent help may apply.', 'כחייל בודד בשכירות, ייתכן סיוע נוסף בשכר דירה.'));
+        if (has('money_order') && a['money.income'] === 'none') insights.push(tr('With no income now, check a National Insurance exemption and unemployment first.', 'כשאין הכנסה כרגע, קודם בדוק פטור מביטוח לאומי ואבטלה.'));
+        // urgency — time-sensitive rights worth doing first.
+        const urgent = [];
+        try { const d = der(); if (d && d.maybe) { if (d.maybe.niExemption) urgent.push(tr('National Insurance exemption — short window', 'פטור מביטוח לאומי — חלון קצר')); if (d.maybe.arnona) urgent.push(tr('Arnona discount — first months only', 'הנחת ארנונה — רק בחודשים הראשונים')); } } catch (_) {}
         box.replaceChildren(section((firstName ? firstName + ', ' : '') + tr('here\'s your personal plan', 'הנה התוכנית האישית שלך'),
+          h('p', {class: 'gd-narrative'}, narrative),
           h('p', {class: 'plus-pill'}, tr('Built from what you told me', 'נבנה ממה שסיפרת') + (bits.length ? ' (' + bits.join(', ') + ')' : '') + tr('. Everything stays on your device.', '. הכל נשאר במכשיר שלך.')),
+          urgent.length ? h('p', {class: 'gd-urgent'}, '⏳ ' + tr('Time-sensitive: ', 'דחוף מבחינת זמן: ') + urgent.join(' · ')) : null,
           goalsLine ? h('p', {class: 'plus-muted gd-goals'}, tr('Your goals: ', 'המטרות שלך: ') + goalsLine) : null,
           (() => { const grid = h('div', {class: 'plus-kits'}); cards.forEach(c => grid.append(planCard(c))); return grid; })(),
+          insights.length ? section(tr('How your goals connect', 'איך המטרות שלך מתחברות'), h('ul', {class: 'plus-list gd-insights'}, insights.map(x => h('li', {}, x)))) : null,
           h('div', {class: 'plus-row'},
             btn(tr('Change my goals', 'לשנות מטרות'), () => { st.editingGoals = true; paint(); }, 'plus-link'),
             btn(tr('Start over', 'להתחיל מחדש'), () => { st.status = ''; st.goals = []; st.answers = {}; st.periphery = ''; st.lone = ''; st.editingGoals = false; st.note = ''; paint(); }, 'plus-link'),

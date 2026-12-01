@@ -517,3 +517,7 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .gd-prog { height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:2px 0 6px; }
 .gd-prog span { display:block;height:100%;background:var(--plus-accent);border-radius:99px;transition:width .25s ease; }
 .gd-step { font-size:12px;color:var(--ink-2);margin:0 0 6px; }
+/* guidance narrative + insights + urgency */
+.gd-narrative { font-size:14.5px;line-height:1.55;color:var(--ink);margin:2px 0 8px; }
+.gd-urgent { font-size:13px;color:#8a4b00;background:rgba(214,158,46,.12);border-radius:10px;padding:8px 10px;margin:2px 0 6px; }
+.gd-insights li { margin:4px 0;font-size:13px; }
