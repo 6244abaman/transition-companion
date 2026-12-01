@@ -491,6 +491,22 @@
     return { status: 'check', reason: reasonText };
   }
 
+  // which benefit categories matter for each goal the person chose — used to
+  // order matches so goal-relevant help comes first (goals <-> benefits sync).
+  var GOAL_CATS = {
+    study: ['scholarship', 'study', 'course'], bagrut_psy: ['study', 'scholarship', 'course'],
+    job: ['work', 'course'], fast_money: ['money', 'work'], big_trip: ['money', 'tax'],
+    business: ['work', 'money'], driving: ['money'], own_place: ['housing', 'money'],
+    money_order: ['money', 'tax', 'support'], marriage: ['money', 'housing'],
+    rest: ['support', 'health'], unsure: ['work', 'study', 'support']
+  };
+  function goalBoost(e, p) {
+    var goals = (p && p.goals && p.goals.selected) || [];
+    if (!goals.length) return 0;
+    var cats = {};
+    goals.forEach(function (g) { (GOAL_CATS[g] || []).forEach(function (c) { cats[c] = true; }); });
+    return cats[e.cat] ? 1 : 0;
+  }
   function match() {
     var p = null, d = {};
     try { p = root.TCProfile ? root.TCProfile.get() : null; } catch (e) {}
@@ -498,9 +514,13 @@
     var fits = [], check = [];
     ITEMS.forEach(function (e) {
       var r = matchOne(e, p, d);
-      if (r.status === 'fit') fits.push({ item: e, reason: r.reason });
-      else if (r.status === 'check') check.push({ item: e, reason: r.reason });
+      if (r.status === 'fit') fits.push({ item: e, reason: r.reason, boost: goalBoost(e, p) });
+      else if (r.status === 'check') check.push({ item: e, reason: r.reason, boost: goalBoost(e, p) });
     });
+    // stable sort: goal-relevant benefits first, order otherwise preserved.
+    var byBoost = function (a, b) { return b.boost - a.boost; };
+    fits = fits.map(function (x, i) { x._i = i; return x; }).sort(function (a, b) { return byBoost(a, b) || a._i - b._i; });
+    check = check.map(function (x, i) { x._i = i; return x; }).sort(function (a, b) { return byBoost(a, b) || a._i - b._i; });
     return { fits: fits, check: check, total: ITEMS.length };
   }
 
