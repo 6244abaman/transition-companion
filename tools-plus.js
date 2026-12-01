@@ -890,16 +890,22 @@
         if (g === 'fast_money') {
           Q.push({id: 'fm.state', q: tr('Grant-earning work — where are you?', 'עבודה שמזכה במענק — איפה אתה?'), opts: [[tr('Already doing it', 'כבר עובד בזה'), 'working'], [tr('Want to start', 'רוצה להתחיל'), 'start'], [tr('Don\'t know what counts', 'לא יודע מה נחשב'), 'what']]});
           if (a['fm.state'] === 'start' || a['fm.state'] === 'what') Q.push({id: 'fm.area', q: tr('What kind of work suits you now?', 'איזו עבודה מתאימה לך עכשיו?'), opts: [[tr('Farming / outdoors', 'חקלאות / שטח'), 'agri'], [tr('Hotels / tourism', 'מלונאות / תיירות'), 'hotel'], [tr('Building / factory', 'בנייה / מפעל'), 'build'], [tr('Open to anything', 'פתוח להכול'), 'any']]});
+          if (a['fm.area']) Q.push({id: 'fm.when', q: tr('When can you start?', 'מתי תוכל להתחיל?'), opts: [[tr('Right away', 'מיד'), 'now'], [tr('In a month or two', 'בחודש-חודשיים'), 'soon'], [tr('Later', 'בהמשך'), 'later']]});
         }
         if (g === 'big_trip') {
           Q.push({id: 'trip.when', q: tr('When are you thinking of flying?', 'מתי אתה חושב לטוס?'), opts: [[tr('Within months', 'בחודשים הקרובים'), 'soon'], [tr('Later this year', 'בהמשך השנה'), 'later'], [tr('Not sure', 'עדיין לא בטוח'), 'unsure']]});
           Q.push({id: 'trip.fund', q: tr('How will you fund it?', 'איך תממן אותו?'), opts: [[tr('Work beforehand', 'אעבוד לפני'), 'work'], [tr('From the grant', 'מהמענק'), 'grant'], [tr('Not figured out', 'עוד לא סגור'), 'unsure']]});
+          if (a['trip.fund'] === 'work') Q.push({id: 'trip.saved', q: tr('Started saving for it?', 'התחלת לחסוך לזה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not yet', 'עדיין לא'), 'no']]});
         }
         if (g === 'business') {
           Q.push({id: 'biz.stage', q: tr('Where is the business?', 'איפה העסק עומד?'), opts: [[tr('Just an idea', 'רעיון בלבד'), 'idea'], [tr('I have a plan', 'יש לי תוכנית'), 'plan'], [tr('Already started', 'כבר התחלתי'), 'started']]});
           Q.push({id: 'biz.need', q: tr('What\'s the biggest need?', 'מה הצורך הכי גדול?'), opts: [[tr('Money / funding', 'כסף / מימון'), 'money'], [tr('Know-how / guidance', 'ידע / ליווי'), 'know'], [tr('Customers', 'לקוחות'), 'customers']]});
+          if (a['biz.need'] === 'money') Q.push({id: 'biz.fund', q: tr('Where would the funding come from?', 'מאיפה המימון יבוא?'), opts: [[tr('My deposit', 'מהפיקדון שלי'), 'deposit'], [tr('A loan', 'הלוואה'), 'loan'], [tr('Not sure', 'עדיין לא יודע'), 'unsure']]});
         }
-        if (g === 'driving') Q.push({id: 'drive.stage', q: tr('Driving licence — where are you?', 'רישיון נהיגה — איפה אתה?'), opts: [[tr('Not started', 'עדיין לא התחלתי'), 'no'], [tr('Mid-lessons', 'באמצע שיעורים'), 'mid'], [tr('Need funding help', 'צריך עזרה במימון'), 'fund']]});
+        if (g === 'driving') {
+          Q.push({id: 'drive.stage', q: tr('Driving licence — where are you?', 'רישיון נהיגה — איפה אתה?'), opts: [[tr('Not started', 'עדיין לא התחלתי'), 'no'], [tr('Mid-lessons', 'באמצע שיעורים'), 'mid'], [tr('Need funding help', 'צריך עזרה במימון'), 'fund']]});
+          if (a['drive.stage']) Q.push({id: 'drive.deposit', q: tr('Know the deposit can pay for lessons?', 'ידעת שהפיקדון יכול לממן שיעורים?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No, good to know', 'לא, טוב לדעת'), 'no']]});
+        }
         if (g === 'own_place' && !(p && p.living.type === 'own')) {
           Q.push({id: 'place.mode', q: tr('A place — rent or buy?', 'דירה — שכירות או קנייה?'), opts: [[tr('Rent', 'שכירות'), 'rent'], [tr('Buy', 'קנייה'), 'buy'], [tr('Not sure', 'עדיין לא יודע'), 'unsure']]});
           Q.push({id: 'place.who', q: tr('With whom?', 'עם מי?'), opts: [[tr('On my own', 'לבד'), 'solo'], [tr('With roommates', 'עם שותפים'), 'roommates'], [tr('With a partner', 'עם בן/בת זוג'), 'partner']]});
@@ -920,6 +926,8 @@
         if (g === 'money_order') {
           Q.push({id: 'money.issue', q: tr('What\'s the money issue?', 'מה העניין עם הכסף?'), opts: [[tr('Pressure / running out', 'לחץ / נגמר'), 'tight'], [tr('Debt / overdraft', 'חוב / אוברדרפט'), 'debt'], [tr('Just want order', 'סתם רוצה סדר'), 'order']]});
           Q.push({id: 'money.income', q: tr('Any income right now?', 'יש לך הכנסה כרגע?'), opts: [[tr('Yes, steady', 'כן, קבועה'), 'steady'], [tr('A bit / irregular', 'קצת / לא קבועה'), 'some'], [tr('None right now', 'אין כרגע'), 'none']]});
+          if (a['money.issue'] === 'debt') Q.push({id: 'money.debt', q: tr('Does the debt feel manageable?', 'החוב מרגיש בשליטה?'), opts: [[tr('More or less', 'פחות או יותר'), 'ok'], [tr('Not really', 'לא ממש'), 'no'], [tr('No idea where to start', 'אין לי מושג מאיפה להתחיל'), 'lost']]});
+          if (a['money.issue'] === 'tight' || a['money.income'] === 'none') Q.push({id: 'money.grant_in', q: tr('Did your discharge grant arrive yet?', 'מענק השחרור כבר נכנס?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not yet', 'עדיין לא'), 'no'], [tr('Don\'t know', 'לא יודע'), 'unknown']]});
         }
         if (g === 'marriage') Q.push({id: 'marry.when', q: tr('When\'s the wedding?', 'מתי החתונה?'), opts: [[tr('This year', 'השנה'), 'soon'], [tr('Next year or so', 'בשנה הקרובה'), 'later'], [tr('Just starting to plan', 'רק מתחילים לתכנן'), 'early']]});
         if (g === 'rest') Q.push({id: 'rest.why', q: tr('This "rest" — where does it come from?', 'ה"לנוח" הזה — מאיפה זה בא?'), opts: [[tr('Just tired, I earned it', 'פשוט עייף, מגיע לי'), 'tired'], [tr('A bit low', 'קצת ברוח נמוכה'), 'low'], [tr('Everything feels like a lot', 'הכול מציף'), 'over']]});
@@ -931,7 +939,13 @@
         const p = prof();
         if (!st.status) return {id: 'status', q: tr('Where are you right now?', 'איפה אתה עכשיו?'), opts: [[tr('Before discharge', 'לפני שחרור'), 'pre'], [tr('Discharged recently', 'השתחררתי לאחרונה'), 'recent'], [tr('Discharged a while ago', 'השתחררתי מזמן'), 'past'], [tr('In the reserves', 'במילואים'), 'reserve']]};
         if (!st.goals.length || st.editingGoals) return {id: 'goals', multi: true, q: tr('What do you want to do? Pick as many as you like.', 'מה בא לך לעשות? אפשר לבחור כמה שתרצה.'), opts: GOAL_OPTS};
-        for (const g of st.goals) { const qs = questionsFor(g, p, st.answers); for (const qq of qs) if (!(qq.id in st.answers)) return Object.assign({goal: g}, qq); }
+        // keep it tailored but never overwhelming: cap the goal-deepening questions
+        // (onboarding already asked 12). The most relevant branches, for the chosen
+        // goals in order, come first; after the cap we move to the plan.
+        const DEEP_CAP = 10;
+        if (Object.keys(st.answers).length < DEEP_CAP) {
+          for (const g of st.goals) { const qs = questionsFor(g, p, st.answers); for (const qq of qs) if (!(qq.id in st.answers)) return Object.assign({goal: g}, qq); }
+        }
         if (!('timeline' in st.answers)) return {id: 'timeline', q: tr('When do you want to get moving on this?', 'מתי בא לך להתחיל לזוז על זה?'), opts: [[tr('Now', 'עכשיו'), 'now'], [tr('In a month or two', 'בחודש-חודשיים'), 'soon'], [tr('Later', 'בהמשך'), 'later'], [tr('Not sure', 'עוד לא בטוח'), 'unsure']]};
         if (!st.periphery) return {id: 'periphery', q: tr('Do you live in a periphery / national-priority area?', 'אתה גר באזור פריפריה / עדיפות לאומית?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no'], [tr('Not sure', 'לא בטוח'), 'na']]};
         if (!st.lone) return {id: 'lone', q: tr('Were you a lone soldier?', 'היית חייל בודד?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]};
@@ -1034,7 +1048,11 @@
           if (a['place.mode'] === 'rent' && PAGES.apartment) page(2, 'house', 'apartment', tr('Renting checklist', 'צ\'קליסט שכירות'), a['rent.guarantee'] === 'no' ? tr('Contract, guarantor, deposit — what to prepare', 'חוזה, ערב, פיקדון — מה להכין') : tr('Contract and what to check', 'חוזה ומה לבדוק'), tr('Open', 'פתח'));
           else if (PAGES.apartment) page(5, 'house', 'apartment', tr('Housing checklist', 'צ\'קליסט דיור'), tr('What to check and prepare', 'מה לבדוק ולהכין'), tr('Open', 'פתח'));
         }
-        if (g === 'money_order') { page(2, 'calc', 'budgetplan', tr('Monthly budget', 'תקציב חודשי'), a['money.issue'] === 'debt' ? tr('Map the debt and a way out', 'למפות את החוב ודרך החוצה') : tr('See if your month balances', 'לראות אם החודש מתאזן'), tr('Open', 'פתח')); page(3, 'banknote', 'total', tr('What I\'m entitled to', 'מה מגיע לי'), tr('Grant, deposit, tax, exemptions', 'מענק, פיקדון, מס, פטורים'), tr('Open', 'פתח')); if (a['money.issue'] === 'debt' || a['money.income'] === 'none') link(4, 'lifebuoy', 'https://www.paamonim.org', tr('Free financial coaching', 'ליווי כלכלי חינמי'), tr('Paamonim: a plan to clear debt, at no cost', 'פעמונים: תוכנית לצאת מחובות, בחינם'), tr('Open', 'פתח')); }
+        if (g === 'money_order') {
+          page(2, 'calc', 'budgetplan', tr('Monthly budget', 'תקציב חודשי'), a['money.issue'] === 'debt' ? tr('Map the debt and a way out', 'למפות את החוב ודרך החוצה') : tr('See if your month balances', 'לראות אם החודש מתאזן'), tr('Open', 'פתח'));
+          page(a['money.grant_in'] === 'no' || a['money.grant_in'] === 'unknown' ? 1.6 : 3, 'banknote', 'total', a['money.grant_in'] === 'no' ? tr('Where\'s my grant?', 'איפה המענק שלי?') : tr('What I\'m entitled to', 'מה מגיע לי'), a['money.grant_in'] === 'no' ? tr('The grant usually arrives within ~2 months — check it', 'המענק בדרך כלל נכנס תוך כחודשיים — בדוק') : tr('Grant, deposit, tax, exemptions', 'מענק, פיקדון, מס, פטורים'), tr('Open', 'פתח'));
+          if (a['money.issue'] === 'debt' || a['money.income'] === 'none' || a['money.debt'] === 'no' || a['money.debt'] === 'lost') link(a['money.debt'] === 'lost' ? 1.7 : 4, 'lifebuoy', 'https://www.paamonim.org', tr('Free financial coaching', 'ליווי כלכלי חינמי'), tr('Paamonim: a plan to clear debt, at no cost', 'פעמונים: תוכנית לצאת מחובות, בחינם'), tr('Open', 'פתח'));
+        }
         if (g === 'marriage') { page(3, 'banknote', 'total', tr('The deposit funds a wedding', 'הפיקדון מממן חתונה'), tr('Marriage is an approved use', 'נישואין הם מטרה מאושרת'), tr('Open', 'פתח')); page(5, 'calc', 'budgetplan', tr('Plan the budget', 'לתכנן תקציב'), tr('Set a number and save toward it', 'לקבוע סכום ולחסוך אליו'), tr('Plan', 'תכנן')); }
         if (g === 'rest') {
           if (a['rest.why'] === 'over' || a['rest.why'] === 'low') talk(2, 'talk', tr('Talk to the companion', 'לדבר עם המלווה'), tr('No pressure — just someone to listen and help you breathe', 'בלי לחץ — מישהו שיקשיב ויעזור לך לנשום'), tr('Start talking', 'להתחיל שיחה'), 'support', tr('Things feel like a lot right now after discharge. I just want to talk it through.', 'הכול מרגיש הרבה עכשיו אחרי השחרור. בא לי פשוט לדבר על זה.'));
