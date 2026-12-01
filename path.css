@@ -343,3 +343,30 @@ html[data-theme="dark"] .split-grant .tcp-split-amt { color: #a7c988; }
 .tcp-split-from { font-weight: 700; }
 .tcp-pot-est { font-family: Heebo, sans-serif; font-size: .6rem; font-weight: 700; color: var(--ink-2, #5b6560); margin-inline-start: 5px; vertical-align: middle; }
 .tcp-est-note { margin-top: 2px; }
+
+/* ---------- next-level polish ---------- */
+/* overall momentum card (home) */
+.tcp-momentum-card { display: flex; align-items: center; gap: 14px; margin: -4px 0 2px; padding: 14px 16px; border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--plus-accent) 9%, var(--tcp-surface)), var(--tcp-surface) 72%);
+  border: 1.5px solid color-mix(in srgb, var(--plus-accent) 20%, var(--tcp-line)); box-shadow: 0 14px 34px -28px rgba(23,92,79,.6); }
+.tcp-momentum-card .tcp-ring { width: 54px; height: 54px; } .tcp-momentum-card .tcp-ring svg { width: 54px; height: 54px; }
+.tcp-momentum-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tcp-momentum-txt b { font-size: 1.04rem; color: var(--ink, #17201B); line-height: 1.3; }
+.tcp-momentum-txt span { font-size: .86rem; color: var(--ink-2, #5b6560); font-weight: 600; }
+.tcp-momentum-card.tcp-all { background: linear-gradient(135deg, color-mix(in srgb, var(--tcp-amber-2) 20%, var(--tcp-surface)), var(--tcp-surface) 68%);
+  border-color: color-mix(in srgb, var(--tcp-amber) 36%, var(--tcp-line)); }
+.tcp-momentum-card.tcp-all .tcp-ring-fg { stroke: var(--tcp-amber); }
+.tcp-momentum-card.tcp-all .tcp-ring b { color: var(--tcp-amber-ink); }
+
+/* completion celebration (roadmap all-done hero) */
+.tcp-hero-done { background: linear-gradient(135deg, color-mix(in srgb, var(--tcp-amber-2) 26%, var(--tcp-surface)), var(--tcp-surface) 64%);
+  border-color: color-mix(in srgb, var(--tcp-amber) 42%, var(--tcp-line)); padding: 24px 18px; gap: 6px; }
+.tcp-hero-done .tcp-hero-t { font-size: 1.5rem; }
+.tcp-hero-done::after { content: '🎉'; font-size: 1.6rem; margin-top: 4px; animation: tcp-pop .5s var(--tcp-ease) .15s both; }
+
+/* premium card depth on home goal cards */
+.tcp-card { box-shadow: 0 2px 10px -6px rgba(23,32,27,.12); }
+.tcp-card-ill { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--plus-accent) 8%, transparent); }
+
+/* empty-state: a touch more presence */
+.tcp-empty .tcp-lead { max-width: 30rem; }

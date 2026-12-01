@@ -197,9 +197,16 @@
       var wrap = h('div', { class: 'tcp-screen' },
         h('div', { class: 'tcp-home-head' }, h('h1', { class: 'tcp-title', tabindex: '-1' }, U.navTitle),
           btn('+ ' + U.addCta, startPick, 'plus-btn tcp-add')));
-      // momentum across all goals
+      // momentum across all goals — a visual progress card, not just a line
       var tot = 0, dn = 0; paths.forEach(function (p) { var pr = L.progress(p); tot += pr.total; dn += pr.done; });
-      if (tot) wrap.append(h('p', { class: 'tcp-momentum' + (dn >= tot ? ' tcp-all' : '') }, dn >= tot ? U.momentumDone : U.momentum.replace('{d}', dn).replace('{t}', tot)));
+      if (tot) {
+        var pct = Math.round(dn / tot * 100), allDone = dn >= tot;
+        wrap.append(h('div', { class: 'tcp-momentum-card' + (allDone ? ' tcp-all' : '') },
+          ring(pct),
+          h('div', { class: 'tcp-momentum-txt' },
+            h('b', {}, allDone ? U.momentumDone : U.momentum.replace('{d}', dn).replace('{t}', tot)),
+            h('span', {}, allDone ? greet('כל הכבוד על הדרך 🎉') : (paths.length + (paths.length === 1 ? ' מטרה פעילה' : ' מטרות פעילות'))))));
+      }
       // the single most urgent next step across every goal
       var urgent = null;
       paths.forEach(function (p) { var n = L.nextMilestone(p); if (n && (!urgent || n.date < urgent.m.date)) urgent = { p: p, m: n }; });
