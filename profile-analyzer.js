@@ -161,27 +161,27 @@
       const paintActs = () => list.replaceChildren(...p.military.activities.map((a, i) => h('div', {class: 'pa-act'},
         h('div', {class: 'pa-act-top'}, txt(a.name, tr('Activity or responsibility (e.g. running the duty roster)', 'פעילות או אחריות (למשל: סידור עבודה ותורנויות)'), v => { a.name = v; MP.write(p); }),
           h('button', {type: 'button', class: 'pa-del', 'aria-label': tr('Remove this activity', 'להסיר את הפעילות'), onclick: () => { p.military.activities.splice(i, 1); MP.write(p); paintActs(); }}, '✕')),
-        h('div', {class: 'pa-rate'}, h('small', {}, tr('How good were you at it? 1–7', 'כמה טוב היית בזה? 1–7')),
+        h('div', {class: 'pa-rate'}, h('small', {}, tr('How good were you at it? (1 = not at all, 7 = excellent)', 'כמה טוב היית בזה? (1 = בכלל לא, 7 = מצוין)')),
           h('div', {class: 'pa-scale', role: 'radiogroup'}, [1, 2, 3, 4, 5, 6, 7].map(n => h('button', {type: 'button', role: 'radio', 'aria-checked': String(Number(a.rating) === n), class: Number(a.rating) === n ? 'on' : '', onclick: () => { a.rating = n; MP.write(p); paintActs(); }}, String(n))))),
         txt(a.what, tr('What did you actually do? One or two sentences, in your words', 'מה עשית בפועל? משפט-שניים, במילים שלך'), v => { a.what = v; MP.write(p); }, 2),
         h('small', {class: 'pa-sub'}, tr('Skills it built (tap)', 'כישורים שזה פיתח (לבחור)')),
         chipSet(skillChoices, a.skills || [], id => { a.skills = (a.skills || []).includes(id) ? a.skills.filter(x => x !== id) : [...(a.skills || []), id]; MP.write(p); paintActs(); }))));
       paintActs();
       return [h('label', {class: 'pa-field'}, h('b', {}, tr('Your roles in service', 'התפקידים שלך בשירות')), txt(p.military.roles, tr('e.g. Combat soldier, then team leader', 'למשל: לוחם, אחר כך ראש צוות'), v => { p.military.roles = v; MP.write(p); })),
-        h('b', {class: 'pa-h'}, tr('Activities, rate each one', 'פעילויות, לדרג כל אחת')), list,
+        h('b', {class: 'pa-h'}, tr('What did you do in service? Add each activity and rate it', 'מה עשית בשירות? מוסיפים כל פעילות ומדרגים אותה')), list,
         btn(tr('+ Add an activity', '+ להוסיף פעילות'), () => { p.military.activities.push({name: '', rating: 0, what: '', skills: []}); MP.write(p); paintActs(); }, 'plus-btn')];
     }
     function schoolForm(p) {
       const re = () => paint();
       return [h('b', {class: 'pa-h'}, tr('Subjects you liked', 'מקצועות שאהבת')), chipSet(SUBJECTS, p.school.liked, id => { p.school.liked = p.school.liked.includes(id) ? p.school.liked.filter(x => x !== id) : [...p.school.liked, id]; MP.write(p); re(); }),
-        h('label', {class: 'pa-field'}, h('b', {}, tr('Where did you stand out?', 'במה בלטת?')), txt(p.school.stoodOut, tr('A subject, a project, a role in class…', 'מקצוע, פרויקט, תפקיד בכיתה…'), v => { p.school.stoodOut = v; MP.write(p); })),
+        h('label', {class: 'pa-field'}, h('b', {}, tr('Where did you stand out at school?', 'במה בלטת בבית הספר?')), txt(p.school.stoodOut, tr('A subject, a project, a role in class…', 'מקצוע, פרויקט, תפקיד בכיתה…'), v => { p.school.stoodOut = v; MP.write(p); })),
         h('label', {class: 'pa-field'}, h('b', {}, tr('Activities (youth movement, volunteering, sport…)', 'פעילויות (תנועת נוער, התנדבות, ספורט…)')), txt(p.school.activities, '', v => { p.school.activities = v; MP.write(p); }, 2))];
     }
     function feedbackForm(p) {
       const list = h('div', {class: 'pa-acts'});
       const paintFb = () => list.replaceChildren(...p.feedback.map((f, i) => h('div', {class: 'pa-act'},
         h('div', {class: 'pa-act-top'}, chipSet([['friend', 'Friend', 'חבר'], ['family', 'Family', 'משפחה'], ['commander', 'Commander', 'מפקד'], ['other', 'Other', 'אחר']], [f.from], id => { f.from = id; MP.write(p); paintFb(); }), h('button', {type: 'button', class: 'pa-del', 'aria-label': tr('Remove this feedback', 'להסיר את המשוב'), onclick: () => { p.feedback.splice(i, 1); MP.write(p); paintFb(); }}, '✕')),
-        txt(f.text, tr('What did they say about you? (their words if you remember)', 'מה הם אמרו עליך? (במילים שלהם אם את/ה זוכר/ת)'), v => { f.text = v; MP.write(p); }, 2))));
+        txt(f.text, tr('What did they say about you? (their words if you remember)', 'מה הם אמרו עליך? (במילים שלהם, אם זוכרים)'), v => { f.text = v; MP.write(p); }, 2))));
       paintFb();
       return [h('p', {class: 'plus-muted'}, tr('Optional. Often others see strengths we take for granted.', 'לא חובה. לפעמים אחרים רואים חוזקות שאנחנו לוקחים כמובנות מאליהן.')), list,
         btn(tr('+ Add a remark', '+ להוסיף משפט'), () => { p.feedback.push({from: 'friend', text: ''}); MP.write(p); paintFb(); }, 'plus-btn')];
@@ -189,15 +189,15 @@
     function selfForm(p) {
       const re = () => paint();
       return [h('b', {class: 'pa-h'}, tr('Your strengths (pick up to 5)', 'החוזקות שלך (עד 5)')), chipSet(skillChoices, p.self.strengths, id => { const s = p.self.strengths; p.self.strengths = s.includes(id) ? s.filter(x => x !== id) : s.length >= 5 ? s : [...s, id]; MP.write(p); re(); }),
-        h('b', {class: 'pa-h'}, tr('You work best…', 'את/ה עובד/ת הכי טוב…')), chipSet(WORKSTYLE, [p.self.workStyle], id => { p.self.workStyle = p.self.workStyle === id ? '' : id; MP.write(p); re(); }),
-        h('b', {class: 'pa-h'}, tr('You learn best…', 'את/ה לומד/ת הכי טוב…')), chipSet(LEARN, [p.self.learnStyle], id => { p.self.learnStyle = p.self.learnStyle === id ? '' : id; MP.write(p); re(); }),
-        h('b', {class: 'pa-h'}, tr('Where you feel good working', 'איפה טוב לך לעבוד')), chipSet(ENV, p.self.environment, id => { const e = p.self.environment; p.self.environment = e.includes(id) ? e.filter(x => x !== id) : [...e, id]; MP.write(p); re(); })];
+        h('b', {class: 'pa-h'}, tr('How do you work best?', 'איך הכי טוב לך לעבוד?')), chipSet(WORKSTYLE, [p.self.workStyle], id => { p.self.workStyle = p.self.workStyle === id ? '' : id; MP.write(p); re(); }),
+        h('b', {class: 'pa-h'}, tr('How do you learn best?', 'איך הכי קל לך ללמוד?')), chipSet(LEARN, [p.self.learnStyle], id => { p.self.learnStyle = p.self.learnStyle === id ? '' : id; MP.write(p); re(); }),
+        h('b', {class: 'pa-h'}, tr('Where do you feel good working?', 'באיזה מקום טוב לך לעבוד?')), chipSet(ENV, p.self.environment, id => { const e = p.self.environment; p.self.environment = e.includes(id) ? e.filter(x => x !== id) : [...e, id]; MP.write(p); re(); })];
     }
     function deepForm(p) {
       const re = () => paint();
       return [h('b', {class: 'pa-h'}, tr('What matters to you in work (up to 3)', 'מה חשוב לך בעבודה (עד 3)')), chipSet(VALUES, p.deep.values, id => { const v = p.deep.values; p.deep.values = v.includes(id) ? v.filter(x => x !== id) : v.length >= 3 ? v : [...v, id]; MP.write(p); re(); }),
-        h('b', {class: 'pa-h'}, tr('Pace', 'קצב')), chipSet([['calm', 'Calm and steady', 'רגוע ויציב'], ['fast', 'Fast and changing', 'מהיר ומשתנה']], [p.deep.pace], id => { p.deep.pace = p.deep.pace === id ? '' : id; MP.write(p); re(); }),
-        h('b', {class: 'pa-h'}, tr('Structure', 'מבנה')), chipSet([['clear', 'Clear instructions', 'הוראות ברורות'], ['flexible', 'Freedom to decide', 'חופש להחליט']], [p.deep.structure], id => { p.deep.structure = p.deep.structure === id ? '' : id; MP.write(p); re(); })];
+        h('b', {class: 'pa-h'}, tr('What work pace suits you?', 'איזה קצב עבודה מתאים לך?')), chipSet([['calm', 'Calm and steady', 'רגוע ויציב'], ['fast', 'Fast and changing', 'מהיר ומשתנה']], [p.deep.pace], id => { p.deep.pace = p.deep.pace === id ? '' : id; MP.write(p); re(); }),
+        h('b', {class: 'pa-h'}, tr('Do you prefer clear instructions or freedom?', 'מה מתאים לך יותר: הוראות ברורות או חופש להחליט לבד?')), chipSet([['clear', 'Clear instructions', 'הוראות ברורות'], ['flexible', 'Freedom to decide', 'חופש להחליט']], [p.deep.structure], id => { p.deep.structure = p.deep.structure === id ? '' : id; MP.write(p); re(); })];
     }
 
     function aboutBox(p) {

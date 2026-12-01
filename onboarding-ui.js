@@ -218,10 +218,10 @@ window.MomentumOnboarding = function (ctx) {
   function singleValue(q) { return q.id === 'q3' ? 'type' : q.id === 'q4' ? 'certificate' : q.id === 'q9' ? 'type' : 'type'; }
 
   function renderMoney(body, q) {
-    var old = body.querySelector('.ob-money'); if (old) old.remove();
-    var p = profile(); var type = draft.type; if (!type) return;
+    var old = body.querySelector('.ob-money');
+    var p = profile(); var type = draft.type; if (!type) { if (old) old.remove(); return; }
     var months = p.service.monthsServed;
-    if (months == null || !ctx.KB || !ctx.KB.estimate) return;
+    if (months == null || !ctx.KB || !ctx.KB.estimate) { if (old) old.remove(); return; }
     var gender = (p.me.address === 'm' || p.me.address === 'f') ? p.me.address : (p.calc.genderForCalc || '');
     var e = ctx.KB.estimate(type, months, gender);
     var mode = Logic.mode(p) || 'post';
@@ -234,7 +234,7 @@ window.MomentumOnboarding = function (ctx) {
     } else {
       card.append(h('p', { class: 'ob-money-line' }, Copy.money.none));
     }
-    body.append(card);
+    if (old && old.parentNode) old.replaceWith(card); else body.append(card);
   }
 
   function buildMulti(q, body) {
@@ -364,21 +364,27 @@ window.MomentumOnboarding = function (ctx) {
     var wrap = h('div', { class: 'ob-dates' });
     var enlist = dateField(q.enlist, draft.enlist, function (v) { draft.enlist = v; branchRefresh(q, body); });
     wrap.append(enlist);
-    var discWrap = h('div', { class: 'ob-discharge' });
-    if (!draft.notYet) discWrap.append(dateField(q.discharge, draft.discharge, function (v) { draft.discharge = v; branchRefresh(q, body); }));
-    wrap.append(discWrap);
     body.append(wrap);
-    // chips
+    // "not discharged yet" sits ABOVE the discharge date: ticking it only changes what's below it (it used to hide
+    // the field above it, so the whole question shifted up under the finger)
     var chipRow = h('div', { class: 'ob-chips' });
     var notYet = chip(q.chips[0][1], !!draft.notYet, function () { draft.notYet = !draft.notYet; if (draft.notYet) draft.keva = false; branchRefresh(q, body); });
     chipRow.append(notYet);
-    if (!draft.notYet) chipRow.append(chip(q.chips[1][1], !!draft.keva, function () { draft.keva = !draft.keva; branchRefresh(q, body); }));
     body.append(chipRow);
+    var discWrap = h('div', { class: 'ob-discharge' });
+    fillDischarge(q, body, discWrap);
+    body.append(discWrap);
     branchArea(q, body);
   }
-  function branchRefresh(q, body) { var inner = body.querySelector('.ob-dates'); var disc = body.querySelector('.ob-discharge'); if (disc) { disc.replaceChildren(); if (!draft.notYet) disc.append(dateField(q.discharge, draft.discharge, function (v) { draft.discharge = v; branchRefresh(q, body); })); } branchArea(q, body); }
+  function fillDischarge(q, body, disc) {
+    disc.replaceChildren();
+    if (draft.notYet) return;
+    disc.append(dateField(q.discharge, draft.discharge, function (v) { draft.discharge = v; branchRefresh(q, body); }));
+    disc.append(h('div', { class: 'ob-chips' }, chip(q.chips[1][1], !!draft.keva, function () { draft.keva = !draft.keva; branchRefresh(q, body); })));
+  }
+  function branchRefresh(q, body) { var disc = body.querySelector('.ob-discharge'); if (disc) fillDischarge(q, body, disc); branchArea(q, body); }
   function branchArea(q, body) {
-    var old = body.querySelector('.ob-branches'); if (old) old.remove();
+    var old = body.querySelector('.ob-branches');
     var area = h('div', { class: 'ob-branches' });
     var p = profile(); p._today = draft._today;
     var branches = Logic.visibleBranches('q2', draft, p);
@@ -402,7 +408,7 @@ window.MomentumOnboarding = function (ctx) {
         area.append(h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.monthsExact), num));
       }
     }
-    body.append(area);
+    if (old && old.parentNode) old.replaceWith(area); else body.append(area);
     showErr(body);
   }
   function stageVal() { return draft.stage || ''; }
