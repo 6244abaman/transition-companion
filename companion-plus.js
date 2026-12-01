@@ -1473,8 +1473,18 @@
   function moodTrend() {
     const last = P.moods.slice(-14);
     if (last.length < 2) return h('p', {class: 'plus-muted'}, tr('Your trend appears after a few check-ins.', 'המגמה תופיע אחרי כמה בדיקות.'));
-    return h('div', {class: 'plus-trend', role: 'img', 'aria-label': tr('Mood over the last check-ins: ', 'מצב הרוח בבדיקות האחרונות: ') + last.map(m => m.v).join(', ')},
+    const bars = h('div', {class: 'plus-trend', role: 'img', 'aria-label': tr('Mood over the last check-ins: ', 'מצב הרוח בבדיקות האחרונות: ') + last.map(m => m.v).join(', ')},
       last.map(m => h('span', {style: 'height:' + (m.v * 18) + 'px', title: m.d + ': ' + m.v})));
+    // this week vs. the week before, in plain words (no scores, no judgement)
+    const dayN = d => Math.floor(new Date(d + 'T12:00:00').getTime() / 864e5), today = Math.floor(Date.now() / 864e5);
+    const avg = arr => arr.length ? arr.reduce((x, m) => x + m.v, 0) / arr.length : null;
+    const wk = avg(P.moods.filter(m => today - dayN(m.d) < 7)), prev = avg(P.moods.filter(m => today - dayN(m.d) >= 7 && today - dayN(m.d) < 14));
+    let line = null;
+    if (wk != null && prev != null) line = h('p', {class: 'plus-soft'}, wk - prev >= 0.5 ? tr('This week has been a bit better than last week.', 'השבוע היה קצת יותר טוב מהשבוע שעבר.') : prev - wk >= 0.5 ? tr('This week has been heavier than last week — be gentle with yourself.', 'השבוע היה כבד יותר מהשבוע שעבר — תהיה עדין עם עצמך.') : tr('This week has been about the same as last week.', 'השבוע היה בערך כמו השבוע שעבר.'));
+    // the person's own notes from good days — what tends to help them
+    const good = P.moods.filter(m => m.v >= 4 && m.note).slice(-3).reverse();
+    const goodBox = good.length ? h('div', {class: 'plus-card plus-soft mood-good'}, h('b', {}, tr('On your good days, you wrote:', 'בימים הטובים כתבת:')), h('ul', {class: 'plus-list'}, good.map(m => h('li', {}, m.note)))) : null;
+    return h('div', {}, bars, line, goodBox);
   }
   function humanHelpSection() {
     return section(tr('Talk to a person', 'לדבר עם אדם'), h('ul', {class: 'plus-help-list'}, KB.GUIDES.humanHelp.map(x => h('li', {},
