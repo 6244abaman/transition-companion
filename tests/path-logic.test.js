@@ -60,6 +60,32 @@ test('milestones carry the in-app action and official link', () => {
   assert.ok(pref.url && pref.url.length, 'preferred-work step has an official link');
 });
 
+test('combineJourney weaves degree + trip: psychometric before the trip, studies snap to October', () => {
+  const degree = L.buildPath({ type: 'degree', today: TODAY, answers: { bagrut: 'yes', psychometric: 'no' }, pace: 'normal', obstacle: 'time' }, copy);
+  degree.id = 'p-degree';
+  const travel = L.buildPath({ type: 'travel', today: TODAY, answers: {}, pace: 'normal', obstacle: 'money' }, copy);
+  travel.id = 'p-travel';
+  const cj = L.combineJourney([degree, travel], TODAY, copy);
+  assert.ok(cj && cj.milestones.length, 'combined journey built');
+  // every milestone tagged with its goal + source path
+  for (const m of cj.milestones) { assert.ok(m.goalType && m.pathId, 'tagged'); }
+  const psychoExam = cj.milestones.find(m => m.key === 'psychoExam');
+  const depart = cj.milestones.find(m => m.key === 'depart');
+  const start = cj.milestones.find(m => m.key === 'start' && m.goalType === 'degree');
+  assert.ok(psychoExam && depart && start);
+  assert.ok(psychoExam.date < depart.date, 'psychometric exam comes before the trip departs');
+  assert.ok(depart.date < start.date, 'the trip ends before studies start');
+  assert.ok(start.date.slice(5, 7) === '10', 'studies start snaps to October: ' + start.date);
+  // sorted ascending
+  for (let i = 1; i < cj.milestones.length; i++) assert.ok(cj.milestones[i].date >= cj.milestones[i - 1].date);
+  assert.ok(cj.insights.length >= 1, 'insights produced');
+});
+
+test('combineJourney needs at least two goals', () => {
+  const one = L.buildPath({ type: 'job', today: TODAY, answers: {}, pace: 'normal', obstacle: 'know' }, copy); one.id = 'x';
+  assert.equal(L.combineJourney([one], TODAY, copy), null);
+});
+
 test('progress and nextMilestone', () => {
   const p = L.buildPath({ type: 'travel', today: TODAY, answers: {}, pace: 'normal', obstacle: 'money' }, copy);
   assert.equal(L.progress(p).done, 0);

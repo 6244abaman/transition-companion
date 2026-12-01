@@ -99,6 +99,70 @@
     };
   }
 
+  /* ---- integrated journey: weave several goals into one smart sequence ----
+   * Grounded in how discharged soldiers actually sequence the post-army track:
+   * sort money/work first, then the trip, then studies; studies anchor to the
+   * October academic year; and when a degree and a trip are combined, the
+   * psychometric prep is pulled BEFORE the trip so registration happens calmly
+   * on return. */
+  var PHASE = { money: 0, job: 1, travel: 3, business: 3.5, degree: 4, marriage: 4.5 };
+  var DEGREE_PREP = ['explore', 'bagrut', 'psychoReg', 'psychoExam'];
+  function nextOctober(iso) {
+    if (!isDate(iso)) return iso;
+    var d = toDate(iso), y = d.getUTCFullYear();
+    var oct = Date.UTC(y, 9, 1, 12);
+    if (d.getTime() > oct) oct = Date.UTC(y + 1, 9, 1, 12);
+    return toISO(new Date(oct));
+  }
+  function combineJourney(paths, today, copy) {
+    paths = (paths || []).filter(function (p) { return p && p.milestones && p.milestones.length; });
+    if (paths.length < 2) return null;
+    var hasDeg = paths.some(function (p) { return p.type === 'degree'; });
+    var hasTrip = paths.some(function (p) { return p.type === 'travel'; });
+    var segs = [];
+    paths.forEach(function (p) {
+      var label = (typeMeta(p.type, copy) || {}).label || p.type;
+      if (p.type === 'degree' && hasTrip) {
+        segs.push({ p: p, type: 'degree', label: label, phase: 1.5, keys: DEGREE_PREP, octSnap: false });
+        segs.push({ p: p, type: 'degree', label: label, phase: 4, keys: null, excl: DEGREE_PREP, octSnap: true });
+      } else {
+        segs.push({ p: p, type: p.type, label: label, phase: (PHASE[p.type] != null ? PHASE[p.type] : 3), keys: null, octSnap: p.type === 'degree' });
+      }
+    });
+    segs.sort(function (a, b) { return a.phase - b.phase; });
+    var out = [], cursor = 0;
+    segs.forEach(function (seg) {
+      var ms = seg.p.milestones.filter(function (m) {
+        if (seg.keys) return seg.keys.indexOf(m.key) >= 0;
+        if (seg.excl) return seg.excl.indexOf(m.key) < 0;
+        return true;
+      });
+      if (!ms.length) return;
+      var sched = ms.map(function (m) { return { m: m, w: Math.max(0, weeksBetween(today, m.date)) }; });
+      var minW = Math.min.apply(null, sched.map(function (s) { return s.w; }));
+      sched.forEach(function (s) { s.abs = cursor + (s.w - minW); });
+      if (seg.octSnap) {
+        var last = sched[sched.length - 1];
+        var shift = weeksBetween(addWeeks(today, last.abs), nextOctober(addWeeks(today, last.abs)));
+        sched.forEach(function (s) { s.abs += shift; });
+      }
+      sched.forEach(function (s) {
+        out.push({ key: s.m.key, title: s.m.title, detail: s.m.detail, domain: s.m.domain, go: s.m.go, actionLabel: s.m.actionLabel,
+          url: s.m.url, done: s.m.done, date: addWeeks(today, s.abs), goalType: seg.type, goalLabel: seg.label, pathId: seg.p.id });
+      });
+      var span = Math.max.apply(null, sched.map(function (s) { return s.abs; })) - cursor;
+      cursor = cursor + Math.max(2, span * 0.7);
+    });
+    out.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var ins = [], U = (copy && copy.ui) || {};
+    if (hasDeg && hasTrip && U.insDegTrip) ins.push(U.insDegTrip);
+    if (paths.some(function (p) { return p.type === 'money' || p.type === 'job'; }) &&
+        paths.some(function (p) { return ['travel', 'marriage', 'business', 'degree'].indexOf(p.type) >= 0; }) && U.insMoneyFirst) ins.push(U.insMoneyFirst);
+    if (U.insSequence) ins.push(U.insSequence);
+    var target = out.length ? out[out.length - 1].date : today;
+    return { milestones: out, insights: ins, targetDate: target, totalWeeks: Math.round(weeksBetween(today, target)) };
+  }
+
   function progress(path) {
     var m = (path && path.milestones) || [];
     var done = m.filter(function (x) { return x.done; }).length;
@@ -111,5 +175,6 @@
 
   return { flags: flags, visibleSteps: visibleSteps, baseWeeks: baseWeeks, recommendWeeks: recommendWeeks,
     paceFactor: paceFactor, schedule: schedule, buildPath: buildPath, planLine: planLine, typeMeta: typeMeta,
-    monthsBetween: monthsBetween, weeksBetween: weeksBetween, addWeeks: addWeeks, progress: progress, nextMilestone: nextMilestone };
+    monthsBetween: monthsBetween, weeksBetween: weeksBetween, addWeeks: addWeeks, progress: progress, nextMilestone: nextMilestone,
+    combineJourney: combineJourney, nextOctober: nextOctober };
 });

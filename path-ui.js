@@ -84,6 +84,7 @@
       else if (view === 'quiz') root.append(quizScreen());
       else if (view === 'suggest') root.append(suggestScreen());
       else if (view === 'road') root.append(roadScreen(openId));
+      else if (view === 'combined') root.append(combinedScreen());
       else root.append(homeScreen());
       try { var t = root.querySelector('.pa-title'); if (t && t.focus) t.focus({ preventScroll: true }); } catch (e) {}
       try { root.scrollTop = 0; } catch (e) {}
@@ -186,6 +187,9 @@
       var urgent = null;
       paths.forEach(function (p) { var n = L.nextMilestone(p); if (n && (!urgent || n.date < urgent.m.date)) urgent = { p: p, m: n }; });
       if (urgent) wrap.append(nextActionCard(urgent.p, urgent.m, U.overviewNext));
+      if (paths.length >= 2) wrap.append(h('button', { type: 'button', class: 'pa-combined-cta', onclick: function () { view = 'combined'; paint(); } },
+        h('span', { class: 'pa-combined-ico' }, illu ? illu('map', 24) : '🧭'),
+        h('span', {}, h('b', {}, U.combinedCta), h('small', {}, 'רצף חכם אחד לכל המטרות')), h('span', { class: 'pa-combined-arr' }, '‹')));
       paths.forEach(function (p) { wrap.append(pathCard(p)); });
       return wrap;
     }
@@ -440,6 +444,51 @@
       Store.update(p.id, { pace: nextPace, targetDate: rebuilt.targetDate, totalWeeks: rebuilt.totalWeeks, milestones: rebuilt.milestones, warning: rebuilt.warning });
       if (toast) toast('קצב: ' + ((Copy.paces.filter(function (x) { return x.id === nextPace; })[0] || {}).label || ''));
       paint();
+    }
+
+    // ---------- integrated journey ----------
+    function goalTag(type) { return 'g-' + type; }
+    function combinedScreen() {
+      var paths = Store.list();
+      var cj = L.combineJourney(paths, todayISO(), Copy);
+      if (!cj) { view = 'home'; return homeScreen(); }
+      var pr = L.progress(cj), next = L.nextMilestone(cj);
+      var body = h('div', { class: 'pa-body' });
+      body.append(h('div', { class: 'pa-road-head' },
+        h('div', { class: 'pa-road-head-txt' }, h('h1', { class: 'pa-title', tabindex: '-1' }, greet(U.combinedTitle)),
+          h('p', { class: 'pa-road-meta' }, timeLabel(cj.totalWeeks || 1) + ' · ' + U.targetApprox + ' ' + fmtMonth(cj.targetDate))),
+        ring(pr.pct)));
+      body.append(h('p', { class: 'pa-sub' }, U.combinedLead));
+      var tm = trailMap({ milestones: cj.milestones }); if (tm) body.append(tm);
+      var legend = h('div', { class: 'pa-legend' });
+      paths.forEach(function (p) { var m = typeMeta(p.type) || {}; legend.append(h('span', { class: 'pa-tag ' + goalTag(p.type) }, m.label || p.type)); });
+      body.append(legend);
+      if (cj.insights && cj.insights.length) {
+        var ins = h('div', { class: 'pa-insights' }, h('b', { class: 'pa-insights-t' }, '◆ ' + U.combinedWhy));
+        cj.insights.forEach(function (t) { ins.append(h('p', { class: 'pa-insight' }, t)); });
+        body.append(ins);
+      }
+      body.append(h('div', { class: 'pa-road-actions' },
+        btn('📅 ' + U.allToCal, function () { downloadICS('my-journey.ics', cj.milestones); }, 'plus-btn pa-cal-all')));
+      var tl = h('ol', { class: 'pa-tl' });
+      cj.milestones.forEach(function (m, i) { tl.append(combinedItem(cj, m, i, m === next)); });
+      body.append(tl);
+      return h('div', { class: 'pa-screen pa-road' }, topbar(U.combinedTitle, function () { view = 'home'; paint(); }), body);
+    }
+    function combinedItem(cj, m, i, isNext) {
+      var meta = typeMeta(m.goalType) || {};
+      var li = h('li', { class: 'pa-step domain-' + (m.domain || 'life') + (m.done ? ' is-done' : '') + (isNext ? ' is-next' : '') });
+      var node = h('button', { type: 'button', class: 'pa-node', 'aria-label': m.done ? U.undo : U.markDone,
+        onclick: function () { Store.setMilestoneDone(m.pathId, m.key, !m.done); paint(); } }, m.done ? '✓' : String(i + 1));
+      var row = h('div', { class: 'pa-step-row' });
+      if (m.go) row.append(btn((m.actionLabel || U.openTool) + ' ›', function () { openTool(m.go); }, 'plus-btn pa-step-go'));
+      if (m.url) row.append(h('a', { class: 'plus-btn pa-step-link', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official));
+      row.append(btn(m.done ? U.done + ' ✓' : U.markDone, function () { Store.setMilestoneDone(m.pathId, m.key, !m.done); paint(); }, 'plus-btn pa-step-do' + (m.done ? ' on' : '')));
+      var card = h('div', { class: 'pa-step-card' },
+        h('div', { class: 'pa-step-top' }, h('span', { class: 'pa-tag ' + goalTag(m.goalType) }, meta.label || m.goalType), h('span', { class: 'pa-step-date' }, fmtMonth(m.date))),
+        h('b', { class: 'pa-step-t' }, m.title), h('p', { class: 'pa-step-d' }, m.detail), row);
+      li.append(node, card);
+      return li;
     }
 
     return { pages: { path: render }, heads: { path: { icon: 'map', title: ['My Path', 'המסלול שלי'] } } };

@@ -122,6 +122,15 @@ step('selecting several goals at once builds them all', () => {
   assert.equal(window.TCPath.list().length, 3, 'two more goals added (1 single + 2 multi)');
 });
 
+step('with several goals, the integrated journey renders', () => {
+  root = api.pages.path();                 // home with 3 paths
+  const cta = find(root, '.pa-combined-cta'); assert.ok(cta, 'combined journey CTA shown');
+  cta.click();
+  assert.ok(find(root, '.pa-legend'), 'goal legend present');
+  assert.ok(find(root, '.pa-tl'), 'merged timeline present');
+  assert.ok(find(root, '.pa-trail'), 'combined trail present');
+});
+
 step('sign-up goals pre-select recommendations and greet by name', () => {
   window.TCProfile = { get: () => ({ goals: { selected: ['study', 'big_trip'] }, me: { name: 'דני לוי' } }), derived: () => null };
   localStorage._d = {};                 // fresh: no paths yet

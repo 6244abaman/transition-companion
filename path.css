@@ -258,3 +258,39 @@ html[data-theme="dark"] .t-next { stroke: #06140f; }
   .t-base, .t-prog, .t-dot, .t-here { animation: none !important; }
   .t-base { stroke-dashoffset: 0 !important; } .t-prog { stroke-dashoffset: 0 !important; } .t-pulse { display: none; }
 }
+
+/* ---------- integrated journey ---------- */
+.pa-combined-cta { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 15px 16px; cursor: pointer;
+  border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--plus-accent) 32%, var(--pa-line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--plus-accent) 10%, var(--pa-surface)), var(--pa-surface) 70%);
+  transition: border-color .16s var(--pa-ease), transform .12s var(--pa-ease), box-shadow .18s var(--pa-ease); }
+.pa-combined-cta:active { transform: scale(.99); }
+.pa-combined-cta:hover { box-shadow: 0 12px 30px -22px rgba(23,92,79,.6); }
+.pa-combined-ico { width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: var(--pa-ill); }
+.pa-combined-cta b { font-size: 1.05rem; color: var(--ink, #17201B); display: block; }
+.pa-combined-cta small { color: var(--ink-2, #5b6560); }
+.pa-combined-arr { margin-inline-start: auto; color: var(--plus-accent, #175c4f); font-size: 1.5rem; font-weight: 800; }
+
+/* goal tags (muted, cohesive) */
+.pa-tag { display: inline-flex; align-items: center; font-size: .72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+  background: var(--pa-ill); color: var(--ink-2, #5b6560); white-space: nowrap; }
+.pa-legend { display: flex; flex-wrap: wrap; gap: 7px; }
+.pa-tag.g-degree   { background: #e3efe8; color: #1f5c48; }
+.pa-tag.g-job      { background: #e2eef0; color: #1d5660; }
+.pa-tag.g-travel   { background: #fdeadd; color: #8a3b1c; }
+.pa-tag.g-business { background: #ece4f0; color: #5b3b73; }
+.pa-tag.g-marriage { background: #f6e3ea; color: #7a3350; }
+.pa-tag.g-money    { background: #e6efdf; color: #40611f; }
+html[data-theme="dark"] .pa-tag { background: #26302b; color: #c7d4cd; }
+html[data-theme="dark"] .pa-tag.g-degree{background:#1d322a;color:#8fd3bb}
+html[data-theme="dark"] .pa-tag.g-job{background:#1b2e31;color:#93cdd4}
+html[data-theme="dark"] .pa-tag.g-travel{background:#33261d;color:#f0b48c}
+html[data-theme="dark"] .pa-tag.g-business{background:#2a2333;color:#c9a7e0}
+html[data-theme="dark"] .pa-tag.g-marriage{background:#33222a;color:#e0a7bd}
+html[data-theme="dark"] .pa-tag.g-money{background:#242e1c;color:#a7c988}
+
+.pa-insights { padding: 14px 16px; border-radius: 15px; background: var(--plus-warm, #fff6ea); border: 1px solid var(--plus-warm-line, #e7c99b); display: flex; flex-direction: column; gap: 7px; }
+.pa-insights-t { font-size: .82rem; font-weight: 800; color: #6b4a16; }
+html[data-theme="dark"] .pa-insights-t { color: #f0d9b5; }
+.pa-insight { margin: 0; font-size: .92rem; line-height: 1.5; color: #5b3b0c; }
+html[data-theme="dark"] .pa-insight { color: #ecd6b3; }
