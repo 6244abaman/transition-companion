@@ -429,6 +429,22 @@
         }
         return msg;
       })();
+      // each item's own due date, from the same personal dates as "My dates"
+      const dueOf = (() => {
+        const D = P.dischargeDate ? new Date(P.dischargeDate + 'T12:00:00') : (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null);
+        if (!D || isNaN(D)) return () => null;
+        let items = []; try { items = deadlineItems(D); } catch (_) {}
+        const MAP = {grant: 'grant', arnona: 'arnona', btl: 'btl', ravkav: 'transport', deposit: 'deposit-5y', tax: 'tax'};
+        return id => { const it = items.find(x => x.id === MAP[id]); return it ? it.date : null; };
+      })();
+      const dueTag = id => {
+        const d = dueOf(id); if (!d) return null;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const days = Math.round((d - today) / 864e5);
+        const lbl = d.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'numeric'});
+        return h('small', {class: 'chk-due' + (days >= 0 && days <= 30 ? ' is-soon' : days < 0 ? ' is-past' : '')},
+          days < 0 ? tr('date passed (' + lbl + ')', 'המועד עבר (' + lbl + ')') : days === 0 ? tr('today!', 'היום!') : tr('by ' + lbl + ' · in ' + days + ' days', 'עד ' + lbl + ' · בעוד ' + days + ' ימים'));
+      };
       const paint = () => {
         // keep source order but float unchecked items up, so what's left is on top
         const items = TODO.map((t, i) => [t, i]).sort((a, b) => {
@@ -439,7 +455,7 @@
           const done = P.afterChecks.includes(id);
           const cb = h('input', {type: 'checkbox', checked: done || undefined, 'aria-label': label});
           cb.addEventListener('change', () => { P.afterChecks = cb.checked ? [...new Set([...P.afterChecks, id])] : P.afterChecks.filter(x => x !== id); store(); paint(); });
-          return h('li', {class: done ? 'is-done' : ''}, h('label', {}, cb, h('span', {}, label)), goto ? btn(tr('Open', 'לפתוח'), () => showPage(goto), 'plus-link') : null);
+          return h('li', {class: done ? 'is-done' : ''}, h('label', {}, cb, h('span', {}, label, done ? null : dueTag(id))), goto ? btn(tr('Open', 'לפתוח'), () => showPage(goto), 'plus-link') : null);
         }));
         const n = P.afterChecks.filter(x => TODO.some(t => t[0] === x)).length;
         bar.firstChild.style.width = Math.round(n / TODO.length * 100) + '%';
@@ -551,9 +567,13 @@
         if (P.periphery && (s.group === 'periphery' || /פריפריה|periphery/.test(w))) r.push(tr('periphery', 'פריפריה'));
         if (P.reservist && /מילואים|reservist/.test(w)) r.push(tr('reserves', 'מילואים'));
         return r; };
+      // personal shortlist (on device), keyed by the scholarship's name
+      const isSaved = s => Array.isArray(P.schSaved) && P.schSaved.includes(s.name);
+      const toggleSaved = s => { P.schSaved = Array.isArray(P.schSaved) ? P.schSaved : []; const k = P.schSaved.indexOf(s.name); if (k >= 0) P.schSaved.splice(k, 1); else P.schSaved.push(s.name); store(); paint(); };
+      const star = s => h('button', {type: 'button', class: 'sch-star' + (isSaved(s) ? ' on' : ''), 'aria-pressed': String(isSaved(s)), 'aria-label': isSaved(s) ? tr('Remove from my list', 'להסיר מהרשימה שלי') : tr('Save to my list', 'לשמור ברשימה שלי'), onclick: () => toggleSaved(s)}, isSaved(s) ? '★' : '☆');
       const card = s => h('article', {class: 'plus-sch' + (why(s).length ? ' plus-sch-match' : '')},
         why(s).length ? h('p', {class: 'plus-sch-why'}, tr('Fits your details: ', 'מתאים לפי הפרטים שלך: ') + why(s).join(', ')) : null,
-        h('div', {class: 'plus-sch-top'}, h('strong', {}, s.name), s.url ? h('span', {class: 'plus-badge-ok'}, tr('Official link', 'קישור רשמי')) : ((s.group === 'institution' || s.group === 'city') ? null : h('span', {class: 'plus-badge-check'}, tr('To check', 'לבדיקה')))),
+        h('div', {class: 'plus-sch-top'}, star(s), h('strong', {}, s.name), s.url ? h('span', {class: 'plus-badge-ok'}, tr('Official link', 'קישור רשמי')) : ((s.group === 'institution' || s.group === 'city') ? null : h('span', {class: 'plus-badge-check'}, tr('To check', 'לבדיקה')))),
         h('p', {}, s.desc),
         s.who ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Who: ', 'למי: ')), s.who) : null,
         s.when ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('When: ', 'מתי: ')), s.when, schClock(s.when)) : null,
@@ -577,7 +597,12 @@
           h('h2', {class: 'plus-group-title'}, '✨ ' + tr('Matched to you', 'מותאם בשבילך')),
           h('p', {class: 'plus-muted'}, tr('These fit your details — the rest are below, open to many.', 'אלה מתאימים לפרטים שלך — השאר למטה, פתוחים לרבים.')),
           ...topMatches.map(card)) : null;
-        list.replaceChildren(...[topSection].concat(SCH_GROUPS().map(([g, title, ic]) => {
+        // my shortlist first, soonest closing first
+        const saved = SCH().filter(isSaved).sort((x, y) => { const ex = schEnd(x.when), ey = schEnd(y.when); return (ex ? ex.getTime() : Infinity) - (ey ? ey.getTime() : Infinity); });
+        const savedSection = saved.length ? h('section', {class: 'plus-sch-group sch-saved'},
+          h('h2', {class: 'plus-group-title'}, '★ ' + tr('My saved scholarships', 'המלגות השמורות שלי')),
+          h('ul', {class: 'plus-contacts'}, saved.map(s => h('li', {}, h('div', {}, h('strong', {}, s.name), s.when ? h('small', {}, s.when, schClock(s.when)) : null), s.url ? ext(tr('Apply', 'להגשה'), s.url) : null)))) : null;
+        list.replaceChildren(...[savedSection, topSection].concat(SCH_GROUPS().map(([g, title, ic]) => {
           const items = SCH().filter(s => s.group === g && srch(s) && !why(s).length);
           return items.length ? h('section', {class: 'plus-sch-group'}, h('h2', {class: 'plus-group-title'}, icon(ic, 'plus-ico-dot topic-study'), title), ...items.map(card)) : null;
         })).filter(Boolean));

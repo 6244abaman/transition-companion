@@ -589,3 +589,11 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .cv-bullet-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .cv-line-tip{color:var(--ink-soft,#666);font-size:.85em}
 .cv-line-tip.ok{color:var(--plus-accent);font-weight:600}
+/* checklist due dates */
+.chk-due{display:block;font-size:.82em;color:var(--ink-soft,#666)}
+.chk-due.is-soon{color:#b3261e;font-weight:700}
+.chk-due.is-past{color:var(--ink-soft,#888);text-decoration:line-through}
+/* scholarship shortlist */
+.sch-star{background:none;border:0;font-size:1.35rem;line-height:1;cursor:pointer;color:var(--ink-soft,#888);padding:0 4px 0 0;min-width:32px;min-height:32px}
+.sch-star.on{color:#d4a017}
+.sch-saved{border:2px solid #d4a017;border-radius:var(--mr-m,12px);padding:10px}
