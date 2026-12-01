@@ -567,3 +567,6 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .dp-use.dp-mine-goal{outline:2px solid var(--plus-accent);outline-offset:-2px}
 .plus-tl-item.is-soon .plus-tl-date{color:#b3261e;font-weight:700}
 .dl-past summary{cursor:pointer;color:var(--ink-soft,#666)}
+/* CV strength items you can tap to fix */
+.cv-q-fix{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.cv-q-fix b{color:var(--plus-accent);font-weight:700}

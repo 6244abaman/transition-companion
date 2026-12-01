@@ -230,30 +230,63 @@
       : btn(label, () => polish(mode), cls);
 
     /* ---------- quality check (local, instant) ---------- */
+    // jump from a strength-check item straight to the step and field that fixes it
+    function jumpTo(go, key) {
+      step = go; paint();
+      setTimeout(() => { try { const el = root && root.querySelector('[data-cv="' + key + '"]'); if (el) { el.scrollIntoView({block: 'center'}); el.focus({preventScroll: true}); } } catch (_) {} }, 30);
+    }
+    // tap-to-add skill suggestions: the person's own strengths first (skills questionnaire / profile), then common ones
+    function skillChips() {
+      const c = cv();
+      let own = [];
+      try { const M = window.MomentumProfile; if (M && M.skills) own = M.skills().slice(0, 6).map(x => x.name).filter(Boolean); } catch (_) {}
+      const common = c.lang === 'he'
+        ? ['עבודת צוות', 'אחריות ואמינות', 'עבודה תחת לחץ', 'הובלת אנשים', 'פתרון בעיות', 'משמעת וסדר', 'למידה מהירה', 'תקשורת בין־אישית']
+        : ['Teamwork', 'Responsibility and reliability', 'Working under pressure', 'Leading people', 'Problem solving', 'Discipline and organisation', 'Fast learner', 'Interpersonal communication'];
+      const box = h('div', {class: 'sim-chips cv-skill-chips', 'aria-label': tr('Suggested skills', 'כישורים מוצעים')});
+      const paintChips = () => {
+        const have = splitList(cv().skills).map(x => x.toLowerCase());
+        box.replaceChildren(...[...new Set([...own, ...common])].filter(x => !have.includes(x.toLowerCase())).slice(0, 8).map(x =>
+          h('button', {type: 'button', class: 'sim-chip' + (own.includes(x) ? ' on' : ''), onclick: () => {
+            const cc = cv(); cc.skills = [...splitList(cc.skills), x].join(', '); store();
+            try { const el = root.querySelector('[data-cv="skills"]'); if (el) el.value = cc.skills; } catch (_) {}
+            refreshPreview(); paintChips();
+          }}, '+ ' + x)));
+      };
+      paintChips();
+      return h('div', {class: 'cv-skill-sug'}, h('small', {class: 'plus-muted'}, own.length ? tr('Tap to add — your own strengths are highlighted', 'לוחצים להוספה — החוזקות שלך מודגשות') : tr('Tap to add', 'לוחצים להוספה')), box);
+    }
     function quality() {
       const c = cv(), H = c.lang === 'he', bl = c.bullets.filter(Boolean);
       const all = [c.milRole, c.results, ...bl].join(' ');
+      // contact details that will actually work when an employer calls / writes
+      const digits = String(c.phone || '').replace(/[^\d+]/g, '');
+      const phoneOk = /^(0[2-9]\d{7,8}|\+972[2-9]\d{7,8})$/.test(digits);
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(c.email || '').trim());
+      // [done, label, step to jump to, field to focus]
       const items = [
-        [!!(c.first && c.last && c.phone && c.email), tr('Name, phone and email', 'שם, טלפון ואימייל')],
-        [!!c.headline, tr('A civilian job title at the top', 'שם תפקיד אזרחי בראש העמוד')],
-        [c.summary.length >= 60 && c.summary.length <= 420, tr('Summary of 2–3 lines', 'תקציר של 2–3 שורות')],
-        [bl.length >= 3 && bl.length <= 7, tr('3–6 clear service lines', '3–6 שורות שירות ברורות')],
-        [/\d/.test(all), tr('At least one real number (people, hours, results)', 'לפחות מספר אמיתי אחד (אנשים, שעות, תוצאות)')],
-        [!jargonFound(all).length, tr('No military jargon', 'בלי ז׳רגון צבאי')],
-        [H ? !/(^|\s)(הובלתי|ניהלתי|עבדתי|הדרכתי|טיפלתי|הייתי|היית|הייתה|אחראי היית|עשיתי)(\s|$)/.test(all) : !/(^|\.\s*)I\s/.test(all), tr('Professional style (no "I did")', 'סגנון מקצועי (בלי "עשיתי")')],
-        [splitList(c.skills).length >= 3, tr('At least 3 skills', 'לפחות 3 כישורים')]
+        [!!(c.first && c.last && c.phone && c.email), tr('Name, phone and email', 'שם, טלפון ואימייל'), 0, !c.first ? 'first' : !c.last ? 'last' : !c.phone ? 'phone' : 'email'],
+        [!(c.phone || c.email) || ((!c.phone || phoneOk) && (!c.email || emailOk)), tr('Phone and email look valid', 'הטלפון והאימייל תקינים'), 0, c.phone && !phoneOk ? 'phone' : 'email'],
+        [!!c.headline, tr('A civilian job title at the top', 'שם תפקיד אזרחי בראש העמוד'), 0, 'headline'],
+        [c.summary.length >= 60 && c.summary.length <= 420, tr('Summary of 2–3 lines', 'תקציר של 2–3 שורות'), 2, 'summary'],
+        [bl.length >= 3 && bl.length <= 7, tr('3–6 clear service lines', '3–6 שורות שירות ברורות'), 1, 'story'],
+        [/\d/.test(all), tr('At least one real number (people, hours, results)', 'לפחות מספר אמיתי אחד (אנשים, שעות, תוצאות)'), 1, 'people'],
+        [!jargonFound(all).length, tr('No military jargon', 'בלי ז׳רגון צבאי'), 1, 'milRole'],
+        [H ? !/(^|\s)(הובלתי|ניהלתי|עבדתי|הדרכתי|טיפלתי|הייתי|היית|הייתה|אחראי היית|עשיתי)(\s|$)/.test(all) : !/(^|\.\s*)I\s/.test(all), tr('Professional style (no "I did")', 'סגנון מקצועי (בלי "עשיתי")'), 1, 'story'],
+        [splitList(c.skills).length >= 3, tr('At least 3 skills', 'לפחות 3 כישורים'), 2, 'skills']
       ];
       const ok = items.filter(x => x[0]).length;
       return h('div', {class: 'cv-quality'},
         h('div', {class: 'cv-q-top'}, h('strong', {}, tr('CV strength', 'חוזק קורות החיים')), h('span', {class: 'cv-q-score'}, ok + '/' + items.length)),
         h('div', {class: 'cv-q-bar'}, h('i', {style: 'width:' + Math.round(ok / items.length * 100) + '%'})),
-        h('ul', {}, items.map(([v, t]) => h('li', {class: v ? 'ok' : ''}, h('span', {'aria-hidden': 'true'}, v ? '✓' : '○'), ' ', t))));
+        h('ul', {}, items.map(([v, t, go, key]) => h('li', {class: v ? 'ok' : ''}, h('span', {'aria-hidden': 'true'}, v ? '✓' : '○'), ' ',
+          v ? t : h('button', {type: 'button', class: 'cv-q-fix', onclick: () => jumpTo(go, key)}, t, h('b', {}, tr(' — fix ›', ' — לתקן ›')))))));
     }
 
     /* ---------- UI ---------- */
     const field = (key, label, attrs, multiline) => {
       const c = cv();
-      const el = multiline ? h('textarea', Object.assign({rows: '4'}, attrs || {})) : h('input', Object.assign({type: 'text'}, attrs || {}));
+      const el = multiline ? h('textarea', Object.assign({rows: '4', 'data-cv': key}, attrs || {})) : h('input', Object.assign({type: 'text', 'data-cv': key}, attrs || {}));
       el.value = c[key] || '';
       el.addEventListener('input', () => { cv()[key] = el.value; store(); refreshPreview(); });
       return h('label', {class: 'cv-field'}, h('span', {}, label), el);
@@ -346,6 +379,7 @@
         field('jobs', tr('Civilian jobs (one per line: years | job, place — what you did)', 'עבודות אזרחיות (שורה לכל אחת: שנים | תפקיד, מקום — מה עשית)'), {placeholder: tr('2022–2023 | Sales assistant, Super-Pharm — customer service and cash register', '2022–2023 | מוכר, סופר-פארם — שירות לקוחות וקופה')}, true),
         field('education', tr('Education & courses (one per line)', 'השכלה וקורסים (שורה לכל אחד)'), {placeholder: tr('Full matriculation — 2022\nFirst-aid course — 2024', 'בגרות מלאה — 2022\nקורס עזרה ראשונה — 2024')}, true),
         field('skills', tr('Skills (comma separated)', 'כישורים (מופרדים בפסיק)'), {placeholder: tr('Teamwork, responsibility, working under pressure', 'עבודת צוות, אחריות, עבודה תחת לחץ')}),
+        skillChips(),
         field('computer', tr('Computer skills (optional)', 'יישומי מחשב (לא חובה)'), {placeholder: 'Excel, Word, Google Sheets'}),
         field('languages', tr('Languages', 'שפות'), {placeholder: tr('Hebrew — native, English — very good', 'עברית — שפת אם, אנגלית — טובה מאוד')}),
         field('extra', tr('Volunteering / other experience (optional)', 'התנדבות / ניסיון נוסף (לא חובה)'), {}, true),
