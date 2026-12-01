@@ -588,11 +588,6 @@
     }
 
     /* Which field fits me — a light 6-question quiz */
-    const QUIZ = () => [
-      [tr('What did you enjoy most in service?', 'מה הכי נהנית ממנו בשירות?'), [[tr('Leading people', 'להוביל אנשים'), 'people'], [tr('Fixing / technical things', 'לתקן ולעשות דברים טכניים'), 'tech'], [tr('Analysing information', 'לנתח מידע'), 'data'], [tr('Helping others', 'לעזור לאחרים'), 'care'], [tr('Action and outdoors', 'אקשן ושטח'), 'field']]],
-      [tr('A good workday for you is…', 'יום עבודה טוב בשבילך זה…'), [[tr('Talking with many people', 'לדבר עם הרבה אנשים'), 'people'], [tr('Building something', 'לבנות משהו'), 'tech'], [tr('Solving a puzzle', 'לפתור בעיה'), 'data'], [tr('Making a difference for someone', 'לעשות שינוי למישהו'), 'care'], [tr('Moving, not sitting', 'לזוז, לא לשבת'), 'field']]],
-      [tr('Which would you learn now?', 'מה היית לומד עכשיו?'), [[tr('Management / sales', 'ניהול / מכירות'), 'people'], [tr('Electricity / mechanics / code', 'חשמל / מכונאות / קוד'), 'tech'], [tr('Economics / data', 'כלכלה / נתונים'), 'data'], [tr('Education / health / social work', 'חינוך / בריאות / עבודה סוציאלית'), 'care'], [tr('Security / agriculture / sport', 'ביטחון / חקלאות / ספורט'), 'field']]]
-    ];
     const FIELDS = {
       people: [tr('People & leadership', 'אנשים והובלה'), tr('Sales, customer success, team management, HR, entrepreneurship.', 'מכירות, שירות לקוחות, ניהול צוות, משאבי אנוש, יזמות.')],
       tech: [tr('Technical & hands-on', 'טכני ומעשי'), tr('Electrician, technician, practical engineer, maintenance, programming.', 'חשמלאי, טכנאי, הנדסאי, אחזקה, תכנות.')],
@@ -600,29 +595,120 @@
       care: [tr('Care & education', 'טיפול וחינוך'), tr('Teaching, nursing, paramedic, social work, informal education.', 'הוראה, סיעוד, פרמדיק, עבודה סוציאלית, חינוך בלתי פורמלי.')],
       field: [tr('Field & action', 'שטח ואקשן'), tr('Security, agriculture, tourism and guiding, sport, fitness training.', 'ביטחון, חקלאות, תיירות והדרכה, ספורט, אימון כושר.')]
     };
+    // Concrete directions per interest, split by how competitive admission usually is.
+    // route: degree / handsai (practical engineer) / course / open (Open University) / mechina.
+    // No exact cutoffs (they change yearly by institution) — honest, qualitative guidance only.
+    const REC = {
+      people: {
+        reach: [['משפטים', 'degree', 'סף קבלה גבוה; דורש בדרך כלל בגרות טובה ופסיכומטרי חזק.'], ['מנהל עסקים (מוסד מבוקש)', 'degree', 'תוכניות מובילות תחרותיות; יש גם מסלולים נגישים יותר.']],
+        solid: [['מנהל עסקים / שיווק', 'degree', 'מגוון מכללות עם סף קבלה סביר; מכין לניהול, שיווק ומכירות.'], ['תקשורת / משאבי אנוש', 'degree', 'מתאים לאנשים שאוהבים לעבוד עם אנשים ומסרים.'], ['ניהול במכללה / האונ׳ הפתוחה', 'open', 'אפשר להתחיל בלי פסיכומטרי ולצבור נקודות זכות.']],
+        easy: [['קורס ניהול / מכירות / שיווק דיגיטלי', 'course', 'חודשים ספורים, כניסה מהירה לשוק העבודה.'], ['יזמות ועסק עצמאי', 'course', 'אפשר לממן פתיחת עסק מהפיקדון ולהתחיל בקטן.']]
+      },
+      tech: {
+        reach: [['הנדסת חשמל / מכונות / תוכנה', 'degree', 'סף קבלה גבוה ומתמטיקה ברמה גבוהה; שכר ופתיחות גבוהים.']],
+        solid: [['מדעי המחשב במכללה', 'degree', 'מסלולים עם סף מגוון; בסיס חזק לתעשיית ההייטק.'], ['הנדסאי (חשמל/מכונות/תוכנה)', 'handsai', 'כשנתיים, מעשי מאוד, לרוב במימון האגף; אפשר להמשיך לתואר.']],
+        easy: [['חשמלאות / מכונאות / טכנאות', 'course', 'הסמכה מקצועית מבוקשת, חודשים עד כשנה.'], ['קורס תכנות / QA / סייבר', 'course', 'בוטקאמפ אינטנסיבי; מתאים אם אתה אוהב מסכים ולוגיקה.']]
+      },
+      data: {
+        reach: [['מדעי המחשב / הנדסת תעשייה וניהול', 'degree', 'סף גבוה ומתמטיקה חזקה; ביקוש גבוה בשוק.'], ['כלכלה (מוסד מבוקש)', 'degree', 'תחרותי; פותח לפיננסים, ייעוץ וניתוח.']],
+        solid: [['ראיית חשבון / הנהלת חשבונות', 'degree', 'מקצוע יציב ומבוקש; אפשר להתחיל מהנה״ח ולהמשיך.'], ['מערכות מידע / סטטיסטיקה', 'degree', 'שילוב של נתונים, עסקים וטכנולוגיה.'], ['כלכלה/ניהול באונ׳ הפתוחה', 'open', 'התחלה גמישה בלי פסיכומטרי.']],
+        easy: [['קורס דאטה / אנליסט / QA', 'course', 'חודשים, כניסה מהירה לתפקידי נתונים.'], ['הנהלת חשבונות (סוג 1–3)', 'course', 'הסמכה מעשית ומבוקשת, לימודי ערב אפשריים.']]
+      },
+      care: {
+        reach: [['רפואה / פסיכולוגיה', 'degree', 'מהמסלולים התחרותיים ביותר; דורש בגרות מצוינת ופסיכומטרי גבוה מאוד.'], ['סיעוד אקדמי', 'degree', 'ביקוש גבוה; סף קבלה בינוני-גבוה ומסלול תובעני.']],
+        solid: [['עבודה סוציאלית / חינוך', 'degree', 'מתאים למי שרוצה לעזור לאנשים; סף קבלה סביר.'], ['ריפוי בעיסוק / בריאות', 'degree', 'מקצועות טיפול מבוקשים במגוון מכללות.']],
+        easy: [['חובש / פרמדיק (המשך מהצבא)', 'course', 'אם היית חובש — אפשר להסמיך ולעבוד מהר.'], ['הסבה להוראה / חינוך בלתי פורמלי', 'course', 'תעודת הוראה או עבודה במסגרות חינוך.']]
+      },
+      field: {
+        reach: [['מדעי הספורט / גאוגרפיה / ביולוגיה', 'degree', 'תואר למי שאוהב שטח, גוף או סביבה; סף משתנה.']],
+        solid: [['הנדסאי / תחומים טכניים-שטחיים', 'handsai', 'שילוב של עשייה בשטח עם הסמכה מקצועית.'], ['לימודי תיירות / ניהול פנאי', 'degree', 'מתאים למי שאוהב אנשים, תנועה והדרכה.']],
+        easy: [['הדרכת טיולים / מד״צ / אתגר', 'course', 'הסמכות קצרות שמתחברות לניסיון מהצבא.'], ['אימון כושר / חקלאות / ביטחון', 'course', 'כניסה מהירה לעבודה פעילה בשטח.']]
+      }
+    };
+    const ROUTE_LABEL = {degree: tr('Bachelor\'s degree', 'תואר ראשון'), handsai: tr('Practical engineer', 'הנדסאי'), course: tr('Course / certificate', 'קורס / תעודה'), open: tr('Open University', 'האונ׳ הפתוחה'), mechina: tr('Mechina', 'מכינה')};
     function fieldQuiz() {
-      const wrap = h('div'); const answers = [];
+      const wrap = h('div');
+      const st = {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: ''};
       const box = h('div', {'aria-live': 'polite'});
+      // build the next question from current answers (conditional branches)
+      function nextQ() {
+        if (!st.i1) return {id: 'i1', q: tr('What drew you most in service?', 'מה הכי משך אותך בשירות?'), opts: [[tr('Leading people', 'להוביל אנשים'), 'people'], [tr('Fixing / building things', 'לתקן ולבנות דברים'), 'tech'], [tr('Analysing information', 'לנתח מידע'), 'data'], [tr('Helping people', 'לעזור לאנשים'), 'care'], [tr('Action and outdoors', 'אקשן ושטח'), 'field']]};
+        if (!st.i2) return {id: 'i2', q: tr('What would you most want to study?', 'מה הכי היית רוצה ללמוד?'), opts: [[tr('Management / sales', 'ניהול / מכירות'), 'people'], [tr('Engineering / code', 'הנדסה / קוד'), 'tech'], [tr('Economics / data', 'כלכלה / נתונים'), 'data'], [tr('Health / education / society', 'בריאות / חינוך / חברה'), 'care'], [tr('Sport / tourism / field', 'ספורט / תיירות / שטח'), 'field']]};
+        if (!st.bagrut) return {id: 'bagrut', q: tr('Do you have a bagrut certificate?', 'יש לך תעודת בגרות?'), opts: [[tr('Full', 'מלאה'), 'full'], [tr('Partial', 'חלקית'), 'partial'], [tr('None', 'אין'), 'none']]};
+        if ((st.bagrut === 'full' || st.bagrut === 'partial') && !st.bagrutAvg) return {id: 'bagrutAvg', q: tr('Roughly, your bagrut average?', 'בערך, מה ממוצע הבגרות שלך?'), opts: [[tr('Under 90', 'מתחת ל-90'), 'lo'], ['90–100', 'mid'], ['100–110', 'hi'], [tr('110+', '110 ומעלה'), 'top'], [tr('Not sure', 'לא בטוח'), 'na']]};
+        if (!st.psy) return {id: 'psy', q: tr('Psychometric exam?', 'פסיכומטרי?'), opts: [[tr('Done it', 'עשיתי'), 'done'], [tr('Not yet', 'עדיין לא'), 'no'], [tr('Exempt / alternative', 'פטור / חלופה'), 'exempt']]};
+        if (st.psy === 'done' && !st.psyBand) return {id: 'psyBand', q: tr('Roughly, your psychometric score?', 'בערך, מה הציון בפסיכומטרי?'), opts: [[tr('Under 550', 'מתחת ל-550'), 'lo'], ['550–620', 'mid'], ['620–680', 'hi'], [tr('680+', '680 ומעלה'), 'top'], [tr('Don\'t remember', 'לא זוכר'), 'na']]};
+        if (!st.length) return {id: 'length', q: tr('How long are you willing to study?', 'כמה זמן מוכן ללמוד?'), opts: [[tr('Months (a course)', 'חודשים (קורס)'), 'short'], [tr('About 2 years', 'כשנתיים'), 'mid'], [tr('3–4 years (a degree)', '3–4 שנים (תואר)'), 'long'], [tr('Flexible', 'גמיש'), 'any']]};
+        if (!st.style) return {id: 'style', q: tr('How do you like to learn?', 'איך בא לך ללמוד?'), opts: [[tr('Academic / theory', 'עיוני / אקדמי'), 'academic'], [tr('Hands-on', 'מעשי / עם הידיים'), 'hands'], [tr('A mix', 'משולב'), 'mix']]};
+        return null;
+      }
+      function countAsked() { return ['i1', 'i2', 'bagrut', 'bagrutAvg', 'psy', 'psyBand', 'length', 'style'].filter(k => st[k] !== '' && !((k === 'bagrutAvg' && st.bagrut === 'none') || (k === 'psyBand' && st.psy !== 'done'))).length; }
+      function totalAsked() { let n = 6; if (st.bagrut === 'full' || st.bagrut === 'partial') n++; if (st.psy === 'done') n++; return n; }
+      function topInterest() { const s = st.interest; return Object.keys(s).sort((a, b) => s[b] - s[a])[0] || 'people'; }
+      // academic readiness tier from bagrut + psychometric, honest and cautious
+      function tier() {
+        if (st.bagrut === 'none') return 'base';
+        const strong = {top: 2, hi: 2, mid: 1, lo: 0, na: 0};
+        let sc = 0, known = 0;
+        if (st.bagrutAvg && st.bagrutAvg !== 'na') { sc += strong[st.bagrutAvg]; known++; }
+        if (st.psy === 'done' && st.psyBand && st.psyBand !== 'na') { sc += strong[st.psyBand]; known++; }
+        if (st.bagrut === 'partial') sc = Math.min(sc, 1);
+        if (!known) return 'solid';
+        const avg = sc / known;
+        if (avg >= 1.8) return 'reach';
+        if (avg >= 0.8) return 'solid';
+        return 'easy';
+      }
+      function pick() {
+        const tag = topInterest(), t = tier(), r = REC[tag];
+        let out = [];
+        if (t === 'reach') out = r.reach.concat(r.solid).slice(0, 3);
+        else if (t === 'solid') out = r.solid.concat(r.easy).slice(0, 3);
+        else out = r.easy.concat(r.solid).slice(0, 3);
+        // style preference: if hands-on, bubble up practical routes
+        if (st.style === 'hands') out.sort((a, b) => (/handsai|course/.test(b[1]) ? 1 : 0) - (/handsai|course/.test(a[1]) ? 1 : 0));
+        if (st.style === 'academic') out.sort((a, b) => (/degree/.test(b[1]) ? 1 : 0) - (/degree/.test(a[1]) ? 1 : 0));
+        if (st.length === 'short') out.sort((a, b) => (/course/.test(b[1]) ? 1 : 0) - (/course/.test(a[1]) ? 1 : 0));
+        if (st.length === 'long') out.sort((a, b) => (/degree/.test(b[1]) ? 1 : 0) - (/degree/.test(a[1]) ? 1 : 0));
+        return {tag: tag, tier: t, items: out.slice(0, 3)};
+      }
+      function readiness() {
+        if (st.bagrut === 'none' || st.bagrut === 'partial') return tr('First step: a pre-academic mechina or bagrut completion opens most degree tracks — and it is usually funded for discharged soldiers.', 'צעד ראשון: מכינה קדם-אקדמית או השלמת בגרות פותחת את רוב מסלולי התואר — ולרוב במימון למשוחררים.');
+        if (st.psy === 'no') return tr('You have a bagrut but no psychometric yet. Planning the exam now (prep can be funded from the deposit) will open more tracks.', 'יש לך בגרות אבל עדיין לא פסיכומטרי. תכנון המבחן עכשיו (אפשר לממן הכנה מהפיקדון) יפתח לך יותר מסלולים.');
+        if (tier() === 'reach') return tr('Your profile fits competitive tracks — apply to a few, including one safer option.', 'הפרופיל שלך מתאים גם למסלולים תחרותיים — כדאי להגיש לכמה, כולל אחד בטוח יותר.');
+        if (tier() === 'easy') return tr('Plenty of good tracks fit you now. If a specific competitive degree matters to you, improving the psychometric or starting at the Open University is a realistic route in.', 'יש הרבה מסלולים טובים שמתאימים לך עכשיו. אם תואר תחרותי מסוים חשוב לך, חיזוק הפסיכומטרי או התחלה באוניברסיטה הפתוחה הם דרך כניסה ריאלית.');
+        return tr('You have a solid base. Pick 2–3 tracks and check each one\'s exact entry requirements.', 'יש לך בסיס טוב. בחר 2–3 מסלולים ובדוק לכל אחד את תנאי הקבלה המדויקים.');
+      }
       const paint = () => {
         box.replaceChildren();
-        const Q = QUIZ();
-        if (answers.length < Q.length) {
-          const [q, opts] = Q[answers.length];
-          box.append(section(tr('Question ', 'שאלה ') + (answers.length + 1) + '/' + Q.length, h('p', {}, h('strong', {}, q)),
-            h('div', {class: 'plus-choices'}, opts.map(([label, k]) => btn(label, () => { answers.push(k); paint(); }, 'plus-chip')))));
+        const q = nextQ();
+        if (q) {
+          const asked = countAsked();
+          box.append(section(tr('Question ', 'שאלה ') + (asked + 1) + '/' + totalAsked(), h('p', {}, h('strong', {}, q.q)),
+            h('div', {class: 'plus-choices'}, q.opts.map(([label, v]) => btn(label, () => {
+              if (q.id === 'i1' || q.id === 'i2') { st.interest[v] = (st.interest[v] || 0) + 1; }
+              st[q.id] = v; paint();
+            }, 'plus-chip'))),
+            asked > 0 ? h('div', {class: 'plus-row'}, btn(tr('Start over', 'להתחיל מחדש'), () => { Object.assign(st, {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: ''}); paint(); }, 'plus-link')) : null));
           return;
         }
-        const score = {}; answers.forEach(k => score[k] = (score[k] || 0) + 1);
-        const top = Object.keys(score).sort((a, b) => score[b] - score[a]).slice(0, 2);
-        // the result feeds the strengths profile (work suggestions, tools) — the soldier can delete it there
-        try { const M = window.MomentumProfile; if (M) { const pr = M.read(); pr.quiz = {tags: top, score, date: new Date().toISOString().slice(0, 10)}; M.write(pr); } } catch (_) {}
-        box.append(section(tr('Directions worth checking', 'כיוונים ששווה לבדוק'),
-          ...top.map(k => h('div', {class: 'plus-card plus-soft'}, h('strong', {}, FIELDS[k][0]), h('p', {}, FIELDS[k][1]), h('small', {class: 'plus-muted'}, tr(score[k] + ' of your ' + answers.length + ' answers pointed here', score[k] + ' מתוך ' + answers.length + ' התשובות שלך הצביעו לכאן')))),
-          h('p', {class: 'plus-sch-why'}, tr('Saved to your strengths profile, it now shapes your work suggestions.', 'נשמר בפרופיל החוזקות, מעכשיו זה משפיע על הצעות העבודה שלך.')),
-          note(tr('Just a starting point, not a verdict. A youth centre or the skills questionnaire go deeper.', 'זו רק נקודת התחלה, לא קביעה. מרכז צעירים או שאלון הכישורים מעמיקים יותר.')),
-          h('div', {class: 'plus-row'}, btn(tr('Again', 'שוב'), () => { answers.length = 0; paint(); }, 'plus-link'),
-            h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, tr('Skills questionnaire', 'שאלון הכישורים')),
-            P.infoOnly ? null : btn(tr('Talk it through', 'לדבר על זה עם המלווה'), () => openTopic('career', tr('A short quiz suggested: ', 'שאלון קצר הציע לי: ') + top.map(k => FIELDS[k][0]).join(', ') + tr('. Help me check if it fits.', '. תעזור לי לבדוק אם זה מתאים.')), 'plus-btn'))));
+        const res = pick();
+        try { const M = window.MomentumProfile; if (M) { const pr = M.read(); pr.quiz = {tags: [res.tag], score: st.interest, date: new Date().toISOString().slice(0, 10)}; M.write(pr); } } catch (_) {}
+        const psyNote = st.psy === 'no';
+        box.append(section(tr('Directions that fit you', 'כיוונים שמתאימים לך'),
+          h('p', {class: 'plus-sch-why'}, tr('Based on your interest (', 'לפי התחום שמשך אותך (') + FIELDS[res.tag][0] + tr(') and your academic profile.', ') והפרופיל הלימודי שלך.')),
+          h('div', {class: 'plus-pill'}, readiness()),
+          ...res.items.map(([name, route, why]) => h('div', {class: 'plus-card plus-soft'},
+            h('div', {class: 'fq-rec-top'}, h('strong', {}, name), h('span', {class: 'fq-route'}, ROUTE_LABEL[route] || '')),
+            h('p', {}, why))),
+          h('div', {class: 'plus-row'},
+            btn(tr('Compare study paths', 'השוואת מסלולי לימוד'), () => showPage('studypaths'), 'plus-btn primary'),
+            psyNote && PAGES.psychometric ? btn(tr('Plan the psychometric', 'לתכנן פסיכומטרי'), () => showPage('psychometric'), 'plus-btn') : null,
+            btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-btn'),
+            h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, tr('Strengths questionnaire', 'שאלון הכישורים'))),
+          note(tr('A starting point, not a verdict — exact entry requirements change by institution and year, so check each track directly. A youth-centre adviser can go deeper.', 'נקודת התחלה, לא קביעה — תנאי הקבלה המדויקים משתנים לפי מוסד ושנה, אז בדוק כל מסלול ישירות. יועץ במרכז צעירים יכול להעמיק.')),
+          h('div', {class: 'plus-row'}, btn(tr('Start over', 'להתחיל מחדש'), () => { Object.assign(st, {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: ''}); paint(); }, 'plus-link'),
+            P.infoOnly ? null : btn(tr('Talk it through', 'לדבר על זה עם המלווה'), () => openTopic('career', tr('A quiz suggested studying: ', 'שאלון הציע לי ללמוד: ') + res.items.map(x => x[0]).join(', ') + tr('. Help me think it through.', '. תעזור לי לחשוב על זה.')), 'plus-btn'))));
       };
       paint(); wrap.append(box); return wrap;
     }
@@ -647,20 +733,29 @@
         h('div', {class: 'plus-row'}, btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-link'), btn(tr('Studies page', 'עמוד הלימודים'), () => showPage('studies'), 'plus-link'))), verify());
     }
 
-    /* Lost direction — small steps, not a life plan */
+    /* Lost direction — a warm, guiding hub for "I have no idea what to do" */
     function lostDirection() {
-      const S2 = [
-        tr('Today: sleep, eat and go outside for 20 minutes. That counts.', 'היום: לישון, לאכול ולצאת החוצה ל-20 דקות. זה נחשב.'),
-        tr('Write 3 things you liked doing, in service or before.', 'לכתוב 3 דברים שנהנית לעשות, בשירות או לפני.'),
-        tr('Pick one small task from "After discharge".', 'לבחור משימה קטנה אחת מ"אחרי השחרור".'),
-        tr('Talk with one person: a friend, a youth centre, or the Companion.', 'לדבר עם אדם אחד: חבר, מרכז צעירים או המלווה.'),
-        tr('Try something for a week (a job, a course, volunteering), it is allowed to change.', 'לנסות משהו לשבוע (עבודה, קורס, התנדבות), מותר לשנות.')
-      ];
       const n = (KB && KB.data && KB.data.emotional_support && KB.data.emotional_support.normalization) || '';
-      return h('div', {}, section(tr('Lost direction? That\'s normal.', 'איבדת כיוון? זה נורמלי.'), n ? h('p', {}, n) : null,
-        h('ol', {class: 'plus-list'}, S2.map(x => h('li', {}, x, ' ', btn('＋', () => saveAction(x, tr('Small steps', 'צעדים קטנים')), 'plus-link')))),
-        h('div', {class: 'plus-row'}, btn(tr('After-discharge list', 'רשימה אחרי השחרור'), () => showPage('afterlist'), 'plus-link'), btn(tr('Which field fits me?', 'איזה תחום מתאים לי?'), () => showPage('fieldquiz'), 'plus-link'),
-          P.infoOnly ? null : btn(tr('Just talk', 'רק לדבר'), () => openTopic('support'), 'plus-btn'))));
+      // the three real ways the app can guide someone with no direction
+      const guideCard = (ill, title, desc, label, go, primary) => h('button', {type: 'button', class: 'plus-kit ld-card', onclick: go},
+        illu(ill, 46), h('b', {}, title), h('small', {}, desc), h('span', {class: 'plus-btn' + (primary ? ' primary' : '') + ' ld-go'}, label + ' ›'));
+      const talkSeed = tr('I honestly have no direction after discharge — I don\'t know what I want to do. Ask me a few questions, get to know me, and help me find something that could fit.', 'האמת שאין לי כיוון אחרי השחרור — אני לא יודע מה בא לי לעשות. תשאל אותי כמה שאלות, תכיר אותי, ותעזור לי למצוא משהו שיכול להתאים לי.');
+      const S2 = [
+        tr('Today: sleep, eat and get outside for 20 minutes. That counts.', 'היום: לישון, לאכול ולצאת החוצה ל-20 דקות. זה נחשב.'),
+        tr('Write 3 things you liked doing — in service or before.', 'לכתוב 3 דברים שנהנית לעשות — בשירות או לפני.'),
+        tr('Try one thing for a week (a job, a course, volunteering). It is allowed to change.', 'לנסות דבר אחד לשבוע (עבודה, קורס, התנדבות). מותר לשנות.')
+      ];
+      return h('div', {},
+        section(tr('No direction yet? That\'s completely normal.', 'אין עדיין כיוון? זה לגמרי נורמלי.'),
+          h('p', {class: 'plus-pill'}, n || tr('Most people leave the army without a clear plan. You don\'t have to decide your whole life — just take the next small step. Here are three ways to start, pick whatever feels easiest.', 'רוב האנשים משתחררים בלי תוכנית ברורה. אתה לא צריך להחליט על כל החיים — רק לעשות את הצעד הקטן הבא. הנה שלוש דרכים להתחיל, בחר מה שהכי קל לך עכשיו.'))),
+        h('div', {class: 'plus-kits ld-kits'},
+          P.infoOnly ? null : guideCard('talk', tr('Talk it through', 'לדבר על זה'), tr('The Companion asks, listens, and helps you find a direction.', 'המלווה שואל, מקשיב ועוזר לך למצוא כיוון.'), tr('Start a conversation', 'להתחיל שיחה'), () => openTopic('support', talkSeed), true),
+          guideCard('compass', tr('Find a field that fits', 'למצוא תחום שמתאים'), tr('A short, precise questionnaire points you to realistic directions.', 'שאלון קצר ומדויק שמכוון אותך לכיוונים ריאליים.'), tr('Which field fits me?', 'איזה תחום מתאים לי?'), () => showPage('fieldquiz')),
+          h('a', {class: 'plus-kit ld-card', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, illu('award', 46), h('b', {}, tr('See your strengths', 'לגלות את החוזקות')), h('small', {}, tr('Turn what you did in service into civilian strengths and directions.', 'להפוך את מה שעשית בשירות לחוזקות וכיוונים אזרחיים.')), h('span', {class: 'plus-btn ld-go'}, tr('Strengths questionnaire', 'שאלון הכישורים') + ' ›'))),
+        section(tr('If even that feels like a lot', 'ואם גם זה נשמע הרבה'),
+          h('ol', {class: 'plus-list'}, S2.map(x => h('li', {}, x, ' ', btn('＋', () => saveAction(x, tr('Small steps', 'צעדים קטנים')), 'plus-link')))),
+          h('div', {class: 'plus-row'}, btn(tr('After-discharge list', 'רשימה אחרי השחרור'), () => showPage('afterlist'), 'plus-link'),
+            P.infoOnly ? null : btn(tr('Talk to a person', 'לדבר עם אדם'), () => showPage('contacts'), 'plus-link'))));
     }
 
     /* Monthly summary + calm badges */

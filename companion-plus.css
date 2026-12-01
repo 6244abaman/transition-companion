@@ -460,3 +460,15 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .bud-grant-row .bud-field { flex:1 1 90px; }
 .bud-div,.bud-eq { font-size:20px; font-weight:800; color:var(--plus-accent); padding-bottom:10px; }
 .bud-grant-out { align-self:end; padding:10px 12px; border-radius:var(--mr-s); background:var(--plus-accent); color:#fff; font-weight:800; white-space:nowrap; }
+
+/* ===== Field/degree recommendation ===== */
+.fq-rec-top { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.fq-route { font-size:12px; font-weight:800; white-space:nowrap; padding:3px 10px; border-radius:999px;
+  background:var(--plus-accent); color:#fff; }
+
+/* ===== Lost-direction guide cards ===== */
+.ld-kits { grid-template-columns:1fr; }
+.ld-card { gap:6px; }
+.ld-card small { line-height:1.5; margin-bottom:4px; }
+.ld-go { margin-top:auto; align-self:stretch; text-align:center; pointer-events:none; }
+@media (min-width:620px){ .ld-kits { grid-template-columns:1fr 1fr 1fr; } }
