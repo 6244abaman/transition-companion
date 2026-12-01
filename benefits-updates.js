@@ -146,7 +146,21 @@
  }
  let lastDownload=0;
  try{const saved=localStorage.getItem(KEY);if(saved)feed=valid(JSON.parse(saved));}catch{}
- function mount(element,language,callback){host=element;lang=language==='he'?'he':'en';ask=callback;render();return refresh();}
+ /* Auto-fill the optional matching from the on-device profile when the user
+    hasn't set it themselves. Stays local (same PRIVATE_KEY), never uploaded. */
+ function prefillFromProfile(){
+  try{
+   if(preparation.profile&&(preparation.profile.date||preparation.profile.service))return;
+   var tp=root.TCProfile&&root.TCProfile.get();if(!tp)return;
+   var date=/^\d{4}-\d{2}-\d{2}/.test(tp.service&&tp.service.dischargeDate||'')?tp.service.dischargeDate:'';
+   var svc='';var ms=tp.service&&tp.service.monthsServed;
+   if(tp.service&&tp.service.earlyReason==='medical')svc='medical';
+   else if(ms!=null&&ms>=12)svc='12';
+   else if(ms!=null&&ms<12)svc='other';
+   if(date||svc){preparation.profile={date:date,service:svc};persistPreparation();}
+  }catch(e){}
+ }
+ function mount(element,language,callback){host=element;lang=language==='he'?'he':'en';ask=callback;prefillFromProfile();render();return refresh();}
  function context(language,now=Date.now()){
   if(!feed)return 'UPDATED INFORMATION AND BENEFITS: No verified edition is available. Do not invent offers, dates, discounts or eligibility. Ask the user to check the official provider.';
   const l=language==='he'?'he':'en';
