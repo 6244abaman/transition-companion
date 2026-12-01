@@ -46,8 +46,8 @@
     situationTitle: 'ספר לי קצת על המצב שלך, ואתאים את המסלול בדיוק אליך',
     outcomeLabel: 'איך זה ייראה כשתגיע לשם? (משפט אחד, לא חובה)',
     outcomePlaceholder: 'לדוגמה: "מתחיל תואר, רגוע מבחינה כלכלית".',
-    obstacleLabel: 'מה הכי עלול לעכב אותך?',
-    paceLabel: 'באיזה קצב בא לך לרוץ?',
+    obstacleLabel: 'מה הכי עלול לעכב אותך בדרך? (אפשר לבחור אחד)',
+    paceLabel: 'באיזה קצב אתה רוצה להתקדם?',
     // suggestion screen
     suggestTitle: 'הנה ההצעה שלי',
     suggestLead: 'לפי מה שסיפרת, ככה נראה מסלול הגיוני:',
@@ -131,18 +131,18 @@
 
   var questions = {
     degree: [
-      {id: 'direction', q: 'כבר יש לך תחום או חוג בראש?', helpTools: helpTools.degree,
+      {id: 'direction', q: 'יש לך כבר תחום שאתה רוצה ללמוד? (למשל מחשבים, כלכלה, סיעוד)', why: 'לפי זה נבנה את השלבים — בחירת מוסד, תנאי קבלה ומלגות.', helpTools: helpTools.degree,
         options: [{v: 'yes', label: 'כן, אני יודע'}, {v: 'some', label: 'יש לי כיוון כללי'}, {v: 'no', label: 'עדיין לא — עזרו לי', help: true}]},
-      {id: 'bagrut', q: 'יש לך תעודת בגרות מלאה?', options: [{v: 'yes', label: 'כן'}, {v: 'partial', label: 'חלקית'}, {v: 'no', label: 'אין'}]},
-      {id: 'psychometric', q: 'עשית פסיכומטרי (או פטור/חלופה)?', options: [{v: 'yes', label: 'כן'}, {v: 'no', label: 'עדיין לא'}]}
+      {id: 'bagrut', q: 'יש לך תעודת בגרות מלאה?', why: 'רוב התארים דורשים בגרות מלאה. בלעדיה המסלול יתחיל במכינה או בהשלמת בחינות.', options: [{v: 'yes', label: 'כן, בגרות מלאה'}, {v: 'partial', label: 'חלקית — חסרות לי בחינות'}, {v: 'no', label: 'אין לי בגרות'}]},
+      {id: 'psychometric', q: 'עשית כבר את המבחן הפסיכומטרי? (או שיש לך פטור / מסלול חלופי)', why: 'זה מבחן הכניסה לאוניברסיטאות. אם עוד לא — נוסיף למסלול זמן הכנה.', options: [{v: 'yes', label: 'כן, עשיתי / יש לי פטור'}, {v: 'no', label: 'עוד לא'}]}
     ],
     job: [
-      {id: 'direction', q: 'יש לך כיוון תעסוקתי?', helpTools: helpTools.job,
+      {id: 'direction', q: 'אתה יודע איזו עבודה אתה מחפש?', why: 'גם כיוון כללי מספיק — לפיו נבנה את השלבים: קורות חיים, הכשרה וראיונות.', helpTools: helpTools.job,
         options: [{v: 'yes', label: 'כן, אני יודע'}, {v: 'some', label: 'בערך'}, {v: 'no', label: 'עדיין לא — עזרו לי', help: true}]},
-      {id: 'training', q: 'התפקיד שאתה מכוון אליו דורש קורס או הכשרה?', options: [{v: 'yes', label: 'כן'}, {v: 'no', label: 'לא / לא בטוח'}]}
+      {id: 'training', q: 'העבודה שאתה רוצה דורשת קורס או הכשרה קודם?', why: 'אם כן, נוסיף למסלול שלב הכשרה — חלק מהקורסים ממומנים לחיילים משוחררים.', options: [{v: 'yes', label: 'כן, צריך הכשרה'}, {v: 'no', label: 'לא / לא בטוח'}]}
     ],
     money: [
-      {id: 'debt', q: 'יש חוב או אוברדרפט שמעיק עליך?', options: [{v: 'yes', label: 'כן'}, {v: 'no', label: 'לא'}]}
+      {id: 'debt', q: 'יש לך כרגע חוב או מינוס בבנק שמעיק עליך?', why: 'אם כן, המסלול יתחיל בסידור החוב — יש לזה ליווי חינמי ודיסקרטי.', options: [{v: 'yes', label: 'כן, יש חוב או מינוס'}, {v: 'no', label: 'לא'}]}
     ],
     travel: [], business: [], marriage: []
   };

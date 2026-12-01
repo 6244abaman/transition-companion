@@ -89,8 +89,11 @@
       paint();
       return root;
     }
+    var lastPathView = '', keepPathY = 0;
     function paint() {
       if (!root) return;
+      var pathSc = (function () { var pg = document.getElementById('plusPage'); return pg && pg.scrollHeight > pg.clientHeight + 2 ? pg : (document.scrollingElement || document.documentElement); })();
+      try { keepPathY = pathSc.scrollTop; } catch (e) { keepPathY = 0; }
       root.replaceChildren();
       if (view === 'pick') root.append(pickScreen());
       else if (view === 'multi') root.append(multiScreen());
@@ -100,7 +103,9 @@
       else if (view === 'combined') root.append(combinedScreen());
       else root.append(homeScreen());
       try { var t = root.querySelector('.tcp-title'); if (t && t.focus) t.focus({ preventScroll: true }); } catch (e) {}
-      try { root.scrollTop = 0; } catch (e) {}
+      // back to the top only when the screen changes — opening a step or picking an option keeps its place
+      try { pathSc.scrollTop = view !== lastPathView ? 0 : keepPathY; } catch (e) {}
+      lastPathView = view;
     }
     function topbar(title, onBack) {
       return h('div', { class: 'tcp-bar' },
@@ -349,7 +354,7 @@
       });
       var cur = (q.options || []).filter(function (o) { return o.v === current; })[0];
       renderHelp(cur && cur.help);
-      return h('div', { class: 'tcp-field' }, h('label', { class: 'tcp-label' }, q.q), group, helpBox);
+      return h('div', { class: 'tcp-field' }, h('label', { class: 'tcp-label' }, q.q), q.why ? h('p', { class: 'tcp-hint' }, q.why) : null, group, helpBox);
     }
     // real profile data, surfaced inside the questionnaire
     function connectedBlock(type) {

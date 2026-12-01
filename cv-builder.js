@@ -416,15 +416,18 @@
       const titles = [tr('Details', 'פרטים'), tr('Service', 'שירות'), tr('Finish', 'סיום')];
       previewBox = h('div', {class: 'cv-preview-box'}, preview());
       const isLast = step === steps.length - 1;
+      // keep the scroll position across in-place rebuilds (language toggle, AI result…); step changes scroll to top afterwards
+      const pgS = document.getElementById('plusPage'), scS = pgS && pgS.classList.contains('plus-sheet') ? pgS : (document.scrollingElement || document.documentElement), yS = scS ? scS.scrollTop : 0;
+      requestAnimationFrame(() => { try { if (scS && Math.abs(scS.scrollTop - yS) > 2 && !root.dataset.toTop) scS.scrollTop = yS; delete root.dataset.toTop; } catch (_) {} });
       root.replaceChildren(
         h('div', {class: 'cv-hero'}, illu('pen', 54, 'cv-hero-ill'), h('div', {}, h('h1', {}, tr('Build my CV', 'בנה קורות חיים')), h('p', {}, tr('Private, on your phone. Download a clean PDF in minutes.', 'פרטי, בטלפון שלך. PDF נקי להורדה תוך דקות.')))),
         h('ol', {class: 'cv-steps', 'aria-label': tr('Step ' + (step + 1) + ' of 3', 'שלב ' + (step + 1) + ' מתוך 3')}, titles.map((t, i) => h('li', {class: i === step ? 'on' : i < step ? 'done' : ''}, h('button', {type: 'button', onclick: () => { step = i; paint(); }}, h('b', {}, String(i + 1)), h('span', {}, t))))),
         h('p', {class: 'cv-progress'}, tr('Step ' + (step + 1) + ' of 3', 'שלב ' + (step + 1) + ' מתוך 3')),
         h('div', {class: 'cv-form'}, ...steps[step]()),
         h('div', {class: 'plus-wiz-nav'},
-          step > 0 ? btn(tr('Back', 'חזרה'), () => { step--; paint(); const pg = document.getElementById('plusPage'); if (pg && pg.classList.contains('plus-sheet')) pg.scrollTo(0, 0); else window.scrollTo(0, 0); }, 'plus-wiz-back') : h('span'),
+          step > 0 ? btn(tr('Back', 'חזרה'), () => { step--; root.dataset.toTop = '1'; paint(); const pg = document.getElementById('plusPage'); if (pg && pg.classList.contains('plus-sheet')) pg.scrollTo(0, 0); else window.scrollTo(0, 0); }, 'plus-wiz-back') : h('span'),
           isLast ? btn(tr('Download my CV (PDF)', 'הורד קורות חיים'), download, 'plus-btn primary plus-wiz-next')
-            : btn(tr('Next', 'הבא'), () => { step++; paint(); const pg = document.getElementById('plusPage'); if (pg) pg.scrollTo({top: 0}); }, 'plus-btn primary plus-wiz-next')),
+            : btn(tr('Next', 'הבא'), () => { step++; root.dataset.toTop = '1'; paint(); const pg = document.getElementById('plusPage'); if (pg) pg.scrollTo({top: 0}); }, 'plus-btn primary plus-wiz-next')),
         h('details', {class: 'cv-preview-wrap', open: true}, h('summary', {}, tr('Live preview', 'תצוגה מקדימה חיה')), previewBox),
         isLast ? h('div', {class: 'plus-row'}, btn(tr('Save to My Journey', 'שמור במסע שלי'), saveJourney, 'plus-btn'), btn(tr('Start over', 'להתחיל מחדש'), () => { if (confirm(tr('Clear this CV?', 'למחוק את קורות החיים האלה?'))) { P.cv = blank(); store(); step = 0; paint(); } }, 'plus-link')) : null,
         h('p', {class: 'plus-muted'}, tr('Nothing leaves your phone unless you press an AI button and approve. The PDF has no logo or watermark.', 'שום דבר לא יוצא מהטלפון אלא אם לחצת על כפתור AI ואישרת. ב-PDF אין לוגו או סימן מים.')));

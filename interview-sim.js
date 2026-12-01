@@ -441,10 +441,15 @@
         h('div', {class: 'plus-row'}, btn(tr('Another interview', 'ראיון נוסף'), () => { st = null; paint(); }, 'plus-btn primary'), PAGES_CV() ? btn(tr('Open my CV', 'לפתוח את קורות החיים'), () => showPage('cv'), 'plus-btn') : null)];
     }
     const PAGES_CV = () => true;
+    let lastView = '';
     function paint() {
+      // top only when the screen changes (setup → question n → summary); a chip tap on the same screen stays put
+      const view = !st ? 'setup' : (st.phase || '') + ':' + (st.i != null ? st.i : '');
+      const pg = document.getElementById('plusPage'), sc = pg && pg.classList.contains('plus-sheet') ? pg : (document.scrollingElement || document.documentElement), y = sc ? sc.scrollTop : 0;
       const scr = !st ? setupScreen() : st.phase === 'loading' ? [h('div', {class: 'sim-ai-loading sim-loading-big'}, h('span', {class: 'sim-ai-dot'}), h('span', {class: 'sim-ai-dot'}), h('span', {class: 'sim-ai-dot'}), h('span', {}, st.msg))] : st.phase === 'ask' ? askScreen() : st.phase === 'review' ? reviewScreen() : doneScreen();
       root.replaceChildren(...scr.filter(Boolean));
-      try { (document.scrollingElement || document.documentElement).scrollTop = 0; } catch (_) {}
+      try { if (sc) sc.scrollTop = view === lastView ? y : 0; } catch (_) {}
+      lastView = view;
     }
     function page() { root = h('div', {class: 'sim'}); st = null; if (synth) { synth.getVoices(); synth.onvoiceschanged = () => { if (!st && root.isConnected) paint(); }; } paint(); return root; }
     return {pages: {interviewsim: page}, heads: {interviewsim: {icon: 'talk', title: ['Interview simulator', 'סימולטור ראיון']}}};

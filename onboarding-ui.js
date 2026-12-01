@@ -77,7 +77,13 @@ window.MomentumOnboarding = function (ctx) {
     if (curId === '__details__') return container.append(detailsScreen());
     container.append(questionScreen(curId));
     // focus the title for screen readers
-    try { var t = container.querySelector('.ob-title'); if (t) t.focus({ preventScroll: false }); } catch (e) {}
+    // focus the title for screen readers without letting the browser pick its own scroll target,
+    // then start the new question cleanly at the top (the page or the scrolling sheet)
+    try {
+      var t = container.querySelector('.ob-title'); if (t) t.focus({ preventScroll: true });
+      var pg = document.getElementById('plusPage'), sc = pg && pg.scrollHeight > pg.clientHeight ? pg : (document.scrollingElement || document.documentElement);
+      sc.scrollTop = 0;
+    } catch (e) {}
   }
 
   // The welcome mark: Momentum's horizon — a sunrise over two ridges, drawn the

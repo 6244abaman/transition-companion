@@ -266,10 +266,17 @@
           part < PARTS.length - 1 ? btn(tr('Next part', 'לחלק הבא'), () => { part++; paint(); }, 'plus-btn primary plus-wiz-next') : btn(tr('Finish', 'סיום'), () => { mode = 'knows'; paint(); toast(tr('Your profile is ready ✓', 'הפרופיל מוכן ✓')); }, 'plus-btn primary plus-wiz-next')),
         h('p', {class: 'plus-muted pa-skip'}, tr('Every question is optional, skip anything.', 'כל שאלה היא רשות, אפשר לדלג על הכול.'))];
     }
+    // Jump to the top only when the screen really changes (another part / view). A tick, a removal or an
+    // edit re-renders in place and keeps the scroll position — that tap used to throw you back to the top.
+    let lastView = '';
     function paint() {
+      const view = mode + ':' + (typeof part === 'number' ? part : '');
+      const pg = document.getElementById('plusPage'), sc = pg && pg.classList.contains('plus-sheet') ? pg : (document.scrollingElement || document.documentElement);
+      const y = sc ? sc.scrollTop : 0;
       const scr = mode === 'form' ? form() : mode === 'knows' ? knows() : menu();
       root.replaceChildren(...scr.filter(Boolean));
-      try { (document.scrollingElement || document.documentElement).scrollTop = 0; } catch (_) {}
+      try { if (sc) sc.scrollTop = view === lastView ? y : 0; } catch (_) {}
+      lastView = view;
     }
     function page() { root = h('div', {class: 'pa'}); const q = new URLSearchParams(location.search); mode = q.get('view') === 'knows' ? 'knows' : 'menu'; paint(); return root; }
     function knowsPage() { root = h('div', {class: 'pa'}); mode = 'knows'; paint(); return root; }
