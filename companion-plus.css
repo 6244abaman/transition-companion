@@ -513,3 +513,7 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .plus-tip-body { flex:1 1 auto;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);text-align:start;cursor:pointer;padding:0;line-height:1.45; }
 .plus-tip-body b { color:var(--plus-accent);white-space:nowrap; }
 .plus-tip-x { flex:0 0 auto;border:0;background:none;color:var(--ink-2);font-size:15px;cursor:pointer;padding:0 2px;line-height:1; }
+/* guidance progress */
+.gd-prog { height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:2px 0 6px; }
+.gd-prog span { display:block;height:100%;background:var(--plus-accent);border-radius:99px;transition:width .25s ease; }
+.gd-step { font-size:12px;color:var(--ink-2);margin:0 0 6px; }

@@ -759,7 +759,8 @@
     }
     function matches() {
       const B = window.TCBenefits;
-      const wrap = h('div', {}, h('h1', { class: 'plus-title' }, tr('What fits me', 'מה מתאים לי')));
+      const nm = (P.name || '').trim().split(/\s+/)[0] || '';
+      const wrap = h('div', {}, h('h1', { class: 'plus-title' }, nm ? tr('What fits ', 'מה מתאים ל') + nm : tr('What fits me', 'מה מתאים לי')));
       if (!B || !B.match) { put(wrap, note(tr('Not available right now.', 'לא זמין כרגע.'))); return wrap; }
       const r = B.match();
       put(wrap, h('p', { class: 'plus-pill' }, tr('Personalized from what you filled in on this device — it never leaves your phone. This is guidance; always confirm eligibility with the official body.', 'מותאם לפי מה שמילאת במכשיר — המידע לא יוצא מהטלפון. זו הכוונה; תמיד לאמת זכאות מול הגוף הרשמי.')));
@@ -1035,9 +1036,19 @@
         if (!q) return finish();
         if (q.multi) return paintMulti(q);
         const answered = (st.status ? 1 : 0) + Object.keys(st.answers).length + (st.periphery ? 1 : 0) + (st.lone ? 1 : 0);
+        // honest progress: answered vs. answered + what's still ahead + the current one.
+        let remaining = 0; const pp = prof();
+        st.goals.forEach(g => questionsFor(g, pp, st.answers).forEach(qq => { if (!(qq.id in st.answers)) remaining++; }));
+        if (!('timeline' in st.answers)) remaining++;
+        if (!st.periphery) remaining++;
+        if (!st.lone) remaining++;
+        const totalQ = answered + remaining; // current question is included in remaining
+        const pct = totalQ > 0 ? Math.round(answered / totalQ * 100) : 0;
         const goalsLine = st.goals.map(goalLabel).join(' · ');
         box.replaceChildren(section(tr('Personal guidance', 'הכוונה אישית'),
           answered === 0 ? h('p', {class: 'plus-muted'}, opener()) : null,
+          st.goals.length ? h('div', {class: 'gd-prog', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.max(6, pct) + '%'})) : null,
+          st.goals.length ? h('p', {class: 'gd-step'}, tr('Question ', 'שאלה ') + (answered + 1) + (totalQ ? ' / ' + totalQ : '')) : null,
           st.note ? h('p', {class: 'plus-pill gd-reflect'}, st.note) : null,
           (st.goals.length && q.id !== 'goals') ? h('p', {class: 'plus-muted gd-goals'}, tr('Goals: ', 'מטרות: ') + goalsLine) : null,
           h('p', {}, h('strong', {}, q.q)),
