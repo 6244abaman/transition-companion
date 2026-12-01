@@ -22,7 +22,19 @@
     L('דימונה', 'south'), L('קריית שמונה', 'north'), L('שדרות', 'south'), L('ירוחם', 'south'),
     L('מצפה רמון', 'south'), L('בית שאן', 'north'), L('מגדל העמק', 'north'), L('נוף הגליל', 'north'),
     L('קצרין', 'north'), L('אופקים', 'south'), L('נתיבות', 'south'), L('ערד', 'south'),
-    L('מעלות תרשיחא', 'north'), L('רהט', 'south'), L('טמרה', 'north'), L('סח\'נין', 'north')
+    L('מעלות תרשיחא', 'north'), L('רהט', 'south'), L('טמרה', 'north'), L('סח\'נין', 'north'),
+    L('גבעתיים', 'tel_aviv'), L('קריית אונו', 'center'), L('יהוד מונוסון', 'center'), L('אור יהודה', 'center'),
+    L('ראש העין', 'center'), L('הוד השרון', 'center'), L('גבעת שמואל', 'center'), L('נס ציונה', 'center'),
+    L('יבנה', 'center'), L('גדרה', 'center'), L('אלעד', 'center'), L('שוהם', 'center'), L('כפר יונה', 'center'),
+    L('עכו', 'north'), L('קריית ביאליק', 'haifa'), L('קריית מוצקין', 'haifa'), L('קריית ים', 'haifa'),
+    L('נשר', 'haifa'), L('טירת כרמל', 'haifa'), L('אור עקיבא', 'haifa'), L('זכרון יעקב', 'haifa'),
+    L('יקנעם עילית', 'north'), L('שלומי', 'north'), L('כפר ורדים', 'north'), L('שפרעם', 'north'),
+    L('כפר כנא', 'north'), L('מג\'אר', 'north'), L('ראמה', 'north'), L('בועיינה נוג\'ידאת', 'north'),
+    L('קריית מלאכי', 'south'), L('להבים', 'south'), L('מיתר', 'south'), L('עומר', 'south'),
+    L('כסייפה', 'south'), L('חורה', 'south'), L('תל שבע', 'south'), L('ערערה בנגב', 'south'), L('שגב שלום', 'south'),
+    L('ביתר עילית', 'jerusalem'), L('מבשרת ציון', 'jerusalem'), L('מעלה אדומים', 'judea_samaria'),
+    L('אריאל', 'judea_samaria'), L('קריית ארבע', 'judea_samaria'), L('אפרת', 'judea_samaria'), L('מודיעין עילית', 'judea_samaria'),
+    L('באקה אל גרביה', 'haifa'), L('טייבה', 'center'), L('טירה', 'center'), L('קלנסווה', 'center'), L('כפר קאסם', 'center')
   ];
   if (typeof module !== 'undefined' && module.exports) module.exports = LIST;
   if (root) { root.TC_LOCALITIES = LIST; }
