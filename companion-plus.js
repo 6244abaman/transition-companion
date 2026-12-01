@@ -2205,10 +2205,11 @@
   async function aiText(system, prompt, maxTokens) {
     if (P.infoOnly) throw new Error(tr('Information-only mode is on.', 'מצב "מידע בלבד" פעיל.'));
     if (!window.MomentumAIConsent || typeof CONFIG === 'undefined') throw new Error(tr('AI is not available here.', 'ה-AI לא זמין כאן.'));
+    if (/[\u0590-\u05FF]/.test(String(system || '') + String(prompt || ''))) system = String(system || '') + ' Hebrew spelling: "someone" is always מישהו — never מישהת.';
     const res = await window.MomentumAIConsent.request({model: CONFIG.MODEL, max_tokens: maxTokens || 900, system, messages: [{role: 'user', content: prompt}]}, CONFIG.API_URL, S.lang, {interactive: true});
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+    const text = (typeof window.fixHebrewSlips === 'function' ? window.fixHebrewSlips : (x => x))((data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim());
     if (!text) throw new Error(tr('No reply', 'לא התקבלה תשובה'));
     return text;
   }
