@@ -974,7 +974,18 @@
           'place.mode': {rent: tr('Renting first is the common path — let\'s make it affordable and safe.', 'שכירות היא הצעד הנפוץ — נדאג שתהיה אפשרית ובטוחה.'), buy: tr('Buying is big — the deposit is an approved use, and there are first-home routes.', 'קנייה זה גדול — הפיקדון הוא מטרה מאושרת, ויש מסלולי דירה ראשונה.')},
           'rent.guarantee': {no: tr('No guarantor yet is common — the renting checklist walks you through it.', 'עדיין בלי ערב זה שכיח — הצ\'קליסט מלווה אותך בזה.')},
           'buy.savings': {no: tr('No savings yet? the deposit and a budget plan are the place to start.', 'עדיין בלי חיסכון? הפיקדון ותוכנית תקציב הם נקודת ההתחלה.')},
-          'buy.first': {yes: tr('First home opens extra state help — worth checking eligibility.', 'דירה ראשונה פותחת סיוע מדינה נוסף — שווה לבדוק זכאות.')}
+          'buy.first': {yes: tr('First home opens extra state help — worth checking eligibility.', 'דירה ראשונה פותחת סיוע מדינה נוסף — שווה לבדוק זכאות.')},
+          'study.complete': {bagrut: tr('Completing bagrut is very doable — and often funded.', 'להשלים בגרות זה בהחלט אפשרי — ולעיתים ממומן.'), mechina: tr('Mechina is built exactly for this path.', 'מכינה בנויה בדיוק למסלול הזה.')},
+          'study.psy_prep': {course: tr('A prep course can be paid from your deposit.', 'קורס הכנה אפשר לממן מהפיקדון.'), self: tr('Self-study works for many — we\'ll set a plan.', 'לימוד עצמי עובד לרבים — נסדר תוכנית.')},
+          'study.sure': {checking: tr('Still checking is fine — the field quiz will sharpen it.', 'עדיין בודק זה בסדר — שאלון התחום יחדד.'), sure: tr('Clear on the field — that speeds everything up.', 'ברור לך התחום — זה מזרז הכל.')},
+          'job.explore': {talk: tr('Talking it through is a great start.', 'לדבר על זה זו התחלה מצוינת.'), try: tr('Trying a few jobs is a legit way to learn what fits.', 'לנסות כמה עבודות זו דרך לגיטימית ללמוד מה מתאים.')},
+          'job.exp': {no: tr('No experience yet? a short course can open the door.', 'אין עדיין ניסיון? קורס קצר יכול לפתוח דלת.')},
+          'fm.when': {now: tr('Starting now gets the grant clock going.', 'להתחיל עכשיו מתניע את שעון המענק.')},
+          'trip.saved': {no: tr('Not saving yet — fund it from the grant, keep the deposit for later.', 'עדיין לא חוסך — מממנים מהמענק, ושומרים את הפיקדון להמשך.')},
+          'biz.fund': {deposit: tr('Smart — opening a business is an approved deposit use.', 'חכם — פתיחת עסק היא מטרה מאושרת לפיקדון.'), loan: tr('State-guaranteed loans via the SBA are built for this.', 'הלוואות בערבות מדינה דרך הסוכנות בנויות לזה.')},
+          'drive.deposit': {no: tr('Good to know — driving lessons are an approved deposit use.', 'טוב לדעת — שיעורי נהיגה הם מטרה מאושרת לפיקדון.')},
+          'money.debt': {lost: tr('No idea where to start is okay — free coaching will map it with you.', 'אין מושג מאיפה להתחיל זה בסדר — ליווי חינמי ימפה את זה איתך.'), no: tr('Feeling stuck is common — there\'s a way out, step by step.', 'התקיעות שכיחה — יש דרך החוצה, צעד-צעד.')},
+          'money.grant_in': {no: tr('The grant usually arrives within ~2 months — let\'s make sure it did.', 'המענק בדרך כלל נכנס תוך כחודשיים — נוודא שזה קרה.')}
         };
         return (R[qid] && R[qid][v]) || '';
       }
