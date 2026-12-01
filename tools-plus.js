@@ -1781,7 +1781,16 @@
             h('div', {}, h('strong', {}, money(Math.round(credit))), h('small', {}, tr('credit points save', 'נקודות הזיכוי חוסכות'))),
             h('div', {}, h('strong', {}, money(Math.round(g - tax))), h('small', {}, tr('after income tax', 'אחרי מס הכנסה')))),
           h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + tr('Income tax only — this is NOT your full net. It does not include National Insurance, health tax or pension. For full net use an official calculator.', 'מס הכנסה בלבד — זה לא הנטו המלא שלך. לא כולל ביטוח לאומי, מס בריאות ופנסיה. לנטו מלא השתמש במחשבון רשמי.')),
-          tax === 0 ? h('p', {class: 'plus-muted'}, tr('At this salary your credit points cover the income tax, so no income tax is due.', 'בשכר הזה נקודות הזיכוי מכסות את המס, כך שלא חל מס הכנסה.')) : null);
+          tax === 0 ? h('p', {class: 'plus-muted'}, tr('At this salary your credit points cover the income tax, so no income tax is due.', 'בשכר הזה נקודות הזיכוי מכסות את המס, כך שלא חל מס הכנסה.')) : null,
+          // what the discharge points are actually worth at this salary (they can't save more than the tax itself)
+          (() => {
+            if (!extra) return null;
+            const withoutExtra = Math.max(0, raw - Math.max(0, p - extra) * POINT_VALUE_2026);
+            const saved = Math.round(withoutExtra - tax);
+            if (saved <= 0) return null;
+            return h('p', {class: 'plus-card plus-soft'}, h('b', {}, tr('Your discharge points save you ' + money(saved) + ' a month', 'נקודות השחרור חוסכות לך ' + money(saved) + ' בחודש')),
+              ' ' + tr('(about ' + money(saved * 36) + ' over 3 years) — only if you ask for them on form 101.', '(בערך ' + money(saved * 36) + ' על פני 3 שנים) — רק אם מבקשים אותן בטופס 101.'));
+          })());
       };
       salaryIn.addEventListener('input', () => { P.taxGross = salaryIn.value; try { store(); } catch (_) {} paint(); });
       ptsIn.addEventListener('input', paint);
