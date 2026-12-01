@@ -147,5 +147,21 @@ step('sign-up goals pre-select recommendations and greet by name', () => {
   delete window.TCProfile;
 });
 
+step('money-split page renders a plan from the profile estimate', () => {
+  window.TCProfile = { get: () => ({ goals: { selected: ['study'] }, me: { name: 'דני' } }), derived: () => ({ estimate: { grant: 22000, deposit: 28000 } }) };
+  const r3 = api.pages.moneysplit();
+  assert.ok(find(r3, '.pa-pots'), 'two money pots shown');
+  assert.ok(find(r3, '.pa-splitplan'), 'suggested split shown');
+  assert.ok(find(r3, '.pa-approved-list'), 'approved purposes listed');
+  const rows = []; collect(r3, '.pa-splitrow', rows);
+  assert.ok(rows.length >= 2, 'grant + deposit split rows');
+  delete window.TCProfile;
+});
+step('money card appears on the path home', () => {
+  localStorage._d = {}; delete window.TCProfile;
+  const r4 = api.pages.path();
+  assert.ok(find(r4, '.pa-money-card'), 'money card on home');
+});
+
 if (failed) { console.error('\nSMOKE FAILED: ' + failed + ' step(s)'); process.exit(1); }
 console.log('\nALL SMOKE STEPS PASSED');

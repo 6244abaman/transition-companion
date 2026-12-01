@@ -309,3 +309,35 @@ html[data-theme="dark"] .pa-catchup { background: #352019; border-color: #6b4433
 .pa-catchup-t { font-size: .9rem; font-weight: 650; color: #8a3b22; line-height: 1.45; flex: 1 1 160px; }
 html[data-theme="dark"] .pa-catchup-t { color: #f1c3b4; }
 .pa-catchup-btn { min-height: 42px; padding: 9px 16px; font-weight: 750; border-radius: 999px; background: #c15a3b; color: #fff; border-color: #c15a3b; }
+
+/* ---------- money split helper ---------- */
+.pa-money-card .pa-combined-ico { background: #e6efdf; color: #40611f; font-weight: 800; }
+html[data-theme="dark"] .pa-money-card .pa-combined-ico { background: #242e1c; color: #a7c988; }
+.pa-pots { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.pa-pot { padding: 14px; border-radius: 16px; border: 1.5px solid var(--pa-line); background: var(--pa-surface); display: flex; flex-direction: column; gap: 6px; }
+.pot-grant { border-color: color-mix(in srgb, #40611f 28%, var(--pa-line)); background: linear-gradient(160deg, #eef3e6, var(--pa-surface) 70%); }
+.pot-dep { border-color: color-mix(in srgb, var(--plus-accent) 28%, var(--pa-line)); background: linear-gradient(160deg, color-mix(in srgb, var(--plus-accent) 9%, var(--pa-surface)), var(--pa-surface) 70%); }
+html[data-theme="dark"] .pot-grant { background: linear-gradient(160deg, #202a18, var(--pa-surface) 70%); }
+.pa-pot-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pa-pot-t { font-size: 1rem; color: var(--ink, #17201B); }
+.pa-pot-tag { font-size: .66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--pa-ill); color: var(--ink-2, #5b6560); white-space: nowrap; }
+.pot-grant .pa-pot-tag { background: #dcebcf; color: #40611f; }
+.pa-pot-amt { font-family: 'Frank Ruhl Libre', serif; font-weight: 700; font-size: 1.5rem; color: var(--ink, #17201B); font-variant-numeric: tabular-nums; }
+.pa-pot-amt.pa-pot-na { color: var(--ink-2, #5b6560); }
+.pa-pot-d { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--ink-2, #5b6560); }
+.pa-approved { padding: 13px 15px; border-radius: 14px; background: var(--pa-soft); display: flex; flex-direction: column; gap: 8px; }
+.pa-approved-t { font-size: .85rem; font-weight: 800; color: var(--plus-accent, #175c4f); }
+.pa-approved-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.pa-approved-chip { font-size: .8rem; font-weight: 600; padding: 4px 11px; border-radius: 999px; background: var(--pa-surface); border: 1px solid var(--pa-line); color: var(--ink, #17201B); }
+.pa-plan-h { margin: 4px 0 0; font-family: 'Frank Ruhl Libre', serif; font-weight: 500; font-size: 1.3rem; color: var(--ink, #17201B); }
+.pa-splitplan { display: flex; flex-direction: column; gap: 9px; }
+.pa-splitrow { padding: 13px 15px; border-radius: 14px; border: 1.5px solid var(--pa-line); background: var(--pa-surface); border-inline-start-width: 4px; }
+.split-grant { border-inline-start-color: #6b9a3f; }
+.split-dep { border-inline-start-color: var(--plus-accent, #175c4f); }
+.pa-split-main { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.pa-split-l { font-size: 1.02rem; color: var(--ink, #17201B); }
+.pa-split-amt { font-weight: 800; font-size: 1.1rem; color: var(--plus-accent, #175c4f); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.split-grant .pa-split-amt { color: #40611f; }
+html[data-theme="dark"] .split-grant .pa-split-amt { color: #a7c988; }
+.pa-split-sub { margin-top: 3px; font-size: .82rem; color: var(--ink-2, #5b6560); }
+.pa-split-from { font-weight: 700; }

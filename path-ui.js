@@ -191,7 +191,8 @@
           h('h1', { class: 'pa-title', tabindex: '-1' }, greet(U.emptyTitle)),
           h('p', { class: 'pa-lead' }, U.emptyLead),
           h('p', { class: 'pa-small' }, U.manyNote + ' ' + U.savedLocal),
-          h('div', { class: 'pa-cta' }, btn(U.emptyCta, startPick, 'plus-btn primary pa-primary')));
+          h('div', { class: 'pa-cta' }, btn(U.emptyCta, startPick, 'plus-btn primary pa-primary')),
+          moneyCard());
       }
       var wrap = h('div', { class: 'pa-screen' },
         h('div', { class: 'pa-home-head' }, h('h1', { class: 'pa-title', tabindex: '-1' }, U.navTitle),
@@ -207,7 +208,14 @@
         h('span', { class: 'pa-combined-ico' }, illu ? illu('map', 24) : '🧭'),
         h('span', {}, h('b', {}, U.combinedCta), h('small', {}, 'רצף חכם אחד לכל המטרות')), h('span', { class: 'pa-combined-arr' }, '‹')));
       paths.forEach(function (p) { wrap.append(pathCard(p)); });
+      wrap.append(moneyCard());
       return wrap;
+    }
+    function moneyCard() {
+      return h('button', { type: 'button', class: 'pa-combined-cta pa-money-card', onclick: function () { openTool('moneysplit'); } },
+        h('span', { class: 'pa-combined-ico' }, illu ? illu('wallet', 24) : '₪'),
+        h('span', {}, h('b', {}, Copy.money.navTitle), h('small', {}, 'מענק ופיקדון — איך לחלק נכון')),
+        h('span', { class: 'pa-combined-arr' }, '‹'));
     }
     function nextActionCard(p, m, label) {
       var meta = typeMeta(p.type) || {};
@@ -514,6 +522,62 @@
       return li;
     }
 
-    return { pages: { path: render }, heads: { path: { icon: 'map', title: ['My Path', 'המסלול שלי'] } } };
+    // ---------- standalone money-split helper ----------
+    function moneyEstimate() { try { var d = window.TCProfile && window.TCProfile.derived ? window.TCProfile.derived() : null; return (d && d.estimate) || null; } catch (e) { return null; } }
+    function depositGoalLabel() {
+      var map = { degree: 'לימודים', business: 'עסק', marriage: 'נישואין' };
+      var types = Store.list().map(function (p) { return p.type; });
+      for (var kk in map) { if (types.indexOf(kk) >= 0) return map[kk]; }
+      try { var sel = (profile() && profile().goals && profile().goals.selected) || [], gm = Copy.onboardingGoalMap || {};
+        for (var i = 0; i < sel.length; i++) { var t = gm[sel[i]]; if (map[t]) return map[t]; } } catch (e) {}
+      return '';
+    }
+    function potCard(kind, title, tag, amount, desc) {
+      return h('div', { class: 'pa-pot pot-' + kind },
+        h('div', { class: 'pa-pot-top' }, h('b', { class: 'pa-pot-t' }, title), h('span', { class: 'pa-pot-tag' }, tag)),
+        h('div', { class: 'pa-pot-amt' + (amount ? '' : ' pa-pot-na') }, amount ? money(amount) : '—'),
+        h('p', { class: 'pa-pot-d' }, desc));
+    }
+    function splitRow(kind, label, amount, why, from) {
+      return h('div', { class: 'pa-splitrow split-' + kind },
+        h('div', { class: 'pa-split-main' }, h('b', { class: 'pa-split-l' }, label), h('span', { class: 'pa-split-amt' }, amount)),
+        h('div', { class: 'pa-split-sub' }, h('span', { class: 'pa-split-from' }, from), why ? h('span', { class: 'pa-split-why' }, ' · ' + why) : null));
+    }
+    function renderMoneySplit() {
+      var MC = Copy.money, est = moneyEstimate();
+      var grant = est && est.grant ? est.grant : null, deposit = est && est.deposit ? est.deposit : null;
+      var body = h('div', { class: 'pa-body' });
+      body.append(h('h1', { class: 'pa-title', tabindex: '-1' }, greet(MC.title)), h('p', { class: 'pa-sub' }, MC.lead));
+      var pots = h('div', { class: 'pa-pots' },
+        potCard('grant', MC.grantTitle, MC.grantTag, grant, MC.grantDesc),
+        potCard('dep', MC.depositTitle, MC.depositTag, deposit, MC.depositDesc));
+      body.append(pots);
+      if (!est) body.append(h('p', { class: 'pa-hint' }, MC.noData));
+      var ap = h('div', { class: 'pa-approved' }, h('b', { class: 'pa-approved-t' }, MC.approvedTitle));
+      var al = h('div', { class: 'pa-approved-list' }); MC.approved.forEach(function (a) { al.append(h('span', { class: 'pa-approved-chip' }, a)); }); ap.append(al);
+      body.append(ap);
+      body.append(h('h2', { class: 'pa-plan-h' }, MC.planTitle));
+      var plan = h('div', { class: 'pa-splitplan' }), goalLabel = depositGoalLabel();
+      if (grant) {
+        var emerg = Math.min(Math.round(grant * 0.6 / 100) * 100, 9000), flex = Math.max(0, grant - emerg);
+        plan.append(splitRow('grant', MC.emergency, money(emerg), MC.emergencyWhy, MC.fromGrant));
+        plan.append(splitRow('grant', MC.flexible, money(flex), MC.flexibleWhy, MC.fromGrant));
+      }
+      if (deposit) plan.append(splitRow('dep', goalLabel || MC.approved[0], money(deposit), goalLabel ? MC.toGoalWhy : '', MC.fromDeposit));
+      if (!grant && !deposit) plan.append(h('p', { class: 'pa-hint' }, MC.noData));
+      body.append(plan);
+      if (goalLabel && deposit) body.append(h('p', { class: 'pa-signup-note' }, '✓ ' + MC.fromSignupMoney));
+      var tips = h('div', { class: 'pa-insights' }, h('b', { class: 'pa-insights-t' }, '◆ ' + MC.tipsTitle));
+      MC.tips.forEach(function (t) { tips.append(h('p', { class: 'pa-insight' }, t)); });
+      body.append(tips);
+      body.append(h('div', { class: 'pa-road-actions' },
+        btn(MC.openDeposit, function () { openTool('deposit'); }, 'plus-btn pa-cal-all'),
+        btn(MC.openBudget, function () { openTool('money'); }, 'plus-btn pa-mini'),
+        btn(MC.openRights, function () { openTool('total'); }, 'plus-btn pa-mini')));
+      return h('div', { class: 'pa-root', dir: 'rtl', lang: 'he' }, h('div', { class: 'pa-screen pa-road' }, body));
+    }
+
+    return { pages: { path: render, moneysplit: renderMoneySplit },
+      heads: { path: { icon: 'map', title: ['My Path', 'המסלול שלי'] }, moneysplit: { icon: 'wallet', title: ['Splitting your money', 'חלוקת הכסף'] } } };
   };
 })();

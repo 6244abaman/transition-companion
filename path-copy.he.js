@@ -212,5 +212,40 @@
     ]
   };
 
-  return {ui: ui, types: types, obstacles: obstacles, paces: paces, questions: questions, templates: templates, helpTools: helpTools, depositGoals: depositGoals, onboardingGoalMap: onboardingGoalMap};
+  // ---- standalone money helper: splitting the grant + deposit wisely ----
+  var moneyCopy = {
+    navTitle: 'חלוקת הכסף',
+    title: 'איך לחלק נכון את הכסף שלך',
+    lead: 'עם השחרור מחכים לך שני סכומים נפרדים. הם מתנהגים אחרת לגמרי — וחבל לבזבז. הנה חלוקה חכמה.',
+    noData: 'עוד לא חישבנו לך את הסכומים. אפשר לראות הערכה במתכנן הפיקדון, ואז לחזור לכאן.',
+    grantTitle: 'מענק שחרור',
+    grantTag: 'כסף חופשי',
+    grantDesc: 'נכנס לחשבון הבנק בלי תנאים, לכל מטרה. מגיע בדרך כלל תוך 60 יום (לבודדים — מקדמה תוך שבועיים). בלי תוכנית הוא נעלם תוך חודשים.',
+    depositTitle: 'פיקדון אישי',
+    depositTag: 'למטרות מאושרות',
+    depositDesc: 'משוחרר רק מול מטרה מוכרת בחוק, ב-5 השנים הראשונות. אחרי 5 שנים הוא עובר לבנק וזמין לכל מטרה. מימוש רק בישראל.',
+    approvedTitle: 'מה הפיקדון מממן',
+    approved: ['לימודים / השכלה גבוהה', 'הכשרה מקצועית', 'שיעורי נהיגה', 'רכישת דירה או קרקע', 'פתיחת עסק', 'נישואין'],
+    planTitle: 'הצעת חלוקה בשבילך',
+    fromGrant: 'מתוך המענק (חופשי)',
+    fromDeposit: 'מתוך הפיקדון (למטרה)',
+    emergency: 'קרן חירום',
+    emergencyWhy: 'כרית ביטחון לחודשים הראשונים. מתחילים מכאן.',
+    flexible: 'גמיש — טיול, הוצאות פתיחה או חיסכון',
+    flexibleWhy: 'מה שנשאר מהמענק, לפי מה שחשוב לך.',
+    toGoalWhy: 'מכוון למטרה שסימנת.',
+    tipsTitle: 'כללים ששווים כסף',
+    tips: [
+      'נקודות זיכוי במס ל-36 חודשים אחרי השחרור — שוות עד אלפי שקלים. ודא שמימשת (טופס 101).',
+      'אל תיקח הלוואה מהבנק כנגד הפיקדון — זה הכסף שלך ממילא, ותשלם ריבית מיותרת.',
+      'נצל את הפיקדון למטרה בתוך 5 שנים; אחרי 5 שנים הוא משתחרר ממילא.',
+      'אל תערבב בין השניים: אל תתכנן על כסף שעדיין סגור בפיקדון.'
+    ],
+    openDeposit: 'מתכנן הפיקדון',
+    openBudget: 'מתכנן התקציב',
+    openRights: 'כל מה שמגיע לי',
+    fromSignupMoney: 'התאמתי את ההצעה למטרות שסימנת.'
+  };
+
+  return {ui: ui, types: types, obstacles: obstacles, paces: paces, questions: questions, templates: templates, helpTools: helpTools, depositGoals: depositGoals, onboardingGoalMap: onboardingGoalMap, money: moneyCopy};
 });
