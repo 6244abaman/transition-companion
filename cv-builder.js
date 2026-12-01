@@ -230,6 +230,17 @@
       : btn(label, () => polish(mode), cls);
 
     /* ---------- quality check (local, instant) ---------- */
+    // live coaching for one CV line: what a recruiter notices first
+    function lineCoach(t) {
+      const x = String(t || '').trim(), H = cv().lang === 'he';
+      if (!x) return {ok: false, text: tr('Action + context + result, e.g. "Led a team of 8, 24/7 operations, zero safety incidents."', 'פעולה + הקשר + תוצאה, למשל: "הובלת צוות של 8 בפעילות 24/7, בלי אירועי בטיחות."')};
+      if (H ? /^(הובלתי|ניהלתי|עבדתי|הדרכתי|טיפלתי|הייתי|עשיתי|אחראי הייתי)/.test(x) : /^I\s/.test(x)) return {ok: false, text: tr('Professional style: start with the action ("Led…", "Managed…"), not "I…".', 'סגנון מקצועי: להתחיל בפעולה ("הובלת…", "ניהול…"), לא "הובלתי…".')};
+      const j = jargonFound(x); if (j.length) return {ok: false, text: tr('Military word(s) to translate: ', 'מילים צבאיות לתרגם: ') + j.slice(0, 3).join(', ')};
+      if (x.length < 35) return {ok: false, text: tr('A bit short — add the context or the result.', 'קצת קצר — להוסיף הקשר או תוצאה.')};
+      if (x.length > 180) return {ok: false, text: tr('Long — keep it to one line (under ~180 characters).', 'ארוך — לשמור על שורה אחת (עד כ-180 תווים).')};
+      if (!/\d/.test(x)) return {ok: true, text: tr('Good. A real number (how many / how often / how much) makes it stronger.', 'טוב. מספר אמיתי (כמה / כל כמה זמן / כמה גדול) יחזק את זה.')};
+      return {ok: true, text: tr('Strong line ✓', 'שורה חזקה ✓')};
+    }
     // jump from a strength-check item straight to the step and field that fixes it
     function jumpTo(go, key) {
       step = go; paint();
@@ -333,8 +344,13 @@
       const paintBullets = () => {
         bulletsBox.replaceChildren(...c.bullets.map((b, i) => {
           const ta = h('textarea', {rows: '2', 'aria-label': tr('Bullet ', 'שורה ') + (i + 1)}); ta.value = b;
-          ta.addEventListener('input', () => { c.bullets[i] = ta.value; store(); refreshPreview(); checkJargon(); });
-          return h('div', {class: 'cv-bullet'}, ta, btn('✕', () => { c.bullets.splice(i, 1); store(); paintBullets(); refreshPreview(); }, 'cv-del'));
+          const tip = h('small', {class: 'cv-line-tip', 'aria-live': 'polite'});
+          const paintTip = () => { const t = lineCoach(ta.value); tip.textContent = t.text; tip.className = 'cv-line-tip' + (t.ok ? ' ok' : ''); };
+          ta.addEventListener('input', () => { c.bullets[i] = ta.value; store(); refreshPreview(); checkJargon(); paintTip(); });
+          paintTip();
+          return h('div', {class: 'cv-bullet'}, h('div', {class: 'cv-bullet-main'}, ta, tip),
+            i > 0 ? btn('↑', () => { const t = c.bullets[i - 1]; c.bullets[i - 1] = c.bullets[i]; c.bullets[i] = t; store(); paintBullets(); refreshPreview(); }, 'cv-del cv-up') : null,
+            btn('✕', () => { c.bullets.splice(i, 1); store(); paintBullets(); refreshPreview(); }, 'cv-del'));
         }), btn(tr('+ Add a line', '+ הוספת שורה'), () => { c.bullets.push(''); store(); paintBullets(); }, 'plus-link'));
       };
       paintBullets(); checkJargon();

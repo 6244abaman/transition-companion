@@ -294,6 +294,8 @@
       const grantMonthly = () => Math.round((Number(B.grantTotal) || 0) / Math.max(1, Number(B.grantMonths) || 1));
       const hero = h('div', {class: 'bud-hero'});
       const helpBox = h('div', {'aria-live': 'polite'});
+      const insightBox = h('div', {'aria-live': 'polite'});
+      const goalOut = h('p', {class: 'plus-soft', 'aria-live': 'polite'});
       const gmOut = h('b', {class: 'bud-grant-out'});
       const num = (key, label) => {
         const inp = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: B[key] != null ? B[key] : '', 'aria-label': label});
@@ -330,6 +332,28 @@
             top && top[1] ? h('p', {}, tr('Your biggest expense is ', 'ההוצאה הגדולה שלך היא ') + top[0] + ' (' + money(top[1]) + tr('). Cutting it by 10% saves ', '). הורדה של 10% חוסכת ') + money(Math.round(top[1] * 0.1)) + tr(' a month.', ' בחודש.')) : null,
             help.length ? h('ul', {class: 'plus-contacts'}, help.map(x => h('li', {}, h('div', {}, h('strong', {}, bnL(x.item.title)), h('small', {}, bnL(x.item.reason))), x.item.source && x.item.source.url ? ext(tr('Details', 'פרטים'), x.item.source.url) : null))) : null));
         }
+        // when the grant runs out: the month without it, and roughly when that happens
+        insightBox.replaceChildren();
+        const months = Number(B.grantMonths) || 0;
+        if (gm > 0 && months > 0) {
+          const noGrant = bal - gm, endDate = new Date(); endDate.setMonth(endDate.getMonth() + months);
+          const endLbl = endDate.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'});
+          insightBox.append(h('div', {class: 'plus-card ' + (noGrant < 0 ? 'gd-urgent' : 'plus-soft') + ' bud-after'},
+            h('b', {}, tr('After the grant ends (≈ ' + endLbl + ')', 'אחרי שהמענק נגמר (≈ ' + endLbl + ')')),
+            h('p', {}, noGrant >= 0
+              ? tr('Your month still balances: ' + '+' + money(noGrant) + ' a month without the grant.', 'החודש עדיין מתאזן: ' + '+' + money(noGrant) + ' בחודש גם בלי המענק.')
+              : tr('Without the grant you\'d be ' + money(-noGrant) + ' short each month. Worth planning now: more income, a cheaper expense, or spreading the grant over more months.', 'בלי המענק יחסרו ' + money(-noGrant) + ' בכל חודש. כדאי לתכנן כבר עכשיו: עוד הכנסה, הוצאה זולה יותר, או לפרוס את המענק על יותר חודשים.'))));
+        }
+        // savings goal: how much a month, and when at the current pace
+        const ga = Number(B.goalAmount) || 0, gmo = Number(B.goalMonths) || 0;
+        if (ga > 0) {
+          const have = Number(B.savings) || 0, need = Math.max(0, ga - have);
+          const perMonth = gmo > 0 ? Math.ceil(need / gmo) : 0;
+          const pace = bal > 0 ? Math.ceil(need / bal) : null;
+          goalOut.textContent = need === 0 ? tr('You already have it ✓', 'יש לך את זה כבר ✓') :
+            (gmo > 0 ? tr('To get there in ' + gmo + ' months: about ' + money(perMonth) + ' a month. ', 'כדי להגיע בעוד ' + gmo + ' חודשים: בערך ' + money(perMonth) + ' בחודש. ') : '') +
+            (pace != null ? tr('At your current surplus you\'d reach it in about ' + pace + ' months.', 'בעודף הנוכחי שלך תגיע ליעד בעוד כ-' + pace + ' חודשים.') : tr('Right now there\'s no monthly surplus to save from — the gap comes first.', 'כרגע אין עודף חודשי לחסוך ממנו — קודם סוגרים את הפער.'));
+        } else goalOut.textContent = tr('A trip, a car, a cushion — type an amount and see the monthly saving.', 'טיול, רכב, כרית ביטחון — מקלידים סכום ורואים כמה לחסוך בחודש.');
       }
       const gTotal = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: B.grantTotal != null ? B.grantTotal : '', 'aria-label': tr('Grant amount', 'סכום המענק')});
       gTotal.addEventListener('input', () => { B.grantTotal = gTotal.value === '' ? '' : Math.max(0, Math.round(Number(gTotal.value) || 0)); store(); paint(); });
@@ -337,7 +361,7 @@
       gMonths.addEventListener('input', () => { B.grantMonths = gMonths.value === '' ? '' : Math.max(1, Math.min(60, Math.round(Number(gMonths.value) || 1))); store(); paint(); });
       put(wrap, section(tr('Monthly budget', 'תקציב חודשי'),
         note(tr('See whether your month balances. Saved only on this device — a planning aid, not financial advice.', 'לראות אם החודש מתאזן. נשמר רק במכשיר — כלי תכנון, לא ייעוץ פיננסי.')),
-        hero, helpBox,
+        hero, helpBox, insightBox,
         h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('Money coming in', 'כמה נכנס')),
           h('div', {class: 'bud-grid'}, ...INCOME.map(([k, l]) => num(k, l))),
           h('div', {class: 'bud-grant'}, h('p', {class: 'bud-grant-lead'}, tr('Spread the grant across the months (free money you can use now):', 'פריסת המענק על פני החודשים (כסף חופשי שאפשר להשתמש בו עכשיו):')),
@@ -346,6 +370,8 @@
           h('div', {class: 'bud-grid'}, ...EXP.map(([k, l]) => num(k, l)))),
         h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('How long will my money last?', 'לכמה זמן הכסף מחזיק?')),
           h('div', {class: 'bud-grid'}, num('savings', tr('Money I have now (savings)', 'כמה כסף יש לי עכשיו (חיסכון)')))),
+        h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('A savings goal', 'יעד חיסכון')),
+          h('div', {class: 'bud-grid'}, num('goalAmount', tr('How much (₪)', 'כמה (₪)')), num('goalMonths', tr('In how many months', 'בעוד כמה חודשים'))), goalOut),
         h('div', {class: 'plus-row'},
           shareBtn(tr('My monthly budget', 'התקציב החודשי שלי'), () => INCOME.concat(EXP).filter(([k]) => B[k]).map(([k, l]) => l + ': ' + money(B[k])).join('\n')),
           btn(tr('Grant planner', 'מתכנן מענק'), () => showPage('grantplan'), 'plus-link'),

@@ -584,3 +584,8 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .vault-actions{flex-wrap:wrap}
 .vault .plus-danger,.plus-danger{color:#b3261e;border-color:#b3261e}
 .ob-restore{margin-top:14px;text-align:center}
+/* CV line coach */
+.cv-bullet{display:flex;gap:6px;align-items:flex-start}
+.cv-bullet-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cv-line-tip{color:var(--ink-soft,#666);font-size:.85em}
+.cv-line-tip.ok{color:var(--plus-accent);font-weight:600}
