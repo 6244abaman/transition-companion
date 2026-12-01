@@ -340,7 +340,7 @@ window.MomentumOnboarding = function (ctx) {
       var tmpl = draft.notYet ? q.monthsConfirmPre : (draft.keva || draft.stage === 'keva') ? q.monthsConfirmKeva : q.monthsConfirm;
       var row = h('div', { class: 'ob-confirm' }, h('p', {}, tmpl.replace('{N}', String(N))),
         h('div', { class: 'ob-chips' },
-          chip(Copy.buttons.yes, draft.monthsConfirmed === false ? false : true, function () { draft.monthsConfirmed = false; draft.monthsCorrected = null; branchArea(q, body); }),
+          chip(Copy.buttons.yes, draft.monthsConfirmed !== true, function () { draft.monthsConfirmed = false; draft.monthsCorrected = null; branchArea(q, body); }),
           chip(q.monthsFix, draft.monthsConfirmed === true, function () { draft.monthsConfirmed = true; draft.monthsCorrected = N; branchArea(q, body); })));
       area.append(row);
       if (draft.monthsConfirmed === true) {
