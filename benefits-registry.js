@@ -376,7 +376,24 @@
       desc: T('תוכנית לאומית חינמית לצעירים 18–25 — ליווי אישי בתחומי השכלה, תעסוקה, דיור ובריאות רגשית. פתוחה לכל הארץ.', 'A free national program for young people 18–25 — personal mentoring in education, employment, housing and emotional wellbeing. Available nationwide.'),
       source: { name: T('משרד הרווחה / ג\'וינט', 'Ministry of Welfare / JDC'), url: '' }, verified: CHECKED,
       elig: { everyone: true },
-      reason: T('ליווי חינם לצעירים שצריכים נקודת אחיזה', 'Free mentoring for young people who need a foothold') }
+      reason: T('ליווי חינם לצעירים שצריכים נקודת אחיזה', 'Free mentoring for young people who need a foothold') },
+
+    // ---- health & emotional ----
+    { id: 'health_fund_return', cat: 'health', title: T('חזרה לקופת חולים', 'Return to a health fund'),
+      desc: T('אחרי שחרור חוזרים להיות אזרחים מבוטחים — ברוב המקרים אוטומטית לקופה שהיית בה לפני הצבא. אם משהו לא מעודכן, בודקים בביטוח לאומי. אפשר לעבור קופה פעם בשנה.', 'After discharge you return to civilian insurance — in most cases automatically to the fund you were in before the army. If something is off, check at Bituach Leumi. You can switch funds once a year.'),
+      source: { name: T('ביטוח לאומי', 'Bituach Leumi'), url: 'https://www.btl.gov.il/' }, verified: CHECKED,
+      elig: { everyone: true },
+      reason: T('מגיע לכל משוחרר', 'For every discharged soldier') },
+    { id: 'mental_health_reservists', cat: 'health', title: T('טיפול נפשי מסובסד למילואים', 'Subsidized mental-health care for reservists'),
+      desc: T('במסגרת מתווה המילואים 2026 ניתן סבסוד לטיפולים נפשיים למשרתי מילואים ולנפגעי המלחמה. גם קרן רוטשילד והאגף מרחיבים מענה נפשי.', 'The 2026 reserves package subsidizes mental-health treatment for reservists and war-affected people. The Rothschild Foundation and the Fund also expand emotional support.'),
+      source: { name: T('משרד הביטחון / כל זכות', 'Ministry of Defense / Kol Zchut'), url: '' }, verified: CHECKED,
+      elig: { reservist: true },
+      reason: T('אם אתה משרת מילואים — מגיע לך מענה נפשי מסובסד', 'If you\'re a reservist — subsidized emotional support is available') },
+    { id: 'natal', cat: 'support', title: T('נט"ל — תמיכה נפשית בעקבות מלחמה וטרור', 'NATAL — emotional support for war & terror'),
+      desc: T('נט"ל מעניקה סיוע נפשי חינמי ואנונימי למושפעים ממלחמה, טרור ושירות צבאי — קו חם, טיפול וקבוצות. קו חם: 1-800-363-363.', 'NATAL gives free, anonymous emotional support to those affected by war, terror and military service — a helpline, therapy and groups. Helpline: 1-800-363-363.'),
+      source: { name: T('נט"ל', 'NATAL'), url: 'https://www.natal.org.il' }, verified: CHECKED,
+      elig: { everyone: true }, tool: 'contacts',
+      reason: T('זמין לכל מי שהשירות או המלחמה משפיעים עליו', 'Available to anyone affected by service or the war') }
   ];
 
   // --- matcher ---

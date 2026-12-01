@@ -1131,6 +1131,7 @@
       const wrap = h('div');
       put(wrap, h('h1', {class: 'plus-title plus-sr'}, tr('What am I entitled to?', 'מה מגיע לי?')), rightsSummary(), hebrewNote(),
         PAGES.matches ? h('button', {type: 'button', class: 'plus-kit plus-kit-wide bn-cta', onclick: () => showPage('matches')}, illu('bag', 46), h('b', {}, tr('What fits me', 'מה מתאים לי')), h('small', {}, tr('Personalized to your profile — benefits, scholarships and more matched to you', 'מותאם אישית לפרופיל שלך — זכויות, מלגות ועוד שמתאימים לך'))) : null,
+        PAGES.guided ? h('button', {type: 'button', class: 'plus-kit plus-kit-wide bn-cta', onclick: () => showPage('guided')}, illu('compass', 46), h('b', {}, tr('Personal guidance', 'הכוונה אישית')), h('small', {}, tr('A few questions and I\'ll point you to exactly what fits you', 'כמה שאלות ואני אכוון אותך בדיוק למה שמתאים לך'))) : null,
         grantVsDeposit());
       const input = h('input', {type: 'search', id: 'plusRightsSearch', placeholder: tr('Search: grant, deposit, studies…', 'חיפוש: מענק, פיקדון, לימודים…'), 'aria-label': tr('Search rights and benefits', 'חיפוש בזכויות והטבות')});
       const results = h('div', {id: 'plusRightsResults', 'aria-live': 'polite'});
