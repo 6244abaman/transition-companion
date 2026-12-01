@@ -225,3 +225,36 @@ html[data-theme="dark"] .pa-help-t { color: #f0d9b5; }
 .pa-type.is-rec { border-color: color-mix(in srgb, var(--pa-amber) 30%, var(--pa-line)); }
 .pa-type.is-rec .pa-type-ill { margin-top: 14px; }
 .pa-signup-note { margin: -4px 0 2px; font-size: .88rem; font-weight: 650; color: var(--plus-accent, #175c4f); line-height: 1.45; }
+
+/* ---------- the journey trail (מסלול החיים) ---------- */
+.pa-trail { margin: 2px 0 4px; border-radius: 18px; padding: 6px 4px 2px;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--pa-amber-2) 10%, var(--pa-surface)), var(--pa-surface) 55%);
+  border: 1.5px solid var(--pa-line); overflow: hidden; }
+.pa-trail svg { display: block; width: 100%; height: auto; overflow: visible; }
+.t-base { fill: none; stroke: var(--pa-line); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: .012 .03;
+  animation: t-draw 1.1s var(--pa-ease, cubic-bezier(.2,.7,.2,1)) both; }
+.t-prog { fill: none; stroke-width: 4; stroke-linecap: round;
+  stroke: var(--plus-accent, #175c4f); stroke-dasharray: 1; stroke-dashoffset: 1; animation: t-fill 1.1s var(--pa-ease) .25s forwards; }
+@keyframes t-draw { from { stroke-dashoffset: 1; } }
+@keyframes t-fill { to { stroke-dashoffset: 0; } }
+.t-dot { stroke-width: 2.5; transform-box: fill-box; transform-origin: center; animation: t-pop .4s var(--pa-ease) both; animation-delay: calc(.3s + var(--d, 0) * .08s); }
+@keyframes t-pop { from { opacity: 0; transform: scale(.2); } }
+.t-done { fill: var(--plus-accent, #175c4f); stroke: var(--plus-accent, #175c4f); }
+.t-next { fill: var(--pa-amber); stroke: #fff; }
+html[data-theme="dark"] .t-next { stroke: #06140f; }
+.t-future { fill: var(--pa-surface); stroke: color-mix(in srgb, var(--plus-accent) 45%, var(--pa-line)); }
+.t-goal { fill: var(--pa-surface); stroke: var(--pa-amber); stroke-width: 3; }
+.t-check { fill: var(--pa-on-accent, #fff); font: 800 9px/1 Heebo, sans-serif; text-anchor: middle; }
+.t-pulse { fill: none; stroke: var(--pa-amber); stroke-width: 2; opacity: .5; transform-box: fill-box; transform-origin: center; animation: t-ping 2s ease-out infinite; }
+@keyframes t-ping { 0% { transform: scale(1); opacity: .5; } 70%,100% { transform: scale(2.4); opacity: 0; } }
+.t-sun { fill: var(--pa-amber-2); opacity: .22; }
+.t-pole { stroke: var(--pa-amber); stroke-width: 2.5; stroke-linecap: round; }
+.t-flag { fill: var(--pa-amber); }
+.t-here text { fill: var(--pa-on-accent, #fff); font: 800 9.5px/1 Heebo, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+.t-here rect { fill: var(--pa-amber); }
+.t-here { animation: t-pop .5s var(--pa-ease) .9s both; }
+.t-start { fill: var(--ink-2, #5b6560); font: 700 9px/1 Heebo, sans-serif; text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) {
+  .t-base, .t-prog, .t-dot, .t-here { animation: none !important; }
+  .t-base { stroke-dashoffset: 0 !important; } .t-prog { stroke-dashoffset: 0 !important; } .t-pulse { display: none; }
+}

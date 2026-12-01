@@ -114,6 +114,60 @@
       return w;
     }
 
+    // smooth path through points (Catmull-Rom → cubic bezier)
+    function smoothPath(pts) {
+      if (!pts || pts.length < 2) return pts && pts.length ? 'M' + pts[0].x + ' ' + pts[0].y : '';
+      var d = 'M' + pts[0].x + ' ' + pts[0].y;
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+        var c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+        d += 'C' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ' ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ' ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+      }
+      return d;
+    }
+
+    // the "מסלול החיים" made visual: an illustrated climbing trail from today
+    // (bottom-right, RTL start) to the goal summit (top), your position marked.
+    function trailMap(p) {
+      var ms = (p && p.milestones) || [], n = ms.length;
+      if (n < 2) return null;
+      var nextIdx = -1; for (var k = 0; k < n; k++) { if (!ms[k].done) { nextIdx = k; break; } }
+      var allDone = nextIdx < 0; if (allDone) nextIdx = n - 1;
+      var W = 320, mx = 36, yT = 42, yB = 150, pts = [];
+      for (var i = 0; i < n; i++) {
+        var f = i / (n - 1);
+        var x = (W - mx) - f * (W - 2 * mx);
+        var y = yB - f * (yB - yT) + 9 * Math.sin(f * Math.PI * 2.4);
+        pts.push({ x: +x.toFixed(1), y: +y.toFixed(1) });
+      }
+      var base = smoothPath(pts);
+      var prog = smoothPath(pts.slice(0, allDone ? n : nextIdx + 1));
+      var g = pts[n - 1], dots = '';
+      for (var j = 0; j < n; j++) {
+        var P = pts[j], cls = ms[j].done ? 't-done' : (j === nextIdx && !allDone ? 't-next' : 't-future');
+        if (j === n - 1) {
+          dots += '<circle class="t-sun" cx="' + g.x + '" cy="' + (g.y - 14) + '" r="24"/>' +
+            '<path class="t-pole" d="M' + g.x + ' ' + (g.y - 8) + ' V' + (g.y - 27) + '"/>' +
+            '<path class="t-flag" d="M' + g.x + ' ' + (g.y - 27) + ' l15 4.5 -15 5 z"/>' +
+            '<circle class="t-dot ' + cls + ' t-goal" cx="' + g.x + '" cy="' + g.y + '" r="9"/>';
+        } else {
+          if (j === nextIdx && !allDone) dots += '<circle class="t-pulse" cx="' + P.x + '" cy="' + P.y + '" r="8"/>';
+          dots += '<circle class="t-dot ' + cls + '" cx="' + P.x + '" cy="' + P.y + '" r="' + (j === nextIdx && !allDone ? 8 : 6.5) + '" style="--d:' + j + '"/>';
+          if (ms[j].done) dots += '<text class="t-check" x="' + P.x + '" y="' + (P.y + 3.6) + '">✓</text>';
+        }
+      }
+      var cur = pts[nextIdx];
+      var here = !allDone ? '<g class="t-here" transform="translate(' + cur.x + ' ' + (cur.y - 19) + ')"><rect x="-26" y="-13" width="52" height="17" rx="8.5"/><text x="0" y="-0.5">אתה כאן</text></g>' : '';
+      var start = '<text class="t-start" x="' + pts[0].x + '" y="' + (pts[0].y + 20) + '">התחלה</text>';
+      var wrap = h('div', { class: 'pa-trail', 'aria-hidden': 'true' });
+      wrap.innerHTML = '<svg viewBox="0 0 320 182" xmlns="http://www.w3.org/2000/svg">' +
+        '<path class="t-base" d="' + base + '" pathLength="1"/>' +
+        '<path class="t-prog" d="' + prog + '" pathLength="1"/>' +
+        dots + start + here + '</svg>';
+      return wrap;
+    }
+
     // ---------- home ----------
     function homeScreen() {
       var paths = Store.list();
@@ -342,6 +396,7 @@
         h('div', { class: 'pa-road-head-txt' }, h('h1', { class: 'pa-title', tabindex: '-1' }, meta.label || p.type),
           h('p', { class: 'pa-road-meta' }, timeLabel(p.totalWeeks || 1) + ' · ' + U.targetApprox + ' ' + fmtMonth(p.targetDate))),
         ring(pr.pct)));
+      var tm = trailMap(p); if (tm) body.append(tm);
       if (p.outcome) body.append(h('p', { class: 'pa-outcome' }, '״' + p.outcome + '״'));
       if (next) body.append(nextActionCard(p, next, U.nextAction));
       else body.append(h('div', { class: 'pa-hero pa-hero-done' }, h('b', { class: 'pa-hero-t' }, U.allDone)));
