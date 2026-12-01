@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v221-tax-points-value";
+const CACHE = "tc-v222-quiz-save-my-contacts";
 const APP_FILES = [
   "./",
   "./index.html",

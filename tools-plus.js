@@ -492,11 +492,31 @@
     function contacts() {
       const wrap = h('div');
       const groups = [['support', tr('Emotional support', 'תמיכה רגשית')], ['rights', tr('Rights and money', 'זכויות וכסף')], ['emergency', tr('Emergency', 'חירום')]];
+      // the person's own numbers (counsellor, employer, fund coordinator…) — on device only
+      P.myContacts = Array.isArray(P.myContacts) ? P.myContacts : [];
+      const mineBox = h('div');
+      const paintMine = () => {
+        const nm = h('input', {type: 'text', maxlength: '40', placeholder: tr('Who (e.g. youth-centre counsellor)', 'מי (למשל: רכזת במרכז הצעירים)'), 'aria-label': tr('Name', 'שם')});
+        const ph = h('input', {type: 'tel', maxlength: '20', inputmode: 'tel', dir: 'ltr', placeholder: '05X-XXXXXXX', 'aria-label': tr('Phone', 'טלפון')});
+        const msg = h('small', {class: 'plus-muted', 'aria-live': 'polite'});
+        mineBox.replaceChildren(section(tr('My personal numbers', 'המספרים האישיים שלי'),
+          P.myContacts.length ? h('ul', {class: 'plus-contacts'}, P.myContacts.map((c, n) => h('li', {},
+            h('div', {}, h('strong', {}, c.name)),
+            h('div', {class: 'plus-row'}, h('a', {class: 'plus-btn primary plus-call', href: 'tel:' + c.tel.replace(/[^\d*#+]/g, '')}, c.tel),
+              h('button', {type: 'button', class: 'plus-link', 'aria-label': tr('Remove ', 'להסיר את ') + c.name, onclick: () => { P.myContacts.splice(n, 1); store(); paintMine(); }}, '✕'))))) : note(tr('Add the people who help you — a counsellor, an employer, a fund coordinator. Saved only on this phone.', 'אפשר להוסיף את האנשים שעוזרים לך — רכזת, מעסיק, רכז מלגה. נשמר רק בטלפון הזה.')),
+          h('div', {class: 'plus-row my-contact-add'}, nm, ph, btn(tr('Add', 'להוסיף'), () => {
+            const name = nm.value.trim(), tel = ph.value.trim();
+            if (!name || !/^[+\d][\d\s*#-]{2,19}$/.test(tel)) { msg.textContent = tr('Add a name and a phone number.', 'להוסיף שם ומספר טלפון.'); return; }
+            P.myContacts.push({name: name.slice(0, 40), tel: tel.slice(0, 20)}); store(); paintMine();
+          }, 'plus-btn')), msg));
+      };
+      paintMine();
       groups.forEach(([g, title]) => wrap.append(section(title, h('ul', {class: 'plus-contacts'}, CONTACTS.filter(c => c.group === g).map(c => h('li', {},
         h('div', {}, h('strong', {}, c.name), c.note ? h('small', {}, c.note) : null),
         h('div', {class: 'plus-row'},
           c.tel ? h('a', Object.assign({class: 'plus-btn primary plus-call', href: 'tel:' + c.tel.replace(/[^\d*#+]/g, '')}, g === 'support' ? {'data-no-track': ''} : {}), icon('phone', 'plus-inline-ico'), ' ' + c.tel) : null,
           c.url ? ext(c.tel ? tr('Site', 'אתר') : tr('Open chat', 'לפתוח צ\'אט'), c.url) : null)))))));
+      wrap.append(mineBox);
       wrap.append(h('div', {class: 'plus-row'}, btn(tr('Save all numbers to my contacts', 'לשמור את כל המספרים באנשי הקשר'), () => download('momentum-contacts.vcf', 'text/vcard', vcf()), 'plus-btn')));
       // search near where the person actually lives (actual locality wins), if they told us — stays on device until they tap
       let town = ''; try { const hm = window.TCProfile && window.TCProfile.get().home; town = (hm && (hm.livesElsewhere && hm.actualLocality ? hm.actualLocality : hm.locality)) || ''; } catch (_) {}
@@ -987,7 +1007,8 @@
           h('div', {class: 'plus-pill'}, readiness()),
           ...res.items.map(([name, route, why]) => h('div', {class: 'plus-card plus-soft'},
             h('div', {class: 'fq-rec-top'}, h('strong', {}, name), h('span', {class: 'fq-route'}, ROUTE_LABEL[route] || '')),
-            h('p', {}, why))),
+            h('p', {}, why),
+            btn(tr('Save as a direction to check', 'לשמור ככיוון לבדיקה'), () => { saveAction(tr('Check a direction: ', 'לבדוק כיוון: ') + name, [ROUTE_LABEL[route] || '', why].filter(Boolean).join(' — ')); toast(tr('Saved to My Journey ✓', 'נשמר במסע שלי ✓')); }, 'plus-link'))),
           h('div', {class: 'plus-row'},
             btn(tr('Compare study paths', 'השוואת מסלולי לימוד'), () => showPage('studypaths'), 'plus-btn primary'),
             psyNote && PAGES.psychometric ? btn(tr('Plan the psychometric', 'לתכנן פסיכומטרי'), () => showPage('psychometric'), 'plus-btn') : null,
