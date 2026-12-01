@@ -774,7 +774,7 @@
       const der = () => { try { return window.TCProfile ? window.TCProfile.derived() : null; } catch (_) { return null; } };
 
       /* flow state. goals is an ARRAY — several goals at once. answers is keyed by question id. */
-      const st = {status: '', goals: [], answers: {}, periphery: '', lone: '', editingGoals: false};
+      const st = {status: '', goals: [], answers: {}, periphery: '', lone: '', editingGoals: false, note: ''};
 
       /* seed from the on-device profile so the flow CONTINUES from the onboarding (q12)
          and never re-asks something we already know. */
@@ -837,11 +837,29 @@
         return null;
       }
 
+      /* a short, warm reflection after each answer — so the flow feels like it
+         actually listens. Never invents facts; just mirrors what was said. */
+      function reflectionFor(qid, v) {
+        const R = {
+          'status': {pre: tr('Good that you\'re getting ready early.', 'יפה שאתה מתארגן מוקדם.'), recent: tr('Fresh out — let\'s make the first steps count.', 'טרי אחרי השחרור — בוא נדייק את הצעדים הראשונים.'), past: tr('Never too late to use what you\'re owed.', 'אף פעם לא מאוחר לממש את מה שמגיע.'), reserve: tr('Reservists keep rights longer — we\'ll use that.', 'למשרתי מילואים הזכויות בתוקף לזמן ארוך יותר — ננצל את זה.')},
+          'study.bagrut': {full: tr('Full bagrut opens most doors.', 'בגרות מלאה פותחת כמעט כל דלת.'), partial: tr('Partial is fixable — there are completion routes.', 'חלקית זה פתיר — יש מסלולי השלמה.'), none: tr('No bagrut isn\'t a dead end — mechina is built for exactly this.', 'אין בגרות זה לא סוף הדרך — מכינה בנויה בדיוק בשביל זה.')},
+          'study.psy': {done: tr('Great, that\'s a big step behind you.', 'מצוין, זה שלב גדול שכבר מאחוריך.'), planning: tr('Smart — and prep can come from your deposit.', 'חכם — ואפשר לממן הכנה מהפיקדון.'), no: tr('Many fields don\'t require it. We\'ll check your options.', 'הרבה מסלולים לא דורשים אותו. נבדוק את האפשרויות.')},
+          'job.dir': {yes: tr('Having a direction makes everything faster.', 'כיוון ברור מזרז הכל.'), some: tr('A rough idea is plenty to start from.', 'כיוון בערך זה מספיק כדי להתחיל.'), no: tr('That\'s okay — finding one is a step we can do together.', 'זה בסדר — למצוא כיוון זה צעד שנעשה ביחד.')},
+          'money.issue': {tight: tr('Let\'s get the month to breathe first.', 'קודם ניתן לחודש לנשום.'), debt: tr('Debt feels heavy — mapping it is how it shrinks.', 'חוב מרגיש כבד — למפות אותו זו הדרך להקטין אותו.'), order: tr('Good instinct to get ahead of it.', 'אינסטינקט טוב להקדים.')},
+          'rest.why': {tired: tr('You earned the rest. No pressure here.', 'מגיע לך לנוח. אין כאן לחץ.'), low: tr('Thanks for being honest. We\'ll go gently.', 'תודה על הכנות. נתקדם בעדינות.'), over: tr('When it\'s a lot, one small thing at a time is enough.', 'כשהכול הרבה, דבר קטן אחד בכל פעם זה מספיק.')},
+          'drive.stage': {fund: tr('Driving lessons are an approved deposit use — real help.', 'שיעורי נהיגה הם מטרה מאושרת לפיקדון — עזרה אמיתית.')},
+          'biz.stage': {idea: tr('Every business starts as an idea.', 'כל עסק מתחיל כרעיון.'), started: tr('Already moving — respect.', 'כבר בתנועה — כל הכבוד.')},
+          'periphery': {yes: tr('The periphery unlocks extra scholarships and grants.', 'הפריפריה פותחת מלגות ומענקים נוספים.')},
+          'lone': {yes: tr('Lone soldiers get extra support for longer. Noted.', 'לחיילים בודדים מגיע סיוע נוסף ולזמן ארוך יותר. רשום.')}
+        };
+        return (R[qid] && R[qid][v]) || '';
+      }
       function answer(q, v) {
         if (q.id === 'status') st.status = v;
         else if (q.id === 'periphery') st.periphery = v;
         else if (q.id === 'lone') st.lone = v;
         else st.answers[q.id] = v;
+        st.note = reflectionFor(q.id, v);
         paint();
       }
 
@@ -920,7 +938,7 @@
           (() => { const grid = h('div', {class: 'plus-kits'}); cards.forEach(c => grid.append(planCard(c))); return grid; })(),
           h('div', {class: 'plus-row'},
             btn(tr('Change my goals', 'לשנות מטרות'), () => { st.editingGoals = true; paint(); }, 'plus-link'),
-            btn(tr('Start over', 'להתחיל מחדש'), () => { st.status = ''; st.goals = []; st.answers = {}; st.periphery = ''; st.lone = ''; st.editingGoals = false; paint(); }, 'plus-link'),
+            btn(tr('Start over', 'להתחיל מחדש'), () => { st.status = ''; st.goals = []; st.answers = {}; st.periphery = ''; st.lone = ''; st.editingGoals = false; st.note = ''; paint(); }, 'plus-link'),
             P.infoOnly ? null : btn(tr('Talk it through with the companion', 'לדבר על זה עם המלווה'), () => openTopic(companionTopic, companionSeed), 'plus-btn'))));
       }
 
@@ -942,6 +960,18 @@
             st.goals.length ? btn(tr('Cancel', 'ביטול'), () => { st.editingGoals = false; paint(); }, 'plus-link') : null)));
       }
 
+      /* a personal opener built only from what the profile already knows. */
+      function opener() {
+        const p = prof(); if (!p) return tr('A few quick questions and I\'ll point you to exactly what fits you. On-device only.', 'כמה שאלות קצרות ואני אכוון אותך בדיוק למה שמתאים לך. הכל במכשיר בלבד.');
+        const facts = [];
+        const svc = {combat: tr('a combat soldier', 'לוחם'), support: tr('combat support', 'תומך לחימה'), other: tr('a soldier', 'חייל')}[p.service.type];
+        if (svc) facts.push(svc);
+        const region = {north: tr('the north', 'הצפון'), south: tr('the south', 'הדרום'), haifa: tr('the Haifa area', 'אזור חיפה'), jerusalem: tr('the Jerusalem area', 'אזור ירושלים'), center: tr('the center', 'המרכז'), tel_aviv: tr('the Tel Aviv area', 'אזור תל אביב'), judea_samaria: tr('Judea & Samaria', 'יו"ש')}[p.home.region];
+        if (region) facts.push(tr('from ', 'מ') + region);
+        if (p.groups.lone) facts.push(tr('a lone soldier', 'חייל בודד'));
+        if (!facts.length) return tr('A few quick questions and I\'ll point you to exactly what fits you. On-device only.', 'כמה שאלות קצרות ואני אכוון אותך בדיוק למה שמתאים לך. הכל במכשיר בלבד.');
+        return (firstName ? firstName + ', ' : '') + tr('I already know you\'re ', 'אני כבר יודע שאתה ') + facts.join(', ') + tr('. A few more and I\'ll tailor everything to you.', '. עוד כמה שאלות ואתאים לך הכל אישית.');
+      }
       const paint = () => {
         const q = nextQ();
         if (!q) return finish();
@@ -949,13 +979,14 @@
         const answered = (st.status ? 1 : 0) + Object.keys(st.answers).length + (st.periphery ? 1 : 0) + (st.lone ? 1 : 0);
         const goalsLine = st.goals.map(goalLabel).join(' · ');
         box.replaceChildren(section(tr('Personal guidance', 'הכוונה אישית'),
-          answered === 0 ? h('p', {class: 'plus-muted'}, tr('A few quick questions and I\'ll point you to exactly what fits you. On-device only.', 'כמה שאלות קצרות ואני אכוון אותך בדיוק למה שמתאים לך. הכל במכשיר בלבד.')) : null,
+          answered === 0 ? h('p', {class: 'plus-muted'}, opener()) : null,
+          st.note ? h('p', {class: 'plus-pill gd-reflect'}, st.note) : null,
           (st.goals.length && q.id !== 'goals') ? h('p', {class: 'plus-muted gd-goals'}, tr('Goals: ', 'מטרות: ') + goalsLine) : null,
           h('p', {}, h('strong', {}, q.q)),
           h('div', {class: 'plus-choices'}, q.opts.map(([label, v]) => btn(label, () => answer(q, v), 'plus-chip'))),
           answered > 0 || st.goals.length ? h('div', {class: 'plus-row'},
             st.goals.length ? btn(tr('Change goals', 'לשנות מטרות'), () => { st.editingGoals = true; paint(); }, 'plus-link') : null,
-            btn(tr('Start over', 'להתחיל מחדש'), () => { st.status = ''; st.goals = []; st.answers = {}; st.periphery = ''; st.lone = ''; st.editingGoals = false; paint(); }, 'plus-link')) : null));
+            btn(tr('Start over', 'להתחיל מחדש'), () => { st.status = ''; st.goals = []; st.answers = {}; st.periphery = ''; st.lone = ''; st.editingGoals = false; st.note = ''; paint(); }, 'plus-link')) : null));
       };
       paint(); wrap.append(box); return wrap;
     }

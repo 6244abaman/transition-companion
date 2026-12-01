@@ -635,6 +635,26 @@
     if (m < 24) return tr('Over a year out. Worth checking what is still valid for you.', 'יותר משנה אחרי. כדאי לבדוק מה עוד בתוקף בשבילך.');
     return tr('Two years and more. Your deposit and study options are still here.', 'שנתיים ויותר. הפיקדון והלימודים עדיין כאן בשבילך.');
   }
+  /* a personal "pick up where you are" nudge, built from the goals chosen in onboarding/guidance. */
+  function goalNudge() {
+    let p = null; try { p = window.TCProfile ? window.TCProfile.get() : null; } catch (_) {}
+    const goals = p && p.goals && p.goals.selected || [];
+    if (!goals.length) return null;
+    const M = {
+      study: [tr('You want to study', 'רצית ללמוד'), 'guided'], bagrut_psy: [tr('You\'re aiming for bagrut / psychometric', 'אתה מכוון לבגרות / פסיכומטרי'), 'guided'],
+      job: [tr('You\'re looking for work', 'אתה מחפש עבודה'), 'guided'], fast_money: [tr('You want grant-earning work', 'רצית עבודה שמזכה במענק'), 'total'],
+      big_trip: [tr('You\'re planning a big trip', 'אתה מתכנן טיול גדול'), 'budgetplan'], business: [tr('You want to open a business', 'רצית לפתוח עסק'), 'guided'],
+      driving: [tr('You want a driving licence', 'רצית רישיון נהיגה'), 'total'], own_place: [tr('You want a place of your own', 'רצית דירה משלך'), 'guided'],
+      money_order: [tr('You want to sort the money out', 'רצית לסדר את הכסף'), 'budgetplan'], marriage: [tr('You\'re planning a wedding', 'אתה מתכנן חתונה'), 'total'],
+      rest: [tr('Taking time to reset', 'לוקח זמן להתאפס'), 'guided'], unsure: [tr('Still finding your direction', 'עדיין מוצא כיוון'), 'guided']
+    };
+    const first = goals.find(g => M[g]) || goals[0];
+    if (!M[first]) return null;
+    const [label, page] = M[first];
+    const extra = goals.length > 1 ? ' ' + tr('(+' + (goals.length - 1) + ' more)', '(ועוד ' + (goals.length - 1) + ')') : '';
+    return h('button', {type: 'button', class: 'plus-goal-nudge', onclick: () => showPage(page)},
+      MomentumPlusIcon ? null : null, h('span', {}, label + extra + ' · '), h('b', {}, tr('continue ›', 'להמשיך ›')));
+  }
   function applyTimeOfDay() { const r = document.documentElement; ['morning', 'day', 'evening', 'night'].forEach(k => r.classList.toggle('mp-tod-' + k, k === timeOfDay())); }
   applyTimeOfDay(); setInterval(applyTimeOfDay, 10 * 60 * 1000);
   let lastHomeRender = 0;
@@ -648,6 +668,7 @@
     plusHome.append(
       h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
       h('p', {class: 'plus-hello-line'}, stageLine()),
+      goalNudge(),
       h('p', {class: 'plus-hello-sub'}, tr('How are you feeling today?', 'איך ההרגשה היום?')),
       moodRow()
     );
