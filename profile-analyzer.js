@@ -160,7 +160,7 @@
       const list = h('div', {class: 'pa-acts'});
       const paintActs = () => list.replaceChildren(...p.military.activities.map((a, i) => h('div', {class: 'pa-act'},
         h('div', {class: 'pa-act-top'}, txt(a.name, tr('Activity or responsibility (e.g. running the duty roster)', 'פעילות או אחריות (למשל: סידור עבודה ותורנויות)'), v => { a.name = v; MP.write(p); }),
-          btn('✕', () => { p.military.activities.splice(i, 1); MP.write(p); paintActs(); }, 'pa-del')),
+          h('button', {type: 'button', class: 'pa-del', 'aria-label': tr('Remove this activity', 'להסיר את הפעילות'), onclick: () => { p.military.activities.splice(i, 1); MP.write(p); paintActs(); }}, '✕')),
         h('div', {class: 'pa-rate'}, h('small', {}, tr('How good were you at it? 1–7', 'כמה טוב היית בזה? 1–7')),
           h('div', {class: 'pa-scale', role: 'radiogroup'}, [1, 2, 3, 4, 5, 6, 7].map(n => h('button', {type: 'button', role: 'radio', 'aria-checked': String(Number(a.rating) === n), class: Number(a.rating) === n ? 'on' : '', onclick: () => { a.rating = n; MP.write(p); paintActs(); }}, String(n))))),
         txt(a.what, tr('What did you actually do? One or two sentences, in your words', 'מה עשית בפועל? משפט-שניים, במילים שלך'), v => { a.what = v; MP.write(p); }, 2),
@@ -180,7 +180,7 @@
     function feedbackForm(p) {
       const list = h('div', {class: 'pa-acts'});
       const paintFb = () => list.replaceChildren(...p.feedback.map((f, i) => h('div', {class: 'pa-act'},
-        h('div', {class: 'pa-act-top'}, chipSet([['friend', 'Friend', 'חבר'], ['family', 'Family', 'משפחה'], ['commander', 'Commander', 'מפקד'], ['other', 'Other', 'אחר']], [f.from], id => { f.from = id; MP.write(p); paintFb(); }), btn('✕', () => { p.feedback.splice(i, 1); MP.write(p); paintFb(); }, 'pa-del')),
+        h('div', {class: 'pa-act-top'}, chipSet([['friend', 'Friend', 'חבר'], ['family', 'Family', 'משפחה'], ['commander', 'Commander', 'מפקד'], ['other', 'Other', 'אחר']], [f.from], id => { f.from = id; MP.write(p); paintFb(); }), h('button', {type: 'button', class: 'pa-del', 'aria-label': tr('Remove this feedback', 'להסיר את המשוב'), onclick: () => { p.feedback.splice(i, 1); MP.write(p); paintFb(); }}, '✕')),
         txt(f.text, tr('What did they say about you? (their words if you remember)', 'מה הם אמרו עליך? (במילים שלהם אם את/ה זוכר/ת)'), v => { f.text = v; MP.write(p); }, 2))));
       paintFb();
       return [h('p', {class: 'plus-muted'}, tr('Optional. Often others see strengths we take for granted.', 'לא חובה. לפעמים אחרים רואים חוזקות שאנחנו לוקחים כמובנות מאליהן.')), list,

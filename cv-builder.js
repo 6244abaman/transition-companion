@@ -349,8 +349,8 @@
           ta.addEventListener('input', () => { c.bullets[i] = ta.value; store(); refreshPreview(); checkJargon(); paintTip(); });
           paintTip();
           return h('div', {class: 'cv-bullet'}, h('div', {class: 'cv-bullet-main'}, ta, tip),
-            i > 0 ? btn('↑', () => { const t = c.bullets[i - 1]; c.bullets[i - 1] = c.bullets[i]; c.bullets[i] = t; store(); paintBullets(); refreshPreview(); }, 'cv-del cv-up') : null,
-            btn('✕', () => { c.bullets.splice(i, 1); store(); paintBullets(); refreshPreview(); }, 'cv-del'));
+            i > 0 ? h('button', {type: 'button', class: 'cv-del cv-up', 'aria-label': tr('Move line ' + (i + 1) + ' up', 'להזיז את שורה ' + (i + 1) + ' למעלה'), onclick: () => { const t = c.bullets[i - 1]; c.bullets[i - 1] = c.bullets[i]; c.bullets[i] = t; store(); paintBullets(); refreshPreview(); }}, '↑') : null,
+            h('button', {type: 'button', class: 'cv-del', 'aria-label': tr('Delete line ' + (i + 1), 'למחוק את שורה ' + (i + 1)), onclick: () => { c.bullets.splice(i, 1); store(); paintBullets(); refreshPreview(); }}, '✕'));
         }), btn(tr('+ Add a line', '+ הוספת שורה'), () => { c.bullets.push(''); store(); paintBullets(); }, 'plus-link'));
       };
       paintBullets(); checkJargon();
