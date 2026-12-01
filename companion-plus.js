@@ -675,7 +675,16 @@
       if (d.maybe.periphery45) add('peri', tr('Living in the periphery opens extra scholarships and grants for you.', 'מגורים בפריפריה פותחים לך מלגות ומענקים נוספים.'), 'matches');
     }
     if (p && (p.goals.selected || []).includes('study') && p.education.psychometric === 'planning') add('psy', tr('Psychometric prep can be funded from your deposit.', 'אפשר לממן הכנה לפסיכומטרי מהפיקדון שלך.'), 'psychometric');
-    if (m !== null && m <= 1 && !done.includes('deposit')) add('grant', tr('The discharge grant usually arrives within about 2 months — check it landed.', 'מענק השחרור בדרך כלל נכנס תוך כחודשיים — ודא שנכנס.'), 'total');
+    if (m !== null && m <= 1 && !done.includes('deposit') && !(d && d.grantEligibleByLength === false)) add('grant', tr('The discharge grant usually arrives within about 2 months — check it landed.', 'מענק השחרור בדרך כלל נכנס תוך כחודשיים — ודא שנכנס.'), 'total');
+    // one practical tip per goal the person picked (true, short, points to the right page)
+    const G = (p && p.goals && p.goals.selected) || [];
+    if (G.includes('own_place') && PAGES.apartment) add('g-home', tr('Toward your own place: see the housing help that fits you and how much rent you can afford.', 'לכיוון דירה משלך: לראות איזה סיוע בדיור מתאים לך וכמה שכירות אפשר להרשות.'), 'apartment');
+    if (G.includes('driving') && PAGES.deposit) add('g-drive', tr('Driving lessons are an approved use of your personal deposit.', 'שיעורי נהיגה הם מטרה מאושרת לפיקדון האישי.'), 'deposit');
+    if (G.includes('business') && PAGES.deposit) add('g-biz', tr('Opening a business is an approved deposit use — plan how much to put toward it.', 'פתיחת עסק היא מטרה מאושרת לפיקדון — לתכנן כמה לשים על זה.'), 'deposit');
+    if (G.includes('money_order') && PAGES.budgetplan) add('g-money', tr('A 2-minute monthly budget shows exactly where the month leaks.', 'תקציב חודשי של 2 דקות מראה בדיוק איפה החודש דולף.'), 'budgetplan');
+    if (G.includes('fast_money') && PAGES.deadlines) add('g-fast', tr('Preferred work pays an extra grant — but the 6 months must be done within 24 months of discharge.', 'עבודה מועדפת מזכה במענק נוסף — אבל את 6 החודשים צריך להשלים תוך 24 חודשים מהשחרור.'), 'deadlines');
+    if (G.includes('marriage') && PAGES.deposit) add('g-marry', tr('Marriage is an approved use of your personal deposit.', 'נישואין הם מטרה מאושרת לפיקדון האישי.'), 'deposit');
+    if (G.includes('big_trip') && PAGES.grantplan) add('g-trip', tr('A trip abroad is paid from the grant, not the deposit — plan it so the grant lasts.', 'טיול לחו"ל משולם מהמענק ולא מהפיקדון — כדאי לתכנן כך שהמענק יחזיק.'), 'grantplan');
     // gentle "you haven't done this yet" reminders — day-aware opener.
     const dayName = [tr('Sunday', 'ראשון'), tr('Monday', 'שני'), tr('Tuesday', 'שלישי'), tr('Wednesday', 'רביעי'), tr('Thursday', 'חמישי'), tr('Friday', 'שישי'), tr('Saturday', 'שבת')][new Date().getDay()];
     const dayHi = tr('It\'s ' + dayName + ' — ', he() ? 'יום ' + dayName + ' — ' : '');

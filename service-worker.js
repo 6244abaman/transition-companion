@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v189-fair-tree";
+const CACHE = "tc-v190-payslip-home-tips";
 const APP_FILES = [
   "./",
   "./index.html",

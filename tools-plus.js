@@ -517,6 +517,25 @@
     ];
     function payslip() {
       const wrap = h('div');
+      // personal check: how many credit points should show on THIS person's payslip
+      (function expectedPoints() {
+        const e = P.service && P.monthsServed && KB ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
+        const D = /^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null;
+        const within = D ? new Date() < addMonths(D, 36) : null;
+        const base = P.gender === 'f' ? 2.75 : P.gender === 'm' ? 2.25 : null; // resident points (+0.5 for women)
+        const extra = e && e.points && within ? Math.max(e.points[0], e.points[1]) : 0;
+        if (base == null && !extra) return;
+        const fmt = n => String(Math.round(n * 100) / 100);
+        const line = base != null
+          ? tr('On your payslip look for about ' + fmt(base + extra) + ' credit points', 'בתלוש שלך חפש בערך ' + fmt(base + extra) + ' נקודות זיכוי')
+          : tr('Your discharge adds ' + extra + ' credit point(s) to the regular ones', 'השחרור מוסיף לך ' + extra + ' נקודות זיכוי על הרגילות');
+        wrap.append(h('section', {class: 'plus-card slip-mine'},
+          h('h3', {}, line),
+          h('p', {class: 'plus-soft'}, (base != null ? tr('Regular resident points: ' + fmt(base) + '. ', 'נקודות רגילות לתושב/ת: ' + fmt(base) + '. ') : '') +
+            (extra ? tr('Discharge points: ' + extra + ' (for 36 months from discharge, only if you asked on form 101).', 'נקודות שחרור: ' + extra + ' (ל-36 חודשים מהשחרור, רק אם ביקשת בטופס 101).') : '') +
+            tr(' Fewer on the slip? Ask payroll — missed months come back as a tax refund.', ' פחות בתלוש? לפנות למחלקת השכר — חודשים שפוספסו חוזרים בהחזר מס.')),
+          PAGES.taxcalc ? btn(tr('See what it\'s worth in shekels', 'לראות כמה זה שווה בשקלים'), () => showPage('taxcalc'), 'plus-link') : null));
+      })();
       wrap.append(section(tr('Your first payslip, line by line', 'התלוש הראשון, שורה אחרי שורה'),
         h('dl', {class: 'plus-glossary'}, SLIP.flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, d)])),
         h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + ((R().tax_credit_points || {}).not_automatic || tr('Tax points are not automatic, ask on form 101.', 'נקודות הזיכוי לא אוטומטיות, מבקשים בטופס 101.'))),
