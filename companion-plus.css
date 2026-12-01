@@ -433,3 +433,30 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .plus-explain-home:hover, .plus-explain-home:focus-visible { border-color:var(--plus-accent); }
 .plus-explain-home:active { transform:scale(.98); }
 .plus-explain-ico { width:18px; height:18px; flex:0 0 auto; }
+
+/* ===== Monthly budget planner ===== */
+.bud-hero { border-radius:var(--mr-l); padding:18px 18px 16px; margin:4px 0 18px; color:#fff;
+  background:linear-gradient(135deg,#175c4f,#0f4a40); box-shadow:0 10px 28px #11433a30; }
+.bud-hero.is-minus { background:linear-gradient(135deg,#b4432f,#8f3322); box-shadow:0 10px 28px #8f332230; }
+.bud-hero-top { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.bud-hero-label { font-size:14px; font-weight:650; opacity:.92; }
+.bud-hero-num { font-size:clamp(1.9rem,8vw,2.6rem); font-weight:800; line-height:1; letter-spacing:-.02em; }
+.bud-hero-split { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:14px; font-weight:650; opacity:.95; }
+.bud-hero-dot { opacity:.6; }
+.bud-hero-note { margin:12px 0 0; font-size:13.5px; line-height:1.5; opacity:.95;
+  border-top:1px solid #ffffff2e; padding-top:10px; }
+.bud-group { margin:0 0 18px; }
+.bud-h { font-size:15px; font-weight:750; color:var(--ink); margin:0 0 10px; }
+.bud-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width:460px){ .bud-grid { grid-template-columns:1fr; } }
+.bud-field { display:flex; flex-direction:column; gap:5px; }
+.bud-field > span { font-size:13px; color:var(--ink-2); font-weight:600; }
+.bud-field input { min-height:46px; padding:10px 12px; border:1px solid var(--line); border-radius:var(--mr-s);
+  background:var(--paper); color:var(--ink); font:inherit; font-size:16px; font-weight:700; text-align:start; }
+.bud-field input:focus-visible { outline:2px solid var(--plus-accent); outline-offset:1px; border-color:var(--plus-accent); }
+.bud-grant { margin-top:12px; padding:12px 14px; border:1px dashed #b5d6c8; border-radius:var(--mr-s); background:var(--plus-accent-soft); }
+.bud-grant-lead { margin:0 0 10px; font-size:13px; color:var(--ink-2); line-height:1.5; }
+.bud-grant-row { display:flex; align-items:end; gap:10px; flex-wrap:wrap; }
+.bud-grant-row .bud-field { flex:1 1 90px; }
+.bud-div,.bud-eq { font-size:20px; font-weight:800; color:var(--plus-accent); padding-bottom:10px; }
+.bud-grant-out { align-self:end; padding:10px 12px; border-radius:var(--mr-s); background:var(--plus-accent); color:#fff; font-weight:800; white-space:nowrap; }

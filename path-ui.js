@@ -575,7 +575,7 @@
       body.append(tips);
       body.append(h('div', { class: 'tcp-road-actions' },
         btn(MC.openDeposit, function () { openTool('deposit'); }, 'plus-btn tcp-cal-all'),
-        btn(MC.openBudget, function () { openTool('money'); }, 'plus-btn tcp-mini'),
+        btn(MC.openBudget, function () { openTool('budgetplan'); }, 'plus-btn tcp-mini'),
         btn(MC.openRights, function () { openTool('total'); }, 'plus-btn tcp-mini')));
       return h('div', { class: 'tcp-root', dir: 'rtl', lang: 'he' }, h('div', { class: 'tcp-screen tcp-road' }, body));
     }

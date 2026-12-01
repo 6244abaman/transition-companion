@@ -178,7 +178,7 @@
     ],
     travel: [
       {key: 'decide', weeks: 2, domain: 'life', title: 'יעד ותקופה', detail: 'בוחרים לאן ולכמה זמן — זה קובע את התקציב, הוויזות והחיסונים.'},
-      {key: 'budget', weeks: 4, domain: 'money', go: 'money', actionLabel: 'מתכנן התקציב', title: 'יעד חיסכון לטיול', detail: 'מחשבים כמה הטיול יעלה ומציבים יעד חודשי. שים לב: טיול אינו מטרה מאושרת של הפיקדון — חוסכים אליו מכסף עצמי.'},
+      {key: 'budget', weeks: 4, domain: 'money', go: 'budgetplan', actionLabel: 'מתכנן התקציב', title: 'יעד חיסכון לטיול', detail: 'מחשבים כמה הטיול יעלה ומציבים יעד חודשי. שים לב: טיול אינו מטרה מאושרת של הפיקדון — חוסכים אליו מכסף עצמי.'},
       {key: 'preferred', weeks: 1, domain: 'work', url: BTL, actionLabel: 'מידע רשמי', title: 'תזמון מול זכויות השחרור', detail: 'אם תכננת עבודה מועדפת או דמי אבטלה — ודא שהטיול לא פוגע בחלון הזמן שלהן.'},
       {key: 'passport', weeks: 3, domain: 'life', url: GOV, actionLabel: 'רשות האוכלוסין', title: 'דרכון בתוקף', detail: 'הדרכון צריך להיות בתוקף לפחות חצי שנה אחרי החזרה. אם צריך — מחדשים מוקדם.'},
       {key: 'visa', weeks: 3, domain: 'life', title: 'ויזות וחיסונים', detail: 'בודקים לכל יעד אם צריך ויזה ואילו חיסונים מומלצים (לשכת הבריאות).'},
@@ -196,14 +196,14 @@
     ],
     marriage: [
       {key: 'plan', weeks: 4, domain: 'life', title: 'תאריך, סגנון ותקציב', detail: 'קובעים יחד תאריך, גודל וסגנון, ומסגרת תקציב — הבסיס לכל השאר.'},
-      {key: 'save', weeks: 10, domain: 'money', go: 'money', actionLabel: 'מתכנן התקציב', title: 'יעד חיסכון', detail: 'מפרקים את התקציב ליעד חודשי עד התאריך.'},
+      {key: 'save', weeks: 10, domain: 'money', go: 'budgetplan', actionLabel: 'מתכנן התקציב', title: 'יעד חיסכון', detail: 'מפרקים את התקציב ליעד חודשי עד התאריך.'},
       {key: 'deposit', weeks: 2, domain: 'money', go: 'deposit', actionLabel: 'מתכנן הפיקדון', title: 'מימוש הפיקדון לנישואין', detail: 'נישואין הם מטרה מאושרת של הפיקדון — מגישים בקשה דרך האזור האישי.', url: HACHVANA},
       {key: 'venue', weeks: 6, domain: 'life', title: 'אולם וספקים', detail: 'סוגרים אולם, קייטרינג וספקים עיקריים. משווים הצעות וסוגרים מוקדם את המבוקשים.'},
       {key: 'invites', weeks: 8, domain: 'life', title: 'הזמנות וסידורים אחרונים', detail: 'רשימת מוזמנים, הזמנות, הושבה ותיאומים אחרונים.'},
       {key: 'wedding', weeks: 0, domain: 'life', title: 'מזל טוב 💍', detail: 'היום הגדול. תיהנו — התכנון עבד.'}
     ],
     money: [
-      {key: 'map', weeks: 1, domain: 'money', go: 'money', actionLabel: 'מתכנן התקציב', title: 'מיפוי הכנסות והוצאות', detail: 'כותבים כמה נכנס וכמה יוצא. מתכנן התקציב באתר עושה את זה בכמה דקות — בלי זה אי אפשר לתכנן.'},
+      {key: 'map', weeks: 1, domain: 'money', go: 'budgetplan', actionLabel: 'מתכנן התקציב', title: 'מיפוי הכנסות והוצאות', detail: 'כותבים כמה נכנס וכמה יוצא. מתכנן התקציב באתר עושה את זה בכמה דקות — בלי זה אי אפשר לתכנן.'},
       {key: 'rights', weeks: 2, domain: 'money', go: 'total', actionLabel: 'כל מה שמגיע לי', title: 'מיצוי זכויות השחרור', detail: 'ודא שקיבלת את המענק, ובדוק פטורים (ארנונה, ביטוח לאומי) ונקודות זיכוי — זה כסף שמגיע לך.', url: HACHVANA},
       {key: 'debt', weeks: 8, domain: 'money', branch: 'hasDebt', title: 'טיפול בחוב / אוברדרפט', detail: 'ממפים את החובות לפי ריבית ומתחילים מהיקר. אפשר לבקש פריסה או איחוד בבנק.'},
       {key: 'emergency', weeks: 12, domain: 'money', title: 'קרן חירום', detail: 'יעד ראשון: חיסכון שמכסה כ-3 חודשי הוצאות, בצד, לשעת צורך.'},

@@ -1165,12 +1165,18 @@
     },
     money() {
       const cards = KB.rightsCards().filter(c => c.cat === 'money' || c.id === 'preferred_work_grant').filter(c => !P.hidden.includes('right:' + c.id));
-      return h('div', {}, h('h1', {class: 'plus-title plus-sr'}, tr('Money', 'כסף')), rightsSummary(), grantVsDeposit(),
+      const kit = (ill, title, sub, id) => PAGES[id] ? h('button', {type: 'button', class: 'plus-kit', onclick: () => showPage(id)}, illu(ill, 46), h('b', {}, title), h('small', {}, sub)) : null;
+      return h('div', {}, h('h1', {class: 'plus-title plus-sr'}, tr('Money', 'כסף')), rightsSummary(),
+        h('h2', {class: 'plus-group-title'}, tr('Plan your money', 'לתכנן את הכסף')),
+        h('div', {class: 'plus-kits'},
+          kit('calc', tr('Monthly budget', 'תקציב חודשי'), tr('Does my month balance?', 'האם החודש מתאזן?'), 'budgetplan'),
+          kit('banknote', tr('Grant planner', 'מתכנן מענק'), tr('Split the grant your way', 'חלוקת המענק בדרך שלך'), 'grantplan'),
+          kit('piggy', tr('Deposit planner', 'מתכנן פיקדון'), tr('Approved uses, 5-year window', 'מטרות מאושרות, 5 שנים'), 'deposit')),
+        grantVsDeposit(),
         h('h2', {class: 'plus-group-title'}, tr('Details, tap to open', 'הפרטים, לוחצים כדי לפתוח')), ...cards.map(rightCard),
         h('details', {class: 'plus-card plus-right-fold'}, h('summary', {class: 'plus-right-sum'}, illu('coins', 44, 'plus-right-illu'), h('span', {class: 'plus-right-head'}, h('strong', {}, tr('Saving and budget tips', 'טיפים לחיסכון ותקציב')), h('small', {}, tr('General tips, not financial advice.', 'טיפים כלליים, לא ייעוץ פיננסי.'))), icon('chevron', 'plus-right-chev')),
           h('div', {class: 'plus-right-body'}, list(KB.GUIDES.savingsTips))),
-        h('div', {class: 'plus-row'}, PAGES.tools ? btn(tr('Grant planner', 'מתכנן מענק'), () => showPage('grantplan'), 'plus-btn') : null, PAGES.tools ? btn(tr('Deposit planner', 'מתכנן פיקדון'), () => showPage('deposit'), 'plus-btn') : null,
-          askButton('money', tr('Help me plan a simple budget for my grant.', 'תעזור לי לתכנן תקציב פשוט למענק שלי.'))), disclaimer());
+        h('div', {class: 'plus-row'}, askButton('money', tr('Help me plan a simple budget for my grant.', 'תעזור לי לתכנן תקציב פשוט למענק שלי.'))), disclaimer());
     },
     work() {
       const W = KB.data && KB.data.work_and_career;

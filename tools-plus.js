@@ -241,6 +241,65 @@
       return wrap;
     }
 
+    /* ================= MONTHLY BUDGET PLANNER ================= */
+    function budgetPlanner() {
+      const wrap = h('div');
+      const e = P.service && P.monthsServed && KB ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
+      if (!P.budgetPlan || typeof P.budgetPlan !== 'object') P.budgetPlan = {};
+      const B = P.budgetPlan;
+      if (B.grantTotal == null && e && e.grant) B.grantTotal = Math.round(e.grant);
+      if (B.grantMonths == null) B.grantMonths = 12;
+      const INCOME = [['work', tr('Pay from work', 'משכורת מעבודה')], ['other', tr('Other income', 'הכנסה נוספת')]];
+      const EXP = [['rent', tr('Rent / home', 'שכירות / בית')], ['food', tr('Food', 'אוכל')], ['transport', tr('Transport', 'תחבורה')],
+        ['bills', tr('Phone, internet, bills', 'טלפון, אינטרנט, חשבונות')], ['health', tr('Health fund / insurance', 'קופ״ח / ביטוח')],
+        ['fun', tr('Going out, fun', 'בילויים, כיף')], ['misc', tr('Other', 'אחר')]];
+      const grantMonthly = () => Math.round((Number(B.grantTotal) || 0) / Math.max(1, Number(B.grantMonths) || 1));
+      const hero = h('div', {class: 'bud-hero'});
+      const gmOut = h('b', {class: 'bud-grant-out'});
+      const num = (key, label) => {
+        const inp = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: B[key] != null ? B[key] : '', 'aria-label': label});
+        inp.addEventListener('input', () => { B[key] = inp.value === '' ? '' : Math.min(1e8, Math.max(0, Math.round(Number(inp.value) || 0))); store(); paint(); });
+        return h('label', {class: 'bud-field'}, h('span', {}, label), inp);
+      };
+      function paint() {
+        const gm = grantMonthly();
+        gmOut.textContent = money(gm) + tr(' / month', ' לחודש');
+        const income = INCOME.reduce((a, [k]) => a + (Number(B[k]) || 0), 0) + gm;
+        const spend = EXP.reduce((a, [k]) => a + (Number(B[k]) || 0), 0);
+        const bal = income - spend, savings = Number(B.savings) || 0;
+        hero.className = 'bud-hero ' + (bal >= 0 ? 'is-plus' : 'is-minus');
+        const lastTxt = bal < 0
+          ? (savings > 0 ? tr('At this pace your savings last about ', 'בקצב הזה החיסכון מחזיק בערך ') + Math.max(0, Math.floor(savings / -bal)) + tr(' months.', ' חודשים.') : tr('Add your current savings below to see how long they would last.', 'הוסיפו למטה כמה חיסכון יש, כדי לראות לכמה זמן זה מחזיק.'))
+          : tr('You are in surplus — your savings grow by about ', 'אתה בעודף — החיסכון גדל בכ-') + money(bal) + tr(' a month.', ' בחודש.');
+        hero.replaceChildren(
+          h('div', {class: 'bud-hero-top'}, h('span', {class: 'bud-hero-label'}, bal >= 0 ? tr('Monthly surplus', 'עודף חודשי') : tr('Monthly shortfall', 'גירעון חודשי')),
+            h('strong', {class: 'bud-hero-num'}, (bal >= 0 ? '+' : '−') + money(Math.abs(bal)))),
+          h('div', {class: 'bud-hero-split'}, h('span', {}, tr('In ', 'נכנס ') + money(income)), h('span', {class: 'bud-hero-dot'}, '•'), h('span', {}, tr('Out ', 'יוצא ') + money(spend))),
+          h('p', {class: 'bud-hero-note'}, lastTxt));
+      }
+      const gTotal = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: B.grantTotal != null ? B.grantTotal : '', 'aria-label': tr('Grant amount', 'סכום המענק')});
+      gTotal.addEventListener('input', () => { B.grantTotal = gTotal.value === '' ? '' : Math.max(0, Math.round(Number(gTotal.value) || 0)); store(); paint(); });
+      const gMonths = h('input', {type: 'number', min: '1', max: '60', inputmode: 'numeric', value: B.grantMonths, 'aria-label': tr('Over how many months', 'על כמה חודשים')});
+      gMonths.addEventListener('input', () => { B.grantMonths = gMonths.value === '' ? '' : Math.max(1, Math.min(60, Math.round(Number(gMonths.value) || 1))); store(); paint(); });
+      put(wrap, section(tr('Monthly budget', 'תקציב חודשי'),
+        note(tr('See whether your month balances. Saved only on this device — a planning aid, not financial advice.', 'לראות אם החודש מתאזן. נשמר רק במכשיר — כלי תכנון, לא ייעוץ פיננסי.')),
+        hero,
+        h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('Money coming in', 'כמה נכנס')),
+          h('div', {class: 'bud-grid'}, ...INCOME.map(([k, l]) => num(k, l))),
+          h('div', {class: 'bud-grant'}, h('p', {class: 'bud-grant-lead'}, tr('Spread the grant across the months (free money you can use now):', 'פריסת המענק על פני החודשים (כסף חופשי שאפשר להשתמש בו עכשיו):')),
+            h('div', {class: 'bud-grant-row'}, h('label', {class: 'bud-field'}, h('span', {}, tr('Grant (₪)', 'מענק (₪)')), gTotal), h('span', {class: 'bud-div'}, '÷'), h('label', {class: 'bud-field'}, h('span', {}, tr('Months', 'חודשים')), gMonths), h('span', {class: 'bud-eq'}, '='), gmOut))),
+        h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('Money going out', 'כמה יוצא')),
+          h('div', {class: 'bud-grid'}, ...EXP.map(([k, l]) => num(k, l)))),
+        h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('How long will my money last?', 'לכמה זמן הכסף מחזיק?')),
+          h('div', {class: 'bud-grid'}, num('savings', tr('Money I have now (savings)', 'כמה כסף יש לי עכשיו (חיסכון)')))),
+        h('div', {class: 'plus-row'},
+          shareBtn(tr('My monthly budget', 'התקציב החודשי שלי'), () => INCOME.concat(EXP).filter(([k]) => B[k]).map(([k, l]) => l + ': ' + money(B[k])).join('\n')),
+          btn(tr('Grant planner', 'מתכנן מענק'), () => showPage('grantplan'), 'plus-link'),
+          btn(tr('Deposit planner', 'מתכנן פיקדון'), () => showPage('deposit'), 'plus-link'))));
+      paint();
+      return wrap;
+    }
+
     /* ================= AFTER-DISCHARGE CHECKLIST ================= */
     const TODO = [
       ['bank', tr('Update bank details and address', 'לעדכן פרטי בנק וכתובת'), 'deadlines'],
@@ -460,7 +519,7 @@
           tr('Write down the electricity, water and gas meter readings.', 'לרשום את מוני החשמל, המים והגז.'),
           tr('Transfer arnona, electricity, water and gas to your name.', 'להעביר על שמך ארנונה, חשמל, מים וגז.'),
           tr('Ask the local authority for the arnona exemption if you are within 4 months of discharge.', 'לבקש ברשות המקומית פטור מארנונה, אם עוד לא עברו 4 חודשים מהשחרור.')
-        ]), h('div', {class: 'plus-row'}, btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-link'), btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('money'), 'plus-link'))),
+        ]), h('div', {class: 'plus-row'}, btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-link'), btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('budgetplan'), 'plus-link'))),
         verify());
       return wrap;
     }
@@ -812,11 +871,11 @@
 
     try { window.MomentumDeadlineItems = deadlineItems; } catch (_) {} /* E6: let the pre-discharge card reuse the real deadline list */
     return {
-      pages: {tools, deadlines, deposit: depositPlanner, grantplan: grantPlanner, afterlist: checklistPage, contacts, scholarships, payslip, glossary,
+      pages: {tools, deadlines, deposit: depositPlanner, grantplan: grantPlanner, budgetplan: budgetPlanner, afterlist: checklistPage, contacts, scholarships, payslip, glossary,
         total, psychometric, interviewprep: interview, links: linksHub, apartment, insurance, letters, explain: explainLetter, fieldquiz: fieldQuiz, studypaths: studyPaths, lost: lostDirection, summary, install},
       heads: {
         tools: {icon: 'bulb', title: ['My tools', 'הכלים שלי']}, deadlines: {icon: 'calendar', title: ['My dates', 'המועדים שלי']},
-        deposit: {icon: 'coins', title: ['Deposit planner', 'מתכנן פיקדון']}, grantplan: {icon: 'gift', title: ['Grant planner', 'מתכנן מענק']},
+        deposit: {icon: 'coins', title: ['Deposit planner', 'מתכנן פיקדון']}, grantplan: {icon: 'gift', title: ['Grant planner', 'מתכנן מענק']}, budgetplan: {icon: 'calc', title: ['Monthly budget', 'תקציב חודשי']},
         afterlist: {icon: 'check', title: ['After discharge', 'אחרי השחרור']}, contacts: {icon: 'person', title: ['Numbers & places', 'טלפונים ומקומות']},
         scholarships: {icon: 'compass', title: ['Scholarships', 'מלגות']}, payslip: {icon: 'wallet', title: ['My payslip', 'התלוש שלי']},
         glossary: {icon: 'info', title: ['Glossary', 'מילון']},
