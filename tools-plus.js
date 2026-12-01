@@ -321,8 +321,26 @@
       const ul = h('ul', {class: 'plus-check-list'});
       const bar = h('div', {class: 'plus-progress'}, h('div', {class: 'plus-progress-fill'}));
       const count = h('p', {class: 'plus-muted'});
+      // a personal line naming the single most relevant unchecked item for this person
+      const personalLine = (() => {
+        let d = null; try { if (window.TCProfile) d = window.TCProfile.derived(); } catch (_) {}
+        const done = P.afterChecks, has = id => TODO.some(t => t[0] === id);
+        const pick = (id, he_, en) => (!done.includes(id) && has(id)) ? tr(en, he_) : null;
+        let msg = null;
+        if (d && d.maybe) {
+          msg = (d.maybe.niExemption && pick('btl', 'כשאתה לא עובד — כדאי קודם לבדוק פטור מביטוח לאומי (חלון קצר).', 'Not working? check the National Insurance exemption first (short window).'))
+            || (d.maybe.arnona && pick('arnona', 'הנחת הארנונה היא רק לחודשים הראשונים — כדאי להקדים.', 'The arnona discount is only for the first months — do it early.'))
+            || (d.maybe.taxRefund && pick('tax', 'מסרת טופס 101? אם לא — ייתכן שמגיע לך החזר מס.', 'Gave form 101? if not, you may be owed a tax refund.'));
+        }
+        return msg;
+      })();
       const paint = () => {
-        ul.replaceChildren(...TODO.map(([id, label, goto]) => {
+        // keep source order but float unchecked items up, so what's left is on top
+        const items = TODO.map((t, i) => [t, i]).sort((a, b) => {
+          const da = P.afterChecks.includes(a[0][0]) ? 1 : 0, db = P.afterChecks.includes(b[0][0]) ? 1 : 0;
+          return (da - db) || (a[1] - b[1]);
+        }).map(x => x[0]);
+        ul.replaceChildren(...items.map(([id, label, goto]) => {
           const done = P.afterChecks.includes(id);
           const cb = h('input', {type: 'checkbox', checked: done || undefined, 'aria-label': label});
           cb.addEventListener('change', () => { P.afterChecks = cb.checked ? [...new Set([...P.afterChecks, id])] : P.afterChecks.filter(x => x !== id); store(); paint(); });
@@ -332,7 +350,8 @@
         bar.firstChild.style.width = Math.round(n / TODO.length * 100) + '%';
         count.textContent = tr(n + ' of ' + TODO.length + ' done', n + ' מתוך ' + TODO.length + ' בוצעו');
       };
-      put(wrap, section(tr('After discharge, one list', 'אחרי השחרור, רשימה אחת'), bar, count, ul,
+      put(wrap, section(tr('After discharge, one list', 'אחרי השחרור, רשימה אחת'),
+        personalLine ? h('p', {class: 'plus-pill gd-reflect'}, personalLine) : null, bar, count, ul,
         h('div', {class: 'plus-row'}, shareBtn(tr('My after-discharge list', 'הרשימה שלי אחרי השחרור'), () => TODO.map(([id, l]) => (P.afterChecks.includes(id) ? '✓ ' : '○ ') + l).join('\n')))));
       paint();
       return wrap;

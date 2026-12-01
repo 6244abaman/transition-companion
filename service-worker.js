@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v176-registry-grow-verify";
+const CACHE = "tc-v177-afterlist-personal";
 const APP_FILES = [
   "./",
   "./index.html",
