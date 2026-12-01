@@ -495,3 +495,11 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .bn-desc { margin:0; font-size:14px; color:var(--ink-2); line-height:1.55; }
 .bn-when { margin:0; font-size:12.5px; }
 .bn-actions { margin-top:2px; gap:16px; }
+
+/* Personal guidance — multi-select goal chips + plan */
+.plus-chip.on { background:var(--plus-accent);color:#fff;border-color:var(--plus-accent);box-shadow:0 1px 0 rgba(0,0,0,.08); }
+.plus-chip[aria-pressed="true"] { background:var(--plus-accent);color:#fff;border-color:var(--plus-accent); }
+.gd-multi { gap:8px;margin:4px 0 2px; }
+.gd-goals { font-size:12.5px;color:var(--ink-2);margin:-2px 0 6px; }
+.bn-cta { text-align:start;border:1.5px solid var(--plus-accent);background:linear-gradient(180deg,rgba(23,92,79,.05),rgba(23,92,79,.02)); }
+.bn-cta b { color:var(--plus-accent); }

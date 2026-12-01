@@ -425,7 +425,12 @@ window.MomentumOnboarding = function (ctx) {
     // Arm the guided site tour so it runs once the user lands on Home — this is
     // the "explain the site" demo that should follow sign-up.
     try { if (window.MomentumPlus && window.MomentumPlus.armTour) window.MomentumPlus.armTour(true); } catch (e) {}
-    goHome(); // ← Lavi's correction: straight to Home, no summary screen
+    // Continue straight from q12 into Personal Guidance: it reads the answers just
+    // given (status + goals) and deepens them — no generic summary screen, a real
+    // next step tailored to the person. Falls back to Home if guidance isn't available.
+    var wentGuided = false;
+    try { if (window.MomentumPlus && window.MomentumPlus.showPage) { window.MomentumPlus.showPage('guided'); wentGuided = true; } } catch (e) {}
+    if (!wentGuided) goHome();
   }
 
   // ---------- commit draft → profile ----------

@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v151-guided-personalization";
+const CACHE = "tc-v152-multigoal-guidance";
 const APP_FILES = [
   "./",
   "./index.html",
