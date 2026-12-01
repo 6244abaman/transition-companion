@@ -813,8 +813,16 @@
         h('div', { class: 'bn-stat bn-stat-check' }, h('strong', {}, String(r.check.length)), h('small', {}, tr('worth checking', 'כדאי לבדוק'))),
         h('div', { class: 'bn-stat' }, h('strong', {}, String(r.total)), h('small', {}, tr('in the registry', 'במאגר')))));
       var pp = null, dd = null; try { if (window.TCProfile) { pp = window.TCProfile.get(); dd = window.TCProfile.derived(); } } catch (_) {}
-      if (r.fits.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr('Fits you', 'מתאים לך'))); r.fits.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'fit', personalWhy(x.item, pp, dd), !!x.boost)); }); }
-      if (r.check.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr('Worth checking', 'כדאי לבדוק'))); r.check.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'check', personalWhy(x.item, pp, dd), !!x.boost)); }); }
+      // goal-relevant items (fit first, then worth-checking) bubble to their own top section
+      const goalFits = r.fits.filter(function (x) { return x.boost > 0; }), goalChecks = r.check.filter(function (x) { return x.boost > 0; });
+      if (goalFits.length + goalChecks.length) {
+        put(wrap, h('h2', { class: 'plus-group-title plus-goal-title' }, tr('For your goals', 'למטרות שלך')));
+        goalFits.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'fit', personalWhy(x.item, pp, dd), true)); });
+        goalChecks.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'check', personalWhy(x.item, pp, dd), true)); });
+      }
+      const restFits = r.fits.filter(function (x) { return !(x.boost > 0); }), restChecks = r.check.filter(function (x) { return !(x.boost > 0); });
+      if (restFits.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr(goalFits.length + goalChecks.length ? 'Also fits you' : 'Fits you', goalFits.length + goalChecks.length ? 'עוד מתאים לך' : 'מתאים לך'))); restFits.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'fit', personalWhy(x.item, pp, dd), false)); }); }
+      if (restChecks.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr('Worth checking', 'כדאי לבדוק'))); restChecks.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'check', personalWhy(x.item, pp, dd), false)); }); }
       if (!r.fits.length && !r.check.length) put(wrap, note(tr('Fill in your details in the app so I can match benefits to you.', 'מלא את הפרטים שלך באפליקציה כדי שאוכל להתאים לך זכויות.')));
       put(wrap, h('p', { class: 'plus-muted' }, tr('Registry checked ', 'המאגר נבדק ') + (B.checkedDate || '') + tr('. Amounts and dates change — confirm on the official site.', '. סכומים ומועדים משתנים — לאמת באתר הרשמי.')));
       put(wrap, h('div', { class: 'plus-row' }, btn(tr('Everything I may get', 'כל מה שמגיע לי'), function () { showPage('total'); }, 'plus-link'),

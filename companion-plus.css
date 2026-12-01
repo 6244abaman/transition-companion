@@ -552,3 +552,6 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .plus-dash-bar { display:block;height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:3px; }
 .plus-dash-bar span { display:block;height:100%;background:var(--plus-accent);border-radius:99px; }
 .plus-field input[type="number"] { flex:0 0 42%;min-height:42px;border:1px solid #7a9b91;border-radius:var(--mr-s);padding:6px 10px;font:inherit;background:var(--paper);color:var(--ink);text-align:end; }
+
+/* "For your goals" heading in What-fits-me — make the goal section stand out */
+.plus-group-title.plus-goal-title{color:var(--plus-accent);border-inline-start:4px solid var(--plus-accent);padding-inline-start:10px}

@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v185-housing-tax-wave";
+const CACHE = "tc-v186-goal-section";
 const APP_FILES = [
   "./",
   "./index.html",
