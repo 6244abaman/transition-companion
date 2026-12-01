@@ -282,6 +282,18 @@
 
     /* ---------- screens ---------- */
     function setupScreen() {
+      // smart defaults from what the app already knows (only when the person hasn't chosen yet)
+      if (!P.simTrack) {
+        try {
+          const p = window.TCProfile && window.TCProfile.get();
+          const fields = (p && p.goals.fields) || [], goals = (p && p.goals.selected) || [];
+          const F = {tech_cs: 'tech', engineering: 'tech', security: 'security', business: 'service', hospitality: 'service', trades: 'operations'};
+          const fromField = fields.map(f => F[f]).find(Boolean);
+          const pick = fromField || (goals.includes('study') && !goals.includes('job') ? 'studies' : '');
+          if (pick) P.simTrack = pick;
+        } catch (_) {}
+      }
+      if (!P.simTarget && P.cv && P.cv.headline) P.simTarget = String(P.cv.headline).slice(0, 120);
       const vs = voicesFor(he() ? 'he' : 'en');
       const voiceSel = h('select', {class: 'sim-voice', 'aria-label': tr('Interviewer voice', 'הקול של המראיין')},
         h('option', {value: 'off'}, tr('Silent (text only)', 'בלי קול (טקסט בלבד)')), ...vs.map(v => h('option', {value: v.name}, v.name)));
