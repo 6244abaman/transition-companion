@@ -1636,7 +1636,7 @@
     /* ================= OFFICIAL LINKS HUB ================= */
     function linksHub() {
       const OL = (KB && KB.data && KB.data.official_links) || {};
-      const row = (ill, title, sub, href, tel) => h('a', {class: 'lh-row', href: tel ? 'tel:' + tel : href, target: tel ? undefined : '_blank', rel: tel ? undefined : 'noopener noreferrer'},
+      const row = (ill, title, sub, href, tel) => (!href && !tel) ? null : h('a', {class: 'lh-row', href: tel ? 'tel:' + tel : href, target: tel ? undefined : '_blank', rel: tel ? undefined : 'noopener noreferrer'},
         illu(ill, 36), h('span', {class: 'lh-t'}, h('b', {}, title), h('small', {}, sub)), h('span', {class: 'lh-go', 'aria-hidden': 'true'}, tel ? tel : '↗'));
       const group = (title, ...rows) => h('section', {class: 'lh-group'}, h('h2', {}, title), h('div', {class: 'lh-list'}, ...rows.filter(Boolean)));
       return h('div', {class: 'lh'},
