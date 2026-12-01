@@ -685,8 +685,13 @@
         [tr('Apartment contents', 'תכולת דירה'), tr('Optional', 'לבחירה'), tr('Some landlords ask for third-party cover.', 'יש בעלי דירות שמבקשים צד ג\'.')],
         [tr('Travel abroad', 'נסיעות לחו"ל'), tr('Strongly recommended', 'מומלץ מאוד'), tr('Check extreme sports and long-trip cover.', 'לבדוק כיסוי לספורט אתגרי ולטיול ארוך.')]
       ];
+      // rows that matter for THIS person go first (by goals / living situation), marked
+      let goals = [], living = ''; try { const p = window.TCProfile && window.TCProfile.get(); goals = (p && p.goals.selected) || []; living = (p && p.living.type) || ''; } catch (_) {}
+      const rel = [false, false, false, goals.includes('driving'), goals.includes('driving'), goals.includes('own_place') || living === 'rent', goals.includes('big_trip')];
+      rel[0] = true; // everyone must have a health fund
+      const order = rows.map((r, k) => [r, k]).sort((x, y) => (rel[y[1]] ? 1 : 0) - (rel[x[1]] ? 1 : 0));
       return h('div', {}, section(tr('Which insurance do I need?', 'איזה ביטוח צריך?'),
-        h('ul', {class: 'plus-contacts'}, rows.map(([n, need, d]) => h('li', {}, h('div', {}, h('strong', {}, n), h('small', {}, d)), h('span', {class: 'plus-pill plus-soft'}, need)))),
+        h('ul', {class: 'plus-contacts'}, order.map(([[n, need, d], k]) => h('li', {}, h('div', {}, h('strong', {}, n), rel[k] && k > 0 ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Relevant for you', 'רלוונטי לך')) : null, h('small', {}, d)), h('span', {class: 'plus-pill plus-soft'}, need)))),
         h('p', {}, tr('Check all your existing policies in one place on the Insurance Mountain ("Har HaBituach") site.', 'אפשר לראות את כל הביטוחים שלך במקום אחד באתר "הר הביטוח".')),
         ext(tr('Har HaBituach (Capital Market Authority)', 'הר הביטוח (רשות שוק ההון)'), 'https://harb.cma.gov.il/')), verify());
     }
