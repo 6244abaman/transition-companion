@@ -10,6 +10,19 @@
     const {h, btn, tr, he, icon, put, P, store, toast, saveAction, showPage, openTopic, KB, money, section, list} = ctx;
     // the live page registry from companion-plus (filled after this factory returns, same object) — it is NOT a global
     const PAGES = ctx.PAGES || {};
+    // Re-render without the screen jumping: keep the scroll position, and when an anchor element is given,
+    // keep that element exactly where it was on screen (content added/removed above it no longer moves it).
+    const scroller = () => { const pg = document.getElementById('plusPage'); return pg && pg.classList.contains('plus-sheet') ? pg : (document.scrollingElement || document.documentElement); };
+    function steady(fn, anchorSel) {
+      let sc, top0 = 0, a0 = null, y0 = null;
+      try { sc = scroller(); top0 = sc.scrollTop; a0 = anchorSel ? document.querySelector(anchorSel) : null; y0 = a0 ? a0.getBoundingClientRect().top : null; } catch (_) {}
+      fn();
+      try {
+        if (!sc) return;
+        const a1 = anchorSel ? document.querySelector(anchorSel) : null;
+        if (a1 && y0 != null) sc.scrollTop += a1.getBoundingClientRect().top - y0; else sc.scrollTop = top0;
+      } catch (_) {}
+    }
     const R = () => (KB && KB.data && KB.data.rights_and_benefits) || {};
     const HACHVANA = 'https://www.hachvana.mod.gov.il/';
     const ext = (label, url) => h('a', {class: 'plus-link', href: url, target: '_blank', rel: 'noopener'}, label + ' ↗');
@@ -369,7 +382,7 @@
       gMonths.addEventListener('input', () => { B.grantMonths = gMonths.value === '' ? '' : Math.max(1, Math.min(60, Math.round(Number(gMonths.value) || 1))); store(); paint(); });
       put(wrap, section(tr('Monthly budget', 'תקציב חודשי'),
         note(tr('See whether your month balances. Saved only on this device — a planning aid, not financial advice.', 'לראות אם החודש מתאזן. נשמר רק במכשיר — כלי תכנון, לא ייעוץ פיננסי.')),
-        hero, helpBox, insightBox,
+        hero,
         h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('Money coming in', 'כמה נכנס')),
           h('div', {class: 'bud-grid'}, ...INCOME.map(([k, l]) => num(k, l))),
           h('div', {class: 'bud-grant'}, h('p', {class: 'bud-grant-lead'}, tr('Spread the grant across the months (free money you can use now):', 'פריסת המענק על פני החודשים (כסף חופשי שאפשר להשתמש בו עכשיו):')),
@@ -378,6 +391,7 @@
           h('div', {class: 'bud-grid'}, ...EXP.map(([k, l]) => num(k, l)))),
         h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('How long will my money last?', 'לכמה זמן הכסף מחזיק?')),
           h('div', {class: 'bud-grid'}, num('savings', tr('Money I have now (savings)', 'כמה כסף יש לי עכשיו (חיסכון)')))),
+        helpBox, insightBox,
         h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('A savings goal', 'יעד חיסכון')),
           h('div', {class: 'bud-grid'}, num('goalAmount', tr('How much (₪)', 'כמה (₪)')), num('goalMonths', tr('In how many months', 'בעוד כמה חודשים'))), goalOut),
         h('div', {class: 'plus-row'},
@@ -589,9 +603,9 @@
         return r; };
       // personal shortlist (on device), keyed by the scholarship's name
       const isSaved = s => Array.isArray(P.schSaved) && P.schSaved.includes(s.name);
-      const toggleSaved = s => { P.schSaved = Array.isArray(P.schSaved) ? P.schSaved : []; const k = P.schSaved.indexOf(s.name); if (k >= 0) P.schSaved.splice(k, 1); else P.schSaved.push(s.name); store(); paint(); };
+      const toggleSaved = s => { P.schSaved = Array.isArray(P.schSaved) ? P.schSaved : []; const k = P.schSaved.indexOf(s.name); if (k >= 0) P.schSaved.splice(k, 1); else P.schSaved.push(s.name); store(); steady(paint, '[data-sch="' + String(s.name).replace(/["\\]/g, '') + '"]'); };
       const star = s => h('button', {type: 'button', class: 'sch-star' + (isSaved(s) ? ' on' : ''), 'aria-pressed': String(isSaved(s)), 'aria-label': isSaved(s) ? tr('Remove from my list', 'להסיר מהרשימה שלי') : tr('Save to my list', 'לשמור ברשימה שלי'), onclick: () => toggleSaved(s)}, isSaved(s) ? '★' : '☆');
-      const card = s => h('article', {class: 'plus-sch' + (why(s).length ? ' plus-sch-match' : '')},
+      const card = s => h('article', {class: 'plus-sch' + (why(s).length ? ' plus-sch-match' : ''), 'data-sch': String(s.name).replace(/["\\]/g, '')},
         why(s).length ? h('p', {class: 'plus-sch-why'}, tr('Fits your details: ', 'מתאים לפי הפרטים שלך: ') + why(s).join(', ')) : null,
         h('div', {class: 'plus-sch-top'}, star(s), h('strong', {}, s.name), s.url ? h('span', {class: 'plus-badge-ok'}, tr('Official link', 'קישור רשמי')) : ((s.group === 'institution' || s.group === 'city') ? null : h('span', {class: 'plus-badge-check'}, tr('To check', 'לבדיקה')))),
         h('p', {}, s.desc),
@@ -617,7 +631,7 @@
         // filter chips with live counts
         const cnt = f => { const keep = P.schFilter; P.schFilter = f; const n = SCH().filter(passF).length; P.schFilter = keep; return n; };
         schChips.replaceChildren(...[['', tr('All', 'הכל')], ['mine', tr('Fits me', 'מתאים לי')], ['soon', tr('Closing soon', 'נסגרות בקרוב')], ['saved', tr('Saved', 'שמורות')]].map(([f, label]) =>
-          h('button', {type: 'button', class: 'plus-chip' + ((P.schFilter || '') === f ? ' on' : ''), 'aria-pressed': String((P.schFilter || '') === f), onclick: () => { P.schFilter = f; store(); paint(); }}, label + ' · ' + cnt(f))));
+          h('button', {type: 'button', class: 'plus-chip' + ((P.schFilter || '') === f ? ' on' : ''), 'aria-pressed': String((P.schFilter || '') === f), onclick: () => { P.schFilter = f; store(); steady(paint, '.sch-filter'); }}, label + ' · ' + cnt(f))));
         const topMatches = SCH().filter(s => why(s).length && srch(s));
         const topSection = topMatches.length ? h('section', {class: 'plus-sch-group plus-sch-toppick'},
           h('h2', {class: 'plus-group-title'}, '✨ ' + tr('Matched to you', 'מותאם בשבילך')),
@@ -1127,8 +1141,8 @@
         const all = r.fits.concat(r.check);
         const cats = (B.categories || []).map(c => [c.id, bnL(c.title), all.filter(x => x.item.cat === c.id).length]).filter(c => c[2] > 0);
         chipBox.replaceChildren(
-          h('button', {type: 'button', class: 'plus-chip' + (!cat ? ' on' : ''), 'aria-pressed': String(!cat), onclick: () => { cat = ''; P.bnCat = ''; store(); paintChips(); paintList(); }}, tr('All', 'הכל') + ' · ' + all.length),
-          ...cats.map(([id, label, n]) => h('button', {type: 'button', class: 'plus-chip' + (cat === id ? ' on' : ''), 'aria-pressed': String(cat === id), onclick: () => { cat = id; P.bnCat = id; store(); paintChips(); paintList(); }}, label + ' · ' + n)));
+          h('button', {type: 'button', class: 'plus-chip' + (!cat ? ' on' : ''), 'aria-pressed': String(!cat), onclick: () => { cat = ''; P.bnCat = ''; store(); steady(() => { paintChips(); paintList(); }, '.bn-filter'); }}, tr('All', 'הכל') + ' · ' + all.length),
+          ...cats.map(([id, label, n]) => h('button', {type: 'button', class: 'plus-chip' + (cat === id ? ' on' : ''), 'aria-pressed': String(cat === id), onclick: () => { cat = id; P.bnCat = id; store(); steady(() => { paintChips(); paintList(); }, '.bn-filter'); }}, label + ' · ' + n)));
       };
       const inCat = x => !cat || x.item.cat === cat;
       const paintList = function () {
@@ -1138,7 +1152,7 @@
         if (fitsIds.length) L.push(h('div', { class: 'bn-progress' },
           h('div', { class: 'gd-prog', 'aria-hidden': 'true' }, h('span', { style: 'width:' + Math.max(4, Math.round(handled / fitsIds.length * 100)) + '%' })),
           h('p', { class: 'plus-muted' }, handled ? tr('You handled ' + handled + ' of the ' + fitsIds.length + ' that fit you', 'טיפלת ב-' + handled + ' מתוך ' + fitsIds.length + ' שמתאימים לך') : tr('Mark each one as you handle it — they move down and you see your progress.', 'מסמנים כל אחד כשמטפלים בו — הוא יורד למטה ורואים התקדמות.'))));
-        const card = function (x, kind, goal) { return benefitCard(x.item, x.reason, kind, personalWhy(x.item, pp, dd), goal, paintList); };
+        const card = function (x, kind, goal) { return benefitCard(x.item, x.reason, kind, personalWhy(x.item, pp, dd), goal, function () { steady(paintList); }); };
         // goal-relevant items (fit first, then worth-checking) bubble to their own top section
         const goalFits = sinkDone(r.fits.filter(inCat).filter(function (x) { return x.boost > 0; })), goalChecks = sinkDone(r.check.filter(inCat).filter(function (x) { return x.boost > 0; }));
         if (goalFits.length + goalChecks.length) {
@@ -1436,6 +1450,8 @@
         if (q.goal) { st.askedBy = st.askedBy || {}; st.askedBy[q.goal] = (st.askedBy[q.goal] || 0) + 1; }
         st.note = reflectionFor(q.id, v);
         paint();
+        // bring the next question into view smoothly — only if it isn't already comfortably on screen
+        try { requestAnimationFrame(() => { const r = box.getBoundingClientRect(), vh = window.innerHeight || 700; if (r.top < 0 || r.top > vh * 0.55) box.scrollIntoView({block: 'start', behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth'}); }); } catch (_) {}
       }
 
       const NEED = {study: 'direction', bagrut_psy: 'direction', job: 'job', fast_money: 'money', big_trip: 'money', business: 'job', driving: 'money', own_place: 'housing', money_order: 'money', marriage: 'money', rest: 'mood', unsure: 'direction'};

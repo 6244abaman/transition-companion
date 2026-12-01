@@ -242,6 +242,8 @@
     page.classList.toggle('plus-sheet', asSheet);
     document.documentElement.classList.toggle('mp-sheet-open', asSheet);
     document.documentElement.classList.toggle('mp-onb', id === 'onboarding');
+    // a refresh of the same page keeps the folds the person opened (closing them shortened the page and made it jump)
+    const openFolds = sameRefresh ? [...page.querySelectorAll('details.plus-right-fold')].map((d, i) => d.open ? i : -1).filter(i => i >= 0) : [];
     page.replaceChildren();
     if (!sameRefresh) { page.classList.remove('plus-page-in'); void page.offsetWidth; page.classList.add('plus-page-in'); }
     const meta = PAGE_HEAD[id] || {};
@@ -251,6 +253,7 @@
       h('button', {type: 'button', class: 'plus-back', 'aria-label': tr('Back', 'חזרה'), onclick: goBack}, icon('back')));
     const body = render();
     if (FOLD_PAGES.includes(id)) foldSections(body, FOLD_TOPIC[id], id);
+    if (openFolds.length) [...body.querySelectorAll('details.plus-right-fold')].forEach((d, i) => { if (openFolds.includes(i)) d.open = true; });
     page.append(head, h('div', {class: 'plus-inner'}, body, privacyLine()));
     page.hidden = false;
     page.dir = he() ? 'rtl' : 'ltr';

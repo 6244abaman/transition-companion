@@ -422,7 +422,7 @@
         h('p', {class: 'cv-progress'}, tr('Step ' + (step + 1) + ' of 3', 'שלב ' + (step + 1) + ' מתוך 3')),
         h('div', {class: 'cv-form'}, ...steps[step]()),
         h('div', {class: 'plus-wiz-nav'},
-          step > 0 ? btn(tr('Back', 'חזרה'), () => { step--; paint(); window.scrollTo(0, 0); }, 'plus-wiz-back') : h('span'),
+          step > 0 ? btn(tr('Back', 'חזרה'), () => { step--; paint(); const pg = document.getElementById('plusPage'); if (pg && pg.classList.contains('plus-sheet')) pg.scrollTo(0, 0); else window.scrollTo(0, 0); }, 'plus-wiz-back') : h('span'),
           isLast ? btn(tr('Download my CV (PDF)', 'הורד קורות חיים'), download, 'plus-btn primary plus-wiz-next')
             : btn(tr('Next', 'הבא'), () => { step++; paint(); const pg = document.getElementById('plusPage'); if (pg) pg.scrollTo({top: 0}); }, 'plus-btn primary plus-wiz-next')),
         h('details', {class: 'cv-preview-wrap', open: true}, h('summary', {}, tr('Live preview', 'תצוגה מקדימה חיה')), previewBox),

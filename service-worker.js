@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v227-clear-questions-all-localities";
+const CACHE = "tc-v228-no-jumping";
 const APP_FILES = [
   "./",
   "./index.html",

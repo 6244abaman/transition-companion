@@ -40,7 +40,7 @@
 
     var root$ = null, view = 'main', busy = false, shownCode = '';
     function paint() { if (root$) root$.replaceChildren.apply(root$, screen()); }
-    function go(v) { view = v; paint(); try { window.scrollTo(0, 0); } catch (e) {} }
+    function go(v) { view = v; paint(); try { var pg = document.getElementById('plusPage'); if (pg && pg.classList.contains('plus-sheet')) pg.scrollTop = 0; else window.scrollTo(0, 0); } catch (e) {} }
     function run(btnEl, msgEl, fn) {
       if (busy) return; busy = true; if (btnEl) btnEl.disabled = true; if (msgEl) msgEl.textContent = tr('Working… (a few seconds — strong encryption on your phone)', 'עובד… (כמה שניות — הצפנה חזקה בטלפון שלך)');
       Promise.resolve().then(fn).then(function () { busy = false; }, function (e) { busy = false; if (btnEl) btnEl.disabled = false; if (msgEl) msgEl.textContent = ERR(e); });
