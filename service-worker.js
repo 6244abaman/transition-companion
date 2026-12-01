@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v188-feature-upgrades";
+const CACHE = "tc-v189-fair-tree";
 const APP_FILES = [
   "./",
   "./index.html",
