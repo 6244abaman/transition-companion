@@ -864,3 +864,14 @@ html[data-theme="dark"].mp-tod-night body:has(#companionHomeHub:not([hidden])) {
 html[data-theme="dark"] .plus-hello-line { color:#CFE2D6; }
 
 .plus-sum-go { display:block; margin-top:2px; font-weight:600; color:var(--accent,#2f6b4f); }
+
+/* personal guidance: the big save + my saved plans */
+.gd-save-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0 14px; }
+.gd-save-big { flex:1 1 100%; min-height:54px; font-size:18px; font-weight:800; border-radius:16px; box-shadow:0 6px 18px rgba(31,77,58,.22); }
+.gd-save-big.is-on { opacity:.85; box-shadow:none; }
+.gd-plans { list-style:none; margin:8px 0 12px; padding:0; display:flex; flex-direction:column; gap:10px; }
+.gd-plan { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:12px 14px; border:1px solid var(--line,#E3DBCB); border-radius:14px; background:var(--surface,#fff); }
+.gd-plan.is-current { border-color:var(--accent,#2f6b4f); box-shadow:0 0 0 2px rgba(47,107,79,.15); }
+.gd-plan-main { display:flex; flex-direction:column; gap:2px; min-width:0; flex:1 1 180px; }
+.gd-plan-main small { color:var(--text-2,#5b665f); }
+.gd-plan-acts { display:flex; gap:8px; align-items:center; }

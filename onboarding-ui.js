@@ -464,7 +464,20 @@ window.MomentumOnboarding = function (ctx) {
     if (qById(id).last || i >= vis.length - 1) return finish();
     curId = vis[i + 1]; paint();
   }
+  try { window.TCOnboardingLeft = function () { try { return leftCount(); } catch (e) { return null; } }; } catch (e) {}
+  function leftCount() {
+    var p = profile(), vis = Logic.visibleQuestions(p), sk = (p.onboarding && p.onboarding.skipped) || [];
+    return vis.filter(function (id) { return !answered(id, p) && sk.indexOf(id) < 0; }).length;
+  }
   function stop() {
+    // keep what is on this screen (if it is valid) — an answer filled in right before ✕ is not lost
+    try { var p0 = profile(); p0._today = draft._today || todayISO(); if (curId && curId !== '__details__' && !Logic.validate(curId, draft, p0)) commit(curId); } catch (e) {}
+    // finished before, or nothing left to answer → just close; never "fill it in again"
+    var st0 = profile().onboarding.status;
+    if (st0 === 'done' || leftCount() === 0) {
+      if (st0 !== 'done') Prof.patch({ 'onboarding.status': 'done', 'onboarding.completedAt': todayISO() });
+      goHome(); refreshHome(); return;
+    }
     var d = Copy.stop;
     var box = h('div', { class: 'ob-stop' }, h('p', {}, d.title),
       h('div', { class: 'ob-stop-btns' },

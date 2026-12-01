@@ -839,7 +839,13 @@
         const op = window.TCProfile.get().onboarding, oc = window.TCOnboardingCopy.home;
         let card = null;
         if (op.status === 'later') card = [oc.later.text, oc.later.btn];
-        else if (op.status === 'in_progress') { const left = window.TCOnboardingLogic.visibleQuestions(window.TCProfile.get()).length; card = [oc.inProgress.text.replace('{N}', left), oc.inProgress.btn]; }
+        else if (op.status === 'in_progress') {
+          // only the questions really still open (answered and skipped ones don't count); none left → it is done
+          let left = typeof window.TCOnboardingLeft === 'function' ? window.TCOnboardingLeft() : null;
+          if (left == null) left = window.TCOnboardingLogic.visibleQuestions(window.TCProfile.get()).length;
+          if (left === 0) { try { window.TCProfile.patch({'onboarding.status': 'done'}); } catch (_) {} }
+          else card = [left === 1 ? tr('One question left. Continue?', 'נשארה לך שאלה אחת. להמשיך?') : oc.inProgress.text.replace('{N}', left), oc.inProgress.btn];
+        }
         if (card) plusHome.append(h('div', {class: 'plus-cards'}, h('div', {class: 'plus-card plus-rec'}, h('p', {}, card[0]), btn(card[1], () => showPage('onboarding'), 'plus-btn primary'))));
       }
       // onboarding-signup (E5): pre-discharge / keva cards.
@@ -2208,6 +2214,27 @@
   /* ================================================================
      START-UP
      ================================================================ */
+  /* Hold a page just tall enough that what is on screen right now stays put after a tap shortens it —
+     never taller than the bottom of the current screen (no empty area to scroll into), and the hold
+     shrinks away as the person scrolls up, so it never leaves a blank block behind. */
+  window.__mpHoldHeight = function (inner, sc) {
+    try {
+      const need = () => Math.ceil(sc.scrollTop + sc.clientHeight - (inner.getBoundingClientRect().top - (sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top) + sc.scrollTop));
+      const h0 = need(); if (h0 <= 0) return;
+      inner.style.minHeight = h0 + 'px';
+      if (inner.__mpHoldOn) return; inner.__mpHoldOn = true;
+      const target = sc === document.scrollingElement ? window : sc;
+      const onScroll = () => {
+        const cur = parseFloat(inner.style.minHeight) || 0, n = need();
+        if (!cur) return done();
+        if (n < cur) { if (n <= 0) return done(); inner.style.minHeight = n + 'px'; }
+      };
+      const done = () => { inner.style.minHeight = ''; inner.__mpHoldOn = false; target.removeEventListener('scroll', onScroll); };
+      target.addEventListener('scroll', onScroll, {passive: true});
+      // once the real content is again taller than the held height, the hold is pointless — drop it
+      setTimeout(function chk() { if (!inner.__mpHoldOn) return; const kids = [...inner.children].reduce((s, k) => s + k.offsetHeight, 0); if (kids >= (parseFloat(inner.style.minHeight) || 0)) done(); else setTimeout(chk, 1500); }, 800);
+    } catch (_) {}
+  };
   /* Tap safety net against "the screen jumps when I tap". Many screens rebuild themselves on a tap
      (a chip, a checkbox, an answer). After the tap, if the same control — or its rebuilt twin on the
      same screen (same question/heading) — moved, scroll back so it stays under the finger. Real screen
@@ -2230,7 +2257,7 @@
       if (!t.closest('#plusPage, .tcp-root, #welcome, .ob-root, .plus-hub, #hub')) return;
       const sc = scrollerOf(t), top0 = t.getBoundingClientRect().top, s = sig(t), hd = headOf(t), t0 = Date.now();
       // if the tap shortens the page (a filter, a collapse), the browser would snap the view up — hold the height
-      try { const inner = t.closest('#plusPage') && document.querySelector('#plusPage .plus-inner'); if (inner && sc.scrollTop > 0) inner.style.minHeight = Math.max(parseFloat(inner.style.minHeight) || 0, inner.offsetHeight) + 'px'; } catch (_) {}
+      try { const inner = t.closest('#plusPage') && document.querySelector('#plusPage .plus-inner'); if (inner && sc.scrollTop > 0) window.__mpHoldHeight(inner, sc); } catch (_) {}
       const twins = () => [...document.querySelectorAll(t.tagName.toLowerCase())].filter(x => sig(x) === s);
       const tw0 = twins(), idx = tw0.indexOf(t), n0 = tw0.length;
       setTimeout(() => requestAnimationFrame(() => {

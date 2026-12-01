@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v235-no-old-screen";
+const CACHE = "tc-v236-deep-guidance-plans";
 const APP_FILES = [
   "./",
   "./index.html",
