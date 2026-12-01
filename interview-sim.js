@@ -424,9 +424,17 @@
       const rep = h('div', {'aria-live': 'polite'}); if (st.ai) setTimeout(() => aiReport(rep));
       try { if (window.MomentumStats) window.MomentumStats.track('sim', 'done'); } catch (_) {} 
       P.simHistory = [...(P.simHistory || []), {d: new Date().toISOString().slice(0, 10), track: st.track, avg, n: done.length}].slice(-20); store();
+      // progress over time on the same track (only sessions that have a score)
+      const same = (P.simHistory || []).filter(x => x.track === st.track && x.avg != null);
+      const prev = same.length >= 2 ? same[same.length - 2] : null;
+      const trend = same.slice(-6);
+      const progress = (avg != null && prev) ? h('div', {class: 'plus-card sim-progress'},
+        h('strong', {}, avg > prev.avg ? tr('You\'re improving', 'אתה משתפר') : avg === prev.avg ? tr('Holding steady', 'יציב') : tr('A harder round this time', 'סבב קשה יותר הפעם')),
+        h('p', {}, tr('Last time ' + prev.avg + '% → now ' + avg + '%', 'בפעם הקודמת ' + prev.avg + '% ← עכשיו ' + avg + '%')),
+        trend.length >= 3 ? h('div', {class: 'plus-trend sim-trend', role: 'img', 'aria-label': trend.map(x => x.avg + '%').join(', ')}, trend.map(x => h('span', {style: 'height:' + Math.max(8, Math.round(x.avg * 0.9)) + 'px', title: x.d + ': ' + x.avg + '%'}))) : null) : null;
       return [
         h('div', {class: 'sim-hero'}, illu('award', 64), h('div', {}, h('h1', {}, tr('Interview finished', 'הראיון הסתיים')), h('p', {}, avg !== null ? tr(done.length + ' answers, average ' + avg + '%', done.length + ' תשובות, ממוצע ' + avg + '%') : tr(done.length + ' answers practised', done.length + ' תשובות תורגלו')))),
-        rep,
+        progress, rep,
         st.ai ? null : focus.length ? h('div', {class: 'plus-card'}, h('strong', {}, tr('Your focus for next time', 'על מה לעבוד בפעם הבאה')), h('ul', {class: 'plus-list'}, focus.map(f => h('li', {}, f)))) : h('div', {class: 'plus-card'}, h('strong', {}, tr('Excellent, no repeating mistakes.', 'מצוין, אין טעויות שחוזרות על עצמן.'))),
         best && best.a ? h('div', {class: 'plus-card'}, h('strong', {}, tr('Your strongest answer', 'התשובה הכי חזקה שלך')), h('p', {class: 'plus-muted'}, best.q), h('p', {}, best.ai && best.ai.better ? clean(best.ai.better, 1200) : best.a),
           btn(tr('Save to my CV draft', 'לשמור לטיוטת קורות החיים'), () => saveToCv(best.ai && best.ai.better ? clean(best.ai.better, 1200) : best.a), 'plus-link')) : null,

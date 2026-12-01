@@ -246,9 +246,17 @@
         inp.addEventListener('input', () => { G.parts[k] = Math.min(1000000, Math.max(0, Math.round(Number(inp.value) || 0))); store(); calc(); });
         return h('label', {class: 'plus-plan-field'}, h('span', {}, label), inp);
       });
+      const bar = h('div', {class: 'dp-split gp-split', role: 'img'});
+      const GP_COL = {cushion: '#2f6f4f', trip: '#3b82c4', studies: '#7c5cbf', home: '#c27c2c', car: '#b3261e', other: '#6b7280'};
       function calc() {
         const used = Object.values(G.parts).reduce((a, b) => a + (Number(b) || 0), 0);
         const rest = (Number(G.total) || 0) - used;
+        // visual split: each planned part + what's still unplanned
+        const segs = BUCKETS.filter(([k]) => Number(G.parts[k]) > 0);
+        bar.replaceChildren(...segs.map(([k, label]) => h('i', {class: 'dp-seg', style: 'flex:' + Number(G.parts[k]) + ';background:' + (GP_COL[k] || '#888'), title: label + ': ' + money(G.parts[k])})),
+          rest > 0 ? h('i', {class: 'dp-seg dp-left', style: 'flex:' + rest, title: tr('Not yet planned', 'עוד לא תוכנן')}) : null);
+        bar.setAttribute('aria-label', segs.map(([k, label]) => label + ' ' + money(G.parts[k])).join(', ') || tr('Nothing planned yet', 'עוד לא תוכנן כלום'));
+        bar.hidden = !segs.length;
         left.textContent = tr('Planned: ', 'תוכנן: ') + money(used) + ', ' + (rest >= 0 ? tr('Not yet planned: ', 'עוד לא תוכנן: ') + money(rest) : tr('Over by ', 'חריגה של ') + money(-rest));
         left.classList.toggle('is-over', rest < 0);
       }
@@ -273,7 +281,7 @@
         h('label', {class: 'plus-plan-field plus-plan-total'}, h('span', {}, tr('Grant amount (₪)', 'סכום המענק (₪)')), total),
         e && e.grant ? note(tr('Pre-filled from your estimate. The exact amount is in your personal area.', 'מולא לפי ההערכה שלך. הסכום המדויק באזור האישי.')) : null,
         grantAdvice(),
-        h('div', {class: 'plus-plan-grid'}, fields), left,
+        h('div', {class: 'plus-plan-grid'}, fields), bar, left,
         h('div', {class: 'plus-row'}, shareBtn(tr('My grant plan', 'התוכנית שלי למענק'), () => BUCKETS.filter(([k]) => G.parts[k]).map(([k, l]) => l + ': ' + money(G.parts[k])).join('\n')))));
       calc();
       return wrap;

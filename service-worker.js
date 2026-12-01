@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v214-budget-cv-deep";
+const CACHE = "tc-v215-grant-bar-interview-progress";
 const APP_FILES = [
   "./",
   "./index.html",
