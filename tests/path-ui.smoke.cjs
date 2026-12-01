@@ -122,5 +122,21 @@ step('selecting several goals at once builds them all', () => {
   assert.equal(window.TCPath.list().length, 3, 'two more goals added (1 single + 2 multi)');
 });
 
+step('sign-up goals pre-select recommendations and greet by name', () => {
+  window.TCProfile = { get: () => ({ goals: { selected: ['study', 'big_trip'] }, me: { name: 'דני לוי' } }), derived: () => null };
+  localStorage._d = {};                 // fresh: no paths yet
+  const api2 = window.MomentumPath(ctx);
+  let r2 = api2.pages.path();
+  find(r2, '.pa-primary').click();       // empty → picker (startPick pre-selects)
+  const recBadges = []; collect(r2, '.pa-type-rec', recBadges);
+  assert.ok(recBadges.length >= 2, 'recommended badges shown for sign-up goals');
+  const selected = []; collect(r2, '.pa-type', selected);
+  assert.ok(selected.some(t => t.classList.contains('on')), 'recommended goals pre-selected');
+  assert.ok(find(r2, '.pa-signup-note'), 'sign-up note shown');
+  const title = find(r2, '.pa-title');
+  assert.ok(deepText(title).includes('דני'), 'greets by first name');
+  delete window.TCProfile;
+});
+
 if (failed) { console.error('\nSMOKE FAILED: ' + failed + ' step(s)'); process.exit(1); }
 console.log('\nALL SMOKE STEPS PASSED');

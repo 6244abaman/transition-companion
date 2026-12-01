@@ -24,6 +24,8 @@
     emptyCta: 'נתחיל במטרה הראשונה',
     addCta: 'מטרה חדשה',
     manyNote: 'אפשר לנהל כמה מטרות במקביל — כל אחת עם המסלול שלה.',
+    recommended: 'מומלץ לך',
+    fromSignup: 'לפי מה שסימנת בהרשמה, סימנתי לך כמה מטרות מראש — אפשר לשנות.',
     pickTitle: 'מה המטרות שלך?',
     pickLead: 'אפשר לבחור כמה — נבנה מסלול לכל אחת.',
     pickContinue: 'המשך',
@@ -133,6 +135,13 @@
   // which goal types can be funded from the discharge deposit (for the profile suggestion)
   var depositGoals = {degree: true, business: true, marriage: true};
 
+  // map the goals the soldier already picked at sign-up (goals.selected) to path types,
+  // so "המסלול שלי" opens already knowing what they care about
+  var onboardingGoalMap = {
+    study: 'degree', bagrut_psy: 'degree', job: 'job', big_trip: 'travel',
+    business: 'business', marriage: 'marriage', money_order: 'money', fast_money: 'money'
+  };
+
   // weeks = realistic length of the step; go = in-app page to open; actionLabel = the verb
   var templates = {
     degree: [
@@ -190,5 +199,5 @@
     ]
   };
 
-  return {ui: ui, types: types, obstacles: obstacles, paces: paces, questions: questions, templates: templates, helpTools: helpTools, depositGoals: depositGoals};
+  return {ui: ui, types: types, obstacles: obstacles, paces: paces, questions: questions, templates: templates, helpTools: helpTools, depositGoals: depositGoals, onboardingGoalMap: onboardingGoalMap};
 });

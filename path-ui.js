@@ -27,6 +27,15 @@
     function profile() { try { return window.TCProfile ? window.TCProfile.get() : null; } catch (e) { return null; } }
     function firstName() { var n = ''; try { var p = profile(); n = (p && p.me && p.me.name) || (ctx.P && ctx.P.name) || ''; } catch (e) {} return String(n || '').trim().split(/\s+/)[0] || ''; }
     function greet(txt) { var n = firstName(); return n ? n + ', ' + txt : txt; }
+    // goals the soldier already picked at sign-up, mapped to path types
+    function recommendedTypes() {
+      var out = [], map = Copy.onboardingGoalMap || {};
+      try {
+        var p = profile(), sel = (p && p.goals && p.goals.selected) || [];
+        sel.forEach(function (g) { var t = map[g]; if (t && out.indexOf(t) < 0) out.push(t); });
+      } catch (e) {}
+      return out;
+    }
     function prefillAnswers(type) {
       var a = {}, p = profile();
       if (type === 'degree' && p && p.education) { a.bagrut = p.education.bagrut ? 'yes' : ''; a.psychometric = p.education.psychometric ? 'yes' : ''; }
@@ -148,20 +157,30 @@
     }
 
     // ---------- pick (multi-select) ----------
-    function startPick() { view = 'pick'; draft = null; picked = []; paint(); }
+    function startPick() {
+      view = 'pick'; draft = null;
+      // pre-select the goals they picked at sign-up that they haven't started yet
+      var started = Store.list().map(function (p) { return p.type; });
+      picked = recommendedTypes().filter(function (t) { return started.indexOf(t) < 0; });
+      paint();
+    }
     function pickScreen() {
+      var rec = recommendedTypes();
       var grid = h('div', { class: 'pa-types' });
       (Copy.types || []).forEach(function (t) {
-        var sel = picked.indexOf(t.id) >= 0;
-        var b = h('button', { type: 'button', class: 'pa-type domain-' + t.category + (sel ? ' on' : ''), 'aria-pressed': String(sel), onclick: function () {
+        var sel = picked.indexOf(t.id) >= 0, isRec = rec.indexOf(t.id) >= 0;
+        var b = h('button', { type: 'button', class: 'pa-type domain-' + t.category + (sel ? ' on' : '') + (isRec ? ' is-rec' : ''), 'aria-pressed': String(sel), onclick: function () {
           var i = picked.indexOf(t.id); if (i >= 0) picked.splice(i, 1); else picked.push(t.id);
           b.classList.toggle('on'); b.setAttribute('aria-pressed', String(picked.indexOf(t.id) >= 0)); updatePickFoot();
-        } }, h('span', { class: 'pa-type-check' }), h('span', { class: 'pa-type-ill' }, illu ? illu(t.icon, 32) : null), h('b', {}, t.label), h('small', {}, t.desc));
+        } }, h('span', { class: 'pa-type-check' }), isRec ? h('span', { class: 'pa-type-rec' }, U.recommended) : null,
+          h('span', { class: 'pa-type-ill' }, illu ? illu(t.icon, 32) : null), h('b', {}, t.label), h('small', {}, t.desc));
         grid.append(b);
       });
       pickFootRef = h('div', { class: 'pa-foot', hidden: picked.length === 0 }, btn(U.pickContinue + ' (' + picked.length + ')', continuePick, 'plus-btn primary pa-primary'));
-      return h('div', { class: 'pa-screen' }, topbar(U.pickTitle, function () { picked = []; view = 'home'; paint(); }),
-        h('div', { class: 'pa-body' }, h('h1', { class: 'pa-title', tabindex: '-1' }, greet(U.pickTitle)), h('p', { class: 'pa-sub' }, U.pickLead), grid), pickFootRef);
+      var body = h('div', { class: 'pa-body' }, h('h1', { class: 'pa-title', tabindex: '-1' }, greet(U.pickTitle)), h('p', { class: 'pa-sub' }, U.pickLead));
+      if (picked.length && rec.length) body.append(h('p', { class: 'pa-signup-note' }, '✓ ' + U.fromSignup));
+      body.append(grid);
+      return h('div', { class: 'pa-screen' }, topbar(U.pickTitle, function () { picked = []; view = 'home'; paint(); }), body, pickFootRef);
     }
     function updatePickFoot() {
       if (!pickFootRef) return;

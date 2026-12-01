@@ -218,3 +218,10 @@ html[data-theme="dark"] .pa-help-t { color: #f0d9b5; }
 .pa-connected-k { font-size: .9rem; color: var(--ink-2, #5b6560); font-weight: 600; }
 .pa-connected-v { font-size: 1.1rem; color: var(--ink, #17201B); font-variant-numeric: tabular-nums; }
 .pa-connected-go { margin-inline-start: auto; min-height: 38px; padding: 7px 13px; font-size: .85rem; font-weight: 700; border-radius: 999px; background: var(--plus-accent-soft, #eaf5ef); color: var(--plus-accent, #175c4f); border-color: transparent; }
+
+/* recommended goal (from sign-up) badge + note */
+.pa-type-rec { position: absolute; inset-block-start: 11px; inset-inline-start: 11px; font-size: .68rem; font-weight: 800;
+  color: var(--pa-on-accent); background: linear-gradient(135deg, var(--pa-amber-2), var(--pa-amber)); padding: 3px 9px; border-radius: 999px; letter-spacing: .2px; }
+.pa-type.is-rec { border-color: color-mix(in srgb, var(--pa-amber) 30%, var(--pa-line)); }
+.pa-type.is-rec .pa-type-ill { margin-top: 14px; }
+.pa-signup-note { margin: -4px 0 2px; font-size: .88rem; font-weight: 650; color: var(--plus-accent, #175c4f); line-height: 1.45; }
