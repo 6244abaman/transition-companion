@@ -1207,6 +1207,17 @@
     function total() {
       const wrap = h('div');
       const r = R();
+      // a single "most urgent for you right now" banner, from the on-device profile.
+      (function priority() {
+        let d = null, p = null; try { if (window.TCProfile) { d = window.TCProfile.derived(); p = window.TCProfile.get(); } } catch (_) {}
+        if (!d || !d.maybe) return;
+        const done = P.afterChecks || [];
+        let msg = null, go = null;
+        if (d.maybe.niExemption) { msg = tr('Most urgent for you: if you\'re not working, a National Insurance exemption has a short window — handle it now.', 'הכי דחוף בשבילך: אם אתה לא עובד, לפטור מביטוח לאומי יש חלון קצר — טפל בזה עכשיו.'); go = 'afterlist'; }
+        else if (d.maybe.arnona && !done.includes('arnona')) { msg = tr('Most urgent for you: the arnona discount is only for the first months — ask your city.', 'הכי דחוף בשבילך: הנחת הארנונה היא רק לחודשים הראשונים — בקש בעירייה.'); go = 'afterlist'; }
+        else if (d.maybe.taxRefund && !done.includes('tax')) { msg = tr('Worth doing soon: you may have a tax refund waiting — check form 101.', 'כדאי בקרוב: ייתכן שמחכה לך החזר מס — בדוק טופס 101.'); go = 'afterlist'; }
+        if (msg) wrap.append(h('div', {class: 'plus-card gd-urgent tot-priority'}, h('p', {}, '⏳ ' + msg), go && PAGES[go] ? btn(tr('Take care of it', 'לטפל בזה'), () => showPage(go), 'plus-btn primary') : null));
+      })();
       const e = P.service && P.monthsServed && KB ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
       if (!e) { wrap.append(section(tr('First, your service details', 'קודם, פרטי השירות'), note(tr('Enter service type and months to calculate.', 'צריך להזין סוג שירות וחודשים כדי לחשב.')), btn(tr('Enter details', 'להזין פרטים'), () => showPage('rights'), 'plus-btn primary'))); return wrap; }
       const taxMax = e.taxMonthly ? e.taxMonthly[1] * ((r.tax_credit_points || {}).duration_months || 36) : 0;

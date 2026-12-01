@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v165-goal-linked-matches";
+const CACHE = "tc-v166-urgent-priority";
 const APP_FILES = [
   "./",
   "./index.html",

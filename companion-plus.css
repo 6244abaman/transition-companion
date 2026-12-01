@@ -534,3 +534,5 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .plus-sch-toppick .plus-group-title { color:var(--plus-accent); }
 .bn-badge-goal { background:var(--plus-accent);color:#fff; }
 .bn-goal { border-color:var(--plus-accent); }
+.tot-priority { border:1.5px solid #d69e2e;background:rgba(214,158,46,.1); }
+.tot-priority p { margin:0 0 8px; }
