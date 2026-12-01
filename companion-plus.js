@@ -810,6 +810,9 @@
       PAGES.profile && window.MomentumProfile ? (window.MomentumProfile.has() ? slim('compass', tr('My strengths profile', 'פרופיל החוזקות שלי'), tr(window.MomentumProfile.completion().done + ' of 5 parts, edit or see what the app knows', window.MomentumProfile.completion().done + ' מתוך 5 חלקים, לערוך או לראות מה האפליקציה יודעת'), () => showPage('profile'))
         : slim('compass', tr('Discover your strengths', 'לגלות את החוזקות שלך'), tr('Optional, makes your CV and suggestions personal', 'לא חובה, הופך את קורות החיים וההמלצות לאישיים'), () => showPage('profile'))) : null,
       PAGES.interviewsim ? slim('talk', tr('Interview simulator', 'סימולטור ראיון עבודה'), tr('Practice out loud, get feedback right away', 'מתרגלים בקול, מקבלים משוב מיד'), () => showPage('interviewsim')) : null,
+      // encrypted backup: offer it once there is something worth keeping
+      (() => { try { const V = window.TCVault; if (!V || !PAGES.backup || V.status().on) return null; const p = window.TCProfile && window.TCProfile.get(); const has = p && ((p.goals.selected || []).length || p.me.name || p.service.status); if (!has) return null;
+        return slim('checklist', tr('Back up your information', 'לגבות את המידע שלך'), tr('Encrypted with your password — a new phone gets it all back', 'מוצפן בסיסמה שלך — טלפון חדש מקבל הכל בחזרה'), () => showPage('backup'), 'plus-backup-row'); } catch (_) { return null; } })(),
       PAGES.tools ? slim('checklist', tr('My tools', 'הכלים שלי'), tr('Dates, deposit, phone numbers, scholarships', 'מועדים, פיקדון, טלפונים, מלגות'), () => showPage('tools'), 'plus-tools-row') : null);
     plusHome.append(shortcuts);
     const faq = quickChips();
@@ -2196,7 +2199,7 @@
     return text;
   }
   const TOOL_CTX = {h, btn, tr, he, icon, illu, put, P, store, toast, saveAction, showPage, openTopic, KB, money, section, list, askButton, aiText, Journey, goChat, todayStr, PAGES};
-  [window.MomentumTools, window.MomentumCV, window.MomentumInterview, window.MomentumProfileUI, window.MomentumGuided, window.MomentumPath, window.MomentumOnboarding].forEach(factory => {  // onboarding-signup: MomentumOnboarding last so its PAGES.onboarding overrides the old wizard
+  [window.MomentumTools, window.MomentumCV, window.MomentumInterview, window.MomentumProfileUI, window.MomentumGuided, window.MomentumPath, window.MomentumOnboarding, window.MomentumVault].forEach(factory => {  // onboarding-signup: MomentumOnboarding last so its PAGES.onboarding overrides the old wizard
     if (typeof factory !== 'function') return;
     try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); if (factory === window.MomentumTools && T && typeof T.aiScholarships === 'function') toolsAPI = T; }
     catch (e) { console.warn('tools', e); }

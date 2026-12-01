@@ -573,3 +573,14 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 /* three dashboard tiles fit a phone: wrap instead of squeezing */
 .plus-dash{flex-wrap:wrap}
 .plus-dash-item{min-width:28%}
+
+/* ---------- Encrypted backup ---------- */
+.vault-promise ul{margin:0}
+.vault-field input{width:100%;min-height:48px;padding:10px 14px;border:1px solid #7a9b91;border-radius:var(--mr-s);font:inherit;background:var(--paper);color:var(--ink)}
+.vault-code{font:700 1.15rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:center;padding:14px 10px;border:2px dashed var(--plus-accent);border-radius:var(--mr-s);background:var(--paper);word-break:break-all;user-select:all}
+.vault-check{display:flex;align-items:center;gap:8px;margin:10px 0;font-weight:600}
+.vault-check input{width:22px;height:22px}
+.vault-badge{font-weight:700;color:var(--plus-accent)}
+.vault-actions{flex-wrap:wrap}
+.vault .plus-danger,.plus-danger{color:#b3261e;border-color:#b3261e}
+.ob-restore{margin-top:14px;text-align:center}

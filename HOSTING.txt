@@ -108,3 +108,12 @@ Publishing requires authorized source changes to benefits-updates.json and
 the existing tested Render deployment. Draft downloads do not publish.
 
 The Hebrew and English welcome and chat screens show the deployed commit as a short version identifier. Opening online checks public app files for changes; offline use takes the saved copy.
+
+ENCRYPTED BACKUP (new, December 2026)
+-------------------------------------
+The app can back up the soldier's own information, encrypted on the phone with a
+password only they know (plus a recovery code and optional fingerprint). Until the
+backup service is deployed it works as an encrypted file the soldier saves.
+To switch on online backup: follow vault-service/README.md (a separate Render web
+service with a small disk), then put its address in VAULT_URL in the CONFIG block of
+indexH.html and index.html. It does not touch momentum-proxy or this review site.

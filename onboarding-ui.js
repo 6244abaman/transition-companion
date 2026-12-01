@@ -112,7 +112,9 @@ window.MomentumOnboarding = function (ctx) {
       h('p', { class: 'ob-small' }, c.small),
       h('div', { class: 'ob-cta' },
         btn(c.start, function () { Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); }, 'plus-btn primary ob-primary'),
-        btn(c.later, function () { Prof.patch({ 'onboarding.status': 'later' }); try { ctx.P.onboarded = true; ctx.store(); } catch (e) {} goHome(); }, 'plus-btn ob-secondary')));
+        btn(c.later, function () { Prof.patch({ 'onboarding.status': 'later' }); try { ctx.P.onboarded = true; ctx.store(); } catch (e) {} goHome(); }, 'plus-btn ob-secondary')),
+      // switched phones? bring everything back instead of filling it in again
+      window.TCVault ? h('p', { class: 'ob-small ob-restore' }, btn('כבר השתמשת באפליקציה בטלפון אחר? שחזור מגיבוי ›', function () { try { if (ctx.showPage) ctx.showPage('restore'); } catch (e) {} }, 'plus-link')) : null);
   }
 
   // ---------- a question screen ----------

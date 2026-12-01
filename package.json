@@ -25,7 +25,7 @@
     "dev:nextgen": "npm --prefix next-generation start",
     "test:mil": "node tests/mil-detect.test.js && node tests/mil-data.test.js",
     "test:onboarding": "node tests/onboarding-logic.test.js",
-    "test:vault": "node --test tests/vault-crypto.test.js tests/vault-service.test.js"
+    "test:vault": "node --test tests/vault-crypto.test.js tests/vault-service.test.js tests/vault-client.test.js"
   },
   "devDependencies": {
     "jsdom": "^24.0.0"

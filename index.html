@@ -46,6 +46,9 @@ const CONFIG = {
   // Your Render proxy. Change the path if your proxy uses a different route.
   API_URL: "https://momentum-proxy.onrender.com/api",
 
+  // Encrypted backup service (vault-service/). Empty = backup works as an encrypted file only.
+  VAULT_URL: "",
+
   // Model your proxy forwards to.
   MODEL: "claude-sonnet-4-6",
 
@@ -2274,6 +2277,9 @@ if(new URLSearchParams(location.search).get("section")==="updates")prepareTopic(
 <script src="./path-copy.he.js"></script>
 <script src="./path-logic.js"></script>
 <script src="./path-ui.js"></script>
+<script src="./vault-crypto.js"></script>
+<script src="./vault-client.js"></script>
+<script src="./vault-ui.js"></script>
 <script src="./companion-plus.js"></script>
 <script id="journey-offline-register">
 if ("serviceWorker" in navigator && location.protocol === "https:") {
