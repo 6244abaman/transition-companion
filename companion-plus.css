@@ -555,3 +555,7 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 
 /* "For your goals" heading in What-fits-me — make the goal section stand out */
 .plus-group-title.plus-goal-title{color:var(--plus-accent);border-inline-start:4px solid var(--plus-accent);padding-inline-start:10px}
+/* scholarship window clock */
+.sch-clock{font-weight:700;white-space:nowrap}
+.sch-clock.is-soon{color:#b3261e}
+.sch-clock.is-closed{color:var(--ink-soft,#666)}

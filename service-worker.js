@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v190-payslip-home-tips";
+const CACHE = "tc-v191-scholarship-clock";
 const APP_FILES = [
   "./",
   "./index.html",

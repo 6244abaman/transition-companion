@@ -451,6 +451,23 @@
       {group: 'city', name: tr('Your municipality / youth centre', 'העירייה / מרכז הצעירים'), url: '', src: '', desc: tr('Many local authorities give scholarships to young residents. The youth centre can help you apply.', 'הרבה רשויות נותנות מלגות לצעירים תושבי המקום. מרכז הצעירים עוזר להגיש.'), who: tr('Residents', 'תושבים'), when: tr('Each authority sets its own dates', 'כל רשות קובעת מועדים')}
     ];
     const SCH_GROUPS = () => [['gov', tr('Mimadim and government', 'ממדים וממשלה'), 'gift'], ['periphery', tr('Periphery', 'פריפריה'), 'home'], ['funds', tr('Foundations', 'קרנות'), 'star'], ['institution', tr('Your institution', 'מוסד הלימודים'), 'bulb'], ['city', tr('Municipality', 'עירייה'), 'person']];
+    // "closes in N days" / "closed" from the last date in a scholarship's window text — always relative to today
+    const MON = {jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11};
+    function schEnd(when) {
+      const t = String(when || '');
+      if (/נסגר|closed/i.test(t)) return null; // already stated honestly in the text
+      let last = null, m;
+      const reHe = /(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?!\d)/g; while ((m = reHe.exec(t))) last = new Date(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1], 23, 59);
+      const reEn = /(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4})/gi; while ((m = reEn.exec(t))) last = new Date(+m[3], MON[m[2].slice(0, 3).toLowerCase()], +m[1], 23, 59);
+      return last;
+    }
+    function schClock(when) {
+      const end = schEnd(when); if (!end) return null;
+      const days = Math.ceil((end - new Date()) / 864e5);
+      if (days < 0) return h('span', {class: 'sch-clock is-closed'}, tr(' · window closed', ' · החלון נסגר'));
+      if (days <= 45) return h('span', {class: 'sch-clock is-soon'}, days <= 1 ? tr(' · last day!', ' · יום אחרון!') : tr(' · closes in ' + days + ' days', ' · נסגר בעוד ' + days + ' ימים'));
+      return null;
+    }
     function scholarships() {
       const wrap = h('div');
       const q = h('input', {type: 'search', placeholder: tr('Search a scholarship…', 'חיפוש מלגה…'), 'aria-label': tr('Search scholarships', 'חיפוש מלגות')});
@@ -469,7 +486,7 @@
         h('div', {class: 'plus-sch-top'}, h('strong', {}, s.name), s.url ? h('span', {class: 'plus-badge-ok'}, tr('Official link', 'קישור רשמי')) : ((s.group === 'institution' || s.group === 'city') ? null : h('span', {class: 'plus-badge-check'}, tr('To check', 'לבדיקה')))),
         h('p', {}, s.desc),
         s.who ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Who: ', 'למי: ')), s.who) : null,
-        s.when ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('When: ', 'מתי: ')), s.when) : null,
+        s.when ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('When: ', 'מתי: ')), s.when, schClock(s.when)) : null,
         h('p', {class: 'plus-sch-meta plus-muted'}, tr('Checked: ', 'נבדק: ') + fmt(CHECKED) + (s.src ? ', ' + tr('Source: ', 'מקור: ') + s.src : '')),
         h('div', {class: 'plus-row'}, s.url ? ext(tr('To the official page', 'לעמוד הרשמי'), s.url) : null,
           btn(tr('Save in My Journey', 'שמור במסע שלי'), () => saveAction(tr('Check scholarship: ', 'לבדוק מלגה: ') + s.name, [s.desc, s.when, s.url].filter(Boolean).join('\n')), 'plus-btn')));
@@ -1625,7 +1642,10 @@
       return wrap;
     }
 
-    try { window.MomentumDeadlineItems = deadlineItems; } catch (_) {} /* E6: let the pre-discharge card reuse the real deadline list */
+    try { window.MomentumDeadlineItems = deadlineItems; } catch (_) {}
+    /* scholarships whose window closes soon (for the home tip) — soonest first */
+    try { window.MomentumSchClosing = (maxDays) => SCH().map(x => { const e = schEnd(x.when); return e ? {name: x.name, days: Math.ceil((e - new Date()) / 864e5)} : null; })
+      .filter(x => x && x.days >= 0 && x.days <= (maxDays || 30)).sort((a, b) => a.days - b.days); } catch (_) {} /* E6: let the pre-discharge card reuse the real deadline list */
     return {
       pages: {tools, deadlines, matches, guided, deposit: depositPlanner, grantplan: grantPlanner, budgetplan: budgetPlanner, taxcalc, afterlist: checklistPage, contacts, scholarships, payslip, glossary,
         total, psychometric, interviewprep: interview, links: linksHub, apartment, insurance, letters, explain: explainLetter, fieldquiz: fieldQuiz, studypaths: studyPaths, lost: lostDirection, summary, install},

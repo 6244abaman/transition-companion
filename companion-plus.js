@@ -678,6 +678,11 @@
     if (m !== null && m <= 1 && !done.includes('deposit') && !(d && d.grantEligibleByLength === false)) add('grant', tr('The discharge grant usually arrives within about 2 months — check it landed.', 'מענק השחרור בדרך כלל נכנס תוך כחודשיים — ודא שנכנס.'), 'total');
     // one practical tip per goal the person picked (true, short, points to the right page)
     const G = (p && p.goals && p.goals.selected) || [];
+    if ((G.includes('study') || G.includes('bagrut_psy')) && PAGES.scholarships && window.MomentumSchClosing) {
+      try { const cl = window.MomentumSchClosing(30); if (cl.length) add('sch-closing', cl.length === 1
+        ? tr(cl[0].name + ' closes in ' + cl[0].days + ' days — check if it fits you.', cl[0].name + ' נסגרת בעוד ' + cl[0].days + ' ימים — כדאי לבדוק אם מתאים לך.')
+        : tr(cl.length + ' scholarships close within a month — the first in ' + cl[0].days + ' days.', cl.length + ' מלגות נסגרות בחודש הקרוב — הראשונה בעוד ' + cl[0].days + ' ימים.'), 'scholarships'); } catch (_) {}
+    }
     if (G.includes('own_place') && PAGES.apartment) add('g-home', tr('Toward your own place: see the housing help that fits you and how much rent you can afford.', 'לכיוון דירה משלך: לראות איזה סיוע בדיור מתאים לך וכמה שכירות אפשר להרשות.'), 'apartment');
     if (G.includes('driving') && PAGES.deposit) add('g-drive', tr('Driving lessons are an approved use of your personal deposit.', 'שיעורי נהיגה הם מטרה מאושרת לפיקדון האישי.'), 'deposit');
     if (G.includes('business') && PAGES.deposit) add('g-biz', tr('Opening a business is an approved deposit use — plan how much to put toward it.', 'פתיחת עסק היא מטרה מאושרת לפיקדון — לתכנן כמה לשים על זה.'), 'deposit');
