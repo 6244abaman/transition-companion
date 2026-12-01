@@ -1003,7 +1003,8 @@
         if (!st.periphery && p.home.priorityArea === true) st.periphery = 'yes';
         if (!st.periphery && p.home.priorityArea === false) st.periphery = 'no';
         if (!st.lone && p.groups.lone) st.lone = 'yes';
-        else if (!st.lone && p.groups.none) st.lone = 'no';
+        // onboarding's groups question is multi-select: answered at all (a group, "none" or "prefer not to say") → not lone, don't ask again
+        else if (!st.lone && ['oleh', 'tashmash', 'minority', 'ethiopian', 'haredi', 'wounded', 'orphan', 'none', 'undisclosed'].some(g => p.groups[g] === true)) st.lone = 'no';
       })();
 
       const GOAL_OPTS = [
@@ -1384,7 +1385,7 @@
           h('div', {class: 'plus-choices'}, q.opts.map(([label, v]) => btn(label, () => answer(q, v), 'plus-chip'))),
           answered > 0 || st.goals.length ? h('div', {class: 'plus-row'},
             st.goals.length ? btn(tr('Change goals', 'לשנות מטרות'), () => { st.editingGoals = true; st.maxPct = 0; paint(); }, 'plus-link') : null,
-            btn(tr('Start over', 'להתחיל מחדש'), () => { st.status = ''; st.goals = []; st.answers = {}; st.periphery = ''; st.lone = ''; st.editingGoals = false; st.note = ''; paint(); }, 'plus-link')) : null));
+            btn(tr('Start over', 'להתחיל מחדש'), () => { st.status = ''; st.goals = []; st.answers = {}; st.periphery = ''; st.lone = ''; st.editingGoals = false; st.note = ''; st.maxPct = 0; st.askedBy = {}; paint(); }, 'plus-link')) : null));
       };
       paint(); wrap.append(box); return wrap;
     }

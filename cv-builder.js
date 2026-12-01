@@ -10,7 +10,22 @@
 
     const blank = () => ({lang: he() ? 'he' : 'en', first: (P && P.name) ? String(P.name).slice(0, 30) : '', last: '', phone: '', email: '', city: '', linkedin: '', headline: '', summary: '',
       milRole: '', milFrom: '', milTo: '', story: '', people: '', systems: '', results: '', bullets: [], jobs: '', education: '', skills: '', computer: '', languages: '', extra: '', refs: false, jobAd: ''});
-    const cv = () => { if (!P.cv || typeof P.cv !== 'object') P.cv = blank(); const b = blank(); for (const k in b) if (P.cv[k] === undefined) P.cv[k] = b[k]; if (!Array.isArray(P.cv.bullets)) P.cv.bullets = []; return P.cv; };
+    // fill empty fields from the on-device profile (never overwrites what the person typed)
+    const fromProfile = c => {
+      let p = null; try { p = window.TCProfile && window.TCProfile.get(); } catch (_) {}
+      if (!p) return;
+      const yr = x => (/^(\d{4})/.exec(x || '') || [])[1] || '';
+      const town = p.home && (p.home.livesElsewhere && p.home.actualLocality ? p.home.actualLocality : p.home.locality);
+      if (!c.city && town) c.city = town;
+      if (!c.milFrom && yr(p.service.enlistDate)) c.milFrom = yr(p.service.enlistDate);
+      const end = p.service.dischargeDate;
+      if (!c.milTo && yr(end)) c.milTo = yr(end);
+      if (!c.education && p.education) {
+        const bag = {full: tr('Full matriculation (bagrut) certificate', 'תעודת בגרות מלאה'), partial: tr('Partial matriculation', 'בגרות חלקית'), abroad: tr('High-school diploma (abroad)', 'תעודת סיום תיכון (חו"ל)')}[p.education.bagrut];
+        if (bag) c.education = bag;
+      }
+    };
+    const cv = () => { if (!P.cv || typeof P.cv !== 'object') P.cv = blank(); const b = blank(); for (const k in b) if (P.cv[k] === undefined) P.cv[k] = b[k]; if (!Array.isArray(P.cv.bullets)) P.cv.bullets = []; if (!P.cv._profileFilled) { fromProfile(P.cv); P.cv._profileFilled = true; } return P.cv; };
     let step = 0;
 
     /* ---------- military → civilian wording (local, no network) ---------- */
