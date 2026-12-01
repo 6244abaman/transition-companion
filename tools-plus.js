@@ -805,25 +805,48 @@
       ];
       const goalLabel = k => { const o = GOAL_OPTS.find(x => x[1] === k); return o ? o[0] : k; };
 
-      /* the deepening questions each goal unlocks — only those the profile hasn't answered. */
-      function questionsFor(g, p) {
+      /* shared broad-field options, reused by study/job/business follow-ups. */
+      const FIELD_OPTS = [[tr('Tech / computers', 'הייטק / מחשבים'), 'tech'], [tr('Hands-on / building / field', 'עבודת כפיים / בנייה / שטח'), 'hands'], [tr('Business / sales / finance', 'עסקים / מכירות / כספים'), 'business'], [tr('People / care / education', 'אנשים / טיפול / חינוך'), 'people'], [tr('Design / media / creative', 'עיצוב / מדיה / יצירה'), 'creative'], [tr('Health / rescue / security', 'בריאות / הצלה / ביטחון'), 'safety'], [tr('Not sure', 'עוד לא יודע'), 'unsure']];
+      /* the deepening questions each goal unlocks — a real tree. Only those the
+         profile hasn't answered; later ones depend on earlier answers (a). */
+      function questionsFor(g, p, a) {
         const Q = [], bag = p && p.education.bagrut, psy = p && p.education.psychometric, prior = p && p.education.prior;
         if (g === 'study' || g === 'bagrut_psy') {
           if (!bag) Q.push({id: 'study.bagrut', q: tr('Do you have a bagrut certificate?', 'יש לך תעודת בגרות?'), opts: [[tr('Full', 'מלאה'), 'full'], [tr('Partial', 'חלקית'), 'partial'], [tr('None / didn\'t finish 12th', 'אין / לא סיימתי י"ב'), 'none']]});
           if (!psy) Q.push({id: 'study.psy', q: tr('Psychometric exam?', 'פסיכומטרי?'), opts: [[tr('Done it', 'עשיתי'), 'done'], [tr('Want to', 'רוצה לעשות'), 'planning'], [tr('Not planned', 'לא בתוכנית'), 'no']]});
           if (g === 'study' && !prior) Q.push({id: 'study.type', q: tr('What pulls you most?', 'מה הכי מושך אותך ללמוד?'), opts: [[tr('Academic degree', 'תואר אקדמי'), 'degree'], [tr('Practical eng./technician', 'הנדסאי / טכנאי'), 'practical'], [tr('A short course', 'קורס מקצועי קצר'), 'course'], [tr('Not sure', 'עוד לא יודע'), 'unsure']]});
+          if (g === 'study' && ['degree', 'practical', 'course'].indexOf(a['study.type']) >= 0) Q.push({id: 'study.field', q: tr('Which area draws you?', 'איזה תחום מושך אותך?'), opts: FIELD_OPTS});
         }
         if (g === 'job') {
           Q.push({id: 'job.dir', q: tr('Do you have a work direction?', 'יש לך כיוון תעסוקתי?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Roughly', 'בערך'), 'some'], [tr('Not yet', 'עדיין לא'), 'no']]});
+          if (a['job.dir'] === 'yes' || a['job.dir'] === 'some') Q.push({id: 'job.field', q: tr('Which area?', 'באיזה תחום?'), opts: FIELD_OPTS});
+          Q.push({id: 'job.need', q: tr('What matters most in your first job?', 'מה הכי חשוב לך בעבודה הראשונה?'), opts: [[tr('Money soon', 'כסף מהר'), 'money'], [tr('Learn & grow', 'ללמוד ולהתקדם'), 'grow'], [tr('Stability', 'יציבות'), 'stable'], [tr('Flexibility', 'גמישות'), 'flex']]});
           Q.push({id: 'job.train', q: tr('Does it need a course or training?', 'צריך קורס או הכשרה בשביל זה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No / not sure', 'לא / לא בטוח'), 'no']]});
         }
-        if (g === 'fast_money') Q.push({id: 'fm.state', q: tr('Grant-earning work — where are you?', 'עבודה שמזכה במענק — איפה אתה?'), opts: [[tr('Already doing it', 'כבר עובד בזה'), 'working'], [tr('Want to start', 'רוצה להתחיל'), 'start'], [tr('Don\'t know what counts', 'לא יודע מה נחשב'), 'what']]});
-        if (g === 'big_trip') Q.push({id: 'trip.when', q: tr('When are you thinking of flying?', 'מתי אתה חושב לטוס?'), opts: [[tr('Within months', 'בחודשים הקרובים'), 'soon'], [tr('Later this year', 'בהמשך השנה'), 'later'], [tr('Not sure', 'עדיין לא בטוח'), 'unsure']]});
-        if (g === 'business') Q.push({id: 'biz.stage', q: tr('Where is the business?', 'איפה העסק עומד?'), opts: [[tr('Just an idea', 'רעיון בלבד'), 'idea'], [tr('I have a plan', 'יש לי תוכנית'), 'plan'], [tr('Already started', 'כבר התחלתי'), 'started']]});
+        if (g === 'fast_money') {
+          Q.push({id: 'fm.state', q: tr('Grant-earning work — where are you?', 'עבודה שמזכה במענק — איפה אתה?'), opts: [[tr('Already doing it', 'כבר עובד בזה'), 'working'], [tr('Want to start', 'רוצה להתחיל'), 'start'], [tr('Don\'t know what counts', 'לא יודע מה נחשב'), 'what']]});
+          if (a['fm.state'] === 'start' || a['fm.state'] === 'what') Q.push({id: 'fm.area', q: tr('What kind of work suits you now?', 'איזו עבודה מתאימה לך עכשיו?'), opts: [[tr('Farming / outdoors', 'חקלאות / שטח'), 'agri'], [tr('Hotels / tourism', 'מלונאות / תיירות'), 'hotel'], [tr('Building / factory', 'בנייה / מפעל'), 'build'], [tr('Open to anything', 'פתוח להכול'), 'any']]});
+        }
+        if (g === 'big_trip') {
+          Q.push({id: 'trip.when', q: tr('When are you thinking of flying?', 'מתי אתה חושב לטוס?'), opts: [[tr('Within months', 'בחודשים הקרובים'), 'soon'], [tr('Later this year', 'בהמשך השנה'), 'later'], [tr('Not sure', 'עדיין לא בטוח'), 'unsure']]});
+          Q.push({id: 'trip.fund', q: tr('How will you fund it?', 'איך תממן אותו?'), opts: [[tr('Work beforehand', 'אעבוד לפני'), 'work'], [tr('From the grant', 'מהמענק'), 'grant'], [tr('Not figured out', 'עוד לא סגור'), 'unsure']]});
+        }
+        if (g === 'business') {
+          Q.push({id: 'biz.stage', q: tr('Where is the business?', 'איפה העסק עומד?'), opts: [[tr('Just an idea', 'רעיון בלבד'), 'idea'], [tr('I have a plan', 'יש לי תוכנית'), 'plan'], [tr('Already started', 'כבר התחלתי'), 'started']]});
+          Q.push({id: 'biz.need', q: tr('What\'s the biggest need?', 'מה הצורך הכי גדול?'), opts: [[tr('Money / funding', 'כסף / מימון'), 'money'], [tr('Know-how / guidance', 'ידע / ליווי'), 'know'], [tr('Customers', 'לקוחות'), 'customers']]});
+        }
         if (g === 'driving') Q.push({id: 'drive.stage', q: tr('Driving licence — where are you?', 'רישיון נהיגה — איפה אתה?'), opts: [[tr('Not started', 'עדיין לא התחלתי'), 'no'], [tr('Mid-lessons', 'באמצע שיעורים'), 'mid'], [tr('Need funding help', 'צריך עזרה במימון'), 'fund']]});
-        if (g === 'own_place' && !(p && p.living.type === 'own')) Q.push({id: 'place.mode', q: tr('A place — rent or buy?', 'דירה — שכירות או קנייה?'), opts: [[tr('Rent', 'שכירות'), 'rent'], [tr('Buy', 'קנייה'), 'buy'], [tr('Not sure', 'עדיין לא יודע'), 'unsure']]});
-        if (g === 'money_order') Q.push({id: 'money.issue', q: tr('What\'s the money issue?', 'מה העניין עם הכסף?'), opts: [[tr('Pressure / running out', 'לחץ / נגמר'), 'tight'], [tr('Debt / overdraft', 'חוב / אוברדרפט'), 'debt'], [tr('Just want order', 'סתם רוצה סדר'), 'order']]});
+        if (g === 'own_place' && !(p && p.living.type === 'own')) {
+          Q.push({id: 'place.mode', q: tr('A place — rent or buy?', 'דירה — שכירות או קנייה?'), opts: [[tr('Rent', 'שכירות'), 'rent'], [tr('Buy', 'קנייה'), 'buy'], [tr('Not sure', 'עדיין לא יודע'), 'unsure']]});
+          Q.push({id: 'place.who', q: tr('With whom?', 'עם מי?'), opts: [[tr('On my own', 'לבד'), 'solo'], [tr('With roommates', 'עם שותפים'), 'roommates'], [tr('With a partner', 'עם בן/בת זוג'), 'partner']]});
+        }
+        if (g === 'money_order') {
+          Q.push({id: 'money.issue', q: tr('What\'s the money issue?', 'מה העניין עם הכסף?'), opts: [[tr('Pressure / running out', 'לחץ / נגמר'), 'tight'], [tr('Debt / overdraft', 'חוב / אוברדרפט'), 'debt'], [tr('Just want order', 'סתם רוצה סדר'), 'order']]});
+          Q.push({id: 'money.income', q: tr('Any income right now?', 'יש לך הכנסה כרגע?'), opts: [[tr('Yes, steady', 'כן, קבועה'), 'steady'], [tr('A bit / irregular', 'קצת / לא קבועה'), 'some'], [tr('None right now', 'אין כרגע'), 'none']]});
+        }
+        if (g === 'marriage') Q.push({id: 'marry.when', q: tr('When\'s the wedding?', 'מתי החתונה?'), opts: [[tr('This year', 'השנה'), 'soon'], [tr('Next year or so', 'בשנה הקרובה'), 'later'], [tr('Just starting to plan', 'רק מתחילים לתכנן'), 'early']]});
         if (g === 'rest') Q.push({id: 'rest.why', q: tr('This "rest" — where does it come from?', 'ה"לנוח" הזה — מאיפה זה בא?'), opts: [[tr('Just tired, I earned it', 'פשוט עייף, מגיע לי'), 'tired'], [tr('A bit low', 'קצת ברוח נמוכה'), 'low'], [tr('Everything feels like a lot', 'הכול מציף'), 'over']]});
+        if (g === 'unsure') Q.push({id: 'unsure.lean', q: tr('If you had to lean one way?', 'אם היית צריך לנטות לכיוון?'), opts: [[tr('Toward working', 'לכיוון עבודה'), 'work'], [tr('Toward studying', 'לכיוון לימודים'), 'study'], [tr('Toward a break', 'לכיוון הפוגה'), 'rest'], [tr('Genuinely no idea', 'באמת אין לי מושג'), 'none']]});
         return Q;
       }
 
@@ -831,7 +854,8 @@
         const p = prof();
         if (!st.status) return {id: 'status', q: tr('Where are you right now?', 'איפה אתה עכשיו?'), opts: [[tr('Before discharge', 'לפני שחרור'), 'pre'], [tr('Discharged recently', 'השתחררתי לאחרונה'), 'recent'], [tr('Discharged a while ago', 'השתחררתי מזמן'), 'past'], [tr('In the reserves', 'במילואים'), 'reserve']]};
         if (!st.goals.length || st.editingGoals) return {id: 'goals', multi: true, q: tr('What do you want to do? Pick as many as you like.', 'מה בא לך לעשות? אפשר לבחור כמה שתרצה.'), opts: GOAL_OPTS};
-        for (const g of st.goals) { const qs = questionsFor(g, p); for (const qq of qs) if (!(qq.id in st.answers)) return Object.assign({goal: g}, qq); }
+        for (const g of st.goals) { const qs = questionsFor(g, p, st.answers); for (const qq of qs) if (!(qq.id in st.answers)) return Object.assign({goal: g}, qq); }
+        if (!('timeline' in st.answers)) return {id: 'timeline', q: tr('When do you want to get moving on this?', 'מתי בא לך להתחיל לזוז על זה?'), opts: [[tr('Now', 'עכשיו'), 'now'], [tr('In a month or two', 'בחודש-חודשיים'), 'soon'], [tr('Later', 'בהמשך'), 'later'], [tr('Not sure', 'עוד לא בטוח'), 'unsure']]};
         if (!st.periphery) return {id: 'periphery', q: tr('Do you live in a periphery / national-priority area?', 'אתה גר באזור פריפריה / עדיפות לאומית?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no'], [tr('Not sure', 'לא בטוח'), 'na']]};
         if (!st.lone) return {id: 'lone', q: tr('Were you a lone soldier?', 'היית חייל בודד?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]};
         return null;
@@ -850,7 +874,12 @@
           'drive.stage': {fund: tr('Driving lessons are an approved deposit use — real help.', 'שיעורי נהיגה הם מטרה מאושרת לפיקדון — עזרה אמיתית.')},
           'biz.stage': {idea: tr('Every business starts as an idea.', 'כל עסק מתחיל כרעיון.'), started: tr('Already moving — respect.', 'כבר בתנועה — כל הכבוד.')},
           'periphery': {yes: tr('The periphery unlocks extra scholarships and grants.', 'הפריפריה פותחת מלגות ומענקים נוספים.')},
-          'lone': {yes: tr('Lone soldiers get extra support for longer. Noted.', 'לחיילים בודדים מגיע סיוע נוסף ולזמן ארוך יותר. רשום.')}
+          'lone': {yes: tr('Lone soldiers get extra support for longer. Noted.', 'לחיילים בודדים מגיע סיוע נוסף ולזמן ארוך יותר. רשום.')},
+          'job.need': {money: tr('Fair — fast income first, growth next.', 'הוגן — קודם הכנסה, אחר כך התקדמות.'), grow: tr('Choosing growth now pays off later.', 'לבחור התקדמות עכשיו משתלם בהמשך.'), stable: tr('Stability is a solid first anchor.', 'יציבות היא עוגן ראשון טוב.')},
+          'money.income': {none: tr('No income yet — let\'s protect what you have and check unemployment/exemptions.', 'אין עדיין הכנסה — נשמור על מה שיש ונבדוק אבטלה/פטורים.'), steady: tr('Steady income — good base to build on.', 'הכנסה קבועה — בסיס טוב לבנות עליו.')},
+          'timeline': {now: tr('Now it is — let\'s line up the first moves and dates.', 'אז עכשיו — נסדר את הצעדים הראשונים והמועדים.'), soon: tr('A month or two is a healthy runway.', 'חודש-חודשיים זה מרווח בריא.'), later: tr('No rush. We\'ll set it up so nothing expires on you.', 'אין לחץ. נסדר שכלום לא יפוג לך.')},
+          'unsure.lean': {work: tr('Leaning toward work — that\'s a direction already.', 'נוטה לעבודה — זה כבר כיוון.'), study: tr('Leaning toward study — we can test it cheaply.', 'נוטה ללימודים — אפשר לבדוק את זה בזול.'), none: tr('No idea is okay. We\'ll find it one step at a time.', 'אין מושג זה בסדר. נמצא את זה צעד-צעד.')},
+          'biz.need': {money: tr('Funding first — the deposit and state-guaranteed loans are built for this.', 'קודם מימון — הפיקדון וההלוואות בערבות מדינה בנויים לזה.'), know: tr('Know-how — Maof gives free guidance.', 'ידע — מעו"ף נותן ליווי חינם.')}
         };
         return (R[qid] && R[qid][v]) || '';
       }
@@ -864,14 +893,27 @@
       }
 
       const NEED = {study: 'direction', bagrut_psy: 'direction', job: 'job', fast_money: 'money', big_trip: 'money', business: 'job', driving: 'money', own_place: 'housing', money_order: 'money', marriage: 'money', rest: 'mood', unsure: 'direction'};
+      /* broad-field answers map to the profile's goals.fields enum, so the field
+         quiz, scholarships and matcher all read the same choice. */
+      const FIELD_MAP = {tech: 'tech_cs', hands: 'trades', business: 'business', people: 'psych_social', creative: 'design_media', safety: 'health', unsure: 'unsure'};
       function persist() {
         try {
           if (!window.TCProfile) return;
+          const a = st.answers, set = (k, v) => { try { window.TCProfile.set(k, v); } catch (_) {} };
           const needs = Array.from(new Set(st.goals.map(g => NEED[g]).filter(Boolean)));
           if (st.lone === 'yes') needs.push('lonely');
-          if (needs.length) window.TCProfile.set('needs.selected', Array.from(new Set(needs)).slice(0, 8));
-          if (st.goals.length) window.TCProfile.set('goals.selected', st.goals.slice());
-          window.TCProfile.set('goals.setAt', new Date().toISOString().slice(0, 10));
+          if (a['money.income'] === 'none' || a['money.issue'] === 'tight' || a['money.issue'] === 'debt') needs.push('money');
+          if (needs.length) set('needs.selected', Array.from(new Set(needs)).slice(0, 8));
+          if (st.goals.length) set('goals.selected', st.goals.slice());
+          // cross-tool sync: write what we learned so every other tool benefits.
+          if (a['study.bagrut']) set('education.bagrut', a['study.bagrut'] === 'none' ? 'none' : a['study.bagrut']);
+          if (a['study.psy']) set('education.psychometric', a['study.psy'] === 'done' ? 'done' : a['study.psy'] === 'planning' ? 'planning' : 'no');
+          const fieldPick = a['study.field'] || a['job.field'];
+          if (fieldPick && FIELD_MAP[fieldPick]) set('goals.fields', [FIELD_MAP[fieldPick]]);
+          if (st.periphery === 'yes') set('home.priorityArea', true);
+          else if (st.periphery === 'no') set('home.priorityArea', false);
+          if (st.lone === 'yes') set('groups.lone', true);
+          set('goals.setAt', new Date().toISOString().slice(0, 10));
         } catch (_) {}
       }
 
@@ -926,8 +968,13 @@
         const p = prof(), a = st.answers, bits = headerBits();
         const seen = {}, cards = [];
         if (PAGES.matches) cards.push({prio: 1, ill: 'bag', page: 'matches', title: tr('What fits me', 'מה מתאים לי'), desc: tr('Benefits & scholarships matched to you', 'זכויות ומלגות שמתאימים לך'), label: tr('Open', 'פתח')});
-        st.goals.forEach(g => cardsFor(g, p, a).forEach(c => { const key = c.href || c.page; if (!(key in seen) || c.prio < seen[key].prio) seen[key] = c; }));
+        // "I have no idea" that leaned toward work/study/rest → fold that lean in.
+        const extraGoals = st.goals.slice();
+        if (st.goals.includes('unsure') && a['unsure.lean'] && ['work', 'study', 'rest'].includes(a['unsure.lean']) && !extraGoals.includes(a['unsure.lean'] === 'work' ? 'job' : a['unsure.lean'])) extraGoals.push(a['unsure.lean'] === 'work' ? 'job' : a['unsure.lean']);
+        extraGoals.forEach(g => cardsFor(g, p, a).forEach(c => { const key = c.href || c.page; if (!(key in seen) || c.prio < seen[key].prio) seen[key] = c; }));
         Object.values(seen).forEach(c => cards.push(c));
+        // timeline: if they want to move now/soon, surface their dated deadlines.
+        if ((a.timeline === 'now' || a.timeline === 'soon') && PAGES.deadlines && !seen.deadlines) cards.push({prio: 1.5, ill: 'calendar', page: 'deadlines', title: tr('My dates', 'המועדים שלי'), desc: tr('Deadlines that matter for you, to your calendar', 'מועדים שחשובים לך, ליומן'), label: tr('Open', 'פתח')});
         cards.sort((x, y) => x.prio - y.prio);
         const goalsLine = st.goals.map(goalLabel).join(' · ');
         const companionSeed = tr('Based on a short guide I did (', 'לפי שאלון קצר שעשיתי (') + (bits.join(', ') || goalsLine) + tr('). My goals: ', '). המטרות שלי: ') + goalsLine + tr('. Help me plan the next step.', '. תעזור לי לתכנן את הצעד הבא.');
