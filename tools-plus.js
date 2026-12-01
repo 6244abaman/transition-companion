@@ -749,13 +749,27 @@
     }
 
     /* Explain an official letter */
+    // hide identifying numbers before anything goes to the AI (the person still sees their original)
+    function maskIds(text) {
+      let n = 0;
+      const sub = (re, label) => { text = text.replace(re, () => { n++; return label; }); };
+      sub(/\bIL\d{2}(?:[ -]?\d{4}){4}[ -]?\d{3}\b/gi, tr('[IBAN hidden]', '[IBAN הוסתר]'));
+      sub(/\b(?:\d[ -]?){13,19}\b/g, tr('[card/account no. hidden]', '[מספר כרטיס/חשבון הוסתר]'));
+      sub(/(?:\+972[- ]?|\b0)5\d[- ]?\d{3}[- ]?\d{4}\b/g, tr('[phone hidden]', '[טלפון הוסתר]'));
+      sub(/\b\d{9}\b/g, tr('[ID no. hidden]', '[ת"ז הוסתרה]'));
+      sub(/\b\d{8}\b/g, tr('[number hidden]', '[מספר הוסתר]'));
+      return {text, n};
+    }
     function explainLetter() {
       const ta = h('textarea', {class: 'plus-letter', rows: '8', placeholder: tr('Paste the letter or message here (remove ID numbers first).', 'הדבק כאן את המכתב או ההודעה (רצוי למחוק קודם מספרי ת"ז).'), 'aria-label': tr('Official letter', 'מכתב רשמי')});
+      const maskNote = h('p', {class: 'plus-muted', 'aria-live': 'polite'});
+      ta.addEventListener('input', () => { const m = maskIds(ta.value); maskNote.textContent = m.n ? tr('Found ' + m.n + ' identifying number(s) — they will be hidden before sending.', 'נמצאו ' + m.n + ' מספרים מזהים — הם יוסתרו לפני השליחה.') : ''; });
       return h('div', {}, section(tr('Got an official letter you don\'t understand?', 'קיבלת מכתב רשמי ולא מבין אותו?'),
         note(tr('Copy it from WhatsApp, email or a PDF and paste it here. The Companion explains it in simple words and what to do next. It is sent to the AI only after your approval.', 'מעתיקים מוואטסאפ, מייל או PDF ומדביקים כאן. המלווה מסביר במילים פשוטות ומה עושים עכשיו. נשלח ל-AI רק אחרי שאישרת.')),
-        ta, h('div', {class: 'plus-row'},
+        ta, maskNote, h('div', {class: 'plus-row'},
           P.infoOnly ? note(tr('Information-only mode is on.', 'מצב "מידע בלבד" פעיל.')) : btn(tr('Explain it to me', 'תסביר לי'), () => {
-            const v = ta.value.trim(); if (!v) { ta.focus({preventScroll: true}); return; }
+            const v0 = ta.value.trim(); if (!v0) { ta.focus({preventScroll: true}); return; }
+            const v = maskIds(v0).text;
             openTopic('rights', tr('Explain this official letter in simple words: what it says, whether I need to do something, and by when. Do not guess facts that are not written.\n\n', 'תסביר לי את המכתב הרשמי הזה במילים פשוטות: מה כתוב, האם אני צריך לעשות משהו, ועד מתי. אל תנחש פרטים שלא כתובים.\n\n') + v.slice(0, 4000));
           }, 'plus-btn primary'),
           btn(tr('Glossary', 'מילון מונחים'), () => showPage('glossary'), 'plus-link'))));
