@@ -1751,6 +1751,14 @@
         facts.push('discharge month ' + P.dischargeMonth + ' (exact day unknown; month-level dates only): grant expected by about ' + at(2) + '; National Insurance exemption (if not working) ends about end of ' + at(2) + '; arnona exemption until about ' + at(4) + '; free public transport until about ' + at(12) + '; preferred-work: 6 months of work must be completed by about ' + at(24) + ', claim filed by about ' + at(42) + '; tax credit points until about ' + at(36) + '; deposit for approved uses until about ' + at(60));
         void D0;
       }
+      try {
+        if (window.TCProfile) {
+          const tp = window.TCProfile.get();
+          const GL = {study: 'studying (degree/practical/course)', job: 'finding good work', fast_money: 'grant-earning work', big_trip: 'a big trip abroad', business: 'opening a business', driving: 'a driving licence', own_place: 'a place of their own', bagrut_psy: 'finishing bagrut/psychometric', marriage: 'getting married', money_order: 'sorting out money', rest: 'resting and resetting', unsure: 'still finding direction'};
+          const gsel = (tp.goals && tp.goals.selected || []).map(g => GL[g]).filter(Boolean);
+          if (gsel.length) facts.push('goals they chose: ' + gsel.join(', ') + ' (use these to tailor help and point to the matching in-app tool; do not assume they are finished or invent progress)');
+        }
+      } catch (_) {}
       if (facts.length) parts.push('SOLDIER-PROVIDED BACKGROUND (opted in; self-reported; do not infer eligibility from it): ' + facts.join('; ') + '.');
     }
     return parts.length ? '\n\n' + parts.join('\n\n') : '';
