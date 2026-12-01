@@ -300,8 +300,22 @@ window.MomentumOnboarding = function (ctx) {
       var lg = regionBox.querySelector && regionBox.querySelector('legend');
       if (lg) lg.textContent = m ? 'באיזה אזור בארץ נמצא ' + m.name + '?' : 'לא מצאנו את היישוב ברשימה. באיזה אזור בארץ הוא?';
     };
-    input.addEventListener('input', function () { choose(input.value); paintSug(); paintRegionNeed(); });
-    body.append(h('div', { class: 'ob-field' }, input, sug));
+    input.addEventListener('input', function () { browse.hidden = true; choose(input.value); paintSug(); paintRegionNeed(); });
+    // "pick from the list": every locality, by first letter — for anyone who'd rather tap than type
+    var browse = h('div', { class: 'ob-loc-browse', hidden: true });
+    var letters = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+    var showLetter = function (L) {
+      var all = (window.TC_LOCALITIES || []).filter(function (l) { return l.name.charAt(0) === L; }).sort(function (x, y) { return x.name.localeCompare(y.name, 'he'); });
+      browse.replaceChildren(
+        h('div', { class: 'ob-loc-letters', role: 'group', 'aria-label': 'אות ראשונה' }, letters.map(function (x) { return h('button', { type: 'button', class: 'ob-loc-letter' + (x === L ? ' is-on' : ''), 'aria-pressed': String(x === L), onclick: function () { showLetter(x); } }, x); })),
+        h('p', { class: 'ob-small' }, all.length ? all.length + ' יישובים שמתחילים ב־' + L + ' — מקישים על שלך:' : 'אין יישובים שמתחילים ב־' + L + '.'),
+        h('div', { class: 'ob-loc-all', role: 'listbox' }, all.map(function (l) { return h('button', { type: 'button', class: 'ob-loc-opt', role: 'option', onclick: function () { input.value = l.name; choose(l.name); browse.hidden = true; paintSug(); paintRegionNeed(); } }, l.name); })));
+    };
+    var browseBtn = h('button', { type: 'button', class: 'ob-loc-browse-btn', 'aria-expanded': 'false', onclick: function () {
+      browse.hidden = !browse.hidden; browseBtn.setAttribute('aria-expanded', String(!browse.hidden));
+      if (!browse.hidden && !browse.childNodes.length) showLetter(normLoc(input.value).charAt(0) && letters.indexOf(normLoc(input.value).charAt(0)) >= 0 ? normLoc(input.value).charAt(0) : 'א');
+    } }, 'לא בא לך להקליד? בחירה מהרשימה ▾');
+    body.append(h('div', { class: 'ob-field' }, input, sug), browseBtn, browse);
     var elsewhere = chip(q.elsewhereChip, !!draft.livesElsewhere, function () { draft.livesElsewhere = !draft.livesElsewhere; elsewhere.setAttribute('aria-pressed', String(draft.livesElsewhere)); elsewhere.classList.toggle('on', draft.livesElsewhere); });
     body.append(h('div', { class: 'ob-chips' }, elsewhere));
     paintRegion(); body.append(regionBox); paintRegionNeed();
@@ -324,7 +338,7 @@ window.MomentumOnboarding = function (ctx) {
     renderGoalExtras(q, body);
   }
   function renderGoalExtras(q, body) {
-    var old = body.querySelector('.ob-goal-extras'); if (old) old.remove();
+    var old = body.querySelector('.ob-goal-extras');
     var wrap = h('div', { class: 'ob-goal-extras' });
     var sel = draft.selected || [];
     if (sel.indexOf('study') >= 0) {
@@ -340,8 +354,8 @@ window.MomentumOnboarding = function (ctx) {
     free.value = draft.text || '';
     free.addEventListener('input', function () { draft.text = free.value; });
     wrap.append(h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.textLabel), free));
-    body.append(wrap);
-    if (!reduceMotion()) try { wrap.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    if (old) old.replaceWith(wrap); else body.append(wrap);
+    // no scrollIntoView here: tapping a goal used to throw the screen down to this box
   }
   function labelOf(opts, v) { for (var i = 0; i < opts.length; i++) if (opts[i][0] === v) return opts[i][1]; return v; }
 

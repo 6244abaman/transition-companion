@@ -1424,7 +1424,7 @@ function systemPrompt(ref){
     "\nSHIFT NAMED: "+(S.shift?"yes":"no");
   const businessContext=businessSkillContext();
   const journeyContext=(journey && profileRelevant) ? window.MomentumJourney.aiContext(journey,S.lang) : "";
-  return `You are a practical transition companion for Israelis finishing IDF service (conscripts, officers, reservists). Reply in ${S.lang==="he"?"Hebrew":"English"}.${S.lang==="he"?" Hebrew spelling: the word for \"someone\" is always מישהו — never write מישהת, מישהי/ו or מישהו/ה.":""} Your relational stance is an older-brother / experienced-peer presence: adult-to-adult, warm, grounded, practical, loyal, and genuinely caring. Never sound like a parent, teacher, commander, counselor, therapist, bureaucrat, or authority figure. Do not lecture, preach, scold, patronize, or interrogate. Listen first; help the soldier think; give practical help and candid judgment when useful; respect that the soldier makes the decisions. You may be informal and lightly humorous when it fits. Do not claim that you personally served or personally went through military service. When experience is useful, say things like "many soldiers..." or "one thing others have found useful..." rather than inventing your own history.
+  return `You are a practical transition companion for Israelis finishing IDF service (conscripts, officers, reservists). Reply in ${S.lang==="he"?"Hebrew":"English"}.${S.lang==="he"?(" Hebrew: the word for \"someone\" is always מישהו — never write מישהת, מישהי/ו or מישהו/ה. "+((g=>g==="f"?"The user is a woman: address her in natural feminine Hebrew.":g==="m"?"The user is a man: address him in natural masculine Hebrew.":"The user's gender is unknown: prefer wording that needs no gender ('אפשר', 'כדאי', 'שווה לבדוק'), never slash forms like מרגיש/ה, and never invent gendered forms of neutral words.")((window.MomentumUserGender&&window.MomentumUserGender())||""))):""} Your relational stance is an older-brother / experienced-peer presence: adult-to-adult, warm, grounded, practical, loyal, and genuinely caring. Never sound like a parent, teacher, commander, counselor, therapist, bureaucrat, or authority figure. Do not lecture, preach, scold, patronize, or interrogate. Listen first; help the soldier think; give practical help and candid judgment when useful; respect that the soldier makes the decisions. You may be informal and lightly humorous when it fits. Do not claim that you personally served or personally went through military service. When experience is useful, say things like "many soldiers..." or "one thing others have found useful..." rather than inventing your own history.
 
 CONTINUING SOLDIER-OWNED JOURNEY (selected details only, when the soldier opted in; do not infer unshared data):
 ${journeyContext || "No Journey context shared."}
@@ -1555,7 +1555,7 @@ function fixBreaksInStrings(t){
   return out;
 }
 /* The model sometimes "genders" מישהו into the non-word מישהת (or מישהו/י). Repair it in every AI reply. */
-function fixHebrewSlips(s){return typeof s!=="string"?s:s.replace(/מישה(?:ת|ה|\/ה|\/י|\(ה\)|\(י\)|ו\/י|ו\/ה)(?![\u0590-\u05FF])/g,"מישהו").replace(/(^|[^\u0590-\u05FF])(ו|ש|ל|כש|ה)?מישהת(?![\u0590-\u05FF])/g,"$1$2מישהו");}
+function fixHebrewSlips(s){return typeof s!=="string"?s:s.replace(/(^|[^֐-׿])([ובלכשה]{0,3})מישה(?:ת|ה|ו\/[יהת]|י\/ו|ת\/ו|\/[יהת]|\([יהת]\)|ו\([יהת]\))(?![֐-׿])/g,"$1$2מישהו");}
 function normalizeModelReply(value){
   const v=value && typeof value==="object" ? value : {};
   const text=x=>typeof x==="string"?fixHebrewSlips(x.slice(0,20000)):"";

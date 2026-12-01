@@ -123,7 +123,7 @@
       'מה שכותבים נשאר אצלך בטלפון. ל-AI יוצא רק מה שאישרת.'));
   }
   const money = n => n === null || n === undefined ? '—' : (KB ? KB.fmtMoney(n) : String(n));
-  const SERVICE_OPTIONS = () => [['combat', tr('Combat', 'לוחם/ת')], ['support', tr('Combat support', 'תומך/ת לחימה')], ['other', tr('Other / rear', 'אחר / עורפי')], ['national', tr('National-civilian service', 'שירות לאומי-אזרחי')], ['civ_mid', tr('Civilian track (intermediate)', 'מסלול אזרחי ביניים')], ['civ_split', tr('Civilian track (split)', 'מסלול אזרחי מפוצל')]];
+  const SERVICE_OPTIONS = () => [['combat', tr('Combat', 'לוחם/ת')], ['support', tr('Combat support (officially recognised)', 'תומך/ת לחימה (מוכר רשמית)')], ['other', tr('Other role (not combat)', 'תפקיד אחר (לא קרבי)')], ['national', tr('National-civilian service', 'שירות לאומי-אזרחי')], ['civ_mid', tr('Civilian service – intermediate track', 'שירות אזרחי – מסלול ביניים')], ['civ_split', tr('Civilian service – split track', 'שירות אזרחי – מסלול מפוצל')]];
   const serviceSelect = (id, value) => h('select', {id, 'aria-label': tr('Service type', 'סוג שירות')}, SERVICE_OPTIONS().map(([v, l]) => h('option', {value: v, selected: v === (value || 'combat') || undefined}, l)));
   const genderSelect = id => h('select', {id, 'aria-label': tr('Soldier', 'חייל / חיילת')}, [['', tr('Choose', 'לבחור')], ['m', tr('Male soldier', 'חייל')], ['f', tr('Female soldier', 'חיילת')]].map(([v, l]) => h('option', {value: v, selected: v === (P.gender || '') || undefined}, l)));
   function estimateNote(e) {
@@ -243,7 +243,8 @@
     document.documentElement.classList.toggle('mp-sheet-open', asSheet);
     document.documentElement.classList.toggle('mp-onb', id === 'onboarding');
     // a refresh of the same page keeps the folds the person opened (closing them shortened the page and made it jump)
-    const openFolds = sameRefresh ? [...page.querySelectorAll('details.plus-right-fold')].map((d, i) => d.open ? i : -1).filter(i => i >= 0) : [];
+    const foldKey = d => { const s = d.querySelector(':scope > summary'); return (s ? s.textContent : '').replace(/\s+/g, ' ').trim().slice(0, 80); };
+    const openFolds = sameRefresh ? [...page.querySelectorAll('details')].filter(d => d.open).map(foldKey) : [];
     page.replaceChildren();
     if (!sameRefresh) { page.classList.remove('plus-page-in'); void page.offsetWidth; page.classList.add('plus-page-in'); }
     const meta = PAGE_HEAD[id] || {};
@@ -253,11 +254,11 @@
       h('button', {type: 'button', class: 'plus-back', 'aria-label': tr('Back', 'חזרה'), onclick: goBack}, icon('back')));
     const body = render();
     if (FOLD_PAGES.includes(id)) foldSections(body, FOLD_TOPIC[id], id);
-    if (openFolds.length) [...body.querySelectorAll('details.plus-right-fold')].forEach((d, i) => { if (openFolds.includes(i)) d.open = true; });
+    if (openFolds.length) [...body.querySelectorAll('details')].forEach(d => { if (openFolds.includes(foldKey(d))) d.open = true; });
     page.append(head, h('div', {class: 'plus-inner'}, body, privacyLine()));
     page.hidden = false;
     page.dir = he() ? 'rtl' : 'ltr';
-    if (asSheet) { page.scrollTop = keepY; if (!sameRefresh) page.append(h('div', {class: 'plus-sheet-grab', 'aria-hidden': 'true'})); }
+    if (asSheet) { page.append(h('div', {class: 'plus-sheet-grab', 'aria-hidden': 'true'})); page.scrollTop = keepY; }
     else { page.scrollTop = 0; try { document.scrollingElement.scrollTop = keepY; } catch (_) {} }
     if (!sameRefresh) page.focus({preventScroll: true});
     setNav(id === 'help' ? 'help' : 'home');
@@ -1618,32 +1619,39 @@
         const months = h('input', {type: 'number', id: 'plusMonths', min: '1', max: '60', inputmode: 'numeric', value: D.months, placeholder: tr('e.g. 32', 'למשל 32'), 'aria-label': tr('Months of service', 'חודשי שירות')});
         months.addEventListener('input', () => { D.months = months.value; });
         const step2 = d => () => { const v = Math.min(60, Math.max(1, (Number(months.value) || 0) + d)); months.value = v; D.months = v; };
-        return [h('h1', {class: 'plus-wiz-title'}, tr('How did you serve?', 'איך שירתת?')),
-          h('div', {class: 'plus-wiz-grid'}, choice('service', 'combat', tr('Combat', 'לוחם/ת'), 'shield'), choice('service', 'support', tr('Combat support', 'תומך/ת לחימה'), 'briefcase'),
-            choice('service', 'other', tr('Other / rear', 'אחר / עורפי'), 'house'), choice('service', 'national', tr('National service', 'שירות לאומי'), 'users')),
-          h('div', {class: 'plus-wiz-chips'}, h('button', {type: 'button', class: 'plus-wiz-chip' + (D.service === 'civ_mid' ? ' is-on' : ''), onclick: () => { D.service = 'civ_mid'; paint(); }}, tr('Civilian track (intermediate)', 'מסלול אזרחי ביניים')),
-            h('button', {type: 'button', class: 'plus-wiz-chip' + (D.service === 'civ_split' ? ' is-on' : ''), onclick: () => { D.service = 'civ_split'; paint(); }}, tr('Civilian track (split)', 'מסלול אזרחי מפוצל'))),
+        return [h('h1', {class: 'plus-wiz-title'}, tr('What kind of service did you do?', 'איזה סוג שירות עשית?')), h('p', {class: 'plus-wiz-sub'}, tr('Pick the type written on your service certificate. It changes how much you get in grants and rights. Not sure? Pick the closest and fix it later.', 'בוחרים לפי הסוג שרשום באישור השירות שלך. זה משנה כמה מענקים וזכויות מגיעים לך. לא בטוח? בוחרים את הכי קרוב ומתקנים אחר כך.')),
+          h('div', {class: 'plus-wiz-grid'}, choice('service', 'combat', tr('Combat', 'לוחם/ת'), 'shield'), choice('service', 'support', tr('Combat support (officially recognised)', 'תומך/ת לחימה (מוכר רשמית)'), 'briefcase'),
+            choice('service', 'other', tr('Other role (not combat)', 'תפקיד אחר (לא קרבי)'), 'house'), choice('service', 'national', tr('National service', 'שירות לאומי'), 'users')),
+          h('div', {class: 'plus-wiz-chips'}, h('button', {type: 'button', class: 'plus-wiz-chip' + (D.service === 'civ_mid' ? ' is-on' : ''), onclick: () => { D.service = 'civ_mid'; paint(); }}, tr('Civilian service – intermediate track', 'שירות אזרחי – מסלול ביניים')),
+            h('button', {type: 'button', class: 'plus-wiz-chip' + (D.service === 'civ_split' ? ' is-on' : ''), onclick: () => { D.service = 'civ_split'; paint(); }}, tr('Civilian service – split track', 'שירות אזרחי – מסלול מפוצל'))),
           h('div', {class: 'plus-wiz-row'}, h('span', {class: 'plus-wiz-label'}, tr('I am a', 'אני')),
             h('div', {class: 'plus-wiz-seg'}, ['m', 'f'].map(g => h('button', {type: 'button', class: D.gender === g ? 'is-on' : '', 'aria-pressed': String(D.gender === g), onclick: () => { D.gender = g; paint(); }}, g === 'm' ? tr('male soldier', 'חייל') : tr('female soldier', 'חיילת'))))),
-          h('div', {class: 'plus-wiz-row'}, h('span', {class: 'plus-wiz-label'}, tr('Months served', 'כמה חודשים שירתת?')),
+          h('div', {class: 'plus-wiz-row'}, h('span', {class: 'plus-wiz-label'}, tr('Months served (roughly; 32 = 2 years 8 months)', 'כמה חודשים שירתת? (בערך; 32 = שנתיים ושמונה חודשים)')),
             h('div', {class: 'plus-wiz-stepper'}, btn('−', step2(-1), 'plus-wiz-pm'), months, btn('+', step2(1), 'plus-wiz-pm'))),
-          h('div', {class: 'plus-wiz-chips'}, chip('lone', tr('Lone soldier', 'חייל/ת בודד/ה')), chip('reservist', tr('Reservist', 'משרת/ת מילואים'))), nav()];
+          h('div', {class: 'plus-wiz-chips'}, chip('lone', tr('I was a lone soldier', gword('הייתי חייל בודד','הייתי חיילת בודדה','הייתי חייל/ת בודד/ה'))), chip('reservist', tr('I serve in the reserves', gword('אני משרת במילואים','אני משרתת במילואים','אני משרת/ת במילואים')))),
+          h('p', {class: 'plus-wiz-sub'}, tr('Tap only what applies to you — you can skip it.', 'מסמנים רק מה שנכון לגביך — אפשר גם לדלג.')), nav()];
       }
-      return [h('h1', {class: 'plus-wiz-title'}, tr('What would help you most right now?', 'מה הכי יעזור לך עכשיו?')),
+      return [h('h1', {class: 'plus-wiz-title'}, tr('What would help you most right now?', 'מה הכי יעזור לך עכשיו?')), h('p', {class: 'plus-wiz-sub'}, tr('Pick one — the home screen will start with it. You can change it anytime.', 'בוחרים נושא אחד — מסך הבית יתחיל ממנו. אפשר לשנות מתי שרוצים.')),
         h('div', {class: 'plus-wiz-grid'}, choice('pressing', 'money', tr('Money', 'כסף'), 'piggy'), choice('pressing', 'rights', tr('My rights', 'מה מגיע לי'), 'wallet'),
           choice('pressing', 'work', tr('Work', 'עבודה'), 'briefcase'), choice('pressing', 'studies', tr('Studies', 'לימודים'), 'cap'),
           choice('pressing', 'feelings', tr('How I feel', gword('איך אני מרגיש','איך אני מרגישה','איך אני מרגיש/ה')), 'heart'), choice('pressing', 'unsure', tr('Not sure yet', gword('עוד לא יודע','עוד לא יודעת','עוד לא יודע/ת')), 'compass')),
         nav(tr('Done, let\'s go', 'סיימתי, יאללה'))];
     }
+    let wizLastStep = -1, wizKeepY = 0;
     function paint() {
       ST('onb', 'step' + (step + 1), {once: true});
+      { const sc0 = wrap.closest('.plus-page, .plus-sheet, main'); wizKeepY = sc0 ? sc0.scrollTop : (window.scrollY || 0); }
       wrap.replaceChildren(
         h('div', {class: 'plus-wiz-top'}, dots(), btn(tr('Skip', 'דילוג'), skip, 'plus-skip')),
         h('div', {class: 'plus-wiz-body', 'data-step': String(step)}, ...screen()));
       const first = wrap.querySelector('.plus-wiz-body input:not([disabled]), .plus-wiz-body .plus-wiz-choice');
-      if (first && step > 0 && matchMedia('(pointer: fine)').matches) first.focus({preventScroll: true});
+      if (first && step > 0 && wizLastStep !== step && matchMedia('(pointer: fine)').matches) first.focus({preventScroll: true});
       // Each step opens from the top so its title and "step X of Y" are visible, not mid-scroll.
-      requestAnimationFrame(() => { try { wrap.scrollIntoView({block: 'start'}); } catch (_) {} const sc = wrap.closest('.plus-page, .plus-sheet, main') || window; try { sc.scrollTo ? sc.scrollTo(0, 0) : (sc.scrollTop = 0); } catch (_) {} });
+      // A choice/chip tap re-paints the same step: keep the scroll exactly where it was. Only a new step opens from the top.
+      const sc = wrap.closest('.plus-page, .plus-sheet, main');
+      if (wizLastStep === step) { if (sc) sc.scrollTop = wizKeepY; else window.scrollTo(0, wizKeepY); }
+      else requestAnimationFrame(() => { try { if (sc) sc.scrollTop = 0; else window.scrollTo(0, 0); } catch (_) {} });
+      wizLastStep = step;
     }
     function skip() { ST('onb', 'skip'); if (!P.onboarded && !S.started) P.seenVersion = VERSION; P.onboarded = true; if (D.name) P.name = D.name; store(); if (firstRunWizard) wizardJustFinished = true; goHome(); }
     function finish() {
@@ -2200,12 +2208,48 @@
   /* ================================================================
      START-UP
      ================================================================ */
+  /* Tap safety net against "the screen jumps when I tap". Many screens rebuild themselves on a tap
+     (a chip, a checkbox, an answer). After the tap, if the same control — or its rebuilt twin on the
+     same screen (same question/heading) — moved, scroll back so it stays under the finger. Real screen
+     changes (next question, new page) have a different heading and are left alone; deliberate
+     scrollIntoView/scrollTo calls made during the tap are respected. The chat is excluded. */
+  (function tapNoJump() {
+    let intentAt = 0; const mark = () => { intentAt = Date.now(); };
+    try {
+      const siv = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { mark(); return siv.apply(this, arguments); };
+      const wst = window.scrollTo; window.scrollTo = function () { mark(); return wst.apply(this, arguments); };
+      if (Element.prototype.scrollTo) { const est = Element.prototype.scrollTo; Element.prototype.scrollTo = function () { mark(); return est.apply(this, arguments); }; }
+    } catch (_) {}
+    const scrollerOf = el => { for (let n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) { const oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 2) return n; } return document.scrollingElement || document.documentElement; };
+    const clean = s => String(s || '').replace(/[✓✔✕×]/g, '').replace(/\s+/g, ' ').trim();
+    const sig = el => el.tagName + '|' + clean((el.getAttribute('class') || '').replace(/(^|\s)(is-on|is-active|is-open|on|active|sel|selected|checked|done|cur)(?=\s|$)/g, ' ')) + '|' + (el.getAttribute('data-value') || el.getAttribute('name') || el.id || '') + '|' + clean(el.textContent).slice(0, 60);
+    const headOf = el => { const box = el.closest('fieldset, .plus-card, section, form, .ob-screen, .tcp-root, .plus-page, #plusPage'); const hd = box && box.querySelector('h1, h2, h3, legend, .gd-q, .ob-q, .ob-title'); return hd ? clean(hd.textContent).slice(0, 90) : ''; };
+    document.addEventListener('click', e => {
+      const t = e.target && e.target.closest && e.target.closest('button, [role="button"], input, label, summary, select, .plus-chip');
+      if (!t || t.closest('#chat, #composer, [data-nav], .plus-back, .plus-wiz-next, .plus-wiz-back, nav, .plus-nav')) return;
+      if (!t.closest('#plusPage, .tcp-root, #welcome, .ob-root, .plus-hub, #hub')) return;
+      const sc = scrollerOf(t), top0 = t.getBoundingClientRect().top, s = sig(t), hd = headOf(t), t0 = Date.now();
+      const twins = () => [...document.querySelectorAll(t.tagName.toLowerCase())].filter(x => sig(x) === s);
+      const idx = twins().indexOf(t);
+      setTimeout(() => requestAnimationFrame(() => {
+        if (intentAt >= t0) return;                           // the screen scrolled on purpose
+        let el = t.isConnected ? t : null;
+        if (!el) { const c = twins(); el = c.length === 1 ? c[0] : c[idx] || null; }
+        if (!el || el.closest('[hidden]') || headOf(el) !== hd) return;   // a different screen now
+        const d = el.getBoundingClientRect().top - top0;
+        if (Math.abs(d) < 24) return;
+        const sc2 = el.isConnected ? scrollerOf(el) : sc;
+        try { sc2.scrollTop += d; } catch (_) {}
+      }), 0);
+    }, true);
+  })();
+  window.MomentumUserGender = () => (P && (P.gender === 'f' || P.gender === 'm')) ? P.gender : '';
   function paintAll() { applyDisplay(); paintNav(); paintTools(); paintOffline(); paintChatHead(); if (!hub.hidden) renderHome(); }
   // One-shot AI text (CV wording, interview feedback). Uses the same consent gate as the chat; nothing is sent without approval.
   async function aiText(system, prompt, maxTokens) {
     if (P.infoOnly) throw new Error(tr('Information-only mode is on.', 'מצב "מידע בלבד" פעיל.'));
     if (!window.MomentumAIConsent || typeof CONFIG === 'undefined') throw new Error(tr('AI is not available here.', 'ה-AI לא זמין כאן.'));
-    if (/[\u0590-\u05FF]/.test(String(system || '') + String(prompt || ''))) system = String(system || '') + ' Hebrew spelling: "someone" is always מישהו — never מישהת.';
+    if (/[\u0590-\u05FF]/.test(String(system || '') + String(prompt || ''))) system = String(system || '') + ' Hebrew: "someone" is always מישהו — never מישהת or slash forms. ' + (P.gender === 'f' ? 'Address the user in feminine Hebrew.' : P.gender === 'm' ? 'Address the user in masculine Hebrew.' : 'Gender unknown: prefer wording with no gender, never slash forms like מרגיש/ה.');
     const res = await window.MomentumAIConsent.request({model: CONFIG.MODEL, max_tokens: maxTokens || 900, system, messages: [{role: 'user', content: prompt}]}, CONFIG.API_URL, S.lang, {interactive: true});
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();

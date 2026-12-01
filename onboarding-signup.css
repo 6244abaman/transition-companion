@@ -202,3 +202,11 @@ html[data-theme="dark"] .ob-intro .ob-cta .ob-primary { animation: ob-rise .6s v
 .ob-loc-opt{text-align:start;min-height:44px;padding:10px 14px;border:1px solid #c9d6d2;border-radius:12px;background:#fff;font:inherit;color:inherit;cursor:pointer}
 .ob-loc-opt:hover,.ob-loc-opt:focus-visible{border-color:#2f6f4f;outline:2px solid #2f6f4f;outline-offset:1px}
 .ob-why{margin:-4px 0 14px;color:#5a6b66;font-size:.95em;line-height:1.5}
+
+/* locality: browse every locality by first letter */
+.ob-loc-browse-btn { display:inline-block; margin:6px 0 4px; padding:8px 12px; border:1px dashed var(--line,#cfc6b4); border-radius:12px; background:transparent; color:inherit; font:inherit; font-size:15px; cursor:pointer; }
+.ob-loc-browse { margin:6px 0 10px; }
+.ob-loc-letters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+.ob-loc-letter { min-width:38px; min-height:38px; border:1px solid var(--line,#cfc6b4); border-radius:10px; background:var(--surface,#fff); color:inherit; font:inherit; font-size:16px; cursor:pointer; }
+.ob-loc-letter.is-on { background:var(--accent,#2f6b4f); color:#fff; border-color:transparent; }
+.ob-loc-all { max-height:260px; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:6px; padding:2px; border:1px solid var(--line,#e3dbcb); border-radius:12px; }
