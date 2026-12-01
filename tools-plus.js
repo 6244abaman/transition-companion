@@ -612,8 +612,21 @@
     function glossary() {
       const wrap = h('div');
       const faq = (KB && KB.data && KB.data.faq) || [];
-      wrap.append(section(tr('Words that confuse everyone', 'מילים שמבלבלות את כולם'), h('dl', {class: 'plus-glossary'}, WORDS.flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, d)]))));
-      if (faq.length) wrap.append(section(tr('Common questions', 'שאלות נפוצות'), ...faq.map(f => h('details', {class: 'plus-details'}, h('summary', {}, f.question), h('p', {}, f.answer)))));
+      // live search over words and questions (Hebrew-friendly: ignores quotes/geresh and case)
+      const norm = x => String(x || '').toLowerCase().replace(/["'׳״]/g, '');
+      const q = h('input', {type: 'search', placeholder: tr('Search a word or question…', 'לחפש מילה או שאלה…'), 'aria-label': tr('Search the glossary', 'חיפוש במילון')});
+      const dl = h('dl', {class: 'plus-glossary'}), faqBox = h('div'), empty = h('p', {class: 'plus-muted', 'aria-live': 'polite'});
+      const paintG = () => {
+        const words = norm(q.value).split(/\s+/).filter(Boolean), hit = t => words.every(w => norm(t).includes(w));
+        const W = WORDS.filter(([t, d]) => hit(t + ' ' + d)), F = faq.filter(f => hit(f.question + ' ' + f.answer));
+        dl.replaceChildren(...W.flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, d)]));
+        faqBox.replaceChildren(...F.map(f => h('details', {class: 'plus-details', open: words.length ? true : null}, h('summary', {}, f.question), h('p', {}, f.answer))));
+        empty.textContent = words.length && !W.length && !F.length ? tr('Nothing found — try another word, or ask the Companion.', 'לא נמצא — לנסות מילה אחרת, או לשאול את המלווה.') : '';
+      };
+      q.addEventListener('input', paintG); paintG();
+      wrap.append(h('div', {class: 'plus-search'}, q), empty);
+      wrap.append(section(tr('Words that confuse everyone', 'מילים שמבלבלות את כולם'), dl));
+      if (faq.length) wrap.append(section(tr('Common questions', 'שאלות נפוצות'), faqBox));
       return wrap;
     }
 
