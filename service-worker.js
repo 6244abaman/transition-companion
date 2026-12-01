@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v186-goal-section";
+const CACHE = "tc-v187-unknown-not-no";
 const APP_FILES = [
   "./",
   "./index.html",

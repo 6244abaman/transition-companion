@@ -161,9 +161,16 @@
     P.gender = (p.me.address === 'm' || p.me.address === 'f') ? p.me.address : (p.calc.genderForCalc || '');
     P.notDischarged = d.mode === 'pre';
     if (d.mode === 'pre') { P.dischargeMonth = ''; P.dischargeDate = ''; }
-    else { P.dischargeDate = p.service.dischargeDate || ''; P.dischargeMonth = p.service.datePrecision === 'month' ? (p.service.dischargeDate || '') : (P.dischargeMonth || ''); }
+    else {
+      P.dischargeDate = p.service.dischargeDate || '';
+      // month-based screens (5-year deposit window, deadlines) need YYYY-MM even when a full date was given
+      var dm = /^(\d{4}-\d{2})/.exec(p.service.dischargeDate || '');
+      P.dischargeMonth = dm ? dm[1] : (P.dischargeMonth || '');
+    }
     P.service = p.service.type;
-    if (p.service.monthsServed != null) P.monthsServed = p.service.monthsServed;
+    // stated months win; otherwise the months worked out from the dates, so estimates appear without retyping
+    var msv = p.service.monthsServed != null ? p.service.monthsServed : d.monthsServed;
+    if (msv != null && msv > 0 && msv <= 60) P.monthsServed = Math.round(msv);
     P.lone = !!p.groups.lone;
     P.reservist = /^yes/.test(p.reserve.status || '');
     P.periphery = p.home.priorityArea === true;
@@ -213,7 +220,8 @@
     var ms = p.service.monthsServed != null ? p.service.monthsServed : monthsServed(p);
     d.monthsServed = ms;
     d.kevaMonths = monthsBetween(p.service.dischargeDate, p.service.kevaExitDate);
-    d.grantEligibleByLength = (ms != null && ms >= 12) || p.service.earlyReason === 'medical';
+    // true = 12+ months (or medical discharge); false = known to be under 12; null = not known yet (never treat as "no")
+    d.grantEligibleByLength = ((ms != null && ms >= 12) || p.service.earlyReason === 'medical') ? true : (ms != null ? false : null);
     d.mimadimExtended = (p.service.continuedKeva || s === 'keva_serving') && (d.kevaMonths != null && d.kevaMonths >= 12);
     var gender = (p.me.address === 'm' || p.me.address === 'f') ? p.me.address : (p.calc.genderForCalc || '');
     d.estimate = (root.MomentumKB && root.MomentumKB.estimate) ? root.MomentumKB.estimate(p.service.type, ms, gender) : null;
@@ -246,6 +254,24 @@
     m.employmentServiceStep = (p.now.status || []).indexOf('job_seeking') >= 0 && ['no', 'didnt_know'].indexOf(p.now.employmentService) >= 0;
     m.kevaUnemployment = p.service.continuedKeva || (p.service.status === 'keva_serving' && !!p.service.kevaExitDate);
     m.hatzdaa = (cert && cert !== 'none' && d.monthsSinceDischarge != null && d.monthsSinceDischarge <= 36) || /^yes/.test(p.reserve.status || '');
+    // A "no" is only real when the facts that decide it are known. Missing facts → null ("worth checking"),
+    // so a half-filled profile never hides a benefit the person may well have.
+    var none = function (v) { return v == null || v === '' || v === 'unknown'; };
+    var unknown = {
+      amit: none(dis) && none(cert) && none(p.reserve.status),
+      reserveTaxPoints: none(p.reserve.status),
+      impact: none(p.service.type) || !(p.needs.selected || []).length,
+      mimadim: none(cert),
+      mashpiim: none(p.service.type) || none(cert) || !(['lone', 'tashmash', 'minority', 'ethiopian', 'oleh', 'haredi', 'wounded', 'orphan', 'none', 'undisclosed'].some(function (g) { return p.groups[g] === true; })),
+      periphery45: p.home.priorityArea == null,
+      arnona: none(p.living.type) || d.monthsSinceDischarge == null,
+      loneRent: none(p.living.type) || !(['lone', 'oleh', 'none', 'undisclosed', 'tashmash', 'minority', 'ethiopian', 'haredi', 'wounded', 'orphan'].some(function (g) { return p.groups[g] === true; })),
+      niExemption: d.monthsSinceDischarge == null,
+      taxRefund: none(p.now.taxForm101),
+      hatzdaa: none(p.reserve.status) && (none(cert) || cert === 'none' || d.monthsSinceDischarge == null)
+    };
+    Object.keys(unknown).forEach(function (k) { if (!m[k] && unknown[k]) m[k] = null; else m[k] = !!m[k]; });
+    m.employmentServiceStep = !!m.employmentServiceStep; m.kevaUnemployment = !!m.kevaUnemployment;
     return m;
   }
   function todayISO() { try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; } }

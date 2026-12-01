@@ -61,7 +61,16 @@
         {id: 'preferred', date: addMonths(D, 42), title: tr('Preferred-work grant: last day to file the claim', 'מענק עבודה מועדפת: מועד אחרון להגשת התביעה'), text: tr('File the claim with National Insurance after finishing 6 months of work, and no later than 42 months after discharge.', 'מגישים את התביעה לביטוח לאומי אחרי שמסיימים 6 חודשי עבודה, ולא יאוחר מ-42 חודשים מהשחרור.'), url: (r.preferred_work_grant || {}).official_url},
         {id: 'mimadim', date: addMonths(D, 60), title: tr('Mimadim: first request deadline', 'ממדים ללימודים: מועד אחרון לבקשה ראשונה'), text: tr('First request usually within 5 years of discharge.', 'בקשה ראשונה בדרך כלל עד 5 שנים מהשחרור.'), url: 'https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/UniformToStudies.aspx'},
         {id: 'deposit-5y', date: addMonths(D, 60), title: tr('5 years: deposit balance released', '5 שנים: יתרת הפיקדון משתחררת'), text: tr('After 5 years the remaining deposit is transferred to your updated bank account. Keep your bank details current.', 'אחרי 5 שנים יתרת הפיקדון מועברת לחשבון הבנק המעודכן. כדאי לוודא שפרטי הבנק מעודכנים.'), url: HACHVANA}
-      ].sort((a, b) => a.date - b.date);
+      ].filter(personalDeadline).sort((a, b) => a.date - b.date);
+    }
+    // hide deadlines the on-device profile clearly rules out (never hides on unknown)
+    function personalDeadline(it) {
+      let d = null; try { d = window.TCProfile ? window.TCProfile.derived() : null; } catch (_) {}
+      if (!d) return true;
+      const noGrant = d.grantEligibleByLength === false;
+      if (noGrant && (it.id === 'grant' || it.id === 'deposit-open' || it.id === 'deposit-5y' || it.id === 'tax')) return false;
+      if (d.maybe && d.maybe.mimadim === false && it.id === 'mimadim') return false;
+      return true;
     }
     function deadlines() {
       const wrap = h('div');
@@ -1323,6 +1332,20 @@
         h('ul', {class: 'plus-contacts'}, rows.map(([n, v, c]) => h('li', {}, h('div', {}, h('strong', {}, n), h('small', {}, c)), h('strong', {}, v ? '≈ ' + money(v) : '—')))),
         h('div', {class: 'plus-stats'}, h('div', {}, h('strong', {}, money(sure)), h('small', {}, tr('grant + deposit', 'מענק + פיקדון'))), h('div', {}, h('strong', {}, money(maybe)), h('small', {}, tr('possible if you work', 'אפשרי אם עובדים'))), h('div', {}, h('strong', {}, money(sure + maybe)), h('small', {}, tr('total, at most', 'סך הכול, לכל היותר')))),
         note(tr('Plus free public transport for 12 months and an arnona exemption for 4 months. This is an estimate, not a promise — the combined total is a theoretical ceiling that few receive in full, and the "possible if you work" part depends on actually working and meeting the conditions. Exact amounts are in your personal area.', 'ובנוסף נסיעות חינם 12 חודשים ופטור מארנונה ל-4 חודשים. זו הערכה ולא הבטחה — הסכום הכולל הוא תקרה תיאורטית שרק מעטים מקבלים במלואה, והחלק "אפשרי אם עובדים" מותנה בעבודה בפועל ובעמידה בתנאים. הסכומים המדויקים באזור האישי.'))));
+      // tie the money totals to the rest of the person's matched help (registry), so nothing stays hidden
+      try {
+        const M = window.TCBenefits ? window.TCBenefits.match() : null;
+        const skip = {discharge_grant: 1, personal_deposit: 1, tax_credit_points: 1, preferred_work: 1};
+        const more = M ? M.fits.filter(x => !skip[x.item.id]) : [];
+        const goalMore = more.filter(x => x.boost > 0);
+        if (more.length) {
+          const names = (goalMore.length ? goalMore : more).slice(0, 3).map(x => bnL(x.item.title));
+          wrap.append(h('section', {class: 'plus-card tot-more'},
+            h('h3', {}, tr('Beyond the money: ' + more.length + ' more benefits fit you', 'מעבר לכסף: עוד ' + more.length + ' הטבות מתאימות לך')),
+            h('p', {class: 'plus-soft'}, (goalMore.length ? tr('For your goals: ', 'למטרות שלך: ') : tr('For example: ', 'למשל: ')) + names.join(' · ')),
+            PAGES.matches ? btn(tr('See all of them', 'לראות את כולן'), () => showPage('matches'), 'plus-btn primary') : null));
+        }
+      } catch (_) {}
       const missed = [['tax', tr('Tax credit points, did you give form 101?', 'נקודות זיכוי, מסרת טופס 101?')], ['ravkav', tr('Free travel, is your Rav-Kav profile updated?', 'נסיעות חינם, עדכנת פרופיל ברב-קו?')],
         ['arnona', tr('Arnona exemption, did you ask the local authority?', 'פטור מארנונה, ביקשת ברשות המקומית?')], ['deposit', tr('Deposit, did you look at it in the personal area?', 'פיקדון, הצצת באזור האישי?')],
         ['btl', tr('National Insurance, is your status right?', 'ביטוח לאומי, המצב שלך תקין?')]].filter(([k]) => !(P.afterChecks || []).includes(k));
