@@ -1635,11 +1635,12 @@
         ['deadlines', 'calendar', tr('My dates', 'המועדים שלי'), tr('Personal timeline + calendar', 'ציר זמן אישי + יומן')],
         ['deposit', 'coins', tr('Deposit planner', 'מתכנן פיקדון'), tr('What to prepare for each use', 'מה להכין לכל מטרה')],
         ['grantplan', 'gift', tr('Grant planner', 'מתכנן מענק'), tr('Split it your way', 'לחלק בדרך שלך')],
+        ['budgetplan', 'calc', tr('Monthly budget', 'תקציב חודשי'), tr('Will the month balance?', 'האם החודש מתאזן?')],
         ['payslip', 'wallet', tr('My payslip', 'התלוש שלי'), tr('Line by line + tax points', 'שורה אחרי שורה + נקודות זיכוי')],
         ['taxcalc', 'calc', tr('Income-tax estimate', 'הערכת מס הכנסה'), tr('See how credit points lower your tax', 'איך נקודות הזיכוי מורידות מס')],
         ['total', 'bag', tr('Everything I may get', 'כל מה שאולי מגיע לי'), tr('One total + what you missed', 'סכום אחד + מה פספסת')]]],
       [tr('Arrangements and bureaucracy', 'סידורים ובירוקרטיה'), [
-        ['afterlist', 'check', tr('After-discharge list', 'רשימה אחרי השחרור'), tr('12 things, tick as you go', '12 דברים, מסמנים תוך כדי')],
+        ['afterlist', 'check', tr('After-discharge list', 'רשימה אחרי השחרור'), tr('What to arrange, tick as you go', 'מה לסדר, מסמנים תוך כדי')],
         ['contacts', 'person', tr('Phone numbers & places', 'טלפונים ומקומות'), tr('Call, save, navigate', 'חיוג, שמירה, ניווט')],
         ['explain', 'help', tr('Explain a letter', 'להסביר מכתב רשמי'), tr('Paste it, get plain words', 'מדביקים ומקבלים הסבר פשוט')],
         ['glossary', 'info', tr('Glossary & questions', 'מילון ושאלות'), tr('Bureaucracy in plain words', 'בירוקרטיה במילים פשוטות')],
@@ -1661,14 +1662,14 @@
         ['install', 'logo', tr('App on my phone', 'אפליקציה בטלפון'), tr('Home-screen icon', 'אייקון במסך הבית')]]]
     ];
     const TOOL_ICON = {interviewsim: 'talk', deadlines: 'calendar', deposit: 'piggy', grantplan: 'banknote', payslip: 'file', total: 'calc', afterlist: 'listcheck', contacts: 'phone', explain: 'file', glossary: 'book', letters: 'file', fieldquiz: 'compass', studypaths: 'cap', scholarships: 'award', psychometric: 'book', interviewprep: 'talk', apartment: 'building', insurance: 'shield', summary: 'flag', lost: 'heart', install: 'phone', budget: 'calc', links: 'linkic', start: 'map', prefcheck: 'briefcase', missing: 'listcheck', weekly: 'calendar', cv: 'file', coach: 'talk', action: 'flag'};
-    const TOOL_ILLU = {links: 'link', interviewsim: 'talk', cv: 'pen', deadlines: 'calendar', deposit: 'piggy', grantplan: 'banknote', payslip: 'receipt', taxcalc: 'calc', total: 'calc', afterlist: 'checklist', contacts: 'phone', explain: 'letter', glossary: 'book', letters: 'letter', fieldquiz: 'compass', studypaths: 'signpost', scholarships: 'cap', psychometric: 'pencil', interviewprep: 'talk', apartment: 'house', insurance: 'shield', summary: 'flag', lost: 'heart', install: 'phonecheck'};
+    const TOOL_ILLU = {links: 'link', budgetplan: 'wallet', interviewsim: 'talk', cv: 'pen', deadlines: 'calendar', deposit: 'piggy', grantplan: 'banknote', payslip: 'receipt', taxcalc: 'calc', total: 'calc', afterlist: 'checklist', contacts: 'phone', explain: 'letter', glossary: 'book', letters: 'letter', fieldquiz: 'compass', studypaths: 'signpost', scholarships: 'cap', psychometric: 'pencil', interviewprep: 'talk', apartment: 'house', insurance: 'shield', summary: 'flag', lost: 'heart', install: 'phonecheck'};
     const illu = (name, size, cls) => { const sp = h('span', {class: 'plus-illu ' + (cls || ''), 'aria-hidden': 'true'}); sp.innerHTML = window.MomentumIllu ? window.MomentumIllu(name, size) : ''; return sp; };
     function tools() {
       const wrap = h('div');
       // goal-driven recommendations first (synced from the questionnaire), then strengths-based.
-      const GOAL_TOOLS = {study: ['fieldquiz', 'studypaths', 'scholarships', 'psychometric'], bagrut_psy: ['psychometric', 'fieldquiz'], job: ['cv', 'interviewsim', 'fieldquiz'], fast_money: ['total'], big_trip: ['budgetplan'], business: ['budgetplan'], driving: ['total'], own_place: ['budgetplan', 'apartment'], money_order: ['budgetplan', 'total'], marriage: ['total'], rest: ['contacts'], unsure: ['fieldquiz']};
+      const GOAL_TOOLS = {study: ['scholarships', 'fieldquiz', 'studypaths', 'psychometric'], bagrut_psy: ['psychometric', 'studypaths'], job: ['cv', 'interviewsim', 'payslip'], fast_money: ['total', 'deadlines', 'payslip'], big_trip: ['grantplan', 'budgetplan'], business: ['deposit', 'budgetplan'], driving: ['deposit'], own_place: ['apartment', 'budgetplan'], money_order: ['budgetplan', 'total'], marriage: ['deposit', 'grantplan'], rest: ['lost', 'contacts'], unsure: ['fieldquiz', 'lost']};
       let goalTools = [], hasGoals = false;
-      try { const gp = window.TCProfile && window.TCProfile.get(); const gs = gp && gp.goals && gp.goals.selected || []; hasGoals = gs.length > 0; gs.forEach(g => (GOAL_TOOLS[g] || []).forEach(id => goalTools.push(id))); } catch (_) {}
+      try { const gp = window.TCProfile && window.TCProfile.get(); const gs = gp && gp.goals && gp.goals.selected || []; hasGoals = gs.length > 0; const lists = gs.map(g => (GOAL_TOOLS[g] || []).slice()); for (let r = 0; r < 4; r++) lists.forEach(L => { if (L[r]) goalTools.push(L[r]); }); /* interleave: each goal's best tool first */ } catch (_) {}
       const rec = window.MomentumProfile ? window.MomentumProfile.recommendedTools().filter(id => TOOL_ILLU[id] || id === 'cv' || id === 'interviewsim') : [];
       const allItems = GROUPS().flatMap(g => g[1]);
       const mergedIds = [...new Set([...goalTools, ...rec])];
