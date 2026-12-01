@@ -8,6 +8,8 @@
 
   window.MomentumTools = function (ctx) {
     const {h, btn, tr, he, icon, put, P, store, toast, saveAction, showPage, openTopic, KB, money, section, list} = ctx;
+    // the live page registry from companion-plus (filled after this factory returns, same object) — it is NOT a global
+    const PAGES = ctx.PAGES || {};
     const R = () => (KB && KB.data && KB.data.rights_and_benefits) || {};
     const HACHVANA = 'https://www.hachvana.mod.gov.il/';
     const ext = (label, url) => h('a', {class: 'plus-link', href: url, target: '_blank', rel: 'noopener'}, label + ' ↗');
