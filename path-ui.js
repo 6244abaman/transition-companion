@@ -226,13 +226,25 @@
     }
     function nextActionCard(p, m, label) {
       var meta = typeMeta(p.type) || {};
+      var openRoad = function () { openId = p.id; view = 'road'; paint(); };
+      // step position within the goal, for a quiet "step n of t" line
+      var pos = '';
+      try { var ms = p.milestones || [], idx = ms.findIndex(function (x) { return x.key === m.key; }); if (idx >= 0) pos = (U.stepOf || 'צעד {n} מתוך {t}').replace('{n}', idx + 1).replace('{t}', ms.length); } catch (e) {}
+      var actions = h('div', { class: 'tcp-hero-row' });
+      if (m.go) {
+        actions.append(btn((m.actionLabel || U.openTool), function () { openTool(m.go); }, 'plus-btn primary tcp-hero-go'));
+        actions.append(h('button', { type: 'button', class: 'tcp-hero-see', onclick: openRoad }, U.seeFullPath + ' ›'));
+      } else {
+        actions.append(btn(U.openNext, openRoad, 'plus-btn primary tcp-hero-go'));
+      }
       return h('div', { class: 'tcp-hero domain-' + (m.domain || 'life') },
-        h('span', { class: 'tcp-hero-eyebrow' }, label),
+        h('div', { class: 'tcp-hero-eyebrow-row' },
+          h('span', { class: 'tcp-hero-eyebrow' }, label),
+          h('span', { class: 'tcp-hero-chip' }, (meta.label || ''))),
         h('b', { class: 'tcp-hero-t' }, m.title),
-        h('span', { class: 'tcp-hero-meta' }, (meta.label || '') + ' · ' + fmtDay(m.date)),
-        h('div', { class: 'tcp-hero-row' },
-          m.go ? btn((m.actionLabel || U.openTool), function () { openTool(m.go); }, 'plus-btn primary tcp-hero-go') : btn(U.openNext, function () { openId = p.id; view = 'road'; paint(); }, 'plus-btn primary tcp-hero-go'),
-          btn(U.openNext, function () { openId = p.id; view = 'road'; paint(); }, 'plus-btn tcp-hero-open')));
+        m.detail ? h('p', { class: 'tcp-hero-d' }, m.detail) : null,
+        h('span', { class: 'tcp-hero-meta' }, (pos ? pos + ' · ' : '') + fmtDay(m.date)),
+        actions);
     }
     function pathCard(p) {
       var meta = typeMeta(p.type) || {}, pr = L.progress(p), next = L.nextMilestone(p);

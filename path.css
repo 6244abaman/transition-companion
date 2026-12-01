@@ -370,3 +370,17 @@ html[data-theme="dark"] .split-grant .tcp-split-amt { color: #a7c988; }
 
 /* empty-state: a touch more presence */
 .tcp-empty .tcp-lead { max-width: 30rem; }
+
+/* ---------- next-action hero, redesigned ---------- */
+.tcp-hero-eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tcp-hero-chip { font-size: .7rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--tcp-amber) 16%, var(--tcp-surface)); color: var(--tcp-amber-ink); white-space: nowrap; }
+html[data-theme="dark"] .tcp-hero-chip { background: rgba(255,122,77,.18); color: var(--tcp-amber-2); }
+.tcp-hero-d { margin: 2px 0 0; font-size: .92rem; line-height: 1.5; color: var(--ink-2, #5b6560);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tcp-hero-row { align-items: center; }
+.tcp-hero-go { flex: 1 1 auto; min-height: 48px; font-size: 1rem; border-radius: 13px; }
+.tcp-hero-see { flex: 0 0 auto; background: none; border: 0; font: inherit; font-weight: 750; cursor: pointer;
+  color: var(--tcp-amber-ink); padding: 10px 6px; }
+html[data-theme="dark"] .tcp-hero-see { color: var(--tcp-amber-2); }
+.tcp-hero-see:active { opacity: .6; }

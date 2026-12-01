@@ -63,7 +63,9 @@
     buildNow: 'מעולה, בנה את המסלול',
     // roadmap
     nextAction: 'הצעד הבא שלך',
-    openNext: 'בוא נתקדם',
+    openNext: 'פתיחת המסלול',
+    seeFullPath: 'כל המסלול',
+    stepOf: 'צעד {n} מתוך {t}',
     planLine: 'כשנהיה קשה:',
     done: 'בוצע',
     markDone: 'סמן כבוצע',
