@@ -84,3 +84,26 @@ Sources: https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Page
 https://llp.kidum.com/misbit
 https://www.nite.org.il/other-tests/amirnet/?lang=en
 https://www.nite.org.il/news/notice-081026/?lang=en
+
+
+## Recheck: 1 December 2026
+
+Momentum program, interview and degree-choice sources reread; public wording
+unchanged and December workshop eligibility discrepancy remains for editors.
+No new Momentum program claims approved or published.
+
+Original providers compared: https://moshalprogram.org.il/candidates/ lists
+10 September 2026 as its dated application end; no new intake verified.
+https://www.latet.org.il/scholarship-latet-youth/ has its own award/hour tracks;
+do not attribute these to Moshal. Neither has an existing dedicated feed card.
+No periphery 45/46 dedicated card was present to modify.
+
+Public benefits now restore verified rent and Mashpiim, correct the grant
+advance to the Ministry's current 14–30 days, retire November 30 Achim, and
+record the announced February 23–25 conference dates without inventing hours.
+Hagymnasia December 21 cohort added with conflicting Zoom finish times flagged;
+January 10 sold-out cohort excluded. Tax PDF returned 403; detailed Ministry
+credit timing and supplemental Form 101 route read, but old checkedAt retained.
+
+המלצה לעורכים: יש להפריד בין תנאי מלגת לתת לתוכנית מושל ולוודא מחזור
+הרשמה עדכני; אין לפרסם את מחזור מושל 2026 שכבר נסגר כהצעה פתוחה.
