@@ -72,63 +72,63 @@ const api = window.MomentumPath(ctx);
 assert.equal(typeof api.pages.path, 'function', 'factory exposes pages.path');
 
 let root;
-step('empty state renders', () => { localStorage._d = {}; root = api.pages.path(); assert.ok(find(root, '.pa-empty'), 'empty screen present'); });
-step('CTA opens the goal picker', () => { const cta = find(root, '.pa-primary'); cta.click(); assert.ok(find(root, '.pa-types'), 'type grid present'); });
+step('empty state renders', () => { localStorage._d = {}; root = api.pages.path(); assert.ok(find(root, '.tcp-empty'), 'empty screen present'); });
+step('CTA opens the goal picker', () => { const cta = find(root, '.tcp-primary'); cta.click(); assert.ok(find(root, '.tcp-types'), 'type grid present'); });
 step('selecting one goal reveals Continue; continuing opens the quiz', () => {
-  const t = find(root, '.pa-type'); t.click(); assert.ok(t.classList.contains('on'), 'type toggles selected');
-  const cont = find(root, '.pa-foot'); assert.ok(cont && !cont.hidden, 'continue footer shows');
-  find(cont, '.pa-primary').click();
-  assert.ok(find(root, '.pa-cards'), 'quiz option groups present');
+  const t = find(root, '.tcp-type'); t.click(); assert.ok(t.classList.contains('tcp-on'), 'type toggles selected');
+  const cont = find(root, '.tcp-foot'); assert.ok(cont && !cont.hidden, 'continue footer shows');
+  find(cont, '.tcp-primary').click();
+  assert.ok(find(root, '.tcp-cards'), 'quiz option groups present');
 });
 step('an "I don\'t know" option reveals in-app help tools', () => {
-  const groups = []; collect(root, '.pa-cards', groups);
+  const groups = []; collect(root, '.tcp-cards', groups);
   // degree/job first question has a help option; click the last option of the first group
-  const first = groups[0]; const opts = first.children.filter(c => c.classList && c.classList.contains('pa-opt'));
+  const first = groups[0]; const opts = first.children.filter(c => c.classList && c.classList.contains('tcp-opt'));
   if (opts.length) opts[opts.length - 1].click();
   // help box may or may not show depending on type order; just assert no throw and move on
 });
 step('answering single-choice groups then Next opens the suggestion', () => {
-  const groups = []; collect(root, '.pa-cards', groups);
-  groups.forEach(g => { const first = g.children.find(c => c.classList.contains('pa-opt')); if (first) first.click(); });
+  const groups = []; collect(root, '.tcp-cards', groups);
+  groups.forEach(g => { const first = g.children.find(c => c.classList.contains('tcp-opt')); if (first) first.click(); });
   const next = byText(root, 'הבא'); assert.ok(next, 'Next button present'); next.click();
-  assert.ok(find(root, '.pa-propose'), 'proposal card present');
-  assert.ok(find(root, '.pa-pace'), 'pace selector present');
+  assert.ok(find(root, '.tcp-propose'), 'proposal card present');
+  assert.ok(find(root, '.tcp-pace'), 'pace selector present');
 });
 step('changing pace re-renders the proposal', () => {
-  const paceOpts = []; collect(root, '.pa-pace-opt', paceOpts); assert.ok(paceOpts.length >= 2);
-  paceOpts[0].click(); assert.ok(find(root, '.pa-propose'), 'still on suggestion after pace change');
+  const paceOpts = []; collect(root, '.tcp-pace-opt', paceOpts); assert.ok(paceOpts.length >= 2);
+  paceOpts[0].click(); assert.ok(find(root, '.tcp-propose'), 'still on suggestion after pace change');
 });
 step('toggling an exact deadline shows the date input', () => {
-  const t = find(root, '.pa-deadline-toggle'); t.click();
-  assert.ok(find(root, '.pa-date'), 'date input appears'); t.click && find(root, '.pa-deadline-toggle').click();
+  const t = find(root, '.tcp-deadline-toggle'); t.click();
+  assert.ok(find(root, '.tcp-date'), 'date input appears'); t.click && find(root, '.tcp-deadline-toggle').click();
 });
 step('building creates the roadmap', () => {
   const build = byText(root, 'בנה'); assert.ok(build, 'build button present'); build.click();
-  assert.ok(find(root, '.pa-road') && find(root, '.pa-tl'), 'roadmap timeline present');
-  assert.ok(find(root, '.pa-hero'), 'next-action hero present');
+  assert.ok(find(root, '.tcp-road') && find(root, '.tcp-tl'), 'roadmap timeline present');
+  assert.ok(find(root, '.tcp-hero'), 'next-action hero present');
 });
 step('a path was stored', () => { assert.equal(window.TCPath.list().length, 1, 'one path saved'); });
-step('a step opens its tool (go action) without throwing', () => { const go = find(root, '.pa-step-go'); if (go) go.click(); });
-step('toggling a milestone node does not throw', () => { const node = find(root, '.pa-node'); node.click(); });
-step('home shows the next-action hero and the path card', () => { root = api.pages.path(); assert.ok(find(root, '.pa-card'), 'path card present'); assert.ok(find(root, '.pa-hero'), 'home next-action hero present'); });
+step('a step opens its tool (go action) without throwing', () => { const go = find(root, '.tcp-step-go'); if (go) go.click(); });
+step('toggling a milestone node does not throw', () => { const node = find(root, '.tcp-node'); node.click(); });
+step('home shows the next-action hero and the path card', () => { root = api.pages.path(); assert.ok(find(root, '.tcp-card'), 'path card present'); assert.ok(find(root, '.tcp-hero'), 'home next-action hero present'); });
 step('selecting several goals at once builds them all', () => {
-  find(root, '.pa-add').click();                 // home → picker
-  const types = []; collect(root, '.pa-type', types); assert.ok(types.length >= 2);
+  find(root, '.tcp-add').click();                 // home → picker
+  const types = []; collect(root, '.tcp-type', types); assert.ok(types.length >= 2);
   types[0].click(); types[1].click();            // pick two goals
   byText(root, 'המשך').click();                  // continue → shared setup
-  assert.ok(find(root, '.pa-chosen'), 'multi setup shows the chosen goals');
-  const groups = []; collect(root, '.pa-cards', groups); groups.forEach(g => { const f = g.children.find(c => c.classList.contains('pa-opt')); if (f) f.click(); });
+  assert.ok(find(root, '.tcp-chosen'), 'multi setup shows the chosen goals');
+  const groups = []; collect(root, '.tcp-cards', groups); groups.forEach(g => { const f = g.children.find(c => c.classList.contains('tcp-opt')); if (f) f.click(); });
   byText(root, 'בנה').click();                    // build all
   assert.equal(window.TCPath.list().length, 3, 'two more goals added (1 single + 2 multi)');
 });
 
 step('with several goals, the integrated journey renders', () => {
   root = api.pages.path();                 // home with 3 paths
-  const cta = find(root, '.pa-combined-cta'); assert.ok(cta, 'combined journey CTA shown');
+  const cta = find(root, '.tcp-combined-cta'); assert.ok(cta, 'combined journey CTA shown');
   cta.click();
-  assert.ok(find(root, '.pa-legend'), 'goal legend present');
-  assert.ok(find(root, '.pa-tl'), 'merged timeline present');
-  assert.ok(find(root, '.pa-trail'), 'combined trail present');
+  assert.ok(find(root, '.tcp-legend'), 'goal legend present');
+  assert.ok(find(root, '.tcp-tl'), 'merged timeline present');
+  assert.ok(find(root, '.tcp-trail'), 'combined trail present');
 });
 
 step('sign-up goals pre-select recommendations and greet by name', () => {
@@ -136,13 +136,13 @@ step('sign-up goals pre-select recommendations and greet by name', () => {
   localStorage._d = {};                 // fresh: no paths yet
   const api2 = window.MomentumPath(ctx);
   let r2 = api2.pages.path();
-  find(r2, '.pa-primary').click();       // empty → picker (startPick pre-selects)
-  const recBadges = []; collect(r2, '.pa-type-rec', recBadges);
+  find(r2, '.tcp-primary').click();       // empty → picker (startPick pre-selects)
+  const recBadges = []; collect(r2, '.tcp-type-rec', recBadges);
   assert.ok(recBadges.length >= 2, 'recommended badges shown for sign-up goals');
-  const selected = []; collect(r2, '.pa-type', selected);
-  assert.ok(selected.some(t => t.classList.contains('on')), 'recommended goals pre-selected');
-  assert.ok(find(r2, '.pa-signup-note'), 'sign-up note shown');
-  const title = find(r2, '.pa-title');
+  const selected = []; collect(r2, '.tcp-type', selected);
+  assert.ok(selected.some(t => t.classList.contains('tcp-on')), 'recommended goals pre-selected');
+  assert.ok(find(r2, '.tcp-signup-note'), 'sign-up note shown');
+  const title = find(r2, '.tcp-title');
   assert.ok(deepText(title).includes('דני'), 'greets by first name');
   delete window.TCProfile;
 });
@@ -150,17 +150,17 @@ step('sign-up goals pre-select recommendations and greet by name', () => {
 step('money-split page renders a plan from the profile estimate', () => {
   window.TCProfile = { get: () => ({ goals: { selected: ['study'] }, me: { name: 'דני' } }), derived: () => ({ estimate: { grant: 22000, deposit: 28000 } }) };
   const r3 = api.pages.moneysplit();
-  assert.ok(find(r3, '.pa-pots'), 'two money pots shown');
-  assert.ok(find(r3, '.pa-splitplan'), 'suggested split shown');
-  assert.ok(find(r3, '.pa-approved-list'), 'approved purposes listed');
-  const rows = []; collect(r3, '.pa-splitrow', rows);
+  assert.ok(find(r3, '.tcp-pots'), 'two money pots shown');
+  assert.ok(find(r3, '.tcp-splitplan'), 'suggested split shown');
+  assert.ok(find(r3, '.tcp-approved-list'), 'approved purposes listed');
+  const rows = []; collect(r3, '.tcp-splitrow', rows);
   assert.ok(rows.length >= 2, 'grant + deposit split rows');
   delete window.TCProfile;
 });
 step('money card appears on the path home', () => {
   localStorage._d = {}; delete window.TCProfile;
   const r4 = api.pages.path();
-  assert.ok(find(r4, '.pa-money-card'), 'money card on home');
+  assert.ok(find(r4, '.tcp-money-card'), 'money card on home');
 });
 
 if (failed) { console.error('\nSMOKE FAILED: ' + failed + ' step(s)'); process.exit(1); }

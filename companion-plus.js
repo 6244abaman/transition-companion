@@ -233,7 +233,8 @@
     const sameRefresh = !push && pageStack[pageStack.length - 1] === id && !page.hidden;
     if (!sameRefresh) ST('page', id);
     const wasSheet = !page.hidden && page.classList.contains('plus-sheet');
-    const asSheet = id !== 'onboarding' && !reduceSheet() && (wasSheet || (page.hidden && hub && !hub.hidden));
+    const FULLSCREEN_PAGES = ['onboarding', 'path', 'moneysplit'];
+    const asSheet = FULLSCREEN_PAGES.indexOf(id) < 0 && !reduceSheet() && (wasSheet || (page.hidden && hub && !hub.hidden));
     const keepY = sameRefresh ? (asSheet ? page.scrollTop : (document.scrollingElement || document.documentElement).scrollTop) : 0;
     if (push && pageStack[pageStack.length - 1] !== id) pageStack.push(id);
     if (asSheet) { ['welcome', 'chat', 'composer'].forEach(k => { if ($(k)) $(k).hidden = true; }); hub.inert = true; }

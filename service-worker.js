@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v137-accuracy";
+const CACHE = "tc-v138-namespace";
 const APP_FILES = [
   "./",
   "./index.html",
