@@ -1508,10 +1508,18 @@
           [tr('Full simulations each week and reviewing mistakes', 'סימולציות מלאות כל שבוע ולמידה מטעויות'), 0.9],
           [tr('Last week: rest, light review, logistics', 'שבוע אחרון: מנוחה, חזרה קלה, סידורים'), 1]
         ];
+        const now = new Date();
+        if (T < now) { out.append(note(tr('That date has passed. Pick your next test date — registration is on the NITE site.', 'התאריך הזה כבר עבר. בחר את מועד המבחן הבא — ההרשמה באתר מאל"ו.'))); return; }
+        // turn the stage weights into real dates between today and the test (first stage: the first week)
+        const span = T - now, fmtD = x => x.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'numeric'});
+        const byDate = (f, idx) => idx === 0 ? new Date(Math.min(now.getTime() + 7 * 864e5, T.getTime())) : idx === plan.length - 1 ? T : new Date(now.getTime() + span * f);
+        const short = weeks < 6;
         out.append(section(tr(weeks + ' weeks to the test', weeks + ' שבועות עד המבחן'),
-          h('ol', {class: 'plus-list'}, plan.map(([t]) => h('li', {}, t))),
+          short ? h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + tr('That\'s a short runway. Focus on full simulations and your weakest chapter — or consider the next test date.', 'זה זמן קצר. כדאי להתמקד בסימולציות מלאות ובפרק החלש — או לשקול את המועד הבא.')) : null,
+          h('ol', {class: 'plus-list'}, plan.map(([t, f], idx) => h('li', {}, t, h('small', {class: 'plus-muted'}, ' · ' + (idx === plan.length - 1 ? tr('test day ', 'יום המבחן ') : tr('by ', 'עד ')) + fmtD(byDate(f, idx)))))),
           note(tr('Many people prepare about 2–4 months. Psychometric prep can be paid from the deposit.', 'הרבה מתכוננים בערך 2–4 חודשים. אפשר לממן הכנה לפסיכומטרי מהפיקדון.')),
-          h('div', {class: 'plus-row'}, btn(tr('Test date to calendar', 'תאריך המבחן ליומן'), () => download('psychometric.ics', 'text/calendar', ics([{id: 'psy', date: T, title: tr('Psychometric test', 'מבחן פסיכומטרי'), text: tr('Good luck!', 'בהצלחה!')}])), 'plus-btn primary'),
+          h('div', {class: 'plus-row'}, btn(tr('Plan + test date to calendar', 'התוכנית ותאריך המבחן ליומן'), () => download('psychometric.ics', 'text/calendar', ics(plan.slice(0, -1).map(([t, f], idx) => ({id: 'psy-' + idx, date: byDate(f, idx), title: tr('Psychometric prep: ', 'הכנה לפסיכומטרי: ') + t, text: tr('Stage ' + (idx + 1) + ' of your plan', 'שלב ' + (idx + 1) + ' בתוכנית שלך')}))
+              .concat([{id: 'psy', date: T, title: tr('Psychometric test', 'מבחן פסיכומטרי'), text: tr('Good luck!', 'בהצלחה!')}]))), 'plus-btn primary'),
             btn(tr('Deposit planner', 'מתכנן פיקדון'), () => { P.depositGoal = 'studies'; store(); showPage('deposit'); }, 'plus-link'))));
       };
       input.addEventListener('change', () => { P.psyDate = input.value; store(); paint(); });
@@ -1677,6 +1685,7 @@
     }
 
     try { window.MomentumDeadlineItems = deadlineItems; } catch (_) {}
+    try { window.MomentumTodoLeft = () => { const L = myTodo(); return L.filter(t => !(P.afterChecks || []).includes(t[0])).length; }; } catch (_) {}
     /* scholarships whose window closes soon (for the home tip) — soonest first */
     try { window.MomentumSchClosing = (maxDays) => SCH().map(x => { const e = schEnd(x.when); return e ? {name: x.name, days: Math.ceil((e - new Date()) / 864e5)} : null; })
       .filter(x => x && x.days >= 0 && x.days <= (maxDays || 30)).sort((a, b) => a.days - b.days); } catch (_) {} /* E6: let the pre-discharge card reuse the real deadline list */

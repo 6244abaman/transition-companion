@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v194-personal-checklist";
+const CACHE = "tc-v195-psychometric-plan";
 const APP_FILES = [
   "./",
   "./index.html",

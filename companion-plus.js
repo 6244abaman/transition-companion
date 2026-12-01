@@ -695,7 +695,7 @@
     const dayHi = tr('It\'s ' + dayName + ' — ', he() ? 'יום ' + dayName + ' — ' : '');
     const goalsSet = p && (p.goals.selected || []).length;
     if (!goalsSet && PAGES.guided) add('setgoals', dayHi + tr('you haven\'t told me your goals yet. A minute, and I\'ll tailor everything to you.', 'עדיין לא סיפרת לי מה המטרות שלך. דקה, ואתאים לך הכל אישית.'), 'guided');
-    if (PAGES.afterlist && done.length > 0 && done.length < 12) add('checklist', dayHi + tr('you still have items left on your after-discharge list.', 'עדיין נשארו לך דברים ברשימה אחרי השחרור.'), 'afterlist');
+    if (PAGES.afterlist && done.length > 0 && (window.MomentumTodoLeft ? window.MomentumTodoLeft() > 0 : done.length < 12)) add('checklist', dayHi + tr('you still have items left on your after-discharge list.', 'עדיין נשארו לך דברים ברשימה אחרי השחרור.'), 'afterlist');
     if (goalsSet && (p.goals.selected || []).includes('job') && PAGES.cv) { let hasCv = false; try { const j = window.MomentumJourney && window.MomentumJourney.read(); hasCv = j && j.cvs && j.cvs.length > 0; } catch (_) {} if (!hasCv) add('cv', dayHi + tr('you want work but haven\'t started a CV yet — let\'s build one.', 'רצית עבודה אבל עדיין לא התחלת קורות חיים — בוא נבנה.'), 'cv'); }
     if (!cands.length) return null;
     // most relevant first; skip one dismissed today
@@ -791,7 +791,7 @@
     const slim = slimRow;
     const shortcuts = h('div', {class: 'plus-slim-list', role: 'list'},
       est ? est : null,
-      PAGES.afterlist && (P.afterChecks || []).length < 12 ? slim('checklist', tr('After-discharge checklist', 'הרשימה אחרי השחרור'), tr((P.afterChecks || []).length + ' of 12 done, tick as you go', (P.afterChecks || []).length + ' מתוך 12 בוצעו, מסמנים תוך כדי'), () => showPage('afterlist')) : null,
+      PAGES.afterlist && (window.MomentumTodoLeft ? window.MomentumTodoLeft() > 0 : (P.afterChecks || []).length < 12) ? slim('checklist', tr('After-discharge checklist', 'הרשימה אחרי השחרור'), tr((P.afterChecks || []).length + ' of 12 done, tick as you go', (P.afterChecks || []).length + ' מתוך 12 בוצעו, מסמנים תוך כדי'), () => showPage('afterlist')) : null,
       (() => { let n = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); n = a && a.answers ? Object.values(a.answers).filter(x => x && typeof x.rating === 'number').length : 0; } catch (_) {}
         return slim('award', n ? tr('My strengths from service', 'החוזקות שלי מהשירות') : tr('What did the army teach you?', 'מה הצבא לימד אותך?'), n ? tr(n + ' skills rated, see results and CV lines', n + ' כישורים דורגו, תוצאות ושורות לקורות חיים') : tr('5-minute skills check, turns service into CV lines', 'שאלון כישורים של 5 דקות, הופך את השירות לשורות בקורות חיים'), () => { location.href = './skills-business.html?lang=' + S.lang; }, 'plus-skills-row'); })(),
       PAGES.cv ? slim('pen', tr('Build my CV', 'בנה קורות חיים'), tr('Guided, with a clean PDF', 'מודרך, עם PDF נקי'), () => showPage('cv'), 'plus-cv-row') : null,
