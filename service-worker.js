@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v175-sweep3-matches-fix";
+const CACHE = "tc-v176-registry-grow-verify";
 const APP_FILES = [
   "./",
   "./index.html",
