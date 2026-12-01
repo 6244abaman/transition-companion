@@ -438,8 +438,7 @@
         st.ai ? null : focus.length ? h('div', {class: 'plus-card'}, h('strong', {}, tr('Your focus for next time', 'על מה לעבוד בפעם הבאה')), h('ul', {class: 'plus-list'}, focus.map(f => h('li', {}, f)))) : h('div', {class: 'plus-card'}, h('strong', {}, tr('Excellent, no repeating mistakes.', 'מצוין, אין טעויות שחוזרות על עצמן.'))),
         best && best.a ? h('div', {class: 'plus-card'}, h('strong', {}, tr('Your strongest answer', 'התשובה הכי חזקה שלך')), h('p', {class: 'plus-muted'}, best.q), h('p', {}, best.ai && best.ai.better ? clean(best.ai.better, 1200) : best.a),
           btn(tr('Save to my CV draft', 'לשמור לטיוטת קורות החיים'), () => saveToCv(best.ai && best.ai.better ? clean(best.ai.better, 1200) : best.a), 'plus-link')) : null,
-        btn(tr('✓ Done — to the home screen', '✓ סיימתי — למסך הבית'), () => { try { (ctx.goHome || (() => {}))(); } catch (_) {} }, 'plus-btn primary gd-save-big'),
-        h('div', {class: 'plus-row'}, btn(tr('Another interview', 'ראיון נוסף'), () => { st = null; paint(); }, 'plus-btn'), PAGES_CV() ? btn(tr('Open my CV', 'לפתוח את קורות החיים'), () => showPage('cv'), 'plus-btn') : null)];
+        h('div', {class: 'plus-row'}, btn(tr('Another interview', 'ראיון נוסף'), () => { st = null; paint(); }, 'plus-btn primary'), PAGES_CV() ? btn(tr('Open my CV', 'לפתוח את קורות החיים'), () => showPage('cv'), 'plus-btn') : null)];
     }
     const PAGES_CV = () => true;
     let lastView = '';

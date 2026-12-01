@@ -1064,7 +1064,6 @@
             btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-btn'),
             h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, tr('Strengths questionnaire', 'שאלון הכישורים'))),
           note(tr('A starting point, not a verdict — exact entry requirements change by institution and year, so check each track directly. A youth-centre adviser can go deeper.', 'נקודת התחלה, לא קביעה — תנאי הקבלה המדויקים משתנים לפי מוסד ושנה, אז בדוק כל מסלול ישירות. יועץ במרכז צעירים יכול להעמיק.')),
-          btn(tr('✓ Done — to the home screen', '✓ סיימתי — למסך הבית'), () => { try { const top = res.items[0] && res.items[0][0]; if (top) { P.planTasks = Array.isArray(P.planTasks) ? P.planTasks : []; const k = 'fieldquiz:' + top; if (!P.planTasks.some(t => t.key === k)) P.planTasks.push({key: k, title: tr('Check study paths in: ', 'לבדוק מסלולי לימוד ב: ') + top, desc: tr('From the "which field fits me" quiz', 'מתוך שאלון "איזה תחום מתאים לי"'), page: 'studypaths', href: '', topic: '', seed: '', done: false}); store(); } } catch (_) {} toast(tr('Saved ✓ It is in "My tasks" on the home screen', 'נשמר ✓ זה מחכה ב"המשימות שלי" במסך הבית')); (ctx.goHome || (() => {}))(); }, 'plus-btn primary gd-save-big'),
           h('div', {class: 'plus-row'}, btn(tr('Start over', 'להתחיל מחדש'), () => { Object.assign(st, {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: ''}); paint(); }, 'plus-link'),
             P.infoOnly ? null : btn(tr('Talk it through', 'לדבר על זה עם המלווה'), () => openTopic('career', tr('A quiz suggested studying: ', 'שאלון הציע לי ללמוד: ') + res.items.map(x => x[0]).join(', ') + tr('. Help me think it through.', '. תעזור לי לחשוב על זה.')), 'plus-btn'))));
       };
@@ -1678,6 +1677,9 @@
       function finishRow(cards, where) {
         const go = btn(tr('✓ Save and continue to the home screen', '✓ לשמור ולהמשיך למסך הבית'), () => {
           savePlanNow(); planToTasks(cards); saveSt();
+          // end of the sign-up flow (questionnaire → guidance): land on Home and run the opening explanations
+          // of the site once — even if the app was closed in the middle of the guidance
+          try { const MP = window.MomentumPlus; if (MP && MP.armTour && (!MP.signupTourPending || MP.signupTourPending())) MP.armTour(true); } catch (_) {}
           toast(tr('Saved ✓ Your tasks are waiting on the home screen', 'נשמר ✓ המשימות שלך מחכות במסך הבית'));
           try { if (window.MomentumPlus && window.MomentumPlus.goHome) window.MomentumPlus.goHome(); } catch (_) {}
         }, 'plus-btn primary gd-save-big');

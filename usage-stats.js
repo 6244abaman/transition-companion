@@ -248,13 +248,17 @@
     if (!enabled || consent()) return;
     let P = null; try { P = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); } catch (_) {}
     if (!P || !P.onboarded) return;
+    // never in the same visit as signing up (questionnaire → guidance → site tour) — that visit is busy enough;
+    // the question waits for the next visit
+    try { if (sessionStorage.getItem('mp-signup-session')) return; } catch (_) {}
     const hub = document.getElementById('companionHomeHub');
     const busy = !hub || hub.hidden || document.querySelector('dialog[open]') || document.documentElement.classList.contains('mp-onb')
-      || document.documentElement.classList.contains('mp-sheet-open') || document.documentElement.classList.contains('mp-booting');
+      || document.documentElement.classList.contains('mp-sheet-open') || document.documentElement.classList.contains('mp-booting')
+      || (window.MomentumPlus && window.MomentumPlus.tourBusy && window.MomentumPlus.tourBusy());
     if (busy) {
       // While onboarding or the splash is still open, keep checking without spending the retry budget,
       // so the ask still appears once the user reaches Home, even if onboarding took over two minutes.
-      const stillOnboarding = document.documentElement.classList.contains('mp-onb') || document.documentElement.classList.contains('mp-booting');
+      const stillOnboarding = document.documentElement.classList.contains('mp-onb') || document.documentElement.classList.contains('mp-booting') || !!(window.MomentumPlus && window.MomentumPlus.tourBusy && window.MomentumPlus.tourBusy());
       if (stillOnboarding) { setTimeout(maybeAsk, 20000); return; }
       if ((maybeAsk.tries = (maybeAsk.tries || 0) + 1) < 12) setTimeout(maybeAsk, 20000);
       return;

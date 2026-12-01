@@ -2236,6 +2236,7 @@
     if (!(hub && !hub.hidden && page.hidden)) return;
     wizardJustFinished = false; // consume: one attempt per completion
     const full = autoTourFull; autoTourFull = false;
+    if (full) { P.signupTourDone = true; store(); }
     setTimeout(() => { try { full ? Guide.startFull() : Guide.startAuto(); } catch (_) {} }, 400);
   }
 
@@ -2314,13 +2315,13 @@
     if (!text) throw new Error(tr('No reply', 'לא התקבלה תשובה'));
     return text;
   }
-  const TOOL_CTX = {goHome, h, btn, tr, he, icon, illu, put, P, store, toast, saveAction, showPage, openTopic, KB, money, section, list, askButton, aiText, Journey, goChat, todayStr, PAGES};
+  const TOOL_CTX = {h, btn, tr, he, icon, illu, put, P, store, toast, saveAction, showPage, openTopic, KB, money, section, list, askButton, aiText, Journey, goChat, todayStr, PAGES};
   [window.MomentumTools, window.MomentumCV, window.MomentumInterview, window.MomentumProfileUI, window.MomentumGuided, window.MomentumPath, window.MomentumOnboarding, window.MomentumVault].forEach(factory => {  // onboarding-signup: MomentumOnboarding last so its PAGES.onboarding overrides the old wizard
     if (typeof factory !== 'function') return;
     try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); if (factory === window.MomentumTools && T && typeof T.aiScholarships === 'function') toolsAPI = T; }
     catch (e) { console.warn('tools', e); }
   });
-  window.MomentumPlus = {promptContext, showPage, goHome, goChat, prefs: () => ({...P}), renderHome, armTour};
+  window.MomentumPlus = {promptContext, showPage, goHome, goChat, prefs: () => ({...P}), renderHome, armTour, signupTourPending: () => !P.signupTourDone, tourBusy: () => { try { return Guide.isActive() || wizardJustFinished; } catch (_) { return false; } }};
   new MutationObserver(paintAll).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   new MutationObserver(() => { if (!hub.hidden) { hidePage(); if (performance.now() - lastHomeRender > 120) renderHome(); setNav('home'); } }).observe(hub, {attributes: true, attributeFilter: ['hidden']});
   if ($('chat')) new MutationObserver(() => { if (!$('chat').hidden) { setNav('chat'); decorateTurns(); paintChatHead(); paintSavePill(); paintTools(); } }).observe($('chat'), {attributes: true, attributeFilter: ['hidden']});

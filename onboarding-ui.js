@@ -491,6 +491,7 @@ window.MomentumOnboarding = function (ctx) {
     commit('q12');
     Prof.patch({ 'onboarding.status': 'done', 'onboarding.completedAt': todayISO() });
     try { Prof.set('goals.setAt', todayISO()); } catch (e) {}
+    try { sessionStorage.setItem('mp-signup-session', '1'); } catch (e) {}
     createJourneyRecords();
     try { if (ctx.toast) ctx.toast(profile().me.name ? Copy.done.savedName.replace('{name}', profile().me.name) : Copy.done.saved); } catch (e) {}
     refreshHome();
