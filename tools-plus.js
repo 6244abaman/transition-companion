@@ -1559,8 +1559,18 @@
     }
     function taxcalc() {
       const wrap = h('div');
-      let points = 2.25; // base for every resident
-      try { const e = P.service && P.monthsServed && KB ? KB.estimate(P.service, P.monthsServed, P.gender) : null; if (e && e.points && e.points[0]) points = Math.max(points, e.points[0]); } catch (_) {}
+      // resident points (2.25; women +0.5) PLUS discharge points (1–2, for 36 months from discharge) — they add up
+      const base = P.gender === 'f' ? 2.75 : 2.25;
+      let extra = 0, extraNote = '';
+      try {
+        const e = P.service && P.monthsServed && KB ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
+        const D = /^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null;
+        const within = D ? new Date() < addMonths(D, 36) : true; // unknown date: assume recent (that's who uses this)
+        if (e && e.points && within) extra = Math.max(e.points[0], e.points[1]);
+        if (extra && !D) extraNote = tr(' (assuming you were discharged in the last 3 years)', ' (בהנחה שהשתחררת ב-3 השנים האחרונות)');
+      } catch (_) {}
+      const points = base + extra;
+      const pointsWhy = h('p', {class: 'plus-muted'}, tr('Resident: ' + base + (P.gender ? '' : ' (2.75 for women)') + (extra ? ' + discharge: ' + extra : '') + ' = ' + points, 'תושב/ת: ' + base + (P.gender ? '' : ' (לאישה 2.75)') + (extra ? ' + שחרור: ' + extra : '') + ' = ' + points) + extraNote);
       const salaryIn = h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: tr('e.g. 9000', 'למשל 9000'), 'aria-label': tr('Monthly gross salary', 'שכר ברוטו חודשי'), value: P.taxGross || ''});
       const ptsIn = h('input', {type: 'number', inputmode: 'decimal', min: '0', step: '0.25', 'aria-label': tr('Credit points', 'נקודות זיכוי'), value: String(points)});
       const out = h('div', {'aria-live': 'polite'});
@@ -1581,7 +1591,7 @@
       put(wrap, section(tr('Income-tax estimate (2026)', 'הערכת מס הכנסה (2026)'),
         note(tr('Discharged soldiers get extra credit points for 36 months — but only if you give form 101 at work. Each point lowers your tax.', 'למשוחררים יש נקודות זיכוי נוספות ל-36 חודשים — רק אם מוסרים טופס 101 בעבודה. כל נקודה מורידה מס.')),
         h('label', {class: 'plus-field'}, tr('Monthly gross salary (₪)', 'שכר ברוטו חודשי (₪)'), salaryIn),
-        h('label', {class: 'plus-field'}, tr('Your credit points', 'נקודות הזיכוי שלך'), ptsIn),
+        h('label', {class: 'plus-field'}, tr('Your credit points', 'נקודות הזיכוי שלך'), ptsIn), pointsWhy,
         out,
         h('div', {class: 'plus-row'}, ext(tr('Full net calculator (Kol Zchut)', 'מחשבון נטו מלא (כל זכות)'), 'https://www.kolzchut.org.il/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F_%D7%A9%D7%9B%D7%A8_%D7%A0%D7%98%D7%95'),
           P.infoOnly ? null : btn(tr('Check my payslip', 'לבדוק את התלוש'), () => showPage('payslip'), 'plus-link'))));
