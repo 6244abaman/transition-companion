@@ -678,6 +678,14 @@
     if (m !== null && m <= 1 && !done.includes('deposit') && !(d && d.grantEligibleByLength === false)) add('grant', tr('The discharge grant usually arrives within about 2 months — check it landed.', 'מענק השחרור בדרך כלל נכנס תוך כחודשיים — ודא שנכנס.'), 'total');
     // one practical tip per goal the person picked (true, short, points to the right page)
     const G = (p && p.goals && p.goals.selected) || [];
+    // the person's own dates first: their psychometric exam, and scholarships they saved
+    if (/^\d{4}-\d{2}-\d{2}$/.test(P.psyDate || '') && PAGES.psychometric) {
+      const dd = Math.ceil((new Date(P.psyDate + 'T09:00:00') - new Date()) / 864e5);
+      if (dd >= 0 && dd <= 60) add('psy-date', dd === 0 ? tr('Psychometric exam today — good luck!', 'המבחן הפסיכומטרי היום — בהצלחה!') : tr('Your psychometric exam is in ' + dd + ' days — see this week\'s stage.', 'המבחן הפסיכומטרי שלך בעוד ' + dd + ' ימים — לראות את השלב של השבוע.'), 'psychometric');
+    }
+    if (Array.isArray(P.schSaved) && P.schSaved.length && PAGES.scholarships && window.MomentumSchClosing) {
+      try { const mine = window.MomentumSchClosing(30).filter(x => P.schSaved.includes(x.name)); if (mine.length) add('sch-saved', tr('The scholarship you saved, ' + mine[0].name + ', closes in ' + mine[0].days + ' days.', 'המלגה ששמרת, ' + mine[0].name + ', נסגרת בעוד ' + mine[0].days + ' ימים.'), 'scholarships'); } catch (_) {}
+    }
     if ((G.includes('study') || G.includes('bagrut_psy')) && PAGES.scholarships && window.MomentumSchClosing) {
       try { const cl = window.MomentumSchClosing(30); if (cl.length) add('sch-closing', cl.length === 1
         ? tr(cl[0].name + ' closes in ' + cl[0].days + ' days — check if it fits you.', cl[0].name + ' נסגרת בעוד ' + cl[0].days + ' ימים — כדאי לבדוק אם מתאים לך.')
