@@ -746,10 +746,28 @@
 
     /* ================= WHAT FITS ME (personalized registry match) ================= */
     function bnL(x) { return x ? (he() ? x.he : x.en) : ''; }
-    function benefitCard(entry, reason, kind) {
+    /* a personal line naming the person's OWN details that triggered this match. */
+    function personalWhy(entry, p, d) {
+      if (!p || !entry.elig) return '';
+      const e = entry.elig, bits = [];
+      const loc = (p.home && (p.home.livesElsewhere ? p.home.actualLocality : p.home.locality) || p.home.locality) || '';
+      const svcN = {combat: tr('a combat soldier', 'לוחם'), support: tr('combat support', 'תומך לחימה'), other: tr('a soldier', 'חייל'), national: tr('national service', 'שירות לאומי')}[p.service.type];
+      const grpN = {lone: tr('a lone soldier', 'חייל בודד'), oleh: tr('a new immigrant', 'עולה'), haredi: tr('Haredi', 'חרדי'), ethiopian: tr('of the Ethiopian community', 'מבני העדה האתיופית'), minority: tr('from a minority community', 'מקהילת מיעוטים'), tashmash: tr('from a kibbutz/moshav track', 'ממסלול התיישבותי'), orphan: tr('an orphan of a fallen soldier', 'יתום/ה'), wounded: tr('a recognized wounded veteran', 'נכה מוכר')};
+      if (e.periphery && p.home && p.home.priorityArea) bits.push(loc ? tr('you live in ', 'אתה גר ב') + loc + tr(' (periphery)', ' (פריפריה)') : tr('you live in the periphery', 'אתה גר בפריפריה'));
+      else if (e.localityDependent && loc) bits.push(tr('you live in ', 'אתה גר ב') + loc);
+      if (e.groups && p.groups) e.groups.forEach(function (g) { if (p.groups[g] && grpN[g]) bits.push(tr('you\'re ', 'אתה ') + grpN[g]); });
+      if (e.serviceType && svcN && e.serviceType.indexOf(p.service.type) >= 0) bits.push(tr('you served as ', 'שירת כ') + svcN);
+      if (e.certificate && p.service.certificate && e.certificate.indexOf(p.service.certificate) >= 0) bits.push(tr('your service certificate qualifies', 'תעודת השירות שלך מזכה'));
+      if (e.reservist && d && d.reserveActive) bits.push(tr('you\'re an active reservist', 'אתה משרת מילואים פעיל'));
+      if (e.study && p.goals && (p.goals.selected || []).some(function (x) { return x === 'study' || x === 'bagrut_psy'; })) bits.push(tr('you want to study', 'אתה רוצה ללמוד'));
+      if (!bits.length) return '';
+      return tr('For you — ', 'בשבילך — ') + bits.slice(0, 3).join(tr(', and ', ', ו')) + '.';
+    }
+    function benefitCard(entry, reason, kind, you) {
       return h('div', { class: 'plus-card bn-card bn-' + kind },
         h('div', { class: 'bn-top' }, h('strong', { class: 'bn-title' }, bnL(entry.title)),
           h('span', { class: 'bn-badge bn-badge-' + kind }, kind === 'fit' ? tr('Fits you', 'מתאים לך') : tr('Worth checking', 'כדאי לבדוק'))),
+        you ? h('p', { class: 'bn-you' }, you) : null,
         reason ? h('p', { class: 'bn-why' }, bnL(reason)) : null,
         h('p', { class: 'bn-desc' }, bnL(entry.desc)),
         entry.timing ? h('p', { class: 'plus-muted bn-when' }, '🗓️ ' + bnL(entry.timing)) : null,
@@ -768,8 +786,9 @@
         h('div', { class: 'bn-stat bn-stat-fit' }, h('strong', {}, String(r.fits.length)), h('small', {}, tr('fit you', 'מתאימים לך'))),
         h('div', { class: 'bn-stat bn-stat-check' }, h('strong', {}, String(r.check.length)), h('small', {}, tr('worth checking', 'כדאי לבדוק'))),
         h('div', { class: 'bn-stat' }, h('strong', {}, String(r.total)), h('small', {}, tr('in the registry', 'במאגר')))));
-      if (r.fits.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr('Fits you', 'מתאים לך'))); r.fits.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'fit')); }); }
-      if (r.check.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr('Worth checking', 'כדאי לבדוק'))); r.check.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'check')); }); }
+      var pp = null, dd = null; try { if (window.TCProfile) { pp = window.TCProfile.get(); dd = window.TCProfile.derived(); } } catch (_) {}
+      if (r.fits.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr('Fits you', 'מתאים לך'))); r.fits.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'fit', personalWhy(x.item, pp, dd))); }); }
+      if (r.check.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr('Worth checking', 'כדאי לבדוק'))); r.check.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'check', personalWhy(x.item, pp, dd))); }); }
       if (!r.fits.length && !r.check.length) put(wrap, note(tr('Fill in your details in the app so I can match benefits to you.', 'מלא את הפרטים שלך באפליקציה כדי שאוכל להתאים לך זכויות.')));
       put(wrap, h('p', { class: 'plus-muted' }, tr('Registry checked ', 'המאגר נבדק ') + (B.checkedDate || '') + tr('. Amounts and dates change — confirm on the official site.', '. סכומים ומועדים משתנים — לאמת באתר הרשמי.')));
       put(wrap, h('div', { class: 'plus-row' }, btn(tr('Everything I may get', 'כל מה שמגיע לי'), function () { showPage('total'); }, 'plus-link'),

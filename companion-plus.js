@@ -342,6 +342,9 @@
   // for existing links/tests, never shown (owner decision, 26 Nov 2026).
   legacy.hidden = true;
   inner.append(plusHome, legacy);
+  // Prevent the flash of the old hub markup before this script runs: the CSS keeps
+  // .hub-inner hidden until we mark it ready, which is now (old content is in hidden legacy).
+  hub.classList.add('plus-ready');
 
   /* Line icons (static markup, no user data). Stroke uses currentColor. */
   const SVG = {
@@ -673,6 +676,13 @@
     }
     if (p && (p.goals.selected || []).includes('study') && p.education.psychometric === 'planning') add('psy', tr('Psychometric prep can be funded from your deposit.', 'אפשר לממן הכנה לפסיכומטרי מהפיקדון שלך.'), 'psychometric');
     if (m !== null && m <= 1 && !done.includes('deposit')) add('grant', tr('The discharge grant usually arrives within about 2 months — check it landed.', 'מענק השחרור בדרך כלל נכנס תוך כחודשיים — ודא שנכנס.'), 'total');
+    // gentle "you haven't done this yet" reminders — day-aware opener.
+    const dayName = [tr('Sunday', 'ראשון'), tr('Monday', 'שני'), tr('Tuesday', 'שלישי'), tr('Wednesday', 'רביעי'), tr('Thursday', 'חמישי'), tr('Friday', 'שישי'), tr('Saturday', 'שבת')][new Date().getDay()];
+    const dayHi = tr('It\'s ' + dayName + ' — ', he() ? 'יום ' + dayName + ' — ' : '');
+    const goalsSet = p && (p.goals.selected || []).length;
+    if (!goalsSet && PAGES.guided) add('setgoals', dayHi + tr('you haven\'t told me your goals yet. A minute, and I\'ll tailor everything to you.', 'עדיין לא סיפרת לי מה המטרות שלך. דקה, ואתאים לך הכל אישית.'), 'guided');
+    if (PAGES.afterlist && done.length > 0 && done.length < 12) add('checklist', dayHi + tr('you still have items left on your after-discharge list.', 'עדיין נשארו לך דברים ברשימה אחרי השחרור.'), 'afterlist');
+    if (goalsSet && (p.goals.selected || []).includes('job') && PAGES.cv) { let hasCv = false; try { const j = window.MomentumJourney && window.MomentumJourney.read(); hasCv = j && j.cvs && j.cvs.length > 0; } catch (_) {} if (!hasCv) add('cv', dayHi + tr('you want work but haven\'t started a CV yet — let\'s build one.', 'רצית עבודה אבל עדיין לא התחלת קורות חיים — בוא נבנה.'), 'cv'); }
     if (!cands.length) return null;
     // most relevant first; skip one dismissed today
     const today = todayStr ? todayStr() : new Date().toISOString().slice(0, 10);
@@ -689,6 +699,7 @@
   let lastHomeRender = 0;
   function renderHome() {
     lastHomeRender = performance.now();
+    try { hub.classList.add('plus-ready'); } catch (_) {}
     const keepY = (document.scrollingElement || document.documentElement).scrollTop;
     requestAnimationFrame(() => { try { (document.scrollingElement || document.documentElement).scrollTop = keepY; } catch (_) {} });
     plusHome.replaceChildren();

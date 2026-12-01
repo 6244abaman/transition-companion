@@ -521,3 +521,6 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .gd-narrative { font-size:14.5px;line-height:1.55;color:var(--ink);margin:2px 0 8px; }
 .gd-urgent { font-size:13px;color:#8a4b00;background:rgba(214,158,46,.12);border-radius:10px;padding:8px 10px;margin:2px 0 6px; }
 .gd-insights li { margin:4px 0;font-size:13px; }
+.bn-you { font-size:13px;font-weight:650;color:var(--plus-accent);background:rgba(23,92,79,.08);border-radius:8px;padding:5px 9px;margin:2px 0 4px; }
+/* prevent flash of the old home hub before the new Home mounts */
+#companionHomeHub:not(.plus-ready) .hub-inner { visibility:hidden; }
