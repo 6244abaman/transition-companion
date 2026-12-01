@@ -532,10 +532,11 @@
         for (var i = 0; i < sel.length; i++) { var t = gm[sel[i]]; if (map[t]) return map[t]; } } catch (e) {}
       return '';
     }
-    function potCard(kind, title, tag, amount, desc) {
+    function potCard(kind, title, tag, amount, desc, estLabel) {
       return h('div', { class: 'pa-pot pot-' + kind },
         h('div', { class: 'pa-pot-top' }, h('b', { class: 'pa-pot-t' }, title), h('span', { class: 'pa-pot-tag' }, tag)),
-        h('div', { class: 'pa-pot-amt' + (amount ? '' : ' pa-pot-na') }, amount ? money(amount) : '—'),
+        h('div', { class: 'pa-pot-amt' + (amount ? '' : ' pa-pot-na') }, amount ? money(amount) : '—',
+          amount ? h('span', { class: 'pa-pot-est' }, estLabel) : null),
         h('p', { class: 'pa-pot-d' }, desc));
     }
     function splitRow(kind, label, amount, why, from) {
@@ -549,14 +550,16 @@
       var body = h('div', { class: 'pa-body' });
       body.append(h('h1', { class: 'pa-title', tabindex: '-1' }, greet(MC.title)), h('p', { class: 'pa-sub' }, MC.lead));
       var pots = h('div', { class: 'pa-pots' },
-        potCard('grant', MC.grantTitle, MC.grantTag, grant, MC.grantDesc),
-        potCard('dep', MC.depositTitle, MC.depositTag, deposit, MC.depositDesc));
+        potCard('grant', MC.grantTitle, MC.grantTag, grant, MC.grantDesc, MC.estimateLabel),
+        potCard('dep', MC.depositTitle, MC.depositTag, deposit, MC.depositDesc, MC.estimateLabel));
       body.append(pots);
-      if (!est) body.append(h('p', { class: 'pa-hint' }, MC.noData));
+      if (est) body.append(h('p', { class: 'pa-hint pa-est-note' }, MC.estimateNote));
+      else body.append(h('p', { class: 'pa-hint' }, MC.noData));
       var ap = h('div', { class: 'pa-approved' }, h('b', { class: 'pa-approved-t' }, MC.approvedTitle));
       var al = h('div', { class: 'pa-approved-list' }); MC.approved.forEach(function (a) { al.append(h('span', { class: 'pa-approved-chip' }, a)); }); ap.append(al);
       body.append(ap);
       body.append(h('h2', { class: 'pa-plan-h' }, MC.planTitle));
+      body.append(h('p', { class: 'pa-hint' }, MC.planNote));
       var plan = h('div', { class: 'pa-splitplan' }), goalLabel = depositGoalLabel();
       if (grant) {
         var emerg = Math.min(Math.round(grant * 0.6 / 100) * 100, 9000), flex = Math.max(0, grant - emerg);
