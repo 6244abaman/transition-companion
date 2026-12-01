@@ -356,8 +356,15 @@
       ['docs', tr('Back up the discharge certificate and documents', 'לגבות את תעודת השחרור והמסמכים'), null],
       ['talk', tr('Remember: it is fine to ask for emotional help', 'לזכור: מותר לבקש עזרה רגשית'), 'contacts']
     ];
+    // the person's own list: drop grant/deposit items only when service is KNOWN to be under 12 months
+    function myTodo() {
+      let d = null; try { d = window.TCProfile ? window.TCProfile.derived() : null; } catch (_) {}
+      if (!d || d.grantEligibleByLength !== false) return TODO;
+      return TODO.filter(t => t[0] !== 'grant' && t[0] !== 'deposit');
+    }
     function checklistPage() {
       const wrap = h('div');
+      const TODO = myTodo();
       P.afterChecks = P.afterChecks || [];
       const ul = h('ul', {class: 'plus-check-list'});
       const bar = h('div', {class: 'plus-progress'}, h('div', {class: 'plus-progress-fill'}));
@@ -1383,27 +1390,28 @@
 
     /* Monthly summary + calm badges */
     function summary() {
+      const TODO = myTodo();
       const J = (() => { try { return window.MomentumJourney ? window.MomentumJourney.read() : null; } catch (_) { return null; } })();
       const now = new Date(), ym = now.toISOString().slice(0, 7);
       const acts = J ? J.actions || [] : [];
       const doneMonth = acts.filter(a => a.status === 'done' && String(a.updatedAt || a.dueDate || '').startsWith(ym)).length;
       const doneAll = acts.filter(a => a.status === 'done').length;
       const moods = (P.moods || []).filter(m => String(m.d).startsWith(ym));
-      const checks = (P.afterChecks || []).length;
+      const checks = TODO.filter(t => (P.afterChecks || []).includes(t[0])).length; // only items that are on today's list
       const badges = [
         [J && J.cvs && J.cvs.length, tr('CV started', 'קורות חיים בדרך')],
         [(P.afterChecks || []).includes('tax'), tr('Tax points handled', 'נקודות זיכוי טופלו')],
-        [(P.afterChecks || []).includes('deposit'), tr('Deposit checked', 'הפיקדון נבדק')],
+        TODO.some(t => t[0] === 'deposit') ? [(P.afterChecks || []).includes('deposit'), tr('Deposit checked', 'הפיקדון נבדק')] : null,
         [P.datesSeen || P.dischargeDate, tr('Dates in place', 'המועדים מסודרים')],
         [J && (J.skills || []).some(x => x.confirmed), tr('Skills confirmed', 'כישורים אושרו')],
         [doneAll >= 5, tr('5 steps done', '5 צעדים הושלמו')]
-      ];
+      ].filter(Boolean);
       const text = () => [tr('My month', 'החודש שלי') + ' (' + ym + ')', tr('Steps done this month: ', 'צעדים שהושלמו החודש: ') + doneMonth, tr('Steps done overall: ', 'צעדים שהושלמו בסך הכול: ') + doneAll,
-        tr('After-discharge list: ', 'רשימה אחרי השחרור: ') + checks + '/12', tr('Achievements: ', 'הישגים: ') + badges.filter(b => b[0]).map(b => b[1]).join(', ')].join('\n');
+        tr('After-discharge list: ', 'רשימה אחרי השחרור: ') + checks + '/' + TODO.length, tr('Achievements: ', 'הישגים: ') + badges.filter(b => b[0]).map(b => b[1]).join(', ')].join('\n');
       return h('div', {}, section(tr('This month', 'החודש הזה'),
         h('div', {class: 'plus-stats'},
           h('div', {}, h('strong', {}, String(doneMonth)), h('small', {}, tr('steps this month', 'צעדים החודש'))),
-          h('div', {}, h('strong', {}, String(checks) + '/12'), h('small', {}, tr('after-discharge list', 'רשימה אחרי השחרור'))),
+          h('div', {}, h('strong', {}, String(checks) + '/' + TODO.length), h('small', {}, tr('after-discharge list', 'רשימה אחרי השחרור'))),
           h('div', {}, h('strong', {}, String(moods.length)), h('small', {}, tr('mood check-ins', 'בדיקות מצב רוח')))),
         h('h3', {}, tr('Calm achievements', 'הישגים שקטים')),
         h('div', {class: 'plus-badges'}, badges.map(([ok, label]) => h('span', {class: 'plus-badge' + (ok ? ' is-on' : '')}, (ok ? '✓ ' : '○ ') + label))),
