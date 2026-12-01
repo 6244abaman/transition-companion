@@ -2314,7 +2314,7 @@
     if (!text) throw new Error(tr('No reply', 'לא התקבלה תשובה'));
     return text;
   }
-  const TOOL_CTX = {h, btn, tr, he, icon, illu, put, P, store, toast, saveAction, showPage, openTopic, KB, money, section, list, askButton, aiText, Journey, goChat, todayStr, PAGES};
+  const TOOL_CTX = {goHome, h, btn, tr, he, icon, illu, put, P, store, toast, saveAction, showPage, openTopic, KB, money, section, list, askButton, aiText, Journey, goChat, todayStr, PAGES};
   [window.MomentumTools, window.MomentumCV, window.MomentumInterview, window.MomentumProfileUI, window.MomentumGuided, window.MomentumPath, window.MomentumOnboarding, window.MomentumVault].forEach(factory => {  // onboarding-signup: MomentumOnboarding last so its PAGES.onboarding overrides the old wizard
     if (typeof factory !== 'function') return;
     try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); if (factory === window.MomentumTools && T && typeof T.aiScholarships === 'function') toolsAPI = T; }
