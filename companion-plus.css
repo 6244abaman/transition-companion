@@ -559,3 +559,9 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .sch-clock{font-weight:700;white-space:nowrap}
 .sch-clock.is-soon{color:#b3261e}
 .sch-clock.is-closed{color:var(--ink-soft,#666)}
+/* handled benefits */
+.bn-card.bn-done{opacity:.62}
+.bn-card.bn-done .bn-title{text-decoration:line-through}
+.bn-progress{margin:6px 0 10px}
+.bn-done-btn{margin-inline-start:auto}
+.dp-use.dp-mine-goal{outline:2px solid var(--plus-accent);outline-offset:-2px}

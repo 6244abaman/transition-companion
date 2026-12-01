@@ -177,18 +177,23 @@
             h('span', {}, tr('Planned: ', 'מתוכנן: ') + money(used)),
             total ? h('span', {class: left < 0 ? 'dp-over' : ''}, left < 0 ? tr('Over by ', 'חריגה של ') + money(-left) : tr('Left: ', 'נשאר: ') + money(left)) : null));
       };
-      const cards = h('div', {class: 'dp-uses'}, USES.map(u => {
+      // the person's goals → which approved uses are "theirs" (shown first, marked)
+      let myGoals = []; try { myGoals = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
+      const USE_GOAL = {studies: ['study', 'bagrut_psy'], training: ['job', 'fast_money'], driving: ['driving'], business: ['business'], housing: ['own_place'], wedding: ['marriage']};
+      const mine = u => (USE_GOAL[u.id] || []).some(g => myGoals.includes(g));
+      const ORDERED = USES.filter(mine).concat(USES.filter(u => !mine(u)));
+      const cards = h('div', {class: 'dp-uses'}, ORDERED.map(u => {
         const [title, what] = he() ? u.he : u.en;
         const amt = h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', class: 'dp-amt', placeholder: '₪', 'aria-label': tr('Amount for ', 'סכום ל') + title});
         amt.value = plan[u.id] || '';
         amt.addEventListener('input', () => { const v = Math.max(0, Math.round(Number(amt.value) || 0)); if (v) plan[u.id] = v; else delete plan[u.id]; store(); paintPlan(); });
         amt.addEventListener('click', ev => ev.stopPropagation());
-        return h('div', {class: 'dp-use' + (P.depositGoal === u.id ? ' on' : ''), role: 'button', tabindex: '0', onclick: () => { P.depositGoal = P.depositGoal === u.id ? '' : u.id; store(); paintCards(); },
+        return h('div', {class: 'dp-use' + (P.depositGoal === u.id ? ' on' : '') + (mine(u) ? ' dp-mine-goal' : ''), role: 'button', tabindex: '0', onclick: () => { P.depositGoal = P.depositGoal === u.id ? '' : u.id; store(); paintCards(); },
           onkeydown: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.currentTarget.click(); } }},
-          illu(USE_ILLU[u.id], 40), h('b', {}, title), h('small', {}, what), amt);
+          illu(USE_ILLU[u.id], 40), h('b', {}, title), mine(u) ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Your goal', 'המטרה שלך')) : null, h('small', {}, what), amt);
       }));
       const paintCards = () => {
-        [...cards.children].forEach((c, i) => c.classList.toggle('on', P.depositGoal === USES[i].id));
+        [...cards.children].forEach((c, i) => c.classList.toggle('on', P.depositGoal === ORDERED[i].id));
         const u = USES.find(x => x.id === P.depositGoal);
         detail.replaceChildren();
         if (!u) return;
@@ -908,8 +913,12 @@
       if (!bits.length) return '';
       return tr('For you — ', 'בשבילך — ') + bits.slice(0, 3).join(tr(', and ', ', ו')) + '.';
     }
-    function benefitCard(entry, reason, kind, you, goalRelevant) {
-      return h('div', { class: 'plus-card bn-card bn-' + kind + (goalRelevant ? ' bn-goal' : '') },
+    // "handled it" tracking for matched benefits — on device only
+    const bnDone = id => Array.isArray(P.bnDone) && P.bnDone.includes(id);
+    function bnToggle(id) { P.bnDone = Array.isArray(P.bnDone) ? P.bnDone : []; const i = P.bnDone.indexOf(id); if (i >= 0) P.bnDone.splice(i, 1); else P.bnDone.push(id); store(); }
+    function benefitCard(entry, reason, kind, you, goalRelevant, onToggle) {
+      const done = bnDone(entry.id);
+      return h('div', { class: 'plus-card bn-card bn-' + kind + (goalRelevant ? ' bn-goal' : '') + (done ? ' bn-done' : '') },
         h('div', { class: 'bn-top' }, h('strong', { class: 'bn-title' }, bnL(entry.title)),
           goalRelevant ? h('span', { class: 'bn-badge bn-badge-goal' }, tr('For your goal', 'למטרה שלך')) : null,
           h('span', { class: 'bn-badge bn-badge-' + kind }, kind === 'fit' ? tr('Fits you', 'מתאים לך') : tr('Worth checking', 'כדאי לבדוק'))),
@@ -919,7 +928,8 @@
         entry.timing ? h('p', { class: 'plus-muted bn-when' }, '🗓️ ' + bnL(entry.timing)) : null,
         h('div', { class: 'plus-row bn-actions' },
           entry.tool && PAGES[entry.tool] ? btn(tr('Open in app', 'פתח באפליקציה') + ' ›', function () { showPage(entry.tool); }, 'plus-link') : null,
-          entry.source && entry.source.url ? h('a', { class: 'plus-link', href: entry.source.url, target: '_blank', rel: 'noopener noreferrer' }, tr('Official site ↗', 'לאתר הרשמי ↗')) : null));
+          entry.source && entry.source.url ? h('a', { class: 'plus-link', href: entry.source.url, target: '_blank', rel: 'noopener noreferrer' }, tr('Official site ↗', 'לאתר הרשמי ↗')) : null,
+          onToggle ? btn(done ? tr('Handled ✓ (undo)', 'טופל ✓ (לבטל)') : tr('I handled this', 'טיפלתי בזה'), function () { bnToggle(entry.id); onToggle(); }, done ? 'plus-chip on bn-done-btn' : 'plus-chip bn-done-btn') : null));
     }
     function matches() {
       const B = window.TCBenefits;
@@ -933,16 +943,32 @@
         h('div', { class: 'bn-stat bn-stat-check' }, h('strong', {}, String(r.check.length)), h('small', {}, tr('worth checking', 'כדאי לבדוק'))),
         h('div', { class: 'bn-stat' }, h('strong', {}, String(r.total)), h('small', {}, tr('in the registry', 'במאגר')))));
       var pp = null, dd = null; try { if (window.TCProfile) { pp = window.TCProfile.get(); dd = window.TCProfile.derived(); } } catch (_) {}
-      // goal-relevant items (fit first, then worth-checking) bubble to their own top section
-      const goalFits = r.fits.filter(function (x) { return x.boost > 0; }), goalChecks = r.check.filter(function (x) { return x.boost > 0; });
-      if (goalFits.length + goalChecks.length) {
-        put(wrap, h('h2', { class: 'plus-group-title plus-goal-title' }, tr('For your goals', 'למטרות שלך')));
-        goalFits.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'fit', personalWhy(x.item, pp, dd), true)); });
-        goalChecks.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'check', personalWhy(x.item, pp, dd), true)); });
-      }
-      const restFits = r.fits.filter(function (x) { return !(x.boost > 0); }), restChecks = r.check.filter(function (x) { return !(x.boost > 0); });
-      if (restFits.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr(goalFits.length + goalChecks.length ? 'Also fits you' : 'Fits you', goalFits.length + goalChecks.length ? 'עוד מתאים לך' : 'מתאים לך'))); restFits.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'fit', personalWhy(x.item, pp, dd), false)); }); }
-      if (restChecks.length) { put(wrap, h('h2', { class: 'plus-group-title' }, tr('Worth checking', 'כדאי לבדוק'))); restChecks.forEach(function (x) { wrap.append(benefitCard(x.item, x.reason, 'check', personalWhy(x.item, pp, dd), false)); }); }
+      // the list repaints in place when something is marked handled: handled items sink, progress updates
+      const listBox = h('div', {});
+      const sinkDone = arr => arr.slice().sort(function (x, y) { return (bnDone(x.item.id) ? 1 : 0) - (bnDone(y.item.id) ? 1 : 0); });
+      const paintList = function () {
+        const L = [];
+        const fitsIds = r.fits.map(function (x) { return x.item.id; });
+        const handled = fitsIds.filter(bnDone).length;
+        if (fitsIds.length) L.push(h('div', { class: 'bn-progress' },
+          h('div', { class: 'gd-prog', 'aria-hidden': 'true' }, h('span', { style: 'width:' + Math.max(4, Math.round(handled / fitsIds.length * 100)) + '%' })),
+          h('p', { class: 'plus-muted' }, handled ? tr('You handled ' + handled + ' of the ' + fitsIds.length + ' that fit you', 'טיפלת ב-' + handled + ' מתוך ' + fitsIds.length + ' שמתאימים לך') : tr('Mark each one as you handle it — they move down and you see your progress.', 'מסמנים כל אחד כשמטפלים בו — הוא יורד למטה ורואים התקדמות.'))));
+        const card = function (x, kind, goal) { return benefitCard(x.item, x.reason, kind, personalWhy(x.item, pp, dd), goal, paintList); };
+        // goal-relevant items (fit first, then worth-checking) bubble to their own top section
+        const goalFits = sinkDone(r.fits.filter(function (x) { return x.boost > 0; })), goalChecks = sinkDone(r.check.filter(function (x) { return x.boost > 0; }));
+        if (goalFits.length + goalChecks.length) {
+          L.push(h('h2', { class: 'plus-group-title plus-goal-title' }, tr('For your goals', 'למטרות שלך')));
+          goalFits.forEach(function (x) { L.push(card(x, 'fit', true)); });
+          goalChecks.forEach(function (x) { L.push(card(x, 'check', true)); });
+        }
+        const hasGoal = goalFits.length + goalChecks.length > 0;
+        const restFits = sinkDone(r.fits.filter(function (x) { return !(x.boost > 0); })), restChecks = sinkDone(r.check.filter(function (x) { return !(x.boost > 0); }));
+        if (restFits.length) { L.push(h('h2', { class: 'plus-group-title' }, tr(hasGoal ? 'Also fits you' : 'Fits you', hasGoal ? 'עוד מתאים לך' : 'מתאים לך'))); restFits.forEach(function (x) { L.push(card(x, 'fit', false)); }); }
+        if (restChecks.length) { L.push(h('h2', { class: 'plus-group-title' }, tr('Worth checking', 'כדאי לבדוק'))); restChecks.forEach(function (x) { L.push(card(x, 'check', false)); }); }
+        listBox.replaceChildren.apply(listBox, L);
+      };
+      paintList();
+      put(wrap, listBox);
       if (!r.fits.length && !r.check.length) put(wrap, note(tr('Fill in your details in the app so I can match benefits to you.', 'מלא את הפרטים שלך באפליקציה כדי שאוכל להתאים לך זכויות.')));
       put(wrap, h('p', { class: 'plus-muted' }, tr('Registry checked ', 'המאגר נבדק ') + (B.checkedDate || '') + tr('. Amounts and dates change — confirm on the official site.', '. סכומים ומועדים משתנים — לאמת באתר הרשמי.')));
       put(wrap, h('div', { class: 'plus-row' }, btn(tr('Everything I may get', 'כל מה שמגיע לי'), function () { showPage('total'); }, 'plus-link'),
