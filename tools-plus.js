@@ -1590,7 +1590,11 @@
         TODO.some(t => t[0] === 'deposit') ? [(P.afterChecks || []).includes('deposit'), tr('Deposit checked', 'הפיקדון נבדק')] : null,
         [P.datesSeen || P.dischargeDate, tr('Dates in place', 'המועדים מסודרים')],
         [J && (J.skills || []).some(x => x.confirmed), tr('Skills confirmed', 'כישורים אושרו')],
-        [doneAll >= 5, tr('5 steps done', '5 צעדים הושלמו')]
+        [doneAll >= 5, tr('5 steps done', '5 צעדים הושלמו')],
+        [(() => { try { return window.TCVault && window.TCVault.status().on; } catch (_) { return false; } })(), tr('Backup is on', 'הגיבוי פעיל')],
+        [Array.isArray(P.bnDone) && P.bnDone.length >= 3, tr('3 benefits handled', '3 הטבות טופלו')],
+        [Array.isArray(P.schSaved) && P.schSaved.length > 0, tr('Scholarships on my list', 'מלגות ברשימה שלי')],
+        [(P.simHistory || []).length >= 2, tr('Practised 2 interviews', 'תרגלתי 2 ראיונות')]
       ].filter(Boolean);
       const text = () => [tr('My month', 'החודש שלי') + ' (' + ym + ')', tr('Steps done this month: ', 'צעדים שהושלמו החודש: ') + doneMonth, tr('Steps done overall: ', 'צעדים שהושלמו בסך הכול: ') + doneAll,
         tr('After-discharge list: ', 'רשימה אחרי השחרור: ') + checks + '/' + TODO.length, tr('Achievements: ', 'הישגים: ') + badges.filter(b => b[0]).map(b => b[1]).join(', ')].join('\n');
