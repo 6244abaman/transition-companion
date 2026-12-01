@@ -799,11 +799,13 @@
     // Calm home (progressive disclosure): one "today" item, one short shortcut list, everything else folded.
     put(plusHome, todayRow());
     { const nd = smartNudge(); if (nd) plusHome.append(nd); }
-    const est = P.hidden.includes('home:estimate') ? null : estimateRow();
+    // the dashboard already shows the money total when there's an estimate — the row stays only as the "enter your months" prompt
+    const dashMoney = (() => { try { const e = (P.service && P.monthsServed && KB) ? KB.estimate(P.service, P.monthsServed, P.gender) : null; return !!(e && (e.grant || e.deposit)); } catch (_) { return false; } })();
+    const est = (P.hidden.includes('home:estimate') || dashMoney) ? null : estimateRow();
     const slim = slimRow;
     const shortcuts = h('div', {class: 'plus-slim-list', role: 'list'},
       est ? est : null,
-      PAGES.afterlist && (window.MomentumTodoLeft ? window.MomentumTodoLeft() > 0 : (P.afterChecks || []).length < 12) ? slim('checklist', tr('After-discharge checklist', 'הרשימה אחרי השחרור'), tr((P.afterChecks || []).length + ' of 12 done, tick as you go', (P.afterChecks || []).length + ' מתוך 12 בוצעו, מסמנים תוך כדי'), () => showPage('afterlist')) : null,
+      /* the after-discharge list lives in the dashboard tile above — no second row */
       (() => { let n = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); n = a && a.answers ? Object.values(a.answers).filter(x => x && typeof x.rating === 'number').length : 0; } catch (_) {}
         return slim('award', n ? tr('My strengths from service', 'החוזקות שלי מהשירות') : tr('What did the army teach you?', 'מה הצבא לימד אותך?'), n ? tr(n + ' skills rated, see results and CV lines', n + ' כישורים דורגו, תוצאות ושורות לקורות חיים') : tr('5-minute skills check, turns service into CV lines', 'שאלון כישורים של 5 דקות, הופך את השירות לשורות בקורות חיים'), () => { location.href = './skills-business.html?lang=' + S.lang; }, 'plus-skills-row'); })(),
       PAGES.cv ? slim('pen', tr('Build my CV', 'בנה קורות חיים'), tr('Guided, with a clean PDF', 'מודרך, עם PDF נקי'), () => showPage('cv'), 'plus-cv-row') : null,
@@ -928,7 +930,7 @@
       return card(tr('Money questions', 'שאלות על כסף'), tr('Grant, deposit, tax points and preferred work, in one page.', 'מענק, פיקדון, נקודות זיכוי ועבודה מועדפת, בעמוד אחד.'), [btn(tr('Money page', 'עמוד כסף'), () => showPage('money'))]);
     if (/feel|רגש|מרגיש|feelings/i.test(text))
       return card(tr('How are you, really?', 'מה שלומך באמת?'), tr('A short check-in can help.', 'בדיקה קצרה יכולה לעזור.'), [btn(tr('Check in', 'בדיקה קצרה'), () => showPage('feel'))]);
-    if (!confirmed)
+    if (false) // the skills questionnaire already has its own row in the home shortcuts
       return card(tr('What did the army teach you that employers want?', 'מה למדת בצבא שמעסיקים מחפשים?'), tr('A short questionnaire turns your service into words that work on a CV.', 'שאלון קצר שהופך את השירות שלך למילים שעובדות בקורות חיים.'), [h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + S.lang}, tr('12-skill assessment', 'שאלון 12 הכישורים'))]);
     return null;
   }
@@ -939,9 +941,10 @@
     const has = p && (p.goals.length + p.actions.length + p.education.length + p.cvs.length + p.skills.length) > 0;
     const last = P.backupRemindedAt ? Date.parse(P.backupRemindedAt) : 0;
     if (!has || P.days.length < 3 || Date.now() - last < 14 * 864e5) return null;
+    try { if (window.TCVault && window.TCVault.status().on) return null; } catch (_) {} // the full encrypted backup is already on
     return h('div', {class: 'plus-card plus-soft'}, h('strong', {}, tr('Keep your journey safe', 'שמירה על המסע שלך')),
       h('p', {}, tr('Everything is saved only on this device. A password-protected backup lets you restore it if the phone changes.', 'הכול נשמר רק במכשיר הזה. גיבוי מוצפן בסיסמה יאפשר לשחזר אם מחליפים טלפון.')),
-      h('div', {class: 'plus-row'}, h('a', {class: 'plus-btn primary', href: journeyUrl('privacy'), onclick: () => { P.backupRemindedAt = new Date().toISOString(); store(); }}, tr('Back up now', 'לגיבוי עכשיו')),
+      h('div', {class: 'plus-row'}, h('a', {class: 'plus-btn primary', href: PAGES.backup ? '#' : journeyUrl('privacy'), onclick: e => { P.backupRemindedAt = new Date().toISOString(); store(); if (PAGES.backup) { e.preventDefault(); showPage('backup'); } }}, tr('Back up now', 'לגיבוי עכשיו')),
         btn(tr('Later', 'אחר כך'), () => { P.backupRemindedAt = new Date().toISOString(); store(); renderHome(); }, 'plus-link')));
   }
 
