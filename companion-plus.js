@@ -710,6 +710,26 @@
     return h('button', {type: 'button', class: 'plus-deadline-chip' + (days <= 30 ? ' is-soon' : ''), onclick: () => showPage('deadlines')},
       h('span', {'aria-hidden': 'true'}, '🗓️ '), h('b', {}, when + ' · '), h('span', {}, next.title), h('span', {class: 'plus-deadline-go'}, ' ›'));
   }
+  /* a compact personal dashboard: money you may be owed + how much of the
+     critical-rights checklist you've handled. Both tap through to the full tool. */
+  function dashboardCard() {
+    const parts = [];
+    const e = (P.service && P.monthsServed && KB) ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
+    if (e && (e.grant || e.deposit)) {
+      const sum = (e.grant || 0) + (e.deposit || 0);
+      parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('total')},
+        h('small', {}, tr('You may be owed (estimate)', 'מגיע לך בערך')),
+        h('strong', {}, '≈ ' + money(sum)),
+        h('span', {class: 'plus-dash-go'}, tr('see details ›', 'פירוט ›'))));
+    }
+    const done = (P.afterChecks || []).length, totalN = 12;
+    if (PAGES.afterlist) parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('afterlist')},
+      h('small', {}, tr('Rights you\'ve handled', 'זכויות שטיפלת בהן')),
+      h('strong', {}, done + ' / ' + totalN),
+      h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.round(done / totalN * 100) + '%'}))));
+    if (!parts.length) return null;
+    return h('div', {class: 'plus-card plus-dash'}, ...parts);
+  }
   function applyTimeOfDay() { const r = document.documentElement; ['morning', 'day', 'evening', 'night'].forEach(k => r.classList.toggle('mp-tod-' + k, k === timeOfDay())); }
   applyTimeOfDay(); setInterval(applyTimeOfDay, 10 * 60 * 1000);
   let lastHomeRender = 0;
@@ -735,7 +755,8 @@
       nextDeadlineChip(),
       h('p', {class: 'plus-hello-sub'}, tr('How are you feeling today?', 'איך ההרגשה היום?')),
       moodRow(),
-      personalTip()
+      personalTip(),
+      dashboardCard()
     );
     const grid = h('div', {class: 'plus-home-grid'});
     HOME_BUTTONS.forEach(b => {
