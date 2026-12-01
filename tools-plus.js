@@ -217,7 +217,7 @@
       };
       put(wrap, section(tr('The 6 approved uses, tap one, and plan amounts', '6 המטרות המאושרות, לוחצים על מטרה, ומתכננים סכומים'),
         note(tr('Type how much you plan for each goal. It is only a plan on your phone, it does not submit anything.', 'כותבים כמה מתכננים לכל מטרה. זה רק תכנון בטלפון, לא מגיש כלום.')),
-        cards, planBox), detail);
+        cards, planBox, h('div', {class: 'plus-row'}, shareBtn(tr('My deposit plan', 'התוכנית שלי לפיקדון'), () => USES.filter(u => Number(plan[u.id]) > 0).map(u => (he() ? u.he : u.en)[0] + ': ' + money(plan[u.id])).concat(total ? [tr('Estimated deposit: ≈ ', 'פיקדון משוער: ≈ ') + money(total)] : []).join('\n') || tr('No amounts planned yet', 'עוד לא תוכננו סכומים')))), detail);
 
       // 4. good to know (sorted, expandable)
       const fold = (title, ...kids) => h('details', {class: 'plus-card plus-right-fold dp-fold'}, h('summary', {class: 'plus-right-sum'}, h('span', {class: 'plus-right-title'}, title), h('span', {class: 'plus-right-chev', 'aria-hidden': 'true'})), h('div', {class: 'plus-right-body'}, ...kids));
@@ -847,6 +847,7 @@
         ta.addEventListener('input', paintLeft); paintLeft();
         wrap.append(h('details', {class: 'plus-details plus-card'}, h('summary', {}, title), ta, left,
           h('div', {class: 'plus-row'}, btn(tr('Copy', 'העתקה'), () => copyText(ta.value), 'plus-btn primary'), btn(tr('Share', 'שיתוף'), () => share(title, ta.value), 'plus-btn'),
+            h('a', {class: 'plus-btn', href: '#', onclick: e => { e.preventDefault(); const left = leftToFill(ta.value); if (left && !confirm(tr(left + ' place(s) in [brackets] are still empty. Open the email anyway?', 'נשארו ' + left + ' מקומות ריקים בסוגריים. לפתוח את המייל בכל זאת?'))) return; location.href = 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(ta.value); }}, tr('Open in email', 'לפתוח במייל')),
             P.infoOnly ? null : btn(tr('Improve with the Companion', 'לשפר עם המלווה'), () => openTopic('applications', tr('Help me improve this letter:\n', 'תעזור לי לשפר את המכתב הזה:\n') + ta.value), 'plus-link'))));
       });
       return wrap;
@@ -1526,7 +1527,7 @@
         const region = {north: tr('the north', 'הצפון'), south: tr('the south', 'הדרום'), haifa: tr('the Haifa area', 'אזור חיפה'), jerusalem: tr('the Jerusalem area', 'אזור ירושלים'), center: tr('the center', 'המרכז'), tel_aviv: tr('the Tel Aviv area', 'אזור תל אביב'), judea_samaria: tr('Judea & Samaria', 'יו"ש')}[p.home.region];
         if (region) facts.push(tr('from ', 'מ') + region);
         if (p.groups.lone) facts.push(tr('a lone soldier', 'חייל בודד'));
-        if (!facts.length) return tr('A few quick questions and I\'ll point you to exactly what fits you. On-device only.', 'כמה שאלות קצרות ואני אכוון אותך בדיוק למה שמתאים לך. הכל במכשיר בלבד.');
+        if (!facts.length) return tr('About 2 minutes: a few quick questions and I\'ll point you to exactly what fits you. On-device only.', 'בערך 2 דקות: כמה שאלות קצרות ואני אכוון אותך בדיוק למה שמתאים לך. הכל במכשיר בלבד.');
         return (firstName ? firstName + ', ' : '') + tr('I already know you\'re ', 'אני כבר יודע שאתה ') + facts.join(', ') + tr('. A few more and I\'ll tailor everything to you.', '. עוד כמה שאלות ואתאים לך הכל אישית.');
       }
       const paint = () => {
@@ -1689,6 +1690,7 @@
             PAGES.matches ? btn(tr('See all of them', 'לראות את כולן'), () => showPage('matches'), 'plus-btn primary') : null));
         }
       } catch (_) {}
+      wrap.append(h('div', {class: 'plus-row'}, shareBtn(tr('What I may get after discharge', 'מה אולי מגיע לי אחרי השחרור'), () => rows.filter(([, v]) => v).map(([n, v, c]) => n + ': ≈ ' + money(v) + ' (' + c + ')').concat([tr('Estimate only — exact amounts in the personal area.', 'הערכה בלבד — הסכומים המדויקים באזור האישי.')]).join('\n'))));
       const missed = [['tax', tr('Tax credit points, did you give form 101?', 'נקודות זיכוי, מסרת טופס 101?')], ['ravkav', tr('Free travel, is your Rav-Kav profile updated?', 'נסיעות חינם, עדכנת פרופיל ברב-קו?')],
         ['arnona', tr('Arnona exemption, did you ask the local authority?', 'פטור מארנונה, ביקשת ברשות המקומית?')], ['deposit', tr('Deposit, did you look at it in the personal area?', 'פיקדון, הצצת באזור האישי?')],
         ['btl', tr('National Insurance, is your status right?', 'ביטוח לאומי, המצב שלך תקין?')]].filter(([k]) => !(P.afterChecks || []).includes(k));
