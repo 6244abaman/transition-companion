@@ -700,6 +700,19 @@
     const steps = items => h('ol', {class: 'plus-list'}, items.map(x => h('li', {}, x)));
 
     /* First apartment */
+    // a checklist you can tick during a real viewing / move (saved on device per list)
+    function checkSteps(key, items) {
+      P.aptChecks = P.aptChecks && typeof P.aptChecks === 'object' ? P.aptChecks : {};
+      const done = () => P.aptChecks[key] || [];
+      const ul = h('ul', {class: 'plus-check-list'});
+      const paint = () => ul.replaceChildren(...items.map((t, n) => {
+        const cb = h('input', {type: 'checkbox', checked: done().includes(n) || undefined, 'aria-label': t});
+        cb.addEventListener('change', () => { const d = done().filter(x => x !== n); if (cb.checked) d.push(n); P.aptChecks[key] = d; store(); paint(); });
+        return h('li', {class: done().includes(n) ? 'is-done' : ''}, h('label', {}, cb, h('span', {}, t)));
+      }), h('li', {class: 'plus-muted'}, tr(done().length + ' of ' + items.length + ' done', done().length + ' מתוך ' + items.length + ' בוצעו')));
+      paint();
+      return ul;
+    }
     function apartment() {
       const wrap = h('div');
       // 1) housing help that fits THIS person, straight from the registry (fits first, then worth checking)
@@ -732,13 +745,13 @@
       })();
       wrap.append(
         note(tr('Paying rent: the personal deposit cannot pay rent — but the discharge grant (free money) can.', 'לתשלום שכירות: אי אפשר לשלם שכירות מהפיקדון האישי — אבל כן אפשר ממענק השחרור (כסף חופשי).')),
-        section(tr('Before you sign', 'לפני שחותמים'), steps([
+        section(tr('Before you sign', 'לפני שחותמים'), checkSteps('sign', [
           tr('Read the whole contract. Check rent, dates, who fixes what, and the exit/notice terms.', 'לקרוא את כל החוזה. לבדוק שכירות, תאריכים, מי מתקן מה, ותנאי יציאה והודעה מוקדמת.'),
           tr('Ask what guarantee is required: guarantors, bank guarantee, promissory note or cash deposit. Know the risk of each.', 'לשאול איזו ערבות נדרשת: ערבים, ערבות בנקאית, שטר חוב או פיקדון כספי. להבין את הסיכון בכל אחת.'),
           tr('The Fair Rent Law limits some demands (for example, the size of guarantees). Check on Kol Zchut.', 'חוק השכירות ההוגנת מגביל חלק מהדרישות (למשל גובה הערבויות). לבדוק ב"כל זכות".'),
           tr('Visit at different hours. Check water pressure, mould, noise, phone signal.', 'לבקר בשעות שונות. לבדוק לחץ מים, עובש, רעש, קליטה.')
         ]), ext(tr('Renting rights (Kol Zchut)', 'זכויות בשכירות (כל זכות)'), 'https://www.kolzchut.org.il/he/שכירות_דירה')),
-        section(tr('Moving-in day', 'יום הכניסה'), steps([
+        section(tr('Moving-in day', 'יום הכניסה'), checkSteps('movein', [
           tr('Photograph every room and existing damage; send the photos to the landlord.', 'לצלם כל חדר וכל נזק קיים, ולשלוח את התמונות לבעל הדירה.'),
           tr('Write down the electricity, water and gas meter readings.', 'לרשום את מוני החשמל, המים והגז.'),
           tr('Transfer arnona, electricity, water and gas to your name.', 'להעביר על שמך ארנונה, חשמל, מים וגז.'),
@@ -782,6 +795,8 @@
         'שלום,\nעבדתי ב[מקום העבודה] מ-[תאריך] עד [תאריך] בעבודה מועדפת. אבקש אישור מעסיק עבור ביטוח לאומי.\nתודה,\n[השם שלך]')],
       [tr('Thank you after an interview', 'תודה אחרי ראיון'), tr('Hello [name],\nThank you for the interview today. I enjoyed hearing about [something from the interview] and I am still very interested in the role.\nBest,\n[your name]',
         'שלום [שם],\nתודה על הראיון היום. נהניתי לשמוע על [משהו מהראיון] ואני עדיין מאוד ' + gv('מעוניין', 'מעוניינת', 'מעוניין/ת') + ' בתפקיד.\nבברכה,\n[השם שלך]')],
+      [tr('Arnona exemption request (local authority)', 'בקשה לפטור מארנונה (רשות מקומית)'), tr('Hello,\nI was discharged from regular service on [discharge date] and I live at [address] (rented / owned). I am requesting the arnona exemption for discharged soldiers (up to 4 months from discharge). Attached: my discharge certificate and the rental contract / ownership document.\nThank you,\n[your name], ID [number], phone [phone]',
+        'שלום,\nהשתחררתי משירות סדיר בתאריך [תאריך שחרור] ואני גר/ה בכתובת [כתובת] (בשכירות / בבעלות). אבקש פטור מארנונה לחיילים משוחררים (עד 4 חודשים מהשחרור). מצורפים תעודת השחרור וחוזה השכירות / מסמך בעלות.\nתודה,\n[השם שלך], ת"ז [מספר], טלפון [טלפון]')],
       [tr('Resignation notice', 'הודעה על סיום עבודה'), tr('Hello [name],\nI am giving notice that my last day of work will be [date]. Thank you for the opportunity.\n[your name]',
         'שלום [שם],\nאני ' + gv('מודיע', 'מודיעה', 'מודיע/ה') + ' שיום העבודה האחרון שלי יהיה [תאריך]. תודה על ההזדמנות.\n[השם שלך]')]
     ];
@@ -794,6 +809,8 @@
         const tgt = P.cv && P.cv.headline; if (tgt) x = x.replace(/\[תפקיד\]|\[role\]/g, tgt);
         if (phone) x = x.replace(/\[טלפון\]|\[phone\]/g, phone);
         x = x.replace(/\[שנה\]|\[year\]/g, String(new Date().getFullYear() - 1)); // the last full tax year — the usual one to ask about
+        const dd = /^\d{4}-\d{2}-\d{2}$/.test(P.dischargeDate || '') ? P.dischargeDate.split('-').reverse().join('.') : '';
+        if (dd) x = x.replace(/\[תאריך שחרור\]|\[discharge date\]/g, dd);
         return x; };
       const leftToFill = t => (String(t).match(/\[[^\]\n]{1,40}\]/g) || []).length;
       if (P.name || phone || (P.cv && (P.cv.milRole || P.cv.headline))) wrap.append(h('p', {class: 'plus-sch-why'}, tr('Filled in from your details: ', 'מולא מהפרטים שלך: ') + [P.name && tr('name', 'שם'), P.cv && P.cv.milRole && tr('service role (CV)', 'תפקיד בשירות (קו"ח)'), P.cv && P.cv.headline && tr('target role (CV)', 'תפקיד מבוקש (קו"ח)'), phone && tr('phone', 'טלפון')].filter(Boolean).join(', ')));

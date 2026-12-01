@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v219-home-dedupe";
+const CACHE = "tc-v220-apt-checks-arnona-letter";
 const APP_FILES = [
   "./",
   "./index.html",
