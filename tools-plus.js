@@ -799,7 +799,7 @@
       if (!r.fits.length && !r.check.length) put(wrap, note(tr('Fill in your details in the app so I can match benefits to you.', 'מלא את הפרטים שלך באפליקציה כדי שאוכל להתאים לך זכויות.')));
       put(wrap, h('p', { class: 'plus-muted' }, tr('Registry checked ', 'המאגר נבדק ') + (B.checkedDate || '') + tr('. Amounts and dates change — confirm on the official site.', '. סכומים ומועדים משתנים — לאמת באתר הרשמי.')));
       put(wrap, h('div', { class: 'plus-row' }, btn(tr('Everything I may get', 'כל מה שמגיע לי'), function () { showPage('total'); }, 'plus-link'),
-        P.infoOnly ? null : askButton('rights', tr('Go over what I\'m entitled to with me.', 'תעבור איתי על מה שמגיע לי.'))));
+        (P.infoOnly || !ctx.askButton) ? null : ctx.askButton('rights', tr('Go over what I\'m entitled to with me.', 'תעבור איתי על מה שמגיע לי.'))));
       return wrap;
     }
 
