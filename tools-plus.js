@@ -929,17 +929,18 @@
         } catch (_) {}
       }
 
-      /* one tappable plan card — routes to an in-app page or an external html page. */
+      /* one tappable plan card — routes to an in-app page, an external html page, or runs an action. */
       function planCard(c) {
-        const go = c.href ? null : () => showPage(c.page);
-        const attrs = c.href ? {class: 'plus-kit', href: c.href} : {type: 'button', class: 'plus-kit', onclick: go};
-        return h(c.href ? 'a' : 'button', attrs, illu(c.ill, 44), h('b', {}, c.title), h('small', {}, c.desc), h('span', {class: 'plus-btn primary', style: 'margin-top:auto;pointer-events:none'}, (c.label || tr('Open', 'פתח')) + ' ›'));
+        const handler = c.action ? c.action : c.href ? null : () => showPage(c.page);
+        const attrs = (c.href && !c.action) ? {class: 'plus-kit', href: c.href} : {type: 'button', class: 'plus-kit', onclick: handler};
+        return h((c.href && !c.action) ? 'a' : 'button', attrs, illu(c.ill, 44), h('b', {}, c.title), h('small', {}, c.desc), h('span', {class: 'plus-btn primary', style: 'margin-top:auto;pointer-events:none'}, (c.label || tr('Open', 'פתח')) + ' ›'));
       }
 
       function cardsFor(g, p, a) {
         const C = [];
         const page = (prio, ill, pg, title, desc, label) => { if (PAGES[pg]) C.push({prio, ill, page: pg, title, desc, label}); };
         const link = (prio, ill, href, title, desc, label) => C.push({prio, ill, href, title, desc, label});
+        const talk = (prio, ill, title, desc, label, topic, seed) => { if (!P.infoOnly) C.push({prio, ill, title, desc, label, action: () => openTopic(topic, seed)}); };
         if (g === 'study' || g === 'bagrut_psy') {
           page(2, 'compass', 'fieldquiz', tr('Which field fits me', 'איזה תחום מתאים לי'), (a['study.bagrut'] === 'none' || a['study.bagrut'] === 'partial') ? tr('Includes mechina / completion routes', 'כולל מכינה והשלמות') : tr('Degree directions from your strengths', 'כיווני תואר לפי החוזקות שלך'), tr('Start', 'התחל'));
           page(3, 'signpost', 'studypaths', tr('Study paths & funding', 'מסלולי לימוד ומימון'), tr('Degree / practical / course + scholarships', 'תואר / הנדסאי / קורס + מלגות'), tr('Compare', 'השווה'));
@@ -959,8 +960,17 @@
         if (g === 'own_place') { page(3, 'calc', 'budgetplan', tr('Can I afford it?', 'האם זה אפשרי לי?'), tr('Rent/mortgage against your income', 'שכירות/משכנתא מול ההכנסה'), tr('Plan', 'תכנן')); page(4, 'banknote', 'total', tr('Money toward a home', 'כסף לכיוון דירה'), tr('Deposit funds buying; lone-soldier rent help', 'הפיקדון מממן קנייה; סיוע שכירות לבודדים'), tr('Open', 'פתח')); if (PAGES.apartment) page(5, 'house', 'apartment', tr('Renting checklist', 'צ\'קליסט שכירות'), tr('Contract, guarantees, what to check', 'חוזה, ערבויות, מה לבדוק'), tr('Open', 'פתח')); }
         if (g === 'money_order') { page(2, 'calc', 'budgetplan', tr('Monthly budget', 'תקציב חודשי'), a['money.issue'] === 'debt' ? tr('Map the debt and a way out', 'למפות את החוב ודרך החוצה') : tr('See if your month balances', 'לראות אם החודש מתאזן'), tr('Open', 'פתח')); page(3, 'banknote', 'total', tr('What I\'m entitled to', 'מה מגיע לי'), tr('Grant, deposit, tax, exemptions', 'מענק, פיקדון, מס, פטורים'), tr('Open', 'פתח')); if (a['money.issue'] === 'debt' || a['money.income'] === 'none') link(4, 'lifebuoy', 'https://www.paamonim.org', tr('Free financial coaching', 'ליווי כלכלי חינמי'), tr('Paamonim: a plan to clear debt, at no cost', 'פעמונים: תוכנית לצאת מחובות, בחינם'), tr('Open', 'פתח')); }
         if (g === 'marriage') { page(3, 'banknote', 'total', tr('The deposit funds a wedding', 'הפיקדון מממן חתונה'), tr('Marriage is an approved use', 'נישואין הם מטרה מאושרת'), tr('Open', 'פתח')); page(5, 'calc', 'budgetplan', tr('Plan the budget', 'לתכנן תקציב'), tr('Set a number and save toward it', 'לקבוע סכום ולחסוך אליו'), tr('Plan', 'תכנן')); }
-        if (g === 'rest') { if (!P.infoOnly) page(2, 'heart', 'contacts', tr('Support & people', 'תמיכה ואנשים'), a['rest.why'] === 'over' || a['rest.why'] === 'low' ? tr('Free, confidential, whenever you want', 'חינם ודיסקרטי, מתי שבא לך') : tr('People who get the transition', 'אנשים שמכירים את המעבר'), tr('Open', 'פתח')); page(5, 'footsteps', 'lost', tr('One small step', 'צעד קטן אחד'), tr('No pressure, no big decisions', 'בלי לחץ, בלי החלטות גדולות'), tr('Open', 'פתח')); }
-        if (g === 'unsure') { page(2, 'heart', 'lost', tr('Find your footing', 'למצוא כיוון'), tr('Talk it through + discover strengths', 'לדבר על זה + לגלות חוזקות'), tr('Open', 'פתח')); page(3, 'compass', 'fieldquiz', tr('Which field fits me', 'איזה תחום מתאים לי'), tr('A short, precise questionnaire', 'שאלון קצר ומדויק'), tr('Start', 'התחל')); }
+        if (g === 'rest') {
+          if (a['rest.why'] === 'over' || a['rest.why'] === 'low') talk(2, 'talk', tr('Talk to the companion', 'לדבר עם המלווה'), tr('No pressure — just someone to listen and help you breathe', 'בלי לחץ — מישהו שיקשיב ויעזור לך לנשום'), tr('Start talking', 'להתחיל שיחה'), 'support', tr('Things feel like a lot right now after discharge. I just want to talk it through.', 'הכול מרגיש הרבה עכשיו אחרי השחרור. בא לי פשוט לדבר על זה.'));
+          if (!P.infoOnly) page(3, 'heart', 'contacts', tr('Support & people', 'תמיכה ואנשים'), a['rest.why'] === 'over' || a['rest.why'] === 'low' ? tr('Free, confidential, whenever you want', 'חינם ודיסקרטי, מתי שבא לך') : tr('People who get the transition', 'אנשים שמכירים את המעבר'), tr('Open', 'פתח'));
+          page(5, 'footsteps', 'lost', tr('One small step', 'צעד קטן אחד'), tr('No pressure, no big decisions', 'בלי לחץ, בלי החלטות גדולות'), tr('Open', 'פתח'));
+        }
+        if (g === 'unsure') {
+          talk(1.8, 'talk', tr('Let the companion get to know you', 'שהמלווה יכיר אותך'), tr('It asks a few questions, listens, and finds a direction with you', 'שואל כמה שאלות, מקשיב ומוצא איתך כיוון'), tr('Start talking', 'להתחיל שיחה'), 'support', tr('I honestly have no direction after discharge and don\'t know what I want. Ask me questions, get to know me, and help me find something that fits.', 'אין לי כיוון אחרי השחרור ואני לא יודע מה בא לי. תשאל אותי שאלות, תכיר אותי, ותעזור לי למצוא משהו שמתאים לי.'));
+          page(2, 'heart', 'lost', tr('Find your footing', 'למצוא כיוון'), tr('Small steps + discover strengths', 'צעדים קטנים + לגלות חוזקות'), tr('Open', 'פתח'));
+          page(3, 'compass', 'fieldquiz', tr('Which field fits me', 'איזה תחום מתאים לי'), tr('A short, precise questionnaire', 'שאלון קצר ומדויק'), tr('Start', 'התחל'));
+          link(4, 'award', './skills-business.html?lang=' + (he() ? 'he' : 'en'), tr('Discover your strengths', 'לגלות את החוזקות'), tr('Turn your service into civilian strengths', 'להפוך את השירות לחוזקות אזרחיות'), tr('Open', 'פתח'));
+        }
         return C;
       }
 
