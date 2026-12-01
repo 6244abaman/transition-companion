@@ -1747,6 +1747,7 @@
     }
 
     try { window.MomentumDeadlineItems = deadlineItems; } catch (_) {}
+    try { window.MomentumTodoStats = () => { const L = myTodo(); return {done: L.filter(t => (P.afterChecks || []).includes(t[0])).length, total: L.length}; }; } catch (_) {}
     try { window.MomentumTodoLeft = () => { const L = myTodo(); return L.filter(t => !(P.afterChecks || []).includes(t[0])).length; }; } catch (_) {}
     /* scholarships whose window closes soon (for the home tip) — soonest first */
     try { window.MomentumSchClosing = (maxDays) => SCH().map(x => { const e = schEnd(x.when); return e ? {name: x.name, days: Math.ceil((e - new Date()) / 864e5)} : null; })

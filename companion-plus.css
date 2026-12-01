@@ -570,3 +570,6 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 /* CV strength items you can tap to fix */
 .cv-q-fix{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .cv-q-fix b{color:var(--plus-accent);font-weight:700}
+/* three dashboard tiles fit a phone: wrap instead of squeezing */
+.plus-dash{flex-wrap:wrap}
+.plus-dash-item{min-width:28%}

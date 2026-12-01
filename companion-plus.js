@@ -736,11 +736,23 @@
         h('strong', {}, '≈ ' + money(sum)),
         h('span', {class: 'plus-dash-go'}, tr('see details ›', 'פירוט ›'))));
     }
-    const done = (P.afterChecks || []).length, totalN = 12;
+    const ts = window.MomentumTodoStats ? window.MomentumTodoStats() : {done: (P.afterChecks || []).length, total: 12};
+    const done = ts.done, totalN = ts.total || 12;
     if (PAGES.afterlist) parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('afterlist')},
       h('small', {}, tr('Rights you\'ve handled', 'זכויות שטיפלת בהן')),
       h('strong', {}, done + ' / ' + totalN),
       h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.round(done / totalN * 100) + '%'}))));
+    // matched benefits the person has handled (from "What fits me")
+    try {
+      const M = window.TCBenefits && window.TCBenefits.match();
+      if (M && M.fits.length && PAGES.matches) {
+        const fitIds = M.fits.map(x => x.item.id), got = fitIds.filter(id => (P.bnDone || []).includes(id)).length;
+        parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('matches')},
+          h('small', {}, tr('Benefits that fit you', 'הטבות שמתאימות לך')),
+          h('strong', {}, got ? got + ' / ' + fitIds.length : String(fitIds.length)),
+          got ? h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.round(got / fitIds.length * 100) + '%'})) : h('span', {class: 'plus-dash-go'}, tr('see them ›', 'לראות ›'))));
+      }
+    } catch (_) {}
     if (!parts.length) return null;
     return h('div', {class: 'plus-card plus-dash'}, ...parts);
   }

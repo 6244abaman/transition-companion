@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v204-glossary-search";
+const CACHE = "tc-v205-home-dashboard";
 const APP_FILES = [
   "./",
   "./index.html",
