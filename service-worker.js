@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v168-dashboard-verify";
+const CACHE = "tc-v169-more-sources";
 const APP_FILES = [
   "./",
   "./index.html",

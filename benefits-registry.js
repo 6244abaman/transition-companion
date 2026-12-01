@@ -230,7 +230,7 @@
       reason: T('אם אתה שוכר דירה ומעוט הכנסה — שווה לבדוק', 'If you rent and are low-income — worth checking') },
     { id: 'security_discounts', cat: 'local', title: T('הנחות לכוחות הביטחון', 'Security-forces discounts'),
       desc: T('עסקים רבים (תרבות, פנאי, ספורט, מסעדות, אטרקציות) מציעים הנחות למשרתים ומשוחררים. מחפשים "הטבה לכוחות הביטחון" או דרך מועדון בהצדעה.', 'Many businesses (culture, leisure, sport, restaurants, attractions) offer discounts for serving and discharged soldiers. Look for "security-forces benefit" or go through the BeHatzda\'a club.'),
-      source: { name: T('בהצדעה / לוחות הטבות', 'BeHatzda\'a / benefit listings'), url: '' }, verified: CHECKED,
+      source: { name: T('בהצדעה / כל זכות', 'BeHatzda\'a / Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F_%D7%91%D7%94%D7%A6%D7%93%D7%A2%D7%94' }, verified: CHECKED,
       elig: { everyone: true },
       reason: T('הנחות רחבות שזמינות למשוחררים ברחבי הארץ', 'Broad discounts available to discharged soldiers nationwide') },
     { id: 'perach', cat: 'scholarship', title: T('מלגת פר"ח', 'Perach scholarship'),
