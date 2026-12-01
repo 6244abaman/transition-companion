@@ -860,6 +860,16 @@
           return;
         }
         const res = pick();
+        // sync into the shared profile — only fills gaps, never overrides the person's own choices
+        try {
+          const T = window.TCProfile, sp = T && T.get();
+          if (sp) {
+            const TAG_FIELD = {people: 'business', tech: 'trades', data: 'tech_cs', care: 'education', field: 'security'};
+            if (!(sp.goals.fields || []).length && TAG_FIELD[res.tag]) T.set('goals.fields', [TAG_FIELD[res.tag]]);
+            if ((!sp.education.bagrut || sp.education.bagrut === 'unknown') && ['full', 'partial', 'none'].indexOf(st.bagrut) >= 0) T.set('education.bagrut', st.bagrut);
+            if (!sp.education.psychometric && st.psy === 'done') T.set('education.psychometric', 'done');
+          }
+        } catch (_) {}
         try { const M = window.MomentumProfile; if (M) { const pr = M.read(); pr.quiz = {tags: [res.tag], score: st.interest, date: new Date().toISOString().slice(0, 10)}; M.write(pr); } } catch (_) {}
         const psyNote = st.psy === 'no';
         box.append(section(tr('Directions that fit you', 'כיוונים שמתאימים לך'),

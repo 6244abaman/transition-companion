@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v200-interview-defaults";
+const CACHE = "tc-v201-quiz-to-profile";
 const APP_FILES = [
   "./",
   "./index.html",
