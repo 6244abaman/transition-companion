@@ -536,3 +536,9 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .bn-goal { border-color:var(--plus-accent); }
 .tot-priority { border:1.5px solid #d69e2e;background:rgba(214,158,46,.1); }
 .tot-priority p { margin:0 0 8px; }
+/* nearest-deadline countdown chip */
+.plus-deadline-chip { display:inline-flex;align-items:center;gap:1px;margin:2px 0 4px;padding:7px 12px;border:1px solid var(--line);border-radius:var(--mr-pill);background:var(--paper);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer;text-align:start; }
+.plus-deadline-chip b { color:var(--plus-accent); }
+.plus-deadline-chip.is-soon { border-color:#d69e2e;background:rgba(214,158,46,.1); }
+.plus-deadline-chip.is-soon b { color:#8a4b00; }
+.plus-deadline-go { color:var(--ink-2); }

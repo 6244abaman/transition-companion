@@ -694,6 +694,22 @@
       h('button', {type: 'button', class: 'plus-tip-body', onclick: () => showPage(pick.page)}, h('span', {}, pick.text), h('b', {}, ' ' + tr('check ›', 'לבדוק ›'))),
       h('button', {type: 'button', class: 'plus-tip-x', 'aria-label': tr('Dismiss', 'סגירה'), onclick: () => { const t = (P.tipDismissed && P.tipDismissed.date === today) ? P.tipDismissed : {date: today, ids: []}; t.ids = (t.ids || []).concat(pick.id); P.tipDismissed = t; store(); renderHome(); }}, '✕'));
   }
+  /* the single nearest upcoming benefit deadline, counted from the person's own
+     discharge date — honest, time-sensitive, routes to My Dates. */
+  function nextDeadlineChip() {
+    let D = null;
+    if (/^\d{4}-\d{2}-\d{2}/.test(P.dischargeDate || '')) D = new Date(P.dischargeDate);
+    else if (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '')) { const [y, m] = P.dischargeMonth.split('-').map(Number); D = new Date(y, m - 1, 1); }
+    if (!D || !window.MomentumDeadlineItems) return null;
+    let items; try { items = window.MomentumDeadlineItems(D); } catch (_) { return null; }
+    const now = new Date();
+    const next = (items || []).filter(it => it.date && it.date > now)[0];
+    if (!next) return null;
+    const days = Math.round((next.date - now) / 86400000);
+    const when = days <= 45 ? tr(days + ' days left', 'נשארו ' + days + ' ימים') : tr('about ' + Math.round(days / 30) + ' months left', 'נשארו כ-' + Math.round(days / 30) + ' חודשים');
+    return h('button', {type: 'button', class: 'plus-deadline-chip' + (days <= 30 ? ' is-soon' : ''), onclick: () => showPage('deadlines')},
+      h('span', {'aria-hidden': 'true'}, '🗓️ '), h('b', {}, when + ' · '), h('span', {}, next.title), h('span', {class: 'plus-deadline-go'}, ' ›'));
+  }
   function applyTimeOfDay() { const r = document.documentElement; ['morning', 'day', 'evening', 'night'].forEach(k => r.classList.toggle('mp-tod-' + k, k === timeOfDay())); }
   applyTimeOfDay(); setInterval(applyTimeOfDay, 10 * 60 * 1000);
   let lastHomeRender = 0;
@@ -716,6 +732,7 @@
       h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
       h('p', {class: 'plus-hello-line'}, stageLine()),
       goalNudge(),
+      nextDeadlineChip(),
       h('p', {class: 'plus-hello-sub'}, tr('How are you feeling today?', 'איך ההרגשה היום?')),
       moodRow(),
       personalTip()
