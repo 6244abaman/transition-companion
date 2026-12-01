@@ -934,9 +934,14 @@
       const dirs = window.MomentumProfile ? window.MomentumProfile.studyDirections().join(' ') : '';
       const fits = n => dirs && ((/הנדסאי|Practical engineer/.test(n) && /הנדסאות|Practical engineering/.test(dirs)) || (/תואר|degree/i.test(n) && /הנדסה|כלכלה|מדעי|משפטים|פסיכולוגיה|מנהל|Engineering|Economics|science|Law|Psychology|Business/.test(dirs)) || (/קורס מקצועי|Vocational/.test(n) && /טכנאות|Technician|הכשרה|Vocational/.test(dirs)));
       const e = P.service && P.monthsServed && KB ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
+      // the bagrut situation from the profile → which routes open the door right now
+      let bag = ''; try { bag = (window.TCProfile && window.TCProfile.get().education.bagrut) || ''; } catch (_) {}
+      const noFull = ['partial', 'none', 'no12'].indexOf(bag) >= 0;
+      const bagFit = n => noFull ? /מכינה|mechina|הפתוחה|Open University/i.test(n) : bag === 'full' ? /תואר|degree|הנדסאי|Practical/i.test(n) : false;
+      const bagWhy = noFull ? tr('Fits your situation: no full bagrut needed to start', 'מתאים למצב שלך: לא צריך בגרות מלאה כדי להתחיל') : tr('Open to you with a full bagrut', 'פתוח בפניך עם בגרות מלאה');
       return h('div', {}, section(tr('Compare paths', 'השוואת מסלולים'),
         e && e.deposit ? h('p', {class: 'plus-sch-why'}, tr('Your deposit (≈ ' + money(e.deposit) + ') can fund studies, training and psychometric prep.', 'הפיקדון שלך (≈ ' + money(e.deposit) + ') יכול לממן לימודים, הכשרה והכנה לפסיכומטרי.')) : null,
-        ...rows.map(([n, len, req, fund]) => h('div', {class: 'plus-card plus-soft plus-compare' + (fits(n) ? ' plus-sch-match' : '')}, fits(n) ? h('p', {class: 'plus-sch-why'}, tr('Matches your profile', 'מתאים לפרופיל שלך')) : null, h('strong', {}, n),
+        ...rows.slice().sort((x, y) => ((fits(y[0]) || bagFit(y[0])) ? 1 : 0) - ((fits(x[0]) || bagFit(x[0])) ? 1 : 0)).map(([n, len, req, fund]) => h('div', {class: 'plus-card plus-soft plus-compare' + ((fits(n) || bagFit(n)) ? ' plus-sch-match' : '')}, fits(n) ? h('p', {class: 'plus-sch-why'}, tr('Matches your profile', 'מתאים לפרופיל שלך')) : null, !fits(n) && bagFit(n) ? h('p', {class: 'plus-sch-why'}, bagWhy) : null, h('strong', {}, n),
           h('dl', {class: 'plus-glossary'}, h('dt', {}, tr('Length', 'משך')), h('dd', {}, len), h('dt', {}, tr('Entry', 'קבלה')), h('dd', {}, req), h('dt', {}, tr('Funding', 'מימון')), h('dd', {}, fund)))),
         note(tr('Typical, not exact. Costs change by institution, check before enrolling.', 'טיפוסי, לא מדויק. העלויות משתנות לפי מוסד, לבדוק לפני הרשמה.')),
         h('div', {class: 'plus-row'}, btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-link'), btn(tr('Studies page', 'עמוד הלימודים'), () => showPage('studies'), 'plus-link'))), verify());

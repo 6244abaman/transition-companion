@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v206-letter-masking";
+const CACHE = "tc-v207-study-paths-bagrut";
 const APP_FILES = [
   "./",
   "./index.html",
