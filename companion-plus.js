@@ -442,7 +442,7 @@
     {id: 'journey', icon: 'map', illu: 'map', topic: 'journey', he: ['המסלול שלי', '', 'בנה מסלול אישי מדורג עד המטרה: תואר, עבודה, טיול ועוד.'], en: ['My Path', '', 'Build a step-by-step personal route to your goal.']}
   ];
   function homeAction(id) {
-    if (id === 'journey') { if (window.MomentumPath && (PAGES.path)) { showPage('path'); return; } location.href = journeyUrl('overview'); return; }
+    if (id === 'journey') { if (window.MomentumPath && (PAGES.path)) { showPage('path'); setNav('journey'); return; } location.href = journeyUrl('overview'); return; }
     if (id === 'guide') { showPage('guide'); return; }
     showPage(id);
   }
@@ -1513,14 +1513,14 @@
   const NAV = [
     ['home', 'home', () => goHome()],
     ['chat', 'chat', () => P.infoOnly ? showPage('rights') : goChat()],
-    ['journey', 'calendar', () => { location.href = journeyUrl('overview'); }],
+    ['journey', 'map', () => { if (window.MomentumPath && PAGES.path) { showPage('path'); setNav('journey'); } else { location.href = journeyUrl('overview'); } }],
     ['help', 'person', () => showPage('help')]
   ];
   function paintNav() {
     nav.setAttribute('aria-label', tr('Main navigation', 'ניווט ראשי'));
     const iconFn = window.MomentumPlusIcon;
     nav.replaceChildren(...NAV.map(([id, icon, fn]) => {
-      const label = {home: tr('Home', 'בית'), chat: P.infoOnly ? tr('Info', 'מידע') : tr('Chat', "צ'אט"), journey: tr('My Journey', 'המסע שלי'), help: tr('Me', 'אישי')}[id];
+      const label = {home: tr('Home', 'בית'), chat: P.infoOnly ? tr('Info', 'מידע') : tr('Chat', "צ'אט"), journey: tr('My Path', 'המסלול שלי'), help: tr('Me', 'אישי')}[id];
       return h('button', {type: 'button', 'data-nav': id, onclick: fn}, iconFn(id === 'chat' && P.infoOnly ? 'info' : icon, 'plus-nav-ico'), h('span', {}, label));
     }));
     setNav(currentNav);
@@ -1932,7 +1932,7 @@
         {nav: () => ensurePage('tools'), avail: canTools, he: 'כאן הכול: מועדים, מתכנן הפיקדון, טלפונים, מלגות ועוד. נחזור הביתה.', en: 'Everything is here: dates, the deposit planner, phone numbers, scholarships and more. Let\'s head back home.'},
         {hi: '.plus-home-more', he: '"שאלות נפוצות" — תשובות קצרות, נפתחות בלחיצה.', en: '"Common questions" — short answers, open on tap.'},
         {hi: '.plus-distress', he: 'אם משהו קשה, "אני לא מרגיש בסדר" פותח רשימה רגועה של מי לפנות.', en: 'If something is hard, "I\'m not feeling okay" opens a calm list of who to reach.'},
-        {hi: '#plusNav', he: 'הסרגל למטה: בית, צ\'אט, המסע שלי, ואישי — שם נמצאים התצוגה, הפרטים, הפרטיות וההסבר הזה עצמו.', en: 'The bar at the bottom: Home, Chat, My Journey, and Personal — where display, your details, privacy and this explanation live.'},
+        {hi: '#plusNav', he: 'הסרגל למטה: בית, צ\'אט, המסלול שלי, ואישי — שם נמצאים התצוגה, הפרטים, הפרטיות וההסבר הזה עצמו.', en: 'The bar at the bottom: Home, Chat, My Path, and Personal — where display, your details, privacy and this explanation live.'},
         {hi: '#plusLang', he: 'כאן מחליפים בין עברית לאנגלית. לכל שפה יש היסטוריית שיחות משלה.', en: 'Switch between Hebrew and English here. Each language keeps its own conversations.'}
       ]);
     }
