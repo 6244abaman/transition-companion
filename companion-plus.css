@@ -551,3 +551,4 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .plus-dash-go { color:var(--ink-2);font-size:12px; }
 .plus-dash-bar { display:block;height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:3px; }
 .plus-dash-bar span { display:block;height:100%;background:var(--plus-accent);border-radius:99px; }
+.plus-field input[type="number"] { flex:0 0 42%;min-height:42px;border:1px solid #7a9b91;border-radius:var(--mr-s);padding:6px 10px;font:inherit;background:var(--paper);color:var(--ink);text-align:end; }

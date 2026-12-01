@@ -1326,12 +1326,53 @@
     }
 
     /* ================= TOOLS HUB ================= */
+    /* Income-tax estimator — 2026 monthly brackets + credit points. INCOME TAX ONLY
+       (not National Insurance, health or pension), so it's accurate for what it shows. */
+    const TAX_BRACKETS_2026 = [[7010, 0.10], [10060, 0.14], [19000, 0.20], [25100, 0.31], [46690, 0.35], [60130, 0.47], [Infinity, 0.50]];
+    const POINT_VALUE_2026 = 242; // ₪/month, frozen 2026
+    function incomeTax2026(gross) {
+      let tax = 0, prev = 0;
+      for (const [cap, rate] of TAX_BRACKETS_2026) { if (gross <= prev) break; tax += (Math.min(gross, cap) - prev) * rate; prev = cap; }
+      return tax;
+    }
+    function taxcalc() {
+      const wrap = h('div');
+      let points = 2.25; // base for every resident
+      try { const e = P.service && P.monthsServed && KB ? KB.estimate(P.service, P.monthsServed, P.gender) : null; if (e && e.points && e.points[0]) points = Math.max(points, e.points[0]); } catch (_) {}
+      const salaryIn = h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: tr('e.g. 9000', 'למשל 9000'), 'aria-label': tr('Monthly gross salary', 'שכר ברוטו חודשי'), value: P.taxGross || ''});
+      const ptsIn = h('input', {type: 'number', inputmode: 'decimal', min: '0', step: '0.25', 'aria-label': tr('Credit points', 'נקודות זיכוי'), value: String(points)});
+      const out = h('div', {'aria-live': 'polite'});
+      const paint = () => {
+        const g = Math.max(0, Number(salaryIn.value) || 0), p = Math.max(0, Number(ptsIn.value) || 0);
+        if (!g) { out.replaceChildren(note(tr('Enter a gross monthly salary to estimate income tax.', 'הזן שכר ברוטו חודשי כדי להעריך את מס ההכנסה.'))); return; }
+        const raw = incomeTax2026(g), credit = p * POINT_VALUE_2026, tax = Math.max(0, raw - credit);
+        out.replaceChildren(
+          h('div', {class: 'plus-stats'},
+            h('div', {}, h('strong', {}, money(Math.round(tax))), h('small', {}, tr('income tax / month', 'מס הכנסה / חודש'))),
+            h('div', {}, h('strong', {}, money(Math.round(credit))), h('small', {}, tr('credit points save', 'נקודות הזיכוי חוסכות'))),
+            h('div', {}, h('strong', {}, money(Math.round(g - tax))), h('small', {}, tr('after income tax', 'אחרי מס הכנסה')))),
+          h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + tr('Income tax only — this is NOT your full net. It does not include National Insurance, health tax or pension. For full net use an official calculator.', 'מס הכנסה בלבד — זה לא הנטו המלא שלך. לא כולל ביטוח לאומי, מס בריאות ופנסיה. לנטו מלא השתמש במחשבון רשמי.')),
+          tax === 0 ? h('p', {class: 'plus-muted'}, tr('At this salary your credit points cover the income tax, so no income tax is due.', 'בשכר הזה נקודות הזיכוי מכסות את המס, כך שלא חל מס הכנסה.')) : null);
+      };
+      salaryIn.addEventListener('input', () => { P.taxGross = salaryIn.value; try { store(); } catch (_) {} paint(); });
+      ptsIn.addEventListener('input', paint);
+      put(wrap, section(tr('Income-tax estimate (2026)', 'הערכת מס הכנסה (2026)'),
+        note(tr('Discharged soldiers get extra credit points for 36 months — but only if you give form 101 at work. Each point lowers your tax.', 'למשוחררים יש נקודות זיכוי נוספות ל-36 חודשים — רק אם מוסרים טופס 101 בעבודה. כל נקודה מורידה מס.')),
+        h('label', {class: 'plus-field'}, tr('Monthly gross salary (₪)', 'שכר ברוטו חודשי (₪)'), salaryIn),
+        h('label', {class: 'plus-field'}, tr('Your credit points', 'נקודות הזיכוי שלך'), ptsIn),
+        out,
+        h('div', {class: 'plus-row'}, ext(tr('Full net calculator (Kol Zchut)', 'מחשבון נטו מלא (כל זכות)'), 'https://www.kolzchut.org.il/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F_%D7%A9%D7%9B%D7%A8_%D7%A0%D7%98%D7%95'),
+          P.infoOnly ? null : btn(tr('Check my payslip', 'לבדוק את התלוש'), () => showPage('payslip'), 'plus-link'))));
+      paint();
+      return wrap;
+    }
     const GROUPS = () => [
       [tr('Money and dates', 'כסף ומועדים'), [
         ['deadlines', 'calendar', tr('My dates', 'המועדים שלי'), tr('Personal timeline + calendar', 'ציר זמן אישי + יומן')],
         ['deposit', 'coins', tr('Deposit planner', 'מתכנן פיקדון'), tr('What to prepare for each use', 'מה להכין לכל מטרה')],
         ['grantplan', 'gift', tr('Grant planner', 'מתכנן מענק'), tr('Split it your way', 'לחלק בדרך שלך')],
         ['payslip', 'wallet', tr('My payslip', 'התלוש שלי'), tr('Line by line + tax points', 'שורה אחרי שורה + נקודות זיכוי')],
+        ['taxcalc', 'calc', tr('Income-tax estimate', 'הערכת מס הכנסה'), tr('See how credit points lower your tax', 'איך נקודות הזיכוי מורידות מס')],
         ['total', 'bag', tr('Everything I may get', 'כל מה שאולי מגיע לי'), tr('One total + what you missed', 'סכום אחד + מה פספסת')]]],
       [tr('Arrangements and bureaucracy', 'סידורים ובירוקרטיה'), [
         ['afterlist', 'check', tr('After-discharge list', 'רשימה אחרי השחרור'), tr('12 things, tick as you go', '12 דברים, מסמנים תוך כדי')],
@@ -1381,7 +1422,7 @@
 
     try { window.MomentumDeadlineItems = deadlineItems; } catch (_) {} /* E6: let the pre-discharge card reuse the real deadline list */
     return {
-      pages: {tools, deadlines, matches, guided, deposit: depositPlanner, grantplan: grantPlanner, budgetplan: budgetPlanner, afterlist: checklistPage, contacts, scholarships, payslip, glossary,
+      pages: {tools, deadlines, matches, guided, deposit: depositPlanner, grantplan: grantPlanner, budgetplan: budgetPlanner, taxcalc, afterlist: checklistPage, contacts, scholarships, payslip, glossary,
         total, psychometric, interviewprep: interview, links: linksHub, apartment, insurance, letters, explain: explainLetter, fieldquiz: fieldQuiz, studypaths: studyPaths, lost: lostDirection, summary, install},
       heads: {
         tools: {icon: 'bulb', title: ['My tools', 'הכלים שלי']}, deadlines: {icon: 'calendar', title: ['My dates', 'המועדים שלי']},
@@ -1391,6 +1432,7 @@
         afterlist: {icon: 'check', title: ['After discharge', 'אחרי השחרור']}, contacts: {icon: 'person', title: ['Numbers & places', 'טלפונים ומקומות']},
         scholarships: {icon: 'compass', title: ['Scholarships', 'מלגות']}, payslip: {icon: 'wallet', title: ['My payslip', 'התלוש שלי']},
         glossary: {icon: 'info', title: ['Glossary', 'מילון']},
+        taxcalc: {icon: 'calc', title: ['Income-tax estimate', 'הערכת מס הכנסה']},
         total: {icon: 'bag', title: ['Everything I may get', 'כל מה שאולי מגיע לי']}, psychometric: {icon: 'calendar', title: ['Psychometric planner', 'מתכנן פסיכומטרי']}, interviewprep: {icon: 'talk', title: ['Interview practice', 'תרגול ראיון']}, links: {icon: 'linkic', title: ['Official links', 'קישורים רשמיים']},
         apartment: {icon: 'home', title: ['First apartment', 'דירה ראשונה']}, insurance: {icon: 'bookmark', title: ['Insurance', 'ביטוחים']},
         letters: {icon: 'send', title: ['Ready letters', 'מכתבים מוכנים']}, explain: {icon: 'help', title: ['Explain a letter', 'להסביר מכתב']},
