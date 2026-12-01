@@ -439,10 +439,10 @@
     {id: 'rights', icon: 'wallet', illu: 'wallet', topic: 'money', he: ['מה מגיע לי', '(מענק, פיקדון, נקודות זיכוי)', 'מענק, פיקדון, נקודות זיכוי ועוד, בשפה פשוטה.'], en: ['What I am entitled to', '(grant, deposit, tax points)', 'Grant, deposit, tax points and more, in plain words.']},
     {id: 'practical', icon: 'briefcase', illu: 'briefcase', topic: 'study', he: ['עבודה / לימודים / כסף', '', 'קורות חיים, לימודים, תקציב, טיול ומשפחה.'], en: ['Work / studies / money', '', 'CV, studies, budget, travel and family.']},
     {id: 'guide', icon: 'book', illu: 'book', topic: 'guide', he: ['מדריך שחרור', '', 'צעד אחרי צעד: מה לעשות אחרי השחרור.'], en: ['Discharge guide', '', 'Step by step: what to do after discharge.']},
-    {id: 'journey', icon: 'map', illu: 'map', topic: 'journey', he: ['המסע שלי', '', 'המטרות, הכישורים והצעדים שלך במקום אחד.'], en: ['My Journey', '', 'Your goals, skills and steps in one place.']}
+    {id: 'journey', icon: 'map', illu: 'map', topic: 'journey', he: ['המסלול שלי', '', 'בנה מסלול אישי מדורג עד המטרה: תואר, עבודה, טיול ועוד.'], en: ['My Path', '', 'Build a step-by-step personal route to your goal.']}
   ];
   function homeAction(id) {
-    if (id === 'journey') { location.href = journeyUrl('overview'); return; }
+    if (id === 'journey') { if (window.MomentumPath && (PAGES.path)) { showPage('path'); return; } location.href = journeyUrl('overview'); return; }
     if (id === 'guide') { showPage('guide'); return; }
     showPage(id);
   }
@@ -1903,7 +1903,7 @@
         {hi: '.plus-est-row', he: 'הערכה גסה שלך למענק ולפיקדון, לפי מה שסיפרת באשף.', en: 'Your rough estimate of the grant and deposit, from what you told the wizard.'},
         {hi: '.plus-cv-row', he: '"בנה קורות חיים": מודרך, שלב אחרי שלב. ניכנס לראות.', en: '"Build my CV": guided, step by step. Let\'s look inside.'},
         {nav: () => ensurePage('cv'), avail: canCv, he: 'בונים כאן קורות חיים בעברית, ובסוף מקבלים PDF נקי. נחזור הביתה.', en: 'You build a CV here, and get a clean PDF at the end. Let\'s head back home.'},
-        {hi: '.plus-home-btn[data-home="journey"]', he: '"המסע שלי": המטרות, הכישורים והצעדים שלך נשמרים כאן, רק במכשיר הזה. זהו — אתה מכיר את הבית.', en: '"My Journey": your goals, skills and steps are kept here, only on this device. That\'s it — you know your way around.'}
+        {hi: '.plus-home-btn[data-home="journey"]', he: '"המסלול שלי": בוחרים מטרה — תואר, עבודה, טיול — ונבנה לך מסלול מדורג עם תאריכים. הכול נשמר רק במכשיר הזה. זהו — אתה מכיר את הבית.', en: '"My Path": pick a goal — a degree, a job, a trip — and we build you a dated, step-by-step route. Kept only on this device. That\'s it — you know your way around.'}
       ]);
     }
     function startAuto() {
@@ -1921,7 +1921,7 @@
         {nav: () => ensurePage('rights'), he: 'עמוד הזכויות — וכאן גם הפיקדון. המספרים הם הערכה; הסכום הקובע תמיד של הגורם הרשמי.', en: 'The entitlements page — and the deposit is here too. The numbers are an estimate; the binding amount is always the official one.'},
         {hi: '.plus-home-btn[data-home="practical"]', he: '"עבודה / לימודים / כסף": קורות חיים, לימודים, תקציב, טיול ומשפחה.', en: '"Work / studies / money": CV, studies, budget, travel and family.'},
         {hi: '.plus-home-btn[data-home="guide"]', he: '"מדריך שחרור": צעד אחרי צעד, מה לעשות אחרי השחרור.', en: '"Discharge guide": step by step, what to do after discharge.'},
-        {hi: '.plus-home-btn[data-home="journey"]', he: '"המסע שלי": המטרות, הכישורים והצעדים שלך במקום אחד.', en: '"My Journey": your goals, skills and steps in one place.'},
+        {hi: '.plus-home-btn[data-home="journey"]', he: '"המסלול שלי": מטרה אחת, מסלול מדורג עם תאריכים עד אליה.', en: '"My Path": one goal, a dated step-by-step route to it.'},
         {hi: '.plus-chat-entry', he: 'מכאן מדברים עם המלווה. ניכנס רגע.', en: 'Here you talk with the Companion. Let\'s step in for a moment.'},
         {nav: ensureChat, avail: canChat, he: 'שיחת המלווה. כלום לא נשלח החוצה לפני שאתה מאשר. נחזור הביתה.', en: 'The Companion chat. Nothing is sent out before you approve. Let\'s head back home.'},
         {hi: '.plus-today-row', he: 'צעד קטן אחד להיום. גם לדלג זה בסדר.', en: 'One small step for today. Skipping is fine too.'},
@@ -1978,7 +1978,7 @@
     return text;
   }
   const TOOL_CTX = {h, btn, tr, he, icon, illu, put, P, store, toast, saveAction, showPage, openTopic, KB, money, section, list, askButton, aiText, Journey, goChat, todayStr};
-  [window.MomentumTools, window.MomentumCV, window.MomentumInterview, window.MomentumProfileUI, window.MomentumGuided, window.MomentumOnboarding].forEach(factory => {  // onboarding-signup: MomentumOnboarding last so its PAGES.onboarding overrides the old wizard
+  [window.MomentumTools, window.MomentumCV, window.MomentumInterview, window.MomentumProfileUI, window.MomentumGuided, window.MomentumPath, window.MomentumOnboarding].forEach(factory => {  // onboarding-signup: MomentumOnboarding last so its PAGES.onboarding overrides the old wizard
     if (typeof factory !== 'function') return;
     try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); if (factory === window.MomentumTools && T && typeof T.aiScholarships === 'function') toolsAPI = T; }
     catch (e) { console.warn('tools', e); }
