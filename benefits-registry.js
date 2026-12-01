@@ -344,7 +344,39 @@
       desc: T('לוחות מלגות מרוכזים (כמו "לימודים בישראל") מרכזים מעל 1,000 מלגות שאפשר לסנן לפי רקע, תחום ומקום. נקודת פתיחה טובה למצוא עוד מלגות מעבר לרשימה הזו.', 'Aggregated scholarship boards (such as "Limudim BeYisrael") list over 1,000 scholarships filterable by background, field and place. A good starting point to find more beyond this list.'),
       source: { name: T('לימודים בישראל', 'Limudim BeYisrael'), url: 'https://www.study.co.il' }, verified: CHECKED,
       elig: { study: true },
-      reason: T('כדי למצוא עוד עשרות מלגות שמתאימות לך אישית', 'To find dozens more scholarships that fit you personally') }
+      reason: T('כדי למצוא עוד עשרות מלגות שמתאימות לך אישית', 'To find dozens more scholarships that fit you personally') },
+
+    // ---- driving, reserves, employment programs (researched Dec 2026) ----
+    { id: 'driving_lessons_fund', cat: 'course', title: T('לימודי נהיגה במימון הקרן', 'Driving lessons funded by the Fund'),
+      desc: T('הקרן והיחידה להכוונת חיילים משוחררים מממנת לימודי נהיגה (תיאוריה ושיעורים מעשיים) לזכאים, כחלק מההכשרה לאזרחות.', 'The Fund finances driving lessons (theory and practical) for eligible discharged soldiers, as part of the transition to civilian life.'),
+      source: { name: T('האגף והקרן', 'The Fund'), url: HACHVANA }, verified: CHECKED,
+      elig: { everyone: true },
+      reason: T('הטבה לזכאי האגף — שווה לבדוק את התנאים', 'A Fund benefit — worth checking the conditions') },
+    { id: 'vehicle_fee_discount', cat: 'transport', title: T('הנחה באגרת רכב ורישיון נהיגה (מילואים)', 'Vehicle & license fee discount (reserves)'),
+      desc: T('משרתי מילואים פעילים זכאים להנחה באגרת הרישוי השנתית (טסט) ובחידוש רישיון נהיגה (חידוש בעלות סמלית), לפי מספר ימי המילואים. הזכאות ל-3 שנים.', 'Active reservists get a discount on the annual vehicle license fee (test) and on driver\'s-license renewal (symbolic cost), by number of reserve days. Valid for 3 years.'),
+      source: { name: T('משרד התחבורה / כל זכות', 'Ministry of Transport / Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%94%D7%A0%D7%97%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99_%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D_%D7%91%D7%90%D7%92%D7%A8%D7%AA_%D7%A8%D7%99%D7%A9%D7%95%D7%99_%D7%A8%D7%9B%D7%91_%D7%A9%D7%A0%D7%AA%D7%99%D7%AA_(%D7%98%D7%A1%D7%98)' }, verified: CHECKED,
+      elig: { reservist: true },
+      reason: T('כי אתה משרת מילואים פעיל', 'Because you are an active reservist') },
+    { id: 'miluim_personal_grant', cat: 'money', title: T('מענק הוצאות אישיות למילואים 2026', 'Reserves personal-expenses grant 2026'),
+      desc: T('מי ששירת במילואים 40 ימים לפחות בשנת 2026 (בכל סוג צו) זכאי למענק הוצאות אישיות, שמשולם יומית מהיום ה-41 לחשבון הבנק המעודכן בצה"ל. ימי צו 8 מ-7.10.23 ועד 31.12.25 נספרים ל-40 הימים.', 'Those who served at least 40 reserve days in 2026 (any order type) get a personal-expenses grant, paid daily from day 41 to the bank account on file. Order-8 days from 7 Oct 2023 to 31 Dec 2025 count toward the 40.'),
+      source: { name: T('אתר המילואים של צה"ל / כל זכות', 'IDF Reserves site / Kol Zchut'), url: '' }, verified: CHECKED,
+      elig: { reservist: true },
+      reason: T('אם שירת 40+ ימי מילואים ב-2026', 'If you served 40+ reserve days in 2026') },
+    { id: 'miluim_2026_package', cat: 'money', title: T('מתווה הטבות מילואים 2026', 'Reserves benefits package 2026'),
+      desc: T('הממשלה אישרה חבילת הוקרה נרחבת למשרתי מילואים לשנת 2026 (כ-6.2 מיליארד ₪): מענקים, ארנק דיגיטלי, סבסוד לימודים וטיפולים נפשיים, עם תעדוף למערך הלוחם ורף ימי זכאות מופחת.', 'The government approved a broad 2026 recognition package for reservists (~6.2 billion₪): grants, a digital wallet, study subsidies and mental-health treatments, prioritizing combat and lowering the eligibility-days threshold.'),
+      source: { name: T('משרד הביטחון / האוצר', 'Ministry of Defense / Finance'), url: '' }, verified: CHECKED,
+      elig: { reservist: true },
+      reason: T('אם אתה משרת מילואים — בדוק מה מגיע לך במתווה', 'If you\'re a reservist — check what the package gives you') },
+    { id: 'afikim', cat: 'work', title: T('תוכנית אפיקים (ג\'וינט-תבת)', 'Afikim program (JDC-TEVET)'),
+      desc: T('ליווי אישי לרווקים בגילאי 18–25 לקראת רכישת מקצוע והשתלבות בתעסוקה איכותית, כולל סיוע בהכשרה וסדנאות. כשנה וחצי, בפריסה ארצית.', 'Personal mentoring for singles aged 18–25 toward acquiring a profession and quality employment, including training help and workshops. About 18 months, nationwide.'),
+      source: { name: T('ג\'וינט ישראל - תבת', 'JDC Israel - TEVET'), url: '' }, verified: CHECKED,
+      elig: { everyone: true },
+      reason: T('לצעירים 18–25 שבונים כיוון תעסוקתי', 'For young people 18–25 building a career direction') },
+    { id: 'yated_program', cat: 'support', title: T('תוכנית יתד (לצעירים)', 'Yated program (for young people)'),
+      desc: T('תוכנית לאומית חינמית לצעירים 18–25 — ליווי אישי בתחומי השכלה, תעסוקה, דיור ובריאות רגשית. פתוחה לכל הארץ.', 'A free national program for young people 18–25 — personal mentoring in education, employment, housing and emotional wellbeing. Available nationwide.'),
+      source: { name: T('משרד הרווחה / ג\'וינט', 'Ministry of Welfare / JDC'), url: '' }, verified: CHECKED,
+      elig: { everyone: true },
+      reason: T('ליווי חינם לצעירים שצריכים נקודת אחיזה', 'Free mentoring for young people who need a foothold') }
   ];
 
   // --- matcher ---
