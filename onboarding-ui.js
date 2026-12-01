@@ -260,12 +260,22 @@ window.MomentumOnboarding = function (ctx) {
   }
 
   function buildLocality(q, body) {
-    var input = h('input', { type: 'text', class: 'ob-input', value: draft.locality || '', maxlength: '40', lang: 'he', dir: 'auto', 'aria-label': q.title, placeholder: 'עיר או יישוב' });
-    input.addEventListener('input', function () { draft.locality = input.value; draft.localityMatch = matchLocality(input.value); });
-    body.append(h('div', { class: 'ob-field' }, input));
+    // native suggestions from the localities list (no network, works offline)
+    var listId = 'ob-loc-list';
+    var dl = h('datalist', { id: listId });
+    (window.TC_LOCALITIES || []).forEach(function (l) { dl.append(h('option', { value: l.name })); });
+    var input = h('input', { type: 'text', class: 'ob-input', value: draft.locality || '', maxlength: '40', lang: 'he', dir: 'auto', 'aria-label': q.title, placeholder: 'עיר או יישוב', list: listId, autocomplete: 'off' });
+    var regionUserPicked = !!draft.region, regionBox = h('div');
+    var paintRegion = function () { regionBox.replaceChildren(radioGroup(q.regionLegend, q.regions, draft.region, function (v) { draft.region = v; regionUserPicked = true; }, 'ob-regions')); };
+    input.addEventListener('input', function () {
+      draft.locality = input.value; draft.localityMatch = matchLocality(input.value);
+      // a recognised town fills its region — unless the person already chose one themselves
+      if (draft.localityMatch && draft.localityMatch.region && !regionUserPicked && draft.region !== draft.localityMatch.region) { draft.region = draft.localityMatch.region; paintRegion(); }
+    });
+    body.append(h('div', { class: 'ob-field' }, input, dl));
     var elsewhere = chip(q.elsewhereChip, !!draft.livesElsewhere, function () { draft.livesElsewhere = !draft.livesElsewhere; elsewhere.setAttribute('aria-pressed', String(draft.livesElsewhere)); elsewhere.classList.toggle('on', draft.livesElsewhere); });
     body.append(h('div', { class: 'ob-chips' }, elsewhere));
-    body.append(radioGroup(q.regionLegend, q.regions, draft.region, function (v) { draft.region = v; }, 'ob-regions'));
+    paintRegion(); body.append(regionBox);
   }
   function matchLocality(txt) {
     var list = window.TC_LOCALITIES || [];
