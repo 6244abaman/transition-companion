@@ -530,3 +530,5 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
 .bn-hit { text-align:start;border:1px solid var(--plus-accent);margin-bottom:8px; }
 .bn-hit b { color:var(--plus-accent); }
 .bn-seeall, .bn-guided-link { display:inline-block;margin-top:2px; }
+.plus-sch-toppick { border:1.5px solid var(--plus-accent);border-radius:14px;padding:10px;background:linear-gradient(180deg,rgba(23,92,79,.06),transparent); }
+.plus-sch-toppick .plus-group-title { color:var(--plus-accent); }

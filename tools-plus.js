@@ -438,10 +438,16 @@
           h('div', {class: 'plus-sch-tgs'}, toggle('lone', tr('Lone soldier', 'חייל בודד')), toggle('periphery', tr('I live in the periphery', 'גר בפריפריה / אזור סיוע')), toggle('reservist', tr('Reservist', 'משרת מילואים'))),
           matches.length ? h('p', {class: 'plus-sch-count'}, tr(matches.length + ' scholarships match your details (marked in green below).', matches.length + ' מלגות מתאימות לפרטים שלך (מסומנות בירוק למטה).'))
             : h('p', {class: 'plus-muted'}, tr('No scholarship is specifically for your details, the general ones below are open to many.', 'אין מלגה שמיועדת במיוחד לפרטים שלך, הכלליות למטה פתוחות לרבים.'))));
-        list.replaceChildren(...SCH_GROUPS().map(([g, title, ic]) => {
-          const items = SCH().filter(s => s.group === g && (!t || (s.name + ' ' + s.desc + ' ' + s.who).toLowerCase().includes(t))).sort((a, b) => why(b).length - why(a).length);
+        const srch = s => !t || (s.name + ' ' + s.desc + ' ' + s.who).toLowerCase().includes(t);
+        const topMatches = SCH().filter(s => why(s).length && srch(s));
+        const topSection = topMatches.length ? h('section', {class: 'plus-sch-group plus-sch-toppick'},
+          h('h2', {class: 'plus-group-title'}, '✨ ' + tr('Matched to you', 'מותאם בשבילך')),
+          h('p', {class: 'plus-muted'}, tr('These fit your details — the rest are below, open to many.', 'אלה מתאימים לפרטים שלך — השאר למטה, פתוחים לרבים.')),
+          ...topMatches.map(card)) : null;
+        list.replaceChildren(...[topSection].concat(SCH_GROUPS().map(([g, title, ic]) => {
+          const items = SCH().filter(s => s.group === g && srch(s) && !why(s).length);
           return items.length ? h('section', {class: 'plus-sch-group'}, h('h2', {class: 'plus-group-title'}, icon(ic, 'plus-ico-dot topic-study'), title), ...items.map(card)) : null;
-        }));
+        })).filter(Boolean));
       };
       q.addEventListener('input', paint);
       put(wrap, section(tr('Scholarships for discharged soldiers', 'מלגות לחיילים משוחררים'),
@@ -1342,10 +1348,15 @@
     const illu = (name, size, cls) => { const sp = h('span', {class: 'plus-illu ' + (cls || ''), 'aria-hidden': 'true'}); sp.innerHTML = window.MomentumIllu ? window.MomentumIllu(name, size) : ''; return sp; };
     function tools() {
       const wrap = h('div');
+      // goal-driven recommendations first (synced from the questionnaire), then strengths-based.
+      const GOAL_TOOLS = {study: ['fieldquiz', 'studypaths', 'scholarships', 'psychometric'], bagrut_psy: ['psychometric', 'fieldquiz'], job: ['cv', 'interviewsim', 'fieldquiz'], fast_money: ['total'], big_trip: ['budgetplan'], business: ['budgetplan'], driving: ['total'], own_place: ['budgetplan', 'apartment'], money_order: ['budgetplan', 'total'], marriage: ['total'], rest: ['contacts'], unsure: ['fieldquiz']};
+      let goalTools = [], hasGoals = false;
+      try { const gp = window.TCProfile && window.TCProfile.get(); const gs = gp && gp.goals && gp.goals.selected || []; hasGoals = gs.length > 0; gs.forEach(g => (GOAL_TOOLS[g] || []).forEach(id => goalTools.push(id))); } catch (_) {}
       const rec = window.MomentumProfile ? window.MomentumProfile.recommendedTools().filter(id => TOOL_ILLU[id] || id === 'cv' || id === 'interviewsim') : [];
       const allItems = GROUPS().flatMap(g => g[1]);
-      const recItems = rec.map(id => allItems.find(x => x[0] === id)).filter(Boolean).slice(0, 4);
-      if (recItems.length) wrap.append(h('section', {class: 'plus-tools-group plus-tools-rec'}, h('h2', {}, icon('star', 'plus-ico-dot'), tr('Recommended for you', 'מומלץ בשבילך'), h('small', {class: 'plus-rec-why'}, tr('Based on your strengths profile', 'לפי פרופיל החוזקות שלך'))),
+      const mergedIds = [...new Set([...goalTools, ...rec])];
+      const recItems = mergedIds.map(id => allItems.find(x => x[0] === id)).filter(Boolean).slice(0, 4);
+      if (recItems.length) wrap.append(h('section', {class: 'plus-tools-group plus-tools-rec'}, h('h2', {}, icon('star', 'plus-ico-dot'), tr('Recommended for you', 'מומלץ בשבילך'), h('small', {class: 'plus-rec-why'}, hasGoals ? tr('Based on your goals', 'לפי המטרות שלך') : tr('Based on your strengths profile', 'לפי פרופיל החוזקות שלך'))),
         h('div', {class: 'plus-tools-grid'}, recItems.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool plus-tool-rec', 'data-tool': id, onclick: () => showPage(id)}, illu(TOOL_ILLU[id] || 'star', 44, 'plus-tool-illu'), h('strong', {}, name), h('small', {}, why))))));
       GROUPS().forEach(([title, items], gi) => {
         const topic = ['money', 'tasks', 'study', 'home', 'journey'][gi] || 'tasks';

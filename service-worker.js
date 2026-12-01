@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v163-inline-matches";
+const CACHE = "tc-v164-matches-everywhere";
 const APP_FILES = [
   "./",
   "./index.html",
