@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v187-unknown-not-no";
+const CACHE = "tc-v188-feature-upgrades";
 const APP_FILES = [
   "./",
   "./index.html",

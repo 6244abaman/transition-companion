@@ -264,6 +264,7 @@
         ['fun', tr('Going out, fun', 'בילויים, כיף')], ['misc', tr('Other', 'אחר')]];
       const grantMonthly = () => Math.round((Number(B.grantTotal) || 0) / Math.max(1, Number(B.grantMonths) || 1));
       const hero = h('div', {class: 'bud-hero'});
+      const helpBox = h('div', {'aria-live': 'polite'});
       const gmOut = h('b', {class: 'bud-grant-out'});
       const num = (key, label) => {
         const inp = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: B[key] != null ? B[key] : '', 'aria-label': label});
@@ -285,6 +286,21 @@
             h('strong', {class: 'bud-hero-num'}, (bal >= 0 ? '+' : '−') + money(Math.abs(bal)))),
           h('div', {class: 'bud-hero-split'}, h('span', {}, tr('In ', 'נכנס ') + money(income)), h('span', {class: 'bud-hero-dot'}, '•'), h('span', {}, tr('Out ', 'יוצא ') + money(spend))),
           h('p', {class: 'bud-hero-note'}, lastTxt));
+        // shortfall → concrete next steps: the biggest expense + money help that fits this person
+        helpBox.replaceChildren();
+        if (bal < 0 && spend > 0) {
+          const top = EXP.map(([k, l]) => [l, Number(B[k]) || 0]).sort((x, y) => y[1] - x[1])[0];
+          let help = [];
+          try {
+            const M = window.TCBenefits ? window.TCBenefits.match() : null;
+            const want = {paamonim: 1, tax_refund: 2, preferred_work: 3, lone_extra: 4, ogen: 5, unemployment: 6, tax_credit_points: 7};
+            help = M ? M.fits.concat(M.check).filter(x => want[x.item.id]).sort((x, y) => want[x.item.id] - want[y.item.id]).slice(0, 4) : [];
+          } catch (_) {}
+          helpBox.append(h('section', {class: 'plus-card bud-help'},
+            h('h3', {}, tr('Closing the gap', 'איך סוגרים את הפער')),
+            top && top[1] ? h('p', {}, tr('Your biggest expense is ', 'ההוצאה הגדולה שלך היא ') + top[0] + ' (' + money(top[1]) + tr('). Cutting it by 10% saves ', '). הורדה של 10% חוסכת ') + money(Math.round(top[1] * 0.1)) + tr(' a month.', ' בחודש.')) : null,
+            help.length ? h('ul', {class: 'plus-contacts'}, help.map(x => h('li', {}, h('div', {}, h('strong', {}, bnL(x.item.title)), h('small', {}, bnL(x.item.reason))), x.item.source && x.item.source.url ? ext(tr('Details', 'פרטים'), x.item.source.url) : null))) : null));
+        }
       }
       const gTotal = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: B.grantTotal != null ? B.grantTotal : '', 'aria-label': tr('Grant amount', 'סכום המענק')});
       gTotal.addEventListener('input', () => { B.grantTotal = gTotal.value === '' ? '' : Math.max(0, Math.round(Number(gTotal.value) || 0)); store(); paint(); });
@@ -292,7 +308,7 @@
       gMonths.addEventListener('input', () => { B.grantMonths = gMonths.value === '' ? '' : Math.max(1, Math.min(60, Math.round(Number(gMonths.value) || 1))); store(); paint(); });
       put(wrap, section(tr('Monthly budget', 'תקציב חודשי'),
         note(tr('See whether your month balances. Saved only on this device — a planning aid, not financial advice.', 'לראות אם החודש מתאזן. נשמר רק במכשיר — כלי תכנון, לא ייעוץ פיננסי.')),
-        hero,
+        hero, helpBox,
         h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('Money coming in', 'כמה נכנס')),
           h('div', {class: 'bud-grid'}, ...INCOME.map(([k, l]) => num(k, l))),
           h('div', {class: 'bud-grant'}, h('p', {class: 'bud-grant-lead'}, tr('Spread the grant across the months (free money you can use now):', 'פריסת המענק על פני החודשים (כסף חופשי שאפשר להשתמש בו עכשיו):')),
@@ -540,6 +556,34 @@
     /* First apartment */
     function apartment() {
       const wrap = h('div');
+      // 1) housing help that fits THIS person, straight from the registry (fits first, then worth checking)
+      try {
+        const M = window.TCBenefits ? window.TCBenefits.match() : null;
+        const housing = M ? M.fits.concat(M.check).filter(x => x.item.cat === 'housing') : [];
+        if (housing.length) {
+          const fitIds = new Set(M.fits.map(x => x.item.id));
+          wrap.append(section(tr('Housing help for you', 'סיוע בדיור בשבילך'),
+            h('ul', {class: 'plus-contacts apt-help'}, housing.slice(0, 6).map(x => h('li', {},
+              h('div', {}, h('strong', {}, bnL(x.item.title)), h('small', {}, fitIds.has(x.item.id) ? tr('Fits you', 'מתאים לך') : tr('Worth checking', 'כדאי לבדוק'))),
+              x.item.source && x.item.source.url ? ext(tr('Details', 'פרטים'), x.item.source.url) : null))),
+            PAGES.matches ? btn(tr('All my benefits', 'כל ההטבות שלי'), () => showPage('matches'), 'plus-link') : null));
+        }
+      } catch (_) {}
+      // 2) quick affordability check — a common rule of thumb, stated as such
+      (function rentCheck() {
+        const inc = h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: '₪', 'aria-label': tr('Monthly net income', 'הכנסה חודשית נטו')});
+        const out = h('p', {class: 'plus-soft', 'aria-live': 'polite'});
+        const paint = () => {
+          const v = Math.round(Number(inc.value) || 0);
+          if (!v) { out.textContent = tr('Type your monthly take-home pay (or what you expect).', 'הקלד כמה נכנס לך בחודש נטו (או כמה אתה מצפה).'); return; }
+          const lo = Math.round(v * 0.25 / 50) * 50, hi = Math.round(v * 0.33 / 50) * 50;
+          out.textContent = tr('A common rule of thumb: rent of about ' + money(lo) + '–' + money(hi) + ' a month (25–33% of income), leaving room for bills, food and saving. Sharing an apartment lowers it a lot.',
+            'כלל אצבע נפוץ: שכירות של בערך ' + money(lo) + '–' + money(hi) + ' בחודש (25%–33% מההכנסה), כדי שיישאר לחשבונות, אוכל וחיסכון. דירת שותפים מורידה את זה משמעותית.');
+        };
+        inc.addEventListener('input', paint); paint();
+        wrap.append(section(tr('How much rent can I afford?', 'כמה שכירות אני יכול להרשות לעצמי?'),
+          h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly net income', 'הכנסה חודשית נטו')), inc), out));
+      })();
       wrap.append(
         note(tr('Paying rent: the personal deposit cannot pay rent — but the discharge grant (free money) can.', 'לתשלום שכירות: אי אפשר לשלם שכירות מהפיקדון האישי — אבל כן אפשר ממענק השחרור (כסף חופשי).')),
         section(tr('Before you sign', 'לפני שחותמים'), steps([
@@ -597,11 +641,17 @@
       const fill = t => { let x = t; if (P.name) x = x.replace(/\[השם שלך\]|\[Your name\]|\[your name\]/g, P.name);
         const cvRole = P.cv && P.cv.milRole; if (cvRole) x = x.replace(/\[תפקיד בשירות\]|\[role in service\]/g, cvRole);
         const tgt = P.cv && P.cv.headline; if (tgt) x = x.replace(/\[תפקיד\]|\[role\]/g, tgt);
-        if (phone) x = x.replace(/\[טלפון\]|\[phone\]/g, phone); return x; };
+        if (phone) x = x.replace(/\[טלפון\]|\[phone\]/g, phone);
+        x = x.replace(/\[שנה\]|\[year\]/g, String(new Date().getFullYear() - 1)); // the last full tax year — the usual one to ask about
+        return x; };
+      const leftToFill = t => (String(t).match(/\[[^\]\n]{1,40}\]/g) || []).length;
       if (P.name || phone || (P.cv && (P.cv.milRole || P.cv.headline))) wrap.append(h('p', {class: 'plus-sch-why'}, tr('Filled in from your details: ', 'מולא מהפרטים שלך: ') + [P.name && tr('name', 'שם'), P.cv && P.cv.milRole && tr('service role (CV)', 'תפקיד בשירות (קו"ח)'), P.cv && P.cv.headline && tr('target role (CV)', 'תפקיד מבוקש (קו"ח)'), phone && tr('phone', 'טלפון')].filter(Boolean).join(', ')));
       LETTERS().forEach(([title, text]) => {
         const ta = h('textarea', {class: 'plus-letter', rows: '6', 'aria-label': title}); ta.value = fill(text);
-        wrap.append(h('details', {class: 'plus-details plus-card'}, h('summary', {}, title), ta,
+        const left = h('small', {class: 'plus-muted', 'aria-live': 'polite'});
+        const paintLeft = () => { const n = leftToFill(ta.value); left.textContent = n ? tr(n + ' place(s) in [brackets] left to fill', 'נשארו ' + n + ' מקומות בסוגריים [ ] למלא') : tr('Ready to send ✓', 'מוכן לשליחה ✓'); };
+        ta.addEventListener('input', paintLeft); paintLeft();
+        wrap.append(h('details', {class: 'plus-details plus-card'}, h('summary', {}, title), ta, left,
           h('div', {class: 'plus-row'}, btn(tr('Copy', 'העתקה'), () => copyText(ta.value), 'plus-btn primary'), btn(tr('Share', 'שיתוף'), () => share(title, ta.value), 'plus-btn'),
             P.infoOnly ? null : btn(tr('Improve with the Companion', 'לשפר עם המלווה'), () => openTopic('applications', tr('Help me improve this letter:\n', 'תעזור לי לשפר את המכתב הזה:\n') + ta.value), 'plus-link'))));
       });
@@ -1240,7 +1290,13 @@
         tr('Write 3 things you liked doing — in service or before.', 'לכתוב 3 דברים שנהנית לעשות — בשירות או לפני.'),
         tr('Try one thing for a week (a job, a course, volunteering). It is allowed to change.', 'לנסות דבר אחד לשבוע (עבודה, קורס, התנדבות). מותר לשנות.')
       ];
-      return h('div', {},
+      // a direct, calm line to a human — on the page itself, higher up when the person told us it's heavy
+      let heavy = false; try { const p = window.TCProfile && window.TCProfile.get(); heavy = !!(p && (p.needs.selected || []).some(x => x === 'mood' || x === 'lonely')); } catch (_) {}
+      const human = h('div', {class: 'plus-card ld-human'},
+        h('p', {}, tr('If things feel heavy, you don\'t have to carry it alone. ERAN — free, anonymous, 24/7:', 'אם כבד לך, לא צריך להחזיק את זה לבד. ער"ן — חינם, אנונימי, 24/7:')),
+        h('div', {class: 'plus-row'}, h('a', {class: 'plus-btn' + (heavy ? ' primary' : ''), href: 'tel:1201'}, tr('Call 1201', 'להתקשר 1201')),
+          h('a', {class: 'plus-link', href: 'tel:*8944'}, tr('Nefesh Achat for veterans *8944', 'נפש אחת ללוחמים ומשוחררים ‎*8944'))));
+      return h('div', {}, heavy ? human : null,
         section(tr('No direction yet? That\'s completely normal.', 'אין עדיין כיוון? זה לגמרי נורמלי.'),
           h('p', {class: 'plus-pill'}, n || tr('Most people leave the army without a clear plan. You don\'t have to decide your whole life — just take the next small step. Here are three ways to start, pick whatever feels easiest.', 'רוב האנשים משתחררים בלי תוכנית ברורה. אתה לא צריך להחליט על כל החיים — רק לעשות את הצעד הקטן הבא. הנה שלוש דרכים להתחיל, בחר מה שהכי קל לך עכשיו.'))),
         h('div', {class: 'plus-kits ld-kits'},
@@ -1250,7 +1306,7 @@
         section(tr('If even that feels like a lot', 'ואם גם זה נשמע הרבה'),
           h('ol', {class: 'plus-list'}, S2.map(x => h('li', {}, x, ' ', btn('＋', () => saveAction(x, tr('Small steps', 'צעדים קטנים')), 'plus-link')))),
           h('div', {class: 'plus-row'}, btn(tr('After-discharge list', 'רשימה אחרי השחרור'), () => showPage('afterlist'), 'plus-link'),
-            P.infoOnly ? null : btn(tr('Talk to a person', 'לדבר עם אדם'), () => showPage('contacts'), 'plus-link'))));
+            P.infoOnly ? null : btn(tr('Talk to a person', 'לדבר עם אדם'), () => showPage('contacts'), 'plus-link'))), heavy ? null : human);
     }
 
     /* Monthly summary + calm badges */
