@@ -1481,7 +1481,7 @@
       ];
       cards.replaceChildren(...items.map(it => h('button', {type: 'button', class: 'plus-sum-card', onclick: () => { const el = document.querySelector('[data-right="' + it.target + '"]'); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({behavior: 'smooth', block: 'start'}); } }},
         h('span', {class: 'plus-sum-ico'}, icon(it.icon)),
-        h('span', {class: 'plus-sum-text'}, h('strong', {class: 'plus-sum-title'}, it.title), h('span', {class: 'plus-sum-amount'}, it.amount), h('small', {}, asOf, icon('refresh', 'plus-sum-ref'))))));
+        h('span', {class: 'plus-sum-text'}, h('strong', {class: 'plus-sum-title'}, it.title), h('span', {class: 'plus-sum-amount'}, it.amount), h('small', {}, asOf, icon('refresh', 'plus-sum-ref')), h('small', {class: 'plus-sum-go'}, tr('Full details ↓', 'לפרטים המלאים ↓'))))));
       const en2 = valid ? estimateNote(e) : null; noteExtra.replaceChildren(...(en2 ? [en2] : []));
       note.textContent = valid ? tr('This is an estimate for ' + m + ' months of service. Your exact amount is in your personal area.', 'זו הערכה לפי ' + m + ' חודשי שירות. הסכום המדויק מופיע באזור האישי.')
         : tr('Enter your months of service to see your own amounts.', 'הכנס כמה חודשים שירתת כדי לראות את הסכומים שלך.');
@@ -2229,12 +2229,14 @@
       if (!t || t.closest('#chat, #composer, [data-nav], .plus-back, .plus-wiz-next, .plus-wiz-back, nav, .plus-nav')) return;
       if (!t.closest('#plusPage, .tcp-root, #welcome, .ob-root, .plus-hub, #hub')) return;
       const sc = scrollerOf(t), top0 = t.getBoundingClientRect().top, s = sig(t), hd = headOf(t), t0 = Date.now();
+      // if the tap shortens the page (a filter, a collapse), the browser would snap the view up — hold the height
+      try { const inner = t.closest('#plusPage') && document.querySelector('#plusPage .plus-inner'); if (inner && sc.scrollTop > 0) inner.style.minHeight = Math.max(parseFloat(inner.style.minHeight) || 0, inner.offsetHeight) + 'px'; } catch (_) {}
       const twins = () => [...document.querySelectorAll(t.tagName.toLowerCase())].filter(x => sig(x) === s);
-      const idx = twins().indexOf(t);
+      const tw0 = twins(), idx = tw0.indexOf(t), n0 = tw0.length;
       setTimeout(() => requestAnimationFrame(() => {
         if (intentAt >= t0) return;                           // the screen scrolled on purpose
         let el = t.isConnected ? t : null;
-        if (!el) { const c = twins(); el = c.length === 1 ? c[0] : c[idx] || null; }
+        if (!el) { const c = twins(); el = c.length === n0 ? c[idx] || null : null; }   // same layout only — never guess between look-alikes
         if (!el || el.closest('[hidden]') || headOf(el) !== hd) return;   // a different screen now
         const d = el.getBoundingClientRect().top - top0;
         if (Math.abs(d) < 24) return;

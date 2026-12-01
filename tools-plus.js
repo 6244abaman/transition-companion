@@ -15,7 +15,14 @@
     const scroller = () => { const pg = document.getElementById('plusPage'); return pg && pg.classList.contains('plus-sheet') ? pg : (document.scrollingElement || document.documentElement); };
     function steady(fn, anchorSel) {
       let sc, top0 = 0, a0 = null, y0 = null;
-      try { sc = scroller(); top0 = sc.scrollTop; a0 = anchorSel ? document.querySelector(anchorSel) : null; y0 = a0 ? a0.getBoundingClientRect().top : null; } catch (_) {}
+      let inner = null;
+      try {
+        sc = scroller(); top0 = sc.scrollTop; a0 = anchorSel ? document.querySelector(anchorSel) : null; y0 = a0 ? a0.getBoundingClientRect().top : null;
+        // a filter that shortens the list must not shorten the page under the finger (the browser would snap it up):
+        // hold the page at least as tall as it was; the next page opens fresh anyway
+        inner = (a0 && a0.closest('.plus-inner')) || document.querySelector('#plusPage .plus-inner');
+        if (inner) inner.style.minHeight = Math.max(parseFloat(inner.style.minHeight) || 0, inner.offsetHeight) + 'px';
+      } catch (_) {}
       fn();
       try {
         if (!sc) return;
@@ -214,10 +221,14 @@
           illu(USE_ILLU[u.id], 40), h('b', {}, title), mine(u) ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Your goal', 'המטרה שלך')) : null, h('small', {}, what), amt);
       }));
       const paintCards = () => {
-        [...cards.children].forEach((c, i) => c.classList.toggle('on', P.depositGoal === ORDERED[i].id));
+        const tiles = [...cards.children].filter(c => c !== detail);
+        tiles.forEach((c, i) => c.classList.toggle('on', P.depositGoal === ORDERED[i].id));
         const u = USES.find(x => x.id === P.depositGoal);
         detail.replaceChildren();
-        if (!u) return;
+        if (!u) { if (detail.parentNode === cards) cards.after(detail); return; }
+        // open the details right under the tapped goal (full row) — no scrolling the page away from it
+        const ti = ORDERED.indexOf(u), tile = tiles[ti];
+        if (tile) { detail.style.gridColumn = '1 / -1'; tile.after(detail); }
         const [title, what, tip] = he() ? u.he : u.en;
         detail.append(h('section', {class: 'plus-card dp-detail'},
           h('div', {class: 'dp-detail-head'}, illu(USE_ILLU[u.id], 44), h('h3', {}, title)),
@@ -226,7 +237,6 @@
           h('ol', {class: 'plus-list'}, [tr('Log in to the personal area on the Division site.', 'נכנסים לאזור האישי באתר האגף.'), tr('Choose this use and see which documents are required.', 'בוחרים את המטרה ורואים אילו מסמכים נדרשים.'), tr('Upload the documents and submit.', 'מעלים את המסמכים ומגישים.'), tr('Track the status in the personal area.', 'עוקבים אחרי הסטטוס באזור האישי.')].map(x => h('li', {}, x))),
           h('div', {class: 'plus-row'}, ext(tr('Personal area', 'לאזור האישי'), pd.official_url || HACHVANA),
             btn(tr('Save as a step in My Journey', 'שמור כצעד במסע שלי'), () => saveAction(tr('Deposit request: ', 'בקשת פיקדון: ') + title + (plan[u.id] ? ' (' + money(plan[u.id]) + ')' : ''), tip), 'plus-btn'))));
-        detail.scrollIntoView({behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth', block: 'nearest'});
       };
       put(wrap, section(tr('The 6 approved uses, tap one, and plan amounts', '6 המטרות המאושרות, לוחצים על מטרה, ומתכננים סכומים'),
         note(tr('Type how much you plan for each goal. It is only a plan on your phone, it does not submit anything.', 'כותבים כמה מתכננים לכל מטרה. זה רק תכנון בטלפון, לא מגיש כלום.')),
@@ -459,12 +469,15 @@
         return h('small', {class: 'chk-due' + (days >= 0 && days <= 30 ? ' is-soon' : days < 0 ? ' is-past' : '')},
           days < 0 ? tr('date passed (' + lbl + ')', 'המועד עבר (' + lbl + ')') : days === 0 ? tr('today!', 'היום!') : tr('by ' + lbl + ' · in ' + days + ' days', 'עד ' + lbl + ' · בעוד ' + days + ' ימים'));
       };
+      let afterOrder = null;
       const paint = () => {
         // keep source order but float unchecked items up, so what's left is on top
-        const items = TODO.map((t, i) => [t, i]).sort((a, b) => {
+        // the order is fixed when the list opens — ticking an item must not move it (that made the list jump under the finger)
+        if (!afterOrder) afterOrder = TODO.map((t, i) => [t, i]).sort((a, b) => {
           const da = P.afterChecks.includes(a[0][0]) ? 1 : 0, db = P.afterChecks.includes(b[0][0]) ? 1 : 0;
           return (da - db) || (a[1] - b[1]);
         }).map(x => x[0]);
+        const items = afterOrder;
         ul.replaceChildren(...items.map(([id, label, goto]) => {
           const done = P.afterChecks.includes(id);
           const cb = h('input', {type: 'checkbox', checked: done || undefined, 'aria-label': label});
@@ -603,7 +616,7 @@
         return r; };
       // personal shortlist (on device), keyed by the scholarship's name
       const isSaved = s => Array.isArray(P.schSaved) && P.schSaved.includes(s.name);
-      const toggleSaved = s => { P.schSaved = Array.isArray(P.schSaved) ? P.schSaved : []; const k = P.schSaved.indexOf(s.name); if (k >= 0) P.schSaved.splice(k, 1); else P.schSaved.push(s.name); store(); steady(paint, '[data-sch="' + String(s.name).replace(/["\\]/g, '') + '"]'); };
+      const toggleSaved = s => { P.schSaved = Array.isArray(P.schSaved) ? P.schSaved : []; const k = P.schSaved.indexOf(s.name); if (k >= 0) P.schSaved.splice(k, 1); else P.schSaved.push(s.name); store(); steady(paint, '.plus-sch-group:not(.sch-saved) [data-sch="' + String(s.name).replace(/["\\]/g, '') + '"]'); };
       const star = s => h('button', {type: 'button', class: 'sch-star' + (isSaved(s) ? ' on' : ''), 'aria-pressed': String(isSaved(s)), 'aria-label': isSaved(s) ? tr('Remove from my list', 'להסיר מהרשימה שלי') : tr('Save to my list', 'לשמור ברשימה שלי'), onclick: () => toggleSaved(s)}, isSaved(s) ? '★' : '☆');
       const card = s => h('article', {class: 'plus-sch' + (why(s).length ? ' plus-sch-match' : ''), 'data-sch': String(s.name).replace(/["\\]/g, '')},
         why(s).length ? h('p', {class: 'plus-sch-why'}, tr('Fits your details: ', 'מתאים לפי הפרטים שלך: ') + why(s).join(', ')) : null,
