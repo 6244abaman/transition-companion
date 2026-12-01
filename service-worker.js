@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v234-questions-round-2";
+const CACHE = "tc-v235-no-old-screen";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -101,7 +101,10 @@ self.addEventListener("fetch", event => {
     let done = false;
     const finish = r => { if (!done && r) { done = true; resolve(r); } };
     const hasTimer = typeof setTimeout === 'function';
-    const timer = hasTimer ? setTimeout(() => saved().then(finish), 2500) : 0;
+    // pages wait a little longer for the fresh copy (an old page is what people notice); assets fall back sooner
+  // ?v=<build> is the boot screen asking for the new version: wait for the network then, never the old copy
+  const wantsFresh = req.mode === 'navigate' && url.searchParams.has('v');
+  const timer = hasTimer && !wantsFresh ? setTimeout(() => saved().then(finish), req.mode === 'navigate' ? 4500 : 2500) : 0;
     const stop = () => { if (hasTimer) clearTimeout(timer); };
     network.then(r => { stop(); finish(r); })
       .catch(() => { stop(); saved().then(r => { if (r) finish(r); else if (!done) { done = true; resolve(typeof Response === 'function' ? Response.error() : undefined); } }); });

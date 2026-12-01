@@ -42,7 +42,8 @@ function buildReview(root = path.resolve(__dirname, '..')) {
       const entry = path.join(dir, file);
       const html = fs.readFileSync(entry, 'utf8');
       const footer = `<footer data-build="${version}" style="text-align:center;padding:4px;font-size:.8rem">${label} <bdi>${version}</bdi></footer>`;
-      fs.writeFileSync(entry, html.replaceAll('</main>', footer + '</main>'));
+      // mp-build lets the boot screen tell, before anything is shown, whether this page is the live version
+      fs.writeFileSync(entry, html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="mp-build" content="' + version + '">').replaceAll('</main>', footer + '</main>'));
     }
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(fresh, 'manifest.json'), 'utf8'));
