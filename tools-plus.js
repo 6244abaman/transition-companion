@@ -240,10 +240,26 @@
         left.classList.toggle('is-over', rest < 0);
       }
       total.addEventListener('input', () => { G.total = total.value === '' ? '' : Math.min(1000000, Math.max(0, Math.round(Number(total.value) || 0))); G.totalEdited = !!total.value; store(); calc(); });
+      // what the deposit can cover (so the free grant goes further) + a cushion sized from the person's own budget
+      function grantAdvice() {
+        let goals = []; try { goals = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
+        const viaDeposit = [['study', tr('studies', 'לימודים')], ['bagrut_psy', tr('bagrut / psychometric prep', 'בגרות / הכנה לפסיכומטרי')], ['driving', tr('driving lessons', 'שיעורי נהיגה')], ['business', tr('opening a business', 'פתיחת עסק')], ['marriage', tr('a wedding', 'חתונה')]]
+          .filter(([g]) => goals.includes(g)).map(([, l]) => l);
+        const BP = P.budgetPlan || {};
+        const spend = ['rent', 'food', 'transport', 'bills', 'health', 'fun', 'misc'].reduce((a, k) => a + (Number(BP[k]) || 0), 0);
+        const cushion = spend ? Math.round(spend * 2 / 100) * 100 : 0;
+        const bits = [];
+        if (viaDeposit.length) bits.push(h('p', {}, tr('Good to know: ' + viaDeposit.join(', ') + ' can be paid from your personal deposit (approved uses). Keep the grant for what the deposit can\'t cover — rent, a trip, a safety cushion.',
+          'כדאי לדעת: ' + viaDeposit.join(', ') + ' אפשר לממן מהפיקדון האישי (מטרות מאושרות). את המענק כדאי לשמור למה שהפיקדון לא מכסה — שכירות, טיול, כרית ביטחון.')));
+        if (cushion) bits.push(h('p', {}, tr('A common rule of thumb: a cushion of about two months of expenses — for you about ' + money(cushion) + '.', 'כלל אצבע נפוץ: כרית ביטחון של כחודשיים הוצאות — אצלך בערך ' + money(cushion) + '.'), ' ',
+          btn(tr('Use it', 'להשתמש בזה'), () => { G.parts.cushion = cushion; store(); const f = fields[0] && fields[0].children && fields[0].children[1]; if (f) f.value = cushion; calc(); }, 'plus-link')));
+        return bits.length ? h('div', {class: 'plus-card gp-advice'}, ...bits) : null;
+      }
       put(wrap, section(tr('Plan your grant your way', 'לתכנן את המענק בדרך שלך'),
         note(tr('The grant is free money, you decide. Write how much you want for each thing. This is a planning aid, not financial advice.', 'המענק הוא כסף חופשי, אתה מחליט. כתוב כמה תרצה לכל דבר. זה כלי תכנון, לא ייעוץ פיננסי.')),
         h('label', {class: 'plus-plan-field plus-plan-total'}, h('span', {}, tr('Grant amount (₪)', 'סכום המענק (₪)')), total),
         e && e.grant ? note(tr('Pre-filled from your estimate. The exact amount is in your personal area.', 'מולא לפי ההערכה שלך. הסכום המדויק באזור האישי.')) : null,
+        grantAdvice(),
         h('div', {class: 'plus-plan-grid'}, fields), left,
         h('div', {class: 'plus-row'}, shareBtn(tr('My grant plan', 'התוכנית שלי למענק'), () => BUCKETS.filter(([k]) => G.parts[k]).map(([k, l]) => l + ': ' + money(G.parts[k])).join('\n')))));
       calc();
