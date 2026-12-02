@@ -1808,6 +1808,7 @@ const SHIFT_LINE = {
 };
 function offlineRoute(t){
   const he=S.lang==="he", x=String(t||"").toLowerCase();
+  if(!/[?？]|^\s*(מה|איך|כמה|מתי|איפה|האם|למי|what|how|when|where|who|can|do|is|am)(?=\s|$)/i.test(x))return ""; // only a practical question gets a page; a story keeps the practice script
   const R=[
     [/מגיע|זכוי|מענק|פיקדון|הטב|נקודות זיכוי|\bentitle|\brights\b|\bgrant\b|\bdeposit\b|\bbenefit/, ["What fits me","מה מתאים לי"],"matches"],
     [/עבוד|משרה|ראיון|קורות חיים|\bjobs?\b|\bwork\b|\binterview|\bcv\b/, ["What to study, where to work","מה ללמוד ואיפה לעבוד"],"professions"],
