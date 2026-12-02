@@ -311,3 +311,51 @@ html[data-theme="dark"] .sim-seg button.on { background: color-mix(in srgb, var(
 
 /* English inside the right-to-left shell: back chevrons and row chevrons point the reading way */
 .plus-page[dir="ltr"] .plus-back .plus-ico, [dir="ltr"] .plus-page .plus-back .plus-ico { transform: none !important; }
+
+/* ---------- Home: the next deadline as a clear two-line row ---------- */
+.plus-deadline-chip { display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 12px; width: 100%; text-align: start; min-height: 60px; }
+.plus-deadline-chip .plus-ico-dot { width: 36px !important; height: 36px !important; border-radius: 11px !important; background: var(--ui-acc-soft) !important; color: var(--ui-acc) !important; }
+.plus-deadline-chip .plus-ico-dot svg { width: 19px !important; height: 19px !important; }
+.plus-deadline-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plus-deadline-t { font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.35; }
+.plus-deadline-when { font-size: 12.5px; font-weight: 600; color: var(--ui-acc) !important; }
+.plus-deadline-chip.is-soon .plus-deadline-when { color: #8a4b00 !important; }
+html[data-theme="dark"] .plus-deadline-chip.is-soon .plus-deadline-when { color: #F0C27A !important; }
+.plus-deadline-go { width: 18px; height: 18px; opacity: .55; }
+[dir="ltr"] .plus-deadline-go, .plus-deadline-chip:dir(ltr) .plus-deadline-go { transform: scaleX(-1); }
+
+/* the legal line lives at the end of each screen's content, not pinned over the navigation */
+html:not(.mp-onb) body:has(#companionHomeHub:not([hidden])) > p:has(> a[href="./legal.html"]),
+html:not(.mp-onb) body:has(#plusPage:not([hidden])) > p:has(> a[href="./legal.html"]),
+body:has(#chat:not([hidden])) > p:has(> a[href="./legal.html"]) { display: none; }
+.plus-privacy-line { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; text-align: center; }
+.plus-legal-link { flex-basis: 100%; font-size: 12px; color: var(--text-3) !important; text-decoration: underline; text-underline-offset: 3px; }
+
+/* "Common questions" fold on Home: a real chevron that turns */
+.plus-home-more > summary .plus-right-chev:empty { display: none; }
+.plus-home-more > summary::after {
+  content: ""; flex: 0 0 auto; width: 18px; height: 18px; background: currentColor; opacity: .55;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform 200ms var(--ease-out);
+}
+.plus-home-more[open] > summary::after { transform: rotate(180deg); }
+/* small "carry on" cards on Home: the sentence and its button on one line */
+.plus-rec { display: flex !important; align-items: center; gap: 12px 14px; flex-wrap: wrap; }
+.plus-rec > p { flex: 1 1 170px; margin: 0 !important; line-height: 1.5; }
+.plus-rec > .plus-btn, .plus-rec > button { flex: 0 0 auto; }
+.plus-sum-unit { display: inline; font-size: .5em; font-weight: 600; color: var(--text-2); letter-spacing: 0; margin-inline-start: 4px; }
+
+/* ---------- "My tools": one list card, quiet hairlines between rows ---------- */
+.plus-tools-grid { border: 1px solid var(--ui-border) !important; border-radius: var(--ui-r-lg) !important; box-shadow: var(--ui-shadow) !important; background: var(--ui-card) !important; }
+.plus-tools-grid:empty { display: none !important; }
+.plus-tools-grid .plus-tool { border: 0 !important; border-bottom: 1px solid var(--ui-hair) !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; padding: 13px 16px !important; }
+.plus-tools-grid .plus-tool:last-child { border-bottom: 0 !important; }
+.plus-tools-grid .plus-tool:active { background: var(--ui-quiet) !important; transform: none; }
+.plus-tools-grid .plus-tool strong { font-size: 15.5px !important; }
+.plus-tools-group { margin-bottom: 22px !important; }
+.plus-tools-group h2 { margin: 0 4px 10px !important; }
+
+/* budget hero: every line readable on its own colour (the theme had pushed the note and the figure to dark text) */
+.bud-hero, .bud-hero :is(p, span, strong, b, small) { color: #fff !important; }
+.bud-hero .bud-hero-note { opacity: .92; }

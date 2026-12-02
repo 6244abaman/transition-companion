@@ -122,7 +122,8 @@
   }
   function privacyLine() {
     return h('p', {class: 'plus-privacy-line'}, icon('lock', 'plus-inline-ico'), ' ' + tr('Everything you write is saved only on this device. A message goes to the AI only after you approve.',
-      'מה שכותבים נשאר אצלך בטלפון. ל-AI יוצא רק מה שאישרת.'));
+      'מה שכותבים נשאר אצלך בטלפון. ל-AI יוצא רק מה שאישרת.'),
+      h('a', {class: 'plus-legal-link', href: './legal.html', lang: he() ? 'he' : 'en'}, tr('Privacy · Terms · Accessibility', 'פרטיות · תנאי שימוש · נגישות')));
   }
   const money = n => n === null || n === undefined ? '—' : (KB ? KB.fmtMoney(n) : String(n));
   const SERVICE_OPTIONS = () => [['combat', tr('Combat', 'לוחם/ת')], ['support', tr('Combat support (officially recognised)', 'תומך/ת לחימה (מוכר רשמית)')], ['other', tr('Other role (not combat)', 'תפקיד אחר (לא קרבי)')], ['national', tr('National-civilian service', 'שירות לאומי-אזרחי')], ['civ_mid', tr('Civilian service – intermediate track', 'שירות אזרחי – מסלול ביניים')], ['civ_split', tr('Civilian service – split track', 'שירות אזרחי – מסלול מפוצל')]];
@@ -746,7 +747,9 @@
     const days = Math.round((next.date - now) / 86400000);
     const when = days <= 45 ? tr(days + ' days left', 'נשארו ' + days + ' ימים') : tr('about ' + Math.round(days / 30) + ' months left', 'נשארו כ-' + Math.round(days / 30) + ' חודשים');
     return h('button', {type: 'button', class: 'plus-deadline-chip' + (days <= 30 ? ' is-soon' : ''), onclick: () => showPage('deadlines')},
-      icon('calendar', 'plus-ico-dot'), h('b', {}, when + ' · '), h('span', {}, next.title), h('span', {class: 'plus-deadline-go'}, he() ? ' ‹' : ' ›'));
+      icon('calendar', 'plus-ico-dot'),
+      h('span', {class: 'plus-deadline-text'}, h('span', {class: 'plus-deadline-t'}, next.title), h('b', {class: 'plus-deadline-when'}, when)),
+      icon('chev', 'plus-deadline-go'));
   }
   /* a compact personal dashboard: money you may be owed + how much of the
      critical-rights checklist you've handled. Both tap through to the full tool. */
@@ -1033,6 +1036,7 @@
   /* ================================================================
      PAGES
      ================================================================ */
+  const sumAmount = txt => { const t = String(txt || ''); const m = /^(.*?\d[\d,.\u2013\-–\s₪]*?₪?)(\s+(?:לחודש|\/ month|אם |if ).*)$/.exec(t); return m ? [m[1], h('span', {class: 'plus-sum-unit'}, m[2])] : [t]; };
   const section = (title, ...kids) => h('section', {class: 'plus-card'}, h('h2', {}, title), ...kids);
   const disclaimer = () => h('p', {class: 'plus-disclaimer', role: 'note'}, icon('info', 'plus-inline-ico'), ' ' + (KB ? (he() ? KB.DISCLAIMER_HE : KB.DISCLAIMER_EN) : '') +
     (KB && KB.data ? ' ' + tr('Knowledge base updated: ', 'מאגר הידע עודכן: ') + asOfLabel(KB.data.metadata.last_updated) + '.' : ''));
@@ -1551,7 +1555,7 @@
       ];
       cards.replaceChildren(...items.map(it => h('button', {type: 'button', class: 'plus-sum-card', onclick: () => { const el = document.querySelector('[data-right="' + it.target + '"]'); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({behavior: 'smooth', block: 'start'}); } }},
         h('span', {class: 'plus-sum-ico'}, icon(it.icon)),
-        h('span', {class: 'plus-sum-text'}, h('strong', {class: 'plus-sum-title'}, it.title), h('span', {class: 'plus-sum-amount'}, it.amount), h('small', {}, asOf, icon('refresh', 'plus-sum-ref')), h('small', {class: 'plus-sum-go'}, tr('Full details ↓', 'לפרטים המלאים ↓'))))));
+        h('span', {class: 'plus-sum-text'}, h('strong', {class: 'plus-sum-title'}, it.title), h('span', {class: 'plus-sum-amount'}, ...sumAmount(it.amount)), h('small', {}, asOf, icon('refresh', 'plus-sum-ref')), h('small', {class: 'plus-sum-go'}, tr('Full details ↓', 'לפרטים המלאים ↓'))))));
       const en2 = valid ? estimateNote(e) : null; noteExtra.replaceChildren(...(en2 ? [en2] : []));
       note.textContent = valid ? tr('This is an estimate for ' + m + ' months of service. Your exact amount is in your personal area.', 'זו הערכה לפי ' + m + ' חודשי שירות. הסכום המדויק מופיע באזור האישי.')
         : tr('Enter your months of service to see your own amounts.', 'הכנס כמה חודשים שירתת כדי לראות את הסכומים שלך.');
