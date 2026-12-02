@@ -9,7 +9,8 @@ function ok(c, n) { if (c) pass++; else { fail++; fails.push(n); } }
 
 // entries: unique id, valid kind, note never 'official'
 const ids = {};
-const KINDS = { rank: 1, role: 1, course: 1, jargon: 1, award: 1 };
+// v6 dictionary (maagarim-v6): service tracks and statuses are entries too
+const KINDS = { rank: 1, role: 1, course: 1, jargon: 1, award: 1, track: 1, status: 1 };
 (dict.entries || []).forEach(e => {
   ok(!ids[e.id], 'unique id ' + e.id); ids[e.id] = 1;
   ok(KINDS[e.kind], 'valid kind ' + e.id);

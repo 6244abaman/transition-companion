@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v249-welcome";
+const CACHE = "tc-v250-maagarim-v6";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -44,6 +44,10 @@ const APP_FILES = [
   "./life-skills-ui.js",
   "./companion-mentor.jpeg",
   "./welcome-hero.jpeg",
+  "./catalogs-v6.js",
+  "./data/benefits.v6.js",
+  "./data/scholarships.v6.js",
+  "./data/contacts.v6.js",
   "./manifest.json",
   "./manifest.he.json",
   "./icon-192.png",
@@ -52,7 +56,31 @@ const APP_FILES = [
   "./legal.html"
 ];
 
-const APP_PATHS = new Set(APP_FILES.map(file => new URL(file, self.location.href).pathname));
+// The large catalogs (professions, courses, employers, degrees…) are not saved at install: each is fetched the
+// first time its page opens, and from then on kept like the app's own files, so it also works offline.
+const DATA_FILES = [
+  "./data/bigtrip.v6.json",
+  "./data/costliving.v6.json",
+  "./data/courses.v6.json",
+  "./data/deadlines.v6.json",
+  "./data/employers-center.v6.json",
+  "./data/employers-haifa.v6.json",
+  "./data/employers-jerusalem.v6.json",
+  "./data/employers-north.v6.json",
+  "./data/employers-south.v6.json",
+  "./data/employers-tel_aviv.v6.json",
+  "./data/employers.v6.json",
+  "./data/entrepreneurship.v6.json",
+  "./data/institutions.v6.json",
+  "./data/mentoring.v6.json",
+  "./data/milrecog.v6.json",
+  "./data/prefwork.v6.json",
+  "./data/professions.v6.json",
+  "./data/programs.v6.json",
+  "./data/volunteering.v6.json",
+  "./data/workerrights.v6.json",
+];
+const APP_PATHS = new Set(APP_FILES.concat(DATA_FILES).map(file => new URL(file, self.location.href).pathname));
 
 // Install: save the app files.
 self.addEventListener("install", event => {

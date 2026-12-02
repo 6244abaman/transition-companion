@@ -29,7 +29,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "discharge_grant"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "change",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "deposit",
@@ -56,7 +69,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "personal_deposit"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "transport",
@@ -83,7 +109,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "public_transport_free"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "tax",
@@ -110,7 +149,21 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "tax_credit_points",
+        "tax_refund"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "preferred-work",
@@ -137,7 +190,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "preferred_work"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "behatsdaa-shows",
@@ -168,7 +234,20 @@
         "needs": [
           "money"
         ]
-      }
+      },
+      "affectsIds": [
+        "behatzdaa_club"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "behatsdaa-discounts",
@@ -196,7 +275,20 @@
         "needs": [
           "money"
         ]
-      }
+      },
+      "affectsIds": [
+        "behatzdaa_club"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "discharge-fair",
@@ -231,7 +323,20 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "discharge_conference"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "jobs",
@@ -266,7 +371,20 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "security_jobs"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "training",
@@ -302,7 +420,18 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "scholarships",
@@ -338,7 +467,24 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "mimadim",
+        "yiud44",
+        "yiud45",
+        "yiud46",
+        "mashpiim"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "impact",
@@ -365,7 +511,20 @@
         "needs": [
           "money"
         ]
-      }
+      },
+      "affectsIds": [
+        "impact"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "youth-centres",
@@ -400,7 +559,21 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "youth_center",
+        "municipal"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "lone-soldiers",
@@ -427,7 +600,22 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "lone_extra",
+        "lone_rent",
+        "lone_hotline"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "lone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "focused-hadera-2026-11",
@@ -464,7 +652,20 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "focused_fighters"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": "2026-11-25",
+      "severity": "info",
+      "audience": [
+        "combat"
+      ],
+      "region": [
+        "haifa"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "netivot-guidance",
@@ -499,7 +700,20 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "municipal"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "south"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "amit-laderech",
@@ -527,7 +741,18 @@
         "needs": [
           "money"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "cameri-ushers",
@@ -562,7 +787,18 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "isrotel-security",
@@ -597,7 +833,18 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "gruss-scholarship-2026",
@@ -625,7 +872,20 @@
         "needs": [
           "money"
         ]
-      }
+      },
+      "affectsIds": [
+        "gruss"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": "2026-12-15",
+      "severity": "deadline",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "mashpiim-living-scholarship-2026",
@@ -661,7 +921,20 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "mashpiim"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": "2026-12-31",
+      "severity": "deadline",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "afula-discharge-guidance",
@@ -696,7 +969,20 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "municipal"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "north"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "achim-haredi-fair-2026-11-30",
@@ -732,7 +1018,20 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "haredi_tracks"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": "2026-11-30",
+      "severity": "info",
+      "audience": [
+        "haredi"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "lone-soldier-rent",
@@ -759,7 +1058,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "lone_rent"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "lone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "lone-soldier-rent-topup-2026",
@@ -786,7 +1098,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "lone_rent"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "change",
+      "audience": [
+        "lone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "lone-soldier-temporary-lodging",
@@ -813,7 +1138,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "lone_soldier_lodging"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "lone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "avchunet-career-guidance",
@@ -848,7 +1186,21 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "avchunet",
+        "career_guidance_free"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "mimadim-2026-27",
@@ -884,7 +1236,20 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "mimadim"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": "2027-08-31",
+      "severity": "deadline",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "hadera-discharge-fair-2026-12-27",
@@ -921,7 +1286,20 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "discharge_conference"
+      ],
+      "effectiveFrom": "2026-12-27",
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "haifa"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "hagymnasia-rishon-2026-12-21",
@@ -959,7 +1337,18 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": "2026-12-21",
+      "effectiveTo": null,
+      "severity": "deadline",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "center"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "masa-el-haofek",
@@ -995,7 +1384,20 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "masa_el_haofek"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "lochamim-hitech",
@@ -1031,7 +1433,21 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "atidim",
+        "hitech_placement"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "combat"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "mehubarim-academy",
@@ -1067,7 +1483,18 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "reservist"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "construction-career",
@@ -1102,7 +1529,20 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "construction_career"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "nachshonim-2027",
@@ -1138,7 +1578,20 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "nachshonim"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "lone-psychometric-exam-refund",
@@ -1165,7 +1618,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "lone_psychometric_refund"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "lone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "campus-il",
@@ -1201,7 +1667,18 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "mfa-embassy-security",
@@ -1236,7 +1713,20 @@
           "job_seeking",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "mfa_embassy_security"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "reserve-policy-2026",
@@ -1263,7 +1753,21 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "miluim_2026_package",
+        "miluim_personal_grant"
+      ],
+      "effectiveFrom": "2026-01-25",
+      "effectiveTo": null,
+      "severity": "change",
+      "audience": [
+        "reservist"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "itq-program-2027-01",
@@ -1299,7 +1803,18 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "jump-in-impact-2026-12",
@@ -1335,7 +1850,18 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "english-courses-2027-01",
@@ -1371,7 +1897,18 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "entrepreneurship-course-2027-01",
@@ -1408,7 +1945,20 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "business_sba"
+      ],
+      "effectiveFrom": "2027-01-19",
+      "effectiveTo": null,
+      "severity": "deadline",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "arnona-exemption",
@@ -1435,7 +1985,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "arnona"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "gruss-tashpaz-2026-12",
@@ -1478,7 +2041,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "gruss"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": "2026-12-15",
+      "severity": "deadline",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "hit-aid-tashpaz",
@@ -1508,7 +2084,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "sch_hit_hit_holon_financial_aid_reservists_exempt_fr"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": "2026-12-25",
+      "severity": "deadline",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "mod-courses-2027-01",
@@ -1548,7 +2137,18 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [],
+      "effectiveFrom": "2027-01-03",
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "btl-abroad-min-2026",
@@ -1575,7 +2175,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "btl_abroad_min"
+      ],
+      "effectiveFrom": "2026-01-01",
+      "effectiveTo": null,
+      "severity": "change",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "pe-tracks-2026-10",
@@ -1615,7 +2228,20 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "handsai_funding"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "ai-hightech-tracks",
@@ -1655,7 +2281,20 @@
           "training",
           "not_working"
         ]
-      }
+      },
+      "affectsIds": [
+        "hitech_placement"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "min-wage-2026-04",
@@ -1682,7 +2321,25 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "new_job_rights",
+        "preferred_work"
+      ],
+      "effectiveFrom": "2026-04-01",
+      "effectiveTo": null,
+      "severity": "change",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "conflict": {
+        "he": "בעמוד \"זכויות ציבוריות\" של האגף מופיע 6,247.67 ₪ (34.32 ₪ לשעה) — כנראה הסכום שלפני 1.4.2026. המקור כאן (ביטוח לאומי) אומר 6,443.85 מ-1.4.2026. לאשר מול משרד העבודה.",
+        "en": "The Division \"public rights\" page shows 6,247.67 ₪ (34.32 ₪/hour) — likely the amount before 1 Apr 2026. This source (National Insurance) says 6,443.85 from 1 Apr 2026. Confirm with the Labour Ministry."
+      },
+      "datesParsedFromText": true
     },
     {
       "id": "havraa-2026",
@@ -1709,7 +2366,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "sick_and_recuperation"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "change",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "reservist-study-2026-27",
@@ -1739,7 +2409,21 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "reservist_study_adjust",
+        "reservist_study_benefits"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "reservist"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "azrieli-gruss-2026-27",
@@ -1769,7 +2453,20 @@
         "needs": [
           "money"
         ]
-      }
+      },
+      "affectsIds": [
+        "sch_jce_azrieli_college_of_engineering_cross_river_e"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "severity": "info",
+      "audience": [
+        "combat"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "milgo-2026-12-16",
@@ -1797,7 +2494,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "milgo"
+      ],
+      "effectiveFrom": "2026-12-16",
+      "effectiveTo": null,
+      "severity": "deadline",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "reservist-tuition-2026-27",
@@ -1827,7 +2537,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "reservist_student_aid_2026"
+      ],
+      "effectiveFrom": "2026-11-01",
+      "effectiveTo": "2027-06-30",
+      "severity": "deadline",
+      "audience": [
+        "reservist"
+      ],
+      "region": [
+        "all"
+      ],
+      "datesParsedFromText": true
     },
     {
       "id": "netivot-scholarship-2027-01-15",
@@ -1859,7 +2582,20 @@
         "needs": [
           "rights"
         ]
-      }
+      },
+      "affectsIds": [
+        "sch_netivot_municipal_scholarship_for_2025_26_studen"
+      ],
+      "effectiveFrom": null,
+      "effectiveTo": "2027-01-15",
+      "severity": "deadline",
+      "audience": [
+        "everyone"
+      ],
+      "region": [
+        "south"
+      ],
+      "datesParsedFromText": true
     }
   ],
   "reviewNotes": "2026-12-01 completed Hebrew-first/English source review. Rent, grant/deposit, Mashpiim and other readable MOD sources restored. Lone-soldier grant advance now 14–30 days. New February conference date range, pending location/registration. Achim November event retired; rent top-up timetable now historical. New original provider Hagymnasia course added with hours conflict and no seat promise; sold-out cohort excluded. Gruss deadlines and prior-cycle amount limitation retained. Tax PDF, Behatsdaa and Hadera organizer failed: old item dates retained. Moshal closed 2026 intake and Latet distinct terms not added as discharged-specific offers. No profile data, accounts, AI requests, outreach or applications."
