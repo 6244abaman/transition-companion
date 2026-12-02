@@ -10,7 +10,7 @@ const PUBLIC_FILES = [
   'journey-store.js', 'journey-backup.js', 'journey-reminders.js', 'journey-rights.js',
   'journey-sync.js', 'journey-tools-ui.js', 'life-skills-ui.js', 'my-journey.js',
   'manifest.json', 'manifest.he.json', 'og-image.png', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
-  'icon-512.png', 'companion-mentor.jpeg',
+  'icon-512.png', 'companion-mentor.jpeg', 'welcome-hero.jpeg',
   'legal.html'
 ];
 function buildReview(root = path.resolve(__dirname, '..')) {

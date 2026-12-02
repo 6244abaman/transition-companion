@@ -185,29 +185,74 @@ window.MomentumOnboarding = function (ctx) {
     var a = h('a', { class: 'ob-lang', href: toEn ? './index.html?lang=en' : './indexH.html', lang: toEn ? 'en' : 'he', 'aria-label': toEn ? 'English' : 'עברית' }, toEn ? 'EN' : 'עב');
     return a;
   }
+  // ---------- the first screen (owner, Dec 2026): the owner's own picture, copied one to one ----------
+  // The photo (soldier on the rock, flag, hills, the glass card and the button) is one image with its text
+  // removed; every word on it is live text, so the same picture serves Hebrew and English. Our own logo
+  // sits at the top, and the language choice is there from the first second.
+  function welcomeIcon(kind) {
+    var P = {
+      compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
+      signpost: '<path d="M12 3v18"/><path d="M5 6h11l3 2.5L16 11H5z"/><path d="M19 14H8l-3 2.5L8 19h11z"/>',
+      trophy: '<path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/>'
+    };
+    var s = document.createElement('span'); s.className = 'obw-ic'; s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + P[kind] + '</svg>';
+    return s;
+  }
+  function welcomeLang() {
+    var he = isHe();
+    var box = h('div', { class: 'obw-lang', role: 'group', 'aria-label': he ? 'שפה' : 'Language' });
+    var globe = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20z"/></svg>';
+    var en = h('a', { class: 'obw-lang-opt' + (he ? '' : ' on'), href: './index.html?lang=en', lang: 'en', dir: 'ltr', 'aria-current': he ? null : 'true' });
+    var hb = h('a', { class: 'obw-lang-opt' + (he ? ' on' : ''), href: './indexH.html?lang=he', lang: 'he', dir: 'rtl', 'aria-current': he ? 'true' : null });
+    // the globe goes with whichever language is chosen, as in the picture
+    var g = document.createElement('span'); g.className = 'obw-globe'; g.innerHTML = globe;
+    if (he) { hb.append(g, document.createTextNode('עברית')); en.append(document.createTextNode('English')); }
+    else { en.append(g, document.createTextNode('English')); hb.append(document.createTextNode('עברית')); }
+    box.append(en, hb);
+    return box;
+  }
+  function welcomeLogo() {
+    var w = h('div', { class: 'obw-brand', dir: isHe() ? 'rtl' : 'ltr' });
+    var mark = h('span', { class: 'obw-mark', 'aria-hidden': 'true' });
+    try { if (window.MomentumPlusIcon) mark.append(window.MomentumPlusIcon('logo', 'obw-mark-ic')); } catch (e) {}
+    var c = Copy.welcome || {};
+    w.append(mark, h('span', { class: 'obw-brand-t' }, h('b', {}, c.brand || 'Momentum'), h('small', {}, c.brandSub || '')));
+    return w;
+  }
+
+  function fill(el) { for (var i = 1; i < arguments.length; i++) { var k = arguments[i]; if (k) el.append(k); } return el; }
   function introScreen() {
-    var c = Copy.intro;
-    var startBtn = btn(c.start, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'start'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); }, 'plus-btn primary ob-primary');
-    startBtn.append(lc('arrow-left', 'ob-ic-go ob-ic-dir'));
-    var pointIcons = ['wallet', 'graduation-cap', 'route'];
-    return h('div', { class: 'ob-screen ob-intro' },
-      h('div', { class: 'ob-intro-bg', 'aria-hidden': 'true' }),
-      h('div', { class: 'ob-intro-top' }, langSwitch()),
-      heroMark(),
-      h('h1', { class: 'ob-title', tabindex: '-1' }, c.title),
-      c.points && c.points.length
-        ? h('div', { class: 'ob-lead-wrap' },
-            h('p', { class: 'ob-lead' }, c.lead || c.line),
-            h('ul', { class: 'ob-points' }, c.points.map(function (t, i) { return h('li', {}, h('span', { class: 'ob-point-ic' }, lc(pointIcons[i] || 'check')), h('span', {}, t)); })))
-        : h('p', { class: 'ob-lead' }, c.line),
-      h('p', { class: 'ob-small ob-privacy' }, lc('lock'), h('span', {}, c.small, c.privacyLink ? [' ', h('a', { href: './legal.html', target: '_blank', rel: 'noopener' }, c.privacyLink)] : null)),
-      h('div', { class: 'ob-cta' },
-        startBtn,
-        btn(c.later, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'later'); } catch (e) {} Prof.patch({ 'onboarding.status': 'later' }); try { ctx.P.onboarded = true; ctx.store(); } catch (e) {} goHome(); }, 'plus-btn ob-secondary')),
-      // "Later" says what happens (brief P1-3)
-      c.laterNote ? h('p', { class: 'ob-small ob-later-note' }, c.laterNote) : null,
-      // switched phones? bring everything back instead of filling it in again
-      window.TCVault ? h('p', { class: 'ob-small ob-restore' }, btn(U('restore'), function () { try { if (ctx.showPage) ctx.showPage('restore'); } catch (e) {} }, 'plus-link')) : null);
+    var c = Copy.intro, w = Copy.welcome || {};
+    var startBtn = btn(w.start || c.start, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'start'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); }, 'plus-btn primary ob-primary obw-start');
+    startBtn.append(lc('arrow-left', 'ob-ic-go ob-ic-dir'), h('span', { class: 'obw-shine', 'aria-hidden': 'true' }));
+    var later = btn(c.later, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'later'); } catch (e) {} Prof.patch({ 'onboarding.status': 'later' }); try { ctx.P.onboarded = true; ctx.store(); } catch (e) {} goHome(); }, 'plus-link obw-later');
+    var bg = h('img', { class: 'obw-bg', src: './welcome-hero.jpeg', alt: '', decoding: 'async', fetchpriority: 'high', draggable: 'false' });
+    // the photo comes into focus once it is loaded (a blurred copy of it waits underneath)
+    var poster = h('div', { class: 'obw-poster' });
+    function ready() { poster.classList.add('obw-ready'); }
+    if (bg.complete && bg.naturalWidth) ready(); else { bg.addEventListener('load', ready); bg.addEventListener('error', ready); }
+    return h('div', { class: 'ob-screen ob-intro obw' },
+      fill(poster,
+        bg,
+        h('div', { class: 'obw-sun', 'aria-hidden': 'true' }),
+        h('div', { class: 'obw-motes', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6, 7].map(function (i) { return h('i', { class: 'obw-mote m' + i }); })),
+        welcomeLogo(),
+        welcomeLang(),
+        h('div', { class: 'obw-copy' },
+          h('h1', { class: 'ob-title obw-title', tabindex: '-1' }, h('span', { class: 'obw-line obw-big' }, h('span', { class: 'obw-li' }, w.title1 || c.title)), w.title2 ? h('span', { class: 'obw-line obw-title2' }, h('span', { class: 'obw-li' }, w.title2)) : null),
+          w.thanks ? h('p', { class: 'obw-p obw-p1' }, w.thanks) : null,
+          h('i', { class: 'obw-rule', 'aria-hidden': 'true' }),
+          w.next ? h('h2', { class: 'obw-h2' }, w.next) : null,
+          w.support ? h('p', { class: 'obw-p obw-p2' }, w.support) : null),
+        h('div', { class: 'obw-features' }, (w.features || []).map(function (f) { return h('div', { class: 'obw-feature' }, welcomeIcon(f[0]), h('span', {}, f[1])); })),
+        h('div', { class: 'ob-cta obw-cta' }, startBtn),
+        h('div', { class: 'obw-foot' }, later, h('span', { class: 'obw-dot', 'aria-hidden': 'true' }, '·'),
+          h('span', { class: 'obw-safe' }, lc('lock'), w.private || '', ' ', h('a', { href: './legal.html' + (isHe() ? '' : '?lang=en'), target: '_blank', rel: 'noopener' }, w.privacy || c.privacyLink)))),
+      h('div', { class: 'obw-more' },
+        w.howLong ? h('p', { class: 'ob-small obw-how' }, w.howLong) : null,
+        h('p', { class: 'ob-small ob-privacy obw-privacy' }, h('span', {}, c.small, c.privacyLink ? [' ', h('a', { href: './legal.html' + (isHe() ? '' : '?lang=en'), target: '_blank', rel: 'noopener' }, c.privacyLink)] : null)),
+        window.TCVault ? h('p', { class: 'ob-small ob-restore' }, btn(U('restore'), function () { try { if (ctx.showPage) ctx.showPage('restore'); } catch (e) {} }, 'plus-link')) : null));
   }
 
   // ---------- a question screen ----------
@@ -439,23 +484,30 @@ window.MomentumOnboarding = function (ctx) {
 
   function buildLocality(q, body) {
     // our own suggestion list (the browser's datalist arrow did nothing on Android) — offline, ~1,290 localities
-    var input = h('input', { type: 'text', class: 'ob-input', value: draft.locality || '', maxlength: '40', lang: 'he', dir: 'auto', 'aria-label': q.title, placeholder: U('locPlaceholder'), autocomplete: 'off', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'ob-loc-sug' });
+    var input = h('input', { type: 'text', class: 'ob-input', value: locDisp(draft.locality), maxlength: '40', lang: isHe() ? 'he' : 'en', dir: 'auto', 'aria-label': q.title, placeholder: U('locPlaceholder'), autocomplete: 'off', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': 'ob-loc-sug' });
     var sug = h('div', { class: 'ob-loc-sug', id: 'ob-loc-sug', role: 'listbox' });
     var regionUserPicked = !!draft.region, regionBox = h('div');
     var paintRegion = function () { regionBox.replaceChildren(radioGroup(q.regionLegend, q.regions, draft.region, function (v) { draft.region = v; regionUserPicked = true; }, 'ob-regions')); };
     var choose = function (txt) {
-      draft.locality = txt; draft.localityMatch = matchLocality(txt);
+      draft.localityMatch = matchLocality(txt);
+      // the stored name is always the official (Hebrew) one, also when it was found by its English name
+      draft.locality = draft.localityMatch ? draft.localityMatch.name : txt;
       // a recognised town fills its region — unless the person already chose one themselves
       if (draft.localityMatch && draft.localityMatch.region && !regionUserPicked && draft.region !== draft.localityMatch.region) { draft.region = draft.localityMatch.region; paintRegion(); }
     };
     var paintSug = function () {
-      var n = normLoc(input.value);
-      if (n.length < 2 || (draft.localityMatch && normLoc(draft.localityMatch.name) === n)) { sug.replaceChildren(); input.setAttribute('aria-expanded', 'false'); return; }
+      var n = normLoc(input.value), ne = normEn(input.value), m0 = draft.localityMatch;
+      if (n.length < 2 || (m0 && (normLoc(m0.name) === n || (m0.en && normEn(m0.en) === ne)))) { sug.replaceChildren(); input.setAttribute('aria-expanded', 'false'); return; }
       var list = window.TC_LOCALITIES || [], starts = [], has = [];
-      for (var i = 0; i < list.length && starts.length < 8; i++) { var k = normLoc(list[i].name); if (k.indexOf(n) === 0) starts.push(list[i]); else if (has.length < 8 && k.indexOf(n) > 0) has.push(list[i]); }
+      for (var i = 0; i < list.length && starts.length < 8; i++) {
+        var k = normLoc(list[i].name), ke = list[i].en ? normEn(list[i].en) : '';
+        if (k.indexOf(n) === 0 || (ke && ne && ke.indexOf(ne) === 0)) starts.push(list[i]);
+        else if (has.length < 8 && (k.indexOf(n) > 0 || (ke && ne && ke.indexOf(ne) > 0))) has.push(list[i]);
+      }
       var top = starts.concat(has).slice(0, 8);
       sug.replaceChildren.apply(sug, top.length ? top.map(function (l) {
-        return h('button', { type: 'button', class: 'ob-loc-opt', role: 'option', onclick: function () { input.value = l.name; choose(l.name); paintSug(); paintRegionNeed(); try { input.blur(); } catch (e) {} } }, l.name);
+        var lbl = isHe() ? l.name : (l.en || l.name);
+        return h('button', { type: 'button', class: 'ob-loc-opt', role: 'option', onclick: function () { input.value = lbl; choose(l.name); paintSug(); paintRegionNeed(); try { input.blur(); } catch (e) {} } }, lbl);
       }) : [h('p', { class: 'ob-small' }, U('locNone'))]);
       var wasOpen = input.getAttribute('aria-expanded') === 'true';
       input.setAttribute('aria-expanded', top.length ? 'true' : 'false');
@@ -468,23 +520,26 @@ window.MomentumOnboarding = function (ctx) {
       regionBox.hidden = !need;
       if (need && !regionBox.childNodes.length) paintRegion();
       var lg = regionBox.querySelector && regionBox.querySelector('legend');
-      if (lg) lg.textContent = m ? U('locRegionFound', { X: m.name }) : U('locRegionMissing');
+      if (lg) lg.textContent = m ? U('locRegionFound', { X: locDisp(m.name) }) : U('locRegionMissing');
     };
     input.addEventListener('input', function () { browse.hidden = true; choose(input.value); paintSug(); paintRegionNeed(); });
     // "pick from the list": every locality, by first letter — for anyone who'd rather tap than type
     var browse = h('div', { class: 'ob-loc-browse', hidden: true });
-    var letters = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+    // in English: A–Z by the English names (the main towns); in Hebrew: every locality by its first letter
+    var letters = (isHe() ? 'אבגדהוזחטיכלמנסעפצקרשת' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZ').split('');
+    var nameOf = function (l) { return isHe() ? l.name : (l.en || ''); };
     var showLetter = function (L) {
-      var all = (window.TC_LOCALITIES || []).filter(function (l) { return l.name.charAt(0) === L; }).sort(function (x, y) { return x.name.localeCompare(y.name, 'he'); });
+      var all = (window.TC_LOCALITIES || []).filter(function (l) { return nameOf(l).charAt(0).toUpperCase() === L; }).sort(function (x, y) { return nameOf(x).localeCompare(nameOf(y), isHe() ? 'he' : 'en'); });
       browse.replaceChildren(
         h('div', { class: 'ob-loc-letters', role: 'group', 'aria-label': U('locLetter') }, letters.map(function (x) { return h('button', { type: 'button', class: 'ob-loc-letter' + (x === L ? ' is-on' : ''), 'aria-pressed': String(x === L), onclick: function () { showLetter(x); } }, x); })),
         h('p', { class: 'ob-small' }, all.length ? U('locCount', { N: all.length, L: L }) : U('locZero', { L: L })),
-        h('div', { class: 'ob-loc-all', role: 'listbox' }, all.map(function (l) { return h('button', { type: 'button', class: 'ob-loc-opt', role: 'option', onclick: function () { input.value = l.name; choose(l.name); browse.hidden = true; paintSug(); paintRegionNeed(); } }, l.name); })));
+        h('div', { class: 'ob-loc-all', role: 'listbox' }, all.map(function (l) { return h('button', { type: 'button', class: 'ob-loc-opt', role: 'option', onclick: function () { input.value = nameOf(l); choose(l.name); browse.hidden = true; paintSug(); paintRegionNeed(); } }, nameOf(l)); })));
     };
     var browseBtn = h('button', { type: 'button', class: 'ob-loc-browse-btn', 'aria-expanded': 'false', onclick: function () {
       browse.hidden = !browse.hidden; browseBtn.setAttribute('aria-expanded', String(!browse.hidden));
       if (!browse.hidden) { sug.replaceChildren(); input.setAttribute('aria-expanded', 'false'); }
-      if (!browse.hidden && !browse.childNodes.length) showLetter(normLoc(input.value).charAt(0) && letters.indexOf(normLoc(input.value).charAt(0)) >= 0 ? normLoc(input.value).charAt(0) : 'א');
+      var first = (isHe() ? normLoc(input.value) : normEn(input.value).toUpperCase()).charAt(0);
+      if (!browse.hidden && !browse.childNodes.length) showLetter(first && letters.indexOf(first) >= 0 ? first : letters[0]);
     } }, lc('list'), h('span', {}, U('locBrowse')), lc('chevron-down', 'ob-ic-chev'));
     body.append(h('div', { class: 'ob-field' }, h('div', { class: 'ob-inputwrap' }, lc('map-pin', 'ob-ic-field'), input), sug), browseBtn, browse);
     var elsewhere = chip(q.elsewhereChip, !!draft.livesElsewhere, function () { draft.livesElsewhere = !draft.livesElsewhere; elsewhere.setAttribute('aria-pressed', String(draft.livesElsewhere)); elsewhere.classList.toggle('on', draft.livesElsewhere); });
@@ -507,8 +562,13 @@ window.MomentumOnboarding = function (ctx) {
     var list = window.TC_LOCALITIES || [];
     var n = normLoc(txt);
     for (var i = 0; i < list.length; i++) { if (normLoc(list[i].name) === n) return list[i]; }
+    var ne = normEn(txt);
+    if (ne) for (var j = 0; j < list.length; j++) { if (list[j].en && normEn(list[j].en) === ne) return list[j]; }
     return null;
   }
+  function normEn(s) { return String(s || '').toLowerCase().replace(/[`'’".()]/g, '').replace(/[-–]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  // how a stored locality is shown: its English name on the English site, when we have one
+  function locDisp(n) { if (!n) return ''; if (isHe()) return n; try { return (window.TC_LOCALITY_EN && window.TC_LOCALITY_EN(n)) || n; } catch (e) { return n; } }
   function normLoc(s) { return String(s || '').replace(/["'׳״ְ-ׇ]/g, '').replace(/קרית/g, 'קריית').replace(/[-־–]/g, ' ').replace(/\s+/g, ' ').trim(); }
 
   function buildGoals(q, body) {

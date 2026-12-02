@@ -7,6 +7,16 @@
 (function (root) {
   'use strict';
   var C = {
+    welcome: {
+      brand: 'Momentum', brandSub: 'Soldier Transition Companion',
+      title1: 'Thank You', title2: 'for Your Service',
+      thanks: 'We deeply appreciate your\ncommitment and contribution\nto Israel and our people.',
+      next: 'Your next chapter\nis just beginning.',
+      support: 'We\'re here to support you\nin your transition to civilian life —\non your terms.',
+      features: [['compass', 'Explore Opportunities'], ['signpost', 'Make Informed Decisions'], ['trophy', 'Achieve Your Goals']],
+      private: 'Stays on your phone.', privacy: 'Privacy',
+      start: 'Let\'s Get Started', howLong: 'A few short questions, and you can skip any of them.'
+    },
     intro: {
       title: 'Thank you for your service. Really.',
       line: 'Up to 12 short questions, and we\'ll show you how much money you\'re owed, which scholarships are worth checking and what your next step is.',

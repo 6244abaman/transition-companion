@@ -1140,7 +1140,7 @@
     return slimRow('checklist', tr('My tasks', 'המשימות שלי'), sub, () => showPage('mytasks'), 'plus-tasks-row');
   }
   // the small legal line under every screen follows the app's language
-  function syncLegal() { try { document.querySelectorAll('body > p > a[href="./legal.html"]').forEach(a => { a.textContent = tr('Privacy Policy · Terms · Accessibility', 'מדיניות פרטיות · תנאי שימוש · נגישות'); a.lang = he() ? 'he' : 'en'; a.parentElement.dir = he() ? 'rtl' : 'ltr'; }); } catch (_) {} }
+  function syncLegal() { try { document.querySelectorAll('body > p > a[href^="./legal.html"]').forEach(a => { a.href = './legal.html' + (he() ? '' : '?lang=en'); a.textContent = tr('Privacy Policy · Terms · Accessibility', 'מדיניות פרטיות · תנאי שימוש · נגישות'); a.lang = he() ? 'he' : 'en'; a.parentElement.dir = he() ? 'rtl' : 'ltr'; }); } catch (_) {} }
   // Right after the sign-up questionnaire the person lands on Home (brief P1-1): one clear card for
   // the plan built from the answers, and an optional deeper guidance — no jump into a "question 3".
   function planReadyCard() {

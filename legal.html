@@ -276,7 +276,7 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
 <div id="en-content" hidden>
 
 <div class="top-bar">
-  <a href="./index.html" class="back-link">← Back to Companion</a>
+  <a href="./index.html?lang=en" class="back-link">← Back to Companion</a>
   <div class="lang-toggle">
     <button onclick="showLang('he')" lang="he" aria-label="עברית">עב</button>
   </div>
@@ -502,10 +502,13 @@ function showLang(lang) {
   });
   try { localStorage.setItem('momentum-legal-lang', lang); } catch(e) {}
 }
-// Restore saved language
+// The language the person chose in the app comes first (?lang=, then the app's own choice), then this page's toggle
 try {
+  var q = (location.search.match(/[?&]lang=(en|he)(?:&|$)/) || [])[1];
+  var app = localStorage.getItem('mp-lang');
   var saved = localStorage.getItem('momentum-legal-lang');
-  if (saved === 'en') showLang('en');
+  var pick = q || (app === 'en' || app === 'he' ? app : '') || saved;
+  if (pick === 'en') showLang('en'); else if (q === 'he' || app === 'he') showLang('he');
 } catch(e) {}
 </script>
 

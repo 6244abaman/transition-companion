@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v248-english";
+const CACHE = "tc-v249-welcome";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -43,6 +43,7 @@ const APP_FILES = [
   "./companion-safety.js",
   "./life-skills-ui.js",
   "./companion-mentor.jpeg",
+  "./welcome-hero.jpeg",
   "./manifest.json",
   "./manifest.he.json",
   "./icon-192.png",

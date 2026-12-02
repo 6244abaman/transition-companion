@@ -21,7 +21,7 @@ const publicFiles = new Set([
   'path-store.js', 'path-logic.js', 'path-ui.js', 'path-copy.he.js', 'path-copy.en.js', 'path.css',
   'mil-data.js', 'mil-translate.js', 'mil-ui.js', 'mil-ui.css', 'localities.he.js',
   'manifest.json', 'manifest.he.json', 'og-image.png', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
-  'icon-512.png', 'companion-mentor.jpeg',
+  'icon-512.png', 'companion-mentor.jpeg', 'welcome-hero.jpeg',
   'legal.html'
 ]);
 const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.txt':'text/plain', '.png':'image/png', '.jpeg':'image/jpeg', '.webmanifest':'application/manifest+json', '.ttf':'font/ttf', '.woff':'font/woff'};

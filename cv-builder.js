@@ -16,7 +16,7 @@
       if (!p) return;
       const yr = x => (/^(\d{4})/.exec(x || '') || [])[1] || '';
       const town = p.home && (p.home.livesElsewhere && p.home.actualLocality ? p.home.actualLocality : p.home.locality);
-      if (!c.city && town) c.city = town;
+      if (!c.city && town) c.city = (!he() && window.TC_LOCALITY_EN) ? window.TC_LOCALITY_EN(town) : town;
       if (!c.milFrom && yr(p.service.enlistDate)) c.milFrom = yr(p.service.enlistDate);
       const end = p.service.dischargeDate;
       if (!c.milTo && yr(end)) c.milTo = yr(end);

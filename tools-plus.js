@@ -734,7 +734,7 @@
       wrap.append(mineBox);
       wrap.append(h('div', {class: 'plus-row'}, btn(tr('Save all numbers to my contacts', 'לשמור את כל המספרים באנשי הקשר'), () => download('momentum-contacts.vcf', 'text/vcard', vcf()), 'plus-btn')));
       // search near where the person actually lives (actual locality wins), if they told us — stays on device until they tap
-      let town = ''; try { const hm = window.TCProfile && window.TCProfile.get().home; town = (hm && (hm.livesElsewhere && hm.actualLocality ? hm.actualLocality : hm.locality)) || ''; } catch (_) {}
+      let town = ''; try { const hm = window.TCProfile && window.TCProfile.get().home; town = (hm && (hm.livesElsewhere && hm.actualLocality ? hm.actualLocality : hm.locality)) || ''; if (town && !he() && window.TC_LOCALITY_EN) town = window.TC_LOCALITY_EN(town); } catch (_) {}
       wrap.append(section(town ? tr('Find a place near me — ' + town, 'למצוא מקום קרוב אליי — ' + town) : tr('Find a place near me', 'למצוא מקום קרוב אליי'), h('ul', {class: 'plus-contacts'}, PLACES.map(([label, q0]) => { const q = town ? q0 + ' ' + town : q0; return h('li', {}, h('strong', {}, label),
         h('div', {class: 'plus-row'}, ext('Waze', 'https://waze.com/ul?q=' + encodeURIComponent(q)), ext(tr('Google Maps', 'גוגל מפות'), 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q)))); }))),
         note(tr('Maps open with a search; your location is used only by the maps app, not by us.', 'המפות נפתחות עם חיפוש. המיקום שלך משמש רק את אפליקציית המפות, לא אותנו.')));
