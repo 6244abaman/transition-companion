@@ -850,3 +850,11 @@ html[data-theme="dark"] .v6-prof-row { background: var(--card, #1b2420); border-
 /* "finish fitting the app to you" under the name on Home (owner, 2 Dec 2026) */
 .plus-finish-fit { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 14px; min-height: 44px; padding: 0 16px; font-weight: 600; }
 .plus-finish-fit-ico { width: 18px; height: 18px; flex: none; }
+
+/* buttons under a Companion reply that open the screen it is about (owner, 2 Dec 2026) */
+.plus-turn-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 2px; }
+.plus-turn-open { min-height: 40px; font-weight: 600; }
+
+/* the two actions under the name on Home: finish the fit, explain the app */
+.plus-hello-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 14px; }
+.plus-hello-actions .plus-finish-fit { margin: 0; }

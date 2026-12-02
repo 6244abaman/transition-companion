@@ -392,6 +392,9 @@
             addTask(L(r.title), [L(r.desc), r.url || '', r.phone || ''].filter(Boolean).join('\n'))));
       };
       const out = h('div', {class: 'v6-list-wrap'});
+      // the "fits you / worth checking / everything" filter above the list shows one group at a time (owner, 2 Dec 2026)
+      if (cfg.only === 'fit') { out.append(...fits.map(card)); if (!fits.length) out.append(note(tr('Nothing here fits your details for sure yet — try "Worth checking".', 'עדיין אין כאן משהו שבטוח מתאים לפרטים שלך — אפשר לנסות "כדאי לבדוק".'))); return out; }
+      if (cfg.only === 'check') { out.append(...check.slice(0, cfg.cap || 400).map(card)); if (!check.length) out.append(note(tr('Nothing to check here.', 'אין כאן מה לבדוק.'))); return out; }
       if (fits.length) out.append(h('h2', {class: 'v6-h'}, tr('Fits you', 'מתאים לך') + ' · ' + fits.length), ...fits.map(card));
       if (check.length) out.append(h('h2', {class: 'v6-h'}, tr('Worth checking', 'כדאי לבדוק') + ' · ' + check.length), ...check.slice(0, cfg.cap || 400).map(card));
       if (rest.length) out.append(h('details', {class: 'plus-card bn-nogroup'}, h('summary', {}, tr('Not for you by your details, or in another area', 'לא מתאים לפי הפרטים, או באזור אחר') + ' · ' + rest.length), ...rest.map(card)));
@@ -407,19 +410,28 @@
         load(cfg.file).then(doc => {
           const recs = cfg.records ? cfg.records(doc) : doc.records;
           const cats = cfg.cats ? Object.keys(cfg.cats).filter(c => recs.some(r => r.cat === c)) : [];
-          let cat = '', q = '';
+          let cat = '', q = '', fitF = null;
           const search = h('input', {type: 'search', placeholder: tr('Search…', 'חיפוש…'), 'aria-label': tr('Search', 'חיפוש')});
           const chips = h('div', {class: 'plus-row v6-filter'});
+          const fitRow = h('div', {class: 'plus-row v6-filter v6-fit-filter', role: 'group', 'aria-label': tr('What fits me', 'מה מתאים לי')});
           const list = h('div');
           const paint = () => {
+            // fits you · worth checking · everything — "fits you" first when something fits (owner: "show me only what fits")
+            const qq0 = q.trim().toLowerCase();
+            const inCat = recs.filter(r => (!cat || r.cat === cat) && (!qq0 || JSON.stringify([r.title, r.desc, r.city, r.activityType]).toLowerCase().indexOf(qq0) >= 0));
+            const sts = inCat.map(r => rate(r).st).filter(x => x !== 'hidden'), nFit = sts.filter(x => x === 'fit').length, nCheck = sts.filter(x => x === 'check').length;
+            // a link from another database to one record here shows everything, so that record is on screen
+            if (fitF == null) fitF = (W.__xFocus && recs.some(r => r.id === W.__xFocus)) ? 'all' : nFit ? 'fit' : 'all';
+            const fchip = (v, label, n) => h('button', {type: 'button', class: 'plus-chip' + (fitF === v ? ' on' : ''), 'aria-pressed': String(fitF === v), onclick: () => { fitF = v; paint(); }}, label + ' · ' + n);
+            fitRow.replaceChildren(fchip('fit', tr('Fits you', 'מתאים לך'), nFit), fchip('check', tr('Worth checking', 'כדאי לבדוק'), nCheck), fchip('all', tr('Everything', 'הכול'), sts.length));
             chips.replaceChildren(...(cats.length > 1 ? [''].concat(cats).map(c => h('button', {type: 'button', class: 'plus-chip' + (cat === c ? ' on' : ''), 'aria-pressed': String(cat === c), onclick: () => { cat = c; paint(); }},
               c ? cfg.cats[c] : tr('All', 'הכול'))) : []));
             const qq = q.trim().toLowerCase();
             const shown = recs.filter(r => (!cat || r.cat === cat) && (!qq || JSON.stringify([r.title, r.desc, r.city, r.activityType]).toLowerCase().indexOf(qq) >= 0));
-            list.replaceChildren(catalogList(shown, cfg));
+            list.replaceChildren(catalogList(shown, Object.assign({}, cfg, {only: fitF})));
           };
           search.addEventListener('input', () => { q = search.value; paint(); });
-          body.replaceChildren(...(cfg.top ? [cfg.top(doc)] : []), h('div', {class: 'plus-search'}, search), chips, list,
+          body.replaceChildren(...(cfg.top ? [cfg.top(doc)] : []), h('div', {class: 'plus-search'}, search), fitRow, chips, list,
             doc.summary && doc.summary.missingSources ? note(L(doc.summary.missingSources)) : null);
           paint();
         }).catch(() => body.replaceChildren(failed(go)));

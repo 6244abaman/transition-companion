@@ -19,16 +19,21 @@
   var REVERSE = { degree: 'study', job: 'job', travel: 'big_trip', business: 'business', marriage: 'marriage', money: 'money_order', license: 'driving', home: 'own_place', rest: 'rest' };
   function goalCopy() { var en = false; try { en = document.documentElement.lang === 'en'; } catch (e) {} return (en && window.TCPathCopyEn) ? window.TCPathCopyEn : window.TCPathCopy; }
   function syncToday() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  // what the guidance tree learned (kept with the app's display settings on this phone)
+  function treeAnswers() { try { var P0 = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); return (P0.guided && P0.guided.answers) || {}; } catch (e) { return {}; } }
   function pathAnswers(type, p) {
     var a = {}; if (!p) return a;
+    var t = treeAnswers();
     var e = p.education || {}, g = p.goals || {}, fields = (g.fields || []).filter(function (f) { return f && f !== 'unsure'; });
     if (type === 'degree') {
       if (e.bagrut === 'full') a.bagrut = 'yes'; else if (e.bagrut === 'partial') a.bagrut = 'partial'; else if (e.bagrut === 'none' || e.bagrut === 'no12') a.bagrut = 'no';
       if (e.psychometric === 'done') a.psychometric = 'yes'; else if (e.psychometric === 'planning' || e.psychometric === 'no') a.psychometric = 'no';
-      if (g.studyField || fields.length) a.direction = 'some';
+      if (g.studyField || fields.length || (t['study.field'] && t['study.field'] !== 'unsure')) a.direction = 'some';
+      if (t['study.sure'] === 'sure') a.direction = 'yes';
     }
     if (type === 'job') {
       if (fields.length) a.direction = 'some';
+      if (t['job.dir'] === 'yes' || t['job.dir'] === 'some') a.direction = t['job.dir'];
       if (((p.now && p.now.status) || []).indexOf('training') >= 0) a.training = 'yes';
     }
     return a;
@@ -47,13 +52,14 @@
   }
   function startedPath(x) { return (x.milestones || []).some(function (m) { return m.done; }); }
   var syncing = false, lastSig = '';
+  function sigOf(p) { return (p.goals.selected || []).join() + '|' + JSON.stringify(pathAnswers('degree', p)) + JSON.stringify(pathAnswers('job', p)) + '|' + ((p.needs || {}).selected || []).join(); }
   function syncGoals(force) {
     var Prof = window.TCProfile, Store = window.TCPath, L = window.TCPathLogic, C = goalCopy();
     if (syncing || !Prof || !Store || !L || !C) return;
     var p; try { p = Prof.get(); } catch (e) { return; }
     if (!p || !p.onboarding || p.onboarding.status !== 'done') return; // nothing is built in the middle of the sign-up
     var goals = (p.goals.selected || []).slice();
-    var sig = goals.join() + '|' + [(p.education || {}).bagrut, (p.education || {}).psychometric, (p.goals.fields || []).join(), p.goals.studyField, ((p.now || {}).status || []).join(), ((p.needs || {}).selected || []).join()].join('|');
+    var sig = sigOf(p);
     if (!force && sig === lastSig) return;
     syncing = true;
     try {
@@ -78,7 +84,7 @@
       if (addGoals.length) { goals = goals.filter(function (g) { return g !== 'unsure'; }).concat(addGoals.filter(function (g) { return goals.indexOf(g) < 0; })); Prof.set('goals.selected', goals); }
       syncJourney(goals);
       try { p = Prof.get(); } catch (e) {}
-      lastSig = (p.goals.selected || []).join() + '|' + [(p.education || {}).bagrut, (p.education || {}).psychometric, (p.goals.fields || []).join(), p.goals.studyField, ((p.now || {}).status || []).join(), ((p.needs || {}).selected || []).join()].join('|');
+      lastSig = sigOf(p);
     } catch (e) {} finally { syncing = false; }
   }
   // "My journey" has one record per goal, with the sign-up's words
@@ -334,6 +340,11 @@
         h('span', { class: 'tcp-combined-ico' }, illu ? illu('map', 24) : ''),
         h('span', {}, h('b', {}, U.combinedCta), h('small', {}, U.combinedSub)), h('span', { class: 'tcp-combined-arr' }, isHe() ? '‹' : '›')));
       paths.forEach(function (p) { wrap.append(pathCard(p)); });
+      // the plan from the personal guidance stays one tap away from the goals it was built for (it doesn't vanish after the questions)
+      var guidedDone = false; try { var P1 = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); guidedDone = !!(P1.guidedDone || (P1.guided && (P1.guided.skipToPlan || Object.keys(P1.guided.answers || {}).length >= 8))); } catch (e) {}
+      wrap.append(h('div', { class: 'tcp-road-actions' }, btn(guidedDone ? (isHe() ? 'התוכנית מההכוונה האישית' : 'My plan from the personal guidance') : (isHe() ? 'להשלים את ההתאמה האישית (כ-2 דקות)' : 'Finish fitting the app to you (about 2 min)'), function () { openTool('guided'); }, 'plus-btn tcp-mini')));
+      // every step of every goal (and the personal dates) into the phone calendar, in one file
+      if (window.MomentumCalendarAll) wrap.append(h('div', { class: 'tcp-road-actions' }, btn(isHe() ? 'הכול ליומן בטלפון' : 'Everything to my phone calendar', function () { try { window.MomentumCalendarAll(); } catch (e) {} }, 'plus-btn tcp-cal-all')));
       wrap.append(moneyCard());
       return wrap;
     }
