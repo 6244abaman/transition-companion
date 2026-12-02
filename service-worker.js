@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v239-signup-ends-home";
+const CACHE = "tc-v240-proxy-messages";
 const APP_FILES = [
   "./",
   "./index.html",

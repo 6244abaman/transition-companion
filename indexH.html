@@ -1522,7 +1522,7 @@ async function askModel(userMessageId){
   if(window.MomentumResponseFormat)payload.output_config={format:window.MomentumResponseFormat};
   if(!window.MomentumAIConsent){const error=new Error("AI consent controls unavailable");error.canceled=true;throw error;}
   const res=await window.MomentumAIConsent.request(payload,CONFIG.API_URL,S.lang,{interactive:!!userMessageId,userMessageId});
-  if(!res.ok){DIAG.error="HTTP "+res.status;throw new Error(DIAG.error);}
+  if(!res.ok){let sm="";try{const ej=await res.json();sm=ej&&ej.error&&typeof ej.error.message==="string"?ej.error.message.slice(0,240):"";}catch(e){}DIAG.error="HTTP "+res.status;const er=new Error(DIAG.error);if(sm&&res.status>=400&&res.status<500&&/[\u0590-\u05FF]/.test(sm))er.serverSays=sm;throw er;}
   const data=await res.json();
   if (data.stop_reason==="max_tokens") throw new Error("AI reply was cut short. Please try a narrower question.");
   if (data.usage) DIAG.usage = data.usage;
@@ -1683,6 +1683,8 @@ function failureReason(err){
   const msg=String(err&&err.message||"");
   DIAG.error=msg||DIAG.error;
   const he=S.lang==="he";
+  // the server's own calm explanation (busy, monthly pause, only via the site) — shown as is
+  if(err&&err.serverSays) return err.serverSays;
   if(typeof navigator!=="undefined"&&navigator.onLine===false) return he?"אין כרגע חיבור לאינטרנט.":"You are offline right now.";
   if(/abort|timeout|HTTP 50[234]/i.test(msg)||(err&&err.name==="AbortError")) return he?"ייתכן שהשרת מתעורר (זה קורה אחרי זמן בלי שימוש). נסה שוב בעוד חצי דקה.":"The server may be waking up (this happens after a quiet period). Try again in about 30 seconds.";
   return he?"החיבור לשרת נכשל. אפשר לנסות שוב.":"The connection to the server failed. You can try again.";

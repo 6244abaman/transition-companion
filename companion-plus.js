@@ -2309,7 +2309,7 @@
     if (!window.MomentumAIConsent || typeof CONFIG === 'undefined') throw new Error(tr('AI is not available here.', 'ה-AI לא זמין כאן.'));
     if (/[\u0590-\u05FF]/.test(String(system || '') + String(prompt || ''))) system = String(system || '') + ' Hebrew: "someone" is always מישהו — never מישהת or slash forms. ' + (P.gender === 'f' ? 'Address the user in feminine Hebrew.' : P.gender === 'm' ? 'Address the user in masculine Hebrew.' : 'Gender unknown: prefer wording with no gender, never slash forms like מרגיש/ה.');
     const res = await window.MomentumAIConsent.request({model: CONFIG.MODEL, max_tokens: maxTokens || 900, system, messages: [{role: 'user', content: prompt}]}, CONFIG.API_URL, S.lang, {interactive: true});
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (!res.ok) { let sm = ''; try { const ej = await res.json(); sm = ej && ej.error && typeof ej.error.message === 'string' ? ej.error.message.slice(0, 240) : ''; } catch (_) {} throw new Error(sm && res.status >= 400 && res.status < 500 && /[\u0590-\u05FF]/.test(sm) ? sm : 'HTTP ' + res.status); }
     const data = await res.json();
     const text = (typeof window.fixHebrewSlips === 'function' ? window.fixHebrewSlips : (x => x))((data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim());
     if (!text) throw new Error(tr('No reply', 'לא התקבלה תשובה'));
