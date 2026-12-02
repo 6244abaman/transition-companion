@@ -593,6 +593,38 @@
       big_trip: tr('A big trip abroad', 'טיול גדול בחו"ל'), business: tr('Open a business', 'לפתוח עסק'), driving: tr('A driving licence', 'רישיון נהיגה'),
       own_place: tr('A place of my own', 'דירה משלי'), bagrut_psy: tr('Bagrut / psychometric', 'בגרויות / פסיכומטרי'), marriage: tr('A wedding / building a home', 'חתונה / לבנות בית'),
       money_order: tr('Sort my money out', 'לסדר את הכסף'), rest: tr('Rest and reset first', 'לנוח ולהתאפס קודם'), unsure: tr('Not sure yet', 'עוד לא יודע/ת')};
+    // ---- sharper matching: which missing answers keep the most items at "worth checking" (Dec 2026) ----
+    // Only counts real gaps (an empty answer), never a choice the person made ("prefer not to say" stays respected).
+    const GAP = {
+      status: [tr('Service status', 'מצב השירות'), (p, d) => !d.mode],
+      service: [tr('Type of service', 'סוג השירות'), p => !p.service.type],
+      certificate: [tr('Discharge certificate', 'תעודת השחרור'), p => !p.service.certificate || p.service.certificate === 'unknown'],
+      date: [tr('Discharge date', 'תאריך השחרור'), (p, d) => d.mode !== 'pre' && d.monthsSinceDischarge == null],
+      groups: [tr('Groups (lone soldier, oleh…)', 'קבוצות (בודד, עולה…)'), p => !Object.keys(p.groups || {}).some(k => k !== 'woundedRecognized' && p.groups[k] === true)],
+      home: [tr('Locality (from the list)', 'יישוב מגורים (מהרשימה)'), p => p.home.priorityArea == null || !p.home.region],
+      reserve: [tr('Reserve duty', 'מילואים'), p => !p.reserve.status || (/^yes/.test(p.reserve.status) && (!p.reserve.daysSinceOct23 || p.reserve.daysSinceOct23 === 'unknown'))],
+      living: [tr('Housing', 'מגורים'), p => !p.living.type]
+    };
+    const ELIG_GAP = {mode: 'status', serviceType: 'service', certificate: 'certificate', withinYears: 'date', groups: 'groups', periphery: 'home', region: 'home', localities: 'home', reservist: 'reserve', living: 'living'};
+    const eligGaps = (el, out) => { Object.keys(el || {}).forEach(k => { if (k === 'anyOf') (el.anyOf || []).forEach(b => eligGaps(b, out)); else if (ELIG_GAP[k]) out.add(ELIG_GAP[k]); }); return out; };
+    // rows: records with elig whose status is "check"; returns [[gapId, label, count], …] most useful first
+    function profileGaps(rows) {
+      let p = null, d = {}; try { p = window.TCProfile && window.TCProfile.get(); d = (window.TCProfile && window.TCProfile.derived()) || {}; } catch (_) {}
+      if (!p) return [];
+      const n = {};
+      rows.forEach((e, i) => eligGaps(e.elig, new Set()).forEach(g => { if (GAP[g] && GAP[g][1](p, d)) (n[g] = n[g] || new Set()).add(i); }));
+      return Object.keys(n).map(g => [g, GAP[g][0], n[g].size, n[g]]).sort((a, b) => b[2] - a[2]);
+    }
+    function gapsCard(rows, what) {
+      const g = profileGaps(rows).slice(0, 3); if (!g.length) return null;
+      const total = new Set([].concat(...g.map(x => [...x[3]]))).size; // each item counted once
+      return h('section', {class: 'plus-card bn-gaps'},
+        h('h2', {}, tr('Make your match sharper', 'לדייק את ההתאמה')),
+        h('p', {class: 'plus-muted'}, tr('Some ' + what + ' stay "worth checking" only because an answer is missing. Answering these opens them up:', 'חלק מה' + what + ' נשארות "כדאי לבדוק" רק כי חסרה תשובה. מענה על אלה יפתח אותן:')),
+        h('div', {class: 'bn-gap-list'}, ...g.map(x => h('span', {class: 'bn-gap'}, x[1] + ' · ' + x[2]))),
+        btn(tr('Complete my details', 'להשלים את הפרטים'), () => showPage('onboarding'), 'plus-btn primary'),
+        h('p', {class: 'plus-muted bn-gap-note'}, tr('Up to ' + total + ' items can move from "worth checking" to a clear answer. Everything stays on your phone.', 'עד ' + total + ' פריטים יכולים לעבור מ"כדאי לבדוק" לתשובה ברורה. הכול נשאר בטלפון שלך.')));
+    }
     const checkText = notes => { const r = (notes || []).filter(n => /^check_/.test(n)).map(n => CHECK_LABEL[n.slice(6)]).filter(Boolean); return r.length ? tr('Depends on a detail we don\'t have: ', 'תלוי בפרט שאין לנו: ') + r.join(', ') : ''; };
 
     /* ================= CONTACTS (verified 26 Nov 2026) ================= */
@@ -972,7 +1004,8 @@
       const paint = () => {
         const t = q.value.trim().toLowerCase();
         const matches = SCH().filter(s => schStatus(s) === 'fit');
-        mine.replaceChildren(h('section', {class: 'plus-card plus-sch-mine'},
+        const schGaps = (() => { try { return gapsCard(SCH().filter(s => s.elig && schStatus(s) === 'check'), tr('scholarships', 'מלגות')); } catch (_) { return null; } })();
+        mine.replaceChildren(schGaps || '', h('section', {class: 'plus-card plus-sch-mine'},
           h('strong', {}, tr('Your details', 'הפרטים שלך')),
           h('p', {class: 'plus-muted'}, P.service ? tr('Service type: ', 'סוג שירות: ') + (KB && KB.SERVICE_LABEL ? (KB.SERVICE_LABEL[P.service] || P.service) : P.service) : tr('Service type not set, set it in "What am I entitled to".', 'סוג השירות לא הוגדר, אפשר להגדיר ב"מה מגיע לי".')),
           h('div', {class: 'plus-sch-tgs'}, toggle('lone', tr('Lone soldier', 'חייל/ת בודד/ה')), toggle('periphery', tr('I live in the periphery', 'מגורים בפריפריה / אזור סיוע')), toggle('minority', tr('Arab / Druze / Bedouin / Circassian', 'בני מיעוטים (ערבים, דרוזים, בדואים, צ\'רקסים)')), toggle('reservist', tr('Reservist', 'משרת/ת מילואים'))),
@@ -1519,6 +1552,17 @@
         h('div', { class: 'bn-stat bn-stat-fit' }, h('strong', {}, String(r.fits.length)), h('small', {}, tr('fit you', 'מתאימים לך'))),
         h('div', { class: 'bn-stat bn-stat-check' }, h('strong', {}, String(r.check.length)), h('small', {}, tr('worth checking', 'כדאי לבדוק'))),
         h('div', { class: 'bn-stat' }, h('strong', {}, String(r.total)), h('small', {}, tr('in the registry', 'במאגר')))));
+      // what would sharpen the match for THIS person (only real gaps), and scholarships that fit and close soon
+      try { const gc = gapsCard(r.check.map(x => x.item), tr('benefits', 'הטבות')); if (gc) put(wrap, gc); } catch (_) {}
+      try {
+        const soon = SCH().filter(s => s.elig).map(s => { const e = schEnd(s.when); const days = e ? Math.ceil((e - new Date()) / 864e5) : -1; return {s, days, ev: EV(s)}; })
+          .filter(x => x.ev && x.ev.status === 'fit' && x.days >= 0 && x.days <= 30).sort((a, b) => a.days - b.days).slice(0, 3);
+        if (soon.length) put(wrap, h('section', {class: 'plus-card bn-soon'},
+          h('h2', {}, tr('Fits you and closes soon', 'מתאים לך ונסגר בקרוב')),
+          h('ul', {class: 'plus-contacts'}, soon.map(x => h('li', {},
+            h('div', {}, h('strong', {}, x.s.name), h('small', {}, x.days <= 1 ? tr('Last day', 'יום אחרון') : tr('Closes in ' + x.days + ' days', 'נסגר בעוד ' + x.days + ' ימים'))),
+            x.s.url ? ext(tr('Apply', 'להגשה'), x.s.url) : btn(tr('Details', 'פרטים'), () => showPage('scholarships'), 'plus-link'))))));
+      } catch (_) {}
       // the list repaints in place when something is marked handled: handled items sink, progress updates
       const listBox = h('div', {});
       const sinkDone = arr => arr.slice().sort(function (x, y) { return (bnDone(x.item.id) ? 1 : 0) - (bnDone(y.item.id) ? 1 : 0); });
