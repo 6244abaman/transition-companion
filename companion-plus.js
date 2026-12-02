@@ -470,32 +470,39 @@
   /* ===== Terms (testers, Dec 2026): a one-line explanation beside each term the first time it shows on a
      screen. Text only, never user input. (Gender is handled by genderizeTree below.) ===== */
   const TERMS = [
-    [/(^|[^א-ת])([ובלהמש]{0,2}פי?קדון(?: ה?אישי)?)(?![א-ת])/, /\b(personal )?deposit\b/i, 'money set aside for you during service, for approved uses like study, a home or a business', 'כסף שנצבר לזכותך בשירות, למטרות מאושרות כמו לימודים, דירה או עסק'],
-    [/(^|[^א-ת])([ובלהמש]{0,2}נקודות (?:ה)?זיכוי)(?![א-ת])/, /\b(tax )?credit points\b/i, 'a discount on income tax; discharged soldiers get extra points for a limited time', 'הנחה במס הכנסה; למשוחררים יש נקודות נוספות לתקופה מוגבלת'],
-    [/(^|[^א-ת])([ובלהמש]{0,2}טופס 101)(?![\d])/, /\bform 101\b/i, 'filled in at work, so you get your tax points', 'ממלאים אותו בעבודה, וכך מקבלים את נקודות הזיכוי'],
-    [/(^|[^א-ת])([ובלהמש]{0,2}טופס 106)(?![\d])/, /\bform 106\b/i, 'the yearly summary of pay and tax your employer gives you', 'הסיכום השנתי של השכר והמס שהמעסיק נותן'],
-    [/(^|[^א-ת])([ובלהמש]{0,2}עבודה מועדפת)(?![א-ת])/, /\bpreferred work\b/i, 'work in sectors and places the state set, which earns an extra grant', 'עבודה בענפים ובמקומות שהמדינה קבעה, שמזכה במענק נוסף'],
-    [/(^|[^א-ת])([ובלהמש]{0,2}ממדים)(?![א-ת])/, /\bMimadim\b/, 'a state program that funds academic studies for eligible discharged soldiers', 'תוכנית של המדינה שמממנת לימודים אקדמיים למשוחררים שעומדים בתנאים'],
-    [/(^|[^א-ת])([ובלהמש]{0,2}תשמ["״]ש)(?![א-ת])/, /\bTashmash\b/i, 'family payments: monthly help for soldiers\' families in financial hardship', 'תשלומי משפחה: סיוע חודשי למשפחות של חיילים במצב כלכלי קשה']
+    [/(^|[^א-ת])([ובלהמש]{0,2}פי?קדון(?: ה?אישי)?)(?![א-ת])/, /\b(personal )?deposit\b/i, 'money set aside for you during service, for approved uses like study, a home or a business', 'כסף שנצבר לזכותך בשירות, למטרות מאושרות כמו לימודים, דירה או עסק', 'deposit'],
+    [/(^|[^א-ת])([ובלהמש]{0,2}נקודות (?:ה)?זיכוי)(?![א-ת])/, /\b(tax )?credit points\b/i, 'a discount on income tax; discharged soldiers get extra points for a limited time', 'הנחה במס הכנסה; למשוחררים יש נקודות נוספות לתקופה מוגבלת', 'points'],
+    [/(^|[^א-ת])([ובלהמש]{0,2}טופס 101)(?![\d])/, /\bform 101\b/i, 'filled in at work, so you get your tax points', 'ממלאים אותו בעבודה, וכך מקבלים את נקודות הזיכוי', 'f101'],
+    [/(^|[^א-ת])([ובלהמש]{0,2}טופס 106)(?![\d])/, /\bform 106\b/i, 'the yearly summary of pay and tax your employer gives you', 'הסיכום השנתי של השכר והמס שהמעסיק נותן', 'f106'],
+    [/(^|[^א-ת])([ובלהמש]{0,2}עבודה מועדפת)(?![א-ת])/, /\bpreferred work\b/i, 'work in sectors and places the state set, which earns an extra grant', 'עבודה בענפים ובמקומות שהמדינה קבעה, שמזכה במענק נוסף', 'preferred'],
+    [/(^|[^א-ת])([ובלהמש]{0,2}ממדים)(?![א-ת])/, /\bMimadim\b/, 'a state program that funds academic studies for eligible discharged soldiers', 'תוכנית של המדינה שמממנת לימודים אקדמיים למשוחררים שעומדים בתנאים', 'mimadim'],
+    [/(^|[^א-ת])([ובלהמש]{0,2}תשמ["״]ש)(?![א-ת])/, /\bTashmash\b/i, 'family payments: monthly help for soldiers\' families in financial hardship', 'תשלומי משפחה: סיוע חודשי למשפחות של חיילים במצב כלכלי קשה', 'tashmash'],
   ];
   const NO_WORDS = 'input,textarea,select,option,script,style,[contenteditable],.mp-term,.cv-paper,.cv-preview,.no-words';
   const NO_TERMS = 'button,a,summary,h1,h2,h3,h4,label,nav,.plus-head,.plus-chip,.gd-opt,.ob-bar,.plus-family,.bn-badge,.plus-toast,#plusToast';
   let termsShown = new Set();
+  // a screen that is about the term already explains it (testers: "points (a discount on tax; … extra points)" read twice)
+  const TERM_HOME = {deposit: ['deposit'], grantplan: ['deposit'], taxcalc: ['points', 'f101', 'f106'], payslip: ['points', 'f101', 'f106'], letters: ['f106'], total: ['points', 'f101', 'preferred'], rights: ['deposit']};
   function wordsPass(root) {
+    const here = root === page || page.contains(root) ? (pageStack[pageStack.length - 1] || '') : 'home';
+    const skipIds = TERM_HOME[here] || [];
     if (!root) return;
     const hebrew = he();
     let walker; try { walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); } catch (_) { return; }
     const nodes = []; let n; while ((n = walker.nextNode())) nodes.push(n);
     nodes.forEach(t => {
       const el = t.parentElement; if (!el || el.closest(NO_WORDS)) return;
-      if (el.closest(NO_TERMS) || termsShown.size >= TERMS.length) return;
-      for (const [reHe, reEn, en, he_] of TERMS) {
-        const key = he_; if (termsShown.has(key)) continue;
+      if (el.closest(NO_TERMS) || termsShown.size >= TERMS.length || (el.dataset && el.dataset.mpt)) return;   // one note per line of text
+      for (const [reHe, reEn, en, he_, tid] of TERMS) {
+        const key = he_; if (termsShown.has(key) || skipIds.includes(tid)) continue;
         const m = hebrew ? reHe.exec(t.data) : reEn.exec(t.data); if (!m) continue;
+        const before = t.data.slice(0, m.index), after = t.data.slice(m.index + m[0].length);
+        if ((before.split('(').length > before.split(')').length) || /^\s*\(/.test(after)) continue;   // never inside parentheses
         termsShown.add(key);
         const end = hebrew ? m.index + m[1].length + m[2].length : m.index + m[0].length;
         const rest = t.splitText(end);
         rest.parentNode.insertBefore(h('span', {class: 'mp-term'}, ' (' + (hebrew ? he_ : en) + ')'), rest);
+        try { el.dataset.mpt = '1'; } catch (_) {}
         break;
       }
     });
@@ -1628,7 +1635,7 @@
           {id: 'm2d', he: ['אם טסים: להתחיל לתכנן', 'טיול דורש תכנון: תקציב, ביטוח, יעדים, זמן. אפשר לממן טיול מכסף המענק (כסף חופשי), אבל לא מהפיקדון — טיול אינו אחת המטרות המאושרות שלו.'], en: ['If traveling: start planning', 'A trip needs planning: budget, insurance, destinations, timing. You can fund a trip from the grant (free money), but not from the deposit — travel is not one of its approved purposes.'], link: 'travel'}
         ]},
         {id: 'm3', illu: 'compass',
-         he: ['חודש 3 — מתגבשים', 'הכיוון מתחיל להתברר. הזמן/י לצעדים קונקרטיים.'],
+         he: ['חודש 3 — מתגבשים', 'הכיוון מתחיל להתברר. זה הזמן לצעדים ממשיים.'],
          en: ['Month 3 — Taking shape', 'Direction is getting clearer. Time for concrete steps.'],
          tasks: [
           {id: 'm3a', he: ['להחליט כיוון ראשוני', 'עבודה, לימודים, שניהם, או עוד חודשים של אוויר. החלטה ראשונית — לא חוזה לכל החיים. אפשר לעדכן אותה.'], en: ['Pick an initial direction', 'Work, studies, both, or more breathing room. An initial choice — not a life contract. You can revise it.'], link: 'practical'},

@@ -279,7 +279,7 @@
             btn(tr('Save as a step in My Journey', 'לשמור כצעד במסע שלי'), () => saveAction(tr('Deposit request: ', 'בקשת פיקדון: ') + title + (plan[u.id] ? ' (' + money(plan[u.id]) + ')' : ''), tip), 'plus-btn'))));
       };
       put(wrap, section(tr('The 6 approved uses, tap one, and plan amounts', '6 המטרות המאושרות, לוחצים על מטרה, ומתכננים סכומים'),
-        note(tr('Type how much you plan for each goal. It is only a plan on your phone, it does not submit anything.', 'כותבים כמה מתכננים לכל מטרה. זה רק תכנון בטלפון, לא מגיש כלום.')),
+        note(tr('Type how much you plan for each goal. It is only a plan on your phone, it does not submit anything.', 'כותבים כמה כסף מתכננים לכל מטרה. זה רק תכנון בטלפון, ושום בקשה לא נשלחת.')),
         cards, planBox, h('div', {class: 'plus-row'}, shareBtn(tr('My deposit plan', 'התוכנית שלי לפיקדון'), () => USES.filter(u => Number(plan[u.id]) > 0).map(u => (he() ? u.he : u.en)[0] + ': ' + money(plan[u.id])).concat(total ? [tr('Estimated deposit: ≈ ', 'פיקדון משוער: ≈ ') + money(total)] : []).join('\n') || tr('No amounts planned yet', 'עוד לא תוכננו סכומים')))), detail);
 
       // 4. good to know (sorted, expandable)
@@ -651,10 +651,10 @@
       const total = new Set([].concat(...g.map(x => [...x[3]]))).size; // each item counted once
       return h('section', {class: 'plus-card bn-gaps'},
         h('h2', {}, tr('Make your match sharper', 'לדייק את ההתאמה')),
-        h('p', {class: 'plus-muted'}, tr('Some ' + what + ' stay "worth checking" only because an answer is missing. Answering these opens them up:', 'חלק מה' + what + ' נשארות "כדאי לבדוק" רק כי חסרה תשובה. מענה על אלה יפתח אותן:')),
+        h('p', {class: 'plus-muted'}, tr('Some ' + what + ' stay "worth checking" only because an answer is missing. Answering these opens them up:', 'חלק מה' + what + ' עדיין מסומנות "כדאי לבדוק", כי חסר לנו פרט עליך. כדי לדעת אם הן מתאימות לך, אפשר לענות על השאלות האלה:')),
         h('div', {class: 'bn-gap-list'}, ...g.map(x => h('span', {class: 'bn-gap'}, x[1] + ' · ' + x[2]))),
         btn(tr('Complete my details', 'להשלים את הפרטים'), () => showPage('onboarding'), 'plus-btn primary'),
-        h('p', {class: 'plus-muted bn-gap-note'}, tr('Up to ' + total + ' items can move from "worth checking" to a clear answer. Everything stays on your phone.', 'עד ' + total + ' פריטים יכולים לעבור מ"כדאי לבדוק" לתשובה ברורה. הכול נשאר בטלפון שלך.')));
+        h('p', {class: 'plus-muted bn-gap-note'}, tr('Up to ' + total + ' items can move from "worth checking" to a clear answer. Everything stays on your phone.', 'עד ' + total + ' מהן יקבלו תשובה ברורה, מתאים או לא מתאים. התשובות נשארות בטלפון שלך.')));
     }
     const checkText = notes => { const r = (notes || []).filter(n => /^check_/.test(n)).map(n => CHECK_LABEL[n.slice(6)]).filter(Boolean); return r.length ? tr('Depends on a detail we don\'t have: ', 'תלוי בפרט שאין לנו: ') + r.join(', ') : ''; };
 
@@ -1061,7 +1061,7 @@
         const topMatches = SCH().filter(s => schStatus(s) === 'fit' && srch(s)).sort((a, b) => schScore(b) - schScore(a));
         const topSection = topMatches.length ? h('section', {class: 'plus-sch-group plus-sch-toppick'},
           h('h2', {class: 'plus-group-title'}, '' + tr('Matched to you', 'מותאם בשבילך')),
-          h('p', {class: 'plus-muted'}, tr('These fit your details — the rest are below, open to many.', 'אלה מתאימים לפרטים שלך — השאר למטה, פתוחים לרבים.')),
+          h('p', {class: 'plus-muted'}, tr('These fit your details — the rest are below, open to many.', 'המלגות האלה מתאימות לפרטים שלך. למטה יש עוד מלגות שפתוחות להרבה אנשים.')),
           ...capList('top', topMatches)) : null;
         // my shortlist first, soonest closing first
         const saved = SCH().filter(isSaved).sort((x, y) => { const ex = schEnd(x.when), ey = schEnd(y.when); return (ex ? ex.getTime() : Infinity) - (ey ? ey.getTime() : Infinity); });
@@ -1081,7 +1081,7 @@
       };
       q.addEventListener('input', paint);
       put(wrap, section(tr('Scholarships for discharged soldiers', 'מלגות לחיילים משוחררים'),
-        note(tr('Dates and amounts change every year. "To check" means we have not confirmed an official page yet, ask the institution or a youth centre.', 'מועדים וסכומים משתנים כל שנה. "לבדיקה" אומר שעוד לא אימתנו עמוד רשמי, אפשר לשאול במוסד או במרכז הצעירים.')), q),
+        note(tr('Dates and amounts change every year. "To check" means we have not confirmed an official page yet, ask the institution or a youth centre.', 'המועדים והסכומים משתנים כל שנה. מלגה עם התווית "לבדיקה" היא מלגה שעוד לא מצאנו לה עמוד רשמי, ולכן כדאי לברר עליה במוסד הלימודים או במרכז הצעירים.')), q),
         mine, schChips, kindChips, list, h('div', {class: 'plus-row'}, ctx.askButton ? ctx.askButton('study', tr('Which scholarships might fit me?', 'אילו מלגות אולי מתאימות לי?')) : null));
       paint();
       return wrap;
@@ -1597,7 +1597,7 @@
       if (!B || !B.match) { put(wrap, note(tr('Not available right now.', 'לא זמין כרגע.'))); return wrap; }
       const r = B.match();
       var pp = null, dd = null; try { if (window.TCProfile) { pp = window.TCProfile.get(); dd = window.TCProfile.derived(); } } catch (_) {}
-      put(wrap, h('p', { class: 'plus-pill' }, tr('Personalized from what you filled in on this device — it never leaves your phone. This is guidance; always confirm eligibility with the official body.', 'מותאם לפי מה שמילאת במכשיר — המידע לא יוצא מהטלפון. זו הכוונה; תמיד לאמת זכאות מול הגוף הרשמי.')));
+      put(wrap, h('p', { class: 'plus-pill' }, tr('Personalized from what you filled in on this device — it never leaves your phone. This is guidance; always confirm eligibility with the official body.', 'הרשימה מותאמת לפי מה שמילאת, והמידע נשאר בטלפון שלך. לפני שמגישים בקשה, כדאי לוודא את הזכאות מול הגוף הרשמי.')));
       // before discharge almost everything is "worth checking" — one banner says why (catalog v5 §ב.6)
       if (dd && dd.mode === 'pre') put(wrap, h('p', { class: 'plus-pill bn-pre' }, tr('Most benefits start on the day of discharge.', 'רוב ההטבות מתחילות ביום השחרור.')));
       put(wrap, h('div', { class: 'bn-summary' },
@@ -1646,7 +1646,7 @@
         const handled = fitsIds.filter(bnDone).length;
         if (fitsIds.length) L.push(h('div', { class: 'bn-progress' },
           h('div', { class: 'gd-prog', 'aria-hidden': 'true' }, h('span', { style: '--p:' + ((Math.max(4, Math.round(handled / fitsIds.length * 100))) / 100) })),
-          h('p', { class: 'plus-muted' }, handled ? tr('You handled ' + handled + ' of the ' + fitsIds.length + ' that fit you', 'טיפלת ב-' + handled + ' מתוך ' + fitsIds.length + ' שמתאימים לך') : tr('Mark each one as you handle it — they move down and you see your progress.', 'מסמנים כל אחד כשמטפלים בו — הוא יורד למטה ורואים את ההתקדמות.'))));
+          h('p', { class: 'plus-muted' }, handled ? tr('You handled ' + handled + ' of the ' + fitsIds.length + ' that fit you', 'טיפלת ב-' + handled + ' מתוך ' + fitsIds.length + ' שמתאימים לך') : tr('Mark each one as you handle it — they move down and you see your progress.', 'אחרי שטיפלת בהטבה, אפשר לסמן אותה כ"טיפלתי". היא עוברת לסוף הרשימה, וכך רואים כמה כבר סגרת.'))));
         const myG = (pp && pp.goals && pp.goals.selected) || [];
         const forGoal = x => ((x.item.tags && x.item.tags.goals) || []).some(g => myG.indexOf(g) >= 0);
         const card = function (x, kind) { return benefitCard(x.item, x.reason, kind, kind === 'fit' ? noteText(x.notes) : [], kind !== 'no' && forGoal(x), function () { steady(paintList); }, kind === 'check' ? checkText(x.notes) : ''); };
@@ -2741,7 +2741,7 @@
           h('div', {}, h('strong', {}, String(doneMonth)), h('small', {}, tr('steps this month', 'צעדים החודש'))),
           h('div', {}, h('strong', {}, String(checks) + '/' + TODO.length), h('small', {}, tr('after-discharge list', 'רשימה אחרי השחרור'))),
           h('div', {}, h('strong', {}, String(moods.length)), h('small', {}, moods.length === 1 ? tr('mood check-in', 'בדיקת הרגשה') : tr('mood check-ins', 'בדיקות הרגשה')))),
-        note(tr('Mood check-ins = how many days this month you used the short "How are you feeling?" card on the home screen. Kept only on this device.', 'בדיקות הרגשה = בכמה ימים החודש השתמשת בכרטיס הקצר "איך את/ה מרגיש/ה?" בבית. נשמר רק במכשיר הזה.')),
+        note(tr('Mood check-ins = how many days this month you used the short "How are you feeling?" card on the home screen. Kept only on this device.', 'בדיקות הרגשה: בכמה ימים החודש סימנת בבית איך את/ה מרגיש/ה. נשמר רק במכשיר הזה.')),
         h('h3', {}, tr('Calm achievements', 'הישגים שקטים')),
         h('div', {class: 'plus-badges'}, badges.map(([ok, label]) => h('span', {class: 'plus-badge' + (ok ? ' is-on' : '')}, (ok ? '✓ ' : '○ ') + label))),
         note(tr('No pressure, progress is not a race.', 'בלי לחץ, התקדמות היא לא מרוץ.')),
