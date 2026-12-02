@@ -697,6 +697,10 @@
         const nm = h('input', {type: 'text', maxlength: '40', placeholder: tr('Who (e.g. youth-centre counsellor)', 'מי (למשל: רכזת במרכז הצעירים)'), 'aria-label': tr('Name', 'שם')});
         const ph = h('input', {type: 'tel', maxlength: '20', inputmode: 'tel', dir: 'ltr', placeholder: '05X-XXXXXXX', 'aria-label': tr('Phone', 'טלפון')});
         const msg = h('small', {class: 'plus-muted', 'aria-live': 'polite'});
+        // what was typed but not added yet stays (QA, 3 Dec 2026: leaving the screen lost it)
+        const dr = P.myContactDraft || {}; nm.value = dr.name || ''; ph.value = dr.tel || '';
+        const keepDraft = () => { P.myContactDraft = {name: nm.value.slice(0, 40), tel: ph.value.slice(0, 20)}; store(); };
+        nm.addEventListener('input', keepDraft); ph.addEventListener('input', keepDraft);
         mineBox.replaceChildren(section(tr('My personal numbers', 'המספרים האישיים שלי'),
           P.myContacts.length ? h('ul', {class: 'plus-contacts'}, P.myContacts.map((c, n) => h('li', {},
             h('div', {}, h('strong', {}, c.name)),
@@ -705,7 +709,7 @@
           h('div', {class: 'plus-row my-contact-add'}, nm, ph, btn(tr('Add', 'להוסיף'), () => {
             const name = nm.value.trim(), tel = ph.value.trim();
             if (!name || !/^[+\d][\d\s*#-]{2,19}$/.test(tel)) { msg.textContent = tr('Add a name and a phone number.', 'להוסיף שם ומספר טלפון.'); return; }
-            P.myContacts.push({name: name.slice(0, 40), tel: tel.slice(0, 20)}); store(); paintMine();
+            P.myContacts.push({name: name.slice(0, 40), tel: tel.slice(0, 20)}); P.myContactDraft = null; store(); paintMine();
           }, 'plus-btn')), msg));
       };
       paintMine();
@@ -1183,6 +1187,8 @@
     }
     function explainLetter() {
       const ta = h('textarea', {class: 'plus-letter', rows: '8', placeholder: tr('Paste the letter or message here (remove ID numbers first).', 'הדבק כאן את המכתב או ההודעה (רצוי למחוק קודם מספרי ת"ז).'), 'aria-label': tr('Official letter', 'מכתב רשמי')});
+      // the letter survives moving between screens, for this visit only — never kept on the phone (it can hold personal details)
+      try { ta.value = sessionStorage.getItem('tc-explain-draft') || ''; ta.addEventListener('input', () => { try { sessionStorage.setItem('tc-explain-draft', ta.value); } catch (_) {} }); } catch (_) {}
       const maskNote = h('p', {class: 'plus-muted', 'aria-live': 'polite'});
       ta.addEventListener('input', () => { const m = maskIds(ta.value); maskNote.textContent = m.n ? tr('Found ' + m.n + ' identifying number(s) — they will be hidden before sending.', 'נמצאו ' + m.n + ' מספרים מזהים — הם יוסתרו לפני השליחה.') : ''; });
       return h('div', {}, section(tr('Got an official letter you don\'t understand?', 'קיבלת מכתב רשמי ולא ברור מה כתוב בו?'),
@@ -3045,7 +3051,7 @@
         const region = {north: tr('the north', 'הצפון'), south: tr('the south', 'הדרום'), haifa: tr('the Haifa area', 'אזור חיפה'), jerusalem: tr('the Jerusalem area', 'אזור ירושלים'), center: tr('the center', 'המרכז'), tel_aviv: tr('the Tel Aviv area', 'אזור תל אביב'), judea_samaria: tr('Judea & Samaria', 'יו"ש')}[p.home.region];
         if (region) facts.push(tr('from ', 'מ') + region);
         if (p.groups.lone) facts.push(tr('a lone soldier', gword('חייל בודד', 'חיילת בודדה', 'שירות כחייל בודד')));
-        if (!facts.length) return tr('About 2 minutes: a few quick questions and I\'ll point you to exactly what fits you. On-device only.', 'בערך 2 דקות: כמה שאלות קצרות ואני אכוון אותך בדיוק למה שמתאים לך. הכול במכשיר בלבד.');
+        if (!facts.length) return tr('A few minutes: questions that follow your answers and I\'ll point you to exactly what fits you. On-device only.', 'כמה דקות: שאלות שמתפתחות לפי התשובות שלך ואני אכוון אותך בדיוק למה שמתאים לך. הכול במכשיר בלבד.');
         return (firstName ? firstName + ', ' : '') + tr('I already know you\'re ', gword('אני כבר יודע שאתה ', 'אני כבר יודע שאת ', 'כבר ידוע לי: ')) + facts.join(', ') + tr('. A few more and I\'ll tailor everything to you.', '. עוד כמה שאלות ואתאים לך הכול אישית.');
       }
       const paint = () => {
