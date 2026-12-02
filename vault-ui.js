@@ -91,9 +91,10 @@
       }
       var actions = [];
       if (s.mode === 'server') actions.push(btn(tr('Back up now', 'לגבות עכשיו'), function (e) { run(e.currentTarget, msg, function () { return Vt.backupNow(true).then(function () { toast(tr('Backed up ✓', 'גובה ✓')); paint(); }); }); }, 'plus-btn primary'));
-      actions.push(btn(tr('Download encrypted file', 'להוריד קובץ מוצפן'), function (e) { run(e.currentTarget, msg, function () { return Vt.exportFile().then(function (txt) { download('momentum-backup-' + new Date().toISOString().slice(0, 10) + '.json', txt); msg.textContent = tr('Saved. Keep it somewhere safe — it opens only with your password or code.', 'נשמר. כדאי לשמור במקום בטוח — הוא נפתח רק עם הסיסמה או הקוד שלך.'); }); }); }, s.mode === 'server' ? 'plus-btn' : 'plus-btn primary'));
+      // with the online backup there is no file to keep: everything is backed up with the password (owner's choice, Dec 2026)
+      if (!s.server) actions.push(btn(tr('Download encrypted file', 'להוריד קובץ מוצפן'), function (e) { run(e.currentTarget, msg, function () { return Vt.exportFile().then(function (txt) { download('momentum-backup-' + new Date().toISOString().slice(0, 10) + '.json', txt); msg.textContent = tr('Saved. Keep it somewhere safe — it opens only with your password or code.', 'נשמר. כדאי לשמור במקום בטוח — הוא נפתח רק עם הסיסמה או הקוד שלך.'); }); }); }, s.mode === 'server' ? 'plus-btn' : 'plus-btn primary'));
       if (!s.passkey && s.passkeySupported) actions.push(btn(tr('Add fingerprint / face', 'להוסיף טביעת אצבע / פנים'), function (e) { run(e.currentTarget, msg, function () { return Vt.addPasskey().then(function () { toast(tr('Fingerprint added ✓', 'טביעת אצבע נוספה ✓')); paint(); }); }); }, 'plus-btn'));
-      if (s.mode === 'file' && s.server) actions.push(btn(tr('Move the backup online', 'להעביר את הגיבוי לענן'), function () { go('move'); }, 'plus-btn'));
+      if (s.mode === 'file' && s.server) actions.unshift(btn(tr('Move the backup online', 'להעביר את הגיבוי לענן'), function () { go('move'); }, 'plus-btn primary'));
       out.push(h('div', {class: 'plus-row vault-actions'}, actions), msg);
       out.push(h('details', {class: 'plus-details'}, h('summary', {}, tr('How it works & privacy', 'איך זה עובד ופרטיות')), promise(),
         h('p', {class: 'plus-muted'}, tr('Backed up: your profile, goals, plans, checklists, My Journey, My Path and the chat. Not backed up: AI consent (you give it again on a new phone) and anonymous usage stats.', 'מגובה: הפרופיל, המטרות, התוכניות, הרשימות, המסע שלי, המסלול שלי והשיחה. לא מגובה: ההסכמה ל-AI (נותנים אותה שוב בטלפון חדש) וסטטיסטיקות שימוש אנונימיות.'))));
@@ -143,7 +144,7 @@
         h('div', {class: 'plus-row'},
           btn(tr('Copy', 'העתקה'), function () { try { navigator.clipboard.writeText(code).then(function () { toast(tr('Copied ✓', 'הועתק ✓')); }); } catch (e) {} }, 'plus-btn'),
           btn(tr('Print', 'הדפסה'), function () { try { var w = window.open('', '_blank', 'noopener=no,width=480,height=360'); if (!w) { toast(tr('Printing was blocked — copy the code instead.', 'ההדפסה נחסמה — אפשר להעתיק את הקוד.')); return; } var d = w.document; d.title = tr('Recovery code', 'קוד שחזור'); var pEl = d.createElement('p'); pEl.style.font = '24px monospace'; pEl.style.direction = 'ltr'; pEl.textContent = code; var t = d.createElement('p'); t.textContent = tr('Momentum recovery code — keep it away from this phone.', 'קוד שחזור – מומנטום. לשמור הרחק מהטלפון הזה.'); d.body.append(t, pEl); w.focus(); w.print(); } catch (e) {} }, 'plus-btn'),
-          btn(tr('Save as a file', 'לשמור כקובץ'), function () { if (!window.confirm(tr('A text file with the code will stay in Downloads. On a shared computer, prefer Copy or Print. Save the file anyway?', 'קובץ טקסט עם הקוד יישאר בתיקיית ההורדות. במחשב משותף עדיף להעתיק או להדפיס. לשמור קובץ בכל זאת?'))) return; download('momentum-recovery-code.txt', tr('Momentum recovery code: ', 'קוד שחזור – מומנטום: ') + code + '\n'); }, 'plus-btn')),
+          Vt.status().server ? null : btn(tr('Save as a file', 'לשמור כקובץ'), function () { if (!window.confirm(tr('A text file with the code will stay in Downloads. On a shared computer, prefer Copy or Print. Save the file anyway?', 'קובץ טקסט עם הקוד יישאר בתיקיית ההורדות. במחשב משותף עדיף להעתיק או להדפיס. לשמור קובץ בכל זאת?'))) return; download('momentum-recovery-code.txt', tr('Momentum recovery code: ', 'קוד שחזור – מומנטום: ') + code + '\n'); }, 'plus-btn')),
         h('p', {class: 'plus-warn'}, tr('Keep it away from the phone too (a photo in another account, a note at home). Without the password AND this code, nobody can restore your backup — not us either.', 'כדאי לשמור אותו גם מחוץ לטלפון (צילום בחשבון אחר, פתק בבית). בלי הסיסמה וגם בלי הקוד, אף אחד לא יוכל לשחזר — גם לא אנחנו.')),
         h('label', {class: 'vault-check'}, saved, ' ', tr('I saved the recovery code', 'שמרתי את קוד השחזור')),
         h('div', {class: 'plus-row'}, next)];
@@ -201,9 +202,9 @@
           field(tr('Recovery code', 'קוד שחזור'), code),
           btn(tr('Restore', 'לשחזר'), function (e) { run(e.currentTarget, msg, function () { return Vt.restoreByCode(code.value).then(reloadSoon); }); }, 'plus-btn')));
       }
-      // from a file (always available)
+      // from a file: the main way only when there is no online backup; otherwise folded, for an old file someone may still have
       var file = h('input', {type: 'file', accept: '.json,application/json'}), secret = h('input', {type: 'password', dir: 'ltr', placeholder: tr('Password or recovery code', 'סיסמה או קוד שחזור')});
-      out.push(h('section', {class: 'plus-card'}, h('h2', {}, tr('From an encrypted file', 'מקובץ מוצפן')),
+      out.push(h(s.server ? 'details' : 'section', {class: s.server ? 'plus-details vault-oldfile' : 'plus-card'}, s.server ? h('summary', {}, tr('Have an old backup file?', 'יש לך קובץ גיבוי ישן?')) : h('h2', {}, tr('From an encrypted file', 'מקובץ מוצפן')),
         field(tr('Backup file', 'קובץ הגיבוי'), file), field(tr('Password or recovery code', 'סיסמה או קוד שחזור'), secret),
         btn(tr('Restore from file', 'לשחזר מהקובץ'), function (e) {
           var f = file.files && file.files[0]; if (!f) { msg.textContent = tr('Choose the backup file first.', 'קודם לבחור את קובץ הגיבוי.'); return; }
