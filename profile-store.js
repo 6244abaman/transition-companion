@@ -276,7 +276,9 @@
       hatzdaa: none(p.reserve.status) && (none(cert) || cert === 'none' || d.monthsSinceDischarge == null)
     };
     Object.keys(unknown).forEach(function (k) { if (!m[k] && unknown[k]) m[k] = null; else m[k] = !!m[k]; });
-    m.employmentServiceStep = !!m.employmentServiceStep; m.kevaUnemployment = !!m.kevaUnemployment;
+    // employmentServiceStep is a "next step" hint, not an eligibility rule: true = fits (job-seeking, not yet registered);
+    // otherwise unknown (null = "worth checking"), so nobody is told "not eligible" for unemployment benefit (catalog v5 §ב.2)
+    m.employmentServiceStep = m.employmentServiceStep ? true : null; m.kevaUnemployment = !!m.kevaUnemployment;
     return m;
   }
   function todayISO() { try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; } }

@@ -2,7 +2,7 @@
 (function(root){
  'use strict';
  const KEY='tc-public-benefits-v1', DAY=86400000;
- let feed=null, pending=null, offline=false, host=null, lang='en', filter='all', ask=null, search='';
+ let feed=null, pending=null, offline=false, host=null, lang='en', filter='all', ask=null, search='', tagFilter='';
  const words={
   en:{title:'Updated Information and Benefits',intro:'Government rights, shows, discounts, career opportunities and special offers for life after service.',cadence:'Sources are scheduled for review every 3 days. This is dated information, not a live ticket or eligibility check.',checked:'Sources checked',due:'Next review due',stale:'Review overdue — verify current details with the provider before acting.',offline:'Could not download a newer edition. Saved information may be out of date.',empty:'No verified listings in this category yet. Check the source links again after the next review.',loading:'Loading the latest published information…',failed:'Information is unavailable. Please reconnect and try again.',refresh:'Load latest edition',source:'Open source',action:'Open provider / registration',chat:'Ask the Companion',eligible:'Who it is for',next:'Next step',date:'Event / deadline',unknown:'Not announced or not verified',all:'All',rights:'Government rights',shows:'Shows & culture',discounts:'Discounts',career:'Career fairs & jobs',training:'Courses & scholarships',private:'Private & nonprofit offers',ongoing:'Ongoing route',watch:'Awaiting announcement',restricted:'Provider access required',upcoming:'Upcoming',open:'Open at last check',closed:'Closed',ended:'Ended',expired:'Expired',government:'Government',provider:'Private provider',nonprofit:'Nonprofit',notice:'Checking an edition does not re-verify its sources. Open the provider for current prices, places and personal eligibility.'},
   he:{title:'מידע והטבות מעודכנים',intro:'זכויות ממשלתיות, הופעות, הנחות, הזדמנויות קריירה והצעות מיוחדות לחיים אחרי השירות.',cadence:'בדיקת המקורות מתוכננת אחת ל־3 ימים. זהו מידע מתוארך, לא בדיקת מלאי כרטיסים או זכאות אישית בזמן אמת.',checked:'המקורות נבדקו',due:'הבדיקה הבאה',stale:'עבר מועד הבדיקה — יש לאמת פרטים עדכניים מול הגוף המציע לפני פעולה.',offline:'לא ניתן להוריד מהדורה חדשה יותר. ייתכן שהמידע השמור אינו עדכני.',empty:'אין עדיין פריטים מאומתים בקטגוריה זו. בדקו שוב במקורות לאחר העדכון הבא.',loading:'טוען את המידע האחרון שפורסם…',failed:'המידע אינו זמין. התחברו לרשת ונסו שוב.',refresh:'טעינת המהדורה האחרונה',source:'פתיחת המקור',action:'לאתר הגוף / הרשמה',chat:'שאלו את המלווה',eligible:'למי זה מיועד',next:'הצעד הבא',date:'מועד האירוע / מועד אחרון',unknown:'טרם פורסם או לא אומת',all:'הכול',rights:'זכויות ממשלתיות',shows:'הופעות ותרבות',discounts:'הנחות',career:'ירידי תעסוקה ומשרות',training:'קורסים ומלגות',private:'הצעות פרטיות ועמותות',ongoing:'מסלול מתמשך',watch:'ממתינים לפרסום',restricted:'נדרשת גישה אצל הספק',upcoming:'אירוע קרוב',open:'פתוח לפי הבדיקה האחרונה',closed:'סגור',ended:'הסתיים',expired:'פג תוקף',government:'ממשלתי',provider:'ספק פרטי',nonprofit:'עמותה',notice:'טעינת מהדורה אינה בדיקה מחדש של המקורות. מחיר, מקום פנוי וזכאות אישית יש לבדוק באתר הגוף המציע.'}
@@ -123,19 +123,41 @@
   const searchForm=node('form'),searchField=field(tr('חיפוש זכויות והזדמנויות','Search rights and opportunities'),'search',search),searchButton=node('button',tr('חיפוש','Search'));searchButton.type='submit';searchForm.append(searchField.wrap,searchButton);searchForm.onsubmit=e=>{e.preventDefault();search=searchField.input.value.trim().toLowerCase();render();};host.append(searchForm);
   const tabs=node('div',null,'benefits-filters');tabs.setAttribute('aria-label',w.title);
   for(const key of ['all',...categories]){const b=node('button',w[key]);b.type='button';b.setAttribute('aria-pressed',String(filter===key));b.onclick=()=>{filter=key;render();};tabs.append(b);}host.append(tabs);
-  const cards=node('div',null,'benefits-grid');let count=0;
-  for(const item of feed.items.filter(i=>(debugOn()||!gone(i))&&(filter==='all'||i.category===filter)&&(!search||JSON.stringify([i.en,i.he]).toLowerCase().includes(search)))){
-   const t=item[lang],status=state(item),old=stale(item);count++;
+  // catalog v5 §ז: chips by the person's own goals and needs (tags), and the one matching engine (TCBenefits) decides
+  // what is "not relevant by your details" — those move to the bottom, folded, never hidden.
+  const mine=myTags(),tagCount=k=>feed.items.filter(i=>(debugOn()||!gone(i))&&hasTag(i,k)).length,tagKeys=mine.filter(k=>tagCount(k)>0||tagFilter===k);
+  if(tagKeys.length){const row=node('div',null,'benefits-tagfilters');row.setAttribute('aria-label',tr('לפי המטרות והצרכים שלך','By your goals and needs'));
+   for(const key of ['',...tagKeys]){const b=node('button',(key?tagLabel(key):tr('הכול','All'))+(key?' · '+tagCount(key):''));b.type='button';b.setAttribute('aria-pressed',String(tagFilter===key));b.onclick=()=>{tagFilter=key;render();};row.append(b);}
+   host.append(row);}
+  const cards=node('div',null,'benefits-grid');let count=0;const notForMe=[];
+  for(const item of feed.items.filter(i=>(debugOn()||!gone(i))&&(filter==='all'||i.category===filter)&&(!tagFilter||hasTag(i,tagFilter))&&(!search||JSON.stringify([i.en,i.he]).toLowerCase().includes(search)))){
+   count++;if(evalItem(item)==='no'){notForMe.push(item);continue;}cards.append(card(item));
+  }
+  if(notForMe.length){const det=node('details',null,'benefits-not-mine');det.append(node('summary',tr('לא רלוונטי לפי הפרטים שלך','Not relevant by your details')+' · '+notForMe.length));notForMe.forEach(i=>det.append(card(i)));cards.append(det);}
+  if(!count)cards.append(node('p',w.empty));host.append(cards,node('p',w.notice,'benefits-small'));if(debugOn())host.append(editorialPanel());
+ }
+ function evalItem(item){try{return item.elig&&root.TCBenefits&&root.TCBenefits.evaluate?root.TCBenefits.evaluate(item).status:null;}catch{return null;}}
+ function myTags(){try{const p=root.TCProfile&&root.TCProfile.get();if(!p)return [];return ((p.goals&&p.goals.selected)||[]).map(g=>'goals:'+g).concat(((p.needs&&p.needs.selected)||[]).map(n=>'needs:'+n));}catch{return [];}}
+ function hasTag(item,key){const [k,v]=key.split(':');return ((item.tags&&item.tags[k])||[]).includes(v);}
+ const TAG_LABEL={'goals:study':['ללמוד','Study'],'goals:job':['למצוא עבודה טובה','Find good work'],'goals:fast_money':['עבודה שמזכה במענק','Grant-earning work'],'goals:big_trip':['טיול גדול בחו"ל','A big trip abroad'],'goals:business':['לפתוח עסק','Open a business'],'goals:driving':['רישיון נהיגה','A driving licence'],'goals:own_place':['דירה משלי','A place of my own'],'goals:bagrut_psy':['בגרויות / פסיכומטרי','Bagrut / psychometric'],'goals:marriage':['חתונה / לבנות בית','A wedding / building a home'],'goals:money_order':['לסדר את הכסף','Sort my money out'],'goals:rest':['לנוח ולהתאפס קודם','Rest and reset first'],'goals:unsure':['עוד לא יודע/ת','Not sure yet'],
+  'needs:money':['כסף','Money'],'needs:direction':['להחליט מה לעשות','Deciding what to do'],'needs:job':['למצוא עבודה','Finding a job'],'needs:rights':['מה מגיע לי','What I am owed'],'needs:housing':['מגורים','Housing'],'needs:mood':['מצב רוח','Mood'],'needs:lonely':['בדידות','Loneliness']};
+ function tagLabel(key){const l=TAG_LABEL[key];return l?tr(l[0],l[1]):key.split(':')[1];}
+ function card(item){
+   const w=words[lang],t=item[lang],status=state(item),old=stale(item);
    const card=node('article',null,'benefits-card');card.dataset.item=item.id;
-   card.append(node('small',w[item.category]+' · '+w[item.sourceType]+' · '+w[status]),node('h3',t.title),node('p',t.summary));
+   card.append(node('small',w[item.category]+' · '+w[item.sourceType]+' · '+w[status]),node('h3',t.title));
+   // labels: where it stands for this person (only for items with eligibility tags) and which goals/needs it serves
+   const ev=evalItem(item),labels=node('div',null,'benefits-labels');
+   if(ev)labels.append(node('span',ev==='fit'?tr('מתאים לך','Fits you'):ev==='no'?tr('לא רלוונטי לפי הפרטים שלך','Not relevant by your details'):tr('כדאי לבדוק','Worth checking'),'benefits-label benefits-label-'+ev));
+   const mineSet=myTags();['goals','needs'].forEach(k=>((item.tags&&item.tags[k])||[]).forEach(v=>{const key=k+':'+v;if(TAG_LABEL[key])labels.append(node('span',tagLabel(key),'benefits-label'+(mineSet.includes(key)?' benefits-label-mine':'')));}));
+   if(labels.childNodes.length)card.append(labels);
+   card.append(node('p',t.summary));
    if(old)card.append(node('p',w.stale,'benefits-warning'));
    card.append(node('p',w.eligible+': '+t.eligibility),node('p',w.next+': '+t.nextStep),node('p',w.date+': '+date(item.eventAt||item.deadline),'benefits-small'),node('p',w.checked+': '+date(item.checkedAt),'benefits-small'));
    const actions=node('div',null,'benefits-actions');actions.append(link(w.source,item.sourceUrl));
    if(item.actionUrl&&item.actionUrl!==item.sourceUrl)actions.append(link(w.action,item.actionUrl));
    if(ask){const b=node('button',w.chat);b.type='button';b.onclick=()=>ask((lang==='he'?'עזור לי לבדוק אם זה מתאים לי ומה הצעד הבא: ':'Help me check whether this applies to me and what to do next: ')+t.title+'\n'+item.sourceUrl);actions.append(b);}
-   card.append(actions,workflow(item));cards.append(card);
-  }
-  if(!count)cards.append(node('p',w.empty));host.append(cards,node('p',w.notice,'benefits-small'));if(debugOn())host.append(editorialPanel());
+   card.append(actions,workflow(item));return card;
  }
  async function refresh(force=false){
   if(pending)return pending;

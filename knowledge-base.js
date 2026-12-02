@@ -300,7 +300,11 @@
     // Verified extra topics: include only the records whose keywords match this message, so the chat
     // has the real facts (amounts, phones, links) without bloating the context or dropping a section.
     const extra = D().extra_topics || {}, lc = text.toLowerCase();
-    const extraHit = Object.keys(extra).filter(k => (extra[k].match || []).some(w => lc.includes(String(w).toLowerCase()))).slice(0, 3);
+    // most keyword hits first; on a tie, the topic more relevant to this person's goals/needs (TCBenefits.relevance) — nothing is hidden
+    const hits = k => (extra[k].match || []).filter(w => lc.includes(String(w).toLowerCase())).length;
+    const rel = k => { try { return root.TCBenefits && root.TCBenefits.evaluate ? root.TCBenefits.evaluate({elig: extra[k].elig, tags: extra[k].tags}).score : 0; } catch (_) { return 0; } };
+    const extraHit = Object.keys(extra).map((k, i) => [k, hits(k), i]).filter(x => x[1] > 0)
+      .sort((a, b) => (b[1] - a[1]) || (rel(b[0]) - rel(a[0])) || (a[2] - b[2])).map(x => x[0]).slice(0, 3);
     if (extraHit.length) { const picked = {}; extraHit.forEach(k => { picked[k] = extra[k]; }); parts.push({extra_topics: picked}); }
     if (topics.has('money')) parts.push({rights_and_benefits: D().rights_and_benefits, grant_vs_deposit: D().grant_vs_deposit});
     if (topics.has('studies')) parts.push({studies: D().studies, personal_deposit_uses: D().rights_and_benefits && D().rights_and_benefits.personal_deposit && D().rights_and_benefits.personal_deposit.approved_uses});

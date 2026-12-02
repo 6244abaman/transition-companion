@@ -2215,9 +2215,13 @@
     const now = new Date(), iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     parts.push('TODAY: ' + iso(now) + ' (Israel). Use this date for anything time-related ("how long do I have", "is it too late").');
     if (KB) { const k = KB.promptContext(lastUserText, {topic: S.activeTopic || ''}); if (k) parts.push(k); }
+    // the rights registry, through the same matching engine as the screens (catalog v5). Personal statuses only when the
+    // soldier turned on sharing with the AI in My Journey; otherwise only the records that relate to this message.
+    const jShare = (() => { const jj = journey(); return !!(jj && jj.privacy && jj.privacy.shareWithAI); })();
+    try { const rc = registryContext(lastUserText, jShare); if (rc) parts.push(rc); } catch (_) {}
     if (toolsAPI) {
       const txt = ((lastUserText || '') + ' ' + (S.activeTopic || '')).toLowerCase();
-      if (/scholar|מלג|study fund|מימון ללימ|לימודים|תואר|מכינה/.test(txt)) { try { const sc = toolsAPI.aiScholarships(); if (sc) parts.push('OFFICIAL SCHOLARSHIPS (name | who | dates | official link — use these exact names, dates and links; if a link is missing, tell them to open the Scholarships tool; never invent one):\n' + sc); } catch (_) {} }
+      if (/scholar|מלג|study fund|מימון ללימ|לימודים|תואר|מכינה/.test(txt)) { try { const sc = toolsAPI.aiScholarships(jShare); if (sc) parts.push('OFFICIAL SCHOLARSHIPS (name | who | dates | official link — use these exact names, dates and links; if a link is missing, tell them to open the Scholarships tool; never invent one):\n' + sc); } catch (_) {} }
       if (/phone|number|טלפון|מספר|contact|מוקד|ערעור|לפנות|ליצור קשר|למי פונים/.test(txt)) { try { const cc = toolsAPI.aiContacts(); if (cc) parts.push('OFFICIAL CONTACTS (give the exact number from here; never invent a phone number):\n' + cc); } catch (_) {} }
     }
     if (window.MomentumProfile) { try { window.MomentumProfile.noteChat(lastUserText); const ps = window.MomentumProfile.aiSummary(); if (ps) parts.push(ps); } catch (_) {} }
@@ -2252,6 +2256,34 @@
       if (facts.length) parts.push('SOLDIER-PROVIDED BACKGROUND (opted in; self-reported; do not infer eligibility from it): ' + facts.join('; ') + '.');
     }
     return parts.length ? '\n\n' + parts.join('\n\n') : '';
+  }
+
+  // Records from benefits-registry.js for the chat. Picks what the message is about (words in the title/description, or the
+  // open topic); with sharing on, adds the engine's own status for this person: fits / worth checking / not eligible by details.
+  const RIGHTS_TALK = /זכו|מגיע|הטב|מענק|פיקדון|פקדון|מלג|הנח|פטור|מילואים|זכאי|כסף|דיור|דירה|שכירות|לימוד|ללמוד|עבודה|קורס|הכשרה|מס |נקודות זיכוי|ביטוח לאומי|רישיון|פנסיה|בנק|right|benefit|entitled|grant|deposit|scholar|discount|exempt|reserv|money|rent|stud|job|course|tax|licen|pension|bank/i;
+  function registryContext(lastUserText, personal) {
+    const B = window.TCBenefits; if (!B || !B.match) return '';
+    const text = String(lastUserText || ''), topicOn = ['rights', 'money', 'updates', 'study', 'housing', 'career', 'cv', 'applications'].includes(S.activeTopic || '');
+    const asksMine = /מה מגיע לי|מה מתאים לי|מה אני זכאי|למה אני זכאי|what am i entitled|what do i get|what fits me|what can i get/i.test(text);
+    if (!topicOn && !asksMine && !RIGHTS_TALK.test(text)) return '';
+    const L = x => x ? (he() ? x.he : x.en) : '';
+    const words = text.toLowerCase().replace(/["'׳״.,!?()]/g, ' ').split(/\s+/).map(w => w.replace(/^(ו|ה|ב|ל|מ|ש|כש)(?=[א-ת]{3,})/, '')).filter(w => w.length >= 3);
+    const hits = e => { const hay = (L(e.title) + ' ' + L(e.desc)).toLowerCase(); return words.filter(w => hay.indexOf(w) >= 0).length; };
+    const clip = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+    const line = (e, extra) => '- ' + L(e.title) + (extra ? ' [' + extra + ']' : '') + ' — ' + clip(L(e.desc), 230) + (e.source && e.source.url ? ' — ' + e.source.url : '') + (e.verified ? ' (checked ' + e.verified + ')' : '');
+    const byHit = rows => rows.map((x, i) => [x, hits(x.item), i]).sort((a, b) => (b[1] - a[1]) || (a[2] - b[2])).map(x => x[0]);
+    const head = 'RIGHTS & BENEFITS REGISTRY (' + B.items().length + ' records, official sources; amounts and dates as written there — never invent others, and say the official body decides).';
+    if (!personal) {
+      const rel = B.items().map((e, i) => [e, hits(e), i]).filter(x => x[1] > 0).sort((a, b) => (b[1] - a[1]) || (a[2] - b[2])).slice(0, 8).map(x => line(x[0]));
+      return rel.length ? head + ' Records related to this message (no personal matching: the soldier has not shared their details with the AI):\n' + rel.join('\n') : '';
+    }
+    const m = B.match(), noteWords = n => ({serviceType: 'service type', certificate: 'discharge certificate', groups: 'a group they marked', periphery: 'national-priority locality', reservist: 'active reservist', window: 'within the time window', window_extended: 'extended 10-year window', living: 'housing situation', region: 'region', locality: 'locality', maybe: 'by their details', anyOf: 'one condition met', after_discharge: 'after discharge'}[n] || '');
+    const fits = byHit(m.fits).slice(0, 12).map(x => line(x.item, (x.item.elig && x.item.elig.maybe ? 'may fit — check' : 'fits by their details') + ((x.notes || []).map(noteWords).filter(Boolean).length ? ': ' + (x.notes || []).map(noteWords).filter(Boolean).join(', ') : '')));
+    const checks = byHit(m.check).slice(0, 8).map(x => line(x.item, 'worth checking' + ((x.notes || []).some(n => /^check_/.test(n)) ? ': depends on ' + (x.notes || []).filter(n => /^check_/.test(n)).map(n => n.slice(6)).join(', ') : '')));
+    const nos = m.no.slice(0, 30).map(x => L(x.item.title));
+    return head + ' Status comes from the app\'s own matching on the soldier\'s on-device answers (they opted in to share). "fits by their details" is guidance, not a ruling; "worth checking" depends on something the app does not know; "not eligible by their details" holds only if those details are right — if they think it is wrong, suggest updating their details in the app.\n' +
+      'FITS (' + m.fits.length + ', most relevant first):\n' + (fits.join('\n') || '- none') + '\nWORTH CHECKING (' + m.check.length + ', top ones):\n' + (checks.join('\n') || '- none') +
+      (nos.length ? '\nNOT ELIGIBLE BY THEIR DETAILS (' + m.no.length + '): ' + nos.join('; ') : '');
   }
 
   /* ================================================================

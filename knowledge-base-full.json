@@ -417,7 +417,12 @@
       "phones": [
         "077-270-3333",
         "*3852"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     "unemployment_submit": {
       "title": "דמי אבטלה — מועד הגשה ומסמכים",
@@ -433,7 +438,18 @@
       "links": [
         "https://www.btl.gov.il/benefits/Unemployment/Pages/submit.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "needs": [
+          "money",
+          "job"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working",
+          "lost_job_reserve"
+        ]
+      }
     },
     "reserve_pay": {
       "title": "תגמולי מילואים",
@@ -450,7 +466,16 @@
       ],
       "phones": [
         "02-6463010"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "money",
+          "rights"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
     },
     "employment_committee": {
       "title": "ועדת תעסוקה — הגנה על משרת מילואים",
@@ -472,7 +497,19 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "job"
+        ],
+        "nowStatus": [
+          "lost_job_reserve"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
     },
     "hazdaa_club": {
       "title": "מועדון בהצדעה",
@@ -491,7 +528,15 @@
         "1111",
         "072-2585685",
         "03-7374789"
-      ]
+      ],
+      "tags": {
+        "goals": [
+          "rest"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     "income_support": {
       "title": "הבטחת הכנסה למשוחררים",
@@ -507,7 +552,15 @@
         "https://www.btl.gov.il/benefits/Income_support/Pages/SolidersCoronaHh.aspx",
         "https://www.btl.gov.il/benefits/Income_support/Pages/%D7%A1%D7%9B%D7%95%D7%9E%D7%99%20%D7%94%D7%A7%D7%A6%D7%91%D7%94.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "needs": [
+          "money"
+        ],
+        "nowStatus": [
+          "not_working"
+        ]
+      }
     },
     "minimum_wage": {
       "title": "שכר מינימום (עובדה כללית, לא הטבת שחרור)",
@@ -522,7 +575,22 @@
         "https://www.btl.gov.il/Mediniyut/GeneralData/Pages/%D7%A9%D7%9B%D7%A8%20%D7%9E%D7%99%D7%A0%D7%99%D7%9E%D7%95%D7%9D.aspx",
         "https://www.gov.il/he/pages/minimum-wage"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "needs": [
+          "job",
+          "rights"
+        ],
+        "nowStatus": [
+          "work_full",
+          "work_part",
+          "work_preferred"
+        ]
+      }
     },
     "abchonet": {
       "title": "אבחונט — אבחון תעסוקתי",
@@ -536,7 +604,17 @@
       "links": [
         "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Career-Assessment-Platform.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "unsure",
+          "job",
+          "study"
+        ],
+        "needs": [
+          "direction"
+        ]
+      }
     },
     "reserve_studies": {
       "title": "לימודים והטבות למשרתי מילואים פעילים",
@@ -555,7 +633,21 @@
       "links": [
         "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/Education-for-Miluim.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ],
+        "nowStatus": [
+          "studying"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
     },
     "kupat_holim": {
       "title": "חזרה לקופת חולים אחרי השחרור",
@@ -574,7 +666,12 @@
       "phones": [
         "02-6462029",
         "02-6462000"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     "orphans": {
       "title": "יתומי מערכות ישראל",
@@ -589,7 +686,18 @@
       "links": [
         "https://www.hachvana.mod.gov.il/ExtraBenefits/OrphenSoldiers/Pages/default.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "needs": [
+          "rights",
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "orphan"
+        ]
+      }
     },
     "olim_rent": {
       "title": "שכר דירה לעולים — מסלול חייל / שירות לאומי-אזרחי",
@@ -604,7 +712,21 @@
       "links": [
         "https://www.gov.il/he/pages/rental-assistance-for-olim"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "own_place"
+        ],
+        "needs": [
+          "housing",
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "oleh"
+        ]
+      }
     },
     "lone_soldier_rent": {
       "title": "שכר דירה לחיילים בודדים",
@@ -625,7 +747,21 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "goals": [
+          "own_place"
+        ],
+        "needs": [
+          "housing",
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "lone"
+        ]
+      }
     },
     "lone_soldier_rent_retro": {
       "title": "החזר רטרואקטיבי של 200 ₪ לבודדים",
@@ -641,7 +777,18 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "housing",
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "lone"
+        ]
+      }
     },
     "lone_soldier_lodging": {
       "title": "לינה בבית החייל לבודדים, ומוקד הבודדים",
@@ -659,7 +806,18 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "housing",
+          "lonely"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "lone"
+        ]
+      }
     },
     "lone_soldier_psychometric": {
       "title": "פסיכומטרי לחיילים בודדים — החזרים",
@@ -675,7 +833,21 @@
         "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/PsichometriExam.aspx",
         "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/PsichometriCourse.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "bagrut_psy",
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "lone"
+        ]
+      }
     },
     "deposit_after_5_years": {
       "title": "פיקדון אחרי 5 שנים",
@@ -692,7 +864,15 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "goals": [
+          "money_order"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     "engineers_funding": {
       "title": "מימון לימודי הנדסאים וטכנאים",
@@ -708,7 +888,21 @@
       "links": [
         "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study",
+          "job"
+        ],
+        "fields": [
+          "engineering",
+          "tech_cs",
+          "trades"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     "mechina_funding": {
       "title": "מימון מכינה קדם-אקדמית",
@@ -723,7 +917,19 @@
       "links": [
         "https://www.hachvana.mod.gov.il/MainEducation/TwelveYearsStudies/Pages/PreAcademic.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "bagrut_psy",
+          "study"
+        ],
+        "nowStatus": [
+          "mechina"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     "study_counseling": {
       "title": "ייעוץ והכוונה ללימודים ותעסוקה",
@@ -739,7 +945,17 @@
       "links": [
         "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Consultation/Pages/default.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "unsure",
+          "study",
+          "job"
+        ],
+        "needs": [
+          "direction"
+        ]
+      }
     },
     "external_scholarships": {
       "title": "מלגות חיצוניות באתר האגף — אייסף, הישג",
@@ -757,7 +973,18 @@
         "https://www.hachvana.mod.gov.il/MainEducation/Scholarship/Pages/ISEF.aspx",
         "https://www.hachvana.mod.gov.il/MainEducation/Scholarship/Pages/HesegFoundation.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ],
+        "nowStatus": [
+          "studying"
+        ]
+      }
     },
     "amit_program": {
       "title": "עמית — תוכנית בריאות הנפש",
@@ -775,7 +1002,12 @@
       "phones": [
         "*5261",
         "1201"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "mood"
+        ]
+      }
     },
     "reserve_tax_points": {
       "title": "נקודות זיכוי ללוחמי מילואים והחזר מס",
@@ -797,7 +1029,20 @@
       "phones": [
         "02-5656400",
         "*4954"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "money",
+          "rights"
+        ],
+        "nowStatus": [
+          "work_full",
+          "work_part"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
     },
     "national_service": {
       "title": "שירות לאומי-אזרחי — אישורים והטבות",
@@ -815,7 +1060,19 @@
       ],
       "phones": [
         "02-541-1519"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      },
+      "elig": {
+        "serviceType": [
+          "national",
+          "civ_mid",
+          "civ_split"
+        ]
+      }
     },
     "deposit_course_cancel": {
       "title": "ביטול קורס שמשלמים עליו מהפיקדון",
@@ -832,7 +1089,16 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "money",
+          "rights"
+        ],
+        "nowStatus": [
+          "training"
+        ]
+      }
     },
     "mimadim_conditions": {
       "title": "ממדים ללימודים — תנאי זכאות (למי מתאים)",
@@ -849,7 +1115,15 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     "employment_training": {
       "title": "הכשרות תעסוקה וקורסים",
@@ -866,7 +1140,1314 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training"
+        ]
+      }
+    },
+    "lone_soldier_mechina": {
+      "title": "מכינה לחיילים בודדים — מימון מלא ודמי קיום",
+      "match": [
+        "מכינה לבודד",
+        "מכינה בודדים",
+        "בודד מכינה",
+        "השלמת בגרות בודד",
+        "דמי קיום מכינה"
+      ],
+      "summary": "חיילים בודדים משוחררים מקבלים מימון מלא של שכר הלימוד במכינה קדם-אקדמית או במכינה להשלמת בגרות, ודמי קיום חודשיים מוגדלים, עד 10 שנים מהשחרור. מי שהשתחרר מיולי 2021 נרשם ישירות מול המכינה עם אישור בודד מאפליקציית \"הארנק הצה\"לי\"; מי שהשתחרר לפני כן מגיש באזור האישי. שכר הלימוד עובר למכינה ודמי הקיום לחשבון הבנק כל חודש. אם 10 השנים נגמרות באמצע המכינה, המימון ממשיך עד סוף המסלול. הסיוע בנוסף לפיקדון — לבדוק במזכירות שהמסלול מזכה.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/preparatory-lone-soldiers.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "bagrut_psy",
+          "study"
+        ],
+        "nowStatus": [
+          "mechina"
+        ],
+        "needs": [
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "lone"
+        ]
+      }
+    },
+    "combat_benefits": {
+      "title": "הטבות ללוחמים עם תעודת זהב",
+      "match": [
+        "לוחם זהב",
+        "תעודת זהב",
+        "הטבות ללוחמים",
+        "לוחמים משוחררים",
+        "מכינה ללוחמים"
+      ],
+      "summary": "לוחמים משוחררים עם תעודת שחרור בכבוד זהב: מימון מלא של המכינה הקדם-אקדמית (ודמי קיום בכפוף לתנאים סוציו-אקונומיים), ממדים ללימודים, תוכנית לוחמים להייטק, מלגת קיום משפיעים בלימודים לפי קריטריונים, וקורסים מקצועיים במימון כמעט מלא. התנאים המדויקים בכל עמוד הטבה.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/combat.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "needs": [
+          "money",
+          "rights"
+        ]
+      },
+      "elig": {
+        "serviceType": [
+          "combat"
+        ],
+        "certificate": [
+          "gold"
+        ]
+      }
+    },
+    "reserve_study_window": {
+      "title": "משרת מילואים פעיל — חלון של 10 שנים",
+      "match": [
+        "משרת מילואים פעיל",
+        "20 ימי מילואים",
+        "10 שנים מילואים",
+        "הטבות לימודים מילואים"
+      ],
+      "summary": "משרת מילואים פעיל הוא מי שעשה לפחות 20 ימי מילואים מצטברים בתוך 3 שנים רצופות, או 14 ימים בשנתיים אם עוד לא עברו 3 שנים מהשחרור. הטבות הלימודים שלו (מלגות פריפריה, מכינות לפי קריטריונים, הנדסאים) תקפות עד 10 שנים מסיום השירות הסדיר. מי ששירת בחרבות ברזל זכאי גם להטבות לפי החלטת ממשלה 1023.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/Education-for-Miluim.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
+    },
+    "haredi_graduates": {
+      "title": "בוגרי החברה החרדית — מכינות, פסיכומטרי והכשרות",
+      "match": [
+        "חרדי",
+        "בוגר ישיבה",
+        "בוגרי החברה החרדית",
+        "מכינה חרדית",
+        "פסיכומטרי חרדים"
+      ],
+      "summary": "האגף מממן מכינות המותאמות לבוגרי החינוך החרדי (למשל מכון לב, מכינת הטכניון למגזר החרדי, המכללה האקדמית אשקלון). קורסי פסיכומטרי מותאמים אפשר לממן מהפיקדון. במרכז החרדי להכשרה מקצועית חלק מהמסלולים במימון 90% של האגף והיתרה מהפיקדון. אבחון תעסוקתי בהשתתפות נמוכה דרך קמח, מפתח וכיוון (לא דרך האגף). מלגות נוספות: קרן קמח, אלומה-טנא, קרן גרוס.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/Haredim.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "study",
+          "job",
+          "bagrut_psy"
+        ],
+        "needs": [
+          "direction"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "haredi"
+        ]
+      }
+    },
+    "national_service_graduates": {
+      "title": "מסיימי שירות לאומי-אזרחי — מה מגיע",
+      "match": [
+        "שירות לאומי",
+        "בת שירות",
+        "שירות אזרחי",
+        "מסיימי שירות לאומי",
+        "חוברת שירות לאומי"
+      ],
+      "summary": "מסיימי שירות לאומי-אזרחי זכאים להטבות האגף לפי משך השירות, ואופי השירות שלהם נקבע כ\"אחר\": מענק שחרור, פיקדון אישי, מלגות, ייעוץ והכוונה. באזור האישי צופים בנתונים, מממשים פיקדון ומגישים בקשות. יש חוברת זכויות בעברית ובערבית. נקודות זיכוי במס: 2 נקודות למי שסיים 24 חודשים, נקודה אחת ל-12 חודשים. פניות ציבור ברשות לשירות לאומי-אזרחי: 02-5411519.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/NationalService.aspx",
+        "https://www.ncs.gov.il/faq/"
+      ],
+      "phones": [
+        "*5266",
+        "02-5411519"
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "money"
+        ]
+      },
+      "elig": {
+        "serviceType": [
+          "national",
+          "civ_mid",
+          "civ_split"
+        ]
+      }
+    },
+    "nachshonim_teaching": {
+      "title": "נחשונים להוראה",
+      "match": [
+        "נחשונים",
+        "להיות מורה",
+        "הוראה",
+        "תעודת הוראה",
+        "בר אילן הוראה"
+      ],
+      "summary": "תוכנית מצוינות של משרד החינוך ובר-אילן עם האגף: תואר ראשון ושני ותעודת הוראה ב-3.5–4 שנים, מימון רוב שכר הלימוד במלגה ומענק מותנה, ועדיפות בשיבוץ. למשוחררים מתפקידי פיקוד, הדרכה, קצונה ולוחמה עד 5 שנים; מילואימניקים ובודדים עד 10; שירות לאומי של שנתיים עד 5. ההרשמה לתשפ\"ז הסתיימה — לא להבטיח מחזור חדש.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/Scholarship/Pages/Teaching.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "fields": [
+          "education"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "masa_el_haofek": {
+      "title": "מסע אל האופק — ליווי לעצמאות",
+      "match": [
+        "מסע אל האופק",
+        "אימון אישי",
+        "מנטור",
+        "ליווי אישי משוחררים"
+      ],
+      "summary": "תוכנית של האגף: אימון אישי, ייעוץ לכיוון בחיים, בלימודים ובכסף, היכרות עם מעסיקים, מנטור והתנסות תעסוקתית. 14 מפגשים במשך 8 שבועות (חמישי אחה\"צ ושישי בבוקר), קבלה בראיון, השתתפות עצמית 500 ₪. עד 5 שנים מהשחרור; בודדים ומילואימניקים עד 10. לא להמציא מועדי מחזור — לבדוק בעמוד.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/Programs/Pages/masaelhaofek.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "unsure"
+        ],
+        "needs": [
+          "direction",
+          "lonely"
+        ]
+      }
+    },
+    "construction_track": {
+      "title": "קריירה בבנייה ובתשתיות",
+      "match": [
+        "בנייה",
+        "תשתיות",
+        "שיפוצים",
+        "עבודה בבניין",
+        "מענק התמדה"
+      ],
+      "summary": "תוכנית \"לבנות את הארץ זאת זכות\": הכשרה קצרה של 40–130 שעות במימון מלא, מקום עבודה מובטח ואפשרויות קידום. ייתכן מענק התמדה מביטוח לאומי לפי התקנות שבתוקף — לא להבטיח סכום, להפנות לבדיקה בביטוח לאומי.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/Programs/Pages/ConstructionIndustry.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "fields": [
+          "trades",
+          "engineering"
+        ],
+        "needs": [
+          "job"
+        ]
+      }
+    },
+    "hitech_for_fighters": {
+      "title": "לוחמים להייטק",
+      "match": [
+        "לוחמים להייטק",
+        "עתידים",
+        "הייטק ללוחמים",
+        "קורס תכנות ללוחמים"
+      ],
+      "summary": "תוכנית ללוחמות וללוחמים בלבד של האגף, צה\"ל ועמותת עתידים: פיתוח תוכנה, בדיקות תוכנה, ענן היברידי, DevOps, הגנת סייבר ועוד. האגף מפרסם גם עשרות קורסי הייטק והכשרות מסובסדים שמתחלפים — לבדוק בעמוד הקורסים.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/Atidim.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "study"
+        ],
+        "fields": [
+          "tech_cs"
+        ],
+        "needs": [
+          "job"
+        ]
+      },
+      "elig": {
+        "serviceType": [
+          "combat",
+          "support"
+        ]
+      }
+    },
+    "reservist_free_courses": {
+      "title": "קורסים בחינם למילואימניקים ולבני הזוג",
+      "match": [
+        "קרן המחוברים",
+        "בזק מילואים",
+        "קורס חינם מילואים",
+        "בן זוג מילואים"
+      ],
+      "summary": "אקדמיית קרן המחוברים (יוזמה של בזק): קורסים קצרים בחינם למשרתי מילואים ולבני ובנות הזוג — תמיכה לסטודנטים, הכשרות CISCO, שדרוג מיומנויות, עצמאים, חוסן כלכלי וקריירה.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/The-Mehubarim-Fund-Academy.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
+    },
+    "free_learning_tools": {
+      "title": "כלים חינמיים: קמפוס IL, עבודאטה ואבחונט",
+      "match": [
+        "קמפוס IL",
+        "עבודאטה",
+        "שאלון הולנד",
+        "קורס אונליין חינם",
+        "מה מתאים לי"
+      ],
+      "summary": "קמפוס IL: 318 קורסים דיגיטליים בחינם בעברית, ערבית ואנגלית, כולל השלמת בגרות, הכנה לפסיכומטרי וקורסים אקדמיים. עבודאטה (משרד העבודה והג'וינט): שאלון הולנד והמלצות על עיסוקים ולימודים. אבחונט: אבחון והכוונה אונליין חינם דרך האזור האישי של האגף. עם התוצאות אפשר לקבוע פגישה במחוז או במרכז צעירים דרך MyVisit.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Campus.aspx",
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/avodata.aspx",
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Career-Assessment-Platform.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study",
+          "job",
+          "unsure"
+        ],
+        "needs": [
+          "direction"
+        ]
+      }
+    },
+    "district_offices": {
+      "title": "מחוזות האגף — כתובות",
+      "match": [
+        "מחוז האגף",
+        "כתובת האגף",
+        "פגישה במחוז",
+        "myvisit",
+        "ייעוץ פרונטלי"
+      ],
+      "summary": "מחוז תל אביב והמרכז: בניין משרד הביטחון בתל השומר, רח' יעקב דורי, קריית אונו. מחוז חיפה והצפון: רח' דוד המלך 44, נווה דוד, חיפה. מחוז ירושלים: דרך חברון 101, בית האומות, קומה 5. מחוז באר שבע והדרום: מגדל הרכבת, רח' בן צבי 10, קומה 10. קובעים מראש דרך MyVisit.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Consultation/Pages/District.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "direction"
+        ]
+      }
+    },
+    "reserve_policy_2026": {
+      "title": "מדיניות המילואים 2026",
+      "match": [
+        "מדיניות מילואים 2026",
+        "מדרג מילואים",
+        "ארנק דיגיטלי",
+        "מענק הוצאות אישיות",
+        "מילואים 2026"
+      ],
+      "summary": "החלטת ממשלה מ-25.1.2026. רוב ההטבות לפי מדרג היחידה (א'+ עד ה'), גם על צו שגרה. מענק הוצאות אישיות: אחרי 40 ימי שירות ב-2026, מהיום ה-41 — א'+ 46 ₪, א' 39 ₪, ב'–ג' 31 ₪, ד' 18 ₪, ה' 11 ₪ ליום. ארנק דיגיטלי: מ-10 ימי שירות. סטודנטים: 50 ימים ומעלה בין 23.10.2025 ל-30.9.2026 — סיוע בשכר לימוד לתשפ\"ו לפי מדרג. טיפול נפשי (50 ימים ומעלה במדרגים א'+, א', ב'): 80% עד 240 ₪ למפגש, עד סוף 2027 (בקשות עוד לא נפתחו). בירור מדרג: 1111, שלוחה 4 ואז 1.",
+      "links": [
+        "https://www.miluim.idf.il/articles-list/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-2026/"
+      ],
+      "phones": [
+        "1111"
+      ],
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
+    },
+    "reservist_spouse_committee": {
+      "title": "בני/בנות זוג של משרתי מילואים שפוטרו",
+      "match": [
+        "בן זוג מילואים פוטר",
+        "בת זוג מילואים פיטורים",
+        "ועדת תעסוקה בן זוג"
+      ],
+      "summary": "ועדות התעסוקה של האגף (ירושלים, תל אביב/קריית אונו, חיפה, באר שבע) דנות גם בתביעות של בני ובנות זוג של משרתי מילואים שפוטרו בגלל השירות. הוועדה יכולה לפסוק פיצוי של 5 משכורות או להחזיר לעבודה. פונים רק למחוז לפי מקום המגורים; יש ייעוץ משפטי חינם בכפוף לתקנות.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/spouse.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "job"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
+    },
+    "english_courses": {
+      "title": "קורסי אנגלית ואמירנט מסובסדים",
+      "match": [
+        "קורס אנגלית",
+        "אמירנט",
+        "ברליץ",
+        "אנגלית מדוברת"
+      ],
+      "summary": "אמירנט: 11 מפגשים, 250 ₪ (לוחמים ובודדים 200 ₪). אנגלית מדוברת: 18 מפגשים אונליין, 250 ₪ (150 ₪). אנגלית מתקדם (ברליץ): 10 מפגשים, 350 ₪ (200 ₪). ממנים מהפיקדון. משוחררים עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/AMIRNET-English-Course.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/Spoken-and-Practical-English-Course.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/TwelveYearsStudies/Pages/AdvanceEnglishCourse.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "study",
+          "bagrut_psy",
+          "job"
+        ],
+        "needs": [
+          "direction"
+        ]
+      }
+    },
+    "first_steps_after_discharge": {
+      "title": "7 צעדים ראשונים אחרי השחרור",
+      "match": [
+        "מה עושים אחרי השחרור",
+        "צעדים ראשונים",
+        "אחרי השחרור מה לעשות"
+      ],
+      "summary": "1. נרשמים לאזור האישי (כשבועיים אחרי השחרור). 2. בוחרים קופת חולים. 3. בודקים ביטוח לאומי ומס הכנסה — חודשיים ראשונים פטור מביטוח לאומי אם לא עובדים, ונקודות זיכוי ל-36 חודשים. 4. משווים מסלולים בבנק ובאשראי. 5. מצטרפים לכרטיס \"בהצדעה\" (עד 3 שנים מהשחרור ולמילואים פעילים). 6. תוכנית עמית. 7. מתעדכנים באתר האגף. תעודת שחרור: אפליקציית הארנק הצה\"לי, או 1111 שלוחה 5 ואז 4.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/7steps.aspx"
+      ],
+      "phones": [
+        "*5266",
+        "1111"
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "direction"
+        ]
+      }
+    },
+    "arnona_exemption": {
+      "title": "פטור מארנונה למשוחררים",
+      "match": [
+        "ארנונה",
+        "פטור מארנונה",
+        "הנחה בארנונה"
+      ],
+      "summary": "פטור מלא מארנונה על עד 70 מ\"ר (90 מ\"ר אם גרים 5 אנשים ומעלה), לעד 4 חודשים מיום השחרור משירות חובה — על דירה בבעלותך או ששכרת. מבקשים ברשות המקומית.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%A4%D7%98%D7%95%D7%A8_%D7%9E%D7%90%D7%A8%D7%A0%D7%95%D7%A0%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%91%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%97%D7%95%D7%91%D7%94_%D7%95%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "own_place"
+        ],
+        "needs": [
+          "housing",
+          "money"
+        ]
+      },
+      "elig": {
+        "living": [
+          "rent",
+          "own"
+        ]
+      }
+    },
+    "security_jobs": {
+      "title": "משרות ביטחון דרך האגף",
+      "match": [
+        "עבודה באבטחה",
+        "משרות ביטחון",
+        "עבודה במשרד הביטחון"
+      ],
+      "summary": "האגף מרכז הצעות עבודה בתפקידי ביטחון — למשל יחידות האבטחה של משרד הביטחון ויחידת הביטחון של משרד החוץ. הפרטים והקישורים בעמוד האגף.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/SecurityJobs.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "fields": [
+          "security"
+        ],
+        "needs": [
+          "job"
+        ]
+      }
+    },
+    "long_trip_abroad": {
+      "title": "טיול ארוך בחו\"ל אחרי השחרור — ביטוח לאומי",
+      "match": [
+        "טיול אחרי צבא",
+        "טיול בחו\"ל",
+        "דמי ביטוח בחו\"ל",
+        "ביטוח לאומי טיול",
+        "טסים לחו\"ל"
+      ],
+      "summary": "מי שטס לטיול ארוך ולא עובד בתקופה הזו ממשיך לשלם דמי ביטוח לאומי מינימליים — 266 ₪ לחודש (מ-1.1.2026) — כל עוד הוא תושב ישראל, כדי לשמור על הזכויות ולא לצבור חוב. יום עבודה אחד בחודש נחשב כאילו עבדת כל החודש. לפני היציאה ממלאים טופס דין וחשבון רב-שנתי בסניף או באתר, ומומלץ להסדיר הוראת קבע. בחודשיים הראשונים אחרי השחרור, מי שלא עובד פטור מדמי ביטוח.",
+      "links": [
+        "https://www.btl.gov.il/Insurance/Living_abroad/Pages/tashlumdmeibituah.aspx",
+        "https://www.btl.gov.il/Insurance/Living_abroad/Pages/keitzadmedavhimaletziyalehutzlaaretz.aspx"
+      ],
+      "phones": [
+        "*6050"
+      ],
+      "tags": {
+        "goals": [
+          "big_trip"
+        ],
+        "needs": [
+          "money",
+          "rights"
+        ]
+      }
+    },
+    "reservist_legal_rep": {
+      "title": "פוטרת בגלל מילואים? ייצוג משפטי במימון משרד הביטחון",
+      "match": [
+        "פוטרתי בגלל מילואים",
+        "פיטורים מילואים",
+        "שימוע מילואים",
+        "חלת מילואים",
+        "עורך דין מילואים",
+        "ייצוג משפטי מילואים"
+      ],
+      "summary": "משרתי מילואים ששירתו יותר מ-3 ימים רצופים ונפגעו בעבודה (פיטורים, שימוע, חל\"ת, פגיעה בהיקף משרה) בתקופת המילואים או 30 יום אחריה עשויים לקבל עורך דין לדיני עבודה במימון משרד הביטחון. גם בני זוג עם ילד משותף מתחת לגיל 14 (בתנאים). לשכירים בלבד. מי שעשה יותר מיומיים מילואים מוגן מפיטורים 30 יום, ומי שעשה יותר מ-60 ימים מ-7.10.23 מוגן 60 יום. ועדת התעסוקה יכולה לפסוק 5 משכורות או להחזיר לעבודה. בירורים: 1111 שלוחה 4.",
+      "links": [
+        "https://www.miluim.idf.il/articles-list/%D7%99%D7%99%D7%A6%D7%95%D7%92-%D7%9E%D7%A9%D7%A4%D7%98%D7%99/",
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/Got-Fired-Know-Your-Rights.aspx",
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/EmploymentCommittee.aspx"
+      ],
+      "phones": [
+        "1111"
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "job"
+        ],
+        "nowStatus": [
+          "lost_job_reserve"
+        ]
+      }
+    },
+    "institution_reservist_grants": {
+      "title": "מענקים של מוסדות הלימוד למשרתי מילואים",
+      "match": [
+        "מלגת מילואים במוסד",
+        "מענק מילואים אוניברסיטה",
+        "מכללה מילואים מלגה",
+        "סטודנט מילואים מענק"
+      ],
+      "summary": "בנוסף להטבות המדינה, מוסדות רבים נותנים מענק משלהם. דוגמאות שנבדקו: אוניברסיטת חיפה — 10,000 ₪ לתואר ראשון / 15,000 ₪ לשני לסטודנטים חדשים עם 80+ ימי מילואים בתשפ\"ו (הרשמה 12.7–14.9.2026); בראודה — 5,000 ₪ לחדשים עם 50+ ימים (8.11–21.11.2026); הטכניון — מענק 6,000 ₪ והקלות קבלה; תל-חי — 5,000 ₪ ל-30+ ימים (תקנון תשפ\"ו); SCE — מלגת גרוס 5,000 ₪ ל-30+ ימים; אשקלון — 2,000/1,000 ₪ למגויסי צו 8; HIT — פטור משעות התנדבות במלגת הסיוע ל-30+ ימים. נבדקו בסבב 5: עזריאלי ירושלים — עד 100 מלגות גראס של 7,000 ₪ ללוחמי צו 8 עם 18+ ימים בתשפ\"ז; אחוה — מלגת עידוד 6,000 ₪ ל-50 יום / 10,000 ₪ ל-90 יום (1.1.26–31.10.27); בצלאל — ניקוד נוסף למילואים במלגת הסיוע; שנקר — שירות מילואים בקריטריונים של מלגת הסיוע; המרכז האקדמי לב — מענק מילואים ומענק מעונות. לבדוק תמיד בדיקנאט של המוסד שלך.",
+      "links": [
+        "https://dekanat.haifa.ac.il/2024/03/11/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%9E%D7%A9%D7%A8%D7%AA%D7%99-%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D/",
+        "https://w3.braude.ac.il/department/dean/scholarship/",
+        "https://lp.technion.ac.il/reserve/",
+        "https://www.telhai.ac.il/node/6409",
+        "https://www.jce.ac.il/wp-content/uploads/2026/10/%D7%9E%D7%AA%D7%95%D7%A7%D7%9F-%D7%AA%D7%A7%D7%A0%D7%95%D7%9F-%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%AA%D7%A9%D7%A4%D7%96-%D7%90%D7%95%D7%A7%D7%98%D7%95%D7%91%D7%A8-2026.pdf",
+        "https://www.achva.ac.il/%D7%93%D7%99%D7%A7%D7%9F-%D7%94%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-2/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%94%D7%97%D7%95%D7%93%D7%A9/",
+        "https://bezalel.ac.il/services/dean/financial_aid"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "gruss_tashpaz": {
+      "title": "קרן גרוס — תשפ\"ז",
+      "match": [
+        "קרן גרוס",
+        "גרוס",
+        "מלגת גרוס"
+      ],
+      "summary": "עד 10,000 ₪ למשוחררים עד 5 שנים ששירתו לפחות שנה, לומדים 12+ שעות בשבוע ולא ממומנים בגוף אחר. אוכלוסיות יעד בתשפ\"ז: פריפריה גאוגרפית, חיילים בודדים, יוצאי אתיופיה, חרדים ובני מיעוטים. הרשמה 15.9.26–15.12.26, תשובות עד 1.4.27. לא למכינות ולא להנדסאים שנה א+ב. יש גם תוכניות גרוס דרך מוסדות (בן-גוריון, תל-חי, SCE).",
+      "links": [
+        "https://www.gruss.org.il/blank"
+      ],
+      "phones": [
+        "02-5617176"
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "mod_vocational_courses": {
+      "title": "קורסים מקצועיים במימון האגף",
+      "match": [
+        "קורס מקצועי",
+        "קורס במימון",
+        "הכשרה מקצועית",
+        "קורס ברמנים",
+        "קורס מדריך כושר",
+        "קורס טבחות"
+      ],
+      "summary": "האגף מממן את רוב שכר הלימוד בעשרות קורסים, ומשלמים השתתפות עצמית (אפשר מהפיקדון), בדרך כלל חצי מחיר ללוחמים ולבודדים. דוגמאות פתוחות: חשב שכר 300 ₪ (פתיחה 2.2.2027), ברמנים 350 ₪ (מ-3.1.2027), טבחות 1,000 ₪ (3.1.2027), מדריכי כושר 800 ₪, מדריכי כדורסל 600 ₪ (29.1.2027), גלישה ממצוקים 700 ₪ (7.3.2027), DATA SCIENCE 1,000 ₪, עיצוב אתרים 1,200 ₪, מיזוג אוויר 1,000 ₪. זכאות: עד 5 שנים מהשחרור; בודדים ומילואים פעילים עד 10. נרשמים עד יום הפתיחה לפי מקום.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/default.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ]
+      }
+    },
+    "municipal_student_scholarships": {
+      "title": "מלגות עירוניות לסטודנטים",
+      "match": [
+        "מלגה עירונית",
+        "מלגת עירייה",
+        "מלגת מועצה",
+        "מרכז צעירים מלגה"
+      ],
+      "summary": "רוב הרשויות נותנות מלגה של כ-10,000 ₪ תמורת כ-140 שעות התנדבות בקהילה, לרוב במימון משותף עם מפעל הפיס. דוגמאות שנבדקו: באר שבע (10,000 ₪, 140 שעות), חדרה עם מכללת גורדון (10,000 ₪, 140 שעות, הגשה עד 30.9), כרמיאל (לפחות 10,000 ₪ דרך 9 שותפים), מועצה אזורית חוף השרון (10,000 ₪, 140 שעות, 25 תקנים). מוסדות מסוימים נותנים גם הטבה לתושבי העיר (אונו — קריית אונו ואור יהודה). נבדקו בסבב 5 (תשפ\"ז): רעננה — 10,000 ₪ / 140 שעות, תושבים שנתיים+ ושירות מלא, הגרלה; כפר סבא (קרן ספיר) — עד 10,000 ₪ / 140 שעות; מודיעין — כ-1.5 מיליון ₪ בכמה מסלולים עד 10,000 ₪ והתייחסות מיוחדת למילואים; הרצליה — עד 5,000 ₪ / כ-50 שעות, לפי הכנסה; פתח תקווה — \"אריות העיר\" 2,000 ₪ ללוחמי מילואים עם 50+ ימים בשנה, בלי שעות; רחובות — חלק משעות המילואים נספרות כשעות פעילות; אילת — קרן אילת מממנת שכר לימוד; בית שאן, יקנעם, מגדל העמק ונוף הגליל — 10,000 ₪ / 140 שעות. רוב ההרשמות לתשפ\"ז נסגרו באוגוסט–אוקטובר — לעקוב לשנה הבאה. פנו למרכז הצעירים בעיר שלכם.",
+      "links": [
+        "https://www.yb7.org.il/%D7%9E%D7%90%D7%92%D7%A8-%D7%94%D7%9E%D7%9C%D7%92%D7%95%D7%AA",
+        "https://www.gordon.ac.il/contentpage/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%95%D7%A1%D7%99%D7%95%D7%A2_%D7%9B%D7%9C%D7%9B%D7%9C%D7%99",
+        "https://www.mzk.co.il/index.php?cs=5025&dir=site&page=content",
+        "https://www.hof-hasharon.co.il/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%A1%D7%99%D7%95%D7%A2-%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/",
+        "https://www.raanana.muni.il/young-complex/young-students/cityscholarship/",
+        "https://forms.kfar-saba.muni.il/3645/",
+        "https://www.modiin.muni.il/modiinwebsite/ChannelArticleNews.aspx?PageID=938_12336",
+        "https://www.petah-tikva.muni.il/books/petah-tikva146/9/"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "first_job_rights": {
+      "title": "הזכויות שלך בעבודה הראשונה",
+      "match": [
+        "שכר מינימום",
+        "זכויות בעבודה",
+        "פנסיה עבודה ראשונה",
+        "תלוש שכר ראשון"
+      ],
+      "summary": "לפי מדריך האגף: שכר מינימום 6,443.85 ₪ למשרה מלאה או 35.40 ₪ לשעה (מ-1.4.2026 לפי ביטוח לאומי), הפרשה לפנסיה מגיל 20 לעובדת ו-21 לעובד, ובחירת קרן הפנסיה היא שלך. בדקו את התלוש כל חודש וודאו שנקודות הזיכוי של משוחרר מופיעות (טופס 101).",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/All-the-Benefits-in-your-New-Job.aspx",
+        "https://www.btl.gov.il/Mediniyut/GeneralData/Pages/%D7%A9%D7%9B%D7%A8%20%D7%9E%D7%99%D7%A0%D7%99%D7%9E%D7%95%D7%9D.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "needs": [
+          "rights",
+          "job"
+        ]
+      }
+    },
+    "lone_institution_scholarships": {
+      "title": "מלגות מוסדות לחיילים בודדים",
+      "match": [
+        "מלגה לבודד",
+        "בודד אוניברסיטה מלגה",
+        "חייל בודד סטודנט"
+      ],
+      "summary": "מעבר להטבות האגף, יש מלגות מוסדיות לבודדים: אוניברסיטת תל אביב — מלגת שון כרמלי (מענק חד-פעמי, תואר ראשון ושני); בן-גוריון — מלגה לבודדים (עד 5 שנים מהשחרור) וליתומים; קרן גרוס — בודדים הם אוכלוסיית יעד; המכינה האוניברסיטאית בעברית — מימון אוטומטי לבודדים. בודדים ומשרתי מילואים פעילים זכאים להטבות האגף עד 10 שנים.",
+      "links": [
+        "https://deanstudents.tau.ac.il/scholarship-shon-carmeli",
+        "https://www.bgu.ac.il/welcome/scholarship/scholarship-for-lone-soldiers-and-orphans/",
+        "https://www.gruss.org.il/blank"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "university_mechina_funding": {
+      "title": "מכינה אוניברסיטאית — מימון משרד הביטחון",
+      "match": [
+        "מכינה אוניברסיטאית",
+        "מימון מכינה",
+        "מלגת מחיה מכינה",
+        "קדם מכינה"
+      ],
+      "summary": "במכינות האוניברסיטאיות (לדוגמה העברית), משוחררים עד 5 שנים משירות החובה רשאים לבקש מלגת שכר לימוד ומחיה במימון משרד הביטחון; בודדים ומילואים פעילים עד 10 שנים. לוחם עם תעודת זהב — פטור מלא משכר הלימוד. חרדים, יוצאי אתיופיה, בודדים, דרוזים ששירתו, מוסלמים/נוצרים/צ'רקסים, בדואים ועולים עד 7 שנים — זכאים אוטומטית. שכר הלימוד לא כולל תשלומים נלווים. בעברית תשפ\"ז: קדם מכינה 15.3–1.6.26, מכינה 15.3–22.9.26.",
+      "links": [
+        "https://mechina.huji.ac.il/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%95%D7%AA%D7%9E%D7%99%D7%9B%D7%94-%D7%90%D7%A7%D7%93%D7%9E%D7%99%D7%AA"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study",
+          "bagrut_psy"
+        ],
+        "nowStatus": [
+          "mechina"
+        ]
+      }
+    },
+    "young_business_loan": {
+      "title": "הלוואה וליווי לפתיחת עסק",
+      "match": [
+        "לפתוח עסק",
+        "הלוואה לעסק",
+        "קרן שמש",
+        "יזם צעיר",
+        "מעוף"
+      ],
+      "summary": "קרן שמש (דרך מט\"י): הלוואה עד 90,000 ₪ ליזמים צעירים, החזר עד 5 שנים עם עד 3 חודשי גרייס, הון עצמי 15% ו-2 ערבים, עם קורס ניהול וליווי. מעוף (הסוכנות לעסקים קטנים): ליווי עסקי מסובסד — עד 60% מעלות הייעוץ, 94 ₪ לשעה, ויש מסלול ייעוץ חינם למשרתי מילואים. את הפיקדון אפשר לממש להקמת עסק בתוך 5 שנים.",
+      "links": [
+        "https://www.matigalil.org.il/10-2/sunshine/",
+        "https://www.sba.org.il/hb/businessCenter/Pages/11default.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "business"
+        ],
+        "needs": [
+          "money",
+          "job"
+        ]
+      }
+    },
+    "consumer_cancel": {
+      "title": "ביטול עסקה באינטרנט או בטלפון",
+      "match": [
+        "ביטול עסקה",
+        "החזר כספי",
+        "ביטלתי הזמנה",
+        "דמי ביטול",
+        "חדר כושר ביטול",
+        "cancel purchase",
+        "refund"
+      ],
+      "summary": "באתר ישראלי או בטלפון: מוצר — עד 14 יום מקבלתו או ממסמך העסקה (המאוחר); מנוי מתמשך (חדר כושר, אינטרנט) — 14 יום גם אם התחיל; שירות חד-פעמי — 14 יום ועד יומיים לפני השירות; טיסה, נופש או בילוי — 14 יום ועד 7 ימי עסקים לפני המועד. דמי ביטול: 5% מהמחיר או 100 ₪, הנמוך. הכסף חוזר תוך 14 יום מהודעת הביטול. לא חל על אתרים בחו\"ל, מוצר מתכלה, מוצר בהזמנה אישית, מידע דיגיטלי או מוצר להקלטה שאריזתו נפתחה. עולים חדשים: אם הייתה שיחה עם נציג — עד 4 חודשים.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%91%D7%99%D7%98%D7%95%D7%9C_%D7%A2%D7%A1%D7%A7%D7%94_%D7%A9%D7%A0%D7%A2%D7%A9%D7%AA%D7%94_%D7%91%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%98_%D7%90%D7%95_%D7%91%D7%98%D7%9C%D7%A4%D7%95%D7%9F"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "money_order",
+          "big_trip"
+        ],
+        "needs": [
+          "rights",
+          "money"
+        ]
+      }
+    },
+    "credit_and_bank": {
+      "title": "דוח אשראי ותלונות על בנקים",
+      "match": [
+        "דוח אשראי",
+        "נתוני אשראי",
+        "דירוג אשראי",
+        "תלונה על בנק",
+        "עמלות בנק",
+        "בנק ישראל",
+        "credit report",
+        "bank complaint"
+      ],
+      "summary": "פעם בשנה קלנדרית אפשר לקבל בחינם דוח ריכוז נתונים ממערכת נתוני האשראי של בנק ישראל — באזור האישי או במוקד 6194* (א-ה 8:00–17:00, ו' 8:00–13:00). הדוח מראה התחייבויות, איך שילמת והליכי גבייה; כדאי לבדוק לפני הלוואה, משכנתא או כרטיס. תלונה על בנק או חברת אשראי: קודם לנציב התלונות בבנק (תשובה תוך 45 יום, לפעמים 60), ואם לא נפתר — ליחידה לפניות הציבור בבנק ישראל: פורטל, דואר ת\"ד 780 ירושלים, או 9086* / 02-6552680 (א-ה 9:00–13:00). חינם ובלי עו\"ד.",
+      "links": [
+        "https://www.creditdata.org.il/publications/report/",
+        "https://www.creditdata.org.il/articles/customer-service/",
+        "https://www.boi.org.il/information/public-enquiries-unit/"
+      ],
+      "phones": [
+        "*6194",
+        "*9086",
+        "02-6552680"
+      ],
+      "tags": {
+        "goals": [
+          "money_order",
+          "own_place",
+          "business"
+        ],
+        "needs": [
+          "money",
+          "rights"
+        ]
+      }
+    },
+    "pension_first_job": {
+      "title": "פנסיה בעבודה הראשונה",
+      "match": [
+        "פנסיה",
+        "קרן פנסיה",
+        "הפרשות",
+        "פיצויים",
+        "גמל",
+        "ביטוח מנהלים",
+        "pension"
+      ],
+      "summary": "כל עובד מגיל 21 ועובדת מגיל 20 זכאים לפנסיה: 18.5% מהשכר — 6% מהעובד, 6.5% מהמעסיק לתגמולים ו-6% לפיצויים (מחושב משכר הבסיס או השכר הממוצע במשק, הנמוך). מי שלא היה מבוטח בפנסיה לפני העבודה — זכאי אחרי 6 חודשים (עבודה לפני הגיל נספרת לתקופת ההמתנה); מי שכבר מבוטח — מהיום הראשון. אתה בוחר את סוג הביטוח ואת הגוף; אי אפשר לוותר. בדקו בתלוש שההפרשות מופיעות.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%97%D7%95%D7%91%D7%AA_%D7%91%D7%99%D7%98%D7%95%D7%97_%D7%A4%D7%A0%D7%A1%D7%99%D7%95%D7%A0%D7%99_%D7%9C%D7%A2%D7%95%D7%91%D7%93%D7%99%D7%9D"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "money_order"
+        ],
+        "nowStatus": [
+          "work_full",
+          "work_part",
+          "work_preferred"
+        ],
+        "needs": [
+          "rights",
+          "money"
+        ]
+      }
+    },
+    "hmo_switch": {
+      "title": "מעבר בין קופות חולים",
+      "match": [
+        "מעבר קופה",
+        "להחליף קופת חולים",
+        "עזיבת קופה",
+        "קופת חולים אחרת",
+        "switch hmo",
+        "change health fund"
+      ],
+      "summary": "כל תושב יכול לעבור קופה עד פעמיים ב-12 חודשים בלי לאבד זכויות מהסל. נרשמים באתר ביטוח לאומי או בסניף דואר (19.30 ₪ נכון ל-2025), ואז משלימים הצטרפות בסניף הקופה החדשה (כרטיס, שב\"ן). המעבר נכנס לתוקף ב-6 מועדים: בקשה 16.9–15.11 → 1.1; 16.11–15.1 → 1.3; 16.1–15.3 → 1.5; 16.3–15.5 → 1.7; 16.5–15.7 → 1.9; 16.7–15.9 → 1.11. ותק בביטוח המשלים נשמר באותה רמה, אבל ייתכנו תקופות המתנה. אחרי השחרור חוזרים אוטומטית לקופה הקודמת — מעבר הוא בחירה, לא חובה.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%9E%D7%A2%D7%91%D7%A8_%D7%91%D7%99%D7%9F_%D7%A7%D7%95%D7%A4%D7%95%D7%AA_%D7%97%D7%95%D7%9C%D7%99%D7%9D"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "money_order"
+        ],
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    "mental_health_hmo": {
+      "title": "טיפול רגשי ונפשי דרך קופת החולים",
+      "match": [
+        "פסיכולוג",
+        "טיפול רגשי",
+        "פסיכותרפיה",
+        "חרדה",
+        "פוסט טראומה",
+        "דיכאון",
+        "psychologist",
+        "therapy",
+        "ptsd"
+      ],
+      "summary": "בריאות הנפש באחריות ובמימון הקופות. מסלולים: מוקד תמיכה ראשונית או טיפול טלפוני של הקופה; רופא המשפחה; מרפאת בריאות הנפש של הקופה (חינם או אגרה רבעונית נמוכה); מטפל עצמאי בהסדר עם הקופה בהשתתפות עצמית — לפי דפי הקופות מפגש הערכה כ-70 ₪, כל מפגש נוסף כ-170 ₪, קבוצתי 78 ₪. במכבי יש גם ספקים בהסכם בלי עלות (עם הפניה ובקשת התחייבות). אם הטיפול לא בקופה — לוודא טופס 17. במצב חירום — חדר מיון. למשרתי מילואים ולנפגעי לחימה יש מסלולים נוספים (ראו נט\"ל, ער\"ן ותוכנית עמית). אל תאבחנו ואל תבטיחו זכאות.",
+      "links": [
+        "https://me.health.gov.il/mental-health/therapy-rehabilitation/public-care/community-treatment/treatment-services/",
+        "https://www.maccabi4u.co.il/eligibilites/2084/",
+        "https://www.meuhedet.co.il/%D7%9E%D7%99%D7%93%D7%A2-%D7%9C%D7%9C%D7%A7%D7%95%D7%97/%D7%94%D7%A9%D7%AA%D7%AA%D7%A4%D7%95%D7%99%D7%95%D7%AA-%D7%95%D7%A4%D7%98%D7%95%D7%A8%D7%99%D7%9D/%D7%98%D7%99%D7%A4%D7%95%D7%9C%D7%99%D7%9D-%D7%A1%D7%A4%D7%A6%D7%99%D7%A4%D7%99%D7%99%D7%9D/"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "rest"
+        ],
+        "needs": [
+          "mood",
+          "lonely"
+        ]
+      }
+    },
+    "young_transport": {
+      "title": "הנחה בתחבורה ציבורית לגילאי 18–26",
+      "match": [
+        "הנחה רב קו",
+        "חופשי חודשי",
+        "פרופיל צעיר",
+        "תחבורה ציבורית הנחה",
+        "ravkav discount",
+        "young profile"
+      ],
+      "summary": "מיום הולדת 18 ועד יום לפני יום הולדת 27: 33% הנחה על הסדר נסיעה חודשי בכל התחבורה הציבורית (אוטובוס, רכבת, רכבת קלה, מטרונית, רכבלית, כרמלית) — לא על נסיעה בודדת או ערך צבור. טוענים פרופיל ברב-קו או באפליקציה עם צילום ת\"ז; ההנחה מהיום שהפרופיל אושר. משוחררים ומסיימי שירות לאומי נוסעים חינם שנה מסיום השירות — אחר כך עוברים לזה. אין כפל הנחות: סטודנט בוחר את ההנחה המשתלמת.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%94%D7%A0%D7%97%D7%94_%D7%91%D7%AA%D7%97%D7%91%D7%95%D7%A8%D7%94_%D7%94%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%AA_%D7%9C%D7%A6%D7%A2%D7%99%D7%A8%D7%99%D7%9D_%D7%91%D7%92%D7%99%D7%9C_26-18"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "study",
+          "money_order"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "periphery_tax_credit": {
+      "title": "זיכוי ממס למגורים ביישוב מזכה",
+      "match": [
+        "יישוב מזכה",
+        "הטבת מס פריפריה",
+        "זיכוי ישובים",
+        "אישור תושבות",
+        "טופס 101 יישוב",
+        "periphery tax"
+      ],
+      "summary": "מי שמרכז חייו ביישוב מהרשימה השנתית מקבל זיכוי ממס על הכנסה מעבודה, בשיעור ובתקרה לפי היישוב (המס לא יורד מתחת ל-0). תנאי: 12 חודשי מגורים רצופים, ואז רטרואקטיבית מתחילת המגורים. שכירים: טופס 101 סעיף ח' משבצת 3 + אישור תושבות חתום מהרשות, לפני סוף דצמבר; מי שהשלים 12 חודשים אחרי סוף השנה — בקשת החזר מס. אילת: 10% על הכנסה שהופקה באזור אילת או חבל אילות, עד 268,560 ₪. מי שעובד ושוכר דירה במרכז וחוזר הביתה בסופ\"ש — לא זכאי. אל תמציאו שיעור ליישוב — הפנו לרשימה.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%96%D7%99%D7%9B%D7%95%D7%99_%D7%9E%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%D7%9C%D7%AA%D7%95%D7%A9%D7%91%D7%99%D7%9D_%D7%91%D7%A4%D7%A8%D7%99%D7%A4%D7%A8%D7%99%D7%94"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "money_order",
+          "job",
+          "own_place"
+        ],
+        "needs": [
+          "money",
+          "rights"
+        ]
+      },
+      "elig": {
+        "localityDependent": true
+      }
+    },
+    "practical_engineering_jobs": {
+      "title": "מסלולי הנדסאים במימון האגף עם עבודה בסוף",
+      "match": [
+        "הנדסאי",
+        "הנדסאים",
+        "רפאל",
+        "אלביט",
+        "קמ\"ג",
+        "מכטרוניקה",
+        "מנהל עבודה",
+        "PRO JOB",
+        "practical engineer"
+      ],
+      "summary": "האגף מממן מסלולי הנדסאים מקוצרים עם מעסיק: מכטרוניקה באורט בראודה + רפאל; מכטרוניקה באורט הרמלין + OPC; כימיה / מכונות בבאר שבע + הקריה למחקר גרעיני; אלקטרוניקה באורט רחובות לפצועי גוף ונפש + התעשייה האווירית — כולם 17 חודשים, שכר לימוד מלא ומלגת קיום 2,000 ₪ בחודש. בנוסף: PRO JOB בעתיד חיפה (90%, עבודה משנה ב'), הנדסאי בניין + מנהל עבודה באריאל (90% + כ-9,000 ₪) ובאורט ירושלים (כ-10,000 ₪ במקום כ-30,000), ובניין משולב עבודה בתל חי (2,500 ₪, פתיחה 18.10.2026). זכאות: משוחררים עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 (מסלול רחובות — לפצועים). מחזורי אוקטובר 2026 נסגרו ברובם — לבדוק את המחזור הבא בדף.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/Mechatronics_Employment_at_Rafael.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PRO-JOB-Engineering.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngineerTrainning.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/taasatidaim.aspx"
+      ],
+      "phones": [
+        "*2205"
+      ],
+      "tags": {
+        "goals": [
+          "study",
+          "job"
+        ],
+        "fields": [
+          "engineering"
+        ],
+        "needs": [
+          "job",
+          "money",
+          "direction"
+        ]
+      },
+      "elig": {
+        "withinYears": 5,
+        "withinYearsExtended": 10
+      }
+    },
+    "ai_hightech_tracks": {
+      "title": "הכשרות AI וכניסה להייטק למשוחררים ולמילואימניקים",
+      "match": [
+        "בינה מלאכותית",
+        "AI",
+        "הייטק",
+        "הסבה להייטק",
+        "Commando AI",
+        "18x",
+        "Jump In",
+        "hi-tech"
+      ],
+      "summary": "האגף, רשות החדשנות ומשרד העבודה משקיעים 10 מיליון ₪ בהכשרת כ-750 משוחררים ומשרתי מילואים. שני מסלולים: \"מובילי AI בארגונים\" (בעיקר למילואימניקים ואנשי מו\"פ) ו\"הזנק להייטק\" (למי שאין לו עדיין ניסיון בהייטק). המפעילים לפי דף האגף: Made in JLM, AIcademy by NEAT, Commando AI, 18x Agentics, Jump In Impact, TechJump, Place-IL, ITQ, קמ\"ח, קמביום (חלקם סגורים להרשמה). ההרשמה והתנאים בדף של כל תוכנית. זכאות: משוחררים עד 5 שנים; בודדים ומילואים פעיל עד 10.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/Pages/ai-programs-hightech.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "study"
+        ],
+        "fields": [
+          "tech_cs"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ]
+      },
+      "elig": {
+        "withinYears": 5,
+        "withinYearsExtended": 10
+      }
+    },
+    "service_injury_recognition": {
+      "title": "הכרה בפגיעה מהשירות ופוסט-טראומה",
+      "match": [
+        "נכה צה\"ל",
+        "הכרה בנכות",
+        "אגף השיקום",
+        "פוסט טראומה",
+        "פגיעה בשירות",
+        "נפש אחת",
+        "PTSD",
+        "disability recognition"
+      ],
+      "summary": "פגיעה או מחלה שנגרמו או הוחמרו בשירות — מגישים בקשה להכרה באגף השיקום בטופס דיגיטלי, עם מסמכים רפואיים ומסמכי פגיעה (החזר עד 800 ₪ על הוצאת התיק מהקופה). פוסט-טראומה: מסלול ירוק ישר לוועדה רפואית אם האירוע מבצעי/קרבי, ב-5 השנים האחרונות (או מבצע נרחב), עם אבחנה מתועדת ורצף טיפולי. עזרה חינם: \"בידיים טובות\" 3757*. מוקד האגף 8150* (א-ה 8–18). תמיכה נפשית 24/7: 8944*.",
+      "links": [
+        "https://shikum.mod.gov.il/recognition/request/apply",
+        "https://shikum.mod.gov.il/recognition/request/fast",
+        "https://shikum.mod.gov.il/ContactUs/call-center"
+      ],
+      "phones": [
+        "*8150",
+        "*3757",
+        "*8944"
+      ],
+      "tags": {
+        "goals": [
+          "rest",
+          "unsure"
+        ],
+        "needs": [
+          "mood",
+          "rights"
+        ]
+      }
+    },
+    "work_injury": {
+      "title": "פגיעה בעבודה",
+      "match": [
+        "תאונת עבודה",
+        "נפגעתי בעבודה",
+        "דמי פגיעה",
+        "בל/250",
+        "נכות מעבודה",
+        "work injury",
+        "work accident"
+      ],
+      "summary": "נפגעת בעבודה או בדרך אליה? שכיר — מבקש מהמעסיק טופס בל/250 להפניה לטיפול (עצמאי: בל/283). מגישים לביטוח לאומי תביעה לדמי פגיעה (בל/211) עם תעודה רפואית ראשונה או דוח מיון, תוך 12 חודשים. התשלום עד 91 יום מיום הפגיעה, והטיפול הרפואי בפגיעה חינם. אם נשארה נכות — תביעה לנכות מעבודה (בל/200). מוקד 6050*.",
+      "links": [
+        "https://www.btl.gov.il/English%20Homepage/Benefits/Work%20Injury%20Insurance/Pages/default.aspx",
+        "https://www.btl.gov.il/%D7%98%D7%A4%D7%A1%D7%99%D7%9D%20%D7%95%D7%90%D7%99%D7%A9%D7%95%D7%A8%D7%99%D7%9D/Documents/T211.pdf"
+      ],
+      "phones": [
+        "*6050"
+      ],
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "nowStatus": [
+          "work_full",
+          "work_part",
+          "work_preferred"
+        ],
+        "needs": [
+          "rights",
+          "money"
+        ]
+      }
+    },
+    "rent_deposit": {
+      "title": "ערובה (פיקדון) בשכירות דירה",
+      "match": [
+        "פיקדון",
+        "ערבות",
+        "ערובה",
+        "שכירות",
+        "שוכר",
+        "משכיר",
+        "החזר פיקדון",
+        "rental deposit",
+        "lease"
+      ],
+      "summary": "אם הערובה עולה לך כסף, הסכום הכולל מוגבל לנמוך מבין שכר דירה לשליש מתקופת השכירות או ל-3 חודשים (שכירות של 3 חודשים עד 10 שנים, עד 20,000 ₪ לחודש; לא חל על מעונות סטודנטים או בין קרובים). המשכיר מממש רק על שכר דירה שלא שולם, ליקוי שלא תוקן או אי-פינוי — אחרי הודעה מראש — ומחזיר תוך 60 יום מהפינוי או מתשלום החובות (המאוחר), עם הריבית. אסור לפנות שוכר בכוח. מוקד סיוע בדיור 5442*.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%94%D7%92%D7%91%D7%9C%D7%AA_%D7%A1%D7%9B%D7%95%D7%9D_%D7%94%D7%A2%D7%A8%D7%95%D7%91%D7%94_%D7%A9%D7%9E%D7%95%D7%AA%D7%A8_%D7%9C%D7%93%D7%A8%D7%95%D7%A9_%D7%9E%D7%A9%D7%95%D7%9B%D7%A8_%D7%93%D7%99%D7%A8%D7%94",
+        "https://www.kolzchut.org.il/he/%D7%9E%D7%99%D7%9E%D7%95%D7%A9_%D7%A2%D7%A8%D7%95%D7%91%D7%94_%D7%A2%D7%9C-%D7%99%D7%93%D7%99_%D7%9E%D7%A9%D7%9B%D7%99%D7%A8_%D7%93%D7%99%D7%A8%D7%94"
+      ],
+      "phones": [
+        "*5442"
+      ],
+      "tags": {
+        "goals": [
+          "own_place",
+          "study"
+        ],
+        "needs": [
+          "housing",
+          "money",
+          "rights"
+        ]
+      }
+    },
+    "sick_and_recuperation": {
+      "title": "ימי מחלה ודמי הבראה",
+      "match": [
+        "ימי מחלה",
+        "דמי מחלה",
+        "תעודת מחלה",
+        "הבראה",
+        "דמי הבראה",
+        "sick days",
+        "recuperation pay",
+        "havraa"
+      ],
+      "summary": "ימי מחלה: 1.5 לכל חודש עבודה מלא (18 בשנה, צבירה עד 90). עם תעודת מחלה ויתרה צבורה — יום ראשון לא משולם, ימים 2–3 ב-50%, מהיום הרביעי 100%. דמי הבראה: מגיעים אחרי 12 חודשים אצל המעסיק, רטרואקטיבית מהיום הראשון, ולא תלויים ביציאה לנופש. שנה ראשונה 5 ימים, שנייה ושלישית 6 (יחסי להיקף המשרה). 2026: 451.5 ₪ ליום במגזר הפרטי, 511.6 ₪ בציבורי (עודכן 18.8.2026 — מי ששולם לפי 418 ₪ זכאי להפרשים).",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%99%D7%9E%D7%99_%D7%9E%D7%97%D7%9C%D7%94",
+        "https://www.kolzchut.org.il/he/%D7%93%D7%9E%D7%99_%D7%94%D7%91%D7%A8%D7%90%D7%94"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "nowStatus": [
+          "work_full",
+          "work_part",
+          "work_preferred"
+        ],
+        "needs": [
+          "rights",
+          "money"
+        ]
+      }
+    },
+    "reservist_study_rights": {
+      "title": "זכויות אקדמיות למשרתי מילואים",
+      "match": [
+        "מילואים ולימודים",
+        "הקלות מילואים",
+        "נקודות זכות מילואים",
+        "נ\"ז מילואים",
+        "הארכת לימודים מילואים",
+        "פטור ממטלות",
+        "מתווה מילואים",
+        "reservist student",
+        "reserve credits"
+      ],
+      "summary": "הבסיס בכל מוסד — כללי זכויות הסטודנט של המל\"ג (כפי שמפורסמים למשל בבית ברל): היעדרות משיעורים בזמן מילואים בלי פגיעה בזכויות (למעט התנסות, מעבדה, סמינריון וכד'); 10 ימים בסמסטר או 20 בשנה — אפשר לדחות קורס ולחזור עליו בלי תשלום; דחיית מטלה לפחות כמספר ימי המילואים; מועד נוסף לכל בחינה שהפסדת; 150 ימים מצטברים בתקופת התואר — הארכה של 2 סמסטרים בלי שכר לימוד; 2 נ\"ז פעם אחת בתואר ראשון על 14+ ימים בשנה. פונים לדיקנט עד 14 יום מתום השירות עם אישור רשמי. מעל זה, מתווה תשפ\"ז (מבוסס על הסכמות כלל האוניברסיטאות והמכללות; כאן לפי העברית): 21 ימים בסמסטר, 35 בשנה או 60 יום לפני שנה א' — הפחתת 6 נ\"ז; 35 ימים בסמסטר — 8 נ\"ז; תקרה 10 נ\"ז בתואר ראשון ו-4 בשני. 50 ימים בסמסטר או 100 בשנה — פטור ממטלות ביניים בקורס עם מטלה מסכמת 70%+. הארכת לימודים בגלל מילואים — בלי תקורת גרירה. 300+ ימים — מלווה אישי, חונכות חינם ועדיפות במעונות, מלגות והשמה. בר-אילן (\"אפוד אקדמי\" תשפ\"ז) — הסף נמוך יותר: 10+ ימים בשנה — 2 נ\"ז פעם אחת בתואר; 14 ימים בסמסטר, 35 בשנה או 60 לפני הסמסטר — 6 נ\"ז; 21 בסמסטר — 8 נ\"ז; שני ותעודת הוראה — 4 נ\"ז; מועד מיוחד אחרי 10 ימים רצופים או צו 8 של 5 ימים; הפטור לא פוטר משכר לימוד (רכזת: mil.services@biu.ac.il). דוגמאות נוספות: שנקר — 2 נ\"ז פעם אחת בתואר על 14+ ימים בשנה (רכז מילואים 03-6110123); המרכז האקדמי לב — עד 4 נ\"ז, מענק מילואים ומענק מעונות; ספיר — 150 ימים במצטבר מזכים בהארכה של עד 2 סמסטרים בלי שכר לימוד. הנדסאים (מה\"ט, תשפ\"ז): 50+ ימים בשנה, או 30+ ביחידה בייעוד קדמי — 3 מועדים (בוחרים 2), עד 25% תוספת זמן, 10% תוספת לציון, דחיית פרויקט גמר והארכת התיישנות בשנה (רק בבחינות החיצוניות). הכללים שונים בכל מוסד — בודקים בדיקנט ושומרים את אישור 3010.",
+      "links": [
+        "https://www.miluim.idf.il/articles-list/%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D-%D7%91%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D/",
+        "https://www.beitberl.ac.il/sherutim/sherutim-dikanat/dikanat-valtam/",
+        "https://new.huji.ac.il/update_miluim",
+        "https://dean.biu.ac.il/efod-academi",
+        "https://www.shenkar.ac.il/student-services/dean-of-students/reserve-support/",
+        "https://www.jct.ac.il/%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D/",
+        "https://www.sapir.ac.il/sites/default/files/students/takanon_limudim.pdf",
+        "https://handesaim.ariel.ac.il/%D7%97%D7%93%D7%A9%D7%95%D7%AA-%D7%95%D7%9E%D7%90%D7%9E%D7%A8%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%9C%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D-%D7%96%D7%9B%D7%90%D7%95%D7%AA-%D7%9C%D7%9E%D7%A2%D7%A0%D7%A7%D7%99%D7%9D/"
+      ],
+      "phones": [
+        "03-6110123"
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "nowStatus": [
+          "studying"
+        ],
+        "needs": [
+          "rights"
+        ],
+        "studyStage": [
+          "accepted"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
+    },
+    "reservist_admission": {
+      "title": "קבלה ללימודים בלי פסיכומטרי למשרתי מילואים ולוחמים",
+      "match": [
+        "בלי פסיכומטרי",
+        "ללא פסיכומטרי",
+        "קבלה מילואים",
+        "מתווה קבלה",
+        "אמירנט מילואים",
+        "ועדת חריגים",
+        "admission without psychometric"
+      ],
+      "summary": "כנרת (תשפ\"ז): קבלה לתואר ראשון על בסיס בגרות בלי פסיכומטרי — מילואים 45+ ימים מאוקטובר 2025; 300+ ימים מ-7.10.23 (גם בני זוג); משפחות שכולות מ-7.10.23; לוחמים בסדיר ששוחררו מ-1.1.2025; נכי צה\"ל 20%+ מ\"חרבות ברזל\". העברית (קבלה לתשפ\"ז): 60+ ימי מילואים מ-1.1.2026 — ועדת ערעורים ומועד פסיכומטרי ביולי או בגרויות קיץ; 90+ ימים — אמירנט עד 30.07.2026 (הפנייה עד 03.05.2026 — עבר). ספיר: עד 8% חריגים נוספים בגין מילואים ושירות כלוחמים. התנאים מתעדכנים כל שנה — שואלים את מדור הרישום לפני ההרשמה.",
+      "links": [
+        "https://do.kinneret.ac.il/swords-of-iron-admission-framework/",
+        "https://info.huji.ac.il/miluim",
+        "https://www.sapir.ac.il/sites/default/files/students/takanon_limudim.pdf"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study",
+          "bagrut_psy"
+        ],
+        "needs": [
+          "direction",
+          "rights"
+        ],
+        "studyStage": [
+          "not_yet",
+          "applied"
+        ]
+      }
+    },
+    "student_reserve_postpone": {
+      "title": "דחיית או קיצור מילואים לסטודנטים (ולת\"ם)",
+      "match": [
+        "ולת\"ם",
+        "ולתם",
+        "דחיית מילואים",
+        "קיצור מילואים",
+        "צו מילואים בתקופת מבחנים",
+        "טופס 58",
+        "postpone reserve duty",
+        "valtam"
+      ],
+      "summary": "סטודנטים (כולל מכינה קדם-אקדמית) שקיבלו צו של יותר מ-6 ימים יכולים לבקש מוועדת ולת\"ם דחייה, קיצור או ביטול: דרך האזור האישי באתר המילואים, מ-24 שעות אחרי אישור הצו ועד 30 יום לפני השירות. צו של 5 ימים או פחות — בקשה לשינוי זימון (נוהל טופס 58). עד 2 תשובות חיוביות בשנת לימודים. מצרפים אישור לימודים עדכני ומכתב מנמק (מומלץ גם מערכת שעות ולוח מבחנים), ומוודאים הגעה במוקד 1111 שלוחה 4 (א-ה 8:15–18:00). ערעור — תוך 7 ימים מההחלטה, דרך רכז/ת המילואים במוסד. תואר שני נבחן פרטנית; בגרויות ולימודי תעודה — דרך היחידה. הפרטים לפי דף לוינסקי-וינגייט שמבוסס על אתר המילואים — לבדוק שם לפני הגשה.",
+      "links": [
+        "https://www.l-w.ac.il/dekanat/reserve-service/",
+        "https://www.miluim.idf.il/articles-list/%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D-%D7%91%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D/"
+      ],
+      "phones": [
+        "1111"
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "nowStatus": [
+          "studying",
+          "mechina"
+        ],
+        "needs": [
+          "rights"
+        ],
+        "studyStage": [
+          "accepted"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
     }
   }
 }

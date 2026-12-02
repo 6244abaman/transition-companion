@@ -417,7 +417,12 @@
       "phones": [
         "077-270-3333",
         "*3852"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     "unemployment_submit": {
       "title": "Unemployment benefit — deadline and documents",
@@ -432,7 +437,18 @@
       "links": [
         "https://www.btl.gov.il/benefits/Unemployment/Pages/submit.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "needs": [
+          "money",
+          "job"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working",
+          "lost_job_reserve"
+        ]
+      }
     },
     "reserve_pay": {
       "title": "Reserve-duty pay",
@@ -447,7 +463,16 @@
       ],
       "phones": [
         "02-6463010"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "money",
+          "rights"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
     },
     "employment_committee": {
       "title": "Employment committee — protecting a reservist's job",
@@ -466,7 +491,19 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "job"
+        ],
+        "nowStatus": [
+          "lost_job_reserve"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
     },
     "hazdaa_club": {
       "title": "BeHatzdaa club",
@@ -483,7 +520,15 @@
         "1111",
         "072-2585685",
         "03-7374789"
-      ]
+      ],
+      "tags": {
+        "goals": [
+          "rest"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     "income_support": {
       "title": "Income support for discharged soldiers",
@@ -496,7 +541,15 @@
       "links": [
         "https://www.btl.gov.il/benefits/Income_support/Pages/SolidersCoronaHh.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "needs": [
+          "money"
+        ],
+        "nowStatus": [
+          "not_working"
+        ]
+      }
     },
     "minimum_wage": {
       "title": "Minimum wage (general work fact, not a discharge benefit)",
@@ -507,7 +560,22 @@
       "links": [
         "https://www.gov.il/he/pages/minimum-wage"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "needs": [
+          "job",
+          "rights"
+        ],
+        "nowStatus": [
+          "work_full",
+          "work_part",
+          "work_preferred"
+        ]
+      }
     },
     "abchonet": {
       "title": "Abchonet — career assessment",
@@ -520,7 +588,17 @@
       "links": [
         "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Career-Assessment-Platform.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "unsure",
+          "job",
+          "study"
+        ],
+        "needs": [
+          "direction"
+        ]
+      }
     },
     "reserve_studies": {
       "title": "Studies/benefits for active reservists",
@@ -535,7 +613,21 @@
       "links": [
         "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/Education-for-Miluim.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ],
+        "nowStatus": [
+          "studying"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
     },
     "kupat_holim": {
       "title": "Returning to your HMO after discharge",
@@ -552,7 +644,12 @@
       "phones": [
         "02-6462029",
         "02-6462000"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     "orphans": {
       "title": "Orphans of Israel's wars",
@@ -564,7 +661,18 @@
       "links": [
         "https://www.hachvana.mod.gov.il/ExtraBenefits/OrphenSoldiers/Pages/default.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "needs": [
+          "rights",
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "orphan"
+        ]
+      }
     },
     "olim_rent": {
       "title": "Rent assistance for olim — soldier / national-service track",
@@ -578,7 +686,21 @@
       "links": [
         "https://www.gov.il/he/pages/rental-assistance-for-olim"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "own_place"
+        ],
+        "needs": [
+          "housing",
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "oleh"
+        ]
+      }
     },
     "lone_soldier_rent": {
       "title": "Rent assistance for lone soldiers",
@@ -595,7 +717,21 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "goals": [
+          "own_place"
+        ],
+        "needs": [
+          "housing",
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "lone"
+        ]
+      }
     },
     "lone_soldier_rent_retro": {
       "title": "Retroactive 200 NIS rent refund for lone soldiers",
@@ -610,7 +746,18 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "housing",
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "lone"
+        ]
+      }
     },
     "lone_soldier_lodging": {
       "title": "Lodging in a soldiers' home for lone soldiers, and the lone-soldier line",
@@ -626,7 +773,18 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "housing",
+          "lonely"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "lone"
+        ]
+      }
     },
     "lone_soldier_psychometric": {
       "title": "Psychometric refunds for lone soldiers",
@@ -639,7 +797,21 @@
       "links": [
         "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/PsichometriExam.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "bagrut_psy",
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "lone"
+        ]
+      }
     },
     "deposit_after_5_years": {
       "title": "The deposit after 5 years",
@@ -655,7 +827,15 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "goals": [
+          "money_order"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     "engineers_funding": {
       "title": "Funding for practical-engineer / technician studies",
@@ -668,7 +848,21 @@
       "links": [
         "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study",
+          "job"
+        ],
+        "fields": [
+          "engineering",
+          "tech_cs",
+          "trades"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     "mechina_funding": {
       "title": "Funding for a pre-academic mechina",
@@ -681,7 +875,19 @@
       "links": [
         "https://www.hachvana.mod.gov.il/MainEducation/TwelveYearsStudies/Pages/PreAcademic.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "bagrut_psy",
+          "study"
+        ],
+        "nowStatus": [
+          "mechina"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     "study_counseling": {
       "title": "Counseling for studies and employment",
@@ -695,7 +901,17 @@
       "links": [
         "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Consultation/Pages/default.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "unsure",
+          "study",
+          "job"
+        ],
+        "needs": [
+          "direction"
+        ]
+      }
     },
     "external_scholarships": {
       "title": "External-fund scholarships on the Division site — ISEF, Heseg",
@@ -710,7 +926,18 @@
         "https://www.hachvana.mod.gov.il/MainEducation/Scholarship/Pages/ISEF.aspx",
         "https://www.hachvana.mod.gov.il/MainEducation/Scholarship/Pages/HesegFoundation.aspx"
       ],
-      "phones": []
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ],
+        "nowStatus": [
+          "studying"
+        ]
+      }
     },
     "amit_program": {
       "title": "Amit — mental-health program",
@@ -727,7 +954,12 @@
       "phones": [
         "*5261",
         "1201"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "mood"
+        ]
+      }
     },
     "reserve_tax_points": {
       "title": "Tax credit points for combat reservists, and tax refunds",
@@ -745,7 +977,20 @@
       "phones": [
         "02-5656400",
         "*4954"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "money",
+          "rights"
+        ],
+        "nowStatus": [
+          "work_full",
+          "work_part"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
     },
     "national_service": {
       "title": "National-civilian service — confirmations and benefits",
@@ -761,7 +1006,19 @@
       ],
       "phones": [
         "02-541-1519"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      },
+      "elig": {
+        "serviceType": [
+          "national",
+          "civ_mid",
+          "civ_split"
+        ]
+      }
     },
     "deposit_course_cancel": {
       "title": "Cancelling a course paid from the deposit",
@@ -777,7 +1034,16 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "needs": [
+          "money",
+          "rights"
+        ],
+        "nowStatus": [
+          "training"
+        ]
+      }
     },
     "mimadim_conditions": {
       "title": "Mimadim study grant — eligibility conditions",
@@ -792,7 +1058,15 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     "employment_training": {
       "title": "Employment training and courses",
@@ -808,7 +1082,1280 @@
       ],
       "phones": [
         "*5266"
-      ]
+      ],
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training"
+        ]
+      }
+    },
+    "lone_soldier_mechina": {
+      "title": "Mechina for lone soldiers — full funding and living allowance",
+      "match": [
+        "lone soldier mechina",
+        "mechina lone",
+        "bagrut completion lone"
+      ],
+      "summary": "Discharged lone soldiers get full tuition at a pre-academic or bagrut-completion mechina plus an increased monthly living allowance, up to 10 years after discharge. Discharged from July 2021: register directly at the mechina with the lone-soldier confirmation from the IDF Wallet app; earlier: apply in the personal area. Tuition goes to the mechina; the allowance to your bank monthly. If the 10 years end mid-mechina, funding continues to the end. On top of the deposit — check with the mechina office that the track qualifies.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/preparatory-lone-soldiers.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "bagrut_psy",
+          "study"
+        ],
+        "nowStatus": [
+          "mechina"
+        ],
+        "needs": [
+          "money"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "lone"
+        ]
+      }
+    },
+    "combat_benefits": {
+      "title": "Benefits for combat veterans with a gold certificate",
+      "match": [
+        "gold certificate",
+        "combat veteran benefits",
+        "mechina for fighters"
+      ],
+      "summary": "Combat veterans with a gold honourable-discharge certificate: full pre-academic mechina tuition (living allowance by socio-economic criteria), Mimadim, Fighters to Hi-Tech, the Mashpiim living stipend by criteria, and professional courses almost fully funded. Exact terms on each benefit page.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/combat.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "needs": [
+          "money",
+          "rights"
+        ]
+      },
+      "elig": {
+        "serviceType": [
+          "combat"
+        ],
+        "certificate": [
+          "gold"
+        ]
+      }
+    },
+    "reserve_study_window": {
+      "title": "Active reservist — a 10-year window",
+      "match": [
+        "active reservist",
+        "20 reserve days",
+        "reserve study benefits"
+      ],
+      "summary": "An active reservist did at least 20 cumulative reserve days within 3 consecutive years, or 14 days in 2 years if less than 3 years since discharge. Their study benefits (periphery scholarships, mechinot by criteria, practical engineering) stay valid up to 10 years after regular service. Those who served in Swords of Iron also have benefits under Government Decision 1023.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/Education-for-Miluim.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
+    },
+    "haredi_graduates": {
+      "title": "Haredi-background graduates — mechinot, psychometric and training",
+      "match": [
+        "haredi",
+        "yeshiva graduate",
+        "haredi mechina"
+      ],
+      "summary": "The Division funds mechinot adapted to Haredi-school graduates (e.g. Lev Institute, the Technion Haredi mechina, Ashkelon Academic College). Adapted psychometric courses can be paid from the deposit. At the Haredi Center for Vocational Training some tracks are 90% Division-funded, the rest from the deposit. Low-cost career assessment via Kemach, Mafteach and Kivun (not via the Division). More scholarships: Kemach, Aluma-Tene, Gruss.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/Haredim.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "study",
+          "job",
+          "bagrut_psy"
+        ],
+        "needs": [
+          "direction"
+        ]
+      },
+      "elig": {
+        "groups": [
+          "haredi"
+        ]
+      }
+    },
+    "national_service_graduates": {
+      "title": "National-civic service graduates — what you get",
+      "match": [
+        "national service",
+        "civic service",
+        "sherut leumi"
+      ],
+      "summary": "National-civic service graduates get Division benefits by length of service, with service type counted as \"other\": discharge grant, personal deposit, scholarships, counselling. In the personal area you view data, use the deposit and apply. A rights booklet exists in Hebrew and Arabic. Tax credit points: 2 points after 24 months, 1 point after 12. Public inquiries at the National-Civic Service Authority: 02-5411519.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/NationalService.aspx",
+        "https://www.ncs.gov.il/faq/"
+      ],
+      "phones": [
+        "*5266",
+        "02-5411519"
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "money"
+        ]
+      },
+      "elig": {
+        "serviceType": [
+          "national",
+          "civ_mid",
+          "civ_split"
+        ]
+      }
+    },
+    "nachshonim_teaching": {
+      "title": "Nachshonim for Teaching",
+      "match": [
+        "nachshonim",
+        "become a teacher",
+        "teaching certificate"
+      ],
+      "summary": "An excellence program of the Ministry of Education and Bar-Ilan with the Division: BA + MA + teaching certificate in 3.5–4 years, most tuition covered by a scholarship and conditional grant, with placement priority. For veterans of command, instruction, officer and combat roles up to 5 years; reservists and lone soldiers up to 10; 2-year national service up to 5. Registration for 2026-27 has closed — do not promise a new round.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/Scholarship/Pages/Teaching.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "fields": [
+          "education"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "masa_el_haofek": {
+      "title": "Journey to the Horizon — guidance toward independence",
+      "match": [
+        "journey to the horizon",
+        "personal coaching",
+        "mentor program"
+      ],
+      "summary": "A Division program: personal coaching, life/study/money guidance, meeting employers, a mentor and work experience. 14 sessions over 8 weeks (Thursday afternoon, Friday morning), admission by interview, ₪500 self-payment. Up to 5 years after discharge; lone soldiers and reservists up to 10. Do not invent cohort dates — check the page.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/Programs/Pages/masaelhaofek.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "unsure"
+        ],
+        "needs": [
+          "direction",
+          "lonely"
+        ]
+      }
+    },
+    "construction_track": {
+      "title": "Career in construction and infrastructure",
+      "match": [
+        "construction",
+        "infrastructure",
+        "renovation work",
+        "persistence grant"
+      ],
+      "summary": "The \"Building the country\" program: short 40–130 hour training, fully funded, a guaranteed job and promotion paths. A National Insurance persistence grant may apply under the regulations in force — do not promise an amount; refer to National Insurance.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/Programs/Pages/ConstructionIndustry.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "fields": [
+          "trades",
+          "engineering"
+        ],
+        "needs": [
+          "job"
+        ]
+      }
+    },
+    "hitech_for_fighters": {
+      "title": "Fighters to Hi-Tech",
+      "match": [
+        "fighters to hi-tech",
+        "atidim",
+        "coding course for fighters"
+      ],
+      "summary": "A combat-veterans-only program of the Division, the IDF and Atidim: software development, QA, hybrid cloud, DevOps, cyber defence and more. The Division also lists dozens of subsidised tech courses that change often — check the courses page.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/Atidim.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/default.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "study"
+        ],
+        "fields": [
+          "tech_cs"
+        ],
+        "needs": [
+          "job"
+        ]
+      },
+      "elig": {
+        "serviceType": [
+          "combat",
+          "support"
+        ]
+      }
+    },
+    "reservist_free_courses": {
+      "title": "Free courses for reservists and partners",
+      "match": [
+        "mehubarim",
+        "bezeq reservists",
+        "free course reservist"
+      ],
+      "summary": "Mehubarim Fund Academy (a Bezeq initiative): free short courses for reservists and their partners — student support, CISCO training, upskilling, self-employment, financial resilience and career.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/The-Mehubarim-Fund-Academy.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
+    },
+    "free_learning_tools": {
+      "title": "Free tools: Campus IL, Avodata and Avchunet",
+      "match": [
+        "campus il",
+        "avodata",
+        "holland questionnaire",
+        "free online course"
+      ],
+      "summary": "Campus IL: 318 free online courses in Hebrew, Arabic and English, including bagrut completion, psychometric prep and academic courses. Avodata (Labour Ministry and JDC): the Holland questionnaire with job and study recommendations. Avchunet: free online assessment and guidance through the Division personal area. With the results you can book a district or youth-centre meeting via MyVisit.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Campus.aspx",
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/avodata.aspx",
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Career-Assessment-Platform.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study",
+          "job",
+          "unsure"
+        ],
+        "needs": [
+          "direction"
+        ]
+      }
+    },
+    "district_offices": {
+      "title": "Division district offices — addresses",
+      "match": [
+        "district office",
+        "division address",
+        "myvisit"
+      ],
+      "summary": "Tel Aviv & Centre: MOD building at Tel HaShomer, Yaakov Dori St., Kiryat Ono. Haifa & North: 44 David HaMelech St., Neve David, Haifa. Jerusalem: 101 Hebron Road, Beit HaUmot, 5th floor. Be'er Sheva & South: Migdal HaRakevet, 10 Ben Zvi St., 10th floor. Book ahead via MyVisit.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Consultation/Pages/District.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "direction"
+        ]
+      }
+    },
+    "reserve_policy_2026": {
+      "title": "Reserves policy 2026",
+      "match": [
+        "reserves policy 2026",
+        "reserve tier",
+        "digital wallet",
+        "personal expenses grant"
+      ],
+      "summary": "Government decision of 25 Jan 2026. Most benefits go by unit tier (A+ to E), also for routine orders. Personal-expenses grant: after 40 service days in 2026, from day 41 — A+ ₪46, A ₪39, B–C ₪31, D ₪18, E ₪11 a day. Digital wallet: from 10 service days. Students: 50+ days between 23 Oct 2025 and 30 Sep 2026 — tuition aid for 2025-26 by tier. Mental health (50+ days in tiers A+, A, B): 80% up to ₪240 a session, until end of 2027 (requests not open yet). Tier questions: 1111, ext. 4 then 1.",
+      "links": [
+        "https://www.miluim.idf.il/articles-list/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-2026/"
+      ],
+      "phones": [
+        "1111"
+      ],
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
+    },
+    "reservist_spouse_committee": {
+      "title": "Spouses of reservists who were dismissed",
+      "match": [
+        "reservist spouse fired",
+        "spouse employment committee"
+      ],
+      "summary": "The Division's employment committees (Jerusalem, Tel Aviv/Kiryat Ono, Haifa, Be'er Sheva) also hear claims by spouses of reservists dismissed because of the service. The committee can award 5 salaries in compensation or order reinstatement. Apply only to the district where you live; free legal advice is available subject to the rules.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/spouse.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "job"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
+    },
+    "english_courses": {
+      "title": "Subsidised English and AMIRNET courses",
+      "match": [
+        "english course",
+        "amirnet",
+        "berlitz",
+        "spoken english"
+      ],
+      "summary": "AMIRNET: 11 sessions, ₪250 (combat and lone ₪200). Spoken English: 18 online sessions, ₪250 (₪150). Advanced English (Berlitz): 10 sessions, ₪350 (₪200). Paid from the deposit. Discharged up to 5 years; lone soldiers and active reservists up to 10 years.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/AMIRNET-English-Course.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/Spoken-and-Practical-English-Course.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/TwelveYearsStudies/Pages/AdvanceEnglishCourse.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "study",
+          "bagrut_psy",
+          "job"
+        ],
+        "needs": [
+          "direction"
+        ]
+      }
+    },
+    "first_steps_after_discharge": {
+      "title": "7 first steps after discharge",
+      "match": [
+        "what to do after discharge",
+        "first steps",
+        "after discharge"
+      ],
+      "summary": "1. Sign up to the personal area (about two weeks after discharge). 2. Choose a health fund. 3. Check National Insurance and income tax — no NI payments for the first two months if not working, and tax credit points for 36 months. 4. Compare bank and credit-card plans. 5. Join the \"Behatzdaa\" card (up to 3 years after discharge and active reservists). 6. The Amit program. 7. Follow the Division's site. Discharge certificate: IDF wallet app, or 1111 ext. 5 then 4.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/7steps.aspx"
+      ],
+      "phones": [
+        "*5266",
+        "1111"
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "direction"
+        ]
+      }
+    },
+    "arnona_exemption": {
+      "title": "Arnona exemption for discharged soldiers",
+      "match": [
+        "arnona",
+        "arnona exemption",
+        "municipal tax"
+      ],
+      "summary": "Full arnona exemption on up to 70 m² (90 m² if 5+ people live there), for up to 4 months from discharge from compulsory service — on a home you own or rent. Apply at the local authority.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%A4%D7%98%D7%95%D7%A8_%D7%9E%D7%90%D7%A8%D7%A0%D7%95%D7%A0%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%91%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%97%D7%95%D7%91%D7%94_%D7%95%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "own_place"
+        ],
+        "needs": [
+          "housing",
+          "money"
+        ]
+      },
+      "elig": {
+        "living": [
+          "rent",
+          "own"
+        ]
+      }
+    },
+    "security_jobs": {
+      "title": "Security jobs via the Division",
+      "match": [
+        "security jobs",
+        "security guard job",
+        "defense ministry jobs"
+      ],
+      "summary": "The Division lists job offers in security roles — for example Defense Ministry security units and the Foreign Ministry security unit. Details and links are on the Division page.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/SecurityJobs.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "fields": [
+          "security"
+        ],
+        "needs": [
+          "job"
+        ]
+      }
+    },
+    "long_trip_abroad": {
+      "title": "Long trip abroad after discharge — National Insurance",
+      "match": [
+        "post-army trip",
+        "trip abroad",
+        "national insurance abroad"
+      ],
+      "summary": "If you go on a long trip and don't work, you keep paying minimum National Insurance — ₪266 a month (from 1 Jan 2026) — while an Israeli resident, to keep rights and avoid debt. One working day in a month counts as a full working month. Before leaving, file the multi-year report form at a branch or online; a standing order is recommended. In the first 2 months after discharge, those not working are exempt.",
+      "links": [
+        "https://www.btl.gov.il/Insurance/Living_abroad/Pages/tashlumdmeibituah.aspx",
+        "https://www.btl.gov.il/Insurance/Living_abroad/Pages/keitzadmedavhimaletziyalehutzlaaretz.aspx"
+      ],
+      "phones": [
+        "*6050"
+      ],
+      "tags": {
+        "goals": [
+          "big_trip"
+        ],
+        "needs": [
+          "money",
+          "rights"
+        ]
+      }
+    },
+    "reservist_legal_rep": {
+      "title": "Dismissed because of reserve duty? MOD-funded legal representation",
+      "match": [
+        "fired reserves",
+        "reservist dismissal",
+        "reserve lawyer"
+      ],
+      "summary": "Reservists who served more than 3 consecutive days and were harmed at work (dismissal, hearing, unpaid leave, reduced hours) during service or within 30 days after may get an MOD-funded labour lawyer. Partners with a shared child under 14 may also qualify (conditions apply). Employees only. More than 2 reserve days = 30 days of protection; more than 60 days since 7 Oct 2023 = 60 days. The employment committee can award 5 salaries or reinstatement. Questions: 1111 ext. 4.",
+      "links": [
+        "https://www.miluim.idf.il/articles-list/%D7%99%D7%99%D7%A6%D7%95%D7%92-%D7%9E%D7%A9%D7%A4%D7%98%D7%99/",
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/Got-Fired-Know-Your-Rights.aspx",
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/EmploymentCommittee.aspx"
+      ],
+      "phones": [
+        "1111"
+      ],
+      "tags": {
+        "needs": [
+          "rights",
+          "job"
+        ],
+        "nowStatus": [
+          "lost_job_reserve"
+        ]
+      }
+    },
+    "institution_reservist_grants": {
+      "title": "Institution grants for reservists",
+      "match": [
+        "university reserve grant",
+        "college reservist scholarship"
+      ],
+      "summary": "On top of state benefits, many institutions give their own grant. Checked examples: University of Haifa — ₪10,000 BA / ₪15,000 MA for new students with 80+ reserve days in Tashpav (12 Jul–14 Sep 2026); Braude — ₪5,000 for new students with 50+ days (8–21 Nov 2026); Technion — ₪6,000 grant and admission relaxations; Tel-Hai — ₪5,000 for 30+ days (Tashpav terms); SCE — Gruss ₪5,000 for 30+ days; Ashkelon — ₪2,000/₪1,000 for Tzav 8; HIT — volunteering exemption in its aid scholarship for 30+ days. Checked in round 5: Azrieli Jerusalem — up to 100 Gruss scholarships of ₪7,000 for Tzav 8 fighters with 18+ days in 2026-27; Achva — encouragement scholarship ₪6,000 for 50 days / ₪10,000 for 90 days (1.1.26–31.10.27); Bezalel — extra points for reserve service in its aid scholarship; Shenkar — reserve service is an aid criterion; JCT — a reservist grant and a dorm grant. Always check with your institution's dean of students.",
+      "links": [
+        "https://dekanat.haifa.ac.il/2024/03/11/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%9E%D7%A9%D7%A8%D7%AA%D7%99-%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D/",
+        "https://w3.braude.ac.il/department/dean/scholarship/",
+        "https://lp.technion.ac.il/reserve/",
+        "https://www.telhai.ac.il/node/6409",
+        "https://www.jce.ac.il/wp-content/uploads/2026/10/%D7%9E%D7%AA%D7%95%D7%A7%D7%9F-%D7%AA%D7%A7%D7%A0%D7%95%D7%9F-%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%AA%D7%A9%D7%A4%D7%96-%D7%90%D7%95%D7%A7%D7%98%D7%95%D7%91%D7%A8-2026.pdf",
+        "https://www.achva.ac.il/%D7%93%D7%99%D7%A7%D7%9F-%D7%94%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-2/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%94%D7%97%D7%95%D7%93%D7%A9/",
+        "https://bezalel.ac.il/services/dean/financial_aid"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "gruss_tashpaz": {
+      "title": "Gruss Foundation — 2026-27",
+      "match": [
+        "gruss",
+        "gruss foundation"
+      ],
+      "summary": "Up to ₪10,000 for those discharged up to 5 years ago who served at least a year, study 12+ hours a week and have no other funding. 2026-27 target groups: geographic periphery, lone soldiers, Ethiopian-Israelis, Haredim and minorities. Registration 15 Sep – 15 Dec 2026, answers by 1 Apr 2027. Not for mechina or practical-engineering years 1–2. Some institutions run Gruss tracks too (BGU, Tel-Hai, SCE).",
+      "links": [
+        "https://www.gruss.org.il/blank"
+      ],
+      "phones": [
+        "02-5617176"
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "mod_vocational_courses": {
+      "title": "Division-funded vocational courses",
+      "match": [
+        "vocational course",
+        "funded course",
+        "bartending course",
+        "fitness instructor course"
+      ],
+      "summary": "The Division funds most of the tuition on dozens of courses; you pay a self-payment (can come from the deposit), usually half for fighters and lone soldiers. Open examples: payroll ₪300 (starts 2 Feb 2027), bartending ₪350 (from 3 Jan 2027), cook ₪1,000 (3 Jan 2027), fitness instructor ₪800, basketball coach ₪600 (29 Jan 2027), rappelling ₪700 (7 Mar 2027), data science ₪1,000, web design ₪1,200, air-conditioning ₪1,000. Eligibility: up to 5 years from discharge; lone soldiers and active reservists up to 10. Register up to opening day, subject to places.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/default.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ]
+      }
+    },
+    "municipal_student_scholarships": {
+      "title": "Municipal student scholarships",
+      "match": [
+        "municipal scholarship",
+        "city scholarship",
+        "youth centre scholarship"
+      ],
+      "summary": "Most local authorities give about ₪10,000 for about 140 community hours, often co-funded with Mifal HaPais. Checked examples: Be'er Sheva (₪10,000, 140 hours), Hadera with Gordon College (₪10,000, 140 hours, apply by 30.9), Karmiel (at least ₪10,000 via 9 partners), Hof HaSharon Regional Council (₪10,000, 140 hours, 25 places). Some colleges give residents a benefit (Ono — Kiryat Ono and Or Yehuda). Checked in round 5 (2026-27): Ra'anana — ₪10,000 / 140 hours, 2+ years' residency and full service, lottery; Kfar Saba (Sapir Fund) — up to ₪10,000 / 140 hours; Modi'in — about ₪1.5m in several tracks up to ₪10,000, special consideration for reservists; Herzliya — up to ₪5,000 / about 50 hours, income-based; Petah Tikva — \"Lions of the City\" ₪2,000 for combat reservists with 50+ days a year, no hours; Rehovot — part of reserve hours count as activity hours; Eilat — Keren Eilat funds tuition; Beit She'an, Yokneam, Migdal HaEmek and Nof HaGalil — ₪10,000 / 140 hours. Most 2026-27 registrations closed in Aug–Oct — watch for next year. Ask your city's youth centre.",
+      "links": [
+        "https://www.yb7.org.il/%D7%9E%D7%90%D7%92%D7%A8-%D7%94%D7%9E%D7%9C%D7%92%D7%95%D7%AA",
+        "https://www.gordon.ac.il/contentpage/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%95%D7%A1%D7%99%D7%95%D7%A2_%D7%9B%D7%9C%D7%9B%D7%9C%D7%99",
+        "https://www.mzk.co.il/index.php?cs=5025&dir=site&page=content",
+        "https://www.hof-hasharon.co.il/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%A1%D7%99%D7%95%D7%A2-%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/",
+        "https://www.raanana.muni.il/young-complex/young-students/cityscholarship/",
+        "https://forms.kfar-saba.muni.il/3645/",
+        "https://www.modiin.muni.il/modiinwebsite/ChannelArticleNews.aspx?PageID=938_12336",
+        "https://www.petah-tikva.muni.il/books/petah-tikva146/9/"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "first_job_rights": {
+      "title": "Your rights in your first job",
+      "match": [
+        "minimum wage",
+        "work rights",
+        "first payslip",
+        "pension"
+      ],
+      "summary": "Per the Division guide: minimum wage ₪6,443.85 full-time or ₪35.40 an hour (from 1 Apr 2026 per National Insurance), pension contributions from age 20 for women and 21 for men, and you choose the pension fund. Check your payslip monthly and make sure the discharged-soldier credit points appear (form 101).",
+      "links": [
+        "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/All-the-Benefits-in-your-New-Job.aspx",
+        "https://www.btl.gov.il/Mediniyut/GeneralData/Pages/%D7%A9%D7%9B%D7%A8%20%D7%9E%D7%99%D7%A0%D7%99%D7%9E%D7%95%D7%9D.aspx"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "needs": [
+          "rights",
+          "job"
+        ]
+      }
+    },
+    "lone_institution_scholarships": {
+      "title": "Institution scholarships for lone soldiers",
+      "match": [
+        "lone soldier scholarship",
+        "lone soldier university"
+      ],
+      "summary": "Beyond Division benefits there are institution scholarships for lone soldiers: Tel Aviv University — Shon Carmeli scholarship (one-time grant, BA and MA); Ben-Gurion — lone soldiers scholarship (up to 5 years from discharge) and orphans; Gruss — lone soldiers are a target group; Hebrew University mechina — automatic funding for lone soldiers. Lone soldiers and active reservists get Division benefits for up to 10 years.",
+      "links": [
+        "https://deanstudents.tau.ac.il/scholarship-shon-carmeli",
+        "https://www.bgu.ac.il/welcome/scholarship/scholarship-for-lone-soldiers-and-orphans/",
+        "https://www.gruss.org.il/blank"
+      ],
+      "phones": [
+        "*5266"
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "university_mechina_funding": {
+      "title": "University mechina — MOD funding",
+      "match": [
+        "university mechina",
+        "mechina funding",
+        "pre-mechina"
+      ],
+      "summary": "At university mechinot (e.g. Hebrew University), those discharged up to 5 years from compulsory service may request MOD-funded tuition and living scholarships; lone soldiers and active reservists up to 10 years. Gold-certificate fighters get full tuition exemption. Haredim, Ethiopian-Israelis, lone soldiers, Druze who served, Muslims/Christians/Circassians, Bedouin and immigrants up to 7 years qualify automatically. Tuition excludes side fees. HUJI 2026-27: pre-mechina 15 Mar–1 Jun 2026, mechina 15 Mar–22 Sep 2026.",
+      "links": [
+        "https://mechina.huji.ac.il/%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%95%D7%AA%D7%9E%D7%99%D7%9B%D7%94-%D7%90%D7%A7%D7%93%D7%9E%D7%99%D7%AA"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study",
+          "bagrut_psy"
+        ],
+        "nowStatus": [
+          "mechina"
+        ]
+      }
+    },
+    "young_business_loan": {
+      "title": "Loan and mentoring to start a business",
+      "match": [
+        "start a business",
+        "business loan",
+        "keren shemesh",
+        "maof"
+      ],
+      "summary": "Keren Shemesh (via MATI): a loan up to ₪90,000 for young entrepreneurs, repayment up to 5 years with up to 3 months' grace, 15% equity and 2 guarantors, with a management course and mentoring. Maof (Small Business Agency): subsidised business consulting — up to 60% of the cost, ₪94 an hour, with a free consulting track for reservists. The deposit can be used to start a business within 5 years.",
+      "links": [
+        "https://www.matigalil.org.il/10-2/sunshine/",
+        "https://www.sba.org.il/hb/businessCenter/Pages/11default.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "business"
+        ],
+        "needs": [
+          "money",
+          "job"
+        ]
+      }
+    },
+    "consumer_cancel": {
+      "title": "Cancelling an online or phone purchase",
+      "match": [
+        "ביטול עסקה",
+        "החזר כספי",
+        "ביטלתי הזמנה",
+        "דמי ביטול",
+        "חדר כושר ביטול",
+        "cancel purchase",
+        "refund"
+      ],
+      "summary": "Israeli site or phone: a product — up to 14 days from receipt or the deal document (later); an ongoing subscription (gym, internet) — 14 days even if started; a one-off service — 14 days and up to 2 days before it; flights, holidays or events — 14 days and up to 7 business days before. Fee: 5% or ₪100, whichever is lower. Refund within 14 days of notice. Not for foreign sites, perishables, made-to-order items, digital content or opened recordings. New immigrants: if there was a call with a rep — up to 4 months.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%91%D7%99%D7%98%D7%95%D7%9C_%D7%A2%D7%A1%D7%A7%D7%94_%D7%A9%D7%A0%D7%A2%D7%A9%D7%AA%D7%94_%D7%91%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%98_%D7%90%D7%95_%D7%91%D7%98%D7%9C%D7%A4%D7%95%D7%9F"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "money_order",
+          "big_trip"
+        ],
+        "needs": [
+          "rights",
+          "money"
+        ]
+      }
+    },
+    "credit_and_bank": {
+      "title": "Credit report and bank complaints",
+      "match": [
+        "דוח אשראי",
+        "נתוני אשראי",
+        "דירוג אשראי",
+        "תלונה על בנק",
+        "עמלות בנק",
+        "בנק ישראל",
+        "credit report",
+        "bank complaint"
+      ],
+      "summary": "Once per calendar year you can get a free summary report from the Bank of Israel credit-data system — in the personal area or at *6194 (Sun–Thu 8:00–17:00, Fri 8:00–13:00). It shows your debts, payment record and collection proceedings; check it before a loan, mortgage or card. Complaints about a bank or card company: first to the bank's ombudsman (answer within 45 days, sometimes 60), then to the Bank of Israel public enquiries unit: portal, PO Box 780 Jerusalem, or *9086 / 02-6552680 (Sun–Thu 9:00–13:00). Free, no lawyer needed.",
+      "links": [
+        "https://www.creditdata.org.il/publications/report/",
+        "https://www.creditdata.org.il/articles/customer-service/",
+        "https://www.boi.org.il/information/public-enquiries-unit/"
+      ],
+      "phones": [
+        "*6194",
+        "*9086",
+        "02-6552680"
+      ],
+      "tags": {
+        "goals": [
+          "money_order",
+          "own_place",
+          "business"
+        ],
+        "needs": [
+          "money",
+          "rights"
+        ]
+      }
+    },
+    "pension_first_job": {
+      "title": "Pension in your first job",
+      "match": [
+        "פנסיה",
+        "קרן פנסיה",
+        "הפרשות",
+        "פיצויים",
+        "גמל",
+        "ביטוח מנהלים",
+        "pension"
+      ],
+      "summary": "Every employee from 21 (men) / 20 (women) gets a pension: 18.5% of pay — 6% employee, 6.5% employer savings and 6% severance (on base pay or the national average wage, whichever is lower). Not insured before the job — entitled after 6 months (work before the eligible age counts towards the wait); already insured — from day one. You choose the type and the provider; you cannot waive it. Check your payslip shows the contributions.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%97%D7%95%D7%91%D7%AA_%D7%91%D7%99%D7%98%D7%95%D7%97_%D7%A4%D7%A0%D7%A1%D7%99%D7%95%D7%A0%D7%99_%D7%9C%D7%A2%D7%95%D7%91%D7%93%D7%99%D7%9D"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "money_order"
+        ],
+        "nowStatus": [
+          "work_full",
+          "work_part",
+          "work_preferred"
+        ],
+        "needs": [
+          "rights",
+          "money"
+        ]
+      }
+    },
+    "hmo_switch": {
+      "title": "Switching health funds",
+      "match": [
+        "מעבר קופה",
+        "להחליף קופת חולים",
+        "עזיבת קופה",
+        "קופת חולים אחרת",
+        "switch hmo",
+        "change health fund"
+      ],
+      "summary": "Any resident can switch funds up to twice in 12 months without losing basket rights. Register on the National Insurance site or at a post office (₪19.30 as of 2025), then finish joining at the new fund (card, supplementary). Switches take effect on 6 dates: requests 16.9–15.11 → 1.1; 16.11–15.1 → 1.3; 16.1–15.3 → 1.5; 16.3–15.5 → 1.7; 16.5–15.7 → 1.9; 16.7–15.9 → 1.11. Supplementary seniority carries over at the same level, but waiting periods may apply. After discharge you return automatically to your old fund — switching is a choice, not a duty.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%9E%D7%A2%D7%91%D7%A8_%D7%91%D7%99%D7%9F_%D7%A7%D7%95%D7%A4%D7%95%D7%AA_%D7%97%D7%95%D7%9C%D7%99%D7%9D"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "money_order"
+        ],
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    "mental_health_hmo": {
+      "title": "Emotional and mental-health care through your health fund",
+      "match": [
+        "פסיכולוג",
+        "טיפול רגשי",
+        "פסיכותרפיה",
+        "חרדה",
+        "פוסט טראומה",
+        "דיכאון",
+        "psychologist",
+        "therapy",
+        "ptsd"
+      ],
+      "summary": "Mental health is the funds' responsibility. Routes: the fund's first-response line or phone therapy; your family doctor; the fund's mental-health clinic (free or a low quarterly fee); an independent therapist in the fund's arrangement with a co-payment — per the funds' pages about ₪70 for assessment, about ₪170 per further session, ₪78 group. Maccabi also has contracted providers at no cost (referral and commitment request). Treatment outside the fund needs a form 17. Emergency — the ER. Reservists and those affected by combat have more routes (NATAL, ERAN, the Amit programme). Don't diagnose or promise eligibility.",
+      "links": [
+        "https://me.health.gov.il/mental-health/therapy-rehabilitation/public-care/community-treatment/treatment-services/",
+        "https://www.maccabi4u.co.il/eligibilites/2084/",
+        "https://www.meuhedet.co.il/%D7%9E%D7%99%D7%93%D7%A2-%D7%9C%D7%9C%D7%A7%D7%95%D7%97/%D7%94%D7%A9%D7%AA%D7%AA%D7%A4%D7%95%D7%99%D7%95%D7%AA-%D7%95%D7%A4%D7%98%D7%95%D7%A8%D7%99%D7%9D/%D7%98%D7%99%D7%A4%D7%95%D7%9C%D7%99%D7%9D-%D7%A1%D7%A4%D7%A6%D7%99%D7%A4%D7%99%D7%99%D7%9D/"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "rest"
+        ],
+        "needs": [
+          "mood",
+          "lonely"
+        ]
+      }
+    },
+    "young_transport": {
+      "title": "Public-transport discount for ages 18–26",
+      "match": [
+        "הנחה רב קו",
+        "חופשי חודשי",
+        "פרופיל צעיר",
+        "תחבורה ציבורית הנחה",
+        "ravkav discount",
+        "young profile"
+      ],
+      "summary": "From your 18th birthday until the day before your 27th: 33% off monthly passes on all public transport (bus, train, light rail, Metronit, cable car, Carmelit) — not single rides or stored value. Load the profile on Rav-Kav or an app with an ID photo; it applies from approval. Discharged soldiers and national-service graduates ride free for a year after service — switch to this afterwards. No double discounts: students pick the better one.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%94%D7%A0%D7%97%D7%94_%D7%91%D7%AA%D7%97%D7%91%D7%95%D7%A8%D7%94_%D7%94%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%AA_%D7%9C%D7%A6%D7%A2%D7%99%D7%A8%D7%99%D7%9D_%D7%91%D7%92%D7%99%D7%9C_26-18"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "study",
+          "money_order"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    "periphery_tax_credit": {
+      "title": "Income-tax credit for living in a qualifying locality",
+      "match": [
+        "יישוב מזכה",
+        "הטבת מס פריפריה",
+        "זיכוי ישובים",
+        "אישור תושבות",
+        "טופס 101 יישוב",
+        "periphery tax"
+      ],
+      "summary": "If your life centre is in a locality on the annual list you get an income-tax credit on work income, at a rate and cap set per locality (tax never below 0). Condition: 12 consecutive months there, then retroactive. Employees: form 101 section H box 3 + a council-signed residence certificate, before end of December; if the 12 months end after the year — a tax-refund request. Eilat: 10% on income produced in the Eilat area, up to ₪268,560. Working and renting in the centre and going home at weekends does not qualify. Don't invent a locality's rate — point to the list.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%96%D7%99%D7%9B%D7%95%D7%99_%D7%9E%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%D7%9C%D7%AA%D7%95%D7%A9%D7%91%D7%99%D7%9D_%D7%91%D7%A4%D7%A8%D7%99%D7%A4%D7%A8%D7%99%D7%94"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "money_order",
+          "job",
+          "own_place"
+        ],
+        "needs": [
+          "money",
+          "rights"
+        ]
+      },
+      "elig": {
+        "localityDependent": true
+      }
+    },
+    "practical_engineering_jobs": {
+      "title": "Division-funded practical-engineering tracks with a job",
+      "match": [
+        "הנדסאי",
+        "הנדסאים",
+        "רפאל",
+        "אלביט",
+        "קמ\"ג",
+        "מכטרוניקה",
+        "מנהל עבודה",
+        "PRO JOB",
+        "practical engineer"
+      ],
+      "summary": "The Division funds short practical-engineering tracks with an employer: mechatronics at ORT Braude + Rafael; mechatronics at ORT Hermelin + OPC; chemistry / mechanical in Be'er Sheva + the nuclear research center; electronics at ORT Rehovot for the wounded + IAI — all 17 months, full tuition and a ₪2,000 monthly stipend. Also: PRO JOB at Atid Haifa (90%, work from year 2), building + site manager at Ariel (90% + about ₪9,000) and ORT Jerusalem (about ₪10,000 instead of about ₪30,000), and building-with-work at Tel-Hai (₪2,500, starts 18 Oct 2026). Eligibility: discharged up to 5 years; lone soldiers and active reservists up to 10 (Rehovot — wounded). Most October 2026 cohorts have closed — check the page for the next one.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/Mechatronics_Employment_at_Rafael.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PRO-JOB-Engineering.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PracticalEngineerTrainning.aspx",
+        "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/taasatidaim.aspx"
+      ],
+      "phones": [
+        "*2205"
+      ],
+      "tags": {
+        "goals": [
+          "study",
+          "job"
+        ],
+        "fields": [
+          "engineering"
+        ],
+        "needs": [
+          "job",
+          "money",
+          "direction"
+        ]
+      },
+      "elig": {
+        "withinYears": 5,
+        "withinYearsExtended": 10
+      }
+    },
+    "ai_hightech_tracks": {
+      "title": "AI training and first hi-tech jobs for veterans and reservists",
+      "match": [
+        "בינה מלאכותית",
+        "AI",
+        "הייטק",
+        "הסבה להייטק",
+        "Commando AI",
+        "18x",
+        "Jump In",
+        "hi-tech"
+      ],
+      "summary": "The Division, the Innovation Authority and the Labour Ministry are investing ₪10 million to train about 750 discharged soldiers and reservists. Two tracks: \"AI leaders in organisations\" (mainly reservists and R&D staff) and \"Jump to hi-tech\" (for those without hi-tech experience). Operators per the Division page: Made in JLM, AIcademy by NEAT, Commando AI, 18x Agentics, Jump In Impact, TechJump, Place-IL, ITQ, KAMACH, Cambium (some closed). Registration and terms on each programme page. Eligibility: discharged up to 5 years; lone soldiers and active reservists up to 10.",
+      "links": [
+        "https://www.hachvana.mod.gov.il/MainEducation/Pages/ai-programs-hightech.aspx"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "study"
+        ],
+        "fields": [
+          "tech_cs"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ]
+      },
+      "elig": {
+        "withinYears": 5,
+        "withinYearsExtended": 10
+      }
+    },
+    "service_injury_recognition": {
+      "title": "Recognition of service injury and PTSD",
+      "match": [
+        "נכה צה\"ל",
+        "הכרה בנכות",
+        "אגף השיקום",
+        "פוסט טראומה",
+        "פגיעה בשירות",
+        "נפש אחת",
+        "PTSD",
+        "disability recognition"
+      ],
+      "summary": "An injury or illness caused or worsened by service — apply to the Rehabilitation Division in a digital form, with medical and injury documents (up to ₪800 refund for your health-fund file). PTSD: a green track straight to a medical board if the event was operational/combat, in the last 5 years (or a large-scale operation), with a documented diagnosis and continuous treatment. Free help: \"Bidayim Tovot\" *3757. Division centre *8150 (Sun–Thu 8–18). Emotional support 24/7: *8944.",
+      "links": [
+        "https://shikum.mod.gov.il/recognition/request/apply",
+        "https://shikum.mod.gov.il/recognition/request/fast",
+        "https://shikum.mod.gov.il/ContactUs/call-center"
+      ],
+      "phones": [
+        "*8150",
+        "*3757",
+        "*8944"
+      ],
+      "tags": {
+        "goals": [
+          "rest",
+          "unsure"
+        ],
+        "needs": [
+          "mood",
+          "rights"
+        ]
+      }
+    },
+    "work_injury": {
+      "title": "Injury at work",
+      "match": [
+        "תאונת עבודה",
+        "נפגעתי בעבודה",
+        "דמי פגיעה",
+        "בל/250",
+        "נכות מעבודה",
+        "work injury",
+        "work accident"
+      ],
+      "summary": "Hurt at work or on the way? Employees ask the employer for form BL/250 (treatment referral; self-employed: BL/283). Claim the work-injury benefit from National Insurance (BL/211) with a first medical certificate or ER report, within 12 months. Paid for up to 91 days from the injury, and treatment for it is free. If a disability remains — claim work disability (BL/200). Call centre *6050.",
+      "links": [
+        "https://www.btl.gov.il/English%20Homepage/Benefits/Work%20Injury%20Insurance/Pages/default.aspx",
+        "https://www.btl.gov.il/%D7%98%D7%A4%D7%A1%D7%99%D7%9D%20%D7%95%D7%90%D7%99%D7%A9%D7%95%D7%A8%D7%99%D7%9D/Documents/T211.pdf"
+      ],
+      "phones": [
+        "*6050"
+      ],
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "nowStatus": [
+          "work_full",
+          "work_part",
+          "work_preferred"
+        ],
+        "needs": [
+          "rights",
+          "money"
+        ]
+      }
+    },
+    "rent_deposit": {
+      "title": "Rental deposit (guarantee)",
+      "match": [
+        "פיקדון",
+        "ערבות",
+        "ערובה",
+        "שכירות",
+        "שוכר",
+        "משכיר",
+        "החזר פיקדון",
+        "rental deposit",
+        "lease"
+      ],
+      "summary": "If the deposit costs you money, the total is capped at the lower of a third of the lease's rent or 3 months' rent (leases of 3 months to 10 years, up to ₪20,000/month; not student dorms or relatives). The landlord may use it only for unpaid rent, unfixed damage or not leaving — after notice — and returns it within 60 days of leaving or paying debts (later), with interest. Forced eviction is illegal. Housing help line *5442.",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%94%D7%92%D7%91%D7%9C%D7%AA_%D7%A1%D7%9B%D7%95%D7%9D_%D7%94%D7%A2%D7%A8%D7%95%D7%91%D7%94_%D7%A9%D7%9E%D7%95%D7%AA%D7%A8_%D7%9C%D7%93%D7%A8%D7%95%D7%A9_%D7%9E%D7%A9%D7%95%D7%9B%D7%A8_%D7%93%D7%99%D7%A8%D7%94",
+        "https://www.kolzchut.org.il/he/%D7%9E%D7%99%D7%9E%D7%95%D7%A9_%D7%A2%D7%A8%D7%95%D7%91%D7%94_%D7%A2%D7%9C-%D7%99%D7%93%D7%99_%D7%9E%D7%A9%D7%9B%D7%99%D7%A8_%D7%93%D7%99%D7%A8%D7%94"
+      ],
+      "phones": [
+        "*5442"
+      ],
+      "tags": {
+        "goals": [
+          "own_place",
+          "study"
+        ],
+        "needs": [
+          "housing",
+          "money",
+          "rights"
+        ]
+      }
+    },
+    "sick_and_recuperation": {
+      "title": "Sick days and recuperation pay",
+      "match": [
+        "ימי מחלה",
+        "דמי מחלה",
+        "תעודת מחלה",
+        "הבראה",
+        "דמי הבראה",
+        "sick days",
+        "recuperation pay",
+        "havraa"
+      ],
+      "summary": "Sick days: 1.5 per full month (18 a year, up to 90). With a sick note and a balance — day 1 unpaid, days 2–3 at 50%, from day 4 100%. Recuperation pay: due after 12 months with the employer, retroactive from day one, whether or not you take a holiday. Year one 5 days, years two–three 6 (pro rata). 2026: ₪451.5 a day private sector, ₪511.6 public (updated 18 Aug 2026 — if paid at ₪418 you are owed the difference).",
+      "links": [
+        "https://www.kolzchut.org.il/he/%D7%99%D7%9E%D7%99_%D7%9E%D7%97%D7%9C%D7%94",
+        "https://www.kolzchut.org.il/he/%D7%93%D7%9E%D7%99_%D7%94%D7%91%D7%A8%D7%90%D7%94"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "job",
+          "fast_money"
+        ],
+        "nowStatus": [
+          "work_full",
+          "work_part",
+          "work_preferred"
+        ],
+        "needs": [
+          "rights",
+          "money"
+        ]
+      }
+    },
+    "reservist_study_rights": {
+      "title": "Academic rights for reservist students",
+      "match": [
+        "מילואים ולימודים",
+        "הקלות מילואים",
+        "נקודות זכות מילואים",
+        "נ\"ז מילואים",
+        "הארכת לימודים מילואים",
+        "פטור ממטלות",
+        "מתווה מילואים",
+        "reservist student",
+        "reserve credits"
+      ],
+      "summary": "The baseline everywhere — the CHE student-rights rules (as published e.g. by Beit Berl): you may miss classes during reserve duty without losing rights (except practicum, labs, seminars etc.); 10 days in a semester or 20 in the year — you may defer a course and retake it free; assignment deadlines move by at least the number of reserve days; an extra exam date for every exam missed; 150 cumulative days during the degree — 2 extra semesters with no tuition; 2 credits once in a BA for 14+ days in a year. Apply to the dean within 14 days of release with official confirmation. On top of that, the 2026-27 framework (based on agreements across universities and colleges; shown here per the Hebrew University): 21 days in a semester, 35 in the year or 60 days before year one — 6 credits off; 35 days in a semester — 8 credits; cap 10 credits for a BA and 4 for an MA. 50 days in a semester or 100 in the year — no interim assignments where the final is 70%+. Extending because of reserves — no carry-over fee. 300+ days — a personal mentor, free tutoring and priority for dorms, scholarships and placement. Bar-Ilan (\"Academic Vest\" 2026-27) — lower thresholds: 10+ days a year — 2 credits once in the degree; 14 days in a semester, 35 in the year or 60 before the semester — 6 credits; 21 in a semester — 8 credits; MA and teaching certificate — 4 credits; an extra exam date after 10 consecutive days or 5 days on Tzav 8; credits do not waive tuition (coordinator: mil.services@biu.ac.il). More examples: Shenkar — 2 credits once in the degree for 14+ days a year (reserve coordinator 03-6110123); JCT — up to 4 credits, a reservist grant and a dorm grant; Sapir — 150 cumulative days give up to 2 extra semesters with no tuition. Practical engineers (MAHAT, 2026-27): 50+ days in the year, or 30+ in a forward-deployed unit — 3 exam dates (pick 2), up to 25% extra time, a 10% grade bonus, a later final project and one more year before expiry (external exams only). Each institution differs — ask the dean of students and keep your form 3010.",
+      "links": [
+        "https://www.miluim.idf.il/articles-list/%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D-%D7%91%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D/",
+        "https://www.beitberl.ac.il/sherutim/sherutim-dikanat/dikanat-valtam/",
+        "https://new.huji.ac.il/update_miluim",
+        "https://dean.biu.ac.il/efod-academi",
+        "https://www.shenkar.ac.il/student-services/dean-of-students/reserve-support/",
+        "https://www.jct.ac.il/%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D/%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D/",
+        "https://www.sapir.ac.il/sites/default/files/students/takanon_limudim.pdf",
+        "https://handesaim.ariel.ac.il/%D7%97%D7%93%D7%A9%D7%95%D7%AA-%D7%95%D7%9E%D7%90%D7%9E%D7%A8%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%9C%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D-%D7%96%D7%9B%D7%90%D7%95%D7%AA-%D7%9C%D7%9E%D7%A2%D7%A0%D7%A7%D7%99%D7%9D/"
+      ],
+      "phones": [
+        "03-6110123"
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "nowStatus": [
+          "studying"
+        ],
+        "needs": [
+          "rights"
+        ],
+        "studyStage": [
+          "accepted"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
+    },
+    "reservist_admission": {
+      "title": "University admission without the psychometric exam for reservists and fighters",
+      "match": [
+        "בלי פסיכומטרי",
+        "ללא פסיכומטרי",
+        "קבלה מילואים",
+        "מתווה קבלה",
+        "אמירנט מילואים",
+        "ועדת חריגים",
+        "admission without psychometric"
+      ],
+      "summary": "Kinneret (2026-27): BA admission on matriculation without the psychometric exam — 45+ reserve days since Oct 2025; 300+ days since 7.10.23 (spouses too); bereaved families since 7.10.23; regular-service fighters discharged since 1.1.2025; IDF disabled veterans 20%+ from Swords of Iron. Hebrew University (2026-27 admission): 60+ reserve days since 1.1.2026 — appeals committee and the July psychometric sitting or summer matriculation; 90+ days — Amirnet until 30.07.2026 (requests by 03.05.2026 — passed). Sapir: up to 8% extra exceptions for reserve and combat service. Terms change every year — ask admissions before applying.",
+      "links": [
+        "https://do.kinneret.ac.il/swords-of-iron-admission-framework/",
+        "https://info.huji.ac.il/miluim",
+        "https://www.sapir.ac.il/sites/default/files/students/takanon_limudim.pdf"
+      ],
+      "phones": [],
+      "tags": {
+        "goals": [
+          "study",
+          "bagrut_psy"
+        ],
+        "needs": [
+          "direction",
+          "rights"
+        ],
+        "studyStage": [
+          "not_yet",
+          "applied"
+        ]
+      }
+    },
+    "student_reserve_postpone": {
+      "title": "Postponing or shortening reserve duty for students (VALTAM)",
+      "match": [
+        "ולת\"ם",
+        "ולתם",
+        "דחיית מילואים",
+        "קיצור מילואים",
+        "צו מילואים בתקופת מבחנים",
+        "טופס 58",
+        "postpone reserve duty",
+        "valtam"
+      ],
+      "summary": "Students (including pre-academic mechina) with an order of more than 6 days can ask the VALTAM committee to postpone, shorten or cancel it: via the personal area on the reserves site, from 24 hours after the order is confirmed until 30 days before service. 5 days or fewer — a summons-change request (form 58 procedure). Up to 2 approvals per study year. Attach a current study confirmation and a reasoned letter (a timetable and exam schedule are recommended), and confirm receipt at the 1111 call centre, ext. 4 (Sun–Thu 8:15–18:00). Appeal within 7 days of the decision, via your institution's reserve coordinator. MA cases are individual; matriculation and certificate studies go via the unit. Details per the Levinsky-Wingate page, which is based on the reserves site — check there before applying.",
+      "links": [
+        "https://www.l-w.ac.il/dekanat/reserve-service/",
+        "https://www.miluim.idf.il/articles-list/%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D-%D7%91%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D/"
+      ],
+      "phones": [
+        "1111"
+      ],
+      "tags": {
+        "goals": [
+          "study"
+        ],
+        "nowStatus": [
+          "studying",
+          "mechina"
+        ],
+        "needs": [
+          "rights"
+        ],
+        "studyStage": [
+          "accepted"
+        ]
+      },
+      "elig": {
+        "reservist": true
+      }
     }
   }
 }

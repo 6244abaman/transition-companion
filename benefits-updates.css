@@ -22,3 +22,14 @@
 .benefits-check input{width:20px;height:20px;flex:none}
 .benefits-match{border-inline-start:3px solid #64876e;padding:10px;background:#eaf3eb}
 .benefits-preparation>button{margin:5px}
+/* catalog v5: chips by the person's goals/needs, and "not relevant by your details" folded at the bottom */
+.benefits-tagfilters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.benefits-not-mine{grid-column:1/-1;border:1px dashed #b5cbbd;border-radius:10px;padding:10px 14px;background:#fafbfa}
+.benefits-not-mine>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.benefits-not-mine>.benefits-card{margin-top:12px;opacity:.92}
+.benefits-labels{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.benefits-label{font-size:12px;line-height:1.4;padding:3px 9px;border-radius:999px;background:#eef3ef;color:#2f4f42;border:1px solid #d3e1d8}
+.benefits-label-mine{background:#e3f1ea;border-color:#9cc7b1;font-weight:700}
+.benefits-label-fit{background:#175c4f;color:#fff;border-color:#175c4f;font-weight:700}
+.benefits-label-check{background:#f0dcae;color:#7a4e10;border-color:#e7c99b;font-weight:700}
+.benefits-label-no{background:#ececec;color:#4d4d4d;border-color:#d6d6d6}

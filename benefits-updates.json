@@ -24,7 +24,12 @@
         "eligibility": "לפחות 12 חודשי שירות מזכים או שחרור מטעמי בריאות. הסכום תלוי בסיווג הרשמי של חודשי השירות.",
         "nextStep": "המחשבון מספק אומדן בלבד; בדקו סיווג וסכומים בפועל באזור האישי של המשרד ושמרו על חשבון בנק פעיל."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked. Current Ministry page now states 14–30 days for the lone-soldier advance. Calculator disclaimer read."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked. Current Ministry page now states 14–30 days for the lone-soldier advance. Calculator disclaimer read.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     {
       "id": "deposit",
@@ -46,7 +51,12 @@
         "eligibility": "לפחות 12 חודשי שירות מזכים או חריג שחרור מטעמי בריאות. הסיווג הרשמי קובע את הסכום.",
         "nextStep": "היעזרו במחשבון לאומדן, ואז בדקו יתרה וסיווג בפועל באזור האישי והנחיות למטרה שבחרתם."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     {
       "id": "transport",
@@ -68,30 +78,39 @@
         "eligibility": "חיילים משוחררים ומסיימי שירות לאומי־אזרחי מתאימים; בדקו את התאריכים שלכם.",
         "nextStep": "עדכנו פרופיל משתחרר ביישומון או ברב־קו ותקפו כל נסיעה."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     {
       "id": "tax",
       "category": "rights",
-      "status": "restricted",
+      "status": "ongoing",
       "sourceType": "government",
       "sourceUrl": "https://www.gov.il/BlobFolder/guide/guide-to-discharged-soldier/he/Guides_misim-alon-2026-toda-lahyal.pdf",
       "actionUrl": "https://www.gov.il/en/service/itc101",
-      "checkedAt": "2026-11-28T07:03:51Z",
+      "checkedAt": "2026-12-02T09:00:00Z",
       "en": {
         "title": "Income-tax relief",
-        "summary": "According to the Tax Authority’s 2026 guide, discharged soldiers receive tax credit points on earned income during the 36 months after discharge, depending on service length. Not everyone receives two points, and the personal amount depends on salary.",
-        "eligibility": "Credit on earned income for the first 36 months after the discharge month, by eligible service length: 2 points for at least 23 months of service (22 for women), 1 point for at least 12 months.",
-        "nextStep": "Employees: complete Form 101 box H.14, attach the certificate of appreciation or the official military-service record, and check the credit on your payslip. The form is at the \"Open provider / registration\" link."
+        "summary": "Tax Authority 2026 guide (read 2 December): tax credit on income from work or business for the first 36 months after discharge, by credit points and depending on service length. Not everyone receives two points; no personal amount is promised.",
+        "eligibility": "Discharged soldiers and national-civic service graduates, for the first 36 months after discharge, by eligible service length.",
+        "nextStep": "Employee: complete Form 101 box H.14, attach the certificate of appreciation or the official service record, and check the credit on your payslip."
       },
       "he": {
         "title": "הקלות במס הכנסה",
-        "summary": "לפי מדריך רשות המסים לשנת 2026, חיילות וחיילים משוחררים מקבלים נקודות זיכוי על הכנסה מעבודה ב־36 החודשים שאחרי השחרור, לפי משך השירות. לא כולם זכאים לשתי נקודות, והסכום האישי תלוי בשכר.",
-        "eligibility": "זיכוי על הכנסה מעבודה ב־36 החודשים הראשונים אחרי חודש השחרור, לפי משך השירות המזכה: 2 נקודות לשירות של 23 חודשים לפחות (22 לאישה), ונקודה אחת לשירות של 12 חודשים לפחות.",
-        "nextStep": "שכירים: למלא טופס 101 בסעיף ח.14, לצרף תעודת הערכה או אישור על מהלך השירות הצבאי, ולבדוק שהזיכוי מופיע בתלוש. הטופס בקישור \"לאתר הגוף / הרשמה\"."
+        "summary": "מדריך רשות המסים לשנת 2026 (נקרא ב-2 בדצמבר): זיכוי ממס על הכנסה מעבודה או מעסק ב-36 החודשים הראשונים שלאחר השחרור, לפי נקודות זיכוי ובהתאם למשך השירות. לא כולם זכאים לשתי נקודות; אין הבטחת סכום אישי.",
+        "eligibility": "חיילים משוחררים ומסיימי שירות לאומי-אזרחי, ב-36 החודשים הראשונים לאחר השחרור, לפי משך השירות המזכה.",
+        "nextStep": "שכירים: מלאו טופס 101 בסעיף ח.14, צרפו תעודת הערכה או אישור על מהלך השירות ובדקו את הזיכוי בתלוש."
       },
-      "reviewNotes": "2026-12-01: Tax Authority PDF returned 403; MOD detailed tax page and Form 101 service page read; combined evidence incomplete. Previous checkedAt retained.",
-      "reviewNote": "Tax Authority PDF could not be re-read on 1 Dec 2026; employee-document details were checked earlier and await re-verification. Source link is the 2026 PDF; action link is the official Form 101 service."
+      "reviewNotes": "2026-12-02: Tax Authority 2026 PDF read in full; 36-month period, service-length-dependent points and Form 101 H.14 confirmed. Status restored to ongoing.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     {
       "id": "preferred-work",
@@ -113,7 +132,12 @@
         "eligibility": "סוג העבודה, היקף המשרה, תקופת העבודה ונסיבות השירות חייבים לעמוד בתנאים.",
         "nextStep": "לפני בחירת עבודה לצורך המענק, ודאו שהתפקיד המסוים מוכר ושמרו אישורי העסקה."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     {
       "id": "behatsdaa-shows",
@@ -136,7 +160,15 @@
         "nextStep": "פתחו בעצמכם את אתר המועדון לבדיקת מועדים ומלאי. אין צורך למסור למלווה פרטי כניסה."
       },
       "reviewNotes": "2026-12-01: Official Ministry club link returned 403; no stock or price verified. Previous checkedAt retained.",
-      "reviewNote": "Provider site individual shows, prices and availability could not be verified on 1 Dec 2026."
+      "reviewNote": "Provider site individual shows, prices and availability could not be verified on 1 Dec 2026.",
+      "tags": {
+        "goals": [
+          "rest"
+        ],
+        "needs": [
+          "money"
+        ]
+      }
     },
     {
       "id": "behatsdaa-discounts",
@@ -159,7 +191,12 @@
         "nextStep": "השוו מחיר סופי ותנאים אצל הספק לפני רכישה."
       },
       "reviewNotes": "2026-12-01: Official Ministry club link returned 403; no stock or price verified. Previous checkedAt retained.",
-      "reviewNote": "No specific discount price verified in the 1 Dec 2026 edition."
+      "reviewNote": "No specific discount price verified in the 1 Dec 2026 edition.",
+      "tags": {
+        "needs": [
+          "money"
+        ]
+      }
     },
     {
       "id": "discharge-fair",
@@ -181,7 +218,20 @@
         "eligibility": "לקראת שחרור ולאחר השחרור.",
         "nextStep": "עקבו בעמוד הרשמי אחר מקום ופרטי הרשמה. התאריכים פורסמו, אך הרשמה ומקומות לא אושרו."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked. Date range retained in prose: no start hour invented for eventAt."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked. Date range retained in prose: no start hour invented for eventAt.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "jobs",
@@ -203,7 +253,20 @@
         "eligibility": "לכל משרה תנאי קבלה משלה. משרות עשויות להיסגר ללא הודעה מוקדמת.",
         "nextStep": "פתחו את ההצעות ובררו עם המעסיק שהמשרה עדיין פנויה לפני הכנת מועמדות."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "training",
@@ -225,7 +288,21 @@
         "eligibility": "לכל הכשרה תנאי כניסה ושירות משלה.",
         "nextStep": "בדקו קורס עדכני, מועד פתיחה, תנאי מימון והאם התשלום משתמש בפיקדון לפני הרשמה."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "scholarships",
@@ -247,7 +324,21 @@
         "eligibility": "לכל תוכנית תנאי שירות, לימודים והגשה נפרדים.",
         "nextStep": "בחרו תוכנית ובדקו בעמוד הרשמי את שנת הלימודים ואת המועד האחרון העדכני."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "impact",
@@ -269,7 +360,12 @@
         "eligibility": "לוחמים ותומכי לחימה משוחררים העומדים בתנאי השירות, המצב הכלכלי והלימודים של התוכנית.",
         "nextStep": "קראו כעת את תנאי הזכאות ואמתו מול IMPACT את מועד הפתיחה לפני הגשה."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "needs": [
+          "money"
+        ]
+      }
     },
     {
       "id": "youth-centres",
@@ -291,7 +387,20 @@
         "eligibility": "חיילים משוחררים ומסיימי שירות לאומי־אזרחי.",
         "nextStep": "בררו במרכז הקרוב שעות ייעוץ עדכניות ושאלו על אירועי קריירה קרובים. אין כאן מועד מאומת לאירוע מקומי."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "lone-soldiers",
@@ -313,7 +422,12 @@
         "eligibility": "חיילים בודדים משוחררים; לכל מסלול סיוע תנאים משלו.",
         "nextStep": "פנו למסלול הייעודי במשרד ובררו אילו תוכניות עדכניות רלוונטיות לנסיבות שלכם."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     {
       "id": "focused-hadera-2026-11",
@@ -336,7 +450,21 @@
         "nextStep": "עקבו אחר פרסום מחזור חדש עם תאריך במשרד ואצל הספק. טופס התעניינות כללי אינו אישור למחזור חדש או למקום."
       },
       "eventAt": "2026-11-25T17:00:00+02:00",
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "netivot-guidance",
@@ -358,7 +486,20 @@
         "eligibility": "חיילות וחיילים משוחררים המבקשים הכוונה מקומית; יש לברר תנאי שירות מקומיים.",
         "nextStep": "בדקו מול המרכז שעות קבלה ותוכניות מתאימות באמצעות פרטי הקשר בעמוד."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "amit-laderech",
@@ -381,7 +522,12 @@
         "nextStep": "לקרוא את המבוא באתר העמותה ולברר איתה התאמה ומועד קבלה."
       },
       "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
-      "reviewNote": "Detailed joining page unreadable during review; intake dates, locations and costs not verified."
+      "reviewNote": "Detailed joining page unreadable during review; intake dates, locations and costs not verified.",
+      "tags": {
+        "needs": [
+          "money"
+        ]
+      }
     },
     {
       "id": "cameri-ushers",
@@ -403,7 +549,20 @@
         "eligibility": "משוחררים ואחרים בעלי גישה שירותית וזמינות לשעות הנדרשות.",
         "nextStep": "קראו את מודעת הסדרנות והנחיות ההגשה. הכינו קורות חיים בעצמכם אם מתאים."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "isrotel-security",
@@ -425,7 +584,20 @@
         "eligibility": "שירות צבאי מלא, נכונות למשמרות, עבודת צוות ותפקוד בלחץ; בכפוף לרישוי ולמיון המעסיק.",
         "nextStep": "בדקו את המודעה ואמתו מלון מסוים, משרה ותנאי העסקה. בדקו זכאות למועדפת מול ביטוח לאומי."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "gruss-scholarship-2026",
@@ -448,7 +620,12 @@
         "nextStep": "קראו תנאי מסלול והגישו באתר הקרן ממחשב; לפי הספק אין הגשה בנייד ואין קבלת מסמכים בדוא״ל."
       },
       "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
-      "reviewNote": "No explicit closing hour; the amount shown on the provider site is labelled for a previous year, so not shown as current."
+      "reviewNote": "No explicit closing hour; the amount shown on the provider site is labelled for a previous year, so not shown as current.",
+      "tags": {
+        "needs": [
+          "money"
+        ]
+      }
     },
     {
       "id": "mashpiim-living-scholarship-2026",
@@ -470,7 +647,21 @@
         "eligibility": "לוחמים ותומכי לחימה משוחררים בעלי תעודת שחרור בכבוד זהב/כסף מתאימה, מאוכלוסיות היעד המפורטות, הלומדים במוסדות אקדמיים, טכנולוגיים או לאמנות המאושרים למלגה.",
         "nextStep": "היכנסו בעצמכם לאזור האישי של המשרד. לאחר אישור זכאות העלו אישור לימודים ואישור ניהול חשבון בנק ופעלו לפי הוראות הפעילות החברתית."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "afula-discharge-guidance",
@@ -492,7 +683,20 @@
         "eligibility": "חיילים משוחררים ומסיימי שירות לאומי; בררו במרכז תנאי קבלה מקומיים.",
         "nextStep": "בררו עם הרכזת בטלפון 04-6484282 על תורי ייעוץ, סיוע בקורות חיים וראיונות ואירועים עדכניים."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "achim-haredi-fair-2026-11-30",
@@ -515,7 +719,20 @@
         "eligibility": "חיילים ובוגרי המסלולים החרדיים בצה״ל; אירוע לקהל מוגדר ולא זכאות כללית למשוחררים.",
         "nextStep": "בדקו אצל המארגן אם פורסם אירוע חדש עם תאריך; היריד הבא לא אומת."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "lone-soldier-rent",
@@ -537,7 +754,12 @@
         "eligibility": "בודדים משוחררים זכאים: הגשה בשנה הראשונה מהשחרור מחובה. אין הבטחת תשלום אישי או שילוב עם סיוע לעולים.",
         "nextStep": "העלו הצהרה בחתימת השוכר והמשכיר תחת ״סיוע בשכר דירה לחיילים בודדים משוחררים שנת 2026״. לתשלום שני בחרו בשנת הבקשה הראשונה, עד ארבעה חודשים מסיום התקופה הראשונה. בקשה ראשונה אחרי שישה חודשים? פנו מיד ל־*5266 להגשת השנייה. ראו כרטיס השלמה רטרואקטיבית נפרד."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked. Rent page, retroactive FAQ and signed declaration read. Seven review business days exclude Fridays/holidays; transfer within 14 business days after approval SMS. Changed lease requires new declaration; consult full rules."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked. Rent page, retroactive FAQ and signed declaration read. Seven review business days exclude Fridays/holidays; transfer within 14 business days after approval SMS. Changed lease requires new declaration; consult full rules.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     {
       "id": "lone-soldier-rent-topup-2026",
@@ -559,7 +781,12 @@
         "eligibility": "בודדים משוחררים שקיבלו סיוע לחודשים זכאים בחוזה שהוגש או הוצהר, ושכר הדירה בפועל מעל 1,000 ₪ לחודש.",
         "nextStep": "אין בקשה נוספת להשלמה זו. התשלום השני הרגיל עדיין מחייב בקשה משלו; ראו הוראות השכירות בקישור. לבירור תשלום פנו ל־*5266; אין כאן אישור כניסה לחשבון אישי."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked. Read together with rent cap. Rent below 1200 does not imply flat 200; regular second installment still needs separate application."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked. Read together with rent cap. Rent below 1200 does not imply flat 200; regular second installment still needs separate application.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     {
       "id": "lone-soldier-temporary-lodging",
@@ -581,7 +808,12 @@
         "eligibility": "משוחררים שהוכרו בצה״ל כבודדים וזקוקים ללינה זמנית, כולל הארכת שהות בבית החייל מתקופת השירות.",
         "nextStep": "באזור האישי בחרו בבקשה להטבה או מלגה: אישור הלנה בבית החייל-חיילים בודדים. למעקב: *5266 שלוחה 5. להכוונת רווחה מיידית בישראל: 118 חינם 24/7, ללא הבטחת לינה באותו לילה."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     },
     {
       "id": "avchunet-career-guidance",
@@ -603,7 +835,20 @@
         "eligibility": "משוחררים ומסיימי שירות לאומי־אזרחי. ייעוץ אישי מורחב בדרך כלל עד חמש שנים; לבודדים משוחררים עד עשר שנים.",
         "nextStep": "אם הקבוצה סגורה, לא מאומתת או לא מתאימה, השתמשו במסלול הייעוץ האישי החינמי המקושר, פנים אל פנים, בטלפון או בזום. הביאו תוצאות אבחון; *5266 אם הזימון נכשל."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "mimadim-2026-27",
@@ -625,7 +870,21 @@
         "eligibility": "שירות מלא ותקין: לוחמים עם תעודת זהב או אוכלוסיות ייחודיות זכאיות עם שחרור בכבוד. הגשה ראשונה לרוב עד חמש שנים; בכפוף להארכות ולתנאי לימודים מוכרים.",
         "nextStep": "הגישו באזור האישי: אישור לימודים עדכני וגיליון מפורט של שכר לימוד ותשלומים, לא קבלות. בשנה האחרונה נדרשים מסמכים גם לשנים קודמות שמומנו."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "hadera-discharge-fair-2026-12-27",
@@ -649,7 +908,20 @@
       },
       "eventAt": "2026-12-27T09:30:00+02:00",
       "reviewNotes": "2026-12-01: Original organizer page inaccessible; no registration/availability verification. Previous checkedAt retained.",
-      "reviewNote": "Organizer page failed to load on 1 Dec 2026 (bot block); details from the earlier check. Registration link had a typo (type=orederTickit); action now points to the event page."
+      "reviewNote": "Organizer page failed to load on 1 Dec 2026 (bot block); details from the earlier check. Registration link had a typo (type=orederTickit); action now points to the event page.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
     },
     {
       "id": "hagymnasia-rishon-2026-12-21",
@@ -673,7 +945,921 @@
         "nextStep": "לפני תשלום – לוודא אצל הספק קבלה לקורס ואת מערכת השעות המדויקת. שיחה חוזרת מהספק עדיין אינה אישור קבלה."
       },
       "reviewNotes": "2026-12-01: MOD subsidy/conditions and original provider cohort page read. Advertised cohort, no place or employment promise. Registration through opening day subject to space; no invented closing hour.",
-      "reviewNote": "Zoom end time differs: Ministry 14:30, provider 15:00. 10 January Rishon cohort marked full - not offered. Seats unverified."
+      "reviewNote": "Zoom end time differs: Ministry 14:30, provider 15:00. 10 January Rishon cohort marked full - not offered. Seats unverified.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "masa-el-haofek",
+      "category": "training",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/Programs/Pages/masaelhaofek.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/Programs/Pages/masaelhaofek.aspx",
+      "checkedAt": "2026-12-02T00:30:00Z",
+      "en": {
+        "title": "Journey to the Horizon: 8 weeks of guidance toward independence",
+        "summary": "A Division program: personal coaching, guidance on life direction, studies and money, meeting employers, a mentor and work experience. 14 sessions, Thursday afternoons and Friday mornings.",
+        "eligibility": "Discharged soldiers and national-civic service graduates up to 5 years after service; lone soldiers and active reservists up to 10 years. Admission by interview; ₪500 self-payment.",
+        "nextStep": "Check the official page for the next cohort date and city, and sign up for an interview."
+      },
+      "he": {
+        "title": "מסע אל האופק: 8 שבועות של ליווי לעצמאות",
+        "summary": "תוכנית של האגף: אימון אישי, ייעוץ לכיוון בחיים, בלימודים ובכסף, היכרות עם מעסיקים, מנטור והתנסות תעסוקתית. 14 מפגשים בחמישי אחה\"צ ובשישי בבוקר.",
+        "eligibility": "משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים מסיום השירות; בודדים ומשרתי מילואים פעילים עד 10 שנים. קבלה בראיון אישי; השתתפות עצמית 500 ₪.",
+        "nextStep": "בדקו בעמוד הרשמי מתי ובאיזו עיר נפתח המחזור הבא ונרשמו לראיון."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read. Listed cohort openings were 8.11.2026 (past); next cohort not stated, so no eventAt.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "lochamim-hitech",
+      "category": "training",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/Atidim.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/HighTech/Pages/Atidim.aspx",
+      "checkedAt": "2026-12-02T00:30:00Z",
+      "en": {
+        "title": "Fighters to Hi-Tech: tech training for combat veterans only",
+        "summary": "A Division, IDF and Atidim program: software development, QA, hybrid cloud, DevOps, cyber defence and more.",
+        "eligibility": "Discharged combat soldiers.",
+        "nextStep": "Open the program site from the official page and check tracks and start dates."
+      },
+      "he": {
+        "title": "לוחמים להייטק: הכשרות טכנולוגיות ללוחמים בלבד",
+        "summary": "תוכנית של האגף, צה\"ל ועמותת עתידים: פיתוח תוכנה, בדיקות תוכנה, ענן היברידי, DevOps, הגנת סייבר ועוד.",
+        "eligibility": "לוחמות ולוחמים משוחררים.",
+        "nextStep": "היכנסו לאתר התוכנית מהעמוד הרשמי ובדקו מסלולים ומועדי פתיחה."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read; no dates on page.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "mehubarim-academy",
+      "category": "training",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/The-Mehubarim-Fund-Academy.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/ExtraBenefits/Pages/The-Mehubarim-Fund-Academy.aspx",
+      "checkedAt": "2026-12-02T00:30:00Z",
+      "en": {
+        "title": "Mehubarim Fund Academy: free courses for reservists",
+        "summary": "A Bezeq initiative: short practical courses — student support, CISCO training, upskilling, self-employment, financial resilience and career — fully funded.",
+        "eligibility": "Discharged soldiers serving in the reserves, and their partners.",
+        "nextStep": "Open the academy site from the official page and pick a track."
+      },
+      "he": {
+        "title": "אקדמיית קרן המחוברים: קורסים בחינם למילואימניקים",
+        "summary": "יוזמה של בזק: קורסים קצרים ומעשיים — תמיכה לסטודנטים, הכשרות CISCO, שדרוג מיומנויות, עצמאים, חוסן כלכלי וקריירה — במימון מלא.",
+        "eligibility": "משוחררים משרתי מילואים, ובני ובנות הזוג שלהם.",
+        "nextStep": "היכנסו מהעמוד הרשמי לאתר האקדמיה ובחרו מסלול."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "construction-career",
+      "category": "career",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/Programs/Pages/ConstructionIndustry.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/Programs/Pages/ConstructionIndustry.aspx",
+      "checkedAt": "2026-12-02T00:30:00Z",
+      "en": {
+        "title": "Construction & infrastructure: funded training and a guaranteed job",
+        "summary": "Short 40–130 hour training, fully funded, with a guaranteed job afterwards and paths to promotion. A National Insurance persistence grant may apply to eligible workers under the regulations in force.",
+        "eligibility": "Discharged soldiers who want to join the sector; persistence-grant terms are set by National Insurance.",
+        "nextStep": "Fill in the candidate form from the official page and check with National Insurance whether the persistence grant still applies."
+      },
+      "he": {
+        "title": "בנייה ותשתיות: הכשרה ממומנת ועבודה מובטחת",
+        "summary": "הכשרה קצרה של 40–130 שעות במימון מלא, מקום עבודה מובטח בסיומה ואפשרויות קידום. ייתכן מענק התמדה מביטוח לאומי לזכאים לפי התקנות שבתוקף.",
+        "eligibility": "משוחררים שרוצים להשתלב בענף; תנאי מענק ההתמדה נקבעים בביטוח לאומי.",
+        "nextStep": "מלאו את טופס המועמדות מהעמוד הרשמי ובדקו מול ביטוח לאומי אם מענק ההתמדה עדיין בתוקף."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read. Grant amount on page (10,000–20,000) is tied to NII regulations \"at the relevant time\"; not repeated as a promise.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "nachshonim-2027",
+      "category": "training",
+      "status": "closed",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/Scholarship/Pages/Teaching.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/Scholarship/Pages/Teaching.aspx",
+      "checkedAt": "2026-12-02T00:30:00Z",
+      "en": {
+        "title": "Nachshonim for Teaching: 2026-27 registration closed",
+        "summary": "BA + MA + teaching certificate in 3.5–4 years, most tuition covered by a Ministry of Education and Bar-Ilan scholarship and conditional grant.",
+        "eligibility": "Veterans of command, instruction, officer and combat roles up to 5 years; active reservists and lone soldiers up to 10; 2-year national service up to 5.",
+        "nextStep": "Watch the official page for the next registration round."
+      },
+      "he": {
+        "title": "נחשונים להוראה: ההרשמה לתשפ\"ז הסתיימה",
+        "summary": "תואר ראשון ושני ותעודת הוראה ב-3.5–4 שנים, עם מימון רוב שכר הלימוד במלגה ומענק מותנה של משרד החינוך ובר-אילן.",
+        "eligibility": "משוחררים מתפקידי פיקוד, הדרכה, קצונה ולוחמה עד 5 שנים; מילואימניקים פעילים ובודדים עד 10 שנים; שירות לאומי של שנתיים עד 5 שנים.",
+        "nextStep": "עקבו בעמוד הרשמי אחרי פתיחת ההרשמה למחזור הבא."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read; page states registration ended.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "lone-psychometric-exam-refund",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/PsichometriExam.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/PsichometriExam.aspx",
+      "checkedAt": "2026-12-02T00:30:00Z",
+      "en": {
+        "title": "Lone soldiers: full psychometric registration refund",
+        "summary": "A full one-time refund of the psychometric exam registration fee, if you registered after discharge.",
+        "eligibility": "Discharged lone soldiers, up to 5 years after regular service.",
+        "nextStep": "In the personal area, apply with the NITE registration/payment confirmation and a bank-account confirmation."
+      },
+      "he": {
+        "title": "בודדים: החזר מלא של דמי ההרשמה לפסיכומטרי",
+        "summary": "החזר מלא וחד-פעמי של דמי ההרשמה לבחינה הפסיכומטרית, אם נרשמתם אחרי השחרור.",
+        "eligibility": "חיילים בודדים משוחררים, עד 5 שנים מסיום שירות החובה.",
+        "nextStep": "באזור האישי הגישו את ההטבה עם אישור הרשמה ותשלום מהמרכז הארצי לבחינות ואישור חשבון בנק."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "campus-il",
+      "category": "training",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Campus.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Pages/Campus.aspx",
+      "checkedAt": "2026-12-02T00:30:00Z",
+      "en": {
+        "title": "Campus IL: 318 free online courses",
+        "summary": "From bagrut completion and psychometric prep, through job-skills courses, to university courses recognised for degree credit. In Hebrew, Arabic and English.",
+        "eligibility": "Open to everyone.",
+        "nextStep": "Open Campus IL from the official page and pick a course."
+      },
+      "he": {
+        "title": "קמפוס IL: 318 קורסים דיגיטליים בחינם",
+        "summary": "מהשלמת בגרות והכנה לפסיכומטרי, דרך קורסים תעסוקתיים, ועד קורסים של אוניברסיטאות שמוכרים לתואר. בעברית, ערבית ואנגלית.",
+        "eligibility": "פתוח לכולם.",
+        "nextStep": "היכנסו לקמפוס IL מהעמוד הרשמי ובחרו קורס."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "mfa-embassy-security",
+      "category": "career",
+      "status": "watch",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/MisradHachutz.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/ConsultationAndDirection/Employment/Pages/MisradHachutz.aspx",
+      "checkedAt": "2026-12-02T00:30:00Z",
+      "en": {
+        "title": "Foreign Ministry: security at embassies worldwide",
+        "summary": "The state security unit recruits field-unit veterans for security roles at Israeli embassies abroad.",
+        "eligibility": "Field-unit combat soldiers (at least Rifleman 07); command background an advantage; willingness to serve abroad, good health and high fitness.",
+        "nextStep": "Read the role details on the official page and send a CV to the address listed there."
+      },
+      "he": {
+        "title": "משרד החוץ: אבטחה בשגרירויות בעולם",
+        "summary": "מערך האבטחה הממלכתי מגייס בוגרי יחידות שדה לתפקידי אבטחה בשגרירויות ישראל בחו\"ל.",
+        "eligibility": "לוחמים ביחידות שדה (רובאי 07 לפחות); רקע פיקודי יתרון; נכונות לשליחות, בריאות תקינה וכושר גבוה.",
+        "nextStep": "קראו את פרטי התפקיד בעמוד הרשמי ושלחו קורות חיים לכתובת המופיעה בו."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read; the page is undated, recruitment status not confirmed.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "reserve-policy-2026",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.miluim.idf.il/articles-list/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-2026/",
+      "actionUrl": "https://www.miluim.idf.il/articles-list/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-2026/",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Reserves policy 2026",
+        "summary": "Government decision of 25 Jan 2026: a personal-expenses grant from day 41 (by tier), a digital wallet from 10 service days, tuition aid for students (50+ days between 23 Oct 2025 and 30 Sep 2026) and an 80% refund on mental-health care up to ₪240 a session (50+ days in tiers A+, A, B).",
+        "eligibility": "Reservists, by 2026 service days and unit tier. Mental-health requests are not open yet.",
+        "nextStep": "Check your unit tier with the reserves hotline (1111, ext. 4 then 1) and read each benefit on the official page."
+      },
+      "he": {
+        "title": "מדיניות המילואים 2026",
+        "summary": "החלטת ממשלה מ-25.1.2026: מענק הוצאות אישיות מהיום ה-41 (לפי מדרג), ארנק דיגיטלי מ-10 ימי שירות, סיוע בשכר לימוד לסטודנטים (50 ימים ומעלה בין 23.10.2025 ל-30.9.2026) והחזר 80% על טיפול נפשי עד 240 ₪ למפגש (50 ימים ומעלה במדרגים א'+, א', ב').",
+        "eligibility": "משרתי מילואים, לפי ימי שירות ב-2026 ומדרג היחידה. בקשות לטיפול נפשי עוד לא נפתחו.",
+        "nextStep": "בררו את מדרג היחידה במוקד המילואים (1111, שלוחה 4 ואז 1) וקראו את פרטי כל הטבה בעמוד הרשמי."
+      },
+      "reviewNotes": "2026-12-02: IDF reserves policy page read; amounts and dates copied from it.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "itq-program-2027-01",
+      "category": "training",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/AI-ITQ-program.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/AI-ITQ-program.aspx",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "ITQ program — starts 4 Jan 2027",
+        "summary": "Hands-on training in networks, integration and infosec: 4.5 months, 5 full days a week, self-payment ₪2,000.",
+        "eligibility": "Discharged up to 5 years; lone soldiers and active reservists up to 10 years.",
+        "nextStep": "Register via the link on the Division page. Start time not published, so the item is not marked as a timed event."
+      },
+      "he": {
+        "title": "תוכנית ITQ — פתיחה 4.1.2027",
+        "summary": "הכשרה מעשית לרשתות, אינטגרציה ואבטחת מידע: 4.5 חודשים, 5 ימים מלאים בשבוע, השתתפות עצמית 2,000 ₪.",
+        "eligibility": "משוחררים עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.",
+        "nextStep": "נרשמים דרך הקישור בעמוד האגף. שעת הפתיחה לא פורסמה, ולכן הפריט לא מסומן כאירוע מתוזמן."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read; opening date and cost confirmed; time of day not published.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "jump-in-impact-2026-12",
+      "category": "training",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/Jump-In-Impact-program.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/Jump-In-Impact-program.aspx",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Jump In Impact — starts December 2026",
+        "summary": "Leading AI tools in development: weekly for 6 months, ₪1,920 of ₪6,400.",
+        "eligibility": "Employed software developers only, with at least a year of experience; discharged up to 5 years, lone and active reservists up to 10.",
+        "nextStep": "Register via the link on the Division page. Exact date not published."
+      },
+      "he": {
+        "title": "Jump In Impact — פתיחה בדצמבר 2026",
+        "summary": "הובלת כלי AI בפיתוח: פעם בשבוע במשך 6 חודשים, 1,920 ₪ מתוך 6,400 ₪.",
+        "eligibility": "מפתחי תוכנה שכירים בלבד עם שנת ניסיון לפחות; משוחררים עד 5 שנים, בודדים ומילואים פעילים עד 10 שנים.",
+        "nextStep": "נרשמים דרך הקישור בעמוד האגף. תאריך מדויק לא פורסם."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read; month only (December 2026), no exact date.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "english-courses-2027-01",
+      "category": "training",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/AMIRNET-English-Course.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/AMIRNET-English-Course.aspx",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "AMIRNET and spoken-English courses — 3 Jan 2027",
+        "summary": "AMIRNET: 11 sessions, ₪250 (combat and lone ₪200). Spoken English: 18 online sessions, ₪250 (₪150).",
+        "eligibility": "Discharged up to 5 years; lone soldiers and active reservists up to 10 years.",
+        "nextStep": "Register until the start day, space permitting. Start time not published, so the item is not marked as a timed event."
+      },
+      "he": {
+        "title": "קורסי אמירנט ואנגלית מדוברת — 3.1.2027",
+        "summary": "אמירנט: 11 מפגשים, 250 ₪ (לוחמים ובודדים 200 ₪). אנגלית מדוברת: 18 מפגשים אונליין, 250 ₪ (150 ₪).",
+        "eligibility": "משוחררים עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.",
+        "nextStep": "נרשמים עד יום הפתיחה, לפי מקום פנוי. שעת הפתיחה לא פורסמה, ולכן הפריט לא מסומן כאירוע מתוזמן."
+      },
+      "reviewNotes": "2026-12-02: Both original MOD course pages read; next opening 03.01.2027 on both.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "entrepreneurship-course-2027-01",
+      "category": "training",
+      "status": "upcoming",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/entrepreneurship-course.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/entrepreneurship-course.aspx",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "eventAt": "2027-01-19T17:00:00+02:00",
+      "en": {
+        "title": "Business entrepreneurship course — 19 Jan 2027",
+        "summary": "102 academic hours in the evenings (Sun–Tue, 17:00–21:15). ₪350 from the deposit (combat and lone ₪200).",
+        "eligibility": "Per the Division page: discharged soldiers, and lone soldiers and active reservists up to 10 years.",
+        "nextStep": "Register up to a week before the start, space permitting."
+      },
+      "he": {
+        "title": "קורס יזמות עסקית — 19.1.2027",
+        "summary": "102 שעות אקדמיות בערבים (א'–ג', 17:00–21:15). 350 ₪ מהפיקדון (לוחמים ובודדים 200 ₪).",
+        "eligibility": "לפי עמוד האגף: משוחררים, ובודדים ומשרתי מילואים פעילים עד 10 שנים.",
+        "nextStep": "נרשמים עד שבוע לפני הפתיחה, לפי מקום פנוי."
+      },
+      "reviewNotes": "2026-12-02: Original MOD page read; start date 19.01.2027 and evening hours confirmed.",
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "arnona-exemption",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "nonprofit",
+      "sourceUrl": "https://www.kolzchut.org.il/he/%D7%A4%D7%98%D7%95%D7%A8_%D7%9E%D7%90%D7%A8%D7%A0%D7%95%D7%A0%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%91%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%97%D7%95%D7%91%D7%94_%D7%95%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D",
+      "actionUrl": "https://www.kolzchut.org.il/he/%D7%A4%D7%98%D7%95%D7%A8_%D7%9E%D7%90%D7%A8%D7%A0%D7%95%D7%A0%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%91%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%97%D7%95%D7%91%D7%94_%D7%95%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Arnona exemption after discharge",
+        "summary": "Full exemption on up to 70 m² (90 m² with 5+ residents), for up to 4 months from discharge, for owners or tenants.",
+        "eligibility": "People discharged from compulsory service, on a home they own or rent.",
+        "nextStep": "Apply at the local authority with the discharge certificate."
+      },
+      "he": {
+        "title": "פטור מארנונה אחרי השחרור",
+        "summary": "פטור מלא על עד 70 מ\"ר (90 מ\"ר עם 5 דיירים ומעלה), לעד 4 חודשים מיום השחרור, לבעלים או לשוכרים.",
+        "eligibility": "משוחררים משירות חובה, על דירה בבעלותם או בשכירותם.",
+        "nextStep": "מבקשים ברשות המקומית עם תעודת השחרור."
+      },
+      "reviewNotes": "2026-12-02: Kol Zchut page read (updated 2.4.2025); the earlier Kol Zchut link in the registry returned 404 and was replaced.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "gruss-tashpaz-2026-12",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "nonprofit",
+      "sourceUrl": "https://www.gruss.org.il/blank",
+      "actionUrl": "https://www.gruss.org.il/blank",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Gruss Foundation — 2026-27 registration until 15 Dec 2026",
+        "summary": "Up to ₪10,000 for those discharged up to 5 years who study 12+ hours a week with no other funding. Answers by 1 Apr 2027.",
+        "eligibility": "Geographic periphery, lone soldiers, Ethiopian-Israelis, Haredim and minorities; at least one year of service.",
+        "nextStep": "Register on the foundation site (not from a phone); documents only via the site."
+      },
+      "he": {
+        "title": "קרן גרוס — ההרשמה לתשפ\"ז עד 15.12.2026",
+        "summary": "עד 10,000 ₪ למשוחררים עד 5 שנים הלומדים 12+ שעות בשבוע ללא מימון אחר. תשובות עד 1.4.27.",
+        "eligibility": "פריפריה גאוגרפית, בודדים, יוצאי אתיופיה, חרדים ובני מיעוטים; שירות של שנה לפחות.",
+        "nextStep": "נרשמים באתר הקרן (לא מהנייד); מסמכים רק דרך האתר."
+      },
+      "reviewNotes": "2026-12-02: Gruss scholarships page read; dates and target groups copied. No closing hour published, so kept as ongoing.",
+      "elig": {
+        "withinYears": 5,
+        "anyOf": [
+          {
+            "periphery": true
+          },
+          {
+            "groups": [
+              "lone",
+              "ethiopian",
+              "haredi",
+              "minority"
+            ]
+          }
+        ]
+      },
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "hit-aid-tashpaz",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "provider",
+      "sourceUrl": "https://www.hit.ac.il/students/deanofstudents/scholarships/financial-aid/",
+      "actionUrl": "https://www.hit.ac.il/students/deanofstudents/scholarships/financial-aid/",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "HIT — financial aid open until 25 Dec 2026",
+        "summary": "Institute scholarship for BA and MA students. Those serving 30+ reserve days in 2026-27 are exempt from the volunteering hours.",
+        "eligibility": "Regular HIT students studying at least 60%, by need.",
+        "nextStep": "Apply in the student portal: More options › Scholarships › Submit."
+      },
+      "he": {
+        "title": "HIT — מלגת סיוע כלכלי פתוחה עד 25.12.2026",
+        "summary": "מלגת המכון לסטודנטים לתואר ראשון ושני. מי שמשרת 30+ ימי מילואים בתשפ\"ז פטור משעות ההתנדבות.",
+        "eligibility": "סטודנטים מן המניין ב-HIT בהיקף 60% לפחות, לפי מצב כלכלי.",
+        "nextStep": "מגישים בעמדת המידע: אפשרויות נוספות › מלגות › הגשת בקשה."
+      },
+      "reviewNotes": "2026-12-02: HIT financial-aid page read (window 25.10–25.12.2026).",
+      "elig": {
+        "needBased": true
+      },
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "mod-courses-2027-01",
+      "category": "training",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/default.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/ProfessionalTraining/Pages/default.aspx",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Division-funded vocational courses — Jan–Mar 2027 cohorts",
+        "summary": "Payroll (2 Feb 2027, ₪300), bartending (from 3 Jan 2027, ₪350), cook (3 Jan 2027, ₪1,000), basketball coach (29 Jan 2027, ₪600), rappelling (7 Mar 2027, ₪700). Fighters and lone soldiers usually pay half.",
+        "eligibility": "Discharged up to 5 years; lone soldiers and active reservists up to 10.",
+        "nextStep": "Register via the course page on the Division site, up to opening day subject to places."
+      },
+      "he": {
+        "title": "קורסים מקצועיים במימון האגף — מחזורי ינואר–מרץ 2027",
+        "summary": "חשב שכר (2.2.2027, 300 ₪), ברמנים (מ-3.1.2027, 350 ₪), טבחות (3.1.2027, 1,000 ₪), מדריכי כדורסל (29.1.2027, 600 ₪), גלישה ממצוקים (7.3.2027, 700 ₪). לוחמים ובודדים משלמים לרוב חצי.",
+        "eligibility": "משוחררים עד 5 שנים; בודדים ומילואים פעילים עד 10 שנים.",
+        "nextStep": "נרשמים דרך עמוד הקורס באתר האגף, עד יום הפתיחה לפי מקום פנוי."
+      },
+      "reviewNotes": "2026-12-02: Five MOD course pages read; dates and self-payments copied. No start hours, so ongoing.",
+      "elig": {
+        "withinYears": 5,
+        "withinYearsExtended": 10
+      },
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "btl-abroad-min-2026",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.btl.gov.il/Insurance/Living_abroad/Pages/tashlumdmeibituah.aspx",
+      "actionUrl": "https://www.btl.gov.il/Insurance/Living_abroad/Pages/tashlumdmeibituah.aspx",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Post-army trip: ₪266 a month to National Insurance",
+        "summary": "If you are abroad and not working, you pay minimum contributions of ₪266 a month (from 1 Jan 2026) while an Israeli resident.",
+        "eligibility": "Anyone going on a long trip without working.",
+        "nextStep": "Before leaving: the multi-year report form and a standing order."
+      },
+      "he": {
+        "title": "טיול אחרי צבא: 266 ₪ לחודש לביטוח לאומי",
+        "summary": "מי שבחו\"ל ולא עובד משלם דמי ביטוח מינימליים של 266 ₪ לחודש (מ-1.1.2026) כל עוד הוא תושב ישראל.",
+        "eligibility": "כל מי שיוצא לטיול ארוך ולא עובד.",
+        "nextStep": "לפני היציאה: טופס דין וחשבון רב-שנתי והוראת קבע."
+      },
+      "reviewNotes": "2026-12-02: National Insurance living-abroad page read.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "pe-tracks-2026-10",
+      "category": "training",
+      "status": "watch",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PRO-JOB-Engineering.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/PracticalEngineer/Pages/PRO-JOB-Engineering.aspx",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Division-funded practical-engineering tracks — October 2026 cohort",
+        "summary": "PRO JOB Haifa (90%), Braude+Rafael, Hermelin+OPC, nuclear research center, ORT Rehovot for the wounded, building at Ariel, ORT Jerusalem and Tel-Hai.",
+        "eligibility": "Discharged up to 5 years; lone soldiers and active reservists up to 10.",
+        "nextStep": "Most October 2026 registrations have closed — watch the Division page for the next cohort."
+      },
+      "he": {
+        "title": "מסלולי הנדסאים במימון האגף — מחזור אוקטובר 2026",
+        "summary": "PRO JOB בחיפה (90%), בראודה+רפאל, הרמלין+OPC, קמ\"ג, אורט רחובות לפצועים, בניין באריאל, באורט ירושלים ובתל חי.",
+        "eligibility": "משוחררים עד 5 שנים; בודדים ומילואים פעיל עד 10.",
+        "nextStep": "רוב ההרשמות לאוקטובר 2026 נסגרו — לעקוב אחרי המחזור הבא בדף האגף."
+      },
+      "reviewNotes": "2026-12-02: Division practical-engineering pages read; closing dates 31.7–1.10.2026 passed, so marked watch.",
+      "elig": {
+        "withinYears": 5,
+        "withinYearsExtended": 10
+      },
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "ai-hightech-tracks",
+      "category": "training",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/Pages/ai-programs-hightech.aspx",
+      "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/Pages/ai-programs-hightech.aspx",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "AI training and hi-tech entry — 750 places",
+        "summary": "Division, Innovation Authority and Labour Ministry: \"AI leaders\" and \"Jump to hi-tech\" tracks via several operators.",
+        "eligibility": "Discharged up to 5 years; lone soldiers and active reservists up to 10.",
+        "nextStep": "Open the Division page and pick a programme; register on its page."
+      },
+      "he": {
+        "title": "הכשרות AI וכניסה להייטק — 750 מקומות",
+        "summary": "האגף, רשות החדשנות ומשרד העבודה: מסלולי \"מובילי AI\" ו\"הזנק להייטק\" דרך כמה מפעילים.",
+        "eligibility": "משוחררים עד 5 שנים; בודדים ומילואים פעיל עד 10.",
+        "nextStep": "נכנסים לדף האגף ובוחרים תוכנית; ההרשמה בדף התוכנית."
+      },
+      "reviewNotes": "2026-12-02: Division page read (modified 2026-07-29); some programmes marked closed.",
+      "elig": {
+        "withinYears": 5,
+        "withinYearsExtended": 10
+      },
+      "tags": {
+        "goals": [
+          "job"
+        ],
+        "needs": [
+          "job",
+          "direction"
+        ],
+        "nowStatus": [
+          "job_seeking",
+          "training",
+          "not_working"
+        ]
+      }
+    },
+    {
+      "id": "min-wage-2026-04",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.btl.gov.il/Mediniyut/GeneralData/Pages/%D7%A9%D7%9B%D7%A8%20%D7%9E%D7%99%D7%A0%D7%99%D7%9E%D7%95%D7%9D.aspx",
+      "actionUrl": "https://www.btl.gov.il/Mediniyut/GeneralData/Pages/%D7%A9%D7%9B%D7%A8%20%D7%9E%D7%99%D7%A0%D7%99%D7%9E%D7%95%D7%9D.aspx",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Minimum wage from 1 Apr 2026: ₪6,443.85",
+        "summary": "Per National Insurance: ₪35.40 an hour (182 hours), ₪297.40 a day (5-day week).",
+        "eligibility": "Employees aged 18+.",
+        "nextStep": "Check your payslip is not below it (pro rata)."
+      },
+      "he": {
+        "title": "שכר המינימום מ-1.4.2026: 6,443.85 ₪",
+        "summary": "לפי ביטוח לאומי: 35.40 ₪ לשעה (182 שעות), 297.40 ₪ ליום (5 ימים).",
+        "eligibility": "עובדים מגיל 18.",
+        "nextStep": "לבדוק בתלוש שהשכר לא נמוך מזה (לפי היקף המשרה)."
+      },
+      "reviewNotes": "2026-12-02: BTL minimum-wage table read.",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "havraa-2026",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "nonprofit",
+      "sourceUrl": "https://www.kolzchut.org.il/he/%D7%93%D7%9E%D7%99_%D7%94%D7%91%D7%A8%D7%90%D7%94",
+      "actionUrl": "https://www.kolzchut.org.il/he/%D7%93%D7%9E%D7%99_%D7%94%D7%91%D7%A8%D7%90%D7%94",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Recuperation pay 2026: ₪451.5 a day (private sector)",
+        "summary": "Rate updated 18 Aug 2026 for 1 Jul 2025–30 Jun 2026 (was ₪418); if paid at the old rate you are owed the difference. Public sector ₪511.6.",
+        "eligibility": "Employees after 12 months with the same employer.",
+        "nextStep": "Check your payslip and ask for the difference if needed."
+      },
+      "he": {
+        "title": "דמי הבראה 2026: 451.5 ₪ ליום במגזר הפרטי",
+        "summary": "התעריף עודכן ב-18.8.2026 לתקופה 1.7.2025–30.6.2026 (היה 418 ₪); מי ששולם לפי הישן זכאי להפרשים. במגזר הציבורי 511.6 ₪.",
+        "eligibility": "שכירים אחרי 12 חודשים אצל אותו מעסיק.",
+        "nextStep": "לבדוק בתלוש ולבקש הפרשים אם צריך."
+      },
+      "reviewNotes": "2026-12-02: Kol Zchut page read via WebFetch (copy in pages/kz_havraa.txt).",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "reservist-study-2026-27",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "provider",
+      "sourceUrl": "https://new.huji.ac.il/update_miluim",
+      "actionUrl": "https://new.huji.ac.il/update_miluim",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Reservist student framework 2026-27",
+        "summary": "6–8 credits off (cap 10 for a BA), no interim assignments for 50+ days in a semester, no carry-over fee, and a personal mentor for 300+ days.",
+        "eligibility": "Reservist students, by number of days.",
+        "nextStep": "Go to your institution's dean of students with form 3010."
+      },
+      "he": {
+        "title": "מתווה המילואים לסטודנטים תשפ\"ז",
+        "summary": "הפחתת 6–8 נ\"ז (תקרה 10 בתואר ראשון), פטור ממטלות ביניים ל-50+ ימים בסמסטר, בלי תקורת גרירה, וליווי אישי ל-300+ ימים.",
+        "eligibility": "סטודנטים משרתי מילואים לפי מספר הימים.",
+        "nextStep": "לפנות לדיקנט במוסד שלך עם אישור 3010."
+      },
+      "reviewNotes": "2026-12-02: HUJI 2026-27 reserve framework page read (WebFetch).",
+      "elig": {
+        "reservist": true
+      },
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "azrieli-gruss-2026-27",
+      "category": "private",
+      "status": "ongoing",
+      "sourceType": "provider",
+      "sourceUrl": "https://www.jce.ac.il/wp-content/uploads/2026/10/%D7%9E%D7%AA%D7%95%D7%A7%D7%9F-%D7%AA%D7%A7%D7%A0%D7%95%D7%9F-%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%AA%D7%A9%D7%A4%D7%96-%D7%90%D7%95%D7%A7%D7%98%D7%95%D7%91%D7%A8-2026.pdf",
+      "actionUrl": "https://www.jce.ac.il/wp-content/uploads/2026/10/%D7%9E%D7%AA%D7%95%D7%A7%D7%9F-%D7%AA%D7%A7%D7%A0%D7%95%D7%9F-%D7%9E%D7%9C%D7%92%D7%95%D7%AA-%D7%AA%D7%A9%D7%A4%D7%96-%D7%90%D7%95%D7%A7%D7%98%D7%95%D7%91%D7%A8-2026.pdf",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Azrieli Jerusalem: 100 Gruss scholarships of ₪7,000 for combat reservists",
+        "summary": "Tzav 8 in a combat role, at least 18 days in 2026-27, by economic situation. Data from the MOD — no documents.",
+        "eligibility": "BA/MA students at Azrieli Jerusalem.",
+        "nextStep": "Watch the college announcements; regulations at the link."
+      },
+      "he": {
+        "title": "עזריאלי ירושלים: 100 מלגות גראס של 7,000 ₪ ללוחמי מילואים",
+        "summary": "צו 8 בתפקיד לחימה, לפחות 18 יום בשנה\"ל תשפ\"ז, לפי מצב כלכלי. הנתונים ממשרד הביטחון — בלי מסמכים.",
+        "eligibility": "סטודנטים לתואר ראשון או שני בעזריאלי ירושלים.",
+        "nextStep": "לעקוב אחרי הודעות המכללה; התקנון בקישור."
+      },
+      "reviewNotes": "2026-12-02: Azrieli 2026-27 scholarship regulations PDF (Oct 2026) read.",
+      "elig": {
+        "reservist": true
+      },
+      "tags": {
+        "needs": [
+          "money"
+        ]
+      }
+    },
+    {
+      "id": "milgo-2026-12-16",
+      "category": "rights",
+      "status": "upcoming",
+      "sourceType": "provider",
+      "sourceUrl": "https://www.biu.ac.il/scholarship/12603",
+      "actionUrl": "https://www.biu.ac.il/scholarship/12603",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Mil-GO: 2026-27 late registration from 16 Dec 2026",
+        "summary": "Need-based grant — ₪5,000 / 7,500 / 10,000 / 12,480 — for BA, pre-academic mechina and practical-engineer or technician students. Registration 16 Dec 2026 10:00 to 14 Jan 2027 midnight.",
+        "eligibility": "Studying in 2026-27, semesters A+B, in a recognised institution and track (CHE or MAHAT).",
+        "nextStep": "Register at cua.org.il; questions 03-9298705."
+      },
+      "he": {
+        "title": "מיל-GO: הרשמה מאוחרת לתשפ\"ז מ-16.12.2026",
+        "summary": "מלגה לפי מצב סוציו-אקונומי — 5,000 / 7,500 / 10,000 / 12,480 ₪ — לתואר ראשון, מכינה קדם-אקדמית והנדסאים או טכנאים. ההרשמה 16.12.26 בשעה 10:00 עד 14.1.27 בחצות.",
+        "eligibility": "לומדים בתשפ\"ז בסמסטרים א'+ב' במוסד ובמסלול מוכרים (מל\"ג או מה\"ט).",
+        "nextStep": "להירשם באתר cua.org.il; שאלות 03-9298705."
+      },
+      "reviewNotes": "2026-12-02: Bar-Ilan scholarships page for Mil-GO read (curl); cua.org.il is JS-only.",
+      "eventAt": "2026-12-16T10:00:00+02:00",
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "reservist-tuition-2026-27",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.miluim.idf.il/articles-list/%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D-%D7%91%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D/",
+      "actionUrl": "https://www.miluim.idf.il/articles-list/%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D-%D7%91%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D/",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Reservist tuition aid: apply by 30 Jun 2027; for 2023-24/2024-25 only until 31 Dec 2026",
+        "summary": "50+ reserve days between 23 Oct 2025 and 30 Sep 2026 — 2025-26 aid by tier (100% to 22% of university tuition). Apply 1 Aug 2026 – 30 Jun 2027 (MAHAT from 1 Nov 2026). Requests for 2023-24 and 2024-25 — by 31 Dec 2026.",
+        "eligibility": "Reservist students with a 2025-26 study confirmation.",
+        "nextStep": "Apply via the support fund on the IDF reserves site with a study confirmation and tuition payment sheet."
+      },
+      "he": {
+        "title": "סיוע בשכר לימוד למילואים: הגשה עד 30.6.2027; על תשפ\"ד–תשפ\"ה רק עד 31.12.2026",
+        "summary": "50+ ימי מילואים בין 23.10.2025 ל-30.9.2026 — סיוע לתשפ\"ו לפי מדרג (100% עד 22% משכ\"ל אוניברסיטאי). הגשה 1.8.2026–30.6.2027 (מה\"ט מ-1.11.2026). בקשות על תשפ\"ד ותשפ\"ה — עד 31.12.2026.",
+        "eligibility": "סטודנטים משרתי מילואים עם אישור לימודים לתשפ\"ו.",
+        "nextStep": "להגיש דרך קרן הסיוע באתר המילואים עם אישור לימודים וגיליון תשלומי שכ\"ל."
+      },
+      "reviewNotes": "2026-12-02: IDF reserves students page read (WebFetch).",
+      "elig": {
+        "reservist": true
+      },
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
+    },
+    {
+      "id": "netivot-scholarship-2027-01-15",
+      "category": "rights",
+      "status": "ongoing",
+      "sourceType": "government",
+      "sourceUrl": "https://www.netivot.muni.il/articles/item/9/",
+      "actionUrl": "https://www.netivot.muni.il/articles/item/9/",
+      "checkedAt": "2026-12-02T09:00:00Z",
+      "en": {
+        "title": "Netivot: municipal scholarship for 2025-26 — apply by 15 Jan 2027",
+        "summary": "For Netivot resident students who studied 12+ weekly hours in 2025-26, by income (single up to ₪4,000 gross). Medicine — increased ₪5,000.",
+        "eligibility": "Netivot residents per the population register.",
+        "nextStep": "Apply via the online form linked on the municipality page with the required documents."
+      },
+      "he": {
+        "title": "נתיבות: מלגה עירונית על תשפ\"ו — הגשה עד 15.1.2027",
+        "summary": "לסטודנטים תושבי נתיבות שלמדו בתשפ\"ו 12+ ש\"ש, לפי הכנסה (רווק/ה עד 4,000 ₪ ברוטו). רפואה — מלגה מוגדלת 5,000 ₪.",
+        "eligibility": "תושבי נתיבות לפי מרשם האוכלוסין.",
+        "nextStep": "להגיש בטופס המקוון בקישור שבדף העירייה עם המסמכים הנדרשים."
+      },
+      "reviewNotes": "2026-12-02: Netivot municipality page read (WebFetch, published 28 Oct 2026).",
+      "elig": {
+        "localities": [
+          "נתיבות"
+        ]
+      },
+      "tags": {
+        "needs": [
+          "rights"
+        ]
+      }
     }
   ],
   "reviewNotes": "2026-12-01 completed Hebrew-first/English source review. Rent, grant/deposit, Mashpiim and other readable MOD sources restored. Lone-soldier grant advance now 14–30 days. New February conference date range, pending location/registration. Achim November event retired; rent top-up timetable now historical. New original provider Hagymnasia course added with hours conflict and no seat promise; sold-out cohort excluded. Gruss deadlines and prior-cycle amount limitation retained. Tax PDF, Behatsdaa and Hadera organizer failed: old item dates retained. Moshal closed 2026 intake and Latet distinct terms not added as discharged-specific offers. No profile data, accounts, AI requests, outreach or applications."

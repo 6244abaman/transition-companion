@@ -685,7 +685,8 @@ window.MomentumOnboarding = function (ctx) {
         patch['home.locality'] = draft.noFixed ? '' : (draft.locality || '').trim();
         patch['home.livesElsewhere'] = !!draft.livesElsewhere; patch['home.actualLocality'] = draft.actual || '';
         if (draft.localityMatch) { patch['home.localityCode'] = draft.localityMatch.code || ''; patch['home.priorityArea'] = draft.localityMatch.priority === true ? true : (draft.localityMatch.priority === false ? false : null); patch['home.region'] = draft.localityMatch.region || ''; }
-        else if (draft.region) { patch['home.region'] = draft.region; patch['home.priorityArea'] = null; }
+        // a name that is not on the list (or no fixed home) = unknown, never an old true/false (catalog v5 §ו)
+        else { patch['home.localityCode'] = ''; patch['home.priorityArea'] = null; if (draft.region) patch['home.region'] = draft.region; }
         break;
       case 'q9': patch['living.type'] = draft.type || ''; break;
       case 'q10': commitGroups(patch); break;

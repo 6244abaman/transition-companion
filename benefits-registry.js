@@ -17,7 +17,7 @@
  *    `elig` tags and biases toward "check", never a false "you qualify".
  *
  * To grow the registry: add entries to ITEMS (with a real source), extend the
- * category list, don't change the matcher. Every new frontend file must also be
+ * category list, tag it (elig + tags). The matcher is described in hora-ot-le-claude-maagarim-v5.md. Every new frontend file must also be
  * added to scripts/build-review.cjs, the Windows host list and the <script>
  * tags in indexH.html / index.html.
  */
@@ -39,299 +39,359 @@
     { id: 'course', title: T('קורסים והכשרות', 'Courses & training'), icon: 'bulb' },
     { id: 'work', title: T('עבודה ותעסוקה', 'Work & employment'), icon: 'briefcase' },
     { id: 'local', title: T('הטבות מקומיות', 'Local benefits'), icon: 'person' },
-    { id: 'support', title: T('ליווי ותמיכה', 'Guidance & support'), icon: 'heart' }
+    { id: 'support', title: T('ליווי ותמיכה', 'Guidance & support'), icon: 'heart' },
+    { id: 'consumer', title: T('צרכנות, בנק ופנסיה', 'Consumer, banking & pension'), icon: 'banknote' }
   ];
 
-  /* ---- the registry ---- amount/timing null unless verified. elig tags:
-     everyone | serviceType:[] | certificate:[] | groups:[] (any match) |
-     periphery:true | reservist:true | living:[] | withinYears:n |
-     needBased:true | study:true | localityDependent:true | maybe:'<derived key>' */
+  /* ---- the registry ---- amount/timing null unless verified.
+     elig (HARD — can give "לא זכאי"): everyone | serviceType:[] | certificate:[] | groups:[] (any match) |
+       periphery:true | reservist:true | living:[] | withinYears:n | withinYearsExtended:n (lone / active
+       reservist) | mode:['pre','post','keva'] | region:[] | localities:[] | anyOf:[elig, ...]
+     elig (CHECK — "כדאי לבדוק"): needBased | study | localityDependent | needsCheck:'<reason>' | maybe:'<derived key>'
+     tags (SOFT — rank + filter only): goals[] fields[] nowStatus[] needs[] studyStage[]  (values = build spec §8.3)
+     Full reference: hora-ot-le-claude-maagarim-v5.md */
   var ITEMS = [
     // ---- core rights / money ----
     { id: 'discharge_grant', cat: 'money', title: T('מענק שחרור', 'Discharge grant'),
       desc: T('כסף חופשי שמגיע אוטומטית לחשבון, בדרך כלל עד 60 יום מהשחרור. הסכום לפי סוג השירות ואורכו.', 'Free money paid automatically, usually within 60 days of discharge. Amount depends on service type and length.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'GrantAndDeposit/Pages/Grant.aspx' }, verified: CHECKED,
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'GrantAndDeposit/Pages/Grant.aspx' }, verified: '2026-12-02',
       elig: { maybe: 'grantByLength', serviceType: null }, tool: 'total',
+      tags: {goals: ['money_order', 'fast_money', 'big_trip'], needs: ['money']},
       reason: T('מגיע לכל מי ששירת לפחות 12 חודשים', 'For everyone who served at least 12 months') },
     { id: 'personal_deposit', cat: 'money', title: T('פיקדון אישי', 'Personal deposit'),
-      desc: T('כסף שנצבר לך במשך השירות. ב-5 השנים הראשונות – ל-6 המטרות המאושרות: לימודים אקדמיים ופסיכומטרי; קורסים והכשרה מקצועית; פתיחת עסק; לימודי נהיגה; נישואין; רכישת דירה, בית או קרקע לבנייה. אחרי 5 שנים היתרה עוברת לחשבון הבנק.', 'Money saved for you during service. In the first 5 years – for the 6 approved purposes: academic studies and the psychometric exam; courses and vocational training; opening a business; driving lessons; marriage; buying a flat, house or building plot. After 5 years the balance goes to your bank account.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'GrantAndDeposit/DepositUpTo5/Pages/default.aspx' }, verified: CHECKED,
+      desc: T('כסף שנצבר לך, למטרות מאושרות (לימודים, דיור, עסק, נהיגה, נישואין) במשך 5 שנים; אחרי זה היתרה עוברת לבנק.', 'Money saved for you, for approved purposes (studies, housing, business, driving, marriage) for 5 years; then the balance goes to your bank.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'GrantAndDeposit/DepositUpTo5/Pages/default.aspx' }, verified: '2026-12-02',
       elig: { everyone: true }, tool: 'deposit',
+      tags: {goals: ['study', 'own_place', 'business', 'driving', 'marriage', 'money_order'], needs: ['money']},
       reason: T('לכל משוחרר יש פיקדון אישי', 'Every discharged soldier has a deposit') },
     { id: 'tax_credit_points', cat: 'tax', title: T('נקודות זיכוי במס', 'Tax credit points'),
-      desc: T('משוחררים מקבלים נקודות זיכוי נוספות למשך תקופה אחרי השחרור. לא מגיע אוטומטית — צריך למלא טופס 101 אצל המעסיק.', 'Discharged soldiers get extra tax credit points for a period. Not automatic — fill form 101 with your employer.'),
-      source: { name: T('כל זכות (לפי רשות המסים)', 'Kol Zchut (per the Tax Authority)'), url: 'https://www.kolzchut.org.il/he/%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA_%D7%96%D7%99%D7%9B%D7%95%D7%99_%D7%9E%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D_%D7%95%D7%9E%D7%A1%D7%99%D7%99%D7%9E%D7%99_%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%9C%D7%90%D7%95%D7%9E%D7%99-%D7%90%D7%96%D7%A8%D7%97%D7%99' }, verified: CHECKED,
+      desc: T('חיילים משוחררים ומסיימי שירות לאומי-אזרחי זכאים לנקודות זיכוי במס הכנסה ב-36 החודשים שאחרי סיום השירות (2 נקודות למי ששירת תקופה מלאה; לפי משך השירות). לא אוטומטי — ממלאים טופס 101 אצל המעסיק (חלק ח\', סעיף 14).', 'Discharged soldiers and national-civic service graduates get tax credit points for the 36 months after service (2 points for a full service period; by length of service). Not automatic — fill Form 101 with your employer (part H, item 14).'),
+      source: { name: T('רשות המסים', 'Israel Tax Authority'), url: 'https://www.gov.il/BlobFolder/guide/guide-to-discharged-soldier/he/Guides_misim-alon-2026-toda-lahyal.pdf' }, verified: '2026-12-02',
       elig: { everyone: true, note: 'work' }, tool: 'payslip',
+      tags: {goals: ['job', 'money_order'], needs: ['money', 'rights'], nowStatus: ['work_full', 'work_part', 'work_preferred']},
       reason: T('מגיע לכל משוחרר שעובד — דרך טופס 101', 'For every discharged soldier who works — via form 101') },
     { id: 'tax_refund', cat: 'tax', title: T('החזר מס', 'Tax refund'),
       desc: T('אם עבדת ולא נוצלו נקודות הזיכוי, ייתכן שמגיע לך החזר מס על שנים אחורה.', 'If you worked and the credit points were not applied, you may be owed a refund for past years.'),
-      source: { name: T('רשות המסים', 'Israel Tax Authority'), url: 'https://www.gov.il/he/departments/israel_tax_authority' }, verified: CHECKED,
+      source: { name: T('רשות המסים', 'Israel Tax Authority'), url: 'https://www.gov.il/BlobFolder/guide/guide-to-discharged-soldier/he/Guides_misim-alon-2026-toda-lahyal.pdf' }, verified: '2026-12-02',
       elig: { maybe: 'taxRefund' },
+      tags: {goals: ['job', 'money_order'], needs: ['money', 'rights'], nowStatus: ['work_full', 'work_part', 'work_preferred']},
       reason: T('ייתכן שמגיע לך אם עבדת ולא הגשת טופס 101', 'May apply if you worked without filing form 101') },
     { id: 'arnona', cat: 'housing', title: T('פטור מארנונה', 'Arnona exemption'),
-      desc: T('פטור מארנונה לחודשים הראשונים אחרי השחרור (עד כ-4 חודשים), על דירה בבעלות או בשכירות. מבקשים ברשות המקומית.', 'Arnona exemption for the first months after discharge (up to ~4 months), on an owned or rented home. Apply at your municipality.'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%A4%D7%98%D7%95%D7%A8_%D7%9E%D7%90%D7%A8%D7%A0%D7%95%D7%A0%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%91%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%97%D7%95%D7%91%D7%94_%D7%95%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D' }, verified: CHECKED,
+      desc: T('פטור מלא מארנונה על עד 70 מ"ר (90 מ"ר אם בדירה גרים 5 אנשים ומעלה), לעד 4 חודשים מיום השחרור — על דירה בבעלותך או ששכרת. מבקשים ברשות המקומית.', 'Full arnona exemption on up to 70 m² (90 m² if 5+ people live there), for up to 4 months from discharge — on a home you own or rent. Apply at the local authority.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%A4%D7%98%D7%95%D7%A8_%D7%9E%D7%90%D7%A8%D7%A0%D7%95%D7%A0%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%91%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%97%D7%95%D7%91%D7%94_%D7%95%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D' }, verified: '2026-12-02',
       elig: { maybe: 'arnona', living: ['rent', 'own'] },
+      tags: {goals: ['own_place'], needs: ['housing', 'money']},
       reason: T('כי יש לך דירה והשתחררת לאחרונה', 'Because you have a home and were recently discharged') },
     { id: 'public_transport_free', cat: 'transport', title: T('נסיעות חינם בתחבורה ציבורית', 'Free public transport'),
-      desc: T('נסיעות חינם בתחבורה הציבורית למשך 12 חודשים מהשחרור. מעדכנים את פרופיל הרב-קו.', 'Free public transport for 12 months from discharge. Update your Rav-Kav profile.'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%A0%D7%A1%D7%99%D7%A2%D7%94_%D7%97%D7%99%D7%A0%D7%9D_%D7%91%D7%AA%D7%97%D7%91%D7%95%D7%A8%D7%94_%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%AA_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D' }, verified: CHECKED,
+      desc: T('נסיעות חינם בכל התחבורה הציבורית במשך שנה מיום השחרור. מעדכנים ברב-קו ל"פרופיל משתחרר" ומתקפים כל נסיעה.', 'Free travel on all public transport for one year from discharge. Set the Rav-Kav to the "discharged" profile and validate every ride.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/PublicRights/Pages/transport.aspx' }, verified: '2026-12-02',
       elig: { withinYears: 1 },
+      tags: {needs: ['money'], goals: ['study', 'job']},
       reason: T('תקף ל-12 חודשים מהשחרור', 'Valid for 12 months from discharge') },
     { id: 'bituach_leumi_exemption', cat: 'health', title: T('פטור מדמי ביטוח לאומי', 'National Insurance exemption'),
-      desc: T('מי שעוד לא עובד פטור מתשלום דמי ביטוח לאומי בחודשים הראשונים אחרי השחרור.', 'If you are not yet working, you are exempt from National Insurance payments in the first months after discharge.'),
-      source: { name: T('ביטוח לאומי', 'Bituach Leumi'), url: 'https://www.btl.gov.il/Insurance/National%20Insurance/Pages/%D7%9E%D7%99%20%D7%A4%D7%98%D7%95%D7%A8%20%D7%9E%D7%AA%D7%A9%D7%9C%D7%95%D7%9D%20%D7%93%D7%9E%D7%99%20%D7%91%D7%99%D7%98%D7%95%D7%97%20%D7%9C%D7%90%D7%95%D7%9E%D7%99.aspx' }, verified: CHECKED,
+      desc: T('מי שעוד לא עובד פטור מתשלום דמי ביטוח לאומי ודמי ביטוח בריאות ב-2 החודשים הראשונים שאחרי סיום השירות (מאז 1.1.2015). אחרי זה חייבים בתשלום לפי החוק, ולכן כדאי לפנות לביטוח לאומי בתום החודשיים.', 'If you are not yet working, you are exempt from National Insurance and health-insurance contributions for the first 2 months after finishing service (since 1 Jan 2015). After that, payment is required by law, so contact National Insurance when the two months end.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/PublicRights/Pages/BtlPayments.aspx' }, verified: '2026-12-02',
       elig: { maybe: 'niExemption' },
+      tags: {goals: ['big_trip', 'rest'], needs: ['money', 'rights']},
       reason: T('כי עדיין אינך עובד, בחודשים הראשונים אחרי השחרור', 'Because you are not yet working, in the first months after discharge') },
     { id: 'unemployment', cat: 'work', title: T('דמי אבטלה', 'Unemployment benefit'),
       desc: T('מי שסיים שירות ומחפש עבודה עשוי להיות זכאי לדמי אבטלה דרך לשכת התעסוקה. יש כללים על תקופת אכשרה ועבודה מועדפת.', 'Those who finished service and are job-seeking may be eligible for unemployment via the Employment Service. Rules on qualifying period and preferred work apply.'),
-      source: { name: T('ביטוח לאומי', 'Bituach Leumi'), url: 'https://www.btl.gov.il/benefits/Unemployment/Pages/default.aspx' }, verified: CHECKED,
+      source: { name: T('ביטוח לאומי', 'Bituach Leumi'), url: 'https://www.btl.gov.il/benefits/Unemployment/Pages/default.aspx' }, verified: '2026-12-02',
       elig: { maybe: 'employmentServiceStep' },
+      tags: {goals: ['job', 'fast_money'], needs: ['money', 'job'], nowStatus: ['job_seeking', 'not_working', 'lost_job_reserve']},
       reason: T('כי סימנת חיפוש עבודה', 'Because you marked that you are job-seeking') },
     { id: 'preferred_work', cat: 'work', title: T('מענק עבודה מועדפת', 'Preferred-work grant'),
-      desc: T('מי שעובד 6 חודשים מלאים (כ-150 ימי עבודה) בענף מאושר, בתוך 24 חודשים מהשחרור, זכאי למענק. חלון התביעה עד 42 חודשים.', 'Working 6 full months (~150 workdays) in an approved sector, within 24 months of discharge, earns a grant. Claim window up to 42 months.'),
-      source: { name: T('ביטוח לאומי', 'Bituach Leumi'), url: 'https://www.btl.gov.il/benefits/Demobilized_Soldier/Pages/default.aspx' }, verified: CHECKED,
+      desc: T('מי שעבד 6 חודשים מלאים במשרה מלאה בעבודה נדרשת (מועדפת) — למשל תעשייה, בנייה, תחנות דלק, מלונות, חקלאות או טיפול באנשים עם מוגבלות — בשנתיים שאחרי השחרור, זכאי למענק. המענק המלא: 11,461 ₪ (מ-1.1.2026). מי שעבד פחות עשוי לקבל מענק חלקי.', 'Anyone who worked 6 full months full-time in required (preferred) work — e.g. industry, construction, petrol stations, hotels, agriculture or caring for people with disabilities — in the two years after discharge is entitled to a grant. Full grant: ₪11,461 (from 1 Jan 2026). Those who worked less may get a partial grant.'),
+      source: { name: T('ביטוח לאומי', 'Bituach Leumi'), url: 'https://www.btl.gov.il/benefits/Demobilized_Soldier/Pages/default.aspx' }, verified: '2026-12-02',
       elig: { serviceType: ['combat', 'support', 'other'], note: 'work' }, tool: 'total',
+      tags: {goals: ['fast_money', 'job'], needs: ['job'], nowStatus: ['work_preferred', 'job_seeking', 'not_working']},
       reason: T('בתנאי שתעבוד בענף מאושר — שווה לבדוק', 'If you work in an approved sector — worth checking') },
     { id: 'hatzdaa', cat: 'support', title: T('אבחון תעסוקתי והכוונה', 'Career assessment & guidance'),
-      desc: T('ליווי והכוונה תעסוקתית חינם למשוחררים, כולל אבחון ותוכנית אישית, דרך האגף ומרכזי הצעירים.', 'Free career guidance and assessment for discharged soldiers, including a personal plan, via the Fund and youth centers.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA }, verified: CHECKED,
+      desc: T('ייעוץ והכוונה אישיים בחינם ללימודים ולתעסוקה — אצל רכזי החיילים המשוחררים במרכזי הצעירים או אצל יועצי מחוזות האגף. אפשר כבר ב-3 החודשים האחרונים לפני השחרור.', 'Free personal guidance for studies and work — with discharged-soldier coordinators at youth centres or the Division\'s district advisers. Available from the last 3 months before discharge.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Consultation/Pages/default.aspx' }, verified: '2026-12-02',
       elig: { maybe: 'hatzdaa' },
+      tags: {needs: ['money']},
       reason: T('זמין בשנים הראשונות אחרי השחרור', 'Available in the first years after discharge') },
 
     // ---- studies: funding ----
     { id: 'mimadim', cat: 'study', title: T('ממדים ללימודים', 'Mimadim (Uniform to Studies)'),
-      desc: T('מכסה עד כ-85% משכר הלימוד בכל שנה, ובשנה האחרונה השלמה לכ-100%. ממאי 2026 אפשר לשלב עם מיל-GO.', 'Covers up to ~85% of tuition each year, topped up to ~100% in the final year. Since May 2026 combinable with Mil-GO.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/UniformToStudies.aspx' }, verified: CHECKED,
+      desc: T('מימון מלא בגובה שכר לימוד אוניברסיטאי ל-3 שנים (4 להנדסה): כל שנה החזר עד 85% ממה ששילמת, עד התקרה (תשפ"ז: 12,203 ₪, כלומר עד 10,372.55 ₪), והיתרה בסוף התואר. מגישים עד 5 שנים מהשחרור; הארכה ל-6 (בגרויות / מכינה / פסיכומטרי), 7 (קבע של שנה+) או 8 (שניהם). ממאי 2026 אפשר לשלב עם מיל-GO.', 'Full funding up to university tuition for 3 years (4 for engineering): each year up to 85% of what you paid, up to the cap (2026-27: ₪12,203, i.e. up to ₪10,372.55), the rest at the end of the degree. Apply within 5 years of discharge; extended to 6 (bagrut / mechina / psychometric), 7 (a year+ of career service) or 8 (both). Since May 2026 combinable with Mil-GO.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/UniformToStudies.aspx' }, verified: '2026-12-02',
       timing: T('פעם בשנה באזור האישי (תשפ"ז: 8.11.2026 – 31.8.2027)', 'Once a year in the personal area (2026-27: 8 Nov 2026 – 31 Aug 2027)'),
       elig: { maybe: 'mimadim', study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying', 'mechina']},
       reason: T('לוחמים עם תעודת כבוד-זהב, או תעודת כבוד וגם: בודדים, עולים, ערבים/דרוזים/צ\'רקסים או תשמ"ש. לא למסיימי שירות לאומי.', 'Combat soldiers with a gold honour certificate, or an honour certificate plus: lone soldiers, olim, Arab/Druze/Circassian or Tashmash. Not for national-service graduates.') },
     { id: 'milgo', cat: 'study', title: T('מיל-GO (המל"ג)', 'Mil-GO (CHE)'),
       desc: T('מלגה לפי מצב סוציו-אקונומי בארבע מדרגות: 5,000 / 7,500 / 10,000 / 12,480 ₪, לתואר ראשון ולמכינות.', 'Need-based grant in four tiers: 5,000 / 7,500 / 10,000 / 12,480 ₪, for a bachelor degree or mechina.'),
-      source: { name: T('המל"ג / משרד החינוך', 'CHE / Ministry of Education'), url: 'https://che.org.il/scholarships/milgo/' }, verified: CHECKED,
+      source: { name: T('המל"ג / משרד החינוך', 'CHE / Ministry of Education'), url: 'https://che.org.il/scholarships/milgo/' }, verified: '2026-12-02',
       elig: { study: true, needBased: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying', 'mechina']},
       reason: T('לפי מצב סוציו-אקונומי — שווה לבדוק בזמן הלימודים', 'By socio-economic status — worth checking if you study') },
 
     // ---- scholarships (migrated, verified 27 Nov) ----
     { id: 'yiud44', cat: 'scholarship', title: T('ייעוד 44, לומדים בפריפריה', 'Yiud 44, studying in the periphery'),
       desc: T('סיוע ללימודים במוסד שנמצא באזור עדיפות לאומית (לפי מיקום המוסד, לא מקום המגורים). בלי התנדבות.', 'Aid for studying at an institution in a national-priority area (by the institution\'s location, not where you live). No volunteering.'),
-      source: { name: T('כל זכות (מידע האגף)', 'Kol Zchut (Division info)'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/Perypheria44.aspx' }, verified: CHECKED,
+      source: { name: T('כל זכות (מידע האגף)', 'Kol Zchut (Division info)'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/Perypheria44.aspx' }, verified: '2026-12-02',
       elig: { study: true, localityDependent: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('אם המוסד שבו תלמד נמצא באזור עדיפות — שווה לבדוק', 'If your institution is in a priority area — worth checking') },
     { id: 'yiud45', cat: 'scholarship', title: T('ייעוד 45, תושבי פריפריה', 'Yiud 45, periphery residents'),
-      desc: T('סיוע במימון שנה א\' לתואר למי שגר באזור סיוע.', 'Help funding the first year of a degree for those living in a support area.'),
-      source: { name: T('כל זכות (מידע האגף)', 'Kol Zchut (Division info)'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%99%D7%9E%D7%95%D7%9F_%D7%95%D7%A1%D7%99%D7%95%D7%A2_%D7%91%D7%9C%D7%99%D7%9E%D7%95%D7%93%D7%99%D7%9D' }, verified: CHECKED,
+      desc: T('מימון מלא של שנת הלימודים הראשונה לתואר ראשון, לפי שכר הלימוד האוניברסיטאי — עד 12,017 ₪ (תשפ"ו) — למי שגר באזור עדיפות לאומית לפי רשימת היישובים של האגף. הכסף מועבר לחשבון הפיקדון.', 'Full funding of the first year of a bachelor degree at the university tuition rate — up to ₪12,017 (2025-26) — for residents of a national-priority area per the Division\'s list of localities. The money goes into the deposit account.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/Perypheria45.aspx' }, verified: '2026-12-02',
+      timing: T('תשפ"ו: ההרשמה נסגרה ב-31.10.2026; מסמכים עד 31.1.2027', '2025-26: registration closed 31 Oct 2026; documents by 31 Jan 2027'),
       elig: { periphery: true, study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('כי סימנת שאתה גר באזור עדיפות לאומית', 'Because you marked that you live in a national-priority area') },
     { id: 'yiud46', cat: 'scholarship', title: T('ייעוד 46, בוגרי מכינה מהפריפריה', 'Yiud 46, mechina graduates from the periphery'),
-      desc: T('עד 50% משכר הלימוד (מקסימום כ-6,008.5 ₪ בתשפ"ו) לשלוש שנים, נכנס לפיקדון. דורש מכינה במימון האגף וכתובת באזור עדיפות 5 מתוך 6 השנים שלפני הלימודים.', 'Up to 50% of tuition (max ~6,008.5₪ in 5786) for three years, into the deposit. Needs a fund-funded mechina and a priority-area address for 5 of the 6 years before studies.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/Perypheria46.aspx' }, verified: CHECKED,
+      desc: T('עד 50% משכר הלימוד (מקסימום כ-6,008.5 ₪ בתשפ"ו) לשלוש שנים, נכנס לפיקדון. דורש מכינה במימון הקרן וכתובת באזור עדיפות 5 מתוך 6 השנים שלפני הלימודים.', 'Up to 50% of tuition (max ~6,008.5₪ in 5786) for three years, into the deposit. Needs a fund-funded mechina and a priority-area address for 5 of the 6 years before studies.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/Perypheria46.aspx' }, verified: '2026-12-02',
       elig: { periphery: true, study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לבוגרי מכינה מאזור עדיפות — אם זה המצב אצלך, שווה לבדוק', 'For mechina graduates from a priority area — if that\'s you, worth checking') },
     { id: 'impact', cat: 'scholarship', title: T('IMPACT! (ידידי צה"ל)', 'IMPACT! (FIDF)'),
       desc: T('מלגה לכל שנת לימוד ועוד ליווי, עם כ-130 שעות התנדבות בשנה.', 'A scholarship for each study year plus mentoring, with ~130 volunteer hours a year.'),
       source: { name: 'FIDF IMPACT!', url: 'https://fidfimpact.org/%D7%90%D7%95%D7%93%D7%95%D7%AA/' }, verified: CHECKED,
       timing: T('בדרך כלל 1 במרץ – 31 במאי', 'Usually 1 March – 31 May'),
       elig: { maybe: 'impact', serviceType: ['combat', 'support'], study: true, needBased: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('ללוחמים ותומכי לחימה לפי מצב סוציו-אקונומי', 'For combat and combat-support by socio-economic need') },
     { id: 'heseg', cat: 'scholarship', title: T('קרן הישג (HESEG)', 'HESEG Foundation'),
-      desc: T('מלגת שכר לימוד וקיום לאורך כל התואר.', 'Tuition and living support for the whole degree.'),
+      desc: T('מימון שכר לימוד ודמי קיום של 2,000 ₪ לחודש לאורך התואר הראשון, תמורת 130–150 שעות התנדבות בשנה. לבודדים (לא בני שליחים) שהוכרו לפחות מחצית השירות, שמתחילים תואר מלא במוסד מל"ג (לא האו"פ, לא מכינה ולא הנדסאים) תוך שנתיים מהשחרור. הגשה מרץ–יוני (סבב 2026 נסגר 30.6.26).', 'Tuition funding plus a ₪2,000 monthly living stipend for the whole BA, in return for 130–150 volunteer hours a year. For lone soldiers (not children of emissaries) recognised for at least half their service, starting a full BA at a CHE institution (not the Open University, mechina or practical engineering) within 2 years of discharge. Applications March–June (2026 round closed 30 Jun 2026).'),
       source: { name: T('קרן הישג', 'HESEG'), url: 'https://www.heseg.com' }, verified: CHECKED,
       timing: T('בדרך כלל 1 במרץ – סוף יוני', 'Usually 1 March – end of June'),
-      elig: { groups: ['lone'], study: true, withinYears: 2 },
+      elig: { groups: ['lone'], study: true, needsCheck: 'window' },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לחיילים בודדים, בדרך כלל עד שנתיים מהשחרור', 'For lone soldiers, usually within 2 years of discharge') },
     { id: 'degree_credit_points', cat: 'tax', title: T('נקודות זיכוי במס אחרי תואר', 'Tax credit points after a degree'),
       desc: T('מי שסיים תואר ראשון בישראל זכאי לנקודות זיכוי ממס הכנסה בשנים שאחרי סיום הלימודים (תעודת מקצוע כמו הנדסאי מזכה גם היא — בוחרים אחת). מבקשים דרך טופס 101 אצל המעסיק או טופס 119.', 'Finishing a bachelor\'s degree in Israel gives income-tax credit points in the years after you finish (a vocational certificate like practical engineer also qualifies — you pick one). Claim via Form 101 at work or Form 119.'),
       source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/נקודות_זיכוי_ממס_הכנסה_בגין_תואר_ראשון' }, verified: '2026-12-01',
       elig: { study: true }, tool: 'taxcalc',
+      tags: {goals: ['study', 'job'], needs: ['money', 'rights'], nowStatus: ['studying', 'work_full', 'work_part']},
       reason: T('למי שלומד לתואר — כסף ששווה לזכור כשמתחילים לעבוד', 'If you\'re studying for a degree — money to remember once you start working') },
     { id: 'dira_behanaha', cat: 'housing', title: T('דירה בהנחה (משרד הבינוי)', 'Discounted-apartment program (Ministry of Construction)'),
       desc: T('הגרלות לדירות במחיר מופחת למי שאין לו דירה — במסלולים מחיר למשתכן, מחיר מטרה, מחיר מופחת ודירה להשכיר. רוכשים בפריפריה עשויים לקבל גם מענק, ומשרתי מילואים פעילים קיבלו עדיפות בהגרלות האחרונות.', 'Lotteries for reduced-price apartments for people without a home — buyer-price, target-price, reduced-price and rent tracks. Periphery buyers may also get a grant, and active reservists were given priority in recent lotteries.'),
       source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%97%D7%99%D7%A8_%D7%9E%D7%98%D7%A8%D7%94' }, verified: '2026-12-01',
       elig: { localityDependent: true },
+      tags: {goals: ['own_place', 'marriage'], needs: ['housing', 'money']},
       reason: T('אם דירה משלך על הפרק — שווה להירשם להגרלות', 'If you\'re thinking about your own place — worth registering for the lotteries') },
     { id: 'reservist_land_discount', cat: 'housing', title: T('הנחה למילואימניקים ברכישת קרקע', 'Land-purchase discount for reservists'),
-      desc: T('חיילי מילואים זכאים להנחה חד־פעמית ברכישת קרקע למגורים מרשות מקרקעי ישראל, בהתאם לתנאים (לפי כל זכות — עד 150,000 ₪).', 'Reservists are entitled to a one-time discount when buying residential land from the Israel Land Authority, subject to conditions (per Kol Zchut — up to ₪150,000).'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/הנחה_לחייל_מילואים_ברכישת_קרקע_למגורים' }, verified: '2026-12-01',
+      desc: T('חיילי מילואים זכאים להנחה חד־פעמית ברכישת קרקע למגורים מרשות מקרקעי ישראל, בהתאם לתנאים (לפי כל זכות — עד 150,000 ₪). ההנחה: עד 100,000 ₪ (משרת מילואים פעיל) או עד 150,000 ₪ (מערך הלוחם), לא כולל מע"מ, פעם אחת.', 'Reservists are entitled to a one-time discount when buying residential land from the Israel Land Authority, subject to conditions (per Kol Zchut — up to ₪150,000). Discount: up to ₪100,000 (active reservist) or ₪150,000 (combat), excluding VAT, once.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/הנחה_לחייל_מילואים_ברכישת_קרקע_למגורים' }, verified: '2026-12-02',
       elig: { reservist: true },
+      tags: {goals: ['own_place', 'marriage'], needs: ['housing', 'money']},
       reason: T('למשרתי מילואים ששוקלים לבנות או לקנות — הנחה משמעותית', 'If you serve in the reserves and are thinking of building or buying — a significant discount') },
     { id: 'gov_student_loan', cat: 'study', title: T('הלוואות ממשלתיות לסטודנטים', 'Government student loans'),
       desc: T('משרד החינוך מעמיד הלוואות ללימודים אקדמיים בתנאים נוחים, חלקן עם מרכיב מענק. מגישים אונליין.', 'The Ministry of Education offers favorable student loans for academic studies, some with a grant component. Apply online.'),
       source: { name: T('משרד החינוך', 'Ministry of Education'), url: 'https://students.education.gov.il/towards-academic-studies/loan' }, verified: '2026-12-01',
       elig: { study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying', 'mechina']},
       reason: T('למי שלומד וצריך מימון נוח — מסלול ממשלתי', 'If you\'re studying and need affordable funding — a government track') },
     { id: 'keren_or', cat: 'scholarship', title: T('קרן אור', 'Keren Or'),
       desc: T('תוכנית ללימודי תואר ראשון לצעירים מרקע כלכלי וחברתי קשה, כולל ליווי ומלגה. לרוב דור ראשון להשכלה גבוהה.', 'A first-degree program for young people from a difficult economic and social background, with mentoring and a scholarship. Usually first-generation to higher education.'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: null,
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: '2026-12-02',
       elig: { needBased: true, study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לדור ראשון להשכלה מרקע קשה — ליווי ומלגה', 'If you\'re first-gen to higher education from a hard background — mentoring and a scholarship') },
     { id: 'ogen', cat: 'money', title: T('עוגן — אשראי חברתי וליווי פיננסי', 'Ogen — social credit & financial coaching'),
       desc: T('קבוצה פיננסית־חברתית ללא כוונת רווח שמנגישה הלוואות בתנאים הוגנים (כולל ללא ריבית) וליווי פיננסי ליחידים, משקי בית ועסקים קטנים — גם למי שהבנקים מסרבים לו.', 'A nonprofit financial-social group providing fair-terms loans (including interest-free) and financial coaching to individuals, households and small businesses — including people banks turn away.'),
       source: { name: T('קבוצת עוגן', 'Ogen Group'), url: 'https://www.ogen.org' }, verified: '2026-12-01',
       elig: { everyone: true }, tool: 'budgetplan',
+      tags: {goals: ['money_order'], needs: ['money']},
       reason: T('אם צריך הלוואה הוגנת או ליווי כספי — חלופה לבנקים', 'If you need a fair loan or money coaching — an alternative to the banks') },
     { id: 'psifas', cat: 'course', title: T('קרן פסיפס ישראלי', 'Psifas Israeli Foundation'),
       desc: T('סיוע לרכישת מקצוע לצורך פרנסה — מימון הכשרות וקורסים מקצועיים לאנשים במצוקה כלכלית.', 'Help acquiring a profession for a livelihood — funding vocational training and courses for people in financial hardship.'),
       source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: null,
       elig: { needBased: true },
+      tags: {goals: ['job', 'study'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training'], fields: ['design_media']},
       reason: T('למי שרוצה מקצוע ויש קושי כלכלי — שווה לבדוק', 'If you want a vocation and money is tight — worth checking') },
     { id: 'jewish_agency_sch', cat: 'scholarship', title: T('מלגות הסוכנות היהודית', 'Jewish Agency scholarships'),
       desc: T('יחידת המלגות של הסוכנות היהודית מסייעת לעולים, ללומדים מהפריפריה החברתית־כלכלית, לבוגרי כפרי עליית הנוער ועוד.', 'The Jewish Agency scholarship unit helps new immigrants, students from the socio-economic periphery, Youth Aliyah village graduates and more.'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: null,
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: '2026-12-02',
       elig: { needBased: true, study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לעולים ולסטודנטים מהפריפריה — מסלול נוסף', 'If you\'re an immigrant or from the periphery and studying — another track') },
     { id: 'yedidut_toronto', cat: 'scholarship', title: T('ידידות טורונטו — מלגות לחרדים', 'Yedidut Toronto — Haredi scholarships'),
       desc: T('עמותה המסייעת במלגות לסטודנטים חרדים, כדי להרחיב השכלה ותעסוקה בחברה החרדית. חלק מקואליציית קרן קציר.', 'A nonprofit helping with scholarships for Haredi students, to broaden education and employment in the Haredi community. Part of the Katzir coalition.'),
       source: { name: T('ידידות טורונטו / כל זכות', 'Yedidut Toronto / Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: null,
       elig: { groups: ['haredi'], study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לסטודנטים מהציבור החרדי — עוד מקור מלגות', 'If you\'re Haredi and studying — another scholarship source') },
     { id: 'pais_scholarships', cat: 'scholarship', title: T('מלגות מפעל הפיס להשכלה גבוהה', 'Mifal HaPais higher-education scholarships'),
       desc: T('מלגות שכר לימוד לסטודנטים, לרוב בשיטת matching עם ארגוני מלגות ורשויות, בדרך כלל בתמורה להתנדבות בקהילה. מתפרסמות דרך המוסד והארגונים השותפים.', 'Tuition scholarships for students, usually matched with scholarship organizations and municipalities, generally in return for community volunteering. Published through your institution and partner organizations.'),
       source: { name: T('מפעל הפיס – אתר המלגות', 'Mifal HaPais scholarships site'), url: '' }, verified: null,   // link failed TLS in the 1 Dec check — hidden until a working page is confirmed
       elig: { study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לסטודנטים — אחת מתוכניות המלגות הגדולות בארץ', 'If you\'re studying — one of the country\'s largest scholarship programs') },
     { id: 'gruss', cat: 'scholarship', title: T('קרן גרוס', 'Gruss Foundation'),
-      desc: T('עד 10,000 ₪, מהשנה השנייה, אם מומשו לפחות 6,000 ₪ מהפיקדון ואין מימון ממשלתי/ממדים. לפחות 12 שעות לימוד בשבוע, עד 5 שנים מהשחרור.', 'Up to 10,000₪, from the second year, if at least 6,000₪ of the deposit was redeemed and you get no government/Mimadim funding. 12+ study hours a week, within 5 years.'),
-      source: { name: T('קרן גרוס', 'Gruss Foundation'), url: 'https://www.gruss.org.il' }, verified: CHECKED,
-      elig: { groups: ['lone', 'oleh', 'minority', 'ethiopian', 'haredi'], study: true, withinYears: 5 },
+      desc: T('עד 10,000 ₪ (לפי אורך השירות והתוכנית), למשוחררים עד 5 שנים מסיום שירות החובה ששירתו לפחות שנה, לומדים לפחות 12 שעות בשבוע (כולל הכשרה מקצועית) ולימודיהם לא ממומנים בגוף אחר (ממדים, אימפקט, מפעל הפיס ועוד). מימוש חלק מהפיקדון לפי התוכנית; מהשנה השנייה — אם מומשו לפחות 6,000 ₪. אוכלוסיות היעד בתשפ"ז: פריפריה גאוגרפית, חיילים בודדים, יוצאי אתיופיה, חרדים ובני מיעוטים. לא למכינות ולא להנדסאים שנה א+ב.', 'Up to ₪10,000 (by service length and track), for those discharged up to 5 years ago who served at least a year, study 12+ hours a week (incl. vocational training) and have no other funding (Mimadim, Impact, Mifal HaPais etc.). Part of the deposit must be used per track; from year 2 — at least ₪6,000. Tashpaz target groups: geographic periphery, lone soldiers, Ethiopian-Israelis, Haredim and minorities. Not for mechina or practical-engineering years 1–2.'),
+      source: { name: T('קרן גרוס', 'Gruss Foundation'), url: 'https://www.gruss.org.il/blank' }, verified: '2026-12-02',
+      timing: T('תשפ"ז: 15.9.26–15.12.26; תשובות עד 1.4.27', '2026-27: 15 Sep – 15 Dec 2026; answers by 1 Apr 2027'),
+      elig: { study: true, withinYears: 5, anyOf: [{periphery: true}, {groups: ['lone', 'ethiopian', 'haredi', 'minority']}] },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לבודדים, פריפריה, יוצאי אתיופיה, חרדים ובני מיעוטים', 'For lone soldiers, periphery, Ethiopian-Israelis, Haredim and minorities') },
     { id: 'mashpiim', cat: 'scholarship', title: T('משפיעים בלימודים (קרן רוטשילד)', 'Mashpi\'im BaLimudim (Rothschild)'),
-      desc: T('מלגת קיום בנוסף למימון שכר הלימוד (12,000 ₪ בתשפ"ז).', 'A living stipend on top of tuition funding (12,000 ₪ in 5787, 2026–27).'),
-      source: { name: T('קרן רוטשילד, יחד למען החייל, האגף', 'Rothschild Foundation, Yachad, the Division'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/mashpim.aspx' }, verified: CHECKED,
+      desc: T('מלגת קיום בנוסף למימון שכר הלימוד (12,000 ₪ בתשפ"ו). בנוסף: מי שיבצע ב-2027 60 ימי מילואים ומעלה ביחידה בייעוד קדמי יקבל מענק נוסף של 6,000 ₪, בינואר 2028.', 'A living stipend on top of tuition funding (12,000₪ in 5786). Also: anyone who does 60+ reserve days in 2027 in a forward-designated unit gets an extra ₪6,000, paid in January 2028.'),
+      source: { name: T('קרן רוטשילד, יחד למען החייל, האגף', 'Rothschild Foundation, Yachad, the Fund'), url: HACHVANA + 'MainEducation/HachvanaScholarship/Pages/mashpim.aspx' }, verified: '2026-12-02',
       timing: T('3.11.2026 – 31.12.2026', '3 Nov – 31 Dec 2026'),
       elig: { maybe: 'mashpiim', study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('ללוחמים ותומכי לחימה עם תעודת הצטיינות, ואוכלוסיות מיוחדות', 'For combat/support with an honour badge, and special populations') },
     { id: 'atidim', cat: 'scholarship', title: T('עתידים לתעשייה ולהייטק', 'Atidim for Industry & High-Tech'),
       desc: T('למתחילים שנה א\' בהנדסה, מדעי המחשב והמדעים המדויקים, עם שילוב בתעשייה.', 'For first-year students in engineering, CS and exact sciences, with a path into industry.'),
       source: { name: T('עמותת עתידים', 'Atidim'), url: 'https://atidim.org/program/taasya/' }, verified: CHECKED,
-      elig: { periphery: true, study: true },
+      elig: { study: true, needsCheck: 'social' },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying'], fields: ['engineering', 'tech_cs']},
       reason: T('לפריפריה חברתית/גיאוגרפית, עדיפות לבודדים ומשוחררים', 'For the social/geographic periphery, priority to lone and discharged soldiers') },
     { id: 'heznek', cat: 'scholarship', title: T('הזנק לאקדמיה', 'Hazanek LaAkademya'),
       desc: T('שנים א\' ו-ב\' בלבד (חוץ מרפואה), במוסדות מוכרים, לפריפריה חברתית/גיאוגרפית, אוכלוסיות מגוונות, נפגעי מלחמה ומפונים.', 'First and second year only (except medicine), at recognized institutions, for the social/geographic periphery, diverse populations, war-affected and evacuees.'),
       source: { name: T('עמותת הזנק לעתיד', 'Hazanek LeAtid'), url: 'https://heznek.org/' }, verified: CHECKED,
       timing: T('1.6.2026 – 31.12.2026', '1 Jun – 31 Dec 2026'),
       elig: { periphery: true, study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לפריפריה ולאוכלוסיות מגוונות בשנים א\'–ב\'', 'For the periphery and diverse populations in years 1–2') },
     { id: 'institution_sch', cat: 'scholarship', title: T('מלגות מוסד הלימודים', 'Your institution\'s scholarships'),
       desc: T('בכל אוניברסיטה ומכללה יש מלגות למשוחררים וללוחמים. שואלים בדיקנאט הסטודנטים.', 'Every university and college has scholarships for discharged and combat soldiers. Ask the Dean of Students.'),
       source: { name: '', url: '' }, verified: CHECKED,
       elig: { study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('כמעט בכל מוסד יש מלגה למשוחררים — תמיד שווה לשאול', 'Almost every institution has one for discharged soldiers — always worth asking') },
 
     // ---- courses / training ----
     { id: 'division_courses', cat: 'course', title: T('קורסים מקצועיים של האגף', 'The Fund\'s professional courses'),
       desc: T('האגף ועמותות מפעילים קורסים מקצועיים בהנחה או בחינם למשוחררים — טכנולוגיה, מקצועות טכניים, שיווק ועוד. אפשר גם לממן הכשרה מהפיקדון.', 'The Fund and NGOs run discounted or free professional courses for discharged soldiers — tech, trades, marketing and more. Training can also be funded from the deposit.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA }, verified: CHECKED,
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/default.aspx' }, verified: '2026-12-02',
       elig: { everyone: true },
+      tags: {goals: ['job', 'unsure'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training']},
       reason: T('פתוח לכל משוחרר שרוצה להכשיר את עצמו', 'Open to any discharged soldier who wants to train') },
     { id: 'psychometric_prep', cat: 'course', title: T('מימון הכנה לפסיכומטרי', 'Funded psychometric prep'),
-      desc: T('אפשר לממן קורס הכנה לפסיכומטרי מהפיקדון האישי.', 'A psychometric prep course can be funded from your personal deposit.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA }, verified: CHECKED,
+      desc: T('אפשר לממן קורס הכנה לפסיכומטרי מהפיקדון האישי — רק במכונים המוכרים למימוש הפיקדון.', 'A psychometric prep course can be funded from your personal deposit — only at institutes recognised for deposit use.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/TwelveYearsStudies/Pages/course.aspx' }, verified: '2026-12-02',
       elig: { everyone: true, study: true }, tool: 'psychometric',
+      tags: {goals: ['bagrut_psy', 'study'], needs: ['direction'], nowStatus: []},
       reason: T('ממומן מהפיקדון — אם לימודים על הפרק', 'Funded from the deposit — if you\'re aiming for studies') },
 
     // ---- lone soldier / local ----
     { id: 'lone_extra', cat: 'housing', title: T('זכויות חייל בודד אחרי השחרור', 'Lone-soldier post-discharge rights'),
       desc: T('לחיילים בודדים יש זכויות מורחבות גם אחרי השחרור — סיוע בדיור ובשכירות, ליווי, וחלון זמן ארוך יותר למימוש זכויות.', 'Lone soldiers have extended rights after discharge — housing and rent assistance, guidance, and a longer window to use benefits.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA }, verified: CHECKED,
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/SingleSolders/Pages/default.aspx' }, verified: '2026-12-02',
       elig: { groups: ['lone'] },
+      tags: {goals: ['own_place'], needs: ['housing', 'lonely', 'money']},
       reason: T('כי סימנת שהיית חייל בודד', 'Because you marked that you were a lone soldier') },
     { id: 'lone_rent', cat: 'housing', title: T('סיוע בשכר דירה לחייל בודד', 'Rent assistance for lone soldiers'),
-      desc: T('חיילים בודדים משוחררים ששוכרים דירה: עד 1,200 ₪ לחודש למשך 12 חודשים (עד 14,400 ₪), מנובמבר 2026, בשני תשלומים של עד 7,200 ₪. מגישים באזור האישי באתר האגף.', 'Discharged lone soldiers who rent: up to 1,200 ₪ a month for 12 months (up to 14,400 ₪), from November 2026, in two payments of up to 7,200 ₪. Apply in the personal area on the Division\'s site.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/SingleSolders/Pages/Rent.aspx' }, verified: CHECKED,
+      desc: T('חיילים בודדים משוחררים ששוכרים דירה זכאים בשנה הראשונה אחרי השחרור לסיוע של עד 1,200 ₪ לחודש (מנובמבר 2026), לעד 12 חודשים — על שכר הדירה בלבד. על חוזים שכוללים יולי 2026 ואילך משולמת השלמה רטרואקטיבית באופן אוטומטי.', 'Discharged lone soldiers who rent get up to ₪1,200 a month (from November 2026) for up to 12 months in the first year after discharge — for rent only. For contracts covering July 2026 onwards, a retroactive top-up is paid automatically.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/SingleSolders/Pages/Rent.aspx' }, verified: '2026-12-02',
       elig: { maybe: 'loneRent' },
+      tags: {goals: ['own_place'], needs: ['housing', 'money']},
       reason: T('כי סימנת שירות כבודד/ה ודירה בשכירות', 'Because you are a lone soldier who rents') },
     { id: 'municipal', cat: 'local', title: T('הטבות העירייה ומרכז הצעירים', 'Municipality & youth-center benefits'),
       desc: T('הרבה רשויות מקומיות נותנות לצעירים תושבי המקום מלגות, הנחות וקורסים. מרכז הצעירים עוזר להגיש ולמצוא מה שמגיע במקום מגוריך.', 'Many local authorities give young residents scholarships, discounts and courses. The youth center helps you apply and find what\'s available where you live.'),
       source: { name: '', url: '' }, verified: CHECKED,
       elig: { everyone: true, localityDependent: true }, tool: 'contacts',
+      tags: {needs: ['money', 'direction']},
       reason: T('תלוי ביישוב שלך — מרכז הצעירים המקומי יודע מה יש', 'Depends on your locality — your local youth center knows what\'s there') },
 
     // ---- expansion (researched + sourced, Dec 2026) ----
     { id: 'handsai_funding', cat: 'study', title: T('מימון לימודי הנדסאי / טכנאי', 'Funding for practical-engineer / technician studies'),
-      desc: T('האגף מממן 90% משכר הלימוד בלימודי הנדסאים וטכנאים, במכללות שמה"ט מכיר ולפי הקריטריונים שלו – לחיילים משוחררים ולמסיימי שירות לאומי-אזרחי עד 5 שנים מסיום השירות (בודדים ומשרתי מילואים פעילים: עד 10). את היתרה אפשר לממן מהפיקדון.', 'The Division funds 90% of tuition for practical-engineer and technician studies at MAHAT-recognised colleges, by its criteria – for discharged soldiers and national-service graduates up to 5 years from the end of service (lone soldiers and active reservists: up to 10). The rest can come from the deposit.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx' }, verified: CHECKED,
+      desc: T('האגף מממן 90% משכר הלימוד שקבע מה"ט ללימודי טכנאים והנדסאים במכללות טכנולוגיות מוכרות, פעם אחת לכל שנת לימוד. את היתרה אפשר לממן מהפיקדון.', 'The Division funds 90% of the tuition set by MAHAT for technician and practical-engineer studies at recognised technological colleges, once per study year. The rest can be paid from the deposit.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/PracticalEngineer/Pages/PracticalEngScholarship.aspx' }, verified: '2026-12-02',
       elig: { everyone: true, study: true }, tool: 'studypaths',
+      tags: {goals: ['study', 'job'], needs: ['money'], nowStatus: ['studying', 'mechina'], fields: ['engineering', 'tech_cs', 'trades']},
       reason: T('פתוח לכל משוחרר שלומד הנדסאי/טכנאי', 'Open to any discharged soldier studying practical engineering/technician') },
     { id: 'mechina_funding', cat: 'study', title: T('מימון מכינה קדם-אקדמית', 'Pre-academic mechina funding'),
       desc: T('סיוע במימון לימודים במכינה קדם-אקדמית לחיילים משוחררים ולמסיימי שירות לאומי-אזרחי.', 'Help funding pre-academic mechina studies for discharged soldiers and national-service graduates.'),
-      source: { name: T('האגף לחיילים משוחררים / כל זכות', 'The Division / Kol Zchut'), url: HACHVANA }, verified: CHECKED,
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/TwelveYearsStudies/Pages/PreAcademic.aspx' }, verified: '2026-12-02',
       elig: { everyone: true, study: true }, tool: 'studypaths',
+      tags: {goals: ['bagrut_psy', 'study'], needs: ['money'], nowStatus: ['mechina']},
       reason: T('למי שצריך מכינה לפני תואר', 'For those who need a mechina before a degree') },
     { id: 'psychometric_lone', cat: 'course', title: T('החזר קורס פסיכומטרי לחייל בודד', 'Psychometric-course refund for lone soldiers'),
       desc: T('החזר של עד 1,500 ₪ עבור קורס הכנה לפסיכומטרי במכון מוכר על ידי משרד הביטחון. עד 5 שנים מסיום שירות חובה, דרך האזור האישי.', 'A refund of up to 1,500₪ for a psychometric prep course at a Defense-Ministry-recognized institute. Within 5 years of mandatory service, via the personal area.'),
-      source: { name: T('כל זכות / האגף', 'Kol Zchut / the Division'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%99%D7%9E%D7%95%D7%9F_%D7%A7%D7%95%D7%A8%D7%A1_%D7%94%D7%9B%D7%A0%D7%94_%D7%9C%D7%9E%D7%91%D7%97%D7%9F_%D7%94%D7%A4%D7%A1%D7%99%D7%9B%D7%95%D7%9E%D7%98%D7%A8%D7%99_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D' }, verified: CHECKED,
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/SingleSolders/Pages/PsichometriCourse.aspx' }, verified: '2026-12-02',
       elig: { groups: ['lone'], withinYears: 5 }, tool: 'psychometric',
+      tags: {goals: ['bagrut_psy', 'study'], needs: ['job', 'direction'], nowStatus: []},
       reason: T('כי היית חייל בודד — החזר עד 1,500 ₪, עד 5 שנים מהשחרור', 'Because you were a lone soldier — up to 1,500₪, within 5 years of discharge') },
     { id: 'hitech_training', cat: 'course', title: T('הכשרות הייטק בסבסוד האגף', 'Subsidized hi-tech training'),
       desc: T('האגף מסבסד הכשרות למגוון תפקידים בהייטק, כמסלול כניסה מהיר לתעשייה.', 'The Fund subsidizes training for a range of hi-tech roles, as a fast route into the industry.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA }, verified: CHECKED,
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/HighTech/Pages/default.aspx' }, verified: '2026-12-02',
       elig: { everyone: true },
+      tags: {goals: ['job'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training'], fields: ['tech_cs']},
       reason: T('פתוח למשוחררים שמכוונים להייטק', 'Open to discharged soldiers aiming for hi-tech') },
     { id: 'behatzdaa_club', cat: 'local', title: T('מועדון "בהצדעה" וכרטיס הטבות', 'BeHatzda\'a benefits club & card'),
       desc: T('מועדון הטבות חינמי (דרך כרטיס אשראי max ייעודי, ללא דמי כרטיס) עם הנחות בתרבות, פנאי, תיירות, צרכנות ושירותים פיננסיים. החברות ללא תשלום, והזכאות נמשכת עד 3 שנים מהשחרור.', 'A free benefits club (via a dedicated max credit card, no card fees) with discounts in culture, leisure, tourism, consumer and financial services. Free membership, eligibility for up to 3 years from discharge.'),
-      source: { name: T('האגף לחיילים משוחררים / כל זכות', 'The Division / Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F_%D7%91%D7%94%D7%A6%D7%93%D7%A2%D7%94' }, verified: CHECKED,
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Pages/hazdaaClub.aspx' }, verified: '2026-12-02',
       elig: { withinYears: 3 },
+      tags: {needs: ['money'], goals: ['rest']},
       reason: T('למשתחררים בכבוד, עד 3 שנים מהשחרור', 'For honorably discharged, up to 3 years from discharge') },
     { id: 'housing_ministry_rent', cat: 'housing', title: T('סיוע שכר דירה ממשרד הבינוי', 'Rent assistance from the Ministry of Construction'),
       desc: T('משרד הבינוי והשיכון נותן סיוע בשכר דירה ליחידים מעוטי הכנסה (עד כ-95% משכר הדירה, בכפוף לתנאים ולקריטריונים ליישוב). חיילים בודדים ועולים עשויים לקבל תוספת.', 'The Ministry of Construction gives rent assistance to low-income singles (up to ~95% of the rent, subject to conditions and per-locality criteria). Lone soldiers and new immigrants may get an addition.'),
       source: { name: T('משרד הבינוי / כל זכות', 'Ministry of Construction / Kol Zchut'), url: 'https://www.gov.il/he/service/rental_assistance_for_singles' }, verified: CHECKED,
       elig: { needBased: true, living: ['rent'] },
+      tags: {goals: ['own_place'], needs: ['housing', 'money']},
       reason: T('לשוכרי דירה בעלי הכנסה נמוכה — שווה לבדוק', 'If you rent and are low-income — worth checking') },
     { id: 'security_discounts', cat: 'local', title: T('הנחות לכוחות הביטחון', 'Security-forces discounts'),
       desc: T('עסקים רבים (תרבות, פנאי, ספורט, מסעדות, אטרקציות) מציעים הנחות למשרתים ומשוחררים. מחפשים "הטבה לכוחות הביטחון" או דרך מועדון בהצדעה.', 'Many businesses (culture, leisure, sport, restaurants, attractions) offer discounts for serving and discharged soldiers. Look for "security-forces benefit" or go through the BeHatzda\'a club.'),
       source: { name: T('בהצדעה / כל זכות', 'BeHatzda\'a / Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%95%D7%A2%D7%93%D7%95%D7%9F_%D7%91%D7%94%D7%A6%D7%93%D7%A2%D7%94' }, verified: CHECKED,
       elig: { reservist: true },
+      tags: {needs: ['money']},
       reason: T('הנחות רחבות שזמינות למשוחררים ברחבי הארץ', 'Broad discounts available to discharged soldiers nationwide') },
     { id: 'perach', cat: 'scholarship', title: T('מלגת פר"ח', 'Perach scholarship'),
       desc: T('מלגה בשווי של כ-7,000–10,000 ₪ תמורת חונכות לימודית או רגשית לילדים ובני נוער. לא תלויה בסוג השירות.', 'A scholarship of about 7,000–10,000₪ in exchange for academic or emotional mentoring of children and youth. Not tied to service type.'),
       source: { name: T('פרויקט פר"ח', 'Perach Project'), url: 'https://www.perach.org.il' }, verified: CHECKED,
       elig: { study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('פתוח לסטודנטים שמוכנים לחנוך — לא תלוי בסוג השירות', 'Open to students willing to mentor — not tied to service type') },
     { id: 'tene', cat: 'scholarship', title: T('מלגת טנא (מל"ג / אלומה)', 'Tene scholarship (CHE / Aluma)'),
       desc: T('סיוע כלכלי לסטודנטים בוגרי החינוך החרדי, מיסודה של המל"ג ובהפעלת עמותת אלומה.', 'Financial aid for students who are graduates of Haredi education, founded by the CHE and run by the Aluma NGO.'),
       source: { name: T('מל"ג / עמותת אלומה', 'CHE / Aluma'), url: 'https://www.aluma.org.il' }, verified: CHECKED,
       elig: { groups: ['haredi'], study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לבוגרי החינוך החרדי', 'For graduates of Haredi education') },
     { id: 'reservist_job_return', cat: 'work', title: T('חוק החזרה לעבודה (מילואים)', 'Return-to-work law (reserves)'),
-      desc: T('חוק חיילים משוחררים (החזרה לעבודה) מגן על זכותך לחזור לעבודה אחרי שירות מילואים ומפני פיטורים בשל השירות.', 'The discharged-soldiers (return to work) law protects your right to return to your job after reserve duty and from dismissal because of the service.'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%96%D7%9B%D7%95%D7%99%D7%95%D7%AA_%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D_%D7%95%D7%9E%D7%A1%D7%99%D7%99%D7%9E%D7%99_%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%9C%D7%90%D7%95%D7%9E%D7%99-%D7%90%D7%96%D7%A8%D7%97%D7%99' }, verified: CHECKED,
+      desc: T('חוק חיילים משוחררים (החזרה לעבודה) מגן על זכותך לחזור לעבודה אחרי שירות מילואים ומפני פיטורים בשל השירות. האגף מפעיל ועדות תעסוקה (ירושלים, תל אביב/קריית אונו, חיפה, באר שבע) ומממן ליווי של עורך דין לדיני עבודה למי שנפגע בעבודה בגלל המילואים.', 'The discharged-soldiers (return to work) law protects your right to return to your job after reserve duty and from dismissal because of the service. The Division runs employment committees (Jerusalem, Tel Aviv/Kiryat Ono, Haifa, Be\'er Sheva) and funds a labour lawyer for those harmed at work because of reserve duty.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Employment/Pages/EmploymentCommittee.aspx' }, verified: '2026-12-02',
       elig: { reservist: true },
+      tags: {goals: ['job', 'fast_money'], needs: ['job', 'rights'], nowStatus: ['work_full', 'work_part', 'lost_job_reserve']},
       reason: T('כי סימנת שירות מילואים', 'Because you serve in the reserves') },
     { id: 'housing_assistance', cat: 'housing', title: T('סיוע בדיור למשוחררים', 'Housing assistance for discharged soldiers'),
       desc: T('האגף ומרכזי הצעירים מסייעים בדיור — מידע, הכוונה ובמקרים מסוימים סיוע כספי, בעיקר לבודדים ולתושבי הפריפריה.', 'The Fund and youth centers help with housing — information, guidance and, in some cases, financial aid, mainly for lone soldiers and periphery residents.'),
       source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA }, verified: CHECKED,
       elig: { localityDependent: true }, tool: 'apartment',
+      tags: {goals: ['own_place'], needs: ['housing', 'money']},
       reason: T('שווה לבדוק מול מרכז הצעירים באזורך', 'Worth checking with your local youth center') },
     { id: 'youth_center', cat: 'support', title: T('מרכז הצעירים באזור מגוריך', 'Your local youth center'),
       desc: T('מרכזי הצעירים נותנים ליווי וייעוץ חינם בבחירת לימודים, תעסוקה וזכויות, ועוזרים להגיש בקשות ולמצוא הטבות מקומיות.', 'Youth centers give free guidance on studies, employment and rights, and help you apply and find local benefits.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA }, verified: CHECKED,
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Consultation/Pages/YouthCenters.aspx' }, verified: '2026-12-02',
       elig: { everyone: true, localityDependent: true }, tool: 'contacts',
+      tags: {needs: ['direction', 'job', 'lonely']},
       reason: T('ליווי חינם בכל יישוב — נקודת פתיחה טובה', 'Free guidance in every locality — a good starting point') },
     { id: 'legal_aid', cat: 'support', title: T('סיוע משפטי בזכויות משוחררים', 'Legal aid on discharged-soldier rights'),
       desc: T('אפשר לקבל סיוע משפטי בנוגע לזכויות חיילים משוחררים — למשל אם זכות נדחתה או לא מומשה כראוי.', 'Legal aid is available regarding discharged-soldier rights — for example if a right was denied or not properly honored.'),
       source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%96%D7%9B%D7%95%D7%99%D7%95%D7%AA_%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D_%D7%95%D7%9E%D7%A1%D7%99%D7%99%D7%9E%D7%99_%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%9C%D7%90%D7%95%D7%9E%D7%99-%D7%90%D7%96%D7%A8%D7%97%D7%99' }, verified: CHECKED,
       elig: { everyone: true },
+      tags: {needs: ['rights']},
       reason: T('זמין לכל משוחרר שנתקל בבעיה במימוש זכות', 'For any discharged soldier facing a problem realizing a right') },
     { id: 'hitech_placement', cat: 'work', title: T('תוכניות השמה בהייטק (רשות החדשנות והאגף)', 'Hi-tech placement programs (Innovation Authority & the Fund)'),
       desc: T('רשות החדשנות, האגף ומשרד העבודה מפעילים תוכניות הכשרה והשמה בהייטק למשוחררים ולאנשי מילואים — כולל מסלולי "הזנק להייטק" והטמעת AI — כדרך כניסה למשרה ראשונה בתעשייה.', 'The Innovation Authority, the Division and the Ministry of Labor run hi-tech training and placement programs for discharged soldiers and reservists — including "Heznek LeHi-tech" tracks and AI onboarding — as a route to a first industry job.'),
       source: { name: T('רשות החדשנות', 'Israel Innovation Authority'), url: 'https://innovationisrael.org.il/' }, verified: CHECKED,
       elig: { everyone: true },
+      tags: {goals: ['job', 'fast_money'], needs: ['job'], nowStatus: ['job_seeking', 'not_working', 'lost_job_reserve'], fields: ['tech_cs']},
       reason: T('מסלול כניסה להייטק למשוחררים ולמילואים', 'An entry route to hi-tech for discharged soldiers and reservists') },
     { id: 'kemach', cat: 'course', title: T('קרן קמ"ח — קידום מקצועי חרדי', 'Kemach Fund — Haredi career advancement'),
       desc: T('קרן קמ"ח מסייעת לחרדים בלימודים אקדמיים, הכשרות מקצועיות והשתלבות בתעסוקה, כולל מסלולי הייטק בפריסה ארצית.', 'The Kemach Fund helps Haredim with academic studies, professional training and employment, including nationwide hi-tech tracks.'),
       source: { name: T('קרן קמ"ח', 'Kemach Fund'), url: 'https://www.keren-kemach.org' }, verified: CHECKED,
       elig: { groups: ['haredi'] },
+      tags: {goals: ['job', 'study'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training']},
       reason: T('לציבור החרדי', 'If you are from the Haredi community') },
     { id: 'arab_hitech', cat: 'course', title: T('הכשרות הייטק לחברה הערבית והבדואית', 'Hi-tech training for Arab & Bedouin society'),
       desc: T('תוכניות ייעודיות (כמו סיראג\' ומסלולי רשות החדשנות) להכשרה והשתלבות של צעירים מהחברה הערבית והבדואית בתעשיית ההייטק.', 'Dedicated programs (such as Siraj and Innovation Authority tracks) to train and integrate young people from Arab and Bedouin society into the hi-tech industry.'),
       source: { name: T('רשות החדשנות', 'Israel Innovation Authority'), url: 'https://innovationisrael.org.il/' }, verified: CHECKED,
       elig: { groups: ['minority'] },
+      tags: {goals: ['job'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training'], fields: ['tech_cs']},
       reason: T('לבני ולבנות החברה הערבית והבדואית', 'If you are from Arab/Bedouin society') },
     { id: 'olim_benefits', cat: 'local', title: T('הטבות לעולים חדשים', 'New-immigrant benefits'),
       desc: T('עולים חדשים זכאים להטבות נוספות דרך משרד העלייה והקליטה (אולפן, סיוע בשכר דירה, הטבות לימודים ועוד), בנוסף לזכויות המשוחרר.', 'New immigrants are entitled to extra benefits through the Ministry of Aliyah and Integration (ulpan, rent assistance, study benefits and more), on top of discharged-soldier rights.'),
       source: { name: T('משרד העלייה והקליטה', 'Ministry of Aliyah and Integration'), url: 'https://www.gov.il/he/departments/moia' }, verified: CHECKED,
       elig: { groups: ['oleh'] },
+      tags: {needs: ['money']},
       reason: T('כי סימנת שאתה עולה חדש', 'Because you marked that you are a new immigrant') },
 
     // ---- scholarships, deep wave (researched Dec 2026) ----
@@ -339,251 +399,920 @@
       desc: T('מלגה לסטודנטים מהפריפריה ומרקע סוציו-אקונומי מאתגר — לפי פרסומים כ-20,000 ₪ לתואר ראשון, עם סכומים גבוהים יותר לתארים מתקדמים.', 'A scholarship for periphery students and those from a challenging socio-economic background — per reports about 20,000₪ for a bachelor, more for advanced degrees.'),
       source: { name: T('קרן רש"י', 'Rashi Foundation'), url: 'https://rashi.org.il/programs/katzir-scholarships/' }, verified: CHECKED,
       elig: { study: true, needBased: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לפי מצב סוציו-אקונומי ופריפריה — שווה לבדוק', 'By socio-economic status and periphery — worth checking') },
     { id: 'naamat', cat: 'scholarship', title: T('מלגות נעמ"ת', 'Na\'amat scholarships'),
       desc: T('תנועת נעמ"ת מעניקה מלגות לסטודנטיות הזקוקות לסיוע כלכלי, לעיתים בתמורה לפעילות חברתית.', 'The Na\'amat movement gives scholarships to women students who need financial help, sometimes in exchange for community activity.'),
       source: { name: T('נעמ"ת', 'Na\'amat'), url: 'https://www.naamat.org.il' }, verified: CHECKED,
       elig: { study: true, needBased: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לסטודנטיות שזקוקות לסיוע כלכלי', 'For women students who need financial support') },
     { id: 'ethiopian_scholarships', cat: 'scholarship', title: T('מלגות לסטודנטים יוצאי אתיופיה', 'Scholarships for Ethiopian-Israeli students'),
       desc: T('מלגות קיום ושכר לימוד לסטודנטים יוצאי אתיופיה, בין היתר דרך קרן חנן עינור וארגון צפון אמריקה למען יהודי אתיופיה.', 'Living and tuition scholarships for Ethiopian-Israeli students, including through the Hanan Einor Fund and the North American Conference on Ethiopian Jewry.'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: CHECKED,
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: '2026-12-02',
       elig: { groups: ['ethiopian'], study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('כי סימנת שאתה יוצא אתיופיה', 'Because you marked that you are Ethiopian-Israeli') },
     { id: 'arab_scholarships', cat: 'scholarship', title: T('מלגות לסטודנטים מהחברה הערבית', 'Scholarships for Arab-society students'),
       desc: T('מלגות ותוכניות הנגשת השכלה גבוהה לסטודנטים ערבים (כמו תוכנית רואד וקרן ויסאם לדו-קיום).', 'Scholarships and higher-education access programs for Arab students (such as the Ruad program and the Wisam coexistence fund).'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: CHECKED,
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: '2026-12-02',
       elig: { groups: ['minority'], study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('כי סימנת שאתה בן החברה הערבית', 'Because you marked that you are from Arab society') },
     { id: 'knesset_chair', cat: 'scholarship', title: T('קרן יו"ר הכנסת למלגות', 'Knesset Speaker\'s scholarship fund'),
       desc: T('מלגות המחולקות על בסיס סוציו-אקונומי לסטודנטים מכל הארץ.', 'Scholarships distributed on a socio-economic basis to students across the country.'),
       source: { name: T('קרן יו"ר הכנסת', 'Knesset Speaker\'s Fund'), url: '' }, verified: CHECKED,
       elig: { study: true, needBased: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לפי מצב סוציו-אקונומי', 'By socio-economic status') },
     { id: 'herev_barzel_sch', cat: 'scholarship', title: T('מלגות "חרבות ברזל"', '"Swords of Iron" scholarships'),
       desc: T('מוסדות רבים וקרנות מציעים מלגות ייעודיות בעקבות המלחמה — למשרתי מילואים, מפונים, נפגעי המלחמה וסטודנטים שנפגעו. כדאי לבדוק בדיקנאט הסטודנטים של המוסד (וגם באגודת הסטודנטים).', 'Many institutions and funds offer dedicated post-war scholarships — for reservists, evacuees, war-affected people and affected students. Check your institution\'s Dean of Students.'),
       source: { name: '', url: '' }, verified: CHECKED,
       elig: { study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('במיוחד אם שירתת מילואים או נפגעת מהמלחמה — שווה לבדוק', 'Especially if you served in reserves or were affected by the war — worth checking') },
     { id: 'culture_america_israel', cat: 'scholarship', title: T('קרן התרבות אמריקה-ישראל (ע"ש שרת)', 'America-Israel Cultural Foundation (Sharett)'),
       desc: T('מלגות לסטודנטים מצטיינים באמנויות — מוזיקה, מחול, תיאטרון, קולנוע, אמנות חזותית ואדריכלות.', 'Scholarships for outstanding arts students — music, dance, theater, film, visual art and architecture.'),
       source: { name: T('קרן התרבות אמריקה-ישראל', 'AICF'), url: '' }, verified: null,   // site returned 521 (down) on 1 Dec — link hidden until it works again
       elig: { study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לסטודנטים בתחום אמנותי', 'If you study an arts field') },
     { id: 'moshal', cat: 'scholarship', title: T('תוכנית מושל', 'Moshal Program'),
-      desc: T('מלגה וליווי לסטודנטים מרקע כלכלי מאתגר, כולל הכנה לקריירה והשמה.', 'A scholarship and mentoring for students from a challenging economic background, including career prep and placement.'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: CHECKED,
+      desc: T('שכר לימוד מלא, דמי קיום (בשנה הראשונה 27,000 ₪), ליווי אישי, ייעוץ קריירה ומנטורינג — לסטודנטים לתואר ראשון שהם דור ראשון להשכלה גבוהה ומתקשים לממן לימודים, במוסדות ובתחומים שהתוכנית תומכת בהם.', 'Full tuition, a living stipend (₪27,000 in the first year), personal support, career advice and mentoring — for bachelor students who are first-generation in higher education and struggle to pay, at the institutions and fields the program supports.'),
+      source: { name: T('תוכנית מושל', 'Moshal Program'), url: 'https://www.moshalprogram.org.il/candidates' }, verified: '2026-12-02',
       elig: { study: true, needBased: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לפי מצב סוציו-אקונומי', 'By socio-economic status') },
     { id: 'yated_sch', cat: 'scholarship', title: T('מלגות יתד (בתמורה להתנדבות)', 'Yated scholarships (for volunteering)'),
       desc: T('מלגות המוענקות בתמורה לשעות התנדבות בקהילה, פתוחות למגוון סטודנטים.', 'Scholarships given in exchange for community volunteer hours, open to a wide range of students.'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: CHECKED,
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%9C%D7%92%D7%95%D7%AA_%D7%A1%D7%99%D7%95%D7%A2_%D7%9C%D7%A1%D7%98%D7%95%D7%93%D7%A0%D7%98%D7%99%D7%9D' }, verified: '2026-12-02',
       elig: { study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('למי שמוכנים להתנדב בקהילה', 'If you\'re willing to volunteer in the community') },
     { id: 'origin_funds', cat: 'scholarship', title: T('מלגות לפי מוצא', 'Scholarships by origin'),
       desc: T('קרנות ייעודיות לפי מוצא — יוצאי בוכרה, הולנד, איראן, ספרד, בעלי אזרחות קנדית ועוד. מחפשים בלוח המלגות לפי המוצא שלך.', 'Dedicated funds by origin — of Bukharan, Dutch, Iranian, Spanish origin, Canadian citizens and more. Search the scholarship board by your origin.'),
       source: { name: T('לימודים בישראל', 'Limudim BeYisrael'), url: 'https://www.study.co.il' }, verified: CHECKED,
       elig: { study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('אם המוצא המשפחתי שלך מזכה — שווה לחפש', 'If your family origin qualifies — worth searching') },
     { id: 'field_funds', cat: 'scholarship', title: T('מלגות לפי תחום לימוד', 'Scholarships by field of study'),
       desc: T('קרנות ייעודיות לפי תחום — רפואה, חשבונאות (לשכת רו"ח), חקלאות (קרן אדמה), הנדסה ועוד. מחפשים בלוח לפי החוג שלך.', 'Dedicated funds by field — medicine, accounting (CPA Institute), agriculture (Adama Fund), engineering and more. Search the board by your major.'),
       source: { name: T('לימודים בישראל', 'Limudim BeYisrael'), url: 'https://www.study.co.il' }, verified: CHECKED,
       elig: { study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('לפי התחום שתבחר ללמוד', 'By the field you choose to study') },
     { id: 'scholarship_board', cat: 'scholarship', title: T('לוח המלגות הארצי', 'National scholarship board'),
       desc: T('לוחות מלגות מרוכזים (כמו "לימודים בישראל") מרכזים מעל 1,000 מלגות שאפשר לסנן לפי רקע, תחום ומקום. נקודת פתיחה טובה למצוא עוד מלגות מעבר לרשימה הזו.', 'Aggregated scholarship boards (such as "Limudim BeYisrael") list over 1,000 scholarships filterable by background, field and place. A good starting point to find more beyond this list.'),
       source: { name: T('לימודים בישראל', 'Limudim BeYisrael'), url: 'https://www.study.co.il' }, verified: CHECKED,
       elig: { study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
       reason: T('כדי למצוא עוד עשרות מלגות שמתאימות לך אישית', 'To find dozens more scholarships that fit you personally') },
 
     // ---- driving, reserves, employment programs (researched Dec 2026) ----
     { id: 'driving_lessons_fund', cat: 'course', title: T('לימודי נהיגה במימון האגף', 'Driving lessons funded by the Fund'),
-      desc: T('הקרן והיחידה להכוונת חיילים משוחררים מממנת לימודי נהיגה (תיאוריה ושיעורים מעשיים) לזכאים, כחלק מההכשרה לאזרחות.', 'The Fund finances driving lessons (theory and practical) for eligible discharged soldiers, as part of the transition to civilian life.'),
-      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA }, verified: CHECKED,
+      desc: T('לימודי נהיגה הם אחת המטרות שאפשר לממן מכספי הפיקדון האישי (בתוך 5 שנים מסיום השירות).', 'Driving lessons are one of the purposes you can fund from your personal deposit (within 5 years of finishing service).'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'GrantAndDeposit/DepositUpTo5/Pages/default.aspx' }, verified: '2026-12-02',
       elig: { everyone: true },
+      tags: {goals: ['driving'], needs: ['money'], nowStatus: []},
       reason: T('הטבה לזכאי האגף — שווה לבדוק את התנאים', 'A Fund benefit — worth checking the conditions') },
     { id: 'vehicle_fee_discount', cat: 'transport', title: T('הנחה באגרת רכב ורישיון נהיגה (מילואים)', 'Vehicle & license fee discount (reserves)'),
-      desc: T('משרתי מילואים פעילים זכאים להנחה באגרת הרישוי השנתית של הרכב ובחידוש רישיון נהיגה (חידוש בעלות סמלית), לפי מספר ימי המילואים. הזכאות ל-3 שנים.', 'Active reservists get a discount on the annual vehicle licence fee and on driver\'s-license renewal (symbolic cost), by number of reserve days. Valid for 3 years.'),
-      source: { name: T('משרד התחבורה / כל זכות', 'Ministry of Transport / Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%94%D7%A0%D7%97%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99_%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D_%D7%91%D7%90%D7%92%D7%A8%D7%AA_%D7%A8%D7%99%D7%A9%D7%95%D7%99_%D7%A8%D7%9B%D7%91_%D7%A9%D7%A0%D7%AA%D7%99%D7%AA_%28%D7%98%D7%A1%D7%98%29' }, verified: CHECKED,
+      desc: T('משרתי מילואים פעילים זכאים להנחה באגרת הרישוי השנתית של הרכב ובחידוש רישיון נהיגה (חידוש בעלות סמלית), לפי מספר ימי המילואים. הזכאות ל-3 שנים. לפי כל זכות: 70 / 141 / 211 ₪ הנחה, לפי ימי המילואים (עד 19.5 / 20–36.5 / 37 ומעלה).', 'Active reservists get a discount on the annual vehicle licence fee and on driver\'s-license renewal (symbolic cost), by number of reserve days. Valid for 3 years. Per Kol Zchut: ₪70 / ₪141 / ₪211 off, by reserve days (up to 19.5 / 20–36.5 / 37+).'),
+      source: { name: T('משרד התחבורה / כל זכות', 'Ministry of Transport / Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%94%D7%A0%D7%97%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99_%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D_%D7%91%D7%90%D7%92%D7%A8%D7%AA_%D7%A8%D7%99%D7%A9%D7%95%D7%99_%D7%A8%D7%9B%D7%91_%D7%A9%D7%A0%D7%AA%D7%99%D7%AA_%28%D7%98%D7%A1%D7%98%29' }, verified: '2026-12-02',
       elig: { reservist: true },
+      tags: {needs: ['money'], goals: ['driving']},
       reason: T('כי סימנת שירות מילואים פעיל', 'Because you are an active reservist') },
     { id: 'miluim_personal_grant', cat: 'money', title: T('מענק הוצאות אישיות למילואים 2026', 'Reserves personal-expenses grant 2026'),
-      desc: T('מי ששירת במילואים 40 ימים לפחות בשנת 2026 (בכל סוג צו) זכאי למענק הוצאות אישיות, שמשולם יומית מהיום ה-41 לחשבון הבנק המעודכן בצה"ל. ימי צו 8 מ-7.10.23 ועד 31.12.25 נספרים ל-40 הימים.', 'Those who served at least 40 reserve days in 2026 (any order type) get a personal-expenses grant, paid daily from day 41 to the bank account on file. Order-8 days from 7 Oct 2023 to 31 Dec 2025 count toward the 40.'),
-      source: { name: T('אתר המילואים של צה"ל / כל זכות', 'IDF Reserves site / Kol Zchut'), url: 'https://www.miluim.idf.il/' }, verified: CHECKED,
+      desc: T('מי ששירת במילואים 40 ימים לפחות בשנת 2026 (בכל סוג צו) זכאי למענק הוצאות אישיות, שמשולם יומית מהיום ה-41 לחשבון הבנק המעודכן בצה"ל. ימי צו 8 מ-7.10.23 ועד 31.12.25 נספרים ל-40 הימים. גובה המענק ליום מהיום ה-41, לפי מדרג: א\'+ 46 ₪, א\' 39 ₪, ב\'–ג\' 31 ₪, ד\' 18 ₪, ה\' 11 ₪.', 'Those who served at least 40 reserve days in 2026 (any order type) get a personal-expenses grant, paid daily from day 41 to the bank account on file. Order-8 days from 7 Oct 2023 to 31 Dec 2025 count toward the 40. Daily amount from day 41, by tier: A+ ₪46, A ₪39, B–C ₪31, D ₪18, E ₪11.'),
+      source: { name: T('אתר המילואים של צה"ל', 'IDF Reserves website'), url: 'https://www.miluim.idf.il/articles-list/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-2026/' }, verified: '2026-12-02',
       elig: { reservist: true },
+      tags: {goals: ['money_order', 'fast_money'], needs: ['money']},
       reason: T('אם שירת 40+ ימי מילואים ב-2026', 'If you served 40+ reserve days in 2026') },
     { id: 'miluim_2026_package', cat: 'money', title: T('מתווה הטבות מילואים 2026', 'Reserves benefits package 2026'),
-      desc: T('הממשלה אישרה חבילת הוקרה נרחבת למשרתי מילואים לשנת 2026 (כ-6.2 מיליארד ₪): מענקים, ארנק דיגיטלי, סבסוד לימודים וטיפולים נפשיים, עם תעדוף למערך הלוחם ורף ימי זכאות מופחת.', 'The government approved a broad 2026 recognition package for reservists (~6.2 billion₪): grants, a digital wallet, study subsidies and mental-health treatments, prioritizing combat and lowering the eligibility-days threshold.'),
-      source: { name: T('משרד הביטחון / האוצר', 'Ministry of Defense / Finance'), url: 'https://www.miluim.idf.il/' }, verified: CHECKED,
+      desc: T('החלטת הממשלה מ-25.1.2026 מרחיבה את ההטבות למשרתי מילואים ב-2026: רוב ההטבות ניתנות לפי מדרג היחידה, וגם על שירות בצו שגרה. כולל מענק הוצאות אישיות, ארנק דיגיטלי, סיוע לסטודנטים וסיוע בטיפול נפשי.', 'A government decision of 25 Jan 2026 expands 2026 reservist benefits: most are given by unit tier, also for routine-order service. Includes a personal-expenses grant, a digital wallet, student aid and mental-health aid.'),
+      source: { name: T('אתר המילואים של צה"ל', 'IDF Reserves website'), url: 'https://www.miluim.idf.il/articles-list/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-2026/' }, verified: '2026-12-02',
       elig: { reservist: true },
+      tags: {goals: ['money_order', 'fast_money'], needs: ['money', 'rights']},
       reason: T('למשרתי מילואים — כדאי לבדוק מה מגיע במתווה', 'If you\'re a reservist — check what the package gives you') },
     { id: 'afikim', cat: 'work', title: T('תוכנית אפיקים (ג\'וינט-תבת)', 'Afikim program (JDC-TEVET)'),
       desc: T('ליווי אישי לרווקים בגילאי 18–25 לקראת רכישת מקצוע והשתלבות בתעסוקה איכותית, כולל סיוע בהכשרה וסדנאות. כשנה וחצי, בפריסה ארצית.', 'Personal mentoring for singles aged 18–25 toward acquiring a profession and quality employment, including training help and workshops. About 18 months, nationwide.'),
       source: { name: T('ג\'וינט ישראל - תבת', 'JDC Israel - TEVET'), url: '' }, verified: CHECKED,
       elig: { needBased: true },
+      tags: {goals: ['money_order', 'own_place'], needs: ['money'], nowStatus: ['job_seeking', 'not_working', 'lost_job_reserve']},
       reason: T('לצעירים 18–25 שבונים כיוון תעסוקתי', 'For young people 18–25 building a career direction') },
     { id: 'yated_program', cat: 'support', title: T('תוכנית יתד (לצעירים)', 'Yated program (for young people)'),
       desc: T('תוכנית לאומית חינמית לצעירים 18–25 — ליווי אישי בתחומי השכלה, תעסוקה, דיור ובריאות רגשית. פתוחה לכל הארץ.', 'A free national program for young people 18–25 — personal mentoring in education, employment, housing and emotional wellbeing. Available nationwide.'),
       source: { name: T('משרד הרווחה / ג\'וינט', 'Ministry of Welfare / JDC'), url: '' }, verified: CHECKED,
       elig: { needBased: true },
+      tags: {needs: ['direction', 'mood', 'job']},
       reason: T('ליווי חינם לצעירים שצריכים נקודת אחיזה', 'Free mentoring for young people who need a foothold') },
 
     // ---- health & emotional ----
     { id: 'health_fund_return', cat: 'health', title: T('חזרה לקופת חולים', 'Return to a health fund'),
-      desc: T('אחרי שחרור חוזרים להיות אזרחים מבוטחים — ברוב המקרים אוטומטית לקופה שהיית בה לפני הצבא. אם משהו לא מעודכן, בודקים בביטוח לאומי. אפשר לעבור קופה פעם בשנה.', 'After discharge you return to civilian insurance — in most cases automatically to the fund you were in before the army. If something is off, check at Bituach Leumi. You can switch funds once a year.'),
-      source: { name: T('האגף לחיילים משוחררים', 'Division for Discharged Soldiers'), url: 'https://www.hachvana.mod.gov.il/Benefits/migufey/Pages/kupot.aspx' }, verified: CHECKED,
+      desc: T('בסיום השירות חוזרים אוטומטית לקופת החולים שבה היית לפני השירות. אם זה לא קרה — שולחים את תעודת השחרור למרשם הבריאות של ביטוח לאומי.', 'At the end of service you return automatically to the health fund you were in before. If that did not happen, send your discharge certificate to National Insurance\'s health registry.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/PublicRights/Pages/HealthFunds.aspx' }, verified: '2026-12-02',
       elig: { everyone: true },
+      tags: {goals: ['rest'], needs: ['rights']},
       reason: T('מגיע לכל משוחרר', 'For every discharged soldier') },
     { id: 'mental_health_reservists', cat: 'health', title: T('טיפול נפשי מסובסד למילואים', 'Subsidized mental-health care for reservists'),
-      desc: T('במסגרת מתווה המילואים 2026 ניתן סבסוד לטיפולים נפשיים למשרתי מילואים ולנפגעי המלחמה. גם קרן רוטשילד והאגף מרחיבים מענה נפשי.', 'The 2026 reserves package subsidizes mental-health treatment for reservists and war-affected people. The Rothschild Foundation and the Division also expand emotional support.'),
-      source: { name: T('משרד הביטחון / כל זכות', 'Ministry of Defense / Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%91%D7%A8%D7%99%D7%90%D7%95%D7%AA_%D7%94%D7%A0%D7%A4%D7%A9' }, verified: CHECKED,
+      desc: T('למשרתי מילואים שביצעו 50 ימי שירות ומעלה ב-2026 במדרגים א\'+, א\' או ב\': החזר של 80% מעלות טיפול נפשי, עד 240 ₪ למפגש, למשרת, לבן/בת הזוג ולילדים עד גיל 18. מימוש עד סוף 2027. נכון ל-2.12.2026 עדיין לא ניתן להגיש בקשות.', 'Refund of 80% of the cost of mental-health treatment, up to ₪240 a session, for the reservist, spouse and children under 18 — number of sessions by tier and number of children, usable until end of 2027. As of 2 Dec 2026, requests cannot yet be filed.'),
+      source: { name: T('אתר המילואים של צה"ל', 'IDF Reserves website'), url: 'https://www.miluim.idf.il/articles-list/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-2026/' }, verified: '2026-12-02',
       elig: { reservist: true },
+      tags: {goals: ['rest'], needs: ['mood']},
       reason: T('למשרתי מילואים — מענה נפשי מסובסד', 'If you\'re a reservist — subsidized emotional support is available') },
     { id: 'natal', cat: 'support', title: T('נט"ל — תמיכה נפשית בעקבות מלחמה וטרור', 'NATAL — emotional support for war & terror'),
-      desc: T('נט"ל מעניקה סיוע נפשי חינמי ואנונימי למושפעים ממלחמה, טרור ושירות צבאי — קו חם, טיפול וקבוצות. קו חם: 1-800-363-363.', 'NATAL gives free, anonymous emotional support to those affected by war, terror and military service — a helpline, therapy and groups. Helpline: 1-800-363-363.'),
-      source: { name: T('נט"ל', 'NATAL'), url: 'https://www.natal.org.il' }, verified: CHECKED,
+      desc: T('נט"ל מעניקה סיוע נפשי חינמי ואנונימי למושפעים ממלחמה, טרור ושירות צבאי — קו סיוע, טיפול וקבוצות. קו הסיוע הנפשי: 3362* (מספר נוסף: 1-800-363-363).', 'NATAL gives free, anonymous emotional support to those affected by war, terror and military service — a helpline, therapy and groups. Emotional-support line: *3362 (also 1-800-363-363).'),
+      source: { name: T('נט"ל', 'NATAL'), url: 'https://www.natal.org.il' }, verified: '2026-12-02',
       elig: { everyone: true }, tool: 'contacts',
+      tags: {needs: ['mood']},
       reason: T('זמין לכל מי שהשירות או המלחמה משפיעים עליו', 'Available to anyone affected by service or the war') },
     // ---- scholarship / periphery funds (wave: verified 2026-12-01) ----
     { id: 'isef', cat: 'scholarship', title: T('קרן אייסף (ISEF)', 'ISEF Foundation'),
       desc: T('מלגות ותוכנית מנהיגות לסטודנטים מהפריפריה הכלכלית־חברתית שסיימו שירות צבאי או לאומי, עם מצוינות ומעורבות חברתית. כולל ליווי אישי לאורך התואר.', 'Scholarships and a leadership program for students from the socio-economic periphery who completed military or national service, with excellence and social involvement. Includes personal mentoring through the degree.'),
       source: { name: T('קרן אייסף', 'ISEF Foundation'), url: 'https://www.isef.org.il' }, verified: '2026-12-01',
-      elig: { periphery: true, needBased: true, study: true },
+      elig: { needBased: true, study: true, needsCheck: 'social' },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying'], fields: []},
       reason: T('לבוגרי שירות מהפריפריה — אחת הקרנות המובילות', 'If you\'re from the periphery and finished service — a leading foundation for you') },
     { id: 'paamonim', cat: 'support', title: T('פעמונים — ליווי כלכלי', 'Paamonim — financial coaching'),
       desc: T('עמותה שנותנת ליווי כלכלי אישי חינמי: בניית תקציב מאוזן, תוכנית להחזר חובות לטווח ארוך, וייעוץ קצר (משכנתא, ביטוח). מיועד לכל הציבור, כולל חיילים. הליווי בחינם.', 'A nonprofit giving free personal financial coaching: building a balanced budget, a long-term debt-repayment plan, and short consults (mortgage, insurance). Open to everyone, soldiers included. The mentoring is free.'),
       source: { name: T('פעמונים', 'Paamonim'), url: 'https://www.paamonim.org' }, verified: '2026-12-01',
       elig: { everyone: true }, tool: 'budgetplan',
+      tags: {needs: ['money'], goals: ['money_order']},
       reason: T('אם יש חובות או שהחודש לא מסתדר — ליווי חינמי שבאמת עוזר', 'If there are debts or the month doesn\'t add up — free coaching that genuinely helps') },
     { id: 'business_sba', cat: 'work', title: T('הסוכנות לעסקים קטנים (מעו"ף)', 'Small Business Agency (Maof)'),
       desc: T('הסוכנות לעסקים קטנים ובינוניים במשרד הכלכלה מפעילה את רשת מעו"ף: ייעוץ וליווי אישי להקמת עסק, קורסים, והקרן להלוואות בערבות המדינה. שירותי הליווי בסניפים מסובסדים. יש גם מסלולי ליווי למשוחררים ולמשרתי מילואים.', 'The Ministry of Economy\'s Small and Medium Business Agency runs the Maof network: personal guidance to open a business, courses, and the State-Guaranteed Loan Fund. Branch guidance is subsidized. There are also tracks for discharged soldiers and reservists.'),
       source: { name: T('הסוכנות לעסקים קטנים ובינוניים', 'Small & Medium Business Agency'), url: 'https://www.sba.org.il' }, verified: '2026-12-01',
       elig: { everyone: true },
+      tags: {goals: ['business'], needs: ['job', 'money'], nowStatus: ['job_seeking', 'not_working', 'lost_job_reserve']},
       reason: T('רוצה לפתוח עסק? זו הכתובת הרשמית לליווי ולמימון', 'Want to open a business? This is the official address for guidance and funding') },
-    { id: 'deposit_expanded_uses', cat: 'money', title: T('שימושים מורחבים בפיקדון', 'Expanded deposit uses'),
-      desc: T('מעבר ל-6 המטרות הראשונות (לימודים, הכשרה, נהיגה, דירה, עסק, נישואין), בתנאים מסוימים אפשר להשתמש בפיקדון גם לשכר דירה ולמחיקת חובות וקנסות, והתקופה לשימוש הוארכה. התנאים משתנים — כדאי לבדוק באזור האישי.', 'Beyond the first six purposes (studies, training, driving, housing, business, marriage), under certain conditions the deposit can also go toward rent and paying debts/fines, and the usage window was extended. Conditions vary — check your personal area.'),
-      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%A4%D7%99%D7%A7%D7%93%D7%95%D7%9F_%D7%90%D7%99%D7%A9%D7%99_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D' }, verified: '2026-12-01',
+    // ---- wave: verified 2026-12-02 (official pages opened that day; grouped by category order) ----
+    { id: 'deposit_after_5y', cat: 'money', title: T('הפיקדון אחרי 5 שנים', 'Deposit after 5 years'),
+      desc: T('בתום 5 שנים מסיום השירות הסדיר או הלאומי-אזרחי, יתרת הפיקדון שלא נוצלה עוברת אוטומטית לחשבון הבנק, בתוך עד 60 ימי עסקים. אם פרטי הבנק לא עדכניים — מגיע מסרון, ומעדכנים באזור האישי.', 'Five years after finishing regular or national-civic service, any unused deposit balance is moved automatically to your bank account within up to 60 business days. If your bank details are out of date you get a text message and update them in the personal area.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'GrantAndDeposit/DepositAfter5/Pages/default.aspx' }, verified: '2026-12-02',
       elig: { everyone: true }, tool: 'deposit',
-      reason: T('אם יש לך חובות או שכר דירה — ייתכן שהפיקדון יכול לעזור, שווה לבדוק', 'If you have debts or rent — the deposit may help; worth checking') },
+      tags: {goals: ['money_order'], needs: ['money']},
+      reason: T('כדי שהיתרה תגיע אליך — שמור על פרטי בנק מעודכנים באזור האישי', 'So the balance reaches you — keep your bank details updated in the personal area') },
+    { id: 'income_support_discharged', cat: 'money', title: T('הבטחת הכנסה למשוחררים', 'Income support for discharged soldiers'),
+      desc: T('משוחררים ומסיימי שירות לאומי-אזרחי שלא עובדים, או שיש להם הכנסה נמוכה, עשויים להיות זכאים להבטחת הכנסה מביטוח לאומי, לפי הקריטריונים של ביטוח לאומי.', 'Discharged soldiers and national-civic service graduates who are not working, or have a low income, may be eligible for income support from National Insurance, under its criteria.'),
+      source: { name: T('ביטוח לאומי', 'Bituach Leumi'), url: 'https://www.btl.gov.il/benefits/Income_support/Pages/SolidersCoronaHh.aspx' }, verified: '2026-12-02',
+      elig: { needBased: true },
+      tags: {goals: ['money_order', 'fast_money'], needs: ['money'], nowStatus: ['not_working', 'job_seeking', 'studying']},
+      reason: T('אם אתה לא עובד או מרוויח מעט — שווה לבדוק מול ביטוח לאומי', 'If you are not working or earn little — worth checking with National Insurance') },
+    { id: 'reserve_combat_tax_points', cat: 'tax', title: T('נקודות זיכוי למילואים במערך הלוחם', 'Tax credit points for combat reservists'),
+      desc: T('החל משנת 2026, מי שהשתחרר והתייצב למילואים במערך הלוחם לפחות 30 יום זכאי לעד 4 נקודות זיכוי בשנה שאחרי. מגישים למעסיק בטופס 101 (חלק ח\', סעיף 16) עם אישור זכאות מצה"ל. שאלות: מרכז המידע של רשות המסים 4954*.', 'From 2026, discharged soldiers who did at least 30 days of reserve duty in the combat array are entitled to up to 4 tax credit points in the following year. Claim it from your employer on Form 101 (part H, item 16) with an IDF eligibility confirmation. Questions: Tax Authority info centre *4954.'),
+      source: { name: T('רשות המסים', 'Israel Tax Authority'), url: 'https://www.gov.il/BlobFolder/guide/guide-to-discharged-soldier/he/Guides_misim-alon-2026-toda-lahyal.pdf' }, verified: '2026-12-02',
+      elig: { reservist: true }, tool: 'payslip',
+      tags: {goals: ['job', 'money_order'], needs: ['money', 'rights'], nowStatus: ['work_full', 'work_part']},
+      reason: T('אם עשית לפחות 30 יום מילואים כלוחם — עד 4 נקודות זיכוי בשנה שאחרי', 'If you did at least 30 combat reserve days — up to 4 credit points the following year') },
+    { id: 'lone_soldier_lodging', cat: 'housing', title: T('לינה זמנית בבית החייל (בודדים)', 'Temporary lodging at Beit HaChayal (lone soldiers)'),
+      desc: T('חיילים בודדים משוחררים שצריכים פתרון לינה זמני יכולים לקבל אישור ללינה בבית החייל למשך 3 חודשים. פונים בתוך חצי שנה מהשחרור, דרך האזור האישי; האישור נשלח במייל תוך 48 שעות. לא הגיע? 5266* שלוחה 5.', 'Discharged lone soldiers who need a temporary place to sleep can get approval to stay at a Beit HaChayal for 3 months. Apply within six months of discharge through the personal area; approval is emailed within 48 hours. Did not arrive? *5266 ext. 5.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/SingleSolders/Pages/sleepingArraingment.aspx' }, verified: '2026-12-02',
+      elig: { groups: ['lone'], withinYears: 0.5 },
+      tags: {goals: ['own_place'], needs: ['housing', 'lonely']},
+      reason: T('כי היית חייל בודד — פונים בתוך חצי שנה מהשחרור', 'Because you were a lone soldier — apply within six months of discharge') },
+    { id: 'amit_program', cat: 'health', title: T('תוכנית עמית — טיפולים ופעילויות בחינם', 'Amit program — free treatments and activities'),
+      desc: T('תוכנית של משרד הביטחון למשוחררים ולמשרתי מילואים: דרך האפליקציה מזמינים בחינם טיפולים, אימונים, ספורט, סדנאות וטיפול נפשי. מי שמשתחרר מ-1.1.2026 זכאי עם תעודת שחרור בכבוד זהב או כסף; למילואימניקים יש מסלול זכאות נפרד. מוקד: 5261*.', 'A Ministry of Defense program for discharged soldiers and reservists: through the app you book free treatments, training, sport, workshops and mental-health care. Those discharged from 1 Jan 2026 qualify with a gold or silver honourable-discharge certificate; reservists have a separate eligibility route. Hotline: *5261.'),
+      source: { name: T('משרד הביטחון — תוכנית עמית', 'Ministry of Defense — Amit program'), url: HACHVANA + 'ConsultationAndDirection/Pages/amit-program.aspx' }, verified: '2026-12-02',
+      elig: { certificate: ['gold', 'silver_combat', 'silver'] }, tool: 'contacts',
+      tags: {goals: ['rest'], needs: ['mood', 'direction']},
+      reason: T('לפי צבע תעודת השחרור או ימי המילואים — שווה לבדוק', 'Depends on your certificate colour or reserve days — worth checking') },
+    { id: 'combat_mechina', cat: 'study', title: T('מכינה קדם-אקדמית בחינם ללוחמים', 'Free pre-academic mechina for combat veterans'),
+      desc: T('ללוחמות וללוחמים עם תעודת שחרור בכבוד זהב — מימון מלא של שכר הלימוד במכינה, ובנוסף דמי קיום חודשיים בכפוף לתנאים סוציו-אקונומיים.', 'For combat veterans with a gold honourable-discharge certificate — full mechina tuition, plus a monthly living allowance subject to socio-economic criteria.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/Pages/combat.aspx' }, verified: '2026-12-02',
+      elig: { serviceType: ['combat'], certificate: ['gold'], study: true },
+      tags: {goals: ['bagrut_psy', 'study'], needs: ['money'], nowStatus: ['mechina']},
+      reason: T('כי שירתת כלוחם עם תעודת זהב', 'Because you served in combat with a gold certificate') },
+    { id: 'lone_mechina', cat: 'study', title: T('מכינה בחינם + דמי קיום לבודדים', 'Free mechina + living allowance for lone soldiers'),
+      desc: T('לחיילים בודדים משוחררים: מימון מלא של שכר הלימוד במכינה קדם-אקדמית או במכינה להשלמת בגרות, ודמי קיום חודשיים מוגדלים — עד 10 שנים מהשחרור. מי שהשתחרר מיולי 2021 נרשם ישירות מול המכינה עם אישור בודד מאפליקציית "הארנק הצה"לי". הסיוע בנוסף לפיקדון.', 'For discharged lone soldiers: full tuition at a pre-academic or bagrut-completion mechina, plus an increased monthly living allowance — up to 10 years after discharge. Those discharged from July 2021 register directly with the mechina using the lone-soldier confirmation from the IDF Wallet app. This is on top of the deposit.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/SingleSolders/Pages/preparatory-lone-soldiers.aspx' }, verified: '2026-12-02',
+      elig: { groups: ['lone'], study: true, withinYears: 10 },
+      tags: {goals: ['bagrut_psy', 'study'], needs: ['money'], nowStatus: ['mechina']},
+      reason: T('כי היית חייל בודד — עד 10 שנים מהשחרור', 'Because you were a lone soldier — up to 10 years after discharge') },
+    { id: 'reservist_study_benefits', cat: 'study', title: T('הטבות לימודים למשרתי מילואים פעילים', 'Study benefits for active reservists'),
+      desc: T('מי שעשה לפחות 20 ימי מילואים בתוך 3 שנים (או 14 ימים בשנתיים, אם עוד לא עברו 3 שנים מהשחרור) נחשב משרת מילואים פעיל, וההטבות שלו בלימודים תקפות עד 10 שנים מסיום השירות הסדיר: מלגות פריפריה, מכינות לפי קריטריונים, ומימון לימודי הנדסאים.', 'Anyone who did at least 20 reserve days within 3 years (or 14 days in 2 years, if less than 3 years since discharge) counts as an active reservist, and their study benefits stay valid up to 10 years after regular service: periphery scholarships, mechinot by criteria, and practical-engineering funding.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/Pages/Education-for-Miluim.aspx' }, verified: '2026-12-02',
+      elig: { reservist: true, study: true, withinYears: 10 },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying', 'mechina']},
+      reason: T('כי אתה משרת מילואים — חלון ההטבות מתארך ל-10 שנים', 'Because you serve in the reserves — your benefit window extends to 10 years') },
+    { id: 'haredi_tracks', cat: 'study', title: T('מסלולים לבוגרי החברה החרדית', 'Tracks for Haredi-background graduates'),
+      desc: T('מכינות במימון האגף המותאמות לבוגרי החינוך החרדי (למשל מכון לב, מכינת הטכניון למגזר החרדי, המכללה האקדמית אשקלון), קורסי פסיכומטרי מותאמים שאפשר לממן מהפיקדון, והמרכז החרדי להכשרה מקצועית — בחלק מהמסלולים 90% מימון של האגף והיתרה מהפיקדון.', 'Division-funded mechinot adapted to Haredi-school graduates (e.g. Lev Institute, the Technion Haredi mechina, Ashkelon Academic College), adapted psychometric courses payable from the deposit, and the Haredi Center for Vocational Training — some tracks 90% funded by the Division, the rest from the deposit.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/Pages/Haredim.aspx' }, verified: '2026-12-02',
+      elig: { groups: ['haredi'], study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying', 'mechina']},
+      reason: T('כי סימנת שאתה בוגר החברה החרדית', 'Because you marked a Haredi background') },
+    { id: 'nachshonim', cat: 'scholarship', title: T('נחשונים להוראה', 'Nachshonim for Teaching'),
+      desc: T('תוכנית מצוינות של משרד החינוך ואוניברסיטת בר-אילן עם האגף: תואר ראשון ושני ותעודת הוראה ב-3.5–4 שנים, עם מימון רוב שכר הלימוד במלגה ומענק מותנה, ועדיפות בשיבוץ לעבודה. למשוחררים משירות משמעותי (פיקוד, הדרכה, קצונה, לוחמה) עד 5 שנים; מילואימניקים ובודדים עד 10. ההרשמה לתשפ"ז הסתיימה.', 'An excellence program of the Ministry of Education and Bar-Ilan University with the Division: BA + MA + teaching certificate in 3.5–4 years, with most tuition covered by a scholarship and conditional grant, and placement priority. For veterans of significant service (command, instruction, officers, combat) up to 5 years; reservists and lone soldiers up to 10. Registration for 2026-27 has closed.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/Scholarship/Pages/Teaching.aspx' }, verified: '2026-12-02',
+      timing: T('ההרשמה לתשפ"ז הסתיימה — לעקוב אחרי המחזור הבא', 'Registration for 2026-27 closed — watch for the next round'),
+      elig: { study: true, withinYears: 5, withinYearsExtended: 10 },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying'], fields: ['education']},
+      reason: T('אם אתה רוצה להיות מורה ושירתת בפיקוד, הדרכה או לוחמה', 'If you want to teach and served in command, instruction or combat') },
+    { id: 'schulich_leaders', cat: 'scholarship', title: T('מלגת מנהיגי שוליך', 'Schulich Leaders Scholarship'),
+      desc: T('לפי אתר התוכנית: 65 מלגות בשנה, 50,000 ₪ לשנה לתואר ראשון במדעים, טכנולוגיה, הנדסה או מתמטיקה באוניברסיטה העברית, תל אביב, בן-גוריון, בר-אילן או תל-חי; בטכניון — מסלול יזמות עם 35,000 ₪ לשנה ופטור משכר לימוד. הקריטריונים: הישגים, מנהיגות/התנדבות וצורך כלכלי.', 'Per the program site: 65 scholarships a year, ₪50,000 a year for a STEM bachelor degree at the Hebrew University, Tel Aviv, Ben-Gurion, Bar-Ilan or Tel-Hai; at the Technion an entrepreneurship track with ₪35,000 a year plus a tuition exemption. Criteria: achievement, leadership/volunteering and financial need.'),
+      source: { name: T('מנהיגי שוליך', 'Schulich Leaders'), url: 'https://www.schulichleaders.co.il/' }, verified: '2026-12-02',
+      timing: T('הרשמה למחזור הבא: 1.3.2027 – 30.6.2027', 'Next intake registration: 1 Mar 2027 – 30 Jun 2027'),
+      elig: { study: true, needBased: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
+      reason: T('אם התקבלת למדעים או הנדסה באחד המוסדות שבתוכנית', 'If you were admitted to science or engineering at one of the program institutions') },
+    { id: 'rothschild_ambassadors', cat: 'scholarship', title: T('שגרירי רוטשילד', 'Rothschild Ambassadors'),
+      desc: T('מלגה שנתית של 20,000 ₪ ותוכנית מנהיגות (מפגש שבועי, סמינרים ועשייה בקהילה) למי שמתחיל תואר ראשון בתל-חי, בראודה, המכללה האקדמית תל אביב-יפו, האוניברסיטה העברית או סמי שמעון, ועומד בתנאי סף סוציו-אקונומיים.', 'A ₪20,000 annual scholarship and leadership program (weekly meeting, seminars, community work) for those starting a BA at Tel-Hai, Braude, Tel Aviv-Yafo Academic College, the Hebrew University or SCE, who meet socio-economic thresholds.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/Scholarship/Pages/Rothchild.aspx' }, verified: '2026-12-02',
+      elig: { study: true, needBased: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
+      reason: T('אם אתה מתחיל תואר באחד המוסדות ברשימה — לפי מצב סוציו-אקונומי', 'If you are starting a degree at one of the listed institutions — by socio-economic status') },
+    { id: 'lone_psychometric_exam', cat: 'course', title: T('החזר דמי ההרשמה לפסיכומטרי (בודדים)', 'Psychometric exam fee refund (lone soldiers)'),
+      desc: T('חיילים בודדים משוחררים מקבלים החזר מלא וחד-פעמי של דמי ההרשמה למבחן הפסיכומטרי, עד 5 שנים מסיום השירות, אם נרשמו אחרי השחרור. מגישים באזור האישי עם אישור הרשמה ותשלום מהמרכז הארצי לבחינות ואישור חשבון בנק.', 'Discharged lone soldiers get a full one-time refund of the psychometric exam registration fee, up to 5 years after service, if they registered after discharge. Apply in the personal area with the NITE registration/payment confirmation and a bank-account confirmation.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/SingleSolders/Pages/PsichometriExam.aspx' }, verified: '2026-12-02',
+      elig: { groups: ['lone'], study: true, withinYears: 5 }, tool: 'psychometric',
+      tags: {goals: ['bagrut_psy', 'study'], needs: ['job', 'direction'], nowStatus: []},
+      reason: T('כי היית חייל בודד — עד 5 שנים מהשחרור', 'Because you were a lone soldier — up to 5 years after discharge') },
+    { id: 'psychometric_exam_deposit', cat: 'course', title: T('תשלום מבחן הפסיכומטרי מהפיקדון', 'Paying the psychometric exam from the deposit'),
+      desc: T('אפשר לשלם את דמי ההרשמה למבחן הפסיכומטרי מכספי הפיקדון: מדפיסים את טופס ההרשמה של המרכז הארצי לבחינות, משלמים בבנק הדואר ומציינים שהתשלום לבחינה פסיכומטרית. הסכום לא יכול לעלות על יתרת הפיקדון.', 'You can pay the psychometric exam registration from your deposit: print the NITE registration form, pay at a Postal Bank branch and say it is for the psychometric exam. The amount cannot exceed your deposit balance.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/TwelveYearsStudies/Pages/exam.aspx' }, verified: '2026-12-02',
+      elig: { everyone: true, study: true }, tool: 'psychometric',
+      tags: {goals: ['bagrut_psy', 'study'], needs: ['job', 'direction'], nowStatus: []},
+      reason: T('אם אתה מתכנן פסיכומטרי — אפשר לשלם מהפיקדון', 'If you plan to take the psychometric — you can pay from the deposit') },
+    { id: 'lochamim_hitech', cat: 'course', title: T('לוחמים להייטק (עתידים)', 'Fighters to Hi-Tech (Atidim)'),
+      desc: T('תוכנית ללוחמות וללוחמים בלבד, של האגף, צה"ל ועמותת עתידים, שהופכת כשירות קרבית לכשירות טכנולוגית: פיתוח תוכנה, בדיקות תוכנה, ענן היברידי, DevOps, הגנת סייבר ועוד.', 'A program for combat veterans only, by the Division, the IDF and Atidim, turning combat skills into tech skills: software development, QA, hybrid cloud, DevOps, cyber defence and more.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/HighTech/Pages/Atidim.aspx' }, verified: '2026-12-02',
+      elig: { serviceType: ['combat'] },
+      tags: {goals: ['job'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training'], fields: ['tech_cs']},
+      reason: T('כי שירתת כלוחם ואתה מכוון להייטק', 'Because you served in combat and are aiming at tech') },
+    { id: 'mehubarim_academy', cat: 'course', title: T('אקדמיית קרן המחוברים (בזק)', 'Mehubarim Fund Academy (Bezeq)'),
+      desc: T('קורסים קצרים ומעשיים בחינם למשרתי מילואים ולבני ובנות הזוג: תמיכה לסטודנטים, הכשרות טכנולוגיות של CISCO, שדרוג מיומנויות, פיתוח עסק לעצמאים, חוסן כלכלי וניהול קריירה. במימון מלא של קרן המחוברים.', 'Free short, practical courses for reservists and their partners: student support, CISCO tech training, upskilling, business development for the self-employed, financial resilience and career management. Fully funded by the Mehubarim Fund.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/Pages/The-Mehubarim-Fund-Academy.aspx' }, verified: '2026-12-02',
+      elig: { reservist: true },
+      tags: {goals: ['job'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training']},
+      reason: T('כי אתה משרת מילואים — גם לבן או לבת הזוג', 'Because you serve in the reserves — your partner too') },
+    { id: 'employment_service_courses', cat: 'course', title: T('קורסי מקצוע של שירות התעסוקה', 'Employment Service vocational courses'),
+      desc: T('משרד העבודה מציע קורסים מסובסדים לרכישת מקצוע (בניין, רכב, מחשבים, אירוח, תחזוקה ועוד). משוחררים נרשמים דרך שירות התעסוקה בשנה הראשונה אחרי השחרור, בלי צורך בתקופת עבודה קודמת. מי שהשלים 24 חודשי שירות ומתקבל לקורס בשנה הראשונה יכול לבקש דמי אבטלה או הבטחת הכנסה בזמן ההכשרה.', 'The Labour Ministry offers subsidised vocational courses (construction, automotive, computing, hospitality, maintenance and more). Discharged soldiers register via the Employment Service in the first year after discharge, with no prior work period required. Those who completed 24 months of service and start a course in the first year can claim unemployment or income support during the training.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Employment/Pages/HachsharotTaasuka.aspx' }, verified: '2026-12-02',
+      elig: { withinYears: 1 },
+      tags: {goals: ['job'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training']},
+      reason: T('בשנה הראשונה אחרי השחרור — קורס מסובסד ואפשר גם דמי אבטלה', 'In the first year after discharge — a subsidised course, possibly with unemployment pay') },
+    { id: 'campus_il', cat: 'course', title: T('קמפוס IL — קורסים דיגיטליים בחינם', 'Campus IL — free online courses'),
+      desc: T('מיזם למידה דיגיטלי וחינמי של המדינה: 318 קורסים בעברית, ערבית ואנגלית — מהשלמת בגרות והכנה לפסיכומטרי, דרך קורסים תעסוקתיים, ועד קורסים של אוניברסיטאות שמוכרים לתואר.', 'A free national online-learning platform: 318 courses in Hebrew, Arabic and English — from bagrut completion and psychometric prep, through job-skills courses, to university courses recognised for degree credit.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Pages/Campus.aspx' }, verified: '2026-12-02',
+      elig: { everyone: true },
+      tags: {goals: ['study', 'job', 'bagrut_psy'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training']},
+      reason: T('פתוח לכולם, בחינם ובקצב שלך', 'Open to everyone, free and at your own pace') },
+    { id: 'construction_career', cat: 'work', title: T('קריירה בענף הבנייה והתשתיות', 'Career in construction and infrastructure'),
+      desc: T('תוכנית "לבנות את הארץ זאת זכות": הכשרה קצרה (40–130 שעות) במימון מלא, מקום עבודה מובטח בסיומה ואפשרויות קידום לניהול. ייתכן גם מענק התמדה מביטוח לאומי לזכאים, לפי התקנות שבתוקף — כדאי לבדוק.', 'The "Building the country" program: short training (40–130 hours), fully funded, a guaranteed job at the end and paths into management. A National Insurance persistence grant may also apply to eligible workers under the regulations in force — worth checking.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/Programs/Pages/ConstructionIndustry.aspx' }, verified: '2026-12-02',
+      elig: { everyone: true },
+      tags: {goals: ['job', 'fast_money'], needs: ['job'], nowStatus: ['job_seeking', 'not_working', 'lost_job_reserve'], fields: ['trades', 'engineering']},
+      reason: T('אם אתה רוצה עבודה מהר עם הכשרה ממומנת', 'If you want a job fast with funded training') },
+    { id: 'mfa_embassy_security', cat: 'work', title: T('אבטחה בשגרירויות (משרד החוץ)', 'Embassy security (Foreign Ministry)'),
+      desc: T('מערך האבטחה הממלכתי של משרד החוץ מגייס בוגרי יחידות שדה — לוחמים (רובאי 07 לפחות), מפקדים וקצינים — לתפקידי אבטחה בשגרירויות ישראל בעולם. נדרשת נכונות לשליחות בחו"ל, בריאות תקינה וכושר גופני גבוה.', 'The Foreign Ministry\'s state security unit recruits field-unit veterans — combat soldiers (at least Rifleman 07), commanders and officers — for security roles at Israeli embassies abroad. Requires willingness to serve abroad, good health and high fitness.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Employment/Pages/MisradHachutz.aspx' }, verified: '2026-12-02',
+      elig: { serviceType: ['combat'] },
+      tags: {goals: ['job', 'big_trip', 'fast_money'], needs: ['job'], nowStatus: ['job_seeking', 'not_working', 'lost_job_reserve'], fields: ['security']},
+      reason: T('כי שירתת כלוחם ביחידת שדה', 'Because you served as a combat soldier in a field unit') },
+    { id: 'national_service_rights', cat: 'support', title: T('זכויות מסיימי שירות לאומי-אזרחי', 'Rights after national-civic service'),
+      desc: T('מסיימי שירות לאומי-אזרחי זכאים להטבות האגף לפי משך השירות, כשאופי השירות נקבע כ"אחר": מענק שחרור, פיקדון אישי, מלגות, ייעוץ והכוונה. באזור האישי צופים בנתונים, מממשים את הפיקדון ומגישים בקשות. יש חוברת זכויות בעברית ובערבית.', 'National-civic service graduates get Division benefits by length of service, with service type counted as "other": discharge grant, personal deposit, scholarships, counselling. In the personal area you view your data, use the deposit and apply. There is a rights booklet in Hebrew and Arabic.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/Pages/NationalService.aspx' }, verified: '2026-12-02',
+      elig: { serviceType: ['national', 'civ_mid', 'civ_split'] },
+      tags: {needs: ['rights']},
+      reason: T('כי סיימת שירות לאומי-אזרחי', 'Because you completed national-civic service') },
+    { id: 'orphans_rights', cat: 'support', title: T('הטבות ליתומי מערכות ישראל', 'Benefits for IDF bereaved orphans'),
+      desc: T('משוחררים שהתייתמו לפני גיל 21 והוכרו על ידי אגף משפחות, הנצחה ומורשת (ועד גיל 30) זכאים לסיוע ולהטבות גם מהאגף לחיילים משוחררים וגם מאגף המשפחות.', 'Discharged soldiers orphaned before age 21 and recognised by the Families, Commemoration and Heritage Division (until age 30) are entitled to help and benefits from both the Division for Discharged Soldiers and the Families Division.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/OrphenSoldiers/Pages/default.aspx' }, verified: '2026-12-02',
+      elig: { groups: ['orphan'] },
+      tags: {needs: ['rights', 'money']},
+      reason: T('כי סימנת שאתה יתום מערכות ישראל', 'Because you marked that you are a bereaved IDF orphan') },
+    { id: 'lone_reserve_benefits', cat: 'support', title: T('הטבות לבודדים במילואים', 'Benefits for lone soldiers in the reserves'),
+      desc: T('מי שהוגדר חייל בודד בשירות החובה נחשב "חייל מילואים בודד" עד 10 שנים מהשחרור. בזמן מילואים פעילים אפשר לקבל החזרים דרך קרן הסיוע (בפנייה באתר המילואים, עם קבלות), גם רטרואקטיבית.', 'Anyone recognised as a lone soldier in regular service counts as a "lone reservist" for 10 years after discharge. During active reserve duty you can get reimbursements through the aid fund (by request on the reserves website, with receipts), retroactively too.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/SingleSolders/Pages/Lone-Soldiers-in-Reserve-Duty.aspx' }, verified: '2026-12-02',
+      elig: { groups: ['lone'], reservist: true, withinYears: 10 },
+      tags: {needs: ['rights', 'money']},
+      reason: T('כי היית חייל בודד ואתה משרת מילואים', 'Because you were a lone soldier and serve in the reserves') },
+    { id: 'lone_hotline', cat: 'support', title: T('מוקד לבודדים משוחררים (שלוחה 5)', 'Lone-soldier line (ext. 5)'),
+      desc: T('שלוחה ייעודית לחיילים בודדים משוחררים במוקד האגף: 5266* שלוחה 5, בימים א\'–ה\' 08:00–18:00. יש גם ערוץ טלגרם של האגף עם עדכונים על מלגות, קורסים וסיוע בשכר דירה.', 'A dedicated line for discharged lone soldiers at the Division call centre: *5266 ext. 5, Sun–Thu 08:00–18:00. The Division also has a Telegram channel with updates on scholarships, courses and rent help.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/SingleSolders/Pages/ContactUsSingleSoldiers.aspx' }, verified: '2026-12-02',
+      elig: { groups: ['lone'] }, tool: 'contacts',
+      tags: {needs: ['lonely', 'mood', 'rights']},
+      reason: T('כי היית חייל בודד — יש לך שלוחה משלך', 'Because you were a lone soldier — you have your own line') },
+    { id: 'nbn_lone_hotline', cat: 'support', title: T('קו 24/7 לחיילים בודדים (נפש בנפש)', 'Lone Soldier 24/7 hotline (Nefesh B\'Nefesh)'),
+      desc: T('לנפש בנפש יש קו חם לחיילים בודדים שפועל 24/7 בישראל: 6563*.', 'Nefesh B\'Nefesh runs a 24/7 hotline in Israel for lone soldiers: *6563.'),
+      source: { name: T('נפש בנפש', 'Nefesh B\'Nefesh'), url: 'https://www.nbn.org.il/' }, verified: '2026-12-02',
+      elig: { groups: ['lone'] }, tool: 'contacts',
+      tags: {needs: ['lonely', 'rights']},
+      reason: T('כי היית חייל בודד — יש עם מי לדבר בכל שעה', 'Because you were a lone soldier — someone to talk to any time') },
+    { id: 'masa_el_haofek', cat: 'support', title: T('מסע אל האופק', 'Journey to the Horizon'),
+      desc: T('תוכנית של האגף לעצמאות כלכלית והשתלבות: אימון אישי, ייעוץ לכיוון בחיים, בלימודים ובכסף, היכרות עם מעסיקים, מנטור והתנסות תעסוקתית. 14 מפגשים במשך 8 שבועות (חמישי אחה"צ ושישי בבוקר), קבלה בראיון, השתתפות עצמית 500 ₪. עד 5 שנים מהשחרור; בודדים ומילואימניקים עד 10.', 'A Division program for financial independence and integration: personal coaching, guidance on life direction, studies and money, meeting employers, a mentor and work experience. 14 sessions over 8 weeks (Thursday afternoon and Friday morning), admission by interview, ₪500 self-payment. Up to 5 years after discharge; lone soldiers and reservists up to 10.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/Programs/Pages/masaelhaofek.aspx' }, verified: '2026-12-02',
+      elig: { withinYears: 5 },
+      tags: {needs: ['direction'], goals: ['unsure', 'rest']},
+      reason: T('אם אתה מחפש כיוון וליווי צמוד בחודשים הקרובים', 'If you want direction and close guidance in the coming months') },
+    { id: 'avodata', cat: 'support', title: T('עבודאטה — שאלון התאמה מקצועית', 'Avodata — career-fit questionnaire'),
+      desc: T('מיזם של משרד העבודה והג\'וינט: שאלון הולנד שמזהה תחומי עניין ונטיות, עם המלצות על עיסוקים, לימודים והכשרות. עם התוצאות אפשר לקבוע שיחה עם יועץ במחוזות האגף או במרכז צעירים.', 'A Labour Ministry and JDC project: the Holland questionnaire identifies your interests and leanings and recommends occupations, studies and training. With the results you can book a talk with a Division or youth-centre counsellor.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Pages/avodata.aspx' }, verified: '2026-12-02',
+      elig: { everyone: true },
+      tags: {needs: ['direction'], goals: ['job', 'study', 'unsure']},
+      reason: T('אם אתה לא בטוח איזה מקצוע מתאים לך', 'If you are not sure which job suits you') },
+    { id: 'discharge_conference', cat: 'support', title: T('כנס משתחררות ומשתחררים', 'Discharged Soldiers Conference'),
+      desc: T('כנס של האגף עם יריד תעסוקה, מידע על לימודים וקורסים, הרצאות על זכויות וכסף, ייעוץ אישי על המענק, הפיקדון והמלגות, והיכרות עם מועדון בהצדעה. מיועד לפני השחרור ואחריו.', 'A Division conference with a job fair, information on studies and courses, talks on rights and money, personal advice on the grant, deposit and scholarships, and an intro to the Behatzdaa club. For soldiers before and after discharge.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'AboutUs/Pages/Discharge_Conference.aspx' }, verified: '2026-12-02',
+      timing: T('הכנס הבא: 23–25 בפברואר 2027 (מקום והרשמה טרם פורסמו)', 'Next conference: 23–25 February 2027 (venue and registration not yet published)'),
+      elig: { everyone: true, mode: ['pre', 'post'] },
+      tags: {needs: ['direction', 'rights'], goals: ['job', 'study', 'unsure']},
+      reason: T('מקום אחד לשאול את כל השאלות ולפגוש מעסיקים', 'One place to ask every question and meet employers') },
+    // ---- wave: verified 2026-12-02, round 2 (official pages opened that day; grouped by category order) ----
+    { id: 'reservist_digital_wallet', cat: 'money', title: T('ארנק דיגיטלי למשרתי מילואים (2026)', 'Digital wallet for reservists (2026)'),
+      desc: T('לפי מדיניות המילואים 2026: משרתי מילואים שביצעו 10 ימי שירות ומעלה בשנת 2026 זכאים לארנק דיגיטלי — לתשלום אגרות ושירותים ממשלתיים ולפנאי, למשרת ולמשפחתו. הסכום לפי מדרג וימי שירות.', 'Per the 2026 reserves policy: reservists with 10+ service days in 2026 get a digital wallet — for government fees and services and for leisure, for the reservist and family. The amount depends on tier and days served.'),
+      source: { name: T('אתר המילואים של צה"ל', 'IDF Reserves website'), url: 'https://www.miluim.idf.il/articles-list/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-2026/' }, verified: '2026-12-02',
+      elig: { reservist: true },
+      tags: {goals: ['money_order', 'fast_money'], needs: ['money']},
+      reason: T('כי שירתת מילואים ב-2026', 'Because you served in the reserves in 2026') },
+    { id: 'reservist_student_aid_2026', cat: 'study', title: T('סיוע בשכר לימוד לסטודנטים במילואים (תשפ"ו)', 'Tuition aid for reservist students (2025-26)'),
+      desc: T('לפי מדיניות המילואים 2026: סטודנטים שביצעו 50 ימי מילואים ומעלה בין 23.10.2025 ל-30.9.2026 זכאים לסיוע בשכר הלימוד לשנת תשפ"ו, לפי מדרג היחידה: 100% / 85% / 65% / 30% / 30% / 22% (לא מעבר למה ששולם, ואחרי מיצוי ממדים ומלגות מדינה). מגישים 1.8.2026–30.6.2027 (במה"ט מ-1.11.2026). הנדסאים שמומנו בקרן חיילים משוחררים עם 50+ ימים במדרג א+/א/ב מקבלים עוד 10% ישירות, בלי בקשה. שימו לב: המועד האחרון לבקשות סיוע על תשפ"ד ותשפ"ה הוא 31.12.2026.', 'Per the 2026 reserves policy: students with 50+ reserve days between 23 Oct 2025 and 30 Sep 2026 get tuition aid for 2025-26, by unit tier: 100% / 85% / 65% / 30% / 30% / 22% (not above what you paid, after Mimadim and other state scholarships). Apply 1 Aug 2026 – 30 Jun 2027 (MAHAT from 1 Nov 2026). Practical engineers funded by the discharged-soldiers fund with 50+ days in tier A+/A/B get another 10% directly, no application. Note: the deadline for aid requests for 2023-24 and 2024-25 is 31 Dec 2026.'),
+      source: { name: T('אתר המילואים של צה"ל', 'IDF Reserves website'), url: 'https://www.miluim.idf.il/articles-list/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-2026/' }, verified: '2026-12-02',
+      timing: T('ימי שירות מזכים: 23.10.2025 – 30.9.2026', 'Qualifying service days: 23 Oct 2025 – 30 Sep 2026'),
+      elig: { reservist: true, study: true },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying', 'mechina']},
+      reason: T('כי אתה סטודנט ומשרת מילואים', 'Because you are a student and a reservist') },
+    { id: 'itq_program', cat: 'course', title: T('תוכנית ITQ — רשתות, אינטגרציה ואבטחת מידע', 'ITQ program — networks, integration and infosec'),
+      desc: T('הכשרה מעשית לתפקידי תשתיות תקשורת, אינטגרציה ואבטחת מידע, בשיתוף מעסיקים. 5 ימים מלאים בשבוע במשך 4.5 חודשים, פרונטלי. השתתפות עצמית 2,000 ₪; רוב המימון של האגף. משוחררים עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Hands-on training for network infrastructure, integration and information-security roles, with employers. 5 full days a week for 4.5 months, in person. Self-payment ₪2,000; most funding by the Division. Discharged up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/AI-ITQ-program.aspx' }, verified: '2026-12-02',
+      timing: T('פתיחה: 4.1.2027', 'Starts: 4 Jan 2027'),
+      elig: { withinYears: 5, withinYearsExtended: 10 },
+      tags: {goals: ['job'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training'], fields: ['tech_cs', 'security']},
+      reason: T('אם אתה מכוון לתפקידי תשתיות ואבטחת מידע', 'If you are aiming for infrastructure and infosec roles') },
+    { id: 'jump_in_impact', cat: 'course', title: T('Jump In Impact — הובלת AI למפתחי תוכנה', 'Jump In Impact — AI leadership for software developers'),
+      desc: T('הכשרה למפתחי תוכנה שכירים (לא עצמאים ולא מחפשי עבודה) עם שנת ניסיון לפחות, להובלת שימוש בכלי AI בפיתוח. פעם בשבוע במשך 6 חודשים. השתתפות עצמית 1,920 ₪ מתוך 6,400 ₪; מימון האגף ורשות החדשנות.', 'Training for employed software developers (not freelancers or job seekers) with at least a year of experience, to lead AI tools in development. Once a week for 6 months. Self-payment ₪1,920 of ₪6,400; funded by the Division and the Innovation Authority.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Jump-In-Impact-program.aspx' }, verified: '2026-12-02',
+      timing: T('פתיחה: דצמבר 2026', 'Starts: December 2026'),
+      elig: { withinYears: 5 },
+      tags: {goals: ['job'], needs: ['job', 'direction'], nowStatus: ['work_full'], fields: ['tech_cs']},
+      reason: T('אם אתה כבר עובד כמפתח תוכנה', 'If you already work as a software developer') },
+    { id: 'amirnet_course', cat: 'course', title: T('קורס הכנה לאמירנט', 'AMIRNET prep course'),
+      desc: T('11 מפגשים, פעמיים בשבוע, אונליין או פרונטלי. השתתפות עצמית 250 ₪ מהפיקדון (לוחמים ובודדים: 200 ₪). משוחררים עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', '11 sessions, twice a week, online or in person. Self-payment ₪250 from the deposit (combat and lone soldiers: ₪200). Discharged up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/AMIRNET-English-Course.aspx' }, verified: '2026-12-02',
+      timing: T('הקורסים הקרובים: 3.1.2027; נרשמים עד יום הפתיחה', 'Next courses: 3 Jan 2027; register until the start day'),
+      elig: { withinYears: 5, study: true, withinYearsExtended: 10 },
+      tags: {goals: ['study', 'bagrut_psy'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training']},
+      reason: T('אם אתה צריך אמירנט לקראת לימודים', 'If you need AMIRNET before studies') },
+    { id: 'spoken_english_course', cat: 'course', title: T('קורס אנגלית מדוברת ומעשית', 'Spoken & practical English course'),
+      desc: T('18 מפגשים אונליין, פעמיים בשבוע בבוקר. השתתפות עצמית 250 ₪ מהפיקדון (לוחמים ובודדים: 150 ₪). משוחררים עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', '18 online sessions, twice a week in the morning. Self-payment ₪250 from the deposit (combat and lone soldiers: ₪150). Discharged up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Spoken-and-Practical-English-Course.aspx' }, verified: '2026-12-02',
+      timing: T('הקורסים הקרובים: 3.1.2027', 'Next courses: 3 Jan 2027'),
+      elig: { withinYears: 5, withinYearsExtended: 10 },
+      tags: {goals: ['job', 'study', 'big_trip'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training']},
+      reason: T('אנגלית מדוברת לעבודה וללימודים', 'Spoken English for work and study') },
+    { id: 'berlitz_english', cat: 'course', title: T('קורס אנגלית מתקדם (ברליץ)', 'Advanced English course (Berlitz)'),
+      desc: T('10 מפגשים של 3 שעות, 2–3 פעמים בשבוע. השתתפות עצמית 350 ₪ מהפיקדון (לוחמים ובודדים: 200 ₪). משוחררים עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', '10 three-hour sessions, 2–3 times a week. Self-payment ₪350 from the deposit (combat and lone soldiers: ₪200). Discharged up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/TwelveYearsStudies/Pages/AdvanceEnglishCourse.aspx' }, verified: '2026-12-02',
+      timing: T('מחזורים קרובים: 13.12.2026 ו-14.12.2026', 'Upcoming cohorts: 13 and 14 Dec 2026'),
+      elig: { withinYears: 5, withinYearsExtended: 10 },
+      tags: {goals: ['job', 'study', 'big_trip'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training']},
+      reason: T('לשפר אנגלית במחיר סמלי', 'Improve your English for a token price') },
+    { id: 'entrepreneurship_course', cat: 'course', title: T('קורס יזמות עסקית', 'Business entrepreneurship course'),
+      desc: T('102 שעות אקדמיות בערבים (א\'–ג\'), על הקמה וניהול של עסק. השתתפות עצמית 350 ₪ מהפיקדון (לוחמים ובודדים: 200 ₪).', '102 academic hours in the evenings (Sun–Tue), on setting up and running a business. Self-payment ₪350 from the deposit (combat and lone soldiers: ₪200).'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/entrepreneurship-course.aspx' }, verified: '2026-12-02',
+      timing: T('פתיחה: 19.1.2027; נרשמים עד שבוע לפני', 'Starts: 19 Jan 2027; register up to a week before'),
+      elig: { withinYears: 5 },
+      tags: {goals: ['business'], needs: ['job', 'direction'], nowStatus: ['job_seeking', 'not_working', 'training']},
+      reason: T('אם אתה חושב לפתוח עסק', 'If you are thinking of opening a business') },
+    { id: 'netanya_college_veterans', cat: 'scholarship', title: T('מלגת המכללה האקדמית נתניה לבוגרי שירות', 'Netanya Academic College scholarship for service graduates'),
+      desc: T('25% משכר הלימוד לכל שנת לימודים בתואר ראשון של 3 שנים ומעלה (19% במסלולים דו-שנתיים; 15% בניהול מערכות בריאות), לבוגרי שירות צבאי או לאומי — עד 5 שנים מהשחרור ובתנאי שנת שירות מלאה לפחות.', '25% of tuition for each year of a 3+ year bachelor degree (19% on two-year tracks; 15% in health-systems management), for military or national service graduates — within 5 years of discharge and with at least one full year of service.'),
+      source: { name: T('המכללה האקדמית נתניה', 'Netanya Academic College'), url: 'https://www.netanya.ac.il/' + encodeURIComponent('מלגות') + '/' }, verified: '2026-12-02',
+      elig: { study: true, withinYears: 5 },
+      tags: {goals: ['study'], needs: ['money'], nowStatus: ['studying']},
+      reason: T('אם אתה שוקל ללמוד במכללה האקדמית נתניה', 'If you are considering Netanya Academic College') },
+    { id: 'security_jobs', cat: 'work', title: T('משרות במערכת הביטחון דרך האגף', 'Security-system jobs via the Division'),
+      desc: T('האגף מרכז הצעות עבודה בתפקידי ביטחון ואבטחה — למשל ביחידות האבטחה של משרד הביטחון וביחידת הביטחון של משרד החוץ.', 'The Division lists job offers in security roles — for example in Defense Ministry security units and the Foreign Ministry security unit.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Employment/Pages/SecurityJobs.aspx' }, verified: '2026-12-02',
+      elig: { everyone: true },
+      tags: {goals: ['job', 'fast_money'], needs: ['job'], nowStatus: ['job_seeking', 'not_working', 'lost_job_reserve'], fields: ['security']},
+      reason: T('אם אתה מחפש עבודה בתחום הביטחון', 'If you are looking for work in security') },
+    { id: 'avchunet', cat: 'support', title: T('אבחונט — אבחון תעסוקתי אונליין', 'Avchunet — online career assessment'),
+      desc: T('אבחון תעסוקתי אונליין ובחינם, באזור האישי באתר האגף: ממלאים שאלון בקצב שלך ומקבלים תמונה אישית שעוזרת לבחור לימודים או עבודה.', 'A free online career assessment in the Division\'s personal area: fill the questionnaire at your own pace and get a personal picture to help choose studies or work.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Pages/Career-Assessment-Platform.aspx' }, verified: '2026-12-02',
+      elig: { everyone: true },
+      tags: {needs: ['direction'], goals: ['job', 'study', 'unsure']},
+      reason: T('אם אתה מתלבט מה ללמוד או במה לעבוד', 'If you are unsure what to study or what work to do') },
+    // ---- round 3 (wave: verified 2026-12-02): MOD courses, employment rights, trips abroad, business ----
+    { id: 'course_payroll', cat: 'course', title: T('קורס חשב שכר — מכללה למנהל', 'Payroll accountant course — College of Management'),
+      desc: T('מימון כמעט מלא של שכר הלימוד. השתתפות עצמית 300 ₪ (לוחמים ובודדים 250 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Almost full tuition funding. Self-payment ₪300 (fighters and lone soldiers ₪250), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/sachar1.aspx' }, verified: '2026-12-02',
+      timing: T('פתיחה: 2.2.2027 (נרשמים עד יום הפתיחה)', 'Starts 2 Feb 2027 (register up to opening day)'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['business']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_lifeguard', cat: 'course', title: T('קורס הצלה בבריכות שחייה', 'Pool lifeguard course'),
+      desc: T('רוב המימון של האגף. השתתפות עצמית 500 ₪ (אוכלוסיות ייחודיות ולוחמים 350 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Mostly funded by the Division. Self-payment ₪500 (special populations and fighters ₪350), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/lifeguardcourse.aspx' }, verified: '2026-12-02',
+      timing: T('נרשמים עד יום הפתיחה, על בסיס מקום פנוי', 'Register up to the opening day, subject to places'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['sport']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_aircon', cat: 'course', title: T('קורס התקנה ושירות למתקני קירור ומיזוג אוויר — דרג 2', 'Refrigeration and air-conditioning installer course — grade 2'),
+      desc: T('הכשרה מקצועית במימון האגף. השתתפות עצמית 1,000 ₪ (לוחמים ובודדים 500 ₪). משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Vocational training funded by the Division. Self-payment ₪1,000 (fighters and lone soldiers ₪500). Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/AirConditioningCourse.aspx' }, verified: '2026-12-02',
+      timing: T('נרשמים עד יום הפתיחה, על בסיס מקום פנוי', 'Register up to the opening day, subject to places'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['trades']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_fitness_instructor', cat: 'course', title: T('קורס מדריכי כושר גופני ואימון קטינים — לוינסקי-וינגייט', 'Fitness and youth training instructor course — Levinsky-Wingate'),
+      desc: T('רוב המימון של האגף. השתתפות עצמית 800 ₪ (לוחמים ובודדים 400 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Mostly funded by the Division. Self-payment ₪800 (fighters and lone soldiers ₪400), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Fitness-Instructor-Course.aspx' }, verified: '2026-12-02',
+      timing: T('מחזורים מ-21.12.2026 (לפי קמפוס)', 'Cohorts from 21 Dec 2026 (by campus)'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['sport']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_gym_seeim', cat: 'course', title: T('קורס מדריכי חדר כושר — קמפוס שיאים', 'Gym instructor course — Campus Shi\'im'),
+      desc: T('כולל מנוי לחדר הכושר ולבריכה במרכז הספורט של אוניברסיטת תל אביב בתקופת הקורס. השתתפות עצמית 800 ₪ (לוחמים ובודדים 400 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Includes gym and pool access at the TAU sports centre during the course. Self-payment ₪800 (fighters and lone soldiers ₪400), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Gym-Course.aspx' }, verified: '2026-12-02',
+      timing: T('מחזור ינואר (מ-4.1.2027) ומחזור פברואר', 'January cohort (from 4 Jan 2027) and a February cohort'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['sport']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_gym_realis', cat: 'course', title: T('קורס מדריכי חדר כושר — REALIS חיפה', 'Gym instructor course — REALIS Haifa'),
+      desc: T('רוב המימון של האגף. השתתפות עצמית 800 ₪ (לוחמים ובודדים 400 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Mostly funded by the Division. Self-payment ₪800 (fighters and lone soldiers ₪400), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Gym-Course1.aspx' }, verified: '2026-12-02',
+      timing: T('נרשמים עד יום הפתיחה, על בסיס מקום פנוי', 'Register up to the opening day, subject to places'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['sport']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_web_design', cat: 'course', title: T('קורס עיצוב אתרים ואפליקציות — מכללת תפנית', 'Web and app design course — Tafnit College'),
+      desc: T('ללא צורך ברקע קודם. השתתפות עצמית 1,200 ₪ (לוחמים ובודדים 600 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'No prior background needed. Self-payment ₪1,200 (fighters and lone soldiers ₪600), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Graphic-Designer-Course.aspx' }, verified: '2026-12-02',
+      timing: T('נרשמים עד יום הפתיחה, על בסיס מקום פנוי', 'Register up to the opening day, subject to places'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['design_media', 'tech_cs']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_bartending', cat: 'course', title: T('קורס ברמנים וברמניות (מוזגות)', 'Bartending course'),
+      desc: T('רוב המימון של האגף. השתתפות עצמית 350 ₪, אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Mostly funded by the Division. Self-payment ₪350, payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Bartending-Course.aspx' }, verified: '2026-12-02',
+      timing: T('מחזורים מ-3.1.2027 בכמה ערים', 'Cohorts from 3 Jan 2027 in several cities'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money', 'big_trip'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['hospitality']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_bartending_barmaster', cat: 'course', title: T('קורס מוזגות של BarMaster', 'BarMaster bartending course'),
+      desc: T('רוב המימון של האגף. השתתפות עצמית 350 ₪, אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Mostly funded by the Division. Self-payment ₪350, payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Bartending-Course1.aspx' }, verified: '2026-12-02',
+      timing: T('נרשמים עד יום הפתיחה, על בסיס מקום פנוי', 'Register up to the opening day, subject to places'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money', 'big_trip'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['hospitality']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_data_science', cat: 'course', title: T('קורס DATA SCIENCE — מומחה לניתוח נתונים', 'Data science course — data analysis expert'),
+      desc: T('אוכלוסיות ייחודיות מקבלות מענק התמדה של 4,000 ₪ בסיום ובעמידה בנוכחות. השתתפות עצמית 1,000 ₪ (לוחמים ובודדים 500 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Special populations get a ₪4,000 persistence grant on completion with full attendance. Self-payment ₪1,000 (fighters and lone soldiers ₪500), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/data-SCIENCE-course.aspx' }, verified: '2026-12-02',
+      timing: T('נרשמים עד יום הפתיחה, על בסיס מקום פנוי', 'Register up to the opening day, subject to places'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['tech_cs']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_basketball', cat: 'course', title: T('קורס מדריכי כדורסל — REALIS חיפה', 'Basketball coaching course — REALIS Haifa'),
+      desc: T('רוב המימון של האגף. השתתפות עצמית 600 ₪ (לוחמים ובודדים 300 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Mostly funded by the Division. Self-payment ₪600 (fighters and lone soldiers ₪300), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Basketball-Coaching-Course.aspx' }, verified: '2026-12-02',
+      timing: T('פתיחה: 29.1.2027', 'Starts 29 Jan 2027'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['sport']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_martial_arts', cat: 'course', title: T('קורס מדריכי אומנויות לחימה — לוינסקי-וינגייט', 'Martial arts instructor course — Levinsky-Wingate'),
+      desc: T('רוב המימון של האגף. השתתפות עצמית 600 ₪ (לוחמים ובודדים 400 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Mostly funded by the Division. Self-payment ₪600 (fighters and lone soldiers ₪400), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Martial-Arts-Course.aspx' }, verified: '2026-12-02',
+      timing: T('נרשמים עד יום הפתיחה, על בסיס מקום פנוי', 'Register up to the opening day, subject to places'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['sport', 'security']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_chef', cat: 'course', title: T('קורס טבחות סוג 1 — אורט דן גורמה', 'Cook grade-1 course — ORT Dan Gourmet'),
+      desc: T('אוכלוסיות ייחודיות מקבלות מענק התמדה של 5,000 ₪ בסיום ובעמידה בנוכחות. השתתפות עצמית 1,000 ₪ (אוכלוסיות ייחודיות 500 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Special populations get a ₪5,000 persistence grant on completion with full attendance. Self-payment ₪1,000 (special populations ₪500), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Chef-Course.aspx' }, verified: '2026-12-02',
+      timing: T('פתיחה: 3.1.2027, א-ה 8:30–15:30', 'Starts 3 Jan 2027, Sun–Thu 8:30–15:30'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['hospitality']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_rappelling', cat: 'course', title: T('קורס מדריכים לגלישה ממצוקים', 'Rappelling instructor course'),
+      desc: T('רוב המימון של האגף. השתתפות עצמית 700 ₪ (לוחמים ובודדים 350 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Mostly funded by the Division. Self-payment ₪700 (fighters and lone soldiers ₪350), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Rappelling-Instructor-Course.aspx' }, verified: '2026-12-02',
+      timing: T('פתיחה: 7.3.2027', 'Starts 7 Mar 2027'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['sport', 'agri_env']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_procurement', cat: 'course', title: T('קורס ניהול מלאי ורכש — עמל הישגים', 'Inventory and procurement management course — Amal Hesegim'),
+      desc: T('מסלול מעשי לעולם העבודה. השתתפות עצמית 500 ₪ (לוחמים ובודדים 250 ₪), אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'A practical track for the job market. Self-payment ₪500 (fighters and lone soldiers ₪250), payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Procurement-Management-Course.aspx' }, verified: '2026-12-02',
+      timing: T('נרשמים עד יום הפתיחה, על בסיס מקום פנוי', 'Register up to the opening day, subject to places'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['business']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'course_bookkeeping_peer', cat: 'course', title: T('קורס הנהלת חשבונות סוג 1+2 — מכללת פאר', 'Bookkeeping grade 1+2 course — Pe\'er College'),
+      desc: T('הכשרה במימון האגף. השתתפות עצמית 400 ₪, אפשר מהפיקדון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Training funded by the Division. Self-payment ₪400, payable from the deposit. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/Bookkeeping-Course.aspx' }, verified: '2026-12-02',
+      timing: T('נרשמים עד יום הפתיחה, על בסיס מקום פנוי', 'Register up to the opening day, subject to places'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction'], fields: ['business']},
+      reason: T('קורס מקצועי במימון האגף לפי תחום העניין שלך', 'A Division-funded vocational course matching your interests') },
+    { id: 'reservist_legal_rep', cat: 'support', title: T('ייצוג משפטי במימון משרד הביטחון למשרתי מילואים שנפגעו בעבודה', 'MOD-funded legal representation for reservists harmed at work'),
+      desc: T('משרתי מילואים (ובני זוג עם ילד משותף) שפוטרו, זומנו לשימוע או הוצאו לחל"ת עקב המילואים בתקופת ההגנה עשויים לקבל עורך דין לדיני עבודה במימון משרד הביטחון. למשרתים: יותר מ-3 ימי מילואים רצופים, והפגיעה בתקופת המילואים או 30 יום אחריה. לשכירים בלבד. מגישים טופס באתר המילואים; תשובה בדרך כלל עד 7 ימי עבודה. בירורים: 1111 שלוחה 4.', 'Reservists (and partners with a shared child) dismissed, called to a hearing or put on unpaid leave because of reserve duty during the protection period may get an MOD-funded labour lawyer. Reservists: more than 3 consecutive reserve days, harm during service or within 30 days after. Employees only. Apply with the form on the reserves site; answer usually within 7 working days. Questions: 1111 ext. 4.'),
+      source: { name: T('אתר המילואים של צה"ל', 'IDF Reserves website'), url: 'https://www.miluim.idf.il/articles-list/%D7%99%D7%99%D7%A6%D7%95%D7%92-%D7%9E%D7%A9%D7%A4%D7%98%D7%99/' }, verified: '2026-12-02',
+      elig: {reservist: true},
+      tags: {nowStatus: ['lost_job_reserve', 'work_full', 'work_part'], needs: ['rights', 'job']},
+      reason: T('אם נפגעת בעבודה בגלל מילואים', 'If you were harmed at work because of reserve duty') },
+    { id: 'reservist_job_protection', cat: 'work', title: T('הגנה מפיטורים אחרי מילואים', 'Protection from dismissal after reserve duty'),
+      desc: T('מי שעשה יותר מיומיים מילואים מוגן מפיטורים 30 יום; מי שעשה יותר מ-60 ימי מילואים מ-7.10.23 מוגן 60 יום. בתקופה הזו אי אפשר לפטר בלי היתר מיוחד ממשרד הביטחון.', 'More than 2 reserve days = 30 days of protection from dismissal; more than 60 reserve days since 7 Oct 2023 = 60 days. In that period you cannot be dismissed without a special MOD permit.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Employment/Pages/Got-Fired-Know-Your-Rights.aspx' }, verified: '2026-12-02',
+      elig: {reservist: true},
+      tags: {nowStatus: ['work_full', 'work_part', 'lost_job_reserve'], needs: ['rights', 'job']},
+      reason: T('כי אתה משרת מילואים ועובד', 'Because you are a reservist and employed') },
+    { id: 'employment_committee', cat: 'work', title: T('ועדות התעסוקה במשרד הביטחון — למשרתי מילואים שפוטרו', 'MOD employment committees — for dismissed reservists'),
+      desc: T('ועדת התעסוקה דנה בתביעות של משרתי מילואים על פיטורים או פגיעה בתנאי עבודה בניגוד לחוק, ויכולה לקבוע פיצוי של 5 משכורות (לפי המשכורת או השכר הממוצע במשק, הגבוה מביניהם) או להחזיר לעבודה. יש ועדה גם לבני ובנות זוג.', 'The employment committee hears reservists\' claims of unlawful dismissal or harm to work conditions and can award 5 salaries (by your salary or the national average wage, whichever is higher) or order reinstatement. There is also a committee for partners.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Employment/Pages/EmploymentCommittee.aspx' }, verified: '2026-12-02',
+      elig: {reservist: true},
+      tags: {nowStatus: ['lost_job_reserve'], needs: ['rights', 'job']},
+      reason: T('אם פוטרת בגלל מילואים', 'If you were dismissed because of reserve duty') },
+    { id: 'new_job_rights', cat: 'work', title: T('הזכויות שלך בעבודה החדשה', 'Your rights in a new job'),
+      desc: T('מדריך האגף לזכויות בעבודה: שכר מינימום 6,443.85 ₪ למשרה מלאה או 35.40 ₪ לשעה (מ-1.4.2026 לפי ביטוח לאומי; בדף האגף עדיין נתוני 2025), הפרשה לפנסיה מגיל 20 (עובדת) / 21 (עובד), תלוש שכר ועוד.', 'Division guide to workplace rights: minimum wage ₪6,443.85 full-time or ₪35.40 an hour (from 1 Apr 2026 per National Insurance; the Division page still shows 2025 figures), pension contributions from age 20 (women) / 21 (men), payslips and more.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Employment/Pages/All-the-Benefits-in-your-New-Job.aspx' }, verified: '2026-12-02',
+      elig: {everyone: true}, tool: 'payslip',
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['work_full', 'work_part', 'work_preferred', 'job_seeking'], needs: ['rights', 'job']},
+      reason: T('כדי לבדוק שמשלמים לך נכון', 'To check you are paid correctly') },
+    { id: 'career_guidance_free', cat: 'support', title: T('ייעוץ אישי ללימודים וקריירה של האגף', 'Division personal study and career counselling'),
+      desc: T('מתחילים באבחון תעסוקתי דיגיטלי מקוון בחינם, וממשיכים לפגישת ייעוץ אישית עם יועץ של האגף.', 'Start with a free online career assessment, then a personal counselling session with a Division adviser.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ConsultationAndDirection/Pages/Education-and-Career-Guidance.aspx' }, verified: '2026-12-02',
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['study', 'job', 'unsure'], needs: ['direction']},
+      reason: T('אם אתה עוד לא בטוח מה הכיוון', 'If you are not sure of your direction yet') },
+    { id: 'focused_fighters', cat: 'support', title: T('תוכנית FOCUSED של "גב ללוחם"', '"Gav LaLochem" FOCUSED program'),
+      desc: T('הכנה לאזרחות בקבוצה עם מנחה ומנטור: ניהול פיננסי והשקעות, לימודים וכישורי מציאת עבודה, חדשנות וחשיבה יזמית. רוב המימון של האגף; השתתפות עצמית 200 ₪ מהפיקדון. ריאיון אישי והתחייבות לכל המפגשים.', 'Group preparation for civilian life with a facilitator and mentor: finance and investing, studies and job-search skills, innovation and entrepreneurial thinking. Mostly funded by the Division; self-payment ₪200 from the deposit. Personal interview and commitment to all sessions.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/ProfessionalTraining/Pages/FOCUSED-Program-for-fighters.aspx' }, verified: '2026-12-02',
+      timing: T('המחזור שפורסם נפתח ב-25.11.2026 — לבדוק את המחזור הבא', 'The published cohort opened 25 Nov 2026 — check for the next one'),
+      elig: {anyOf: [{serviceType: ['combat']}, {groups: ['lone']}], withinYears: 5},
+      tags: {goals: ['money_order', 'job', 'unsure'], needs: ['direction', 'money']},
+      reason: T('ללוחמים ובודדים משוחררים עד 5 שנים', 'For discharged fighters and lone soldiers up to 5 years') },
+    { id: 'btl_abroad_min', cat: 'health', title: T('טיול ארוך בחו"ל — דמי ביטוח לאומי מינימליים', 'Long trip abroad — minimum National Insurance payments'),
+      desc: T('מי שטס לטיול ארוך ולא עובד ממשיך לשלם דמי ביטוח מינימליים — 266 ₪ לחודש (מ-1.1.2026) — כל עוד הוא תושב ישראל, כדי לשמור על הזכויות ולא לצבור חוב. יום עבודה אחד בחודש נחשב חודש עבודה. לפני היציאה ממלאים טופס דין וחשבון רב-שנתי; מומלץ הוראת קבע.', 'If you go on a long trip and don\'t work, you keep paying minimum contributions — ₪266 a month (from 1 Jan 2026) — while an Israeli resident, to keep your rights and avoid debt. One working day in a month counts as a working month. File the multi-year report form before leaving; a standing order is recommended.'),
+      source: { name: T('ביטוח לאומי', 'National Insurance'), url: 'https://www.btl.gov.il/Insurance/Living_abroad/Pages/tashlumdmeibituah.aspx' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['big_trip'], needs: ['money', 'rights']},
+      reason: T('אם אתה מתכנן טיול אחרי הצבא', 'If you are planning a post-army trip') },
+    { id: 'keren_shemesh', cat: 'work', title: T('קרן שמש — הלוואה וליווי ליזמים צעירים', 'Keren Shemesh — loan and mentoring for young entrepreneurs'),
+      desc: T('ליזמים צעירים ובעלי עסקים עד שנה מהקמה: הלוואה עד 90,000 ₪, החזר עד 5 שנים עם עד 3 חודשי גרייס, הון עצמי 15%, 2 ערבים; בנוסף קורס ניהול עסק וליווי. גילאים לפי הדף: 20–35 (בחלק מהדף 25–35).', 'For young entrepreneurs and businesses up to a year old: a loan up to ₪90,000, repayment up to 5 years with up to 3 months\' grace, 15% equity, 2 guarantors; plus a business course and mentoring. Ages per the page: 20–35 (25–35 elsewhere on the page).'),
+      source: { name: T('מט"י גליל מערבי', 'MATI Western Galilee'), url: 'https://www.matigalil.org.il/10-2/sunshine/' }, verified: '2026-12-02',
+      elig: {needsCheck: 'age'},
+      tags: {goals: ['business'], needs: ['money', 'job']},
+      reason: T('אם אתה רוצה לפתוח עסק', 'If you want to start a business') },
+    // ---- rounds 4-5 (verified 2026-12-02): R5 reservist academic adjustments + admission tracks; R4 practical-engineering tracks, AI, orphans, NEW TOPICS consumer/banking/pension/health/transport/tax, service-injury recognition/PTSD, work injury, sick days/recuperation, rental deposit ----
+    { id: 'pe_braude_rafael', cat: 'study', title: T('הנדסאי מכטרוניקה באורט בראודה ועבודה ברפאל', 'Mechatronics practical engineer at ORT Braude + a job at Rafael'),
+      desc: T('מסלול מקוצר של 17 חודשים (במקום 24), א-ה 08:00–17:00, באורט בראודה בכרמיאל. מימון שכר הלימוד, מלגת קיום 2,000 ₪ בחודש וסיוע בתשלומים נלווים; בסוף — עבודה ברפאל בצפון. קבלה: 3 יח"ל מתמטיקה ואנגלית ו-2 עברית (או סאלד / מכינה טכנולוגית), מבחן מיון ומרכז הערכה, ריאיון וסיווג ביטחוני. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'A 17-month short track (instead of 24), Sun–Thu 08:00–17:00, at ORT Braude in Karmiel. Tuition funded, a ₪2,000 monthly living stipend and help with college fees; then a job at Rafael in the north. Entry: 3 units maths and English and 2 Hebrew (or SALD / technological mechina), screening test and assessment centre, interview and security clearance. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/PracticalEngineer/Pages/Mechatronics_Employment_at_Rafael.aspx' }, verified: '2026-12-02',
+      timing: T('מחזור אוקטובר 2026: ההרשמה נסגרה בסוף יולי 2026 — לבדוק את המחזור הבא בדף', 'October 2026 cohort: registration closed end of July 2026 — check the page for the next one'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['study', 'job'], fields: ['engineering'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction', 'money']},
+      reason: T('מסלול הנדסאים במימון האגף, עם עבודה בסוף', 'A Division-funded practical-engineering track with a job at the end') },
+    { id: 'pe_ort_hermelin_opc', cat: 'study', title: T('הנדסאי מכטרוניקה באורט הרמלין נתניה ועבודה ב-OPC', 'Mechatronics practical engineer at ORT Hermelin Netanya + a job at OPC'),
+      desc: T('מסלול מקוצר של 17 חודשים, א-ה 08:00–17:00, באורט הרמלין בנתניה. מימון שכר הלימוד, מלגת קיום 2,000 ₪ בחודש וסיוע בתשלומים נלווים; בסוף — עבודה ב-OPC (בחדרה ומספר תקנים בדרום). קבלה: 3 יח"ל מתמטיקה ואנגלית ו-2 עברית (או סאלד / מכינה טכנולוגית), מיון, ריאיון וסיווג ביטחוני. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'A 17-month short track, Sun–Thu 08:00–17:00, at ORT Hermelin in Netanya. Tuition funded, ₪2,000 a month living stipend and help with fees; then a job at OPC (Hadera and some posts in the south). Entry: 3 units maths and English and 2 Hebrew (or SALD / technological mechina), screening, interview and security clearance. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/PracticalEngineer/Pages/Mechatronics_Employment_at_OPC.aspx' }, verified: '2026-12-02',
+      timing: T('מחזור אוקטובר 2026: ההרשמה נסגרה בסוף יולי 2026 — לבדוק את המחזור הבא בדף', 'October 2026 cohort: registration closed end of July 2026 — check the page for the next one'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['study', 'job'], fields: ['engineering'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction', 'money']},
+      reason: T('מסלול הנדסאים במימון האגף, עם עבודה בסוף', 'A Division-funded practical-engineering track with a job at the end') },
+    { id: 'pe_projob_atid', cat: 'study', title: T('PRO JOB — לימודי הנדסאי ברשת עתיד חיפה עם עבודה משנה ב\'', 'PRO JOB — practical engineering at Atid Haifa with work from year 2'),
+      desc: T('מגמות: חשמל, אלקטרוניקה, בקרה ואוטומציה, מכטרוניקה, רכב חשמלי. האגף מממן 90% משכר הלימוד; 10% השתתפות עצמית, אפשר מהפיקדון. שנתיים, לימודי בוקר 09:00–16:00; משנה ב\' משלבים עבודה בתחום. קבלה: 4 יח"ל אנגלית, 3 מתמטיקה ו-2 עברית, בחינת קבלה וריאיון. מכללת עתיד, המוסכים 24 חיפה. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Tracks: electrical, electronics, control and automation, mechatronics, electric vehicles. The Division funds 90% of tuition; 10% self-payment, payable from the deposit. Two years, mornings 09:00–16:00; from year 2 you also work in the field. Entry: 4 units English, 3 maths, 2 Hebrew, an entrance exam and interview. Atid College, 24 HaMusachim St, Haifa. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/PracticalEngineer/Pages/PRO-JOB-Engineering.aspx' }, verified: '2026-12-02',
+      timing: T('הרשמה עד 7.9.2026 (או עד שבועיים לפני הפתיחה, לפי מקום); פתיחה אוקטובר 2026 — לבדוק את המחזור הבא', 'Register by 7 Sep 2026 (or up to two weeks before opening, subject to places); starts October 2026 — check the next cohort'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['study', 'job'], fields: ['engineering'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction', 'money']},
+      reason: T('מסלול הנדסאים במימון האגף, עם עבודה בסוף', 'A Division-funded practical-engineering track with a job at the end') },
+    { id: 'pe_ariel_building', cat: 'study', title: T('הנדסאי בניין + הסמכה כמנהל עבודה — הנדסאים אריאל', 'Building practical engineer + site-manager certification — Ariel'),
+      desc: T('האגף מממן 90% מבסיס שכר הלימוד; הסטודנט משלם 10% ועוד כ-9,000 ₪ על ההכשרה כמנהל עבודה (אפשר מהפיקדון; התשלום הסופי לפי המוסד). התמחות של 3–6 חודשים במקום שנתיים ותק לפני ועדת הסמכה. יום: שנתיים + סטאז\' חצי שנה; ערב ושישי: שנתיים וחצי. קבלה: 3 יח"ל מתמטיקה ואנגלית ו-2 עברית, ריאיון ומבחן מיון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'The Division funds 90% of base tuition; the student pays 10% plus about ₪9,000 for the site-manager training (payable from the deposit; final price set by the college). A 3–6 month internship instead of two years\' seniority before the certification board. Day track: 2 years + a half-year internship; evening and Friday: 2.5 years. Entry: 3 units maths and English, 2 Hebrew, interview and test. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/PracticalEngineer/Pages/PracticalEngineerTrainning.aspx' }, verified: '2026-12-02',
+      timing: T('הרשמה עד 1.10.2026; פתיחה אוקטובר 2026 — לבדוק את המחזור הבא', 'Register by 1 Oct 2026; starts October 2026 — check the next cohort'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['study', 'job'], fields: ['engineering'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction', 'money']},
+      reason: T('מסלול הנדסאים במימון האגף, עם עבודה בסוף', 'A Division-funded practical-engineering track with a job at the end') },
+    { id: 'pe_ort_jerusalem_building', cat: 'study', title: T('הנדסאי בניין + הסמכה כמנהל עבודה — מכללת אורט ירושלים', 'Building practical engineer + site-manager certification — ORT Jerusalem'),
+      desc: T('הסטודנט משלם כ-10,000 ₪ על הלימודים וההכשרה כמנהל עבודה (במקום כ-30,000 ₪), אפשר מהפיקדון. שנתיים לימודי יום + סטאז\' של חצי שנה בשכר. התחייבות להשמה של לפחות 80% מהבוגרים. בשיתוף ארגון בוני ירושלים והסביבה. קבלה: 3 יח"ל מתמטיקה ואנגלית ו-2 עברית, ריאיון ומבחן מיון. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'The student pays about ₪10,000 for the studies and site-manager training (instead of about ₪30,000), payable from the deposit. Two years of day studies + a paid half-year internship. A placement commitment for at least 80% of graduates. With the Jerusalem builders\' association. Entry: 3 units maths and English, 2 Hebrew, interview and test. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/PracticalEngineer/Pages/ort-building-engineer.aspx' }, verified: '2026-12-02',
+      timing: T('הרשמה עד 1.10.2026; פתיחה אוקטובר 2026 — לבדוק את המחזור הבא', 'Register by 1 Oct 2026; starts October 2026 — check the next cohort'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['study', 'job'], fields: ['engineering', 'trades'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction', 'money']},
+      reason: T('מסלול הנדסאים במימון האגף, עם עבודה בסוף', 'A Division-funded practical-engineering track with a job at the end') },
+    { id: 'pe_telhai_building', cat: 'study', title: T('הנדסאי בניין משולב עבודה — תל חי הנדסאים', 'Building practical engineer with work — Tel-Hai'),
+      desc: T('שלוש שנים, ערבים ושישי: לימודי מנהל עבודה ובנייה הנדסית, מגורים בקומונה בתל חי ועבודה אצל קבלני בניין באזור. מימון שכר לימוד מלא (90% האגף והשאר שותפים); השתתפות עצמית חד-פעמית 2,500 ₪. קבלה: בגרות מלאה, 3 יח"ל מתמטיקה, אנגלית ועברית. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'Three years, evenings and Fridays: site management and building engineering, living in a commune at Tel-Hai and working for local contractors. Full tuition (90% Division, the rest partners); one-time self-payment ₪2,500. Entry: full bagrut, 3 units maths, English and Hebrew. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/PracticalEngineer/Pages/construction-site-manager-course1.aspx' }, verified: '2026-12-02',
+      timing: T('פתיחה 18.10.2026; נרשמים עד הפתיחה לפי מקום פנוי', 'Starts 18 Oct 2026; register up to the start, subject to places'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['study', 'job'], fields: ['engineering', 'trades'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction', 'money', 'housing']},
+      reason: T('מסלול הנדסאים במימון האגף, עם עבודה בסוף', 'A Division-funded practical-engineering track with a job at the end') },
+    { id: 'pe_kamag_dimona', cat: 'study', title: T('הנדסאי כימיה או מכונות (תיב"מ) ועבודה בקריה למחקר גרעיני', 'Chemistry or mechanical (CAD/CAM) practical engineer + a job at the Negev Nuclear Research Center'),
+      desc: T('מסלול מקוצר של 17 חודשים במכללה הטכנולוגית באר שבע. מימון שכר לימוד מלא, מלגת קיום 2,000 ₪ בחודש וסיוע בתשלומים נלווים; בסוף — עבודה בקמ"ג בדימונה. קבלה: 3 יח"ל מתמטיקה ואנגלית ו-2 עברית (או סאלד / מכינה טכנולוגית), מיון, ריאיון וסיווג ביטחוני. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', 'A 17-month short track at the Be\'er Sheva technological college. Full tuition, ₪2,000 a month living stipend and help with fees; then a job at the nuclear research center in Dimona. Entry: 3 units maths and English, 2 Hebrew (or SALD / technological mechina), screening, interview and security clearance. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/PracticalEngineer/Pages/Studies-Chemical-or-Electrical-Practical-Engineering.aspx' }, verified: '2026-12-02',
+      timing: T('מחזור אוקטובר 2026: הרשמה עד 31.8.2026 — לבדוק את המחזור הבא', 'October 2026 cohort: registration until 31 Aug 2026 — check the next one'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['study', 'job'], fields: ['engineering'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction', 'money']},
+      reason: T('מסלול הנדסאים במימון האגף, עם עבודה בסוף', 'A Division-funded practical-engineering track with a job at the end') },
+    { id: 'pe_ort_rehovot_wounded', cat: 'study', title: T('הנדסאי אלקטרוניקה מקוצר לפצועי גוף ונפש — אורט רחובות', 'Short-track electronics practical engineering for the wounded — ORT Rehovot'),
+      desc: T('מסלול מקוצר וייחודי (17 חודשים, 4 ימים בשבוע) למי שנפצעו בגוף או בנפש במהלך השירות. מימון שכר לימוד מלא, מלגת קיום 2,000 ₪ בחודש וסיוע בתשלומים נלווים; בסוף — אפשרות עבודה בתעשייה האווירית במרכז. קבלה: בגרות / סאלד / מכינה טכנולוגית, מיון, ריאיון וסיווג ביטחוני.', 'A special short track (17 months, 4 days a week) for those wounded in body or mind during service. Full tuition, a ₪2,000 monthly stipend and help with fees; then a possible job at Israel Aerospace Industries in the centre. Entry: bagrut / SALD / technological mechina, screening, interview and security clearance.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/PracticalEngineer/Pages/taasatidaim.aspx' }, verified: '2026-12-02',
+      timing: T('מחזור אוקטובר 2026: הרשמה עד 31.8.2026 — לבדוק את המחזור הבא', 'October 2026 cohort: registration until 31 Aug 2026 — check the next one'),
+      elig: {groups: ['wounded']},
+      tags: {goals: ['study', 'job'], fields: ['engineering'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'training'], needs: ['job', 'direction', 'money', 'mood']},
+      reason: T('מסלול שנבנה במיוחד לפצועי צה"ל', 'A track built for wounded veterans') },
+    { id: 'ai_hightech_tracks', cat: 'course', title: T('הכשרות AI וכניסה להייטק — האגף, רשות החדשנות ומשרד העבודה', 'AI training and a first hi-tech job — Division, Innovation Authority and Labour Ministry'),
+      desc: T('10 מיליון ₪ להכשרת כ-750 משוחררים ומשרתי מילואים. שני מסלולים: "מובילי AI בארגונים" (בעיקר למילואימניקים ואנשי מו"פ) ו"הזנק להייטק" (למי שעוד אין לו ניסיון בהייטק). מפעילים לפי הדף: Made in JLM, AIcademy by NEAT, Commando AI, 18x Agentics, Jump In Impact, TechJump, Place-IL, ITQ, קמ"ח, קמביום. ההרשמה והתנאים — בדף של כל תוכנית. משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים; בודדים ומשרתי מילואים פעילים עד 10 שנים.', '₪10 million to train about 750 discharged soldiers and reservists. Two tracks: "AI leaders in organisations" (mainly reservists and R&D staff) and "Jump to hi-tech" (for those without hi-tech experience). Operators per the page: Made in JLM, AIcademy by NEAT, Commando AI, 18x Agentics, Jump In Impact, TechJump, Place-IL, ITQ, KAMACH, Cambium. Registration and terms on each programme page. Discharged and national-civic service graduates up to 5 years; lone soldiers and active reservists up to 10 years.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'MainEducation/Pages/ai-programs-hightech.aspx' }, verified: '2026-12-02',
+      timing: T('לפי כל תוכנית (חלקן סגורות להרשמה)', 'Per programme (some have closed registration)'),
+      elig: {withinYears: 5, withinYearsExtended: 10},
+      tags: {goals: ['job', 'study'], fields: ['tech_cs'], nowStatus: ['job_seeking', 'not_working', 'work_part', 'work_full', 'lost_job_reserve'], needs: ['job', 'direction']},
+      reason: T('אם אתה רוצה להיכנס להייטק או ל-AI', 'If you want to get into hi-tech or AI') },
+    { id: 'orphan_veterans', cat: 'support', title: T('יתומי מערכות ישראל משוחררים — הטבות משני האגפים', 'Discharged IDF orphans — benefits from both divisions'),
+      desc: T('יתום שהוכר ע"י אגף משפחות, הנצחה ומורשת (התייתם לפני גיל 21, עד גיל 30) מקבל הטבות גם מהאגף לחיילים משוחררים וגם מאגף המשפחות — אבל לא באותו תחום משניהם. בין השאר: השלמת שכר לימוד להנדסאים (האגף מממן 90%, אגף המשפחות משלים), מימון תואר ראשון ודמי קיום (18 שעות בוקר בשבוע), מימון אבחון תעסוקתי ואבחון לקויות למידה (סכומים בדף נכונים לינואר 2021). בוחרים הטבה ופונים לאגף שנותן אותה.', 'An orphan recognised by the Families and Commemoration Division (orphaned before 21, up to age 30) gets benefits from both the Discharged Soldiers Division and the Families Division — but not in the same area from both. Among them: practical-engineering tuition top-up (Division 90%, Families Division the rest), BA funding and a living allowance (18 morning hours a week), career assessment and learning-disability assessment funding (amounts on the page are as of January 2021). Pick a benefit and apply to the division that gives it.'),
+      source: { name: T('האגף לחיילים משוחררים ומילואים', 'Division for Discharged Soldiers and Reserves'), url: HACHVANA + 'ExtraBenefits/OrphenSoldiers/Pages/default.aspx' }, verified: '2026-12-02',
+      elig: {groups: ['orphan']},
+      tags: {goals: ['study', 'job'], needs: ['money', 'direction', 'rights']},
+      reason: T('כי הוכרת כיתום/ה של מערכות ישראל', 'Because you are a recognised IDF orphan') },
+    { id: 'pension_first_job', cat: 'consumer', title: T('פנסיה חובה מהעבודה הראשונה', 'Mandatory pension from your first job'),
+      desc: T('כל עובד מגיל 21 ועובדת מגיל 20 זכאים להפרשות לפנסיה: 18.5% מהשכר — 6% מהעובד, 6.5% מהמעסיק לתגמולים ו-6% לפיצויים. מי שלא היה מבוטח בפנסיה לפני — זכאי אחרי 6 חודשי עבודה; מי שכבר היה מבוטח — מהיום הראשון. אתה בוחר את סוג הביטוח ואת הקרן; אי אפשר לוותר על הפנסיה.', 'Every employee from 21 (men) / 20 (women) is entitled to pension contributions: 18.5% of salary — 6% from you, 6.5% employer savings and 6% severance. Not insured before — entitled after 6 months on the job; already insured — from day one. You choose the type and the fund; you cannot waive it.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%97%D7%95%D7%91%D7%AA_%D7%91%D7%99%D7%98%D7%95%D7%97_%D7%A4%D7%A0%D7%A1%D7%99%D7%95%D7%A0%D7%99_%D7%9C%D7%A2%D7%95%D7%91%D7%93%D7%99%D7%9D' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['job', 'money_order'], nowStatus: ['work_full', 'work_part', 'work_preferred'], needs: ['rights', 'money']},
+      reason: T('כדי לוודא שמפרישים לך לפנסיה', 'To make sure your pension is being paid') },
+    { id: 'consumer_cancel', cat: 'consumer', title: T('ביטול עסקה שנעשתה באינטרנט או בטלפון', 'Cancelling an online or phone purchase'),
+      desc: T('באתר ישראלי או בטלפון: מוצר — עד 14 יום מקבלתו או ממסמך העסקה (המאוחר); מנוי מתמשך (למשל חדר כושר) — 14 יום גם אם התחיל; טיסה, נופש או בילוי — 14 יום ועד 7 ימי עסקים לפני המועד. דמי ביטול: 5% או 100 ₪, הנמוך. הכסף חוזר תוך 14 יום. לא חל על אתרים בחו"ל, מוצר מתכלה, מוצר בהזמנה אישית או מידע דיגיטלי.', 'Israeli site or by phone: a product — up to 14 days from receiving it or the deal document (later of the two); an ongoing subscription (e.g. a gym) — 14 days even if started; flights, holidays or events — 14 days and up to 7 business days before. Cancellation fee: 5% or ₪100, whichever is lower. Refund within 14 days. Does not apply to foreign sites, perishables, made-to-order items or digital content.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%91%D7%99%D7%98%D7%95%D7%9C_%D7%A2%D7%A1%D7%A7%D7%94_%D7%A9%D7%A0%D7%A2%D7%A9%D7%AA%D7%94_%D7%91%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%98_%D7%90%D7%95_%D7%91%D7%98%D7%9C%D7%A4%D7%95%D7%9F' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['money_order', 'big_trip'], needs: ['rights', 'money']},
+      reason: T('אם קנית משהו והתחרטת', 'If you bought something and changed your mind') },
+    { id: 'credit_report_free', cat: 'consumer', title: T('דוח נתוני אשראי חינם פעם בשנה — בנק ישראל', 'A free credit-data report once a year — Bank of Israel'),
+      desc: T('כל מי שנאספים עליו נתונים זכאי לדוח ריכוז נתונים אחד בחינם בכל שנה קלנדרית: ההתחייבויות שלך, איך שילמת, הליכי גבייה ולמי נמסר המידע. מזמינים באזור האישי או במוקד 6194*. כדאי לבדוק לפני הלוואה, משכנתא או כרטיס אשראי.', 'Anyone with data in the system may order one free summary report per calendar year: your debts, payment record, collection proceedings and who received your data. Order in the personal area or at *6194. Worth checking before a loan, mortgage or credit card.'),
+      source: { name: T('מערכת נתוני אשראי, בנק ישראל', 'Credit Data System, Bank of Israel'), url: 'https://www.creditdata.org.il/publications/report/' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['money_order', 'own_place', 'business'], needs: ['money', 'rights']},
+      reason: T('כדי לדעת מה הבנקים רואים עליך', 'To see what lenders see about you') },
+    { id: 'bank_complaints_boi', cat: 'consumer', title: T('תלונה על בנק או חברת אשראי — היחידה לפניות הציבור בבנק ישראל', 'Complaining about a bank or card company — Bank of Israel public enquiries'),
+      desc: T('קודם מתלוננים לנציב תלונות הציבור בבנק (תשובה תוך 45 יום, לפעמים 60). אם לא נענית או לא מרוצה — פונים לבנק ישראל בפורטל, בדואר או בטלפון 9086* / 02-6552680 (א-ה 9:00–13:00). חינם, בלי עו"ד. בנושאים: עו"ש, עמלות, הלוואות, כרטיסים, הונאות.', 'First complain to the bank\'s own ombudsman (answer within 45 days, sometimes 60). No answer or not satisfied — go to the Bank of Israel via the portal, mail or *9086 / 02-6552680 (Sun–Thu 9:00–13:00). Free, no lawyer needed. Covers current accounts, fees, loans, cards and fraud.'),
+      source: { name: T('בנק ישראל — הפיקוח על הבנקים', 'Bank of Israel — Banking Supervision'), url: 'https://www.boi.org.il/information/public-enquiries-unit/' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['money_order'], needs: ['rights', 'money']},
+      reason: T('אם הבנק גבה ממך משהו לא בסדר', 'If your bank charged you unfairly') },
+    { id: 'hmo_switch', cat: 'health', title: T('מעבר בין קופות חולים', 'Switching health funds (kupot holim)'),
+      desc: T('כל תושב יכול לעבור קופה עד פעמיים ב-12 חודשים, בלי לאבד זכויות מהסל. נרשמים באתר ביטוח לאומי או בסניף דואר (19.30 ₪ נכון ל-2025), ואז משלימים הצטרפות בסניף הקופה החדשה. המעבר נכנס לתוקף ב-6 מועדים בשנה (למשל בקשה 16.11–15.01 ← תוקף 1.3). ותק בביטוח המשלים נשמר באותה רמה, אבל ייתכנו תקופות המתנה לשירותים חדשים.', 'Any resident can switch funds up to twice in 12 months without losing basket rights. Register on the National Insurance site or at a post office (₪19.30 as of 2025), then complete joining at the new fund. Switches take effect on 6 dates a year (e.g. requests 16 Nov–15 Jan take effect 1 Mar). Supplementary-insurance seniority carries over at the same level, but new services may have waiting periods.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%9E%D7%A2%D7%91%D7%A8_%D7%91%D7%99%D7%9F_%D7%A7%D7%95%D7%A4%D7%95%D7%AA_%D7%97%D7%95%D7%9C%D7%99%D7%9D' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['money_order'], needs: ['rights']},
+      reason: T('אם קופה אחרת מתאימה לך יותר', 'If another health fund suits you better') },
+    { id: 'psychotherapy_hmo', cat: 'health', title: T('טיפול רגשי דרך קופת החולים', 'Emotional therapy through your health fund'),
+      desc: T('שירותי בריאות הנפש ניתנים באחריות ובמימון הקופות: מוקד תמיכה ראשונית של הקופה, רופא המשפחה, מרפאת בריאות הנפש (חינם או אגרה רבעונית נמוכה) או מטפל עצמאי בהסדר עם הקופה בהשתתפות עצמית. לפי דפי הקופות: מפגש הערכה כ-70 ₪, כל מפגש נוסף כ-170 ₪, קבוצתי 78 ₪. במכבי יש גם ספקים בהסכם ללא עלות (עם הפניה והתחייבות). במצב חירום — חדר מיון.', 'Mental-health care is the health funds\' responsibility: the fund\'s first-response line, your family doctor, a mental-health clinic (free or a low quarterly fee), or an independent therapist in the fund\'s arrangement with a co-payment. Per the funds\' pages: assessment about ₪70, each further session about ₪170, group ₪78. Maccabi also has contracted providers at no cost (with referral and commitment). In an emergency — the ER.'),
+      source: { name: T('משרד הבריאות — בנפש בריאה', 'Ministry of Health'), url: 'https://me.health.gov.il/mental-health/therapy-rehabilitation/public-care/community-treatment/treatment-services/' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['rest'], needs: ['mood']},
+      reason: T('אם קשה לך רגשית — יש טיפול מסובסד', 'If things are hard emotionally — subsidised therapy exists') },
+    { id: 'young_transport_33', cat: 'transport', title: T('33% הנחה על חופשי חודשי לגילאי 18–26', '33% off monthly passes for ages 18–26'),
+      desc: T('מיום הולדת 18 עד יום לפני יום הולדת 27: 33% הנחה על הסדר נסיעה חודשי בכל התחבורה הציבורית (לא על נסיעה בודדת או ערך צבור). טוענים פרופיל "צעיר" ברב-קו או באפליקציה עם צילום ת"ז. אחרי השנה החינמית למשוחררים — זה הצעד הבא. אין כפל הנחות (סטודנט בוחר את המשתלמת).', 'From your 18th birthday to the day before your 27th: 33% off monthly passes on all public transport (not single rides or stored value). Load the "young" profile on Rav-Kav or an app with a photo of your ID. After the free year for discharged soldiers — this is the next step. No double discounts (students pick the better one).'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%94%D7%A0%D7%97%D7%94_%D7%91%D7%AA%D7%97%D7%91%D7%95%D7%A8%D7%94_%D7%94%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%AA_%D7%9C%D7%A6%D7%A2%D7%99%D7%A8%D7%99%D7%9D_%D7%91%D7%92%D7%99%D7%9C_26-18' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['job', 'study', 'money_order'], needs: ['money']},
+      reason: T('כשהשנה החינמית בתחבורה נגמרת', 'When your free transport year ends') },
+    { id: 'periphery_tax_credit', cat: 'tax', title: T('זיכוי ממס למגורים ביישוב מזכה (פריפריה)', 'Income-tax credit for living in a qualifying locality'),
+      desc: T('תושבי יישובים ברשימה השנתית מקבלים זיכוי ממס על הכנסה מעבודה, בשיעור ותקרה לפי היישוב. תנאי: מרכז חיים ביישוב ו-12 חודשי מגורים רצופים (ואז רטרואקטיבית). שכירים: טופס 101 סעיף ח\' + אישור תושבות חתום מהרשות, לפני סוף דצמבר; אחרת — בקשת החזר מס. אילת: 10% על הכנסה שהופקה באזור אילת. מי שעובד ושכור במרכז וחוזר להורים בסופ"ש — לא זכאי.', 'Residents of localities on the annual list get an income-tax credit on work income, at a rate and cap set per locality. Conditions: your life centre is there and 12 consecutive months of residence (then retroactive). Employees: form 101 section H + a residence certificate signed by the council, before end of December; otherwise a tax-refund request. Eilat: 10% on income produced in the Eilat area. Working and renting in the centre and going home on weekends does not qualify.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%96%D7%99%D7%9B%D7%95%D7%99_%D7%9E%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%D7%9C%D7%AA%D7%95%D7%A9%D7%91%D7%99%D7%9D_%D7%91%D7%A4%D7%A8%D7%99%D7%A4%D7%A8%D7%99%D7%94' }, verified: '2026-12-02',
+      elig: {localityDependent: true},
+      tags: {goals: ['money_order', 'job', 'own_place'], nowStatus: ['work_full', 'work_part', 'work_preferred'], needs: ['money', 'rights']},
+      reason: T('אם אתה גר ביישוב בפריפריה ועובד', 'If you live in a periphery locality and work') },
+    { id: 'mod_disability_recognition', cat: 'health', title: T('הכרה כנכה צה"ל — אגף השיקום', 'Recognition as an IDF disabled veteran — MOD Rehabilitation'),
+      desc: T('אם פגיעה או מחלה נגרמו או הוחמרו בשירות — מגישים בקשה להכרה בטופס דיגיטלי (אפשר לעצור ולהמשיך, ולעקוב באזור האישי). מצרפים ת"ז עם ספח, מסמכים על הפגיעה ומסמכים רפואיים; על הוצאת התיק הרפואי מהקופה יש החזר עד 800 ₪. סיוע חינם בהגשה: מרכז "בידיים טובות" 3757*. מוקד האגף 8150* (א-ה 8:00–18:00).', 'If an injury or illness was caused or worsened by service — apply for recognition in a digital form (save and continue later; track it in the personal area). Attach ID with appendix, injury documents and medical records; obtaining your health-fund file is refunded up to ₪800. Free help applying: "Bidayim Tovot" *3757. Division call centre *8150 (Sun–Thu 8:00–18:00).'),
+      source: { name: T('משרד הביטחון — אגף השיקום', 'Ministry of Defence — Rehabilitation Division'), url: 'https://shikum.mod.gov.il/recognition/request/apply' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['rest', 'unsure'], needs: ['rights', 'mood']},
+      reason: T('אם משהו מהשירות עדיין כואב — בגוף או בנפש', 'If something from your service still hurts — body or mind') },
+    { id: 'mod_ptsd_fast_track', cat: 'support', title: T('מסלול ירוק להכרה בפוסט-טראומה ("נפש אחת")', 'Green fast track for PTSD recognition ("Nefesh Achat")'),
+      desc: T('בקשות של מתמודדים עם פוסט-טראומה מטופלות במסלול ירוק ועוברות ישר לוועדה רפואית, אם: האירוע מבצעי / אימון למבצע / קרבי; קרה ב-5 השנים שלפני הבקשה (או במבצע נרחב גם אם עברו יותר); יש אבחנה מתועדת (כולל מהיחידה לתגובות קרב, נט"ל או פסיכיאטר); ויש רצף טיפולי או תסמיני מאז. קו תמיכה "נפש אחת" 8944* — 24/7.', 'PTSD requests go on a green track straight to a medical board if: the event was operational / operational training / combat; it happened in the 5 years before applying (or in a large-scale operation even if longer ago); there is a documented diagnosis (incl. the Combat Reaction Unit, NATAL or a psychiatrist); and there is continuous treatment or symptoms since. "Nefesh Achat" support line *8944 — 24/7.'),
+      source: { name: T('משרד הביטחון — אגף השיקום', 'Ministry of Defence — Rehabilitation Division'), url: 'https://shikum.mod.gov.il/recognition/request/fast' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['rest'], needs: ['mood', 'rights']},
+      reason: T('אם אחרי אירוע מבצעי קשה לך — יש מסלול מהיר', 'If an operational event still weighs on you — there is a fast track') },
+    { id: 'work_injury_btl', cat: 'work', title: T('נפגעת בעבודה או בדרך אליה — דמי פגיעה', 'Injured at work or on the way — work-injury benefit'),
+      desc: T('שכיר מקבל מהמעסיק הפניה לטיפול (טופס בל/250), עצמאי ממלא בל/283. מגישים תביעה לדמי פגיעה (בל/211) עם תעודה רפואית ראשונה או דוח מיון — תוך 12 חודשים מיום הפגיעה. משולם עד 91 יום מיום הפגיעה; הטיפול הרפואי בפגיעה חינם. אם נשארה נכות — תביעה לנכות מעבודה (בל/200). מוקד 6050*.', 'Employees get a treatment referral from the employer (form BL/250); self-employed fill BL/283. Claim the injury benefit (BL/211) with a first medical certificate or ER report — within 12 months of the injury. Paid for up to 91 days from the injury; medical treatment for it is free. If a disability remains — claim work disability (BL/200). Call centre *6050.'),
+      source: { name: T('ביטוח לאומי', 'National Insurance'), url: 'https://www.btl.gov.il/English%20Homepage/Benefits/Work%20Injury%20Insurance/Pages/default.aspx' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['job'], nowStatus: ['work_full', 'work_part', 'work_preferred'], needs: ['rights', 'money']},
+      reason: T('אם נפגעת בעבודה — יש כסף וטיפול חינם', 'If you got hurt at work — there is pay and free treatment') },
+    { id: 'rent_deposit_rules', cat: 'housing', title: T('שוכרים דירה: תקרת הערובה והחזרתה', 'Renting: the deposit cap and getting it back'),
+      desc: T('כשהערובה עולה לך כסף (פיקדון, עמלת ערבות בנקאית וכו\'), הסכום הכולל מוגבל לנמוך מבין: שכר דירה לשליש מתקופת השכירות, או ל-3 חודשים (שכירות 3 חודשים–10 שנים, עד 20,000 ₪ לחודש; לא במעונות סטודנטים). המשכיר יכול לממש רק על שכר דירה שלא שולם, ליקוי שלא תיקנת או אי-פינוי, ואחרי הודעה מראש; מחזיר עד 60 יום מהפינוי או מתשלום החובות (המאוחר), כולל ריבית.', 'If the deposit costs you money (cash deposit, bank-guarantee fee etc.), the total is capped at the lower of: rent for a third of the lease, or 3 months\' rent (leases of 3 months–10 years, up to ₪20,000/month; not student dorms). The landlord may use it only for unpaid rent, damage you didn\'t fix or not leaving, after advance notice; it must be returned within 60 days of leaving or paying debts (later), with any interest.'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%94%D7%92%D7%91%D7%9C%D7%AA_%D7%A1%D7%9B%D7%95%D7%9D_%D7%94%D7%A2%D7%A8%D7%95%D7%91%D7%94_%D7%A9%D7%9E%D7%95%D7%AA%D7%A8_%D7%9C%D7%93%D7%A8%D7%95%D7%A9_%D7%9E%D7%A9%D7%95%D7%9B%D7%A8_%D7%93%D7%99%D7%A8%D7%94' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['own_place', 'study'], needs: ['housing', 'money', 'rights']},
+      reason: T('לפני שחותמים על חוזה שכירות', 'Before you sign a lease') },
+    { id: 'sick_and_recuperation', cat: 'work', title: T('ימי מחלה ודמי הבראה בעבודה הראשונה', 'Sick days and recuperation pay in your first job'),
+      desc: T('כל שכיר צובר 1.5 ימי מחלה לכל חודש מלא (עד 90). עם תעודת מחלה: יום ראשון לא משולם, ימים 2–3 ב-50%, מהיום הרביעי שכר מלא. דמי הבראה: אחרי 12 חודשים אצל אותו מעסיק — רטרואקטיבית מהיום הראשון; בשנה הראשונה 5 ימים, לפי היקף המשרה; ליום 451.5 ₪ במגזר הפרטי (511.6 ₪ בציבורי) לשנת 2026 (עודכן 18.8.2026).', 'Every employee accrues 1.5 sick days per full month (up to 90). With a sick note: day 1 unpaid, days 2–3 at 50%, full pay from day 4. Recuperation pay: after 12 months with the same employer — retroactive from day one; 5 days in year one, pro rata; ₪451.5 a day in the private sector (₪511.6 public) for 2026 (updated 18 Aug 2026).'),
+      source: { name: T('כל זכות', 'Kol Zchut'), url: 'https://www.kolzchut.org.il/he/%D7%99%D7%9E%D7%99_%D7%9E%D7%97%D7%9C%D7%94' }, verified: '2026-12-02',
+      elig: {everyone: true},
+      tags: {goals: ['job', 'fast_money'], nowStatus: ['work_full', 'work_part', 'work_preferred'], needs: ['rights', 'money']},
+      reason: T('כדי לבדוק שהתלוש נכון', 'To check your payslip is right') },
+    { id: 'reservist_study_adjust', cat: 'study', title: T('התאמות אקדמיות למשרתי מילואים — מתווה תשפ"ז', 'Academic adjustments for reservists — 2026-27 framework'),
+      desc: T('במתווה תשפ"ז של העברית (11.10.26–25.10.2027): 21 ימים בסמסטר, 35 בשנה או 60 יום לפני שנה א\' — הפחתה של 6 נ"ז; 35 ימים בסמסטר — 8 נ"ז; תקרה 10 נ"ז בתואר ראשון ו-4 בשני. 50 ימים בסמסטר או 100 בשנה — פטור ממטלות ביניים בקורס עם מטלה מסכמת 70%+. מי שהאריך לימודים בגלל מילואים לא משלם תקורת גרירה. 300+ ימים מתחילת המלחמה — מלווה אישי, חונכות חינם ועדיפות במעונות, מלגות והשמה. המתווה מבוסס על הסכמות כלל המוסדות, אבל הפרטים משתנים בין מוסדות — בודקים בדיקנט.', 'In the Hebrew University 2026-27 framework (11.10.26–25.10.2027): 21 days in a semester, 35 in the year or 60 days before year one — 6 credits off; 35 days in a semester — 8 credits; cap 10 credits for a BA and 4 for an MA. 50 days in a semester or 100 in the year — exemption from interim assignments where the final is 70%+. Extending studies because of reserves — no carry-over fee. 300+ days since the war began — a personal mentor, free tutoring and priority for dorms, scholarships and placement. The framework rests on agreements across institutions, but details differ — ask the dean of students.'),
+      source: { name: T('האוניברסיטה העברית — מתווה המילואים תשפ"ז (מבוסס על הסכמות כלל האוניברסיטאות והמכללות)', 'Hebrew University — 2026-27 reserve framework (based on agreements of all universities and colleges)'), url: 'https://new.huji.ac.il/update_miluim' }, verified: '2026-12-02',
+      elig: {reservist: true, study: true},
+      tags: {goals: ['study'], nowStatus: ['studying'], needs: ['rights'], studyStage: ['accepted']},
+      reason: T('כי את/ה סטודנט/ית ומשרת/ת במילואים', 'Because you study and serve in the reserves') },
+    { id: 'reservist_admission_tracks', cat: 'study', title: T('מסלולי קבלה מקלים למשרתי מילואים ולוחמים', 'Easier admission tracks for reservists and fighters'),
+      desc: T('כנרת (תשפ"ז): קבלה לתואר ראשון בלי פסיכומטרי, על בסיס בגרות — למשרתי מילואים 45+ ימים מאוקטובר 2025, 300+ ימים מ-7.10.23 (גם בני זוג), משפחות שכולות, לוחמים בסדיר ששוחררו מ-1.1.2025 ונכי צה"ל 20%+ מ"חרבות ברזל". גם מוסדות אחרים מפעילים התאמות בקבלה (למשל ועדות ערעורים וחריגים נוספים). לפני הרשמה — לשאול את המוסד על מסלול כזה.', 'Kinneret (2026-27): BA admission without the psychometric exam, on matriculation — for reservists with 45+ days since Oct 2025, 300+ days since 7.10.23 (spouses too), bereaved families, regular-service fighters discharged since 1.1.2025 and IDF disabled veterans 20%+ from Swords of Iron. Other institutions also run admission adjustments (e.g. appeals committees and extra exceptions). Before applying — ask the institution about such a track.'),
+      source: { name: T('מכללת כנרת — מתווה הקבלה תשפ"ז', 'Kinneret College — 2026-27 admission framework'), url: 'https://do.kinneret.ac.il/swords-of-iron-admission-framework/' }, verified: '2026-12-02',
+      elig: {anyOf: [{reservist: true}, {serviceType: ['combat']}, {groups: ['wounded']}], study: true},
+      tags: {goals: ['study', 'bagrut_psy'], needs: ['direction', 'rights'], studyStage: ['not_yet', 'applied']},
+      reason: T('כי מילואים או שירות קרבי יכולים לפתוח מסלול קבלה בלי פסיכומטרי', 'Because reserve or combat service can open an admission track without the psychometric exam') },
+    { id: 'pe_reservist_mahat_adjust', cat: 'study', title: T('הנדסאים משרתי מילואים — התאמות בבחינות מה"ט תשפ"ז', 'Practical-engineering reservists — MAHAT exam adjustments 2026-27'),
+      desc: T('למי שהתחיל בחורף תשפ"ז (18.10.2026) ושירת 50+ ימים במהלך השנה, ליחידות בייעוד קדמי 30+ ימים (גם בני זוג עם ילד מתחת ל-13), ולפצועי "חרבות ברזל": 3 מועדי בחינה (בוחרים 2), תוספת זמן עד 25%, תוספת 10% לציון, הגנה מקוונת בחריגים, דחיית הגשת פרויקט הגמר והארכת ההתיישנות בשנה. רק לבחינות החיצוניות של מה"ט, וימי מילואים נספרים רק מתחילת הלימודים.', 'For those who started in winter 2026-27 (18.10.2026) and served 50+ days in the year, forward-deployed units 30+ days (spouses with a child under 13 too), and the Swords of Iron wounded: 3 exam dates (pick 2), up to 25% extra time, a 10% grade bonus, online defence in exceptional cases, a later final-project deadline and one more year before credits expire. MAHAT external exams only; reserve days count only from the start of studies.'),
+      source: { name: T('הנדסאים באריאל (מתווה מה"ט); אומת גם בטקסט של דף gov.il "התאמות לסטודנטים שהושפעו ממלחמת חרבות ברזל"', 'Ariel practical engineers (MAHAT framework); also matched in the gov.il "iron swords adjustments" page text'), url: 'https://handesaim.ariel.ac.il/%D7%97%D7%93%D7%A9%D7%95%D7%AA-%D7%95%D7%9E%D7%90%D7%9E%D7%A8%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%9C%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D-%D7%96%D7%9B%D7%90%D7%95%D7%AA-%D7%9C%D7%9E%D7%A2%D7%A0%D7%A7%D7%99%D7%9D/' }, verified: '2026-12-02',
+      elig: {anyOf: [{reservist: true}, {groups: ['wounded']}], study: true},
+      tags: {goals: ['study', 'job'], fields: ['engineering', 'tech_cs'], nowStatus: ['studying', 'training'], needs: ['rights'], studyStage: ['accepted']},
+      reason: T('כי את/ה לומד/ת הנדסאים ומשרת/ת במילואים', 'Because you study practical engineering and serve in the reserves') },
   ];
 
   // --- matcher ---
+  /* ==== round-3 matcher — one engine for the registry, SCH, CONTACTS, TODO, KB and feed ====
+     HARD eligibility tags (can produce "לא זכאי" = status 'no'):
+       everyone | serviceType:[] | certificate:[] | groups:[] (any) | periphery:true | reservist:true |
+       living:[] | withinYears:n | withinYearsExtended:n (used instead of withinYears when
+       derived().windowYears === 10, i.e. lone soldier or active reservist) | mode:['pre','post','keva'] |
+       region:[] (profile home.region) | localities:[] (home.locality / home.actualLocality) |
+       anyOf:[elig, elig, ...] (passes if ANY branch passes; each branch is a full elig object)
+     "CHECK" tags (force 'check', never 'no'): needBased | localityDependent | needsCheck:'<reason>' |
+       study (informational) | maybe:'<derived key>' (authoritative flag from TCProfile.derived().maybe)
+     SOFT relevance tags live in item.tags, not in elig: goals | fields | nowStatus | needs | studyStage.
+     They only rank and filter. Unknown profile data → 'check' (never a false 'fit' or 'no'). */
   function anyGroup(p, list) {
     if (!p || !p.groups) return null; // unknown
-    var known = false, hit = false;
+    var hit = false;
     (list || []).forEach(function (g) { if (p.groups[g] === true) hit = true; });
-    // "known" = the person disclosed group info at all
-    known = p.groups.none === true || Object.keys(p.groups).some(function (k) { return p.groups[k] === true; });
+    var known = p.groups.none === true || Object.keys(p.groups).some(function (k) { return p.groups[k] === true; });
     if (hit) return true;
     if (p.groups.undisclosed === true || !known) return null; // not disclosed → pending
     return false;
   }
-
+  function norm(s) { return String(s || '').replace(/[\s\-–־"'״׳]/g, ''); }
+  function locMatch(p, list) {
+    var h = p && p.home ? p.home : null;
+    if (!h || (!h.locality && !h.actualLocality)) return null;
+    var mine = [h.locality, h.livesElsewhere ? h.actualLocality : null].filter(Boolean).map(norm);
+    return list.some(function (l) { return mine.indexOf(norm(l)) >= 0; });
+  }
+  // returns 'fit' | 'check' | 'no'  (+ notes for the UI "why")
+  function evalElig(el, p, d) {
+    el = el || {};
+    var hardFail = false, positive = false, pending = false, notes = [];
+    function yes(n) { positive = true; if (n) notes.push(n); }
+    if (el.anyOf && el.anyOf.length) {
+      var rs = el.anyOf.map(function (b) { return evalElig(b, p, d); });
+      if (rs.some(function (r) { return r.status === 'fit'; })) yes('anyOf');
+      else if (rs.some(function (r) { return r.status === 'check'; })) pending = true;
+      else hardFail = true;
+    }
+    if (el.mode && d && d.mode) {
+      if (el.mode.indexOf(d.mode) >= 0) yes();
+      else if (d.mode === 'pre' && el.mode.indexOf('post') >= 0) { pending = true; notes.push('after_discharge'); }
+      else hardFail = true;
+    }
+    if (el.serviceType) {
+      var st = p && p.service ? p.service.type : null;
+      if (st) { if (el.serviceType.indexOf(st) >= 0) yes('serviceType'); else hardFail = true; } else pending = true;
+    }
+    if (el.certificate) {
+      var ct = p && p.service ? p.service.certificate : null;
+      if (ct && ct !== 'unknown') { if (el.certificate.indexOf(ct) >= 0) yes('certificate'); else hardFail = true; } else pending = true;
+    }
+    if (el.groups) {
+      var g = anyGroup(p, el.groups);
+      if (g === true) yes('groups'); else if (g === false) hardFail = true; else pending = true;
+    }
+    if (el.periphery) {
+      var pa = p && p.home ? p.home.priorityArea : null;
+      if (pa === true) yes('periphery'); else if (pa === false) hardFail = true; else pending = true;
+    }
+    if (el.reservist) {
+      var rv = d ? d.reserveActive : null;
+      if (rv === true) yes('reservist'); else if (rv === false && p && p.reserve && p.reserve.status === 'no') hardFail = true; else pending = true;
+    }
+    if (typeof el.withinYears === 'number') {
+      var mo = d ? d.monthsSinceDischarge : null;
+      var yrs = (typeof el.withinYearsExtended === 'number' && d && d.windowYears === 10) ? el.withinYearsExtended : el.withinYears;
+      if (mo != null) { if (mo <= yrs * 12) yes(yrs === el.withinYears ? 'window' : 'window_extended'); else hardFail = true; }
+      else pending = true;
+    }
+    if (el.living) {
+      var lt = p && p.living ? p.living.type : null;
+      if (lt) { if (el.living.indexOf(lt) >= 0) yes('living'); else hardFail = true; } else pending = true;
+    }
+    if (el.region) {
+      var rg = p && p.home ? p.home.region : null;
+      if (rg) { if (el.region.indexOf(rg) >= 0) yes('region'); else hardFail = true; } else pending = true;
+    }
+    if (el.localities) {
+      var lm = locMatch(p, el.localities);
+      if (lm === true) yes('locality'); else if (lm === false) hardFail = true; else pending = true;
+    }
+    if (el.needBased || el.localityDependent || el.needsCheck) { pending = true; if (el.needsCheck) notes.push('check_' + el.needsCheck); }
+    var status = hardFail ? 'no' : (positive && !pending ? 'fit' : 'check');
+    return { status: status, notes: notes };
+  }
   function matchOne(e, p, d) {
-    var el = e.elig || {}, reasons = [], pending = false;
+    var el = e.elig || {};
     var reasonText = e.reason || null;
     // 1) authoritative derived().maybe flag wins when present
     if (el.maybe) {
       var mk = el.maybe;
       var val = mk === 'grantByLength' ? (d && d.grantEligibleByLength) : (d && d.maybe ? d.maybe[mk] : undefined);
-      if (val === true) return { status: 'fit', reason: reasonText };
-      if (val === false) {
-        // not indicated by the profile — hide unless it's broadly checkable
-        if (el.everyone) return { status: 'check', reason: reasonText };
-        return { status: 'no' };
-      }
-      // unknown → check
-      return { status: 'check', reason: reasonText };
+      if (val === true) return { status: 'fit', reason: reasonText, notes: ['maybe'] };
+      if (val === false) return el.everyone ? { status: 'check', reason: reasonText, notes: [] } : { status: 'no', notes: [] };
+      return { status: 'check', reason: reasonText, notes: [] };
     }
     if (el.everyone) {
-      // universally applicable; locality/need notes just add a "check" hint but it still shows
-      return { status: 'fit', reason: reasonText };
+      var m0 = (el.mode && d && d.mode) ? evalElig({ mode: el.mode }, p, d) : null;
+      if (m0 && m0.status === 'no') return { status: 'no', notes: [] };
+      return { status: (el.localityDependent || (m0 && m0.status === 'check')) ? 'check' : 'fit', reason: reasonText, notes: m0 ? m0.notes : [] };
     }
-    // 2) structured tags
-    var hardFail = false, positive = false;
-    if (el.serviceType && p && p.service) {
-      var st = p.service.type;
-      if (st) { if (el.serviceType.indexOf(st) >= 0) positive = true; else hardFail = true; }
-      else pending = true;
-    }
-    if (el.certificate && p && p.service) {
-      var ct = p.service.certificate;
-      if (ct && ct !== 'unknown') { if (el.certificate.indexOf(ct) >= 0) positive = true; else hardFail = true; }
-      else pending = true;
-    }
-    if (el.groups) {
-      var g = anyGroup(p, el.groups);
-      if (g === true) positive = true; else if (g === false) hardFail = true; else pending = true;
-    }
-    if (el.periphery) {
-      var pa = p && p.home ? p.home.priorityArea : null;
-      if (pa === true) positive = true; else if (pa === false) hardFail = true; else pending = true;
-    }
-    if (el.reservist) {
-      var rv = d && d.reserveActive;
-      if (rv === true) positive = true; else pending = true;
-    }
-    if (typeof el.withinYears === 'number') {
-      var mo = d ? d.monthsSinceDischarge : null;
-      if (mo != null) { if (mo <= el.withinYears * 12) positive = true; else hardFail = true; }
-      else pending = true;
-    }
-    if (el.living && p && p.living) {
-      if (p.living.type) { if (el.living.indexOf(p.living.type) >= 0) positive = true; else hardFail = true; }
-      else pending = true;
-    }
-    // soft tags that can't be auto-decided → force a "check", never a hard fail
-    if (el.needBased || el.localityDependent) pending = true;
-
-    if (hardFail) return { status: 'no' };
-    if (positive && !pending) return { status: 'fit', reason: reasonText };
-    if (positive || pending) return { status: 'check', reason: reasonText };
-    return { status: 'check', reason: reasonText };
+    var r = evalElig(el, p, d);
+    return { status: r.status, reason: r.status === 'no' ? null : reasonText, notes: r.notes };
   }
-
-  // which benefit categories matter for each goal the person chose — used to
-  // order matches so goal-relevant help comes first (goals <-> benefits sync).
+  // ---- soft relevance (ranking + filter chips). Never changes eligibility. ----
   var GOAL_CATS = {
     study: ['scholarship', 'study', 'course'], bagrut_psy: ['study', 'scholarship', 'course'],
     job: ['work', 'course'], fast_money: ['money', 'work'], big_trip: ['money', 'tax'],
     business: ['work', 'money'], driving: ['money'], own_place: ['housing', 'money'],
-    money_order: ['money', 'tax', 'support'], marriage: ['money', 'housing'],
+    money_order: ['money', 'tax', 'support', 'consumer'], marriage: ['money', 'housing'],
     rest: ['support', 'health'], unsure: ['work', 'study', 'support']
   };
-  function goalBoost(e, p) {
-    var goals = (p && p.goals && p.goals.selected) || [];
-    if (!goals.length) return 0;
-    var cats = {};
-    goals.forEach(function (g) { (GOAL_CATS[g] || []).forEach(function (c) { cats[c] = true; }); });
-    return cats[e.cat] ? 1 : 0;
+  function arr(x) { return Array.isArray(x) ? x : (x ? [x] : []); }
+  function overlap(a, b) { a = arr(a); b = arr(b); var n = 0; a.forEach(function (x) { if (b.indexOf(x) >= 0) n++; }); return n; }
+  function profileSoft(p) {
+    p = p || {};
+    return {
+      goals: arr(p.goals && p.goals.selected), fields: arr(p.goals && p.goals.fields),
+      studyStage: arr(p.goals && p.goals.studyStage), needs: arr(p.needs && p.needs.selected),
+      nowStatus: arr(p.now && p.now.status)
+    };
   }
-  function match() {
+  // score = 3×goals + 2×fields + 2×needs + 2×nowStatus + 1×studyStage + 1 if the category serves a chosen goal
+  function relevance(e, p) {
+    var t = e.tags || {}, s = profileSoft(p), sc = 0;
+    sc += 3 * overlap(t.goals, s.goals) + 2 * overlap(t.fields, s.fields) + 2 * overlap(t.needs, s.needs);
+    sc += 2 * overlap(t.nowStatus, s.nowStatus) + overlap(t.studyStage, s.studyStage);
+    var cats = {}; s.goals.forEach(function (g) { (GOAL_CATS[g] || []).forEach(function (c) { cats[c] = true; }); });
+    if (e.cat && cats[e.cat]) sc += 1;
+    return sc;
+  }
+  function goalBoost(e, p) { return relevance(e, p) > 0 ? 1 : 0; } // kept for old callers
+  function ctx() {
     var p = null, d = {};
     try { p = root.TCProfile ? root.TCProfile.get() : null; } catch (e) {}
     try { d = root.TCProfile ? root.TCProfile.derived() : {}; } catch (e) {}
-    var fits = [], check = [];
-    ITEMS.forEach(function (e) {
-      var r = matchOne(e, p, d);
-      if (r.status === 'fit') fits.push({ item: e, reason: r.reason, boost: goalBoost(e, p) });
-      else if (r.status === 'check') check.push({ item: e, reason: r.reason, boost: goalBoost(e, p) });
-    });
-    // stable sort: goal-relevant benefits first, order otherwise preserved.
-    var byBoost = function (a, b) { return b.boost - a.boost; };
-    fits = fits.map(function (x, i) { x._i = i; return x; }).sort(function (a, b) { return byBoost(a, b) || a._i - b._i; });
-    check = check.map(function (x, i) { x._i = i; return x; }).sort(function (a, b) { return byBoost(a, b) || a._i - b._i; });
-    return { fits: fits, check: check, total: ITEMS.length };
+    return { p: p, d: d || {} };
   }
-
+  // match(opts?) → {fits, check, no, total}. Each entry {item, reason, notes, score, boost}.
+  // Sorted by score (desc), then registry order. opts.filter = {cat, goal, need, field, nowStatus, q}.
+  function match(opts) {
+    opts = opts || {};
+    var c = ctx(), out = { fits: [], check: [], no: [] };
+    ITEMS.forEach(function (e, i) {
+      if (opts.filter && !passFilter(e, opts.filter)) return;
+      var r = matchOne(e, c.p, c.d), sc = relevance(e, c.p);
+      var row = { item: e, reason: r.reason, notes: r.notes || [], score: sc, boost: sc > 0 ? 1 : 0, _i: i };
+      (r.status === 'fit' ? out.fits : r.status === 'check' ? out.check : out.no).push(row);
+    });
+    var by = function (a, b) { return (b.score - a.score) || (a._i - b._i); };
+    out.fits.sort(by); out.check.sort(by); out.no.sort(by);
+    out.total = ITEMS.length;
+    return out;
+  }
+  function passFilter(e, f) {
+    var t = e.tags || {};
+    if (f.cat && e.cat !== f.cat) return false;
+    if (f.goal && arr(t.goals).indexOf(f.goal) < 0) return false;
+    if (f.need && arr(t.needs).indexOf(f.need) < 0) return false;
+    if (f.field && arr(t.fields).indexOf(f.field) < 0) return false;
+    if (f.nowStatus && arr(t.nowStatus).indexOf(f.nowStatus) < 0) return false;
+    if (f.q) { var hay = JSON.stringify([e.title, e.desc]).toLowerCase(); if (hay.indexOf(String(f.q).toLowerCase()) < 0) return false; }
+    return true;
+  }
+  // facet counts for filter chips: {goals:{study:12,...}, needs:{...}, fields:{...}, cat:{...}}
+  function facets(list) {
+    var f = { goals: {}, needs: {}, fields: {}, nowStatus: {}, cat: {} };
+    (list || ITEMS).forEach(function (e) {
+      var t = e.tags || {};
+      f.cat[e.cat] = (f.cat[e.cat] || 0) + 1;
+      ['goals', 'needs', 'fields', 'nowStatus'].forEach(function (k) { arr(t[k]).forEach(function (v) { f[k][v] = (f[k][v] || 0) + 1; }); });
+    });
+    return f;
+  }
+  // evaluate(record) — for SCH / CONTACTS / TODO / KB / feed records that carry {elig, tags}
+  function evaluate(rec) {
+    var c = ctx(), r = matchOne({ elig: (rec && rec.elig) || {}, reason: null, cat: rec && rec.cat }, c.p, c.d);
+    return { status: r.status, notes: r.notes || [], score: relevance({ tags: (rec && rec.tags) || {}, cat: rec && rec.cat }, c.p) };
+  }
   function byCategory() {
     var map = {};
     ITEMS.forEach(function (e) { (map[e.cat] = map[e.cat] || []).push(e); });
     return map;
   }
-
   root.TCBenefits = {
     items: function () { return ITEMS.slice(); },
     categories: CATS,
     match: match,
+    matchOne: matchOne,
+    evaluate: evaluate,
+    relevance: relevance,
+    facets: facets,
     byCategory: byCategory,
     checkedDate: CHECKED
   };
