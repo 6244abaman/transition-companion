@@ -268,12 +268,12 @@
   function norm(t) { return String(t || '').toLowerCase().replace(/["'׳״]/g, '').replace(/\s+/g, ' ').trim(); }
   function search(query) {
     const q = norm(query);
-    if (!q) return {cards: rightsCards(), faq: (D() && D().faq) || []};
+    if (!q) return {cards: rightsCards(), faq: (D() && (D().faq_all || D().faq)) || []};
     const words = q.split(' ').filter(w => w.length > 1);
     const hit = text => { const t = norm(text); return words.every(w => t.includes(w)); };
     return {
       cards: rightsCards().filter(c => hit([c.title, ...c.lines, ...(c.list || [])].join(' '))),
-      faq: ((D() && D().faq) || []).filter(f => hit(f.question + ' ' + f.answer))
+      faq: ((D() && (D().faq_all || D().faq)) || []).filter(f => hit(f.question + ' ' + f.answer))
     };
   }
 

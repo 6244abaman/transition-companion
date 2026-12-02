@@ -11,7 +11,14 @@ const PUBLIC_FILES = [
   'journey-sync.js', 'journey-tools-ui.js', 'life-skills-ui.js', 'my-journey.js',
   'manifest.json', 'manifest.he.json', 'og-image.png', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
   'icon-512.png', 'companion-mentor.jpeg', 'welcome-hero.jpeg',
-  'legal.html'
+  'legal.html',
+  // v6 databases (built by scripts/build-data-v6.cjs) and the pages that show them
+  'catalogs-v6.js', 'data/benefits.v6.js', 'data/scholarships.v6.js', 'data/contacts.v6.js',
+  'data/bigtrip.v6.json', 'data/costliving.v6.json', 'data/courses.v6.json', 'data/deadlines.v6.json',
+  'data/employers-center.v6.json', 'data/employers-haifa.v6.json', 'data/employers-jerusalem.v6.json', 'data/employers-north.v6.json',
+  'data/employers-south.v6.json', 'data/employers-tel_aviv.v6.json', 'data/employers.v6.json', 'data/entrepreneurship.v6.json',
+  'data/institutions.v6.json', 'data/mentoring.v6.json', 'data/milrecog.v6.json', 'data/prefwork.v6.json',
+  'data/professions.v6.json', 'data/programs.v6.json', 'data/volunteering.v6.json', 'data/workerrights.v6.json'
 ];
 function buildReview(root = path.resolve(__dirname, '..')) {
   root = fs.realpathSync(root);
@@ -22,11 +29,11 @@ function buildReview(root = path.resolve(__dirname, '..')) {
   }
   fs.rmSync(output, {recursive:true, force:true});
   fs.mkdirSync(path.join(output, 'app'), {recursive:true});
-  for (const file of PUBLIC_FILES) fs.copyFileSync(path.join(root, file), path.join(output, 'app', file));
+  for (const file of PUBLIC_FILES) { fs.mkdirSync(path.dirname(path.join(output, 'app', file)), {recursive:true}); fs.copyFileSync(path.join(root, file), path.join(output, 'app', file)); }
   // A new directory gives every page and asset a fresh URL, outside the old /app/ worker scope.
   const fresh = path.join(output, 'companion-v2');
   fs.mkdirSync(fresh, {recursive:true});
-  for (const file of PUBLIC_FILES) fs.copyFileSync(path.join(root, file), path.join(fresh, file));
+  for (const file of PUBLIC_FILES) { fs.mkdirSync(path.dirname(path.join(fresh, file)), {recursive:true}); fs.copyFileSync(path.join(root, file), path.join(fresh, file)); }
   const revision = process.env.RENDER_GIT_COMMIT || '';
   const version = /^[a-f0-9]{40}$/.test(revision) ? revision.slice(0, 8) : 'local';
   for (const [directory, prefix] of [['app', 'tc-review-app-'], ['companion-v2', 'tc-companion-v2-']]) {

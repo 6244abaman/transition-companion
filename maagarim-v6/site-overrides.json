@@ -1,0 +1,861 @@
+{
+ "about": {
+  "he": "ניסוחים של האתר שנשמרים מעל המאגר (לשון פנייה ניטרלית, שם אחד לאגף, קישור שנבדק). רק ניסוח, לא עובדות: סכומים, תאריכים, זכאות ותגיות מגיעים מהמאגר. scripts/build-data-v6.cjs מחיל את הקובץ הזה.",
+  "en": "Site wording kept on top of the databases (neutral address, one name for the Division, a checked link). Wording only, never facts: amounts, dates, eligibility and tags come from the databases. Applied by scripts/build-data-v6.cjs."
+ },
+ "benefits": {
+  "discharge_grant": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "personal_deposit": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "public_transport_free": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "bituach_leumi_exemption": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "unemployment": {
+   "reason": {
+    "he": "כי סימנת חיפוש עבודה",
+    "en": "Because you marked that you are job-seeking"
+   }
+  },
+  "hatzdaa": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "mimadim": {
+   "reason": {
+    "he": "לוחמים עם תעודת כבוד-זהב, או תעודת כבוד וגם: בודדים, עולים, ערבים/דרוזים/צ'רקסים או תשמ\"ש. לא למסיימי שירות לאומי.",
+    "en": "Combat soldiers with a gold honour certificate, or an honour certificate plus: lone soldiers, olim, Arab/Druze/Circassian or Tashmash. Not for national-service graduates."
+   },
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "milgo": {
+   "reason": {
+    "he": "לפי מצב סוציו-אקונומי — שווה לבדוק בזמן הלימודים",
+    "en": "By socio-economic status — worth checking if you study"
+   }
+  },
+  "yiud45": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "yiud46": {
+   "reason": {
+    "he": "לבוגרי מכינה מאזור עדיפות — אם זה המצב אצלך, שווה לבדוק",
+    "en": "For mechina graduates from a priority area — if that's you, worth checking"
+   },
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "impact": {
+   "sourceName": "FIDF IMPACT!",
+   "sourceUrl": "https://fidfimpact.org/%D7%90%D7%95%D7%93%D7%95%D7%AA/"
+  },
+  "degree_credit_points": {
+   "reason": {
+    "he": "למי שלומד לתואר — כסף ששווה לזכור כשמתחילים לעבוד",
+    "en": "If you're studying for a degree — money to remember once you start working"
+   }
+  },
+  "dira_behanaha": {
+   "reason": {
+    "he": "אם דירה משלך על הפרק — שווה להירשם להגרלות",
+    "en": "If you're thinking about your own place — worth registering for the lotteries"
+   }
+  },
+  "reservist_land_discount": {
+   "reason": {
+    "he": "למשרתי מילואים ששוקלים לבנות או לקנות — הנחה משמעותית",
+    "en": "If you serve in the reserves and are thinking of building or buying — a significant discount"
+   }
+  },
+  "gov_student_loan": {
+   "reason": {
+    "he": "למי שלומד וצריך מימון נוח — מסלול ממשלתי",
+    "en": "If you're studying and need affordable funding — a government track"
+   }
+  },
+  "keren_or": {
+   "reason": {
+    "he": "לדור ראשון להשכלה מרקע קשה — ליווי ומלגה",
+    "en": "If you're first-gen to higher education from a hard background — mentoring and a scholarship"
+   }
+  },
+  "psifas": {
+   "reason": {
+    "he": "למי שרוצה מקצוע ויש קושי כלכלי — שווה לבדוק",
+    "en": "If you want a vocation and money is tight — worth checking"
+   }
+  },
+  "jewish_agency_sch": {
+   "reason": {
+    "he": "לעולים ולסטודנטים מהפריפריה — מסלול נוסף",
+    "en": "If you're an immigrant or from the periphery and studying — another track"
+   }
+  },
+  "yedidut_toronto": {
+   "reason": {
+    "he": "לסטודנטים מהציבור החרדי — עוד מקור מלגות",
+    "en": "If you're Haredi and studying — another scholarship source"
+   }
+  },
+  "pais_scholarships": {
+   "reason": {
+    "he": "לסטודנטים — אחת מתוכניות המלגות הגדולות בארץ",
+    "en": "If you're studying — one of the country's largest scholarship programs"
+   },
+   "sourceName": {
+    "he": "מפעל הפיס – אתר המלגות",
+    "en": "Mifal HaPais scholarships site"
+   }
+  },
+  "institution_sch": {
+   "desc": {
+    "he": "בכל אוניברסיטה ומכללה יש מלגות למשוחררים וללוחמים. שואלים בדיקנאט הסטודנטים.",
+    "en": "Every university and college has scholarships for discharged and combat soldiers. Ask the Dean of Students."
+   }
+  },
+  "division_courses": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "psychometric_prep": {
+   "reason": {
+    "he": "ממומן מהפיקדון — אם לימודים על הפרק",
+    "en": "Funded from the deposit — if you're aiming for studies"
+   },
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "lone_extra": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "lone_rent": {
+   "reason": {
+    "he": "כי סימנת שירות כבודד/ה ודירה בשכירות",
+    "en": "Because you are a lone soldier who rents"
+   },
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "handsai_funding": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "mechina_funding": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "psychometric_lone": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "hitech_training": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "behatzdaa_club": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "housing_ministry_rent": {
+   "reason": {
+    "he": "לשוכרי דירה בעלי הכנסה נמוכה — שווה לבדוק",
+    "en": "If you rent and are low-income — worth checking"
+   }
+  },
+  "reservist_job_return": {
+   "reason": {
+    "he": "כי סימנת שירות מילואים",
+    "en": "Because you serve in the reserves"
+   },
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "housing_assistance": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "youth_center": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "hitech_placement": {
+   "desc": {
+    "he": "רשות החדשנות, האגף ומשרד העבודה מפעילים תוכניות הכשרה והשמה בהייטק למשוחררים ולאנשי מילואים — כולל מסלולי \"הזנק להייטק\" והטמעת AI — כדרך כניסה למשרה ראשונה בתעשייה.",
+    "en": "The Innovation Authority, the Division and the Ministry of Labor run hi-tech training and placement programs for discharged soldiers and reservists — including \"Heznek LeHi-tech\" tracks and AI onboarding — as a route to a first industry job."
+   }
+  },
+  "kemach": {
+   "reason": {
+    "he": "לציבור החרדי",
+    "en": "If you are from the Haredi community"
+   }
+  },
+  "arab_hitech": {
+   "reason": {
+    "he": "לבני ולבנות החברה הערבית והבדואית",
+    "en": "If you are from Arab/Bedouin society"
+   }
+  },
+  "herev_barzel_sch": {
+   "desc": {
+    "he": "מוסדות רבים וקרנות מציעים מלגות ייעודיות בעקבות המלחמה — למשרתי מילואים, מפונים, נפגעי המלחמה וסטודנטים שנפגעו. כדאי לבדוק בדיקנאט הסטודנטים של המוסד (וגם באגודת הסטודנטים).",
+    "en": "Many institutions and funds offer dedicated post-war scholarships — for reservists, evacuees, war-affected people and affected students. Check your institution's Dean of Students."
+   }
+  },
+  "culture_america_israel": {
+   "reason": {
+    "he": "לסטודנטים בתחום אמנותי",
+    "en": "If you study an arts field"
+   }
+  },
+  "yated_sch": {
+   "reason": {
+    "he": "למי שמוכנים להתנדב בקהילה",
+    "en": "If you're willing to volunteer in the community"
+   }
+  },
+  "driving_lessons_fund": {
+   "title": {
+    "he": "לימודי נהיגה במימון האגף",
+    "en": "Driving lessons funded by the Fund"
+   },
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "vehicle_fee_discount": {
+   "desc": {
+    "he": "משרתי מילואים פעילים זכאים להנחה באגרת הרישוי השנתית של הרכב ובחידוש רישיון נהיגה (חידוש בעלות סמלית), לפי מספר ימי המילואים. הזכאות ל-3 שנים. לפי כל זכות: 70 / 141 / 211 ₪ הנחה, לפי ימי המילואים (עד 19.5 / 20–36.5 / 37 ומעלה).",
+    "en": "Active reservists get a discount on the annual vehicle licence fee and on driver's-license renewal (symbolic cost), by number of reserve days. Valid for 3 years. Per Kol Zchut: ₪70 / ₪141 / ₪211 off, by reserve days (up to 19.5 / 20–36.5 / 37+)."
+   },
+   "reason": {
+    "he": "כי סימנת שירות מילואים פעיל",
+    "en": "Because you are an active reservist"
+   },
+   "sourceUrl": "https://www.kolzchut.org.il/he/%D7%94%D7%A0%D7%97%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99_%D7%9E%D7%99%D7%9C%D7%95%D7%90%D7%99%D7%9D_%D7%91%D7%90%D7%92%D7%A8%D7%AA_%D7%A8%D7%99%D7%A9%D7%95%D7%99_%D7%A8%D7%9B%D7%91_%D7%A9%D7%A0%D7%AA%D7%99%D7%AA_%28%D7%98%D7%A1%D7%98%29"
+  },
+  "miluim_2026_package": {
+   "reason": {
+    "he": "למשרתי מילואים — כדאי לבדוק מה מגיע במתווה",
+    "en": "If you're a reservist — check what the package gives you"
+   }
+  },
+  "health_fund_return": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "mental_health_reservists": {
+   "reason": {
+    "he": "למשרתי מילואים — מענה נפשי מסובסד",
+    "en": "If you're a reservist — subsidized emotional support is available"
+   }
+  },
+  "isef": {
+   "reason": {
+    "he": "לבוגרי שירות מהפריפריה — אחת הקרנות המובילות",
+    "en": "If you're from the periphery and finished service — a leading foundation for you"
+   }
+  },
+  "deposit_after_5y": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "lone_soldier_lodging": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "combat_mechina": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "lone_mechina": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "reservist_study_benefits": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "haredi_tracks": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "nachshonim": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "rothschild_ambassadors": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "lone_psychometric_exam": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "psychometric_exam_deposit": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "lochamim_hitech": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "mehubarim_academy": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "employment_service_courses": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "campus_il": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "construction_career": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "mfa_embassy_security": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "national_service_rights": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "orphans_rights": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "lone_reserve_benefits": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "lone_hotline": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "masa_el_haofek": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "avodata": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "discharge_conference": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "itq_program": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "jump_in_impact": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "amirnet_course": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "spoken_english_course": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "berlitz_english": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "entrepreneurship_course": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "security_jobs": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "avchunet": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_payroll": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_lifeguard": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_aircon": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_fitness_instructor": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_gym_seeim": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_gym_realis": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_web_design": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_bartending": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_bartending_barmaster": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_data_science": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_basketball": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_martial_arts": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_chef": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_rappelling": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_procurement": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "course_bookkeeping_peer": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "reservist_job_protection": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "employment_committee": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "new_job_rights": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "career_guidance_free": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "focused_fighters": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "pe_braude_rafael": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "pe_ort_hermelin_opc": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "pe_projob_atid": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "pe_ariel_building": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "pe_ort_jerusalem_building": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "pe_telhai_building": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "pe_kamag_dimona": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "pe_ort_rehovot_wounded": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "ai_hightech_tracks": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  },
+  "orphan_veterans": {
+   "sourceName": {
+    "he": "האגף לחיילים משוחררים ומילואים",
+    "en": "Division for Discharged Soldiers and Reserves"
+   }
+  }
+ },
+ "localitiesEn": {
+  "תל אביב": "Tel Aviv",
+  "ירושלים": "Jerusalem",
+  "חיפה": "Haifa",
+  "ראשון לציון": "Rishon LeZion",
+  "פתח תקווה": "Petah Tikva",
+  "אשדוד": "Ashdod",
+  "נתניה": "Netanya",
+  "באר שבע": "Be'er Sheva",
+  "בני ברק": "Bnei Brak",
+  "חולון": "Holon",
+  "רמת גן": "Ramat Gan",
+  "רחובות": "Rehovot",
+  "בת ים": "Bat Yam",
+  "אשקלון": "Ashkelon",
+  "כפר סבא": "Kfar Saba",
+  "הרצליה": "Herzliya",
+  "חדרה": "Hadera",
+  "מודיעין מכבים רעות": "Modi'in-Maccabim-Re'ut",
+  "נצרת": "Nazareth",
+  "רמלה": "Ramla",
+  "רעננה": "Ra'anana",
+  "בית שמש": "Beit Shemesh",
+  "לוד": "Lod",
+  "קריית גת": "Kiryat Gat",
+  "עפולה": "Afula",
+  "נהריה": "Nahariya",
+  "קריית אתא": "Kiryat Ata",
+  "אום אל פחם": "Umm al-Fahm",
+  "אילת": "Eilat",
+  "טבריה": "Tiberias",
+  "צפת": "Safed",
+  "כרמיאל": "Karmiel",
+  "דימונה": "Dimona",
+  "קריית שמונה": "Kiryat Shmona",
+  "שדרות": "Sderot",
+  "ירוחם": "Yeruham",
+  "מצפה רמון": "Mitzpe Ramon",
+  "בית שאן": "Beit She'an",
+  "מגדל העמק": "Migdal HaEmek",
+  "נוף הגליל": "Nof HaGalil",
+  "קצרין": "Katzrin",
+  "אופקים": "Ofakim",
+  "נתיבות": "Netivot",
+  "ערד": "Arad",
+  "מעלות תרשיחא": "Ma'alot-Tarshiha",
+  "רהט": "Rahat",
+  "טמרה": "Tamra",
+  "גבעתיים": "Givatayim",
+  "קריית אונו": "Kiryat Ono",
+  "יהוד מונוסון": "Yehud-Monosson",
+  "אור יהודה": "Or Yehuda",
+  "ראש העין": "Rosh HaAyin",
+  "הוד השרון": "Hod HaSharon",
+  "גבעת שמואל": "Giv'at Shmuel",
+  "נס ציונה": "Ness Ziona",
+  "יבנה": "Yavne",
+  "גדרה": "Gedera",
+  "אלעד": "El'ad",
+  "שוהם": "Shoham",
+  "כפר יונה": "Kfar Yona",
+  "עכו": "Akko (Acre)",
+  "קריית ביאליק": "Kiryat Bialik",
+  "קריית מוצקין": "Kiryat Motzkin",
+  "קריית ים": "Kiryat Yam",
+  "נשר": "Nesher",
+  "טירת כרמל": "Tirat Carmel",
+  "אור עקיבא": "Or Akiva",
+  "זכרון יעקב": "Zikhron Ya'akov",
+  "יקנעם עילית": "Yokneam Illit",
+  "שלומי": "Shlomi",
+  "כפר ורדים": "Kfar Vradim",
+  "שפרעם": "Shefa-'Amr",
+  "כפר כנא": "Kafr Kanna",
+  "ראמה": "Rameh",
+  "קריית מלאכי": "Kiryat Malakhi",
+  "להבים": "Lehavim",
+  "מיתר": "Meitar",
+  "עומר": "Omer",
+  "כסייפה": "Kuseife",
+  "חורה": "Hura",
+  "תל שבע": "Tel Sheva",
+  "ערערה בנגב": "Ar'ara BaNegev",
+  "שגב שלום": "Segev Shalom",
+  "ביתר עילית": "Beitar Illit",
+  "מבשרת ציון": "Mevaseret Zion",
+  "מעלה אדומים": "Ma'ale Adumim",
+  "אריאל": "Ariel",
+  "קריית ארבע": "Kiryat Arba",
+  "אפרת": "Efrat",
+  "מודיעין עילית": "Modi'in Illit",
+  "באקה אל גרביה": "Baqa al-Gharbiyye",
+  "טייבה": "Tayibe",
+  "טירה": "Tira",
+  "קלנסווה": "Qalansawe",
+  "כפר קאסם": "Kafr Qasim",
+  "רמת השרון": "Ramat HaSharon",
+  "אזור": "Azor",
+  "סביון": "Savyon",
+  "גני תקווה": "Ganei Tikva",
+  "קדימה צורן": "Kadima-Tzoran",
+  "תל מונד": "Tel Mond",
+  "אבן יהודה": "Even Yehuda",
+  "באר יעקב": "Be'er Ya'akov",
+  "קריית עקרון": "Kiryat Ekron",
+  "מזכרת בתיה": "Mazkeret Batya",
+  "גן יבנה": "Gan Yavne",
+  "חריש": "Harish",
+  "פרדס חנה כרכור": "Pardes Hanna-Karkur",
+  "בנימינה גבעת עדה": "Binyamina-Giv'at Ada",
+  "קריית טבעון": "Kiryat Tiv'on",
+  "רכסים": "Rekhasim",
+  "דאלית אל כרמל": "Daliyat al-Karmel",
+  "עוספיא": "Isfiya",
+  "פוריידיס": "Fureidis",
+  "כפר קרע": "Kafr Qara",
+  "זמר": "Zemer",
+  "חצור הגלילית": "Hatzor HaGlilit",
+  "ראש פינה": "Rosh Pinna",
+  "יבנאל": "Yavne'el",
+  "כפר תבור": "Kfar Tavor",
+  "מגדל": "Migdal",
+  "כפר כמא": "Kafr Kama",
+  "אעבלין": "I'billin",
+  "שעב": "Sha'ab",
+  "דיר אל אסד": "Deir al-Asad",
+  "ירכא": "Yarka",
+  "חורפיש": "Hurfeish",
+  "פקיעין": "Peki'in",
+  "כסרא סמיע": "Kisra-Sumei",
+  "אבו סנאן": "Abu Snan",
+  "כאבול": "Kabul",
+  "דיר חנא": "Deir Hanna",
+  "עראבה": "Arraba",
+  "כפר מנדא": "Kafr Manda",
+  "ריינה": "Reineh",
+  "עילוט": "Ilut",
+  "משהד": "Mashhad",
+  "אכסאל": "Iksal",
+  "יפיע": "Yafa an-Naseriyye",
+  "כפר מצר": "Kafr Misr",
+  "בוקעתא": "Buq'ata",
+  "מסעדה": "Mas'ade",
+  "עין קנייא": "Ein Qiniyye",
+  "טובא זנגריה": "Tuba-Zangariyye",
+  "בסמת טבעון": "Basmat Tab'un",
+  "נצרת עילית": "Nazareth Illit",
+  "גבעת זאב": "Giv'at Ze'ev",
+  "הר אדר": "Har Adar",
+  "אורנית": "Oranit",
+  "אלקנה": "Elkana",
+  "קרני שומרון": "Karnei Shomron",
+  "עמנואל": "Immanuel",
+  "בית אל": "Beit El",
+  "קדומים": "Kedumim",
+  "אלפי מנשה": "Alfei Menashe",
+  "מעלה אפרים": "Ma'ale Efrayim",
+  "אל סייד": "Al-Sayyid",
+  "לקיה": "Lakiya",
+  "כוחלה": "Kuhle",
+  "מולדה": "Molada",
+  "ערוער": "Aroer",
+  "קריית ענבים": "Kiryat Anavim"
+ },
+ "milOut": {
+  "role.doc_intel_08": {
+   "he": {
+    "title": [
+     "איסוף וניתוח מידע פומבי"
+    ]
+   },
+   "why": "The dictionary title \"מחקר במקורות גלויים\" is flagged as classified by mil-sensitive.json, so a CV line built from it would be blocked."
+  }
+ }
+}

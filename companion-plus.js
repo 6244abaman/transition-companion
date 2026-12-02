@@ -454,7 +454,11 @@
     [['interviewsim', 'Simulator', 'סימולטור'], ['interviewprep', 'Questions and tips', 'שאלות וטיפים']],
     [['fieldquiz', 'Which field fits me', 'איזה תחום מתאים לי'], ['lost', 'No direction yet', 'אין לי עדיין כיוון']],
     [['profile', 'Strengths profile', 'פרופיל החוזקות'], ['@skills', '12 skills from service', '12 כישורים מהשירות']],
-    [['deadlines', 'My dates', 'המועדים שלי'], ['summary', 'My month', 'החודש שלי']]
+    [['deadlines', 'My dates', 'המועדים שלי'], ['calendar', 'General dates', 'לוח מועדים'], ['summary', 'My month', 'החודש שלי']],
+    [['professions', 'Professions', 'מקצועות'], ['courses', 'Courses', 'קורסים'], ['degrees', 'Degrees', 'תארים']],
+    [['employers', 'Employers', 'מעסיקים'], ['prefwork', 'Preferred work', 'עבודה מועדפת'], ['workerrights', 'Rights at work', 'זכויות בעבודה']],
+    [['mentoring', 'Mentoring', 'ליווי'], ['volunteering', 'Volunteering', 'התנדבות']],
+    [['costliving', 'Cost of living', 'יוקר מחיה'], ['apartment', 'First apartment', 'דירה ראשונה']]
   ];
   function familyBar(id) {
     const fam = FAMILIES.find(f => f.some(x => x[0] === id)); if (!fam) return null;
@@ -973,7 +977,7 @@
     // 1. the next steps from the person's own answers (most important first)
     let plan = []; try { plan = typeof window.MomentumPlanCards === 'function' ? window.MomentumPlanCards() : []; } catch (_) {}
     plan.filter(c => c && c.title && c.page !== 'matches').slice(0, 3).forEach(c =>
-      add(String(c.page || c.href || c.title).split(':')[0] === c.page ? c.page : (c.page || c.href || c.title), c.ill, c.title, c.desc, () => { if (c.action) c.action(); else if (c.href) location.href = c.href; else showPage(c.page); }));
+      add(String(c.page || c.href || c.title).split(':')[0], c.ill, c.title, c.desc, () => { if (c.action) c.action(); else if (c.href) location.href = c.href; else showPage(c.page); }));
     // 2. what fits them, and a fitting scholarship that closes soon
     try { const B = window.TCBenefits; if (B && B.match && PAGES.matches) { const m = B.match(), n = m.fits.length;
       if (n) add('matches', 'piggy', tr('What fits you · ' + n, 'מה שמתאים לך · ' + n), m.fits.slice(0, 2).map(x => he() ? x.item.title.he : x.item.title.en).join(' · '), () => showPage('matches')); } } catch (_) {}
@@ -989,9 +993,17 @@
       grantplan: ['banknote', tr('Plan the grant', 'לתכנן את המענק'), tr('See how it splits', 'לראות איך הוא מתחלק')],
       budgetplan: ['calc', tr('Monthly budget', 'תקציב חודשי'), tr('Does the month balance?', 'האם החודש מתאזן?')],
       deposit: ['piggy', tr('Deposit planner', 'מתכנן הפיקדון'), tr('What to prepare for each use', 'מה להכין לכל מטרה')],
-      apartment: ['house', tr('First apartment', 'דירה ראשונה'), tr('Contract, guarantees, moving in', 'חוזה, ערבויות, כניסה')]};
-    const GT = {job: ['cv', 'interviewsim'], fast_money: ['cv'], study: ['fieldquiz', 'studypaths'], bagrut_psy: ['psychometric'], money_order: ['budgetplan'], big_trip: ['grantplan'],
-      own_place: ['apartment'], marriage: ['deposit'], business: ['deposit'], driving: ['deposit'], unsure: ['fieldquiz']};
+      apartment: ['house', tr('First apartment', 'דירה ראשונה'), tr('Contract, guarantees, moving in', 'חוזה, ערבויות, כניסה')],
+      professions: ['briefcase', tr('What to study, where to work', 'מה ללמוד ואיפה לעבוד'), tr('Professions with pay, the work, and the courses that lead there', 'מקצועות עם שכר, איך העבודה, והקורסים שמובילים אליהם')],
+      employers: ['users', tr('Employers and preferred work', 'מעסיקים ועבודה מועדפת'), tr('Who hires, and approved places near you', 'מי מגייס, ומקומות מאושרים קרוב אליך')],
+      entrepreneurship: ['footsteps', tr('Starting a business', 'לפתוח עסק'), tr('Courses, loans, licences and the deposit', 'קורסים, הלוואות, רישוי והפיקדון')],
+      bigtrip: ['letter', tr('Before the big trip', 'לפני הטיול הגדול'), tr('Money, documents and health', 'כסף, מסמכים ובריאות')],
+      mentoring: ['users', tr('Someone to walk it with', 'מישהו שילווה אותך'), tr('Youth centres, mentors and volunteering', 'מרכזי צעירים, מנטורים והתנדבות')],
+      costliving: ['house', tr('What rent costs where you live', 'כמה עולה שכר דירה אצלך'), tr('Average rent by city (CBS)', 'שכר דירה ממוצע לפי עיר (למ"ס)')]};
+    const GT = {job: ['professions', 'cv', 'employers', 'interviewsim'], fast_money: ['employers', 'cv'], study: ['professions', 'fieldquiz', 'studypaths'], bagrut_psy: ['psychometric'], money_order: ['budgetplan'], big_trip: ['bigtrip', 'grantplan'],
+      own_place: ['costliving', 'apartment'], marriage: ['deposit'], business: ['entrepreneurship', 'deposit'], driving: ['deposit'], unsure: ['professions', 'fieldquiz', 'mentoring'], rest: ['mentoring']};
+    // lonely / looking for direction → someone to walk it with
+    try { const nd = (window.TCProfile && window.TCProfile.get().needs.selected) || []; if ((nd.includes('lonely') || nd.includes('direction')) && PAGES.mentoring) { const t = T.mentoring; add('mentoring', t[0], t[1], t[2], () => showPage('mentoring')); } } catch (_) {}
     G.forEach(g => (GT[g] || []).forEach(id => { const t = T[id]; if (t && PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); }));
     // nothing known yet: the classic rows
     if (!rows.length) ['cv', 'interviewsim'].forEach(id => { const t = T[id]; if (PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); });
@@ -2546,6 +2558,8 @@
           if (ed.psyScore !== '' && ed.psyScore != null) facts.push('self-reported psychometric score: ' + ed.psyScore + ' (estimate)');
           else if (PB[ed.psyBand]) facts.push('self-reported psychometric score: ' + PB[ed.psyBand] + ' (estimate)');
           if (BB[ed.bagrutAvgBand] || PB[ed.psyBand] || ed.bagrutAvg || ed.psyScore) facts.push('the grades are self-reported estimates: do not confirm admission or eligibility from them and do not state admission thresholds');
+          // v6: the professions from the database that fit what they told us (public data; only when that page was opened)
+          try { const pc = window.MomentumV6 && window.MomentumV6.aiContext ? window.MomentumV6.aiContext() : ''; if (pc) facts.push(pc); } catch (_) {}
         }
       } catch (_) {}
       if (facts.length) parts.push('SOLDIER-PROVIDED BACKGROUND (opted in; self-reported; do not infer eligibility from it): ' + facts.join('; ') + '.');
@@ -2940,7 +2954,7 @@
     return text;
   }
   const TOOL_CTX = {h, btn, tr, he, icon, illu, put, P, store, toast, saveAction, showPage, openTopic, KB, money, section, list, askButton, aiText, Journey, goChat, todayStr, PAGES};
-  [window.MomentumTools, window.MomentumCV, window.MomentumInterview, window.MomentumProfileUI, window.MomentumGuided, window.MomentumPath, window.MomentumOnboarding, window.MomentumVault].forEach(factory => {  // onboarding-signup: MomentumOnboarding last so its PAGES.onboarding overrides the old wizard
+  [window.MomentumTools, window.MomentumCV, window.MomentumInterview, window.MomentumProfileUI, window.MomentumGuided, window.MomentumPath, window.MomentumCatalogs, window.MomentumOnboarding, window.MomentumVault].forEach(factory => {  // onboarding-signup: MomentumOnboarding last so its PAGES.onboarding overrides the old wizard
     if (typeof factory !== 'function') return;
     try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); if (factory === window.MomentumTools && T && typeof T.aiScholarships === 'function') toolsAPI = T; }
     catch (e) { console.warn('tools', e); }

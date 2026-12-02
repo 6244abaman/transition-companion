@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const FILES = ['benefits-registry.js', 'benefits-updates.json', 'knowledge-base-full.json', 'knowledge-base-full.en.json',
+const FILES = ['benefits-registry.js', 'data/benefits.v6.js', 'data/scholarships.v6.js', 'data/contacts.v6.js', 'catalogs-v6.js', 'benefits-updates.json', 'knowledge-base-full.json', 'knowledge-base-full.en.json',
   'knowledge-base.js', 'tools-plus.js', 'companion-plus.js', 'support-lines.js', 'path-copy.he.js', 'path-copy.en.js', 'legal.html'];
 const args = process.argv.slice(2);
 const asJson = args.includes('--json');

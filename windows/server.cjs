@@ -22,7 +22,13 @@ const publicFiles = new Set([
   'mil-data.js', 'mil-translate.js', 'mil-ui.js', 'mil-ui.css', 'localities.he.js',
   'manifest.json', 'manifest.he.json', 'og-image.png', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
   'icon-512.png', 'companion-mentor.jpeg', 'welcome-hero.jpeg',
-  'legal.html'
+  'legal.html',
+  'catalogs-v6.js', 'data/benefits.v6.js', 'data/scholarships.v6.js', 'data/contacts.v6.js',
+  'data/bigtrip.v6.json', 'data/costliving.v6.json', 'data/courses.v6.json', 'data/deadlines.v6.json',
+  'data/employers-center.v6.json', 'data/employers-haifa.v6.json', 'data/employers-jerusalem.v6.json', 'data/employers-north.v6.json',
+  'data/employers-south.v6.json', 'data/employers-tel_aviv.v6.json', 'data/employers.v6.json', 'data/entrepreneurship.v6.json',
+  'data/institutions.v6.json', 'data/mentoring.v6.json', 'data/milrecog.v6.json', 'data/prefwork.v6.json',
+  'data/professions.v6.json', 'data/programs.v6.json', 'data/volunteering.v6.json', 'data/workerrights.v6.json'
 ]);
 const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.txt':'text/plain', '.png':'image/png', '.jpeg':'image/jpeg', '.webmanifest':'application/manifest+json', '.ttf':'font/ttf', '.woff':'font/woff'};
 const server = http.createServer(async (req, res) => {
