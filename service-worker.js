@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v256-data-links"; // lone-hesder
+const CACHE = "tc-v257-fast-open"; // lone-hesder
 const APP_FILES = [
   "./",
   "./index.html",
@@ -80,12 +80,20 @@ const DATA_FILES = [
   "./data/volunteering.v6.json",
   "./data/workerrights.v6.json",
 ];
+// Filled in by the review build: each script and stylesheet with a hash of its content. A file keeps its address
+// (file.js?v=<hash>) until it changes, so after an update only the changed files are downloaded again.
+const PINNED = {};
 const APP_PATHS = new Set(APP_FILES.concat(DATA_FILES).map(file => new URL(file, self.location.href).pathname));
 
 // Install: save the app files.
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(APP_FILES.map(file => new Request(new URL(file, self.location.href), {cache: "reload"})))).then(() => self.skipWaiting())
+    caches.open(CACHE).then(cache => Promise.all(APP_FILES.map(file => {
+      const pin = PINNED[file], url = new URL(file + (pin ? "?v=" + pin : ""), self.location.href).href;
+      // an unchanged file is already on the phone (saved by the previous version): copy it instead of downloading it again
+      return (pin ? caches.match(url) : Promise.resolve(null)).then(hit => hit ? cache.put(url, hit)
+        : fetch(new Request(url, {cache: pin ? "default" : "no-cache"})).then(res => { if (!res.ok) throw new Error("install " + file); return cache.put(url, res); }));
+    }))).then(() => self.skipWaiting())
   );
 });
 
@@ -125,12 +133,19 @@ self.addEventListener("fetch", event => {
   // already on the phone is used at once — repeat visits open instantly, and a new release has new URLs.
   const pin = url.searchParams.get('v');
   if (pin && pin !== 'local' && req.mode !== 'navigate') {
-    // this worker's own release was saved whole at install time, so its files can be used straight away
-    const mine = CACHE.endsWith('-' + pin);
-    event.respondWith(caches.open(CACHE).then(cache => cache.match(req, { ignoreSearch: mine }).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) cache.put(req, res.clone());
+    // the same address always means the same content, so a copy saved by any version can be used straight away
+    event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); }
       return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true })))));
+    }).catch(() => caches.match(req, { ignoreSearch: true }))));
+    return;
+  }
+
+  // Fonts and pictures hardly ever change: the saved copy opens at once and is refreshed quietly for next time.
+  if (req.mode !== 'navigate' && /\.(woff2?|ttf|png|jpe?g|svg|webp)$/i.test(url.pathname)) {
+    const refresh = fetch(req, {cache: "no-cache"}).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); } return res; });
+    event.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || refresh));
+    if (event.waitUntil) event.waitUntil(refresh.catch(() => {}));
     return;
   }
 
