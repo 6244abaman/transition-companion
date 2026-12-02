@@ -210,3 +210,7 @@ html[data-theme="dark"] .ob-intro .ob-cta .ob-primary { animation: ob-rise .6s v
 .ob-loc-letter { min-width:38px; min-height:38px; border:1px solid var(--line,#cfc6b4); border-radius:10px; background:var(--surface,#fff); color:inherit; font:inherit; font-size:16px; cursor:pointer; }
 .ob-loc-letter.is-on { background:var(--accent,#2f6b4f); color:#fff; border-color:transparent; }
 .ob-loc-all { max-height:260px; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:6px; padding:2px; border:1px solid var(--line,#e3dbcb); border-radius:12px; }
+
+/* typing: the next bar sits at the end instead of floating over lists and fields */
+.ob-typing .ob-foot { position: static; background: none; }
+.ob-loc-sug, .ob-loc-browse, .ob-textarea, .ob-goal-extras .ob-field { scroll-margin-bottom: 96px; }

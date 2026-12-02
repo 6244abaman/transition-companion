@@ -54,10 +54,10 @@ function buildReview(root = path.resolve(__dirname, '..')) {
   // Preserve every app entry point and relative link under /app/. Start new visits in Hebrew.
   fs.writeFileSync(path.join(output, 'index.html'), `<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=./app/indexH.html">
+<meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="2;url=./app/indexH.html">
 <title>Transition Companion</title></head><body>
 <p><a href="./app/indexH.html">פתיחת המלווה בעברית</a></p><p><a href="./app/index.html" lang="en" dir="ltr">Open in English</a></p>
-<script>location.replace(new URL('./app/indexH.html',location.href).href);</script></body></html>\n`, 'utf8');
+<script>location.replace(new URL('./app/indexH.html'+location.search+location.hash,location.href).href);</script></body></html>\n`, 'utf8');
   // Friendly 404 for unmatched routes (Render serves /404.html): a Hebrew sentence and a link home,
   // never a blank "Not Found".
   fs.writeFileSync(path.join(output, '404.html'), `<!doctype html>

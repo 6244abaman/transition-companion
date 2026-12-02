@@ -248,6 +248,7 @@
     page.replaceChildren();
     if (!sameRefresh) { page.classList.remove('plus-page-in'); void page.offsetWidth; page.classList.add('plus-page-in'); }
     const meta = PAGE_HEAD[id] || {};
+    setTabTitle(meta.title ? tr(meta.title[0], meta.title[1]) : '');   // a page may refine it (the questionnaire shows its question)
     const head = h('div', {class: 'plus-head'},
       icon(meta.icon || 'compass', 'plus-head-ico'),
       h('h1', {class: 'plus-head-title'}, meta.title ? tr(meta.title[0], meta.title[1]) : ''),
@@ -289,7 +290,11 @@
     withTransition(() => { if (prev) showPageNow(prev); else goHomeNow(); }, true);
   }
   function goHome() { if (page.hidden) { goHomeNow(); return; } withTransition(goHomeNow, true); }
+  // the browser tab always names the screen you are on (the questionnaire used to leave "שאלה 12 מתוך 12" behind)
+  const BASE_TITLE = () => tr('Momentum · after-service companion', 'מומנטום · המלווה אחרי השירות');
+  function setTabTitle(t) { try { document.title = t ? t + ' · ' + tr('Momentum', 'מומנטום') : BASE_TITLE(); } catch (_) {} }
   function goHomeNow() {
+    setTabTitle('');
     hidePage();
     if (window.CompanionHome) window.CompanionHome.show();
     renderHome(); setNav('home');
@@ -319,6 +324,7 @@
     }, {passive: true});
   })();
   function goChat(mode) {
+    setTabTitle(tr('Chat', 'צ\'אט'));
     if (P.infoOnly) { showPage('rights'); return; }
     hidePage();
     if (window.CompanionHome) window.CompanionHome.continueChat();

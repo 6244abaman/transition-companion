@@ -2199,7 +2199,11 @@
       GROUPS().forEach(([title, items], gi) => {
         const topic = ['money', 'tasks', 'study', 'home', 'journey'][gi] || 'tasks';
         const grid = h('div', {class: 'plus-tools-grid'});
-        items.forEach(([id, ic, name, why]) => grid.append(h('button', {type: 'button', class: 'plus-tool', 'data-tool': id, onclick: () => showPage(id)}, (window.MomentumIllu && TOOL_ILLU[id] ? illu(TOOL_ILLU[id], 44, 'plus-tool-illu') : icon(TOOL_ICON[id] || ic, 'plus-tool-ico topic-' + topic)), h('strong', {}, name), h('small', {}, why))));
+        // a tool already shown under "Recommended for you" is not repeated in its category
+        const recIds = recItems.map(x => x[0]);
+        const shown = items.filter(([id]) => !recIds.includes(id));
+        if (!shown.length) return;
+        shown.forEach(([id, ic, name, why]) => grid.append(h('button', {type: 'button', class: 'plus-tool', 'data-tool': id, onclick: () => showPage(id)}, (window.MomentumIllu && TOOL_ILLU[id] ? illu(TOOL_ILLU[id], 44, 'plus-tool-illu') : icon(TOOL_ICON[id] || ic, 'plus-tool-ico topic-' + topic)), h('strong', {}, name), h('small', {}, why))));
         wrap.append(h('section', {class: 'plus-tools-group'}, h('h2', {}, icon(['calc', 'listcheck', 'cap', 'building', 'flag'][gi] || 'info', 'plus-ico-dot topic-' + topic), title), grid));
       });
       return wrap;

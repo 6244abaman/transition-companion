@@ -36,6 +36,11 @@ window.MomentumOnboarding = function (ctx) {
   // ---------- entry ----------
   function render() {
     container = h('div', { class: 'ob-root', dir: 'rtl', lang: 'he' });
+    // while typing (keyboard up), the "next" bar stops floating over the screen — it never covers
+    // the suggestions, the locality list or the goals text; it waits at the end of the question
+    var isTypingField = function (t) { return t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|email|tel|number)$/i.test(t.type || 'text'))); };
+    container.addEventListener('focusin', function (e) { if (isTypingField(e.target)) container.classList.add('ob-typing'); });
+    container.addEventListener('focusout', function (e) { if (isTypingField(e.target)) setTimeout(function () { if (!isTypingField(document.activeElement)) container.classList.remove('ob-typing'); }, 150); });
     var st = profile().onboarding.status;
     if (st === 'done') curId = '__details__';
     else if (st === 'not_started') curId = '__intro__';
@@ -128,7 +133,7 @@ window.MomentumOnboarding = function (ctx) {
     var p = profile(), q = qById(id);
     draft = loadDraft(id, p);
     var ct = Logic.counterText(p, id);
-    try { document.title = 'שאלה ' + ct.n + ' מתוך ' + ct.m + ': ' + q.short + ' · Transition Companion'; } catch (e) {}
+    try { document.title = 'שאלה ' + ct.n + ' מתוך ' + ct.m + ': ' + q.short + ' · מומנטום'; } catch (e) {}
 
     var frac = ct.m ? Math.max(0.06, Math.min(1, ct.n / ct.m)) : 0;
     var bar = h('div', { class: 'ob-bar' },
@@ -289,7 +294,9 @@ window.MomentumOnboarding = function (ctx) {
       sug.replaceChildren.apply(sug, top.length ? top.map(function (l) {
         return h('button', { type: 'button', class: 'ob-loc-opt', role: 'option', onclick: function () { input.value = l.name; choose(l.name); paintSug(); paintRegionNeed(); try { input.blur(); } catch (e) {} } }, l.name);
       }) : [h('p', { class: 'ob-small' }, 'לא מצאנו יישוב בשם הזה — אפשר להשאיר כמו שכתבת ולבחור אזור למטה.')]);
+      var wasOpen = input.getAttribute('aria-expanded') === 'true';
       input.setAttribute('aria-expanded', top.length ? 'true' : 'false');
+      if (top.length && !wasOpen) { try { var last = sug.lastElementChild; if (last && last.getBoundingClientRect().bottom > (window.visualViewport ? window.visualViewport.height : window.innerHeight)) last.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
     };
     var paintRegionNeed = function () {
       var m = draft.localityMatch, typed = normLoc(input.value).length >= 2;
@@ -313,6 +320,7 @@ window.MomentumOnboarding = function (ctx) {
     };
     var browseBtn = h('button', { type: 'button', class: 'ob-loc-browse-btn', 'aria-expanded': 'false', onclick: function () {
       browse.hidden = !browse.hidden; browseBtn.setAttribute('aria-expanded', String(!browse.hidden));
+      if (!browse.hidden) { sug.replaceChildren(); input.setAttribute('aria-expanded', 'false'); }
       if (!browse.hidden && !browse.childNodes.length) showLetter(normLoc(input.value).charAt(0) && letters.indexOf(normLoc(input.value).charAt(0)) >= 0 ? normLoc(input.value).charAt(0) : 'א');
     } }, 'לא בא לך להקליד? בחירה מהרשימה ▾');
     body.append(h('div', { class: 'ob-field' }, input, sug), browseBtn, browse);
