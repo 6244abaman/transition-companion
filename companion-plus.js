@@ -1265,7 +1265,8 @@
       h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
       h('p', {class: 'plus-hello-line'}, stageLine(),
         PAGES.onboarding ? h('button', {type: 'button', class: 'plus-link plus-edit-details', onclick: () => showPage('onboarding')}, tr('Edit my details', 'עריכת הפרטים')) : null),
-      finishFitButton(),
+      h('div', {class: 'plus-hello-actions'}, finishFitButton(),
+        h('button', {type: 'button', class: 'plus-explain-home', onclick: () => Guide.startFull()}, icon('compass', 'plus-explain-ico'), h('span', {}, tr('Explain the app', 'הסבר על האפליקציה')))),
       // the time-sensitive tip comes first (brief P2-15), then the rest of the day
       personalTip(),
       planReadyCard(),
@@ -1283,10 +1284,7 @@
     });
     plusHome.append(grid);
     if (!P.infoOnly) plusHome.append(h('button', {type: 'button', class: 'plus-chat-entry', onclick: () => goChat()}, h('span', {}, tr('Talk with the Companion', 'לדבר עם המלווה')), icon('chat')));
-    // Prominent, calm entry point to the guided walk-through (also available in the Personal tab).
-    plusHome.append(h('div', {class: 'plus-explain-wrap'},
-      h('button', {type: 'button', class: 'plus-explain-home', onclick: () => Guide.startFull()},
-        icon('compass', 'plus-explain-ico'), h('span', {}, tr('Explain the app', 'הסבר על האפליקציה')))));
+    // the walk-through button now sits next to the name at the top of Home (also in the Personal tab)
     // Calm home (progressive disclosure): one "today" item, one short shortcut list, everything else folded.
     put(plusHome, todayRow());
     { const nd = smartNudge() || loneHesderNudge(); if (nd) plusHome.append(nd); } // lone-hesder: after the cards above
@@ -2527,13 +2525,43 @@
   }
 
   // Add "save to my journey" and "listen" to assistant replies.
+  /* The Companion's reply opens the real screen (owner, 2 Dec 2026: "if I ask for a CV, give me a button that opens
+     the CV page"): what the person asked and what the reply named become buttons straight into the app's own pages. */
+  const CHAT_LINKS = [
+    [/קורות חיים|קו"ח|קוח|\bcv\b|résumé|resume/i, 'cv'], [/ראיון|interview/i, 'interviewsim'], [/מלג|scholarship/i, 'scholarships'],
+    [/פיקדון|deposit/i, 'deposit'], [/מענק השחרור|המענק|grant/i, 'grantplan'], [/תקציב|budget/i, 'budgetplan'], [/תלוש|payslip/i, 'payslip'],
+    [/מס הכנסה|נקודות זיכוי|tax credit|income tax/i, 'taxcalc'], [/עבודה מועדפת|preferred work/i, 'prefwork'], [/מעסיק|employer/i, 'employers'],
+    [/קורס|הכשרה|course|training/i, 'courses'], [/תואר|אוניברסיט|מכלל|degree|university|college/i, 'degrees'], [/מקצוע|profession/i, 'professions'],
+    [/פסיכומטרי|psychometric/i, 'psychometric'], [/דירה|שכירות|שכר דירה|apartment|\brent/i, 'apartment'], [/טיול|trip abroad|travel abroad/i, 'bigtrip'],
+    [/עסק|יזמות|business|startup/i, 'entrepreneurship'], [/מועד|דדליין|deadline|due date/i, 'deadlines'], [/מכתב|letter/i, 'letters'],
+    [/זכויות בעבודה|שכר מינימום|worker.?s? rights/i, 'workerrights'], [/מה מגיע לי|זכויות|הטבות|entitled|benefits|rights/i, 'matches'],
+    [/ליווי|מנטור|mentor/i, 'mentoring'], [/התנדב|volunteer/i, 'volunteering'], [/איזה תחום|כיוון|what field|direction/i, 'fieldquiz'],
+    [/המסלול שלי|מטרה|מטרות|my path|goal/i, 'path'], [/למי לפנות|מספר טלפון|who to call|phone number/i, 'contacts'], [/רישיון נהיגה|driving licen/i, 'milrecog']
+  ];
+  function chatLinks(reply, asked) {
+    const out = [], add = id => { if (PAGES[id] && out.indexOf(id) < 0 && out.length < 3) out.push(id); };
+    // the person's own words first, then tools the reply named by their exact name
+    CHAT_LINKS.forEach(([re, id]) => { if (re.test(asked || '')) add(id); });
+    let list = []; try { list = window.MomentumToolList ? window.MomentumToolList() : []; } catch (_) {}
+    list.forEach(t => { if (t.name && t.name.length > 3 && reply.indexOf(t.name) >= 0) add(t.id); });
+    CHAT_LINKS.forEach(([re, id]) => { if (re.test(reply || '')) add(id); });
+    return out.map(id => { const hd = PAGE_HEAD[id]; const t = list.find(x => x.id === id); return [id, t && t.name ? t.name : hd ? tr(hd.title[0], hd.title[1]) : id]; });
+  }
+  function askedBefore(turn) { let p = turn.previousElementSibling; while (p) { if (p.classList && p.classList.contains('turn') && p.classList.contains('me')) return (p.textContent || '').trim(); p = p.previousElementSibling; } return ''; }
   function decorateTurns() {
     const thread = $('thread'); if (!thread) return;
     thread.querySelectorAll('.turn.them:not([data-plus])').forEach(turn => {
       turn.dataset.plus = '1';
       const body = turn.querySelector('.body'); if (!body) return;
       const text = body.textContent.trim();
-      if (text.length < 40 || (typeof openingText === 'function' && text.startsWith(openingText(S.lang).slice(0, 30)))) return;
+      const isOpening = typeof openingText === 'function' && text.startsWith(openingText(S.lang).slice(0, 30));
+      if (!isOpening && text.length >= 20) {
+        const links = chatLinks(text, askedBefore(turn));
+        if (links.length) turn.append(h('div', {class: 'plus-turn-links', role: 'group', 'aria-label': tr('Open in the app', 'לפתוח באפליקציה')},
+          ...links.map(([id, name]) => h('button', {type: 'button', class: 'plus-chip plus-turn-open', onclick: () => { try { window.MomentumStats && window.MomentumStats.track('chat', 'open_' + id); } catch (_) {} showPage(id); }},
+            tr('Open: ', 'לפתוח: ') + name))));
+      }
+      if (text.length < 40 || isOpening) return;
       const row = h('div', {class: 'plus-turn-tools'});
       const important = text.length > 280 || /צעד|step|תוכנית|plan|מטרה|goal/i.test(text);
       // Small icon buttons (save / listen) — the labelled "Save to My Journey" pill sits above the composer.
@@ -2885,6 +2913,14 @@
         {hi: '.plus-chat-entry', he: 'כאן מדברים עם המלווה, על כל שאלה. לפני השיחה הראשונה נבקש את האישור שלך לשימוש ב-AI.', en: 'Talk with the Companion here, about anything. Before the first conversation we ask for your OK to use AI.'},
         {hi: '[data-nav="tools"]', he: 'כל הכלים במקום אחד: כסף ומועדים, סידורים, עבודה ולימודים, מאגרי המלגות, הקורסים והמעסיקים.', en: 'All the tools in one place: money and dates, arrangements, work and studies, and the scholarship, course and employer databases.'},
         {hi: '[data-nav="help"]', he: 'הגדרות: הפרטים שלך, תצוגה, פרטיות, גיבוי, ומחיקת המידע. הכול נשמר רק בטלפון שלך.', en: 'Settings: your details, display, privacy, backup and deleting your information. Everything stays on your phone.'},
+        // into the screens themselves (owner, 2 Dec 2026: "a longer tour, don't be shy about moving between pages")
+        {nav: () => ensurePage('path'), avail: () => !!PAGES.path, he: 'זה "המסלול שלי" מבפנים: כל מטרה עם הצעדים והתאריכים שלה, מה הכי דחוף עכשיו, וכפתור שמכניס את כל הצעדים ליומן בטלפון.', en: 'This is My Path from the inside: each goal with its steps and dates, what is most urgent now, and a button that puts every step into your phone calendar.'},
+        {nav: () => ensurePage('matches'), avail: () => !!PAGES.matches, he: 'מה מגיע לך: ההטבות והזכויות לפי הפרטים שלך. למעלה מסננים "מתאים לך", "כדאי לבדוק" או הכול.', en: 'What you are entitled to: benefits and rights by your details. At the top, filter "Fits you", "Worth checking" or everything.'},
+        {nav: () => ensurePage('scholarships'), avail: () => !!PAGES.scholarships, he: 'מלגות: רואים קודם את מה שמתאים לך ואת מה שנסגר בקרוב, ולכל מלגה יש קישור רשמי ותאריך.', en: 'Scholarships: what fits you and what closes soon come first, each with its official link and date.'},
+        {nav: () => ensurePage('professions'), avail: () => !!PAGES.professions, he: 'מקצועות, קורסים ותארים מחוברים: נוגעים במקצוע ורואים שכר, איך נראית העבודה, ואילו קורסים ותארים מובילים אליו.', en: 'Professions, courses and degrees are connected: tap a profession to see pay, what the work is like, and the courses and degrees that lead to it.'},
+        {nav: () => ensurePage('deadlines'), avail: () => !!PAGES.deadlines, he: 'המועדים שלי: כל התאריכים החשובים אחרי השחרור, לפי התאריך שלך, עם תזכורת ביומן בטלפון.', en: 'My dates: every important date after discharge, from your own date, with a reminder in your phone calendar.'},
+        {nav: () => ensurePage('cv'), avail: () => !!PAGES.cv, he: 'קורות חיים: נבנים מהשירות שלך בשפה אזרחית, ומשם אפשר לעבור לתרגול ראיון.', en: 'CV: built from your service in civilian words, and from there you can practise an interview.'},
+        {nav: () => ensureChat(), avail: () => !P.infoOnly, he: 'בצ\'אט: כשמבקשים משהו (למשל קורות חיים או מלגה), מתחת לתשובה מופיע כפתור שפותח את הכלי עצמו באפליקציה.', en: 'In the chat: when you ask for something (say a CV or a scholarship), a button under the reply opens that tool in the app.'},
         {hi: '.plus-explain-home', he: 'אפשר להפעיל את ההסבר הזה שוב מתי שרוצים, מכאן.', en: 'You can run this tour again any time, from here.'}
       ]);
     }

@@ -66,7 +66,7 @@
       const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Momentum Companion//HE', 'CALSCALE:GREGORIAN'];
       events.forEach((e, i) => {
         const end = new Date(e.date); end.setDate(end.getDate() + 1);
-        lines.push('BEGIN:VEVENT', 'UID:momentum-' + ymd(e.date) + '-' + i + '-' + e.id + '@companion', 'DTSTAMP:' + stamp,
+        lines.push('BEGIN:VEVENT', 'UID:momentum-' + (e.id ? String(e.id).replace(/[^\w.-]/g, '') + '-' + ymd(e.date) : ymd(e.date) + '-' + i) + '@companion', 'DTSTAMP:' + stamp,
           'DTSTART;VALUE=DATE:' + ymd(e.date), 'DTEND;VALUE=DATE:' + ymd(end), 'SUMMARY:' + esc(e.title), 'DESCRIPTION:' + esc(e.text + (e.url ? '\n' + e.url : '')),
           'BEGIN:VALARM', 'TRIGGER:-P7D', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(e.title), 'END:VALARM', 'END:VEVENT');
       });
@@ -123,6 +123,7 @@
         const next = items.find(i => i.date >= now);
         out.append(h('div', {class: 'plus-row'},
           btn(tr('Add all to my calendar', 'להוסיף הכול ליומן'), () => download('momentum-dates.ics', 'text/calendar', ics(items.filter(i => i.date >= now))), 'plus-btn primary'),
+          btn(tr('Everything to my phone calendar (dates, goals, steps)', 'הכול ליומן בטלפון (מועדים, מטרות וצעדים)'), allToCalendar, 'plus-btn'),
           shareBtn(tr('My dates after discharge', 'המועדים שלי אחרי השחרור'), () => items.map(i => fmtDate(i.date) + ', ' + i.title).join('\n'))));
         const daysTo = x => Math.round((x - now) / 864e5);
         const soon = items.filter(i => i.date >= now && daysTo(i.date) <= 30);
@@ -154,6 +155,13 @@
       input.addEventListener('change', () => {
         P.dischargeDate = input.value;
         if (/^\d{4}-\d{2}/.test(input.value)) P.dischargeMonth = input.value.slice(0, 7);
+        try {
+          const M = window.TCProfile;
+          if (M && /^\d{4}-\d{2}-\d{2}$/.test(input.value)) {
+            if (isPre) M.patch({'service.expectedDischarge': input.value, 'service.expectedPrecision': 'day'});
+            else M.patch({'service.dischargeDate': input.value, 'service.datePrecision': 'day', 'service.status': (M.get().service.status || 'discharged')});
+          }
+        } catch (_) {}
         store(); paint();
       });
       put(wrap, section(isPre ? tr('When do you expect to be discharged?', 'מתי צפוי השחרור שלך?') : tr('When were you discharged?', 'מתי השתחררת?'), input,
@@ -379,6 +387,8 @@
           why.textContent = inp.value === '' ? '' : (!isFinite(v) ? tr('Numbers only.', 'רק מספרים.') : v < 0 ? tr('An amount cannot be negative.', 'סכום לא יכול להיות שלילי.') : v > 10000000 ? tr('That is more than this planner handles (10,000,000 ₪).', 'הסכום גדול ממה שהמתכנן מטפל בו (10,000,000 ₪).') : '');
           if (why.textContent) return;                        // keep the last valid value; say why
           B[key] = inp.value === '' ? '' : v;                 // sums first, rounded once on display (brief P3-15)
+          // the first-apartment rent check uses the same pay and rent
+          if ((key === 'work' || key === 'rent') && P.rentCheck) P.rentCheck[key === 'work' ? 'inc' : 'rent'] = inp.value;
           store(); paint();
         });
         return h('label', {class: 'bud-field'}, h('span', {}, label), inp, why);
@@ -1049,7 +1059,17 @@
             ? tr('Rent is ' + pct + '% of your income. ' + money(left) + ' a month is left for bills, food and everything else.', 'השכירות היא ' + pct + '% מההכנסה. נשארים ' + money(left) + ' בחודש לחשבונות, אוכל וכל השאר.')
             : tr('The rent is ' + money(-left) + ' more than your monthly income.', 'השכירות גבוהה ב-' + money(-left) + ' מההכנסה החודשית.');
         };
-        inc.addEventListener('input', paint); rent.addEventListener('input', paint); paint();
+        // the same numbers as the monthly budget: whichever was typed last, here or there
+        const RC = P.rentCheck || {}, BP = P.budgetPlan || {};
+        inc.value = RC.inc || (BP.work ? String(BP.work) : ''); rent.value = RC.rent || (BP.rent ? String(BP.rent) : '');
+        const keep = () => {
+          P.rentCheck = {inc: inc.value, rent: rent.value};
+          P.budgetPlan = P.budgetPlan && typeof P.budgetPlan === 'object' ? P.budgetPlan : {};
+          if (inc.value !== '' && Number(inc.value) >= 0) P.budgetPlan.work = Number(inc.value);
+          if (rent.value !== '' && Number(rent.value) >= 0) P.budgetPlan.rent = Number(rent.value);
+          try { store(); } catch (_) {}
+        };
+        inc.addEventListener('input', () => { keep(); paint(); }); rent.addEventListener('input', () => { keep(); paint(); }); paint();
         wrap.append(section(tr('What is left after rent?', 'כמה נשאר אחרי השכירות?'),
           h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly net income', 'הכנסה חודשית נטו')), inc),
           h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly rent', 'שכירות חודשית')), rent), out));
@@ -1127,11 +1147,16 @@
       const leftToFill = t => (String(t).match(/\[[^\]\n]{1,40}\]/g) || []).length;
       if (P.name || phone || (P.cv && (P.cv.milRole || P.cv.headline))) wrap.append(h('p', {class: 'plus-sch-why'}, tr('Filled in from your details: ', 'מולא מהפרטים שלך: ') + [P.name && tr('name', 'שם'), P.cv && P.cv.milRole && tr('service role (CV)', 'תפקיד בשירות (מקורות החיים)'), P.cv && P.cv.headline && tr('target role (CV)', 'תפקיד מבוקש (מקורות החיים)'), phone && tr('phone', 'טלפון')].filter(Boolean).join(', ')));
       LETTERS().forEach(([title, text]) => {
-        const ta = h('textarea', {class: 'plus-letter', rows: '6', 'aria-label': title}); ta.value = fill(text);
+        P.letterDrafts = P.letterDrafts && typeof P.letterDrafts === 'object' ? P.letterDrafts : {};
+        const ta = h('textarea', {class: 'plus-letter', rows: '6', 'aria-label': title}); ta.value = P.letterDrafts[title] != null ? P.letterDrafts[title] : fill(text);
+        // what was typed into a letter stays (audit, 2 Dec 2026); "back to the template" drops the edit
+        const reset = btn(tr('Back to the template', 'חזרה לנוסח המקורי'), () => { delete P.letterDrafts[title]; try { store(); } catch (_) {} ta.value = fill(text); reset.hidden = true; paintLeft(); }, 'plus-link');
+        reset.hidden = P.letterDrafts[title] == null;
+        ta.addEventListener('input', () => { if (ta.value === fill(text)) delete P.letterDrafts[title]; else P.letterDrafts[title] = ta.value; reset.hidden = P.letterDrafts[title] == null; try { store(); } catch (_) {} });
         const left = h('small', {class: 'plus-muted', 'aria-live': 'polite'});
         const paintLeft = () => { const n = leftToFill(ta.value); left.textContent = n ? tr(n + ' place(s) in [brackets] left to fill', 'נשארו ' + n + ' מקומות בסוגריים [ ] למלא') : tr('Ready to send ✓', 'מוכן לשליחה ✓'); };
         ta.addEventListener('input', paintLeft); paintLeft();
-        wrap.append(h('details', {class: 'plus-details plus-card'}, h('summary', {}, title), ta, left,
+        wrap.append(h('details', {class: 'plus-details plus-card'}, h('summary', {}, title), ta, left, reset,
           // the same check before copy and share as before email (brief P2-26): empty [brackets] are said out loud
           h('div', {class: 'plus-row'}, btn(tr('Copy', 'העתקה'), () => { const n = leftToFill(ta.value); if (n && !confirm(tr(n + ' place(s) in [brackets] are still empty. Copy anyway?', 'נשארו ' + n + ' מקומות ריקים בסוגריים [ ]. להעתיק בכל זאת?'))) { ta.focus(); return; } copyText(ta.value); }, 'plus-btn primary'),
             btn(tr('Share', 'שיתוף'), () => { const n = leftToFill(ta.value); if (n && !confirm(tr(n + ' place(s) in [brackets] are still empty. Share anyway?', 'נשארו ' + n + ' מקומות ריקים בסוגריים [ ]. לשתף בכל זאת?'))) { ta.focus(); return; } share(title, ta.value); }, 'plus-btn'),
@@ -3100,7 +3125,7 @@
         h('h3', {}, tr('Calm achievements', 'הישגים שקטים')),
         h('div', {class: 'plus-badges'}, badges.map(([ok, label]) => h('span', {class: 'plus-badge' + (ok ? ' is-on' : '')}, (ok ? '✓ ' : '○ ') + label))),
         note(tr('No pressure, progress is not a race.', 'בלי לחץ, התקדמות היא לא מרוץ.')),
-        h('div', {class: 'plus-row'}, shareBtn(tr('My monthly summary', 'הסיכום החודשי שלי'), text), btn(tr('My steps to calendar', 'הצעדים שלי ליומן'), journeyToCalendar, 'plus-btn'), btn(tr('Open My Journey', 'לפתוח את המסע שלי'), () => { location.href = './my-journey.html?lang=' + (he() ? 'he' : 'en') + '#overview'; }, 'plus-link'))));
+        h('div', {class: 'plus-row'}, shareBtn(tr('My monthly summary', 'הסיכום החודשי שלי'), text), btn(tr('Everything to my phone calendar', 'הכול ליומן בטלפון'), allToCalendar, 'plus-btn'), btn(tr('Open My Journey', 'לפתוח את המסע שלי'), () => { location.href = './my-journey.html?lang=' + (he() ? 'he' : 'en') + '#overview'; }, 'plus-link'))));
     }
 
     /* Install as an app */
@@ -3211,7 +3236,11 @@
               .concat([{id: 'psy', date: T, title: tr('Psychometric test', 'מבחן פסיכומטרי'), text: tr('Good luck', 'בהצלחה')}]))), 'plus-btn primary'),
             btn(tr('Deposit planner', 'מתכנן פיקדון'), () => { P.depositGoal = 'studies'; store(); showPage('deposit'); }, 'plus-link'))));
       };
-      input.addEventListener('change', () => { P.psyDate = input.value; store(); paint(); });
+      input.addEventListener('change', () => {
+        P.psyDate = input.value; store();
+        try { const M = window.TCProfile; if (M && input.value && M.get().education.psychometric !== 'done') M.patch({'education.psychometric': 'planning', 'education.psyMonth': input.value.slice(0, 7)}); } catch (_) {}
+        paint();
+      });
       put(wrap, section(tr('Psychometric planner', 'מתכנן פסיכומטרי'), input, ext(tr('Test dates and registration (NITE)', 'מועדים והרשמה (מאל"ו)'), 'https://www.nite.org.il/')), out);
       paint();
       return wrap;
@@ -3224,7 +3253,10 @@
       let i = 0;
       const q = h('p', {class: 'plus-interview-q'});
       const ta = h('textarea', {class: 'plus-letter', rows: '5', 'aria-label': tr('Your answer', 'התשובה שלך')});
-      const paint = () => { q.textContent = (i + 1) + '/' + Qs.length + ', ' + Qs[i]; ta.value = ''; };
+      // the answers stay with their questions (audit, 2 Dec 2026), on this phone only
+      P.practiceAnswers = Array.isArray(P.practiceAnswers) ? P.practiceAnswers : [];
+      const paint = () => { q.textContent = (i + 1) + '/' + Qs.length + ', ' + Qs[i]; ta.value = P.practiceAnswers[i] || ''; };
+      ta.addEventListener('input', () => { P.practiceAnswers[i] = ta.value; try { store(); } catch (_) {} });
       paint();
       return h('div', {}, section(tr('Practice an interview', 'תרגול ראיון עבודה'),
         note(tr('Answer in writing or out loud. Then the Companion can give feedback (sent only after your approval).', 'עונים בכתב או בקול. אחר כך המלווה יכול לתת משוב (נשלח רק אחרי אישור).')),
@@ -3234,13 +3266,31 @@
           btn(tr('Tips', 'טיפים'), () => showPage('interview'), 'plus-link'))));
     }
 
-    /* Steps from My Journey → phone calendar */
-    function journeyToCalendar() {
-      let J = null; try { J = window.MomentumJourney ? window.MomentumJourney.read() : null; } catch (_) {}
-      const acts = (J ? J.actions || [] : []).filter(a => a.status !== 'done' && /^\d{4}-\d{2}-\d{2}/.test(a.dueDate || ''));
-      if (!acts.length) { toast(tr('No open steps with a date yet.', 'עדיין אין צעדים פתוחים עם תאריך.')); return; }
-      download('momentum-my-steps.ics', 'text/calendar', ics(acts.map((a, k) => { const [y, m, d] = a.dueDate.slice(0, 10).split('-').map(Number); return {id: 'step' + k, date: new Date(y, m - 1, d), title: a.title, text: a.notes || ''}; })));
+    /* Everything with a date, in one calendar file for the phone (owner, 2 Dec 2026: "a calendar I can connect to my phone"):
+       the personal dates after discharge, the steps of every goal in My Path and the open steps in My Journey.
+       Each event keeps the same id, so importing the file again updates the dates instead of adding them twice. */
+    function allToCalendar() {
+      const ev = [], now = new Date(); now.setHours(0, 0, 0, 0);
+      const day = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+      try {
+        const D = day(P.dischargeDate) || (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? day(P.dischargeMonth + '-01') : null);
+        if (D) deadlineItems(D).filter(x => x.date >= now).forEach(x => ev.push({id: 'date-' + x.id, date: x.date, title: x.title, text: x.text || '', url: x.url || ''}));
+      } catch (_) {}
+      try {
+        const T = window.TCPath, Cp = (!he() && window.TCPathCopyEn) || window.TCPathCopy, types = (Cp && Cp.types) || [];
+        (T ? T.list() : []).forEach(pa => { const lbl = (types.find(t => t.id === pa.type) || {}).label || pa.type;
+          (pa.milestones || []).forEach(m => { const d = day(m.date); if (!m.done && d && d >= now) ev.push({id: 'path-' + pa.id + '-' + m.key, date: d, title: lbl + ': ' + m.title, text: m.detail || ''}); }); });
+      } catch (_) {}
+      try {
+        const J = window.MomentumJourney ? window.MomentumJourney.read() : null;
+        ((J && J.actions) || []).forEach((a, k) => { const d = day(a.dueDate); if (a.status !== 'done' && d && d >= now) ev.push({id: 'step-' + (a.id || k), date: d, title: a.title, text: a.notes || ''}); });
+      } catch (_) {}
+      try { const pd = day(P.psyDate); if (pd && pd >= now) ev.push({id: 'psychometric', date: pd, title: tr('Psychometric test', 'מבחן פסיכומטרי'), text: tr('From the psychometric planner', 'ממתכנן הפסיכומטרי')}); } catch (_) {}
+      if (!ev.length) { toast(tr('No dates yet. Add your discharge date or a goal in My Path.', 'עדיין אין תאריכים. אפשר להוסיף תאריך שחרור או מטרה ב"המסלול שלי".')); return; }
+      ev.sort((a, b) => a.date - b.date);
+      download('momentum-calendar.ics', 'text/calendar', ics(ev));
     }
+    try { window.MomentumCalendarAll = allToCalendar; } catch (_) {}
 
     /* ================= OFFICIAL LINKS HUB ================= */
     function linksHub() {
@@ -3310,7 +3360,9 @@
         missingService ? h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + tr('Service details are missing, so the discharged-soldier credit points (1–2) are not added yet.', 'חסרים פרטי שירות, ולכן נקודות הזיכוי של חייל/ת משוחרר/ת (1–2) עוד לא נוספו.'), ' ',
           btn(tr('Add service details', 'להוסיף פרטי שירות'), () => showPage('total'), 'plus-link')) : null);
       const salaryIn = h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: tr('e.g. 9000', 'למשל 9000'), 'aria-label': tr('Monthly gross salary', 'שכר ברוטו חודשי'), value: P.taxGross || ''});
-      const ptsIn = h('input', {type: 'number', inputmode: 'decimal', min: '0', step: '0.25', 'aria-label': tr('Credit points', 'נקודות זיכוי'), value: String(points)});
+      const ptsIn = h('input', {type: 'number', inputmode: 'decimal', min: '0', step: '0.25', 'aria-label': tr('Credit points', 'נקודות זיכוי'), value: P.taxPoints != null && P.taxPoints !== '' ? String(P.taxPoints) : String(points)});
+      // what the person typed is kept (audit, 2 Dec 2026); typing the computed number again goes back to following the profile
+      ptsIn.addEventListener('input', () => { P.taxPoints = Number(ptsIn.value) === points || ptsIn.value === '' ? null : ptsIn.value; try { store(); } catch (_) {} });
       const out = h('div', {'aria-live': 'polite'});
       const paint = () => {
         const gRaw = Number(salaryIn.value), pRaw = Number(ptsIn.value);
