@@ -68,10 +68,16 @@ function buildReview(root = path.resolve(__dirname, '..')) {
 <meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="מומנטום">
 <meta property="og:title" content="מומנטום – המלווה לחיילים משוחררים"><meta property="og:description" content="זכויות, כסף, עבודה, לימודים ותמיכה אחרי השירות – במקום אחד.">
 <meta property="og:image" content="https://transition-companion-review.onrender.com/app/og-image.png"><meta name="twitter:card" content="summary_large_image">
-<title>מומנטום – המלווה לחיילים משוחררים</title></head><body>
+<title>מומנטום – המלווה לחיילים משוחררים</title>
+<meta name="theme-color" content="#F3ECE0">
+<style>html{background:#F3ECE0;color-scheme:light}body{margin:0;visibility:hidden}html.dark{background:#131915}</style>
+<noscript><style>body{visibility:visible;font-family:system-ui,sans-serif;padding:24px}</style></noscript>
+<script>/* go to the app before anything is drawn: this page itself is never seen (owner, Dec 2026: no flash of an old screen) */
+(function(){try{var p=JSON.parse(localStorage.getItem('momentum-companion-plus-v1')||'{}');if(p.theme==='dark')document.documentElement.className='dark';}catch(e){}
+location.replace(new URL('./app/indexH.html'+location.search+location.hash,location.href).href);})();</script></head><body>
 <noscript><p>האפליקציה צריכה JavaScript. בכל מקרה, לעזרה דחופה: ער"ן 1201 · נפש אחת ‎*8944 · מד"א 101 · משטרה 100.</p></noscript>
 <p><a href="./app/indexH.html">פתיחת מומנטום בעברית</a></p><p><a href="./app/index.html?lang=en" lang="en" dir="ltr">Open in English</a></p>
-<script>location.replace(new URL('./app/indexH.html'+location.search+location.hash,location.href).href);</script></body></html>\n`, 'utf8');
+</body></html>\n`, 'utf8');
   // Friendly 404 for unmatched routes (Render serves /404.html): a Hebrew sentence and a link home,
   // never a blank "Not Found".
   fs.writeFileSync(path.join(output, '404.html'), `<!doctype html>
