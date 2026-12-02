@@ -858,3 +858,6 @@ html[data-theme="dark"] .v6-prof-row { background: var(--card, #1b2420); border-
 /* the two actions under the name on Home: finish the fit, explain the app */
 .plus-hello-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 14px; }
 .plus-hello-actions .plus-finish-fit { margin: 0; }
+/* the explanation of the app, right above "Talk with the Companion" (owner, 3 Dec 2026) */
+.plus-explain-above-chat { display:flex;width:100%;justify-content:center;margin:12px 0 0; }
+.plus-explain-above-chat + .plus-chat-entry { margin-top:8px; }
