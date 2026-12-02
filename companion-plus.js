@@ -1067,7 +1067,7 @@
       const sum = (e.grant || 0) + (e.deposit || 0);
       parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('total')},
         h('small', {}, tr('Grant + deposit (estimate)', 'מענק + פיקדון (הערכה)')),
-        h('strong', {}, '≈ ' + money(sum)),
+        h('strong', {class: 'plus-dash-money'}, ('≈ ' + money(sum)).replace(/\s+/g, '\u00a0')),
         h('span', {class: 'plus-dash-go'}, tr('see details ›', 'פירוט ‹'))));
     }
     const ts = window.MomentumTodoStats ? window.MomentumTodoStats() : {done: (P.afterChecks || []).length, total: 12};
@@ -1088,7 +1088,17 @@
       }
     } catch (_) {}
     if (!parts.length) return null;
-    return h('div', {class: 'plus-card plus-dash'}, ...parts);
+    const card = h('div', {class: 'plus-card plus-dash'}, ...parts);
+    // each number stays on one line: if it is wider than its column (large text settings), it gets a bit smaller
+    const fit = () => card.querySelectorAll('.plus-dash-item strong').forEach(el => {
+      el.style.removeProperty('font-size');
+      let fs = parseFloat(getComputedStyle(el).fontSize) || 21, n = 0;
+      while (el.scrollWidth > el.clientWidth + 1 && fs > 12 && n++ < 14) { fs -= 1; el.style.setProperty('font-size', fs + 'px', 'important'); }
+    });
+    requestAnimationFrame(() => requestAnimationFrame(fit));
+    let lastW = 0;
+    try { if (window.ResizeObserver) new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w && w !== lastW) { lastW = w; requestAnimationFrame(fit); } }).observe(card); } catch (_) {}
+    return card;
   }
   function applyTimeOfDay() { const r = document.documentElement; ['morning', 'day', 'evening', 'night'].forEach(k => r.classList.toggle('mp-tod-' + k, k === timeOfDay())); }
   applyTimeOfDay(); setInterval(() => { if (!document.hidden) applyTimeOfDay(); }, 10 * 60 * 1000);
