@@ -1276,8 +1276,7 @@
       h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
       h('p', {class: 'plus-hello-line'}, stageLine(),
         PAGES.onboarding ? h('button', {type: 'button', class: 'plus-link plus-edit-details', onclick: () => showPage('onboarding')}, tr('Edit my details', 'עריכת הפרטים')) : null),
-      h('div', {class: 'plus-hello-actions'}, finishFitButton(),
-        h('button', {type: 'button', class: 'plus-explain-home', onclick: () => Guide.startFull()}, icon('compass', 'plus-explain-ico'), h('span', {}, tr('Explain the app', 'הסבר על האפליקציה')))),
+      h('div', {class: 'plus-hello-actions'}, finishFitButton()),
       // the time-sensitive tip comes first (brief P2-15), then the rest of the day
       personalTip(),
       planReadyCard(),
@@ -1294,6 +1293,8 @@
         illu(b.illu, 52, 'plus-home-illu', b.icon), h('strong', {}, title, detail ? h('span', {class: 'plus-home-detail'}, detail) : null), h('span', {class: 'plus-sr'}, why)));
     });
     plusHome.append(grid);
+    // the explanation of the app sits right above "Talk with the Companion" (owner, 3 Dec 2026)
+    plusHome.append(h('button', {type: 'button', class: 'plus-explain-home plus-explain-above-chat', onclick: () => Guide.startFull()}, icon('compass', 'plus-explain-ico'), h('span', {}, tr('Explain the app', 'הסבר על האפליקציה'))));
     if (!P.infoOnly) plusHome.append(h('button', {type: 'button', class: 'plus-chat-entry', onclick: () => goChat()}, h('span', {}, tr('Talk with the Companion', 'לדבר עם המלווה')), icon('chat')));
     // the walk-through button now sits next to the name at the top of Home (also in the Personal tab)
     // Calm home (progressive disclosure): one "today" item, one short shortcut list, everything else folded.
