@@ -1564,6 +1564,7 @@
       // the answers are kept on the phone: leaving the page (or the app) and coming back continues
       // where you were — or straight to your plan if you finished. Nothing is asked twice.
       try { if (P.guided && typeof P.guided === 'object') Object.assign(st, JSON.parse(JSON.stringify(P.guided))); } catch (_) {}
+      if (opts.only) st.skipToPlan = false;   // a category tree always asks its questions, even after "show me the plan" elsewhere
       const saveSt = () => { try { P.guided = {status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone, askedBy: st.askedBy || {}, qGoal: st.qGoal || {}, tired: !!st.tired, skipToPlan: !!st.skipToPlan, savedId: st.savedId || '', r1: st.r1 != null ? st.r1 : null, deep: !!st.deep, qText: st.qText || {}}; store(); } catch (_) {} };
       const resetSt = () => { Object.assign(st, {status: '', goals: [], answers: {}, periphery: '', lone: '', editingGoals: false, note: '', maxPct: 0, askedBy: {}, qGoal: {}, tired: false, idkRun: 0, skipToPlan: false, viewPlans: false, savedId: '', trail: [], base: null, r1: 0, deep: false, qText: {}}); try { delete P.guided; store(); } catch (_) {} };
       const plans = () => { P.guidedPlans = Array.isArray(P.guidedPlans) ? P.guidedPlans : []; return P.guidedPlans; };
@@ -2255,7 +2256,18 @@
         if (n.includes('mood') && !G.includes('rest')) out.push('life_mood');
         return out;
       }
-      const branchKeys = () => st.goals.concat(lifeKeys());
+      // a category tree (owner, 3 Dec 2026): from the studies page only the studies tree, from the work page only the work tree
+      const ONLY = opts.only ? [].concat(opts.only) : null;
+      // who doesn't know yet: after the direction questions, every main tree is explored too, the one they lean to first
+      // (studies and work: their questions explore — a trip or a business tree assumes the person already wants one)
+      const UNSURE_TREES = ['study', 'job'];
+      const branchKeys = () => {
+        if (ONLY) return ONLY.slice();
+        const base = st.goals.concat(lifeKeys());
+        if (!unsureMode()) return base;
+        const lean = {work: 'job', study: 'study'}[(st.answers || {})['unsure.lean']];
+        return base.concat((lean ? [lean] : []).concat(UNSURE_TREES).filter((g, i, a) => a.indexOf(g) === i && !base.includes(g)));
+      };
       // the order inside a branch: most telling first, so a small budget still asks the questions that matter
       const QPRI = {'pref.do': 2.2, 'pref.place': 4.6, 'pref.physical': 7.4, 'pref.schedule': 11.4, 'job.dir': 1, 'job.field': 2, 'job.explore': 2.5, 'job.sub': 3, 'job.cv': 4, 'job.need': 5, 'job.search': 6, 'job.reserve': 6.5, 'job.exp': 7, 'job.interview': 8, 'job.101': 9, 'job.train': 10, 'job.hours': 11, 'job.salary': 12,
         'study.type': 1, 'study.course': 1.5, 'study.field': 2, 'study.sub': 3, 'study.bagrut': 3.5, 'study.complete': 4, 'hands.physical': 4.2, 'hands.precision': 4.4, 'hands.license': 4.6, 'tech.base': 4.2, 'tech.math': 4.5,
@@ -2265,6 +2277,7 @@
         const BASE = {study: 6, job: 6, fast_money: 3, big_trip: 4, business: 4, driving: 3, own_place: 5, bagrut_psy: 4, marriage: 3, money_order: 4, rest: 3, unsure: 4,
           life_near: 1, life_job: 2, life_money: 2, life_housing: 2, life_rights: 1, life_reserve: 2, life_lone: 2, life_oleh: 2, life_lonely: 2, life_mood: 1};
         let b = BASE[g] || 3;
+        if (ONLY && ONLY.includes(g)) b += 10;   // a category tree goes deep in its own branch
         if (unsureMode()) { if (g === 'unsure') b = 18; else if (g === 'life_near') b = 6; else b += 3; }
         b += opened(g, a).length; // every question an answer opened is asked
         const f = fieldOf(a);
@@ -2484,7 +2497,9 @@
       // FIRST_ROUND questions leads to the plan; the rest of the big tree is one tap away ("refine my plan")
       const FIRST_ROUND = 10;
       // the short first round is for people who already know where they're going; who doesn't know gets the whole tree
-      const capNow = () => (st.deep || unsureMode()) ? GD_CAP : Math.min(GD_CAP, (st.r1 || 0) + FIRST_ROUND);
+      // the fit questionnaire is the whole tree again (owner, 3 Dec 2026): the short part is the 12 sign-up questions
+      const ONLY_BASE = Object.keys(st.answers || {}).length;
+      const capNow = () => ONLY ? ONLY_BASE + 24 : GD_CAP;
       const GD_CAP = 44;   // a big tree (owner, Dec 2026) — only relevant branches open, and "enough" ends it any time   // deeper than before; the person can stop any time with "show me the plan"
       // the same question can sit in two branches; it is asked once and its answer counts for both (owner: "no duplicates")
       const seenAns = qq => { const T = st.qText || {}; for (const id in T) if (T[id] === qq.q && id !== qq.id && (id in st.answers)) return st.answers[id]; return undefined; };
@@ -2497,7 +2512,7 @@
       function nextQ() {
         const p = prof();
         if (!st.status) return {id: 'status', q: tr('Where are you right now?', 'איפה זה עומד עכשיו?'), opts: [[tr('Before discharge', 'לפני שחרור'), 'pre'], [tr('Discharged recently', 'השתחררתי לאחרונה'), 'recent'], [tr('Discharged a while ago', 'השתחררתי מזמן'), 'past'], [tr('In the reserves', 'במילואים'), 'reserve']]};
-        if (!st.goals.length || st.editingGoals) return {id: 'goals', multi: true, q: tr('What do you want to do? Pick as many as you like.', 'מה בא לך לעשות? אפשר לבחור כמה שתרצה.'), opts: GOAL_OPTS};
+        if (!ONLY && (!st.goals.length || st.editingGoals)) return {id: 'goals', multi: true, q: tr('What do you want to do? Pick as many as you like.', 'מה בא לך לעשות? אפשר לבחור כמה שתרצה.'), opts: GOAL_OPTS};
         // keep it tailored but never overwhelming: cap the goal-deepening questions
         // (onboarding already asked 12). The most relevant branches, for the chosen
         // goals in order, come first; after the cap we move to the plan.
@@ -3037,7 +3052,7 @@
         saveSt();
         if (st.viewPlans) return plansView();
         const q = clarify(nextQ());
-        if (!q) { try { if (!opts.headless && !P.guidedDone) { P.guidedDone = true; store(); } } catch (_) {} return signup ? endSignup() : finish(); }
+        if (!q) { try { if (!opts.headless && !ONLY && !P.guidedDone) { P.guidedDone = true; store(); } } catch (_) {} return signup ? endSignup() : finish(); }
         if (q.multi) return paintMulti(q);
         const answered = (st.status ? 1 : 0) + Object.keys(st.answers).length + (st.periphery ? 1 : 0) + (st.lone ? 1 : 0);
         // honest progress: answered vs. answered + what's still ahead + the current one.
@@ -3525,11 +3540,13 @@
       .filter(x => x && x.days >= 0 && x.days <= (maxDays || 30)).sort((a, b) => a.days - b.days); } catch (_) {} /* E6: let the pre-discharge card reuse the real deadline list */
     return {
       pages: {tools, deadlines, matches, guided, deposit: depositPlanner, grantplan: grantPlanner, budgetplan: budgetPlanner, taxcalc, afterlist: checklistPage, contacts, scholarships, payslip, glossary,
+        guidedstudy: () => guided({only: ['study']}), guidedwork: () => guided({only: ['job']}),
         total, psychometric, interviewprep: interview, links: linksHub, apartment, insurance, letters, explain: explainLetter, fieldquiz: fieldQuiz, studypaths: studyPaths, lost: lostDirection, summary, install},
       heads: {
         tools: {icon: 'bulb', title: ['Tools', 'כלים']}, deadlines: {icon: 'calendar', title: ['My dates', 'המועדים שלי']},
         matches: {icon: 'bag', title: ['What fits me', 'מה מתאים לי']},
         guided: {icon: 'compass', title: ['Personal guidance', 'הכוונה אישית']},
+        guidedstudy: {icon: 'compass', title: ['Fit questionnaire: studies', 'שאלון התאמה: לימודים']}, guidedwork: {icon: 'compass', title: ['Fit questionnaire: work', 'שאלון התאמה: עבודה']},
         deposit: {icon: 'coins', title: ['Deposit planner', 'מתכנן פיקדון']}, grantplan: {icon: 'gift', title: ['Grant planner', 'מתכנן מענק']}, budgetplan: {icon: 'calc', title: ['Monthly budget', 'תקציב חודשי']},
         afterlist: {icon: 'check', title: ['After-discharge list', 'רשימה אחרי השחרור']}, contacts: {icon: 'person', title: ['Phone numbers & places', 'טלפונים ומקומות']},
         scholarships: {icon: 'compass', title: ['Scholarships', 'מלגות']}, payslip: {icon: 'wallet', title: ['My payslip', 'התלוש שלי']},
