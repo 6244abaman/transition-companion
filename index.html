@@ -1024,7 +1024,7 @@ function copyText(text, btn){
 const KEY = "gtc_v2_state";
 let lastChatWrite;
 let S = load() || {
-  lang: "en", mode: "type", started: false,
+  lang: "he", mode: "type", started: false,
   phase: "opening",           // opening → foundation → discovery → direction → open
   messages: [],               // {role:'user'|'assistant', text, surfaced?, props?}
   profile: { strengths: [], costs: [], open: [], directions: [] },
@@ -2251,8 +2251,7 @@ function sizeTopicPanel(){ $("topicPanel").open=false; }
 topicBreakpoint.addEventListener("change",sizeTopicPanel);
 sizeTopicPanel(); paintTopicPanel();
 $("openBenefitsUpdates").onclick=()=>prepareTopic(TRANSITION_TOPICS.find(t=>t[0]==="updates"));
-// each entry page opens in its own language (English page → English) unless the link asks otherwise
-const requestedLanguage=new URLSearchParams(location.search).get("lang")||"en";
+const requestedLanguage=new URLSearchParams(location.search).get("lang");
 if(["en","he"].includes(requestedLanguage)){S.lang=requestedLanguage;save();paintStatic();renderThread();}
 if(new URLSearchParams(location.search).get("section")==="updates")prepareTopic(TRANSITION_TOPICS.find(t=>t[0]==="updates"));
 </script>

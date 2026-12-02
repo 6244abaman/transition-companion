@@ -2258,8 +2258,7 @@ function sizeTopicPanel(){ $("topicPanel").open=false; }
 topicBreakpoint.addEventListener("change",sizeTopicPanel);
 sizeTopicPanel(); paintTopicPanel();
 $("openBenefitsUpdates").onclick=()=>prepareTopic(TRANSITION_TOPICS.find(t=>t[0]==="updates"));
-// each entry page opens in its own language (English page → English) unless the link asks otherwise
-const requestedLanguage=new URLSearchParams(location.search).get("lang")||"he";
+const requestedLanguage=new URLSearchParams(location.search).get("lang");
 if(["en","he"].includes(requestedLanguage)){S.lang=requestedLanguage;save();paintStatic();renderThread();}
 if(new URLSearchParams(location.search).get("section")==="updates")prepareTopic(TRANSITION_TOPICS.find(t=>t[0]==="updates"));
 </script>

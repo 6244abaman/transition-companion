@@ -8,7 +8,7 @@ https://github.com/6244abaman/transition-companion/blob/main/LIVE-APPS.md
 Everyday use
 Open the review site's public web address in a browser and share that same
 address with reviewers. It opens the Hebrew Companion. English is available
-inside the app, or at /app/index.html on the same site.
+inside the app, or at /app/index.html?lang=en on the same site.
 Your computer and Codex can be closed. There is no daily Start step in Render.
 The Windows Start.cmd and Stop.cmd control only the copy on your computer.
 
