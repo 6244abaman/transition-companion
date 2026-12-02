@@ -806,7 +806,7 @@
       const li = h('li', {class: 'mt-item' + (t.done ? ' is-done' : '')},
         h('label', {class: 'mt-label'}, cb, h('span', {class: 'mt-text'}, h('b', {}, t.title), t.desc ? h('small', {}, t.desc) : null)),
         (t.page || t.href || t.topic) ? btn(tr('Open', 'לפתוח'), () => openTask(t), 'plus-btn mt-go') : null);
-      cb.addEventListener('change', () => { t.done = cb.checked; li.classList.toggle('is-done', cb.checked); if (cb.checked && !reduceMotion()) { li.classList.remove('mt-pop'); void li.offsetWidth; li.classList.add('mt-pop'); } store(); paintCount(); if (cb.checked) toast(tr('Nice — one more done ✓', 'יפה — עוד משימה בוצעה ✓')); });
+      cb.addEventListener('change', () => { t.done = cb.checked; if (cb.checked) ST('tasks', 'done'); li.classList.toggle('is-done', cb.checked); if (cb.checked && !reduceMotion()) { li.classList.remove('mt-pop'); void li.offsetWidth; li.classList.add('mt-pop'); } store(); paintCount(); if (cb.checked) toast(tr('Nice — one more done ✓', 'יפה — עוד משימה בוצעה ✓')); });
       return li;
     }));
     paintCount();
@@ -828,7 +828,10 @@
       : tr(d + ' of ' + T.length + ' done · next: ', d + ' מתוך ' + T.length + ' בוצעו · הבא: ') + nextT.title;
     return slimRow('checklist', tr('My tasks', 'המשימות שלי'), sub, () => showPage('mytasks'), 'plus-tasks-row');
   }
+  // the small legal line under every screen follows the app's language
+  function syncLegal() { try { document.querySelectorAll('body > p > a[href="./legal.html"]').forEach(a => { a.textContent = tr('Privacy Policy · Terms · Accessibility', 'מדיניות פרטיות · תנאי שימוש · נגישות'); a.lang = he() ? 'he' : 'en'; a.parentElement.dir = he() ? 'rtl' : 'ltr'; }); } catch (_) {} }
   function renderHome() {
+    syncLegal();
     lastHomeRender = performance.now();
     try { hub.classList.add('plus-ready'); } catch (_) {}
     const keepY = (document.scrollingElement || document.documentElement).scrollTop;
@@ -887,7 +890,7 @@
     // onboarding-signup (E5): a calm card to start / resume the sign-up questionnaire.
     try {
       if (window.TCProfile && window.TCOnboardingLogic && window.TCOnboardingCopy) {
-        const op = window.TCProfile.get().onboarding, oc = window.TCOnboardingCopy.home;
+        const op = window.TCProfile.get().onboarding, oc = ((!he() && window.TCOnboardingCopyEn) ? window.TCOnboardingCopyEn : window.TCOnboardingCopy).home;
         let card = null;
         if (op.status === 'later') card = [oc.later.text, oc.later.btn];
         else if (op.status === 'in_progress') {

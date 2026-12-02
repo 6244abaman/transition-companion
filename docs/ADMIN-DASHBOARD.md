@@ -4,7 +4,7 @@ The team dashboard is served by the stats service (`stats-service/`), not by the
 It shows real anonymous totals, and only from people who agreed to anonymous counting.
 
 - Address: `https://<stats service>.onrender.com/admin` (after the service is created).
-- Views: תמונת מצב, מגמות, מדדים, משפכים וכלים. Periods: 7, 30, 90 days. CSV export.
+- Views: תמונת מצב, מגמות, מדדים, משפכים וכלים (including the sign-up questionnaire question by question, personal guidance → My tasks, and My Path). Periods: 7, 30, 90 days. CSV export.
 - Password: checked on the server (scrypt hash in `ADMIN_PASSWORD_HASH`).
   To change it, run `node stats-service/hash-password.js "new password"` and replace the
   value in Render > the stats service > Environment. Saving restarts the service.
@@ -16,7 +16,9 @@ It shows real anonymous totals, and only from people who agreed to anonymous cou
 | Visits | `active_day` (new/return), `active_week`, `active_month`, `display` (installed/browser), `install` |
 | Screens | `page` (screen id), `right` (rights card opened) |
 | Chat | `chat` (topic category, classified on the phone; the text is never sent), `ai_consent` |
-| Onboarding | `onb` step1-4, done, skip |
+| Sign-up questionnaire | `signup` start, q1–q12 (each question reached), done, later, stop (the old `onb` step1-4 is still counted for older versions) |
+| Personal guidance | `guided` start, plan, tasks; `tasks` done (a task ticked off in "My tasks") |
+| My Path | `path` create_<goal> (degree, job, travel, business, marriage, money), create_multi_N, step_done, moneysplit |
 | Tools | `cv` pdf, `sim` start/done, `skills` start/done/add_cv/all36 |
 | My Journey | `journey` add_/done_ per record type, pdf, share |
 | Help | `call` (public phone numbers pressed), `link` (official site host names), `sch` (scholarship name) |

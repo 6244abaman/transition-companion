@@ -398,3 +398,8 @@ html[data-theme="dark"] .ob-points li:first-child .ob-point-ic { color: var(--ob
   .ob-iconbtn:hover, .ob-skip:hover, .ob-loc-browse-btn:hover { background: var(--ob-quiet); }
   .ob-loc-opt:hover { background: var(--ob-quiet); }
 }
+
+/* ---------- English (left-to-right): the same screens, mirrored ---------- */
+.ob-root[dir="ltr"] .ob-ic-dir { transform: scaleX(-1); }
+.ob-root[dir="ltr"] .ob-steps i.now::after { transform-origin: left center; }
+.ob-root[dir="ltr"] .ob-hero-mark { margin: 0 0 4px 0; }

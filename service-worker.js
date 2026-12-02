@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v247-design";
+const CACHE = "tc-v248-english";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -32,7 +32,7 @@ const APP_FILES = [
   "./journey-tools-ui.js",
   "./journey-rights.js",
   "./onboarding.js", "./onboarding.css", "./chat-history.js", "./companion-home.js", "./companion-home.css",
-  "./companion-plus.js", "./usage-stats.js", "./tools-plus.js", "./benefits-registry.js", "./vault-crypto.js", "./vault-client.js", "./vault-ui.js", "./safe-dom.js", "./illustrations.js", "./pdf-maker.js", "./cv-builder.js", "./interview-sim.js", "./profile-analyzer.js", "./mil-translate.js", "./mil-data.js", "./mil-ui.js", "./mil-ui.css", "./profile-store.js", "./localities.he.js", "./onboarding-copy.he.js", "./onboarding-logic.js", "./pre-discharge.js", "./onboarding-ui.js", "./onboarding-signup.css", "./path-store.js", "./path-copy.he.js", "./path-logic.js", "./path-ui.js", "./path.css", "./momentum-sans-regular.ttf", "./momentum-sans-bold.ttf", "./companion-plus.css", "./knowledge-base.js", "./knowledge-base-data.js", "./knowledge-base-full.json", "./journey-plus.js", "./journey-plus.css", "./momentum-theme.css", "./momentum-ui.css",
+  "./companion-plus.js", "./usage-stats.js", "./tools-plus.js", "./benefits-registry.js", "./vault-crypto.js", "./vault-client.js", "./vault-ui.js", "./safe-dom.js", "./illustrations.js", "./pdf-maker.js", "./cv-builder.js", "./interview-sim.js", "./profile-analyzer.js", "./mil-translate.js", "./mil-data.js", "./mil-ui.js", "./mil-ui.css", "./profile-store.js", "./localities.he.js", "./onboarding-copy.he.js", "./onboarding-copy.en.js", "./onboarding-logic.js", "./pre-discharge.js", "./onboarding-ui.js", "./onboarding-signup.css", "./path-store.js", "./path-copy.he.js", "./path-copy.en.js", "./path-logic.js", "./path-ui.js", "./path.css", "./momentum-sans-regular.ttf", "./momentum-sans-bold.ttf", "./companion-plus.css", "./knowledge-base.js", "./knowledge-base-data.js", "./knowledge-base-full.json", "./journey-plus.js", "./journey-plus.css", "./momentum-theme.css", "./momentum-ui.css",
   "./benefits-updates.js",
   "./benefits-updates.css",
   "./benefits-updates.json",
@@ -90,6 +90,19 @@ self.addEventListener("fetch", event => {
   // Cache only named public assets, never same-origin API responses or private data.
   if (!APP_PATHS.has(url.pathname)) return;
 
+  // A file pinned to a build (?v=<build>, written into the page at build time) never changes, so the copy
+  // already on the phone is used at once — repeat visits open instantly, and a new release has new URLs.
+  const pin = url.searchParams.get('v');
+  if (pin && pin !== 'local' && req.mode !== 'navigate') {
+    // this worker's own release was saved whole at install time, so its files can be used straight away
+    const mine = CACHE.endsWith('-' + pin);
+    event.respondWith(caches.open(CACHE).then(cache => cache.match(req, { ignoreSearch: mine }).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) cache.put(req, res.clone());
+      return res;
+    }).catch(() => caches.match(req, { ignoreSearch: true })))));
+    return;
+  }
+
   // The app's own files: internet first, but never hang. If the network is slow (over 2.5 s)
   // and a saved copy exists, show the saved copy at once; the fresh copy still updates the cache.
   const network = fetch(req, {cache: "no-cache"}).then(res => {
@@ -103,8 +116,11 @@ self.addEventListener("fetch", event => {
     const hasTimer = typeof setTimeout === 'function';
     // pages wait a little longer for the fresh copy (an old page is what people notice); assets fall back sooner
   // ?v=<build> is the boot screen asking for the new version: wait for the network then, never the old copy
-  const wantsFresh = req.mode === 'navigate' && url.searchParams.has('v');
-  const timer = hasTimer && !wantsFresh ? setTimeout(() => saved().then(finish), req.mode === 'navigate' ? 4500 : 2500) : 0;
+  // ?v=<build> on a page or a file means "this exact version": wait for it rather than showing an older saved copy
+  // (an old copy next to a new page is what made the old screen flash). Files keep a long safety net so nothing hangs.
+  const wantsFresh = url.searchParams.has('v');
+  const wait = wantsFresh ? (req.mode === 'navigate' ? 0 : 9000) : (req.mode === 'navigate' ? 4500 : 2500);
+  const timer = hasTimer && wait ? setTimeout(() => saved().then(finish), wait) : 0;
     const stop = () => { if (hasTimer) clearTimeout(timer); };
     network.then(r => { stop(); finish(r); })
       .catch(() => { stop(); saved().then(r => { if (r) finish(r); else if (!done) { done = true; resolve(typeof Response === 'function' ? Response.error() : undefined); } }); });

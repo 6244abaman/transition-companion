@@ -538,7 +538,16 @@ var PAGE_LABEL={feel:['איך אני מרגיש','How I feel'],distress:['לא �
   onboarding:['מסך פתיחה','Onboarding'],help:['הגדרות ועזרה','Settings & help'],tools:['הכלים שלי','My tools'],cv:['קורות חיים','CV'],interviewsim:['סימולטור ראיון','Interview simulator'],
   profile:['פרופיל חוזקות','Strengths profile'],deadlines:['המועדים שלי','My dates'],deposit:['מתכנן פיקדון','Deposit planner'],scholarships:['מלגות','Scholarships'],
   afterlist:['הרשימה אחרי השחרור','After-discharge list'],glossary:['מילון מונחים','Glossary'],fieldquiz:['שאלון תחומים','Field quiz'],contacts:['טלפונים','Phone numbers'],
-  grantplan:['מתכנן מענק','Grant planner'],clear:['מחיקת נתונים','Delete data']};
+  grantplan:['מתכנן מענק','Grant planner'],clear:['מחיקת נתונים','Delete data'],
+  guide:['מדריך שחרור','Discharge guide'],guided:['הכוונה אישית','Personal guidance'],mytasks:['המשימות שלי','My tasks'],path:['המסלול שלי','My Path'],
+  moneysplit:['חלוקת הכסף','Splitting the money'],matches:['מה מתאים לי','What fits me'],budgetplan:['תקציב חודשי','Monthly budget'],taxcalc:['הערכת מס הכנסה','Income-tax estimate'],
+  payslip:['התלוש שלי','My payslip'],total:['כל מה שאולי מגיע לי','Everything I may get'],psychometric:['מתכנן פסיכומטרי','Psychometric planner'],
+  interviewprep:['תרגול ראיון','Interview practice'],links:['קישורים רשמיים','Official links'],apartment:['דירה ראשונה','First flat'],insurance:['ביטוחים','Insurance'],
+  letters:['מכתבים מוכנים','Ready letters'],explain:['להסביר מכתב','Explain a letter'],studypaths:['מסלולי לימוד','Study paths'],lost:['איבדתי כיוון','Lost direction'],
+  summary:['החודש שלי','My month'],install:['אפליקציה בטלפון','App on the phone'],aboutme:['מה האפליקציה יודעת עליי','What the app knows'],
+  predischarge:['לפני השחרור','Before discharge'],backup:['גיבוי מוצפן','Encrypted backup'],restore:['שחזור המידע','Restore']};
+var PATH_LABEL={create_degree:['תואר / לימודים','Degree / studies'],create_job:['מציאת עבודה','Finding a job'],create_travel:['טיול גדול','A big trip'],create_business:['עסק משלי','Own business'],
+  create_marriage:['חתונה','Wedding'],create_money:['סדר בכסף','Money in order']};
 var RIGHT_LABEL={discharge_grant:['מענק שחרור','Discharge grant'],personal_deposit:['פיקדון אישי','Personal deposit'],tax_credit_points:['נקודות זיכוי במס','Tax credit points'],
   bituach_leumi_exemption:['פטור מדמי ביטוח לאומי','National Insurance exemption'],preferred_work_grant:['מענק עבודה מועדפת','Preferred work grant'],
   public_transport_free:['תחבורה ציבורית חינם','Free public transport'],arnona:['הנחה בארנונה','Arnona discount'],unemployment:['דמי אבטלה','Unemployment benefit']};
@@ -711,7 +720,7 @@ function commandView(){
   var days=Math.max(1,D.days.length),visits=D.sum('active_day');
   var newU=D.sum('active_day','new');
   var doneJ=['done_goals','done_actions','done_education'].reduce(function(s,k){return s+D.sum('journey',k)},0),pdoneJ=['done_goals','done_actions','done_education'].reduce(function(s,k){return s+D.psum('journey',k)},0);
-  var onbStart=D.sum('onb','step1'),onbDone=D.sum('onb','done');
+  var onbStart=D.sum('signup','start')+D.sum('onb','step1'),onbDone=D.sum('signup','done')+D.sum('onb','done');
   var rs=D.series('active_day','return'),ns=D.series('active_day','new');
   var daily=D.days.map(function(d,i){return{label:shortDay(d),a:rs[i],b:ns[i]}});
   if(weekly()){var w=[];for(var i=0;i<daily.length;i+=7){var ch=daily.slice(i,i+7);w.push({label:ch[0].label,a:ch.reduce(function(s,x){return s+x.a},0),b:ch.reduce(function(s,x){return s+x.b},0)})}daily=w}
@@ -741,7 +750,7 @@ function commandView(){
     panel(T('"לא מרגיש בסדר"','"Not feeling okay"'),T('פתיחות של המסך, ספירה בלבד','Screen openings, counts only'),null,[care('heart',null,el('span',null,[counter(distress),' ',T('פתיחות','openings')]),T('בלי זהות ובלי תוכן. לחיצות על קווי סיוע: ','No identity, no content. Help-line calls: ')+fmt(lines)+'.')]),
     moodPanel,
     panel(T('מסך הפתיחה','Onboarding'),T('כמה מסיימים אותו','How many finish it'),null,[care('route','teal',onbStart?Math.round(onbDone/onbStart*100)+T('% מסיימים','% finish'):T('עוד אין נתונים','No data yet'),
-      T(fmt(onbDone)+' סיימו, '+fmt(D.sum('onb','skip'))+' דילגו, מתוך '+fmt(onbStart)+' שהתחילו.',fmt(onbDone)+' finished, '+fmt(D.sum('onb','skip'))+' skipped, of '+fmt(onbStart)+' who started.'),
+      T(fmt(onbDone)+' סיימו, '+fmt(D.sum('signup','stop')+D.sum('onb','skip'))+' עצרו באמצע, מתוך '+fmt(onbStart)+' שהתחילו.',fmt(onbDone)+' finished, '+fmt(D.sum('signup','stop')+D.sum('onb','skip'))+' stopped mid-way, of '+fmt(onbStart)+' who started.'),
       el('button',{type:'button',class:'ib','aria-label':T('לכלים ולמשפכים','Tools & funnels'),onclick:function(){go('tools')}},[ic('arrow')]))])
   ]);
   return el('div',{class:'grid cmd'},[hero,summary,chart,row]);
@@ -809,12 +818,22 @@ function toolsView(){
       metric(T('צעד היום שבוצע','"Today\'s step" done'),'route',s('today','done'),{change:chg('today','done')})
     ]),
     el('div',{class:'grid half'},[
-      panel(T('מסך הפתיחה','Onboarding'),T('מכל מי שהתחיל','Of everyone who started'),null,[funnel([{label:T('שלב 1, ברוכים הבאים','Step 1, welcome'),v:s('onb','step1')},{label:T('שלב 2','Step 2'),v:s('onb','step2')},{label:T('שלב 3','Step 3'),v:s('onb','step3')},{label:T('שלב 4','Step 4'),v:s('onb','step4')},{label:T('סיימו','Finished'),v:s('onb','done')}],'teal')]),
+      panel(T('שאלון ההרשמה','Sign-up questionnaire'),T('כמה הגיעו לכל שאלה, מתוך מי שהתחיל','How many reached each question, of everyone who started'),null,[funnel([{label:T('התחילו','Started'),v:s('signup','start')}].concat(
+        [['q1','שם ופנייה','Name'],['q2','תאריכי שירות','Service dates'],['q3','סוג שירות','Service type'],['q4','תעודת שחרור','Discharge certificate'],['q5','מילואים','Reserves'],['q6','מה עכשיו','Right now'],
+         ['q7','לימודים','Education'],['q8','כתובת','Address'],['q9','מגורים','Housing'],['q10','מצבים מיוחדים','Special situations'],['q11','מה קשה','What is hard'],['q12','מטרות','Goals']]
+        .map(function(q,i){return{label:T('שאלה '+(i+1)+', '+q[1],'Question '+(i+1)+', '+q[2]),v:s('signup',q[0])}}),
+        [{label:T('סיימו','Finished'),v:s('signup','done')}]),'teal'),
+        el('p',{class:'empty',text:T('"אחר כך" במסך הפתיחה: ','"Later" on the welcome: ')+fmt(s('signup','later'))+T(' · עצרו באמצע: ',' · Stopped mid-way: ')+fmt(s('signup','stop'))})]),
       panel(T('שאלון החוזקות','Strengths questionnaire'),null,null,[funnel([{label:T('התחילו','Started'),v:s('skills','start')+s('skills','all36')},{label:T('ראו תוצאות','Saw results'),v:s('skills','done')},{label:T('הוסיפו לקורות החיים','Added to CV'),v:s('skills','add_cv')}],'coral')])
     ]),
     el('div',{class:'grid half'},[
       panel(T('קורות חיים','CV builder'),null,null,[funnel([{label:T('פתחו את המסך','Opened the screen'),v:s('page','cv')},{label:T('הורידו PDF','Downloaded PDF'),v:s('cv','pdf')}],'ochre')]),
       panel(T('סימולטור הראיון','Interview simulator'),null,null,[funnel([{label:T('פתחו את המסך','Opened the screen'),v:s('page','interviewsim')},{label:T('התחילו ראיון','Started'),v:s('sim','start')},{label:T('סיימו ראיון','Finished'),v:s('sim','done')}],'sky')])
+    ]),
+    el('div',{class:'grid half'},[
+      panel(T('הכוונה אישית','Personal guidance'),T('מפתיחה ועד משימות','From opening to tasks'),null,[funnel([{label:T('פתחו','Opened'),v:s('guided','start')},{label:T('קיבלו תוכנית','Got a plan'),v:s('guided','plan')},{label:T('שמרו כמשימות','Saved as tasks'),v:s('guided','tasks')},{label:T('משימות שבוצעו','Tasks ticked off'),v:s('tasks','done')}],'coral')]),
+      panel(T('המסלול שלי','My Path'),T('מסלולים שנבנו, לפי מטרה','Paths built, by goal'),null,[rank(['create_degree','create_job','create_travel','create_business','create_marriage','create_money'].map(function(k){return{key:k,label:L(PATH_LABEL[k]),v:s('path',k)}}).sort(function(a,b){return b.v-a.v}),'ochre',null,6),
+        el('p',{class:'empty',text:T('צעדים שסומנו כבוצעו: ','Steps marked done: ')+fmt(s('path','step_done'))+T(' · חלוקת הכסף נפתחה: ',' · Money split opened: ')+fmt(s('path','moneysplit'))})])
     ]),
     el('div',{class:'grid half'},[
       panel(T('המסע שלי','My Journey'),T('רשומות שנוספו והושלמו','Records added and completed'),null,[rank([

@@ -31,6 +31,14 @@ const EVENTS = {
   chat: ["rights", "money", "work", "studies", "mind", "other"],
   ai_consent: ["granted", "declined", "withdrawn"],
   onb: ["step1", "step2", "step3", "step4", "done", "skip"],
+  // the sign-up questionnaire (Dec 2026): start → each question reached → done; "later" on the welcome, "stop" mid-way
+  signup: ["start", "later", "stop", "done", "q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12"],
+  // personal guidance: opened → a plan was shown → its steps were saved as "My tasks"
+  guided: ["start", "plan", "tasks"],
+  // "My tasks": a task ticked off
+  tasks: ["done"],
+  // "My Path": a path created (by goal type), several at once, a step marked done, the money split opened
+  path: ["create_degree", "create_job", "create_travel", "create_business", "create_marriage", "create_money", "create_multi_2", "create_multi_3", "create_multi_4", "create_multi_5", "create_multi_6", "step_done", "moneysplit"],
   sch: /^[\p{L}\p{N}][\p{L}\p{N} .,'"()\-–]{1,59}$/u,
   link: HOST,
   call: /^[*0-9][0-9-]{1,15}$/,

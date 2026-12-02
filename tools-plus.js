@@ -1190,6 +1190,7 @@
 
     /* ================= GUIDED: adaptive decision-tree that personalizes ================= */
     function guided() {
+      try { window.MomentumStats && window.MomentumStats.track('guided', 'start', {once: true}); } catch (_) {}
       const wrap = h('div');
       const box = h('div', {'aria-live': 'polite'});
       const firstName = (P.name || '').trim().split(/\s+/)[0] || '';
@@ -1686,6 +1687,7 @@
       function finishRow(cards, where) {
         const go = btn(tr('✓ Save and continue to the home screen', '✓ לשמור ולהמשיך למסך הבית'), () => {
           savePlanNow(); planToTasks(cards); saveSt();
+          try { window.MomentumStats && window.MomentumStats.track('guided', 'tasks'); } catch (_) {}
           // end of the sign-up flow (questionnaire → guidance): land on Home and run the opening explanations
           // of the site once — even if the app was closed in the middle of the guidance
           try { const MP = window.MomentumPlus; if (MP && MP.armTour && (!MP.signupTourPending || MP.signupTourPending())) MP.armTour(true); } catch (_) {}
@@ -1754,6 +1756,7 @@
         // urgency — time-sensitive rights worth doing first.
         const urgent = [];
         try { const d = der(); if (d && d.maybe) { if (d.maybe.niExemption) urgent.push(tr('National Insurance exemption — short window', 'פטור מביטוח לאומי — חלון קצר')); if (d.maybe.arnona) urgent.push(tr('Arnona discount — first months only', 'הנחת ארנונה — רק בחודשים הראשונים')); } } catch (_) {}
+        try { window.MomentumStats && window.MomentumStats.track('guided', 'plan', {once: true}); } catch (_) {}
         box.replaceChildren(section((firstName ? firstName + ', ' : '') + tr('here\'s your personal plan', 'הנה התוכנית האישית שלך'),
           h('p', {class: 'gd-narrative'}, narrative),
           finishRow(cards, 'top'),

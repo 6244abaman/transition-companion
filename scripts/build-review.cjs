@@ -4,7 +4,7 @@ const path = require('node:path');
 const PUBLIC_FILES = [
   'index.html', 'indexH.html', 'my-journey.html', 'skills-business.html',
   'onboarding.css', 'onboarding.js', 'chat-history.js', 'companion-home.js', 'companion-home.css',
-  'companion-plus.js', 'usage-stats.js', 'tools-plus.js', 'benefits-registry.js', 'vault-crypto.js', 'vault-client.js', 'vault-ui.js', 'safe-dom.js', 'illustrations.js', 'pdf-maker.js', 'cv-builder.js', 'interview-sim.js', 'profile-analyzer.js', 'mil-translate.js', 'mil-data.js', 'mil-ui.js', 'mil-ui.css', 'profile-store.js', 'localities.he.js', 'onboarding-copy.he.js', 'onboarding-logic.js', 'pre-discharge.js', 'onboarding-ui.js', 'onboarding-signup.css', 'path-store.js', 'path-copy.he.js', 'path-logic.js', 'path-ui.js', 'path.css', 'momentum-sans-regular.ttf', 'momentum-sans-bold.ttf', 'momentum-sans-OFL.txt', 'companion-plus.css', 'knowledge-base.js', 'knowledge-base-data.js', 'knowledge-base-full.json', 'journey-plus.js', 'journey-plus.css',
+  'companion-plus.js', 'usage-stats.js', 'tools-plus.js', 'benefits-registry.js', 'vault-crypto.js', 'vault-client.js', 'vault-ui.js', 'safe-dom.js', 'illustrations.js', 'pdf-maker.js', 'cv-builder.js', 'interview-sim.js', 'profile-analyzer.js', 'mil-translate.js', 'mil-data.js', 'mil-ui.js', 'mil-ui.css', 'profile-store.js', 'localities.he.js', 'onboarding-copy.he.js', 'onboarding-copy.en.js', 'onboarding-logic.js', 'pre-discharge.js', 'onboarding-ui.js', 'onboarding-signup.css', 'path-store.js', 'path-copy.he.js', 'path-copy.en.js', 'path-logic.js', 'path-ui.js', 'path.css', 'momentum-sans-regular.ttf', 'momentum-sans-bold.ttf', 'momentum-sans-OFL.txt', 'companion-plus.css', 'knowledge-base.js', 'knowledge-base-data.js', 'knowledge-base-full.json', 'journey-plus.js', 'journey-plus.css',
   'momentum-theme.css', 'momentum-ui.css', 'benefits-updates.js', 'benefits-updates.css', 'benefits-updates.json',
   'ai-consent.js', 'response-schema.js', 'skills-source.js', 'companion-safety.js',
   'journey-store.js', 'journey-backup.js', 'journey-reminders.js', 'journey-rights.js',
@@ -43,7 +43,9 @@ function buildReview(root = path.resolve(__dirname, '..')) {
       const html = fs.readFileSync(entry, 'utf8');
       const footer = `<footer data-build="${version}" style="text-align:center;padding:4px;font-size:.8rem">${label} <bdi>${version}</bdi></footer>`;
       // mp-build lets the boot screen tell, before anything is shown, whether this page is the live version
-      fs.writeFileSync(entry, html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="mp-build" content="' + version + '">').replaceAll('</main>', footer + '</main>'));
+      // every script and stylesheet of this page is asked for at this exact version, so a new page never runs with old files
+      const pinned = html.replace(/(\s(?:src|href)=")\.\/([^"?#]+\.(?:js|css))"/g, (m, attr, file) => attr + './' + file + '?v=' + version + '"');
+      fs.writeFileSync(entry, pinned.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="mp-build" content="' + version + '">').replaceAll('</main>', footer + '</main>'));
     }
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(fresh, 'manifest.json'), 'utf8'));
