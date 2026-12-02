@@ -958,12 +958,21 @@
       money_order: [tr('You want to sort the money out', 'רצית לסדר את הכסף'), 'budgetplan'], marriage: [tr('You\'re planning a wedding', gword('אתה מתכנן חתונה', 'את מתכננת חתונה', 'בתוכנית: חתונה')), 'total'],
       rest: [tr('Taking time to reset', gword('לוקח זמן להתאפס', 'לוקחת זמן להתאפס', 'זמן להתאפס')), 'guided'], unsure: [tr('Still finding your direction', gword('עדיין מוצא כיוון', 'עדיין מוצאת כיוון', 'עדיין מחפשים כיוון')), 'guided']
     };
-    const first = goals.find(g => M[g]) || goals[0];
-    if (!M[first]) return null;
-    const [label, page] = M[first];
-    const extra = goals.length > 1 ? ' ' + tr('(+' + (goals.length - 1) + ' more)', '(ועוד ' + (goals.length - 1) + ')') : '';
-    return h('button', {type: 'button', class: 'plus-goal-nudge', onclick: () => showPage(page)},
-      MomentumPlusIcon ? null : null, h('span', {}, label + extra + ' · '), h('b', {}, tr('continue ›', 'להמשיך ‹')));
+    // only while there is something to continue (owner, 2 Dec 2026: "it stays even after I filled everything in"):
+    // before the guidance is done, the button under the name covers it; after it, the next open step of a goal in My Path
+    if (!guidanceDone()) return null;
+    const L = window.TCPathLogic, T = window.TCPath, Cp = (!he() && window.TCPathCopyEn) || window.TCPathCopy;
+    if (!L || !T || !Cp) return null;
+    const map = Cp.onboardingGoalMap || {}, paths = T.list();
+    for (const g of goals) {
+      if (!M[g]) continue;
+      const pa = paths.find(x => x.type === map[g]); if (!pa) continue;
+      const next = L.nextMilestone(pa); if (!next) continue;
+      const step = ((Cp.templates || {})[pa.type] || []).find(x => x.key === next.key);
+      return h('button', {type: 'button', class: 'plus-goal-nudge', onclick: () => { showPage('path'); }},
+        h('span', {}, M[g][0] + ' · ' + tr('next step: ', 'הצעד הבא: ') + (step ? step.title : next.title) + ' · '), h('b', {}, tr('continue ›', 'להמשיך ‹')));
+    }
+    return null;
   }
   /* a single, honest, time-and-profile-aware personal tip ("notification") on Home.
      No invented amounts or dates; each tip routes to the tool that has the real detail.
