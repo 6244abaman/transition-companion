@@ -13,11 +13,13 @@
   if (!V) return;
   var STATE_KEY = 'tc-vault-v1';
   // explicit allow-list of what the person filled in (no consent, no stats, no caches)
-  var BACKUP_KEYS = [
+  // one store holds everything the person filled in (declutter brief §4.10); the chat stays in its own keys
+  var BACKUP_KEYS = ['tc-store-v3', 'tc-legacy-backup-v1', 'gtc_H_state', 'gtc_v2_state'];
+  // a backup made before the one store still restores: its keys are absorbed into the store on the next load
+  var OLD_KEYS = [
     'tc-profile-v2', 'tc-profile', 'momentum-companion-plus-v1', 'momentum-profile-v1',
     'momentum-soldier-journey-v1', 'momentum-soldier-journey', 'momentum-business-skills-v1',
-    'tc-path-v1', 'tc-benefits-preparation-v1', 'momentum-reminder-settings-v1',
-    'gtc_H_state', 'gtc_v2_state'
+    'tc-path-v1', 'tc-benefits-preparation-v1', 'momentum-reminder-settings-v1', 'momentum-fieldquiz-v1'
   ];
   var CHAT_KEYS = ['gtc_H_state', 'gtc_v2_state'];
   var MAX_SNAPSHOT = 700000; // characters of JSON before encryption (server caps at 1 MB of ciphertext)
@@ -32,7 +34,8 @@
   // ---------- snapshot ----------
   function snapshot() {
     var keys = {}, L = ls();
-    BACKUP_KEYS.forEach(function (k) { var v = L && L.getItem(k); if (v != null) keys[k] = v; });
+    // the one store, and (on a phone not migrated yet) the older keys, so nothing is ever left out
+    BACKUP_KEYS.concat(OLD_KEYS).forEach(function (k) { var v = L && L.getItem(k); if (v != null) keys[k] = v; });
     var out = {v: 1, at: new Date().toISOString(), keys: keys};
     // keep it under the cap: shorten long chat histories first (oldest messages go)
     var json = JSON.stringify(out);
@@ -45,8 +48,11 @@
   }
   function applySnapshot(snap) {
     if (!snap || snap.v !== 1 || !snap.keys || typeof snap.keys !== 'object') throw new Error('BAD_SNAPSHOT');
-    var L = ls();
-    Object.keys(snap.keys).forEach(function (k) { if (BACKUP_KEYS.indexOf(k) >= 0 && typeof snap.keys[k] === 'string') L.setItem(k, snap.keys[k]); });
+    var L = ls(), old = !snap.keys['tc-store-v3'] && Object.keys(snap.keys).some(function (k) { return OLD_KEYS.indexOf(k) >= 0; });
+    // an older backup replaces what is here: the store is rebuilt from it by the same migration on reload
+    if (old) { try { L.removeItem('tc-store-v3'); } catch (e) {} }
+    Object.keys(snap.keys).forEach(function (k) { if ((BACKUP_KEYS.indexOf(k) >= 0 || OLD_KEYS.indexOf(k) >= 0) && typeof snap.keys[k] === 'string') L.setItem(k, snap.keys[k]); });
+    try { if (root.TCStore && root.TCStore.absorb) root.TCStore.absorb(); } catch (e) {}
   }
   async function snapHash(snap) { var s = JSON.stringify(snap.keys); return V.b64u(await V.sha256(new TextEncoder().encode(s))); }
 

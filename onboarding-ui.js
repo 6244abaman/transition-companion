@@ -844,7 +844,7 @@ window.MomentumOnboarding = function (ctx) {
     // Arm the guided site tour so it runs once the user lands on Home — this is
     // the "explain the site" demo that should follow sign-up.
     try { if (window.MomentumPlus && window.MomentumPlus.armTour) window.MomentumPlus.armTour(true); } catch (e) {}
-    // Land on Home (brief P1-1): a "your plan is ready" card there opens My tasks, and the
+    // Land on Home (brief P1-1): a "your plan is ready" card there opens Tasks, and the
     // deeper personal guidance stays one tap away for whoever wants it.
     try { sessionStorage.setItem('mp-plan-ready', '1'); } catch (e) {}
     // The sign-up goes on as a tree (owner, Dec 2026): after question 12 every goal and situation opens
@@ -911,10 +911,10 @@ window.MomentumOnboarding = function (ctx) {
     var q12 = qById('q12'), prov = p.goals.provisional || '', picked = (p.goals.selected || []).filter(function (x) { return x !== 'unsure' && x !== prov; });
     var goals = picked.map(function (v) { return labelOf(q12.options, v); });
     var provLabel = prov ? labelOf(q12.options, prov) : '';
-    var guided = {}; try { var P0 = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); guided = (P0.guided && P0.guided.answers) || {}; } catch (e) {}
+    var guided = {}; try { var P0 = JSON.parse((window.TCStore ? window.TCStore.ls : localStorage).getItem('momentum-companion-plus-v1') || '{}'); guided = (P0.guided && P0.guided.answers) || {}; } catch (e) {}
     var HALF = he ? { rest: 'לנוח ולהתאפס', trip: 'לטייל', work: 'לעבוד ולחסוך', study: 'ללמוד או להתחיל ללמוד', settle: 'לסדר דירה וכסף' } : { rest: 'Rest and reset', trip: 'Travel', work: 'Work and save', study: 'Study or start studying', settle: 'Sort out a home and money' };
     var half = guided['near.half'] === 'other' ? (guided['near.half.text'] || '') : (HALF[guided['near.half']] || '');
-    var small = []; try { var J = JSON.parse(localStorage.getItem('momentum-soldier-journey-v1') || '{}'); (J.actions || []).forEach(function (x) { if (/מההכוונה|from the guidance/.test(String(x.notes || x.details || x.note || '')) && x.status !== 'done') small.push(x); }); } catch (e) {}
+    var small = []; try { var J = JSON.parse((window.TCStore ? window.TCStore.ls : localStorage).getItem('momentum-soldier-journey-v1') || '{}'); (J.actions || []).forEach(function (x) { if (/מההכוונה|from the guidance/.test(String(x.notes || x.details || x.note || '')) && x.status !== 'done') small.push(x); }); } catch (e) {}
     var day = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? (Number(m[3]) + '.' + Number(m[2])) : ''; };
     var any = goals.length || half || small.length || provLabel;
     var hello = he ? ('היי' + (name ? ' ' + name : '')) : ('Hi' + (name ? ' ' + name : ''));

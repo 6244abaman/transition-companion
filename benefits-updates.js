@@ -10,8 +10,8 @@
  // Private browser-only preparation. Never included in public feed or model context.
  const PRIVATE_KEY='tc-benefits-preparation-v1';
  let preparation={profile:{},checks:{}};
- try { const p=JSON.parse(localStorage.getItem(PRIVATE_KEY)||'{}'); preparation={profile:p.profile||{},checks:p.checks||{}}; } catch {}
- function persistPreparation(){try{localStorage.setItem(PRIVATE_KEY,JSON.stringify(preparation));return true;}catch{root.alert(tr('לא ניתן לשמור בדפדפן. ייצאו את המידע לפני סגירה.','Browser storage unavailable. Export before closing.'));return false;}}
+ try { const p=JSON.parse((root.TCStore?root.TCStore.ls:localStorage).getItem(PRIVATE_KEY)||'{}'); preparation={profile:p.profile||{},checks:p.checks||{}}; } catch {}
+ function persistPreparation(){try{(root.TCStore?root.TCStore.ls:localStorage).setItem(PRIVATE_KEY,JSON.stringify(preparation));return true;}catch{root.alert(tr('לא ניתן לשמור בדפדפן. ייצאו את המידע לפני סגירה.','Browser storage unavailable. Export before closing.'));return false;}}
  function tr(he,en){return lang==='he'?he:en;}
  function button(text,fn){const b=node('button',text);b.type='button';b.onclick=fn;return b;}
  function field(label,type,value=''){const wrap=node('label',label,'benefits-field'),input=node('input');input.type=type;input.value=value;wrap.append(input);return {wrap,input};}
@@ -40,7 +40,7 @@
   const journey=node('a',tr('פתיחת התוכנית והגיבוי במסע שלי','Open my plan & backup in My Journey'));journey.href='my-journey.html?lang='+lang;details.append(journey);
   details.append(node('p',tr('רשימות הכנה והעדפות אינן נשלחות למלווה. שמירה למסע שלי כפופה לבקרות השיתוף הקיימות שלכם. מידע מקומי אינו מוצפן; ניקוי נתוני הדפדפן מוחק אותו. אין מאגר חדש של חיילים או מעקב שרת.','Preparation checklists and preferences are not sent to the Companion. Actions saved to My Journey follow your existing sharing controls. Local data is not encrypted; clearing browser data deletes it. No new soldier database or server tracking.')));
   details.append(button(tr('ייצוא העדפות ורשימות הכנה','Export preferences & checklists'),()=>download('momentum-benefits-preparation.json',JSON.stringify(preparation,null,2))));
-  details.append(button(tr('מחיקת העדפות ורשימות הכנה','Delete preferences & checklists'),()=>{if(root.confirm(tr('למחוק את העדפות ההטבות ורשימות ההכנה במכשיר? צעדים שנשמרו במסע שלי נשארים שם.','Delete local benefits preferences and checklists? Saved My Journey actions remain there.'))){preparation={profile:{},checks:{}};localStorage.removeItem(PRIVATE_KEY);render();}}));return details;
+  details.append(button(tr('מחיקת העדפות ורשימות הכנה','Delete preferences & checklists'),()=>{if(root.confirm(tr('למחוק את העדפות ההטבות ורשימות ההכנה במכשיר? צעדים שנשמרו במסע שלי נשארים שם.','Delete local benefits preferences and checklists? Saved My Journey actions remain there.'))){preparation={profile:{},checks:{}};(root.TCStore?root.TCStore.ls:localStorage).removeItem(PRIVATE_KEY);render();}}));return details;
  }
  function checklist(item){
   const shared=tr('בדקתי תוקף, זכאות והוראות במקור','I checked validity, eligibility and source instructions');

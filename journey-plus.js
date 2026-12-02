@@ -1,4 +1,4 @@
-/* My Journey additions: visual progress, calendar of planned steps, printable/PDF export,
+/* My plan additions: visual progress, calendar of planned steps, printable/PDF export,
  * saved links, skills added manually, sharing a summary with a counselor (explicit consent),
  * Skills → CV prompt, and the Companion's display preferences (dark mode, text size, motion).
  * Local only — no network calls. */
@@ -13,7 +13,7 @@
 
   /* display preferences shared with the Companion */
   try {
-    const P = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}');
+    const P = JSON.parse((window.TCStore ? window.TCStore.ls : localStorage).getItem('momentum-companion-plus-v1') || '{}');
     const dark = P.theme === 'dark';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.documentElement.dataset.text = P.textSize || 'normal';
@@ -144,14 +144,14 @@
     const cvCount = (p.cvs || []).length, eduCount = (p.education || []).length, linkCount = (p.links || []).length;
     const more = h('div', {class: 'jp-rows'},
       go(tr('My CV', 'קורות החיים שלי'), cvCount ? tr(cvCount + ' saved', cvCount + ' שמורים') : tr('Build one in a few minutes', 'בונים תוך כמה דקות'), null, companionBase() + (he() ? '?page=cv' : '?lang=en&page=cv')),
-      // bug #15: the checklist became the Discharge guide
-      go(tr('Discharge guide', 'מדריך השחרור'), tr('What to do, step by step', 'מה עושים, צעד אחרי צעד'), null, companionBase() + (he() ? '?page=guide' : '?lang=en&page=guide')),
+      // bug #15: the checklist became the Task list
+      go(tr('Task list', 'רשימת המשימות'), tr('What to do, step by step', 'מה עושים, צעד אחרי צעד'), null, companionBase() + (he() ? '?page=guide' : '?lang=en&page=guide')),
       go(tr('Goals and study plans', 'מטרות ותוכניות לימוד'), tr(p.goals.length + ' goals, ' + eduCount + ' study plans', p.goals.length + ' מטרות, ' + eduCount + ' תוכניות לימוד'), () => clickTab('goals')),
       fold('jpFoldShare', tr('Download PDF or send to a counselor', 'הורדת PDF או שליחה לגורם מלווה'), tr('You choose what goes in', 'הבחירה מה נכנס – שלך'), tools),
       fold('jpFoldLinks', tr('Saved links', 'קישורים שמורים'), linkCount ? tr(linkCount + ' saved', linkCount + ' שמורים') : tr('Forms and pages to come back to', 'טפסים ועמודים לחזור אליהם'), links),
       go(tr('Backup and privacy', 'גיבוי ופרטיות'), tr('Move to a new phone, delete data', 'מעבר לטלפון חדש, מחיקת מידע'), () => clickTab('privacy')));
     top.replaceChildren(
-      h('div', {class: 'jp-head'}, ico('calendar', 'jp-head-ico'), h('h1', {}, tr('My Journey', 'המסע שלי')),
+      h('div', {class: 'jp-head'}, ico('calendar', 'jp-head-ico'), h('h1', {}, tr('My plan', 'התוכנית שלי')),
         h('button', {type: 'button', class: 'jp-lang', onclick: () => $('language') && $('language').click()}, he() ? 'EN' : 'עב'),
         h('a', {class: 'jp-back', href: companionBase() + '#home', 'aria-label': tr('Back to Companion', 'חזרה למלווה')}, ico('back'))),
       goalCard, stats, profileCard(p),
@@ -223,9 +223,9 @@
   const nextDay = k => { const [y, m, d] = k.split('-').map(Number); const x = new Date(y, m - 1, d + 1); return todayKey(x); };
   function icsFor(list) {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Momentum Companion//My Journey//HE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Momentum Companion//My plan//HE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
     list.forEach(a => L.push('BEGIN:VEVENT', 'UID:journey-' + a.id + '@momentum', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(a.dueDate), 'DTEND;VALUE=DATE:' + ymd(nextDay(a.dueDate)),
-      'SUMMARY:' + icsEsc(a.title), 'DESCRIPTION:' + icsEsc(tr('From My Journey, Momentum', 'מהמסע שלי, מומנטום')),
+      'SUMMARY:' + icsEsc(a.title), 'DESCRIPTION:' + icsEsc(tr('From My plan, Momentum', 'מהתוכנית שלי, מומנטום')),
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(a.title), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT'));
     L.push('END:VCALENDAR');
     return L.join('\r\n');
@@ -236,7 +236,7 @@
     const a = h('a', {href: url, download: name}); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
     say(tr('Calendar file ready, open it and tap "Add".', 'קובץ היומן מוכן, פותחים אותו ולוחצים "הוספה".'));
   }
-  const googleCal = a => 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(a.title) + '&dates=' + ymd(a.dueDate) + '/' + ymd(nextDay(a.dueDate)) + '&details=' + encodeURIComponent(tr('From My Journey', 'מהמסע שלי'));
+  const googleCal = a => 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(a.title) + '&dates=' + ymd(a.dueDate) + '/' + ymd(nextDay(a.dueDate)) + '&details=' + encodeURIComponent(tr('From My plan', 'מהתוכנית שלי'));
   function phoneCalendar(p) {
     const upcoming = p.actions.filter(a => a.status !== 'done' && a.dueDate && a.dueDate >= todayKey()).sort((x, y) => x.dueDate.localeCompare(y.dueDate));
     return h('div', {class: 'jp-phonecal'},
@@ -343,7 +343,7 @@
   }
   function summaryText(p, parts) {
     const L = [];
-    L.push(tr('My Journey, summary', 'המסע שלי, סיכום') + ' (' + new Date().toLocaleDateString(he() ? 'he-IL' : 'en-GB') + ')', '');
+    L.push(tr('My plan, summary', 'התוכנית שלי, סיכום') + ' (' + new Date().toLocaleDateString(he() ? 'he-IL' : 'en-GB') + ')', '');
     if (parts.goals && p.goals.length) { L.push(tr('Goals:', 'מטרות:')); p.goals.forEach(g => L.push('• ' + g.title + ' [' + g.status + ']' + (g.targetDate ? ', ' + g.targetDate : ''))); L.push(''); }
     if (parts.actions && p.actions.length) { L.push(tr('Steps:', 'צעדים:')); p.actions.forEach(a => L.push((a.status === 'done' ? '✓ ' : '• ') + a.title + (a.dueDate ? ', ' + a.dueDate : '') + (a.notes && parts.notes ? '\n   ' + a.notes.replace(/\n/g, ' ').slice(0, 200) : ''))); L.push(''); }
     if (parts.education && p.education.length) { L.push(tr('Study plans:', 'תוכניות לימוד:')); p.education.forEach(e => L.push('• ' + e.title + (e.institution ? ', ' + e.institution : '') + ' [' + e.status + ']')); L.push(''); }
@@ -364,11 +364,11 @@
   async function journeyPdf(p, parts) {
     if (!window.MomentumPDF) throw new Error(tr('PDF engine not loaded', 'מנוע ה-PDF לא נטען'));
     const rtl = he(), dir = rtl ? 'rtl' : 'ltr', NAVY = '#1F3A5F', TEAL = '#2E6B8A', GREY = '#5E6873', GREEN = '#2F8A5B';
-    const d = window.MomentumPDF.create({dir, lang: rtl ? 'he' : 'en', title: tr('My Journey', 'המסע שלי'), margin: 50});
+    const d = window.MomentumPDF.create({dir, lang: rtl ? 'he' : 'en', title: tr('My plan', 'התוכנית שלי'), margin: 50});
     await d.ready();
     d.rect(0, d.H - 6, d.W, 6, NAVY);
     d.space(4);
-    d.text(tr('My Journey, summary', 'המסע שלי, סיכום'), {size: 22, bold: true, color: NAVY, dir});
+    d.text(tr('My plan, summary', 'התוכנית שלי, סיכום'), {size: 22, bold: true, color: NAVY, dir});
     d.space(2);
     d.text(tr('Created on ', 'הופק בתאריך ') + new Date().toLocaleDateString(rtl ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) + tr(', prepared on my own device', ', הוכן במכשיר שלי'), {size: 10, color: GREY, dir});
     const open = p.actions.filter(a => a.status !== 'done').length, done = p.actions.filter(a => a.status === 'done').length;
@@ -416,14 +416,14 @@
           const file = new File([doc.build()], pdfName(), {type: 'application/pdf'});
           if (navigator.canShare && navigator.canShare({files: [file]})) {
             if (!confirm(tr('You will choose the app and the person. Only the parts you ticked are inside. Continue?', 'בוחרים את האפליקציה ואת האדם. בקובץ יש רק את החלקים שסימנת. להמשיך?'))) { status.textContent = ''; return; }
-            await navigator.share({files: [file], title: tr('My Journey', 'המסע שלי')}); status.textContent = tr('Shared ✓', 'שותף ✓'); return;
+            await navigator.share({files: [file], title: tr('My plan', 'התוכנית שלי')}); status.textContent = tr('Shared ✓', 'שותף ✓'); return;
           }
           doc.download(pdfName()); status.textContent = tr('This device cannot share files directly, the PDF was downloaded. Attach it to an email or WhatsApp to your counselor.', 'המכשיר לא משתף קבצים ישירות, ה-PDF ירד. אפשר לצרף אותו למייל או לוואטסאפ לגורם המלווה.'); return;
         }
         doc.download(pdfName()); status.textContent = tr('Your PDF is downloading ✓', 'ה-PDF יורד ✓');
       } catch (e) { if (e && e.name === 'AbortError') { status.textContent = ''; return; } status.textContent = tr('Could not create the PDF, opening print instead.', 'לא הצלחתי ליצור PDF, פותח הדפסה במקום.'); printSummary(summaryText(read(), parts())); }
     };
-    tools.replaceChildren(h('h2', {}, tr('Download or share my journey', 'הורדה או שיתוף של המסע שלי')),
+    tools.replaceChildren(h('h2', {}, tr('Download or share my journey', 'הורדה או שיתוף של התוכנית שלי')),
       h('p', {class: 'muted'}, tr('Choose what goes into the PDF. It is created on your phone; nothing is sent automatically.', 'בוחרים מה ייכנס ל-PDF. הוא נוצר בטלפון שלך; שום דבר לא נשלח אוטומטית.')),
       h('div', {class: 'jp-parts'},
         box('jpG', tr('Goals', 'מטרות'), true, p.goals.length), box('jpA', tr('Steps', 'צעדים'), true, p.actions.length), box('jpE', tr('Study plans', 'תוכניות לימוד'), true, p.education.length),

@@ -4,7 +4,7 @@
   "description": "Guided Transition Companion — dialogue-first support for Israelis finishing IDF service",
   "private": true,
   "scripts": {
-    "test": "npm run test:legacy && npm run test:integration && npm run test:next && npm run test:review && npm run test:home && npm run test:stats && npm run test:vault && npm run test:proxy",
+    "test": "npm run test:legacy && npm run test:store && npm run test:integration && npm run test:next && npm run test:review && npm run test:home && npm run test:stats && npm run test:vault && npm run test:proxy",
     "test:stats": "node --test tests/stats-service.test.js tests/usage-stats.test.js tests/stats-vault.test.js",
     "test:home": "node --test tests/home-pathways.test.js",
     "build:review": "node scripts/build-review.cjs",
@@ -27,7 +27,8 @@
     "test:mil": "node tests/mil-detect.test.js && node tests/mil-data.test.js",
     "test:onboarding": "node tests/onboarding-logic.test.js",
     "test:vault": "node --test tests/vault-crypto.test.js tests/vault-service.test.js tests/vault-client.test.js",
-    "test:proxy": "node --test tests/proxy-secure.test.js"
+    "test:proxy": "node --test tests/proxy-secure.test.js",
+    "test:store": "node --test tests/store-migration.test.js tests/no-direct-ls.test.js"
   },
   "devDependencies": {
     "jsdom": "^24.0.0"

@@ -10,6 +10,8 @@
   const KB = window.MomentumKB || null;
   const Journey = () => window.MomentumJourney || null;
   const PKEY = 'momentum-companion-plus-v1';
+  // every data key goes through the one store (declutter brief §4); the raw browser storage only for UI state
+  const DS = window.TCStore ? window.TCStore.ls : localStorage;
   const VERSION = '2026.11.26-full-brief';
   // Remember which discharge-guide steps are open, so checking a task does not collapse the week.
   const guideOpenSteps = new Set();
@@ -27,13 +29,13 @@
     reservist: false, monthsServed: '', pressing: '', hidden: [], theme: 'light', textSize: 'normal', reduceMotion: false,
     infoOnly: false, moods: [], days: [], backupRemindedAt: '', seenVersion: '', todayStep: null, chatMode: '', guideChecks: [], tourShown: false};
   function load() {
-    try { const v = JSON.parse(localStorage.getItem(PKEY) || 'null'); return v && typeof v === 'object' ? {...DEFAULTS, ...v} : {...DEFAULTS}; }
+    try { const v = JSON.parse(DS.getItem(PKEY) || 'null'); return v && typeof v === 'object' ? {...DEFAULTS, ...v} : {...DEFAULTS}; }
     catch (_) { return {...DEFAULTS}; }
   }
   // was this browser used before this page load? (read before anything here writes) — for the one-time policy notice
-  const HAD_DATA = (() => { try { return ['momentum-companion-plus-v1', 'tc-profile-v2', 'momentum-ai-consent-v2', 'momentum-stats-consent-v1', 'tc-vault-v1'] /* not the journey store: it writes itself on every first load */.some(k => localStorage.getItem(k) !== null); } catch (_) { return false; } })();
+  const HAD_DATA = (() => { try { return ['tc-store-v3', 'momentum-ai-consent-v2', 'momentum-stats-consent-v1', 'tc-vault-v1'] /* not the journey store: it writes itself on every first load */.some(k => localStorage.getItem(k) !== null); } catch (_) { return false; } })();
   let P = load();
-  function store() { try { localStorage.setItem(PKEY, JSON.stringify(P)); return true; } catch (_) { return false; } }
+  function store() { try { DS.setItem(PKEY, JSON.stringify(P)); return true; } catch (_) { return false; } }
   const todayStr = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
   /* ---------------- tiny DOM helper ---------------- */
@@ -126,23 +128,24 @@
   /* ---------------- journey helpers ---------------- */
   function journey() { try { return Journey() ? Journey().read() : null; } catch (_) { return null; } }
   function saveAction(title, notes, dueDate) {
-    const J = Journey(); if (!J) { toast(tr('My Journey is unavailable in this browser.', 'המסע שלי אינו זמין בדפדפן הזה.')); return null; }
+    const J = Journey(); if (!J) { toast(tr('My plan is unavailable in this browser.', 'התוכנית שלי אינו זמין בדפדפן הזה.')); return null; }
     const pressed = lastPressed || document.activeElement;
     try {
       const t = String(title).slice(0, 160);
       // no duplicates: the same open step is not added twice
       const have = ((J.read() || {}).actions || []).find(a => a && a.title === t && a.status !== 'done');
-      if (have) { toast(tr('Already in My Journey ✓', 'כבר נמצא במסע שלך ✓')); markSaved(pressed, tr('In My Journey ✓', 'במסע שלי ✓')); return have; }
+      if (have) { toast(tr('Already in My plan ✓', 'כבר נמצא במסע שלך ✓')); markSaved(pressed, tr('In My plan ✓', 'במסע שלי ✓')); return have; }
       const rec = J.upsert('actions', {title: t, notes: String(notes || '').slice(0, 3000), status: 'todo', dueDate: dueDate || ''});
       const added = rec && rec.actions ? rec.actions[rec.actions.length - 1] : null;
       markSaved(pressed);
-      toast(tr('Saved to My Journey ✓', 'נשמר במסע שלך ✓'), added && added.id && typeof J.remove === 'function' ? {undo: () => {
+      toast(tr('Saved to My plan ✓', 'נשמר במסע שלך ✓'), added && added.id && typeof J.remove === 'function' ? {undo: () => {
         try { J.remove('actions', added.id); if (pressed && pressed.dataset && pressed.dataset.savedFrom) { pressed.textContent = pressed.dataset.savedFrom; pressed.classList.remove('is-saved'); pressed.removeAttribute('aria-disabled'); } } catch (_) {}
       }} : null);
       return added;
     } catch (e) { toast(tr('Could not save: ', 'השמירה נכשלה: ') + e.message); return null; }
   }
-  const journeyUrl = tab => './my-journey.html?lang=' + S.lang + '#' + tab;
+  // the journey opens inside the app (declutter brief §2): the same address with the section to open
+  const journeyUrl = tab => (S.lang === 'en' ? './index.html' : './indexH.html') + '?lang=' + S.lang + '&page=journeyview&jtab=' + encodeURIComponent(tab || '');
 
   /* ---------------- encouragement ---------------- */
   const CHEERS_HE = ['כל הכבוד שחזרת היום.', 'זה בסדר לא לדעת עדיין.', 'צעד קטן הוא עדיין צעד.', 'אין לוח זמנים אחד נכון למעבר.', 'מותר לנוח גם בתוך תקופה של שינוי.', 'עצם זה שבאת לבדוק, זו כבר התקדמות.'];
@@ -227,13 +230,13 @@
   }
 
   const PAGE_HEAD = {
-    rights: {icon: 'wallet', title: ['What am I entitled to', 'מה מגיע לי']},
-    mytasks: {icon: 'listcheck', title: ['My tasks', 'המשימות שלי']},
+    rights: {icon: 'wallet', title: ['What am I entitled to', 'מגיע לי']},
+    mytasks: {icon: 'listcheck', title: ['Tasks', 'המשימות']},
     practical: {icon: 'briefcase', title: ['Work / studies / money', 'עבודה / לימודים / כסף']},
     money: {icon: 'coins', title: ['Money', 'כסף']}, work: {icon: 'briefcase', title: ['Work & CV', 'עבודה וקורות חיים']},
     studies: {icon: 'compass', title: ['Studies', 'לימודים']}, travel: {icon: 'compass', title: ['Travel', 'טיולים ונסיעות']},
     family: {icon: 'talk', title: ['Relationships & family', 'מערכות יחסים ומשפחה']}, feel: {icon: 'talk', title: ['How I feel', gword('איך אני מרגיש', 'איך אני מרגישה', 'איך ההרגשה שלי')]},
-    guide: {icon: 'book', title: ['Discharge guide', 'מדריך שחרור']},
+    guide: {icon: 'book', title: ['Task list', 'רשימת המשימות']},
     distress: {icon: 'heart', title: ['Human help', 'עזרה אנושית']}, help: {icon: 'person', title: ['Settings', 'הגדרות']},
     onboarding: {icon: 'person', title: ['Getting to know you', 'היכרות קצרה']}, interview: {icon: 'briefcase', title: ['Job interview', 'ראיון עבודה']}
   };
@@ -277,11 +280,12 @@
     withTransition(() => showPageNow(id, push), false);
   }
   function clearNavToast() { try { const t = $('plusToast'); if (t && t.dataset.nav) { t.classList.remove('show'); delete t.dataset.nav; } } catch (_) {} }
-  // the after-discharge list and the discharge guide are one screen now (testers, Dec 2026)
+  // the after-discharge list and the task list are one screen now (testers, Dec 2026)
   const PAGE_REDIRECT = {afterlist: 'guide'};
   let guideListFirst = false;
   function showPageNow(id, push = true) {
     if (PAGE_REDIRECT[id] && PAGES[PAGE_REDIRECT[id]]) { const from = id; id = PAGE_REDIRECT[id]; if (from === 'afterlist') guideListFirst = true; }
+    if (!PAGES[id] && window.MomentumRoutes) { const r = window.MomentumRoutes.resolve(id); if (r === 'home') { goHome(); return; } if (PAGES[r]) id = r; }
     clearNavToast();
     try { if (typeof closeDrawer === 'function') closeDrawer(); } catch (_) {}
     if (typeof sendingUserMessage !== 'undefined' && sendingUserMessage) { toast(tr('Please wait for the reply.', 'נא להמתין לסיום התשובה.')); return; }
@@ -312,7 +316,8 @@
       h('button', {type: 'button', class: 'plus-back', 'aria-label': tr('Back', 'חזרה'), onclick: goBack}, icon('back')));
     try { window.__mpFreshPage = !sameRefresh && push; } catch (_) {} // pages that keep an inner view (a profession) open it fresh on a new visit
     const body = render();
-    try { const fam = familyBar(id); if (fam && body && body.prepend) body.prepend(fam); } catch (_) {}
+    try { const fam = (typeof areaBar === 'function' ? areaBar(id) : null) || familyBar(id); if (fam && body && body.prepend) body.prepend(fam); } catch (_) {}
+    try { const nx = typeof nextBox === 'function' ? nextBox(id) : null; if (nx && body && body.append) body.append(nx); } catch (_) {}
     // one title per screen (brief P2-2): a first heading that repeats the bar title is dropped
     try {
       const norm = x => String(x || '').replace(/[?!.\s]+/g, ' ').trim();
@@ -322,6 +327,7 @@
     if (FOLD_PAGES.includes(id)) foldSections(body, FOLD_TOPIC[id], id);
     if (openFolds.length) [...body.querySelectorAll('details')].forEach(d => { if (openFolds.includes(foldKey(d))) d.open = true; });
     page.append(head, h('div', {class: 'plus-inner'}, body, privacyLine()));
+    try { if (typeof paginate === 'function') paginate(page.querySelector('.plus-inner')); } catch (_) {}
     if (!sameRefresh) termsShown = new Set();
     try { wordsPass(page); } catch (_) {}
     page.hidden = false;
@@ -340,9 +346,8 @@
   // bug #11 (2 Dec 2026): the tab that owns a page, the same from a tap, a deep link or the phone's Back
   const TOOL_PAGES = new Set(['tools', 'apartment', 'bigtrip', 'budgetplan', 'contacts', 'costliving', 'cv', 'deadlines', 'deposit', 'employers', 'entrepreneurship', 'fieldquiz', 'grantplan', 'interviewsim', 'interviewprep', 'lost', 'mentoring', 'milrecog', 'professions', 'psychometric', 'scholarships', 'studypaths', 'total', 'payslip', 'taxcalc', 'calendar', 'summary', 'courses', 'degrees', 'prefwork', 'workerrights', 'volunteering', 'mygroup', 'matches', 'profile', 'letters', 'explainer', 'glossary', 'guide']);
   function navFor(id) {
-    if (id === 'help') return 'help';
-    if (id === 'path' || id === 'moneysplit' || id === 'mytasks') return 'journey';
     if (id === 'onboarding') return currentNav;
+    try { const loc = window.MomentumRoutes && window.MomentumRoutes.areaOf(id); if (loc && loc.area) return loc.area.id; } catch (_) {}
     if (TOOL_PAGES.has(id) || FAMILIES.some(f => f.some(x => x[0] === id))) return 'tools';
     return currentNav === 'tools' ? 'tools' : 'home';
   }
@@ -465,7 +470,7 @@
   /* ===== One family, one place (testers, Dec 2026): related screens share a small switch at the top,
      so each family has a single entry in Tools instead of five overlapping ones. ===== */
   const FAMILIES = [
-    [['matches', 'What fits me', 'מה מתאים לי'], ['total', 'The total', 'הסכום הכולל']],
+    [['matches', 'Benefits that fit me', 'הטבות שמתאימות לי'], ['total', 'The total', 'הפירוט המלא']],
     [['grantplan', 'The grant', 'המענק'], ['deposit', 'The deposit', 'הפיקדון'], ['budgetplan', 'Monthly budget', 'תקציב חודשי']],
     [['payslip', 'The payslip', 'התלוש'], ['taxcalc', 'Income tax', 'מס הכנסה']],
     [['interviewsim', 'Simulator', 'סימולטור'], ['interviewprep', 'Questions and tips', 'שאלות וטיפים']],
@@ -658,9 +663,9 @@
 
   // Order matches the reference: (RTL) top-right, top-left, bottom-right, bottom-left.
   const HOME_BUTTONS = [
-    {id: 'rights', icon: 'wallet', illu: 'wallet', topic: 'money', he: ['מה מגיע לי', '(מענק, פיקדון, נקודות זיכוי)', 'מענק, פיקדון, נקודות זיכוי ועוד, בשפה פשוטה.'], en: ['What I am entitled to', '(grant, deposit, tax points)', 'Grant, deposit, tax points and more, in plain words.']},
+    {id: 'rights', icon: 'wallet', illu: 'wallet', topic: 'money', he: ['מגיע לי', '(מענק, פיקדון, נקודות זיכוי)', 'מענק, פיקדון, נקודות זיכוי ועוד, בשפה פשוטה.'], en: ['What I am entitled to', '(grant, deposit, tax points)', 'Grant, deposit, tax points and more, in plain words.']},
     {id: 'practical', icon: 'briefcase', illu: 'briefcase', topic: 'study', he: ['עבודה / לימודים / כסף', '', 'קורות חיים, לימודים, תקציב, טיול ומשפחה.'], en: ['Work / studies / money', '', 'CV, studies, budget, travel and family.']},
-    {id: 'guide', icon: 'book', illu: 'book', topic: 'guide', he: ['מדריך שחרור', '', 'צעד אחרי צעד: מה לעשות אחרי השחרור.'], en: ['Discharge guide', '', 'Step by step: what to do after discharge.']},
+    {id: 'guide', icon: 'book', illu: 'book', topic: 'guide', he: ['רשימת המשימות', '', 'צעד אחרי צעד: מה לעשות אחרי השחרור.'], en: ['Task list', '', 'Step by step: what to do after discharge.']},
     {id: 'journey', icon: 'map', illu: 'map', topic: 'journey', he: ['המסלול שלי', '', 'לבנות מסלול אישי מדורג עד המטרה: תואר, עבודה, טיול ועוד.'], en: ['My Path', '', 'Build a step-by-step personal route to your goal.']}
   ];
   function homeAction(id) {
@@ -725,7 +730,7 @@
       title = v === 5 ? tr('A great day! Worth riding that energy into one thing that moves you forward.', 'יום מצוין! שווה לרתום את האנרגיה לדבר אחד שמקדם אותך.')
         : tr('A good day. A fine time for one step forward.', 'יום טוב. זמן טוב לצעד אחד קדימה.');
       acts = [PAGES.cv ? action('pen', tr('Work on my CV', 'לעבוד על קורות החיים'), tr('About 10 minutes', 'בערך 10 דקות'), () => showPage('cv')) : null,
-        action('calendar', tr('Plan the week', 'לתכנן את השבוע'), tr('In My Journey', 'במסע שלי'), null, './my-journey.html?lang=' + S.lang),
+        action('calendar', tr('Plan the week', 'לתכנן את השבוע'), tr('In My plan', 'במסע שלי'), null, './my-journey.html?lang=' + S.lang),
         action('wallet', tr('Claim something I am owed', 'לממש משהו שמגיע לי'), null, () => showPage('rights'))];
     }
     return h('div', {class: 'plus-mood-resp', 'aria-live': 'polite'},
@@ -779,7 +784,7 @@
   let homeFaqOpen = false;
   // one way in to strengths (testers, Dec 2026): the strengths profile, with the 12-skill rating beside it
   function strengthsRow() {
-    let n = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); n = a && a.answers ? Object.values(a.answers).filter(x => x && typeof x.rating === 'number').length : 0; } catch (_) {}
+    let n = 0; try { const a = JSON.parse(DS.getItem('momentum-business-skills-v1') || 'null'); n = a && a.answers ? Object.values(a.answers).filter(x => x && typeof x.rating === 'number').length : 0; } catch (_) {}
     const M = window.MomentumProfile, has = !!(M && M.has && M.has());
     const go = () => { if (PAGES.profile && M) showPage('profile'); else location.href = './skills-business.html?lang=' + S.lang; };
     const sub = has ? tr(M.completion().done + ' of 5 parts' + (n ? ' · ' + n + ' skills rated' : ''), M.completion().done + ' מתוך 5 חלקים' + (n ? ' · ' + n + ' כישורים דורגו' : ''))
@@ -811,7 +816,7 @@
     if (!e || !e.grantRate) return null;
     if (e.grant === null) {
       // Below the 12-month threshold entered: do not show a per-month figure that implies a sum is due (matches the calculator).
-      return slimRow('piggy', tr('Grant & deposit', 'מענק ופיקדון'), tr('Usually needs at least 12 months of service — see "What am I entitled to"', 'בדרך כלל דרושים לפחות 12 חודשי שירות — ראו "מה מגיע לי"'), () => showPage('rights'), 'plus-est-row');
+      return slimRow('piggy', tr('Grant & deposit', 'מענק ופיקדון'), tr('Usually needs at least 12 months of service — see "What am I entitled to"', 'בדרך כלל דרושים לפחות 12 חודשי שירות — ראו "מגיע לי"'), () => showPage('rights'), 'plus-est-row');
     }
     const grantTxt = '≈ ' + money(e.grant);
     const depTxt = e.deposit !== null ? '≈ ' + money(e.deposit) : '';
@@ -825,7 +830,7 @@
   let todayOpen = false;
   /* One smart, dismissible nudge on Home, built only from what the user already gave the app. */
   function smartNudge() {
-    let A = {}; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); A = a && a.answers ? a.answers : {}; } catch (_) {}
+    let A = {}; try { const a = JSON.parse(DS.getItem('momentum-business-skills-v1') || 'null'); A = a && a.answers ? a.answers : {}; } catch (_) {}
     const ratedN = Object.values(A).filter(x => x && typeof x.rating === 'number').length;
     const readyLines = Object.values(A).filter(x => x && x.confirmed && x.evidence && Number(x.rating) >= 5).map(x => x.evidence);
     const M = window.MomentumProfile; const profLines = M ? M.cvBullets() : [];
@@ -1019,7 +1024,7 @@
     const dayHi = tr('It\'s ' + dayName + ' — ', he() ? 'יום ' + dayName + ' — ' : '');
     const goalsSet = p && (p.goals.selected || []).length;
     if (!goalsSet && PAGES.guided) add('setgoals', dayHi + tr('you haven\'t told me your goals yet. A minute, and I\'ll tailor everything to you.', 'עדיין לא סיפרת לי מה המטרות שלך. דקה, ואתאים לך הכול אישית.'), 'guided');
-    if (PAGES.afterlist && done.length > 0 && (window.MomentumTodoLeft ? window.MomentumTodoLeft() > 0 : done.length < 12)) add('checklist', dayHi + tr('you still have items left on your after-discharge list.', 'עדיין נשארו לך דברים ברשימה אחרי השחרור.'), 'afterlist');
+    if (PAGES.afterlist && done.length > 0 && (window.MomentumTodoLeft ? window.MomentumTodoLeft() > 0 : done.length < 12)) add('checklist', dayHi + tr('you still have items left on your after-discharge list.', 'עדיין נשארו לך דברים ברשימת המשימות.'), 'afterlist');
     if (goalsSet && (p.goals.selected || []).includes('job') && PAGES.cv) { let hasCv = false; try { const j = window.MomentumJourney && window.MomentumJourney.read(); hasCv = j && j.cvs && j.cvs.length > 0; } catch (_) {} if (!hasCv) add('cv', dayHi + tr('you want work but haven\'t started a CV yet — let\'s build one.', 'רצית עבודה אבל עדיין לא התחלת קורות חיים — נבנה יחד.'), 'cv'); }
     if (!cands.length) return null;
     // most relevant first; skip one dismissed today
@@ -1157,7 +1162,7 @@
     const ts = window.MomentumTodoStats ? window.MomentumTodoStats() : {done: (P.afterChecks || []).length, total: 12};
     const done = ts.done, totalN = ts.total || 12;
     if (PAGES.afterlist) parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('afterlist')},
-      h('small', {}, tr('Rights you\'ve handled', 'זכויות שטיפלת בהן')),
+      h('small', {}, tr('Rights you\'ve handled', 'משימות שבוצעו')),
       h('strong', {}, done + ' / ' + totalN),
       h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: '--p:' + ((Math.round(done / totalN * 100)) / 100)}))));
     // matched benefits the person has handled (from "What fits me")
@@ -1195,7 +1200,7 @@
     // markup never peeks during the splash fade. rAF ensures a paint first.
     try { requestAnimationFrame(() => { try { if (window.__mpReveal) window.__mpReveal(); } catch (_) {} }); } catch (_) { try { if (window.__mpReveal) window.__mpReveal(); } catch (e) {} }
   }
-  /* "My tasks" — the steps of the personal plan, right on the home screen: tick them off, open each,
+  /* "Tasks" — the steps of the personal plan, right on the home screen: tick them off, open each,
      or go back to the whole plan. Ticking never rebuilds the card (no jumping). */
   function myTasksCard() {
     const T = Array.isArray(P.planTasks) ? P.planTasks : [];
@@ -1215,8 +1220,8 @@
       return li;
     }));
     paintCount();
-    mtCard = h('section', {class: 'plus-card mt-card' + (T.every(t => t.done) ? ' all-done' : ''), 'aria-label': tr('My tasks', 'המשימות שלי')},
-      h('div', {class: 'mt-head'}, h('h2', {}, tr('My tasks', 'המשימות שלי')), countEl),
+    mtCard = h('section', {class: 'plus-card mt-card' + (T.every(t => t.done) ? ' all-done' : ''), 'aria-label': tr('Tasks', 'המשימות')},
+      h('div', {class: 'mt-head'}, h('h2', {}, tr('Tasks', 'המשימות')), countEl),
       h('div', {class: 'mt-bar', 'aria-hidden': 'true'}, barEl),
       list,
       h('div', {class: 'mt-foot'},
@@ -1224,14 +1229,14 @@
         btn(tr('Build a new plan', 'לבנות תוכנית חדשה'), () => { try { delete P.guided; store(); } catch (_) {} showPage('guided'); }, 'plus-link')));
     return mtCard;
   }
-  // "My tasks" on Home is one row in the shortcuts list (like "Build my CV"); the list itself has its own screen
+  // "Tasks" on Home is one row in the shortcuts list (like "Build my CV"); the list itself has its own screen
   function myTasksRow() {
     const T = Array.isArray(P.planTasks) ? P.planTasks : [];
     if (!T.length) return null;
     const d = T.filter(t => t.done).length, all = d === T.length, nextT = T.find(t => !t.done);
     const sub = all ? tr('All ' + T.length + ' done', 'כל ה-' + T.length + ' בוצעו')
       : tr(d + ' of ' + T.length + ' done · next: ', d + ' מתוך ' + T.length + ' בוצעו · הבא: ') + nextT.title;
-    return slimRow('checklist', tr('My tasks', 'המשימות שלי'), sub, () => showPage('mytasks'), 'plus-tasks-row');
+    return slimRow('checklist', tr('Tasks', 'המשימות'), sub, () => showPage('mytasks'), 'plus-tasks-row');
   }
   // the small legal line under every screen follows the app's language
   function syncLegal() { try { document.querySelectorAll('body > p > a[href^="./legal.html"]').forEach(a => { a.href = './legal.html' + (he() ? '' : '?lang=en'); a.textContent = tr('Privacy Policy · Terms · Accessibility', 'מדיניות פרטיות · תנאי שימוש · נגישות'); a.lang = he() ? 'he' : 'en'; a.parentElement.dir = he() ? 'rtl' : 'ltr'; }); } catch (_) {} }
@@ -1244,7 +1249,7 @@
     return h('section', {class: 'plus-card plus-plan-ready', 'aria-labelledby': 'planReadyH'},
       h('div', {class: 'plus-plan-ready-top'}, h('h2', {id: 'planReadyH'}, tr('Your plan is ready', 'התוכנית שלך מוכנה')),
         h('button', {type: 'button', class: 'plus-mood-close', 'aria-label': tr('Close', 'סגירה'), onclick: close}, '✕')),
-      h('p', {}, tr('Built from your answers, the first steps are in My tasks. Everything stays on this phone.', 'נבנתה מהתשובות שלך, והצעדים הראשונים כבר ב"המשימות שלי". הכול נשמר רק בטלפון הזה.')),
+      h('p', {}, tr('Built from your answers, the first steps are in Tasks. Everything stays on this phone.', 'נבנתה מהתשובות שלך, והצעדים הראשונים כבר ב"המשימות". הכול נשמר רק בטלפון הזה.')),
       h('div', {class: 'plus-row'},
         btn(tr('To my tasks', 'למשימות שלי'), () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} showPage('mytasks'); }, 'plus-btn primary'),
         // the same offer already sits under the name until the guidance is done — not twice on one screen
@@ -1272,72 +1277,16 @@
     plusHome.replaceChildren();
     plusHome.dir = he() ? 'rtl' : 'ltr';
     $('plusLegacySummary').textContent = tr('More options', 'אפשרויות נוספות');
+    // a calm Home in a fixed order (declutter brief §3): hello + one line, the three next steps,
+    // one status line, the mood, one notice at most, and "not OK" — everything else lives in the areas
     put(plusHome,
-      h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
-      h('p', {class: 'plus-hello-line'}, stageLine(),
-        PAGES.onboarding ? h('button', {type: 'button', class: 'plus-link plus-edit-details', onclick: () => showPage('onboarding')}, tr('Edit my details', 'עריכת הפרטים')) : null),
-      h('div', {class: 'plus-hello-actions'}, finishFitButton(),
-        h('button', {type: 'button', class: 'plus-explain-home', onclick: () => Guide.startFull()}, icon('compass', 'plus-explain-ico'), h('span', {}, tr('Explain the app', 'הסבר על האפליקציה')))),
-      // the time-sensitive tip comes first (brief P2-15), then the rest of the day
-      personalTip(),
-      planReadyCard(),
-      goalNudge(),
-      nextDeadlineChip(),
-      h('p', {class: 'plus-hello-sub'}, tr('How are you feeling today?', 'איך ההרגשה היום?')),
-      moodRow(),
-      dashboardCard()
+      h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + String(P.name).trim().split(/\s+/)[0] : '')),
+      h('p', {class: 'plus-hello-line'}, stageLine()),
+      nextStepsCard(),
+      statusLine(),
+      homeMood(),
+      homeAlert()
     );
-    const grid = h('div', {class: 'plus-home-grid'});
-    HOME_BUTTONS.forEach(b => {
-      const [title, detail, why] = he() ? b.he : b.en;
-      grid.append(h('button', {type: 'button', class: 'plus-home-btn', 'data-home': b.id, title: why, onclick: () => homeAction(b.id)},
-        illu(b.illu, 52, 'plus-home-illu', b.icon), h('strong', {}, title, detail ? h('span', {class: 'plus-home-detail'}, detail) : null), h('span', {class: 'plus-sr'}, why)));
-    });
-    plusHome.append(grid);
-    if (!P.infoOnly) plusHome.append(h('button', {type: 'button', class: 'plus-chat-entry', onclick: () => goChat()}, h('span', {}, tr('Talk with the Companion', 'לדבר עם המלווה')), icon('chat')));
-    // the walk-through button now sits next to the name at the top of Home (also in the Personal tab)
-    // Calm home (progressive disclosure): one "today" item, one short shortcut list, everything else folded.
-    put(plusHome, todayRow());
-    { const nd = smartNudge() || loneHesderNudge(); if (nd) plusHome.append(nd); } // lone-hesder: after the cards above
-    // the dashboard already shows the money total when there's an estimate — the row stays only as the "enter your months" prompt
-    const dashMoney = (() => { try { const e = profileEstimate(); return !!(e && (e.grant || e.deposit)); } catch (_) { return false; } })();
-    const est = (P.hidden.includes('home:estimate') || dashMoney) ? null : estimateRow();
-    const slim = slimRow;
-    const shortcuts = h('div', {class: 'plus-slim-list', role: 'list'},
-      myTasksRow(),
-      est ? est : null,
-      /* the after-discharge list lives in the dashboard tile above — no second row */
-      ...personalRows(),
-      strengthsRow(),
-      /* CV and interview practice live in Tools and in "For you now" — not twice on Home (testers, Dec 2026) */
-      // encrypted backup: offer it once there is something worth keeping
-      (() => { try { const V = window.TCVault; if (!V || !PAGES.backup || V.status().on) return null; const p = window.TCProfile && window.TCProfile.get(); const has = p && ((p.goals.selected || []).length || p.me.name || p.service.status); if (!has) return null;
-        return slim('checklist', tr('Back up your information', 'לגבות את המידע שלך'), tr('Encrypted with your password — a new phone gets it all back', 'מוצפן בסיסמה שלך — טלפון חדש מקבל הכול בחזרה'), () => showPage('backup'), 'plus-backup-row'); } catch (_) { return null; } })(),
-      PAGES.tools ? slim('checklist', tr('Tools', 'כלים'), tr('Dates, deposit, phone numbers, scholarships', 'מועדים, פיקדון, טלפונים, מלגות'), () => showPage('tools'), 'plus-tools-row') : null);
-    plusHome.append(shortcuts);
-    const faq = quickChips();
-    if (faq) plusHome.append(h('details', {class: 'plus-home-more', open: homeFaqOpen || undefined, ontoggle: e => { homeFaqOpen = e.currentTarget.open; }}, h('summary', {}, h('span', {}, tr('Common questions', 'שאלות נפוצות')), h('span', {class: 'plus-right-chev', 'aria-hidden': 'true'})), faq));
-    const vaultRowShown = !!plusHome.querySelector('.plus-backup-row');
-    const one = (vaultRowShown ? null : backupCard()) || recommendationCard();
-    if (one) plusHome.append(h('div', {class: 'plus-cards'}, one));
-    // onboarding-signup (E5): a calm card to start / resume the sign-up questionnaire.
-    try {
-      if (window.TCProfile && window.TCOnboardingLogic && window.TCOnboardingCopy) {
-        const op = window.TCProfile.get().onboarding, oc = ((!he() && window.TCOnboardingCopyEn) ? window.TCOnboardingCopyEn : window.TCOnboardingCopy).home;
-        let card = null;
-        if (op.status === 'later') card = [oc.later.text, oc.later.btn];
-        else if (op.status === 'in_progress') {
-          // only the questions really still open (answered and skipped ones don't count); none left → it is done
-          let left = typeof window.TCOnboardingLeft === 'function' ? window.TCOnboardingLeft() : null;
-          if (left == null) left = window.TCOnboardingLogic.visibleQuestions(window.TCProfile.get()).length;
-          if (left === 0) { try { window.TCProfile.patch({'onboarding.status': 'done'}); } catch (_) {} }
-          else card = [left === 1 ? tr('One question left. Continue?', 'נשארה לך שאלה אחת. להמשיך?') : oc.inProgress.text.replace('{N}', left), oc.inProgress.btn];
-        }
-        if (card) plusHome.append(h('div', {class: 'plus-cards'}, h('div', {class: 'plus-card plus-rec'}, h('p', {}, card[0]), btn(card[1], () => showPage('onboarding'), 'plus-btn primary'))));
-      }
-      // onboarding-signup (E5): pre-discharge / keva cards.
-      if (window.TCHomeCards) window.TCHomeCards({h, btn, showPage, icon}).forEach(c => plusHome.append(c));
-    } catch (_) {}
     plusHome.append(distressBtn(), privacyLine());
     try { wordsFresh(plusHome); } catch (_) {}
     maybeAutoTour();
@@ -1459,7 +1408,7 @@
 
   /* -------- what's new -------- */
   const WHATS_NEW_HE = ['מסך בית חדש עם 4 כפתורים וסרגל ניווט תחתון', 'עמודי זכויות, כסף, לימודים, עבודה, טיולים ומשפחה, עם חיפוש', gword('כפתור "אני לא מרגיש בסדר" ועזרה אנושית', 'כפתור "אני לא מרגישה בסדר" ועזרה אנושית', 'כפתור "לא מרגישים בסדר" ועזרה אנושית'), 'צעד קטן להיום, מעקב מצב רוח ורצף ימים', 'שמירה מהשיחה למסע, סיכום שיחה וחיפוש בשיחות', 'מצב כהה, גודל טקסט ומצב "מידע בלבד"'];
-  const WHATS_NEW_EN = ['New home screen with 4 buttons and a bottom navigation bar', 'Rights, money, studies, work, travel and family pages, with search', '"I\'m not feeling okay" button and human help', 'Small step for today, mood check and day streak', 'Save from chat to My Journey, chat summary and chat search', 'Dark mode, text size and information-only mode'];
+  const WHATS_NEW_EN = ['New home screen with 4 buttons and a bottom navigation bar', 'Rights, money, studies, work, travel and family pages, with search', '"I\'m not feeling okay" button and human help', 'Small step for today, mood check and day streak', 'Save from chat to My plan, chat summary and chat search', 'Dark mode, text size and information-only mode'];
   function whatsNewList() { return h('ul', {class: 'plus-list'}, (he() ? WHATS_NEW_HE : WHATS_NEW_EN).map(x => h('li', {}, x))); }
   function whatsNewCard() {
     if (P.seenVersion === VERSION) return null;
@@ -1554,7 +1503,7 @@
     if (c.warning) box.append(h('p', {class: 'plus-warning', role: 'note'}, icon('warn', 'plus-inline-ico'), ' ' + c.warning));
     // 6. save as a step
     const row = h('div', {class: 'plus-row rc-actions'});
-    row.append(btn(tr('Save as a step in My Journey', 'לשמור כצעד במסע שלי'), () => saveAction(tr('Check: ', 'לבדוק: ') + c.title, (officialUrl ? officialUrl + '\n' : '') + c.lines.join('\n')), 'plus-btn primary'));
+    row.append(btn(tr('Save as a step in My plan', 'לשמור כצעד במסע שלי'), () => saveAction(tr('Check: ', 'לבדוק: ') + c.title, (officialUrl ? officialUrl + '\n' : '') + c.lines.join('\n')), 'plus-btn primary'));
     const ask = askButton('rights', tr('Explain "' + c.title + '" and what I should check.', 'אפשר הסבר על ' + c.title + ' ומה כדאי לי לבדוק?')); if (ask) row.append(ask);
     row.append(notRelevantButton('right:' + c.id, c.title));
     box.append(row);
@@ -1601,14 +1550,14 @@
     let pp = null; try { pp = window.TCProfile && window.TCProfile.get(); } catch (_) {}
     const loc = pp && pp.home && (pp.home.livesElsewhere ? pp.home.actualLocality : pp.home.locality) || '';
     const box = h('section', {class: 'plus-card bn-personal'},
-      h('h2', {class: 'bn-personal-h'}, '' + (loc && he() ? 'מותאם בשבילך ב' + loc : tr('Matched to you', 'מותאם בשבילך'))));
+      h('h2', {class: 'bn-personal-h'}, '' + (loc && he() ? 'בשבילך ב' + loc : tr('Matched to you', 'בשבילך'))));
     top.forEach(x => {
       const e = x.item;
       box.append(h('button', {type: 'button', class: 'plus-kit plus-kit-wide bn-hit', onclick: () => { if (e.tool && PAGES[e.tool]) showPage(e.tool); else if (e.source && e.source.url) window.open(e.source.url, '_blank', 'noopener'); else if (PAGES.matches) showPage('matches'); }},
         h('b', {}, L(e.title)), h('small', {}, L(x.reason || e.reason || e.desc))));
     });
     const more = (r.fits.length - top.length) + (r.check ? r.check.length : 0);
-    if (PAGES.matches) box.append(h('button', {type: 'button', class: 'plus-link bn-seeall', onclick: () => showPage('matches')}, more > 0 ? tr('See all ' + (r.fits.length + (r.check ? r.check.length : 0)) + ' that fit you ›', 'לכל ' + (r.fits.length + (r.check ? r.check.length : 0)) + ' ההתאמות שלך ‹') : tr('See everything that fits me ›', 'לכל מה שמתאים לי ‹')));
+    if (PAGES.matches) box.append(h('button', {type: 'button', class: 'plus-link bn-seeall', onclick: () => showPage('matches')}, more > 0 ? tr('All ' + r.fits.length + ' benefits that fit you ›', 'לכל ' + r.fits.length + ' ההטבות שמתאימות לך ‹') : tr('See everything that fits me ›', 'לכל מה שמתאים לי ‹')));
     return box;
   }
 
@@ -1643,7 +1592,7 @@
   }
 
   const PAGES = {
-    /* ----- My tasks: the steps from the personal plan, ticked off here ----- */
+    /* ----- Tasks: the steps from the personal plan, ticked off here ----- */
     mytasks() {
       const wrap = h('div');
       const card = myTasksCard();
@@ -1692,7 +1641,7 @@
       put(wrap, h('p', {class: 'plus-muted'}, tr('This app does not contact anyone and is not monitored.', 'האפליקציה לא פונה לאף אחד ואינה מנוטרת.')));
       return wrap;
     },
-    /* ----- Discharge guide: comprehensive checklist with progress ----- */
+    /* ----- Task list: comprehensive checklist with progress ----- */
     guide() {
       if (!P.guideChecks) P.guideChecks = [];
       const isChecked = id => P.guideChecks.includes(id);
@@ -1788,20 +1737,28 @@
       // what to do when an important item's time has passed and it is still open
       const LATE = {w2b: ['Grant not in your account after 60 days? Contact the Division for Discharged Soldiers and Reserves: *5266 (also WhatsApp).', 'המענק לא נכנס אחרי 60 יום? פונים לאגף לחיילים משוחררים ומילואים: ‎*5266 (גם בוואטסאפ).'],
         m6a: ['Something missing or unclear? Contact the Division (*5266). For deposit or service-record appeals: the Shaar LaAtid unit, WhatsApp 03-7374789.', 'משהו חסר או לא ברור? פונים לאגף (‎*5266). לערעור על פיקדון או על נתוני השירות: מנהלת שער לעתיד, וואטסאפ 03-7374789.']};
-      // Progress bar
+      // one list (declutter brief D2/D3): a week-by-week step that is the same task as a row of the personal list shows once, there
+      try {
+        const C = window.TCTaskCanon, mine = new Set((window.MomentumTodoItems ? window.MomentumTodoItems() : []).map(t => C ? C.canon('after', t.id) : t.id));
+        if (C && mine.size) STEPS.forEach(s => { s.tasks = s.tasks.filter(t => !mine.has(C.canon('guide', t.id))); });
+        for (let i = STEPS.length - 1; i >= 0; i--) if (!STEPS[i].tasks.length) STEPS.splice(i, 1);
+      } catch (_) {}
+      // Progress bar: the whole list, the same numbers as Home
       const allTasks = STEPS.flatMap(s => s.tasks.map(t => t.id));
-      const done = allTasks.filter(id => isChecked(id)).length;
-      const pct = allTasks.length ? Math.round(done / allTasks.length * 100) : 0;
+      const stt = (typeof taskStats === 'function') ? taskStats() : null;
+      const done = stt ? stt.done : allTasks.filter(id => isChecked(id)).length;
+      const totalAll = stt ? stt.total : allTasks.length;
+      const pct = totalAll ? Math.round(done / totalAll * 100) : 0;
       const bar = h('div', {class: 'plus-card', style: 'padding:14px 16px'},
         h('div', {style: 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px'},
           h('strong', {}, tr('Your progress', 'ההתקדמות שלך')),
-          h('span', {dir: 'ltr', style: 'font-size:14px;color:var(--text-3);unicode-bidi:isolate'}, done + ' / ' + allTasks.length)),
+          h('span', {dir: 'ltr', style: 'font-size:14px;color:var(--text-3);unicode-bidi:isolate'}, done + ' / ' + totalAll)),
         h('div', {style: 'height:8px;border-radius:4px;background:var(--border);overflow:hidden'},
           h('div', {style: 'height:100%;border-radius:4px;background:var(--plus-accent,#3FB37F);width:' + pct + '%;transition:width .3s'})));
       const whereNow = sinceDays === null ? h('p', {class: 'plus-muted'}, tr('Add your discharge date in "My dates" and the guide will show what is relevant now.', 'אפשר להוסיף את תאריך השחרור ב"המועדים שלי", והמדריך יראה מה רלוונטי עכשיו.'))
         : sinceDays < 0 ? h('p', {class: 'plus-soft plus-pill'}, tr('Before discharge — this is what comes next.', 'לפני השחרור — זה מה שמחכה בהמשך.'))
         : h('p', {class: 'plus-soft plus-pill'}, (sinceDays > 60 && monthsSinceDischarge() != null ? tr(monthsSinceDischarge() + ' months since discharge. ', 'עברו ' + monthsSinceDischarge() + ' חודשים מהשחרור. ') : tr(sinceDays + ' days since discharge. ', 'עברו ' + sinceDays + ' ימים מהשחרור. ')) + (nowStep ? tr('Relevant now: ', 'רלוונטי עכשיו: ') + (he() ? nowStep.he[0] : nowStep.en[0]) : tr('The first year is behind you — the open items are still worth closing.', 'השנה הראשונה מאחוריך — כדאי עדיין לסגור את מה שפתוח.')));
-      put(wrap, h('h1', {class: 'plus-title'}, tr('Discharge guide', 'מדריך שחרור')), whereNow,
+      put(wrap, h('h1', {class: 'plus-title'}, tr('The task list', 'רשימת המשימות')), whereNow,
         h('p', {class: 'plus-soft plus-pill'}, tr('Everything you need after discharge: your personal list with dates first, then the guide step by step. Tick what you have done.', 'כל מה שצריך אחרי השחרור: קודם הרשימה האישית שלך עם המועדים, ואחר כך המדריך צעד אחרי צעד. אפשר לסמן וי על מה שכבר עשית.')));
       // the personal after-discharge list (with each item's own date) lives here, at the top — one place, not two (testers, Dec 2026)
       try {
@@ -1809,14 +1766,14 @@
           const listBody = PAGES.afterlist();
           const fold = h('details', {class: 'plus-card plus-right-fold guide-mylist', id: 'guideMyList', open: (guideListFirst || P.guideListOpen !== false) || undefined, ontoggle: e => { P.guideListOpen = e.currentTarget.open; store(); }},
             h('summary', {class: 'plus-right-sum'}, illu('checklist', 44, 'plus-right-illu'),
-              h('span', {class: 'plus-right-head'}, h('strong', {}, tr('My personal list', 'הרשימה האישית שלי')), h('small', {style: 'display:block;margin-top:2px;color:var(--text-3);font-size:13px'}, tr('What to arrange, with your own dates', 'מה לסדר, עם המועדים שלך'))),
+              h('span', {class: 'plus-right-head'}, h('strong', {}, tr('What to arrange, by your dates', 'מה לסדר, לפי התאריכים שלך')), h('small', {style: 'display:block;margin-top:2px;color:var(--text-3);font-size:13px'}, tr('What to arrange, with your own dates', 'מה לסדר, עם המועדים שלך'))),
               icon('chevron', 'plus-right-chev')),
             h('div', {class: 'plus-right-body'}, listBody));
           wrap.append(fold);
           if (guideListFirst) { guideListFirst = false; requestAnimationFrame(() => { try { fold.scrollIntoView({block: 'start'}); } catch (_) {} }); }
         }
       } catch (e) { console.warn('guide list', e); }
-      put(wrap, h('h2', {class: 'plus-group-title'}, tr('The guide, step by step', 'המדריך, צעד אחרי צעד')), bar);
+      put(wrap, bar, STEPS.length ? h('h2', {class: 'plus-group-title'}, tr('More, week by week', 'עוד, שבוע אחרי שבוע')) : null);
       STEPS.forEach((s, si) => {
         const stepTitle = he() ? s.he[0] : s.en[0];
         const stepDesc = he() ? s.he[1] : s.en[1];
@@ -1864,7 +1821,11 @@
     /* ----- Rights & benefits ----- */
     rights() {
       const wrap = h('div');
-      put(wrap, h('h1', {class: 'plus-title plus-sr'}, tr('What am I entitled to?', 'מה מגיע לי?')), rightsSummary(), hebrewNote(),
+      // the four money cards live in one place, "My money" (declutter brief D1): here, one line that leads there
+      const moneyLink = (() => { const e = profileEstimate(), sum = e ? (e.grant || 0) + (e.deposit || 0) : 0;
+        return h('div', {class: 'plus-card plus-rec'}, h('p', {}, sum ? tr('Grant + deposit ≈ ' + money(sum) + '. The amounts, tax points and preferred work, with the calculator, are in "My money".', 'מענק + פיקדון ≈ ' + money(sum) + '. הסכומים, נקודות הזיכוי והעבודה המועדפת, עם המחשבון, נמצאים ב"הכסף שלי".') : tr('The amounts and the calculator are in "My money".', 'הסכומים והמחשבון נמצאים ב"הכסף שלי".')),
+          btn(tr('To my money', 'להכסף שלי'), () => showPage('money'), 'plus-btn primary')); })();
+      put(wrap, h('h1', {class: 'plus-title plus-sr'}, tr('My rights', 'הזכויות שלי')), moneyLink, hebrewNote(),
         personalBenefits(),
         PAGES.guided ? h('button', {type: 'button', class: 'plus-link bn-guided-link', onclick: () => showPage('guided')}, tr('Not sure where to start? Answer a few questions ›', gword('לא בטוח מאיפה להתחיל? ענה על כמה שאלות ‹', 'לא בטוחה מאיפה להתחיל? עני על כמה שאלות ‹', 'לא בטוחים מאיפה להתחיל? כמה שאלות קצרות ‹'))) : null,
         grantVsDeposit());
@@ -1889,7 +1850,7 @@
         ['money', 'coins', tr('Money', 'כסף'), tr('Grant, deposit, tax points, budget', 'מענק, פיקדון, נקודות זיכוי, תקציב')],
         ['work', 'briefcase', tr('Work & CV', 'עבודה וקורות חיים'), tr('Preferred work, CV, interviews', 'עבודה מועדפת, קורות חיים, ראיונות')],
         ['studies', 'cap', tr('Studies', 'לימודים'), tr('Mimadim, mechina, bagrut, scholarships', 'ממדים, מכינה, בגרויות, מלגות')],
-        ['skills', 'award', tr('My strengths', 'החוזקות שלי'), tr('Strengths profile and 12 skills from service', 'פרופיל חוזקות ו-12 כישורים מהשירות')],
+        ['skills', 'award', tr('My strengths', 'החוזקות שלי'), tr('Your strengths, and the strengths questionnaire', 'החוזקות שלך, ושאלון החוזקות')],
         ['travel', 'map', tr('Travel', 'טיולים ונסיעות'), tr('Budget, insurance, funding', 'תקציב, ביטוח, מימון')],
         ['family', 'house', tr('Relationships & family', 'מערכות יחסים ומשפחה'), tr('Coming back home', 'החזרה הביתה')],
         ['feel', 'talk', tr('Emotional support', 'תמיכה רגשית'), tr('Talk or find human help', 'לדבר או למצוא עזרה אנושית')]
@@ -1928,8 +1889,8 @@
       const pw = KB.rightsCards().find(c => c.id === 'preferred_work_grant');
       const kit = (ill, title, sub, id) => PAGES[id] ? h('button', {type: 'button', class: 'plus-kit', onclick: () => showPage(id)}, illu(ill, 46), h('b', {}, title), h('small', {}, sub)) : null;
       const wrap = h('div', {}, h('h1', {class: 'plus-title'}, tr('Work & CV', 'עבודה וקורות חיים')),
-        h('div', {class: 'plus-kits'}, kit('pen', tr('Build my CV', 'בנה קורות חיים'), tr('Guided + clean PDF', 'מודרך + PDF נקי'), 'cv'), kit('talk', tr('Interview simulator', 'סימולטור ראיון'), tr('Practice with feedback', 'תרגול עם משוב'), 'interviewsim'),
-          h('a', {class: 'plus-kit plus-kit-wide', href: './skills-business.html?lang=' + S.lang}, illu('award', 46), h('b', {}, tr('Strengths from your service', 'החוזקות מהשירות')), h('small', {}, tr('Rate 12 skills, get CV lines and interview strengths', 'מדרגים 12 כישורים, מקבלים שורות לקורות החיים וחוזקות לראיון')))),
+        h('div', {class: 'plus-kits'}, kit('pen', tr('Build my CV', 'לבנות קורות חיים'), tr('Guided + clean PDF', 'מודרך + PDF נקי'), 'cv'), kit('talk', tr('Interview simulator', 'סימולטור ראיון'), tr('Practice with feedback', 'תרגול עם משוב'), 'interviewsim'),
+          h('a', {class: 'plus-kit plus-kit-wide', href: (S.lang === 'en' ? './index.html' : './indexH.html') + '?page=skillsview', onclick: e => { if (PAGES.skillsview) { e.preventDefault(); showPage('skillsview'); } }}, illu('award', 46), h('b', {}, tr('My strengths: the questionnaire', 'החוזקות שלי: השאלון')), h('small', {}, tr('Rate 12 skills, get CV lines and interview strengths', 'מדרגים 12 כישורים, מקבלים שורות לקורות החיים וחוזקות לראיון')))),
         profileBox('work'), hebrewNote(), disclaimer());
       // personal preferred-work window: 6 months of work must be completed within 24 months of discharge
       (function pwWindow() {
@@ -1955,9 +1916,7 @@
       put(wrap, interviewSection());
       put(wrap, section(tr('Free counseling', 'ייעוץ חינם'), h('p', {}, W ? W.counseling : '')));
       put(wrap, h('div', {class: 'plus-row'}, askButton('cv', tr('Help me build my CV from my real experience.', 'תעזור לי לבנות קורות חיים מהניסיון האמיתי שלי.')),
-        PAGES.cv ? btn(tr('Build my CV', 'בנה קורות חיים'), () => showPage('cv'), 'plus-btn primary') : null,
-        PAGES.interviewsim ? btn(tr('Interview simulator', 'סימולטור ראיון'), () => showPage('interviewsim'), 'plus-btn primary') : null,
-        h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + S.lang}, tr('12-skill assessment', 'שאלון 12 הכישורים')),
+        /* the CV, the simulator and the strengths questionnaire are the cards at the top: one button per place (declutter brief D16) */
         h('a', {class: 'plus-btn', href: journeyUrl('cvs')}, tr('My CV drafts', 'טיוטות קורות החיים שלי'))));
       return wrap;
     },
@@ -2208,7 +2167,7 @@
           h('p', {class: 'plus-wiz-sub'}, tr('Tap only what applies to you — you can skip it.', 'מסמנים רק מה שנכון לגביך — אפשר גם לדלג.')), nav()];
       }
       return [h('h1', {class: 'plus-wiz-title'}, tr('What would help you most right now?', 'מה הכי יעזור לך עכשיו?')), h('p', {class: 'plus-wiz-sub'}, tr('Pick one — the home screen will start with it. You can change it anytime.', 'בוחרים נושא אחד — מסך הבית יתחיל ממנו. אפשר לשנות מתי שרוצים.')),
-        h('div', {class: 'plus-wiz-grid'}, choice('pressing', 'money', tr('Money', 'כסף'), 'piggy'), choice('pressing', 'rights', tr('My rights', 'מה מגיע לי'), 'wallet'),
+        h('div', {class: 'plus-wiz-grid'}, choice('pressing', 'money', tr('Money', 'כסף'), 'piggy'), choice('pressing', 'rights', tr('My rights', 'מגיע לי'), 'wallet'),
           choice('pressing', 'work', tr('Work', 'עבודה'), 'briefcase'), choice('pressing', 'studies', tr('Studies', 'לימודים'), 'cap'),
           choice('pressing', 'feelings', tr('How I feel', gword(gword('איך אני מרגיש', 'איך אני מרגישה', 'איך ההרגשה שלי'),'איך אני מרגישה','איך אני מרגיש/ה')), 'heart'), choice('pressing', 'unsure', tr('Not sure yet', gword('עוד לא יודע','עוד לא יודעת','עוד לא יודע/ת')), 'compass')),
         nav(tr('Done, let\'s go', 'סיימתי, יאללה'))];
@@ -2277,7 +2236,7 @@
     // Privacy (short)
     put(wrap, section(tr('Privacy in short', 'פרטיות בקצרה'), list(he()
       ? ['הכול נשמר רק בדפדפן במכשיר הזה.', ...(window.MomentumStats && window.MomentumStats.enabled() ? ['ספירה אנונימית של שימוש נשלחת רק אם הסכמת, בלי שם, תוכן או מזהה.'] : []), 'הודעות נשלחות ל-AI חיצוני רק אחרי שאישרת, ואפשר לבטל בכל רגע.', 'פרטי המסע נשלחים ל-AI רק אם הפעלת זאת בהגדרות המסע.', 'אפשר לייצא, לגבות או למחוק הכול.']
-      : ['Everything is saved only in this browser on this device.', ...(window.MomentumStats && window.MomentumStats.enabled() ? ['Anonymous usage counts are sent only if you agreed, with no name, content or identifier.'] : []), 'Messages go to an external AI only after you approve, and you can withdraw anytime.', 'Journey details are shared with the AI only if you turn that on in My Journey.', 'You can export, back up or delete everything.']),
+      : ['Everything is saved only in this browser on this device.', ...(window.MomentumStats && window.MomentumStats.enabled() ? ['Anonymous usage counts are sent only if you agreed, with no name, content or identifier.'] : []), 'Messages go to an external AI only after you approve, and you can withdraw anytime.', 'Journey details are shared with the AI only if you turn that on in My plan.', 'You can export, back up or delete everything.']),
       h('div', {class: 'plus-row'}, window.MomentumAIConsent ? btn(tr('Manage AI consent', 'ניהול הסכמה ל-AI'), () => window.MomentumAIConsent.settings(S.lang), 'plus-btn') : null,
         window.MomentumStats && window.MomentumStats.enabled() ? btn(tr('Anonymous counting', 'ספירה אנונימית'), () => window.MomentumStats.settings(), 'plus-btn') : null,
         h('a', {class: 'plus-btn', href: journeyUrl('privacy')}, tr('Journey sharing & backup', 'שיתוף וגיבוי המסע')))));
@@ -2303,7 +2262,7 @@
       h('div', {class: 'plus-row'}, btn(tr('Quick exit', 'יציאה מהירה'), quickExit, 'plus-btn'))));
     // Start over — a single, honest, complete wipe (device only)
     put(wrap, section(tr('Delete all my information', 'מחיקת כל המידע שלי'),
-      h('p', {class: 'plus-muted'}, tr('Deletes everything saved on this device — your name, details, estimate, CV, strengths profile, skills, the discharge-guide checklist and all conversations. Cannot be undone. Use it if you are handing the device to someone else or want a clean start.', 'מוחק את כל מה ששמור במכשיר — השם, הפרטים, ההערכה, קורות החיים, פרופיל החוזקות, המיומנויות, הסימונים במדריך השחרור וכל השיחות. אי אפשר לבטל. השתמשו בזה אם מעבירים את המכשיר למישהו אחר או רוצים להתחיל נקי.')),
+      h('p', {class: 'plus-muted'}, tr('Deletes everything saved on this device — your name, details, estimate, CV, strengths profile, skills, the discharge-guide checklist and all conversations. Cannot be undone. Use it if you are handing the device to someone else or want a clean start.', 'מוחק את כל מה ששמור במכשיר — השם, הפרטים, ההערכה, קורות החיים, פרופיל החוזקות, המיומנויות, הסימונים ברשימת המשימות וכל השיחות. אי אפשר לבטל. השתמשו בזה אם מעבירים את המכשיר למישהו אחר או רוצים להתחיל נקי.')),
       btn(tr('Delete everything and start over', 'למחוק הכול ולהתחיל מחדש'), eraseEverything, 'plus-btn danger')));
     return wrap;
   }
@@ -2421,18 +2380,19 @@
     });
     document.body.prepend(skip);
   }
+  // five areas (declutter brief §2): Home · What I get · My plan · Work & study · Life & help. "Me" sits in the header, the chat floats.
   const NAV = [
     ['home', 'home', () => goHome()],
-    ['chat', 'chat', () => P.infoOnly ? showPage('rights') : goChat()],
-    ['journey', 'map', () => { if (window.MomentumPath && PAGES.path) { showPage('path'); setNav('journey'); } else { location.href = journeyUrl('overview'); } }],
-    ['tools', 'listcheck', () => showPage('tools')],
-    ['help', 'person', () => showPage('help')]
+    ['owed', 'wallet', () => showPage('owed')],
+    ['plan', 'map', () => showPage('plan')],
+    ['workstudy', 'briefcase', () => showPage('workstudy')],
+    ['life', 'lifebuoy', () => showPage('life')]
   ];
   function paintNav() {
     nav.setAttribute('aria-label', tr('Main navigation', 'ניווט ראשי'));
     const iconFn = window.MomentumPlusIcon;
-    nav.replaceChildren(...NAV.filter(([id]) => id !== 'tools' || PAGES.tools).map(([id, icon, fn]) => {
-      const label = {home: tr('Home', 'בית'), chat: P.infoOnly ? tr('Info', 'מידע') : tr('Chat', "צ'אט"), journey: tr('My Path', 'המסלול שלי'), tools: tr('Tools', 'כלים'), help: tr('Settings', 'הגדרות')}[id];
+    nav.replaceChildren(...NAV.filter(([id]) => id === 'home' || PAGES[id]).map(([id, icon, fn]) => {
+      const label = {home: tr('Home', 'בית'), owed: tr('What I get', 'מגיע לי'), plan: tr('Plan', 'תוכנית'), workstudy: tr('Work & study', 'עבודה ולימודים'), life: tr('Help', 'עזרה')}[id];
       return h('button', {type: 'button', 'data-nav': id, onclick: () => { try { sessionStorage.removeItem('mp-ob-cur'); } catch (_) {} fn(); }}, iconFn(id === 'chat' && P.infoOnly ? 'info' : icon, 'plus-nav-ico'), h('span', {}, label));
     }));
     setNav(currentNav);
@@ -2460,7 +2420,7 @@
     if (typeof sendUser !== 'function') return;
     const userCount = (S.messages || []).filter(m => m.role === 'user').length;
     if (userCount < 2) { toast(tr('Talk a little more first, then I can summarize.', 'נדבר עוד קצת ואז אוכל לסכם.')); return; }
-    sendUser(tr('Please summarize our conversation so far in 3–5 short lines, then suggest one small, concrete next step I could save to My Journey.',
+    sendUser(tr('Please summarize our conversation so far in 3–5 short lines, then suggest one small, concrete next step I could save to My plan.',
       'סכם בבקשה את השיחה שלנו עד עכשיו ב-3–5 שורות קצרות, ואז הצע צעד הבא אחד קטן וקונקרטי שאוכל לשמור במסע שלי.'));
   }
   function skipQuestion() {
@@ -2481,7 +2441,7 @@
     const thread = $('thread'); if (thread) thread.after(bar); else tools.after(bar);
     setTimeout(() => { const c = $('chat'); if (c) c.scrollTop = c.scrollHeight; }, 60);
   }
-  // "Save to My Journey" for the latest reply (reference pill above the composer)
+  // "Save to My plan" for the latest reply (reference pill above the composer)
   function paintSavePill() {
     let p = $('plusSavePill');
     const last = [...(S.messages || [])].reverse().find(m => m.role === 'assistant' && m.text && m.text.length > 20);
@@ -2491,7 +2451,7 @@
       p = h('button', {type: 'button', id: 'plusSavePill', class: 'plus-save-pill'}, h('span', {}), icon('bookmark', 'plus-qr-ico'));
       tools.before(p);
     }
-    p.firstChild.textContent = tr('Save to "My Journey"', 'לשמור ל"המסע שלי"');
+    p.firstChild.textContent = tr('Save to "My plan"', 'לשמור ל"התוכנית שלי"');
     p.disabled = false;
     p.onclick = () => {
       const text = String(last.text);
@@ -2575,8 +2535,8 @@
       if (text.length < 40 || isOpening) return;
       const row = h('div', {class: 'plus-turn-tools'});
       const important = text.length > 280 || /צעד|step|תוכנית|plan|מטרה|goal/i.test(text);
-      // Small icon buttons (save / listen) — the labelled "Save to My Journey" pill sits above the composer.
-      const saveBtn = h('button', {type: 'button', class: 'plus-ticon', title: tr('Save to My Journey', 'לשמור במסע'), 'aria-label': important ? tr('Save this to My Journey', 'רוצה לשמור את זה במסע שלך?') : tr('Save to My Journey', 'לשמור במסע'), onclick: () => {
+      // Small icon buttons (save / listen) — the labelled "Save to My plan" pill sits above the composer.
+      const saveBtn = h('button', {type: 'button', class: 'plus-ticon', title: tr('Save to My plan', 'לשמור במסע'), 'aria-label': important ? tr('Save this to My plan', 'רוצה לשמור את זה במסע שלך?') : tr('Save to My plan', 'לשמור במסע'), onclick: () => {
         const first = text.split(/[.!?:\n]/).map(x => x.trim()).find(x => x.length > 8) || text;
         const rec = saveAction(first.slice(0, 150), text);
         if (rec) { saveBtn.replaceChildren(icon('check')); saveBtn.disabled = true; }
@@ -2625,7 +2585,7 @@
   document.body.prepend(offline);
   function paintOffline() {
     offline.hidden = navigator.onLine !== false;
-    offline.textContent = tr('You are offline. Information pages and My Journey still work; the AI chat returns when you reconnect.', 'אין חיבור לאינטרנט. עמודי המידע והמסע שלך זמינים; השיחה עם ה-AI תחזור כשהחיבור יחזור.');
+    offline.textContent = tr('You are offline. Information pages and My plan still work; the AI chat returns when you reconnect.', 'אין חיבור לאינטרנט. עמודי המידע והמסע שלך זמינים; השיחה עם ה-AI תחזור כשהחיבור יחזור.');
   }
   window.addEventListener('online', paintOffline); window.addEventListener('offline', paintOffline);
 
@@ -2639,7 +2599,7 @@
     parts.push('TODAY: ' + iso(now) + ' (Israel). Use this date for anything time-related ("how long do I have", "is it too late").');
     if (KB) { const k = KB.promptContext(lastUserText, {topic: S.activeTopic || ''}); if (k) parts.push(k); }
     // the rights registry, through the same matching engine as the screens (catalog v5). Personal statuses only when the
-    // soldier turned on sharing with the AI in My Journey; otherwise only the records that relate to this message.
+    // soldier turned on sharing with the AI in My plan; otherwise only the records that relate to this message.
     const jShare = (() => { const jj = journey(); return !!(jj && jj.privacy && jj.privacy.shareWithAI); })();
     try { const rc = registryContext(lastUserText, jShare); if (rc) parts.push(rc); } catch (_) {}
     if (toolsAPI) {
@@ -2878,7 +2838,7 @@
       let tries = 0;
       (function loop() {
         tries++;
-        const ready = hub && !hub.hidden && page.hidden && document.querySelector('.plus-home-grid') &&
+        const ready = hub && !hub.hidden && page.hidden && document.querySelector('#plusHome .plus-steps') &&
           !document.documentElement.classList.contains('mp-booting') &&
           !document.documentElement.classList.contains('mp-onb');
         if (ready) { setTimeout(cb, anim() ? 220 : 0); return; }
@@ -2898,11 +2858,11 @@
     // five steps at most (testers, Dec 2026): what is personal, today, the Companion, Tools, Settings
     function fiveSteps() {
       return build([
-        {hi: '.plus-slim-list', he: 'השורות כאן מתחלפות לפי מה שסיפרת: הצעדים הבאים שלך, מה שמתאים לך, מלגות שנסגרות בקרוב והכלים של המטרות שלך.', en: 'These rows follow what you told us: your next steps, what fits you, scholarships closing soon and the tools for your goals.'},
-        {hi: '.plus-today-row', he: 'צעד קטן אחד להיום. 10 דקות זה מספיק, וגם לדלג זה בסדר.', en: 'One small step for today. Ten minutes is plenty, and skipping is fine too.'},
-        {hi: '.plus-chat-entry', he: 'כאן מדברים עם המלווה. לפני השיחה הראשונה נבקש את האישור שלך לשימוש ב-AI.', en: 'Talk with the Companion here. Before the first conversation we ask for your OK to use AI.'},
-        {hi: '[data-nav="tools"]', he: 'כל הכלים במקום אחד: כסף ומועדים, סידורים, עבודה ולימודים.', en: 'All the tools in one place: money and dates, arrangements, work and studies.'},
-        {hi: '[data-nav="help"]', he: 'הגדרות: הפרטים שלך, תצוגה, פרטיות, גיבוי, ומחיקת המידע.', en: 'Settings: your details, display, privacy, backup and deleting your information.'}
+        {hi: '.plus-steps', he: 'שלושת הצעדים הבאים שלך: מה הכי חשוב עכשיו, לפי התאריכים, המטרות והפרטים שלך. ✓ כשסיימת, או "לא עכשיו" כדי לדחות בשבוע.', en: 'Your three next steps: what matters most now, by your dates, goals and details. ✓ when done, or "Not now" to move it a week.'},
+        {hi: '.plus-status-line', he: 'המספרים שלך: כמה מגיע לך, כמה משימות בוצעו, וכמה הטבות מתאימות לך. לחיצה פותחת את הפירוט.', en: 'Your numbers: what you may get, tasks done, and benefits that fit you. Tap for the details.'},
+        {hi: '[data-nav="owed"]', he: 'מגיע לי: הכסף שלך, ההטבות והמלגות שמתאימות לך, תכנון הכסף והתלוש.', en: 'What I get: your money, the benefits and scholarships that fit you, planning the money and the payslip.'},
+        {hi: '[data-nav="plan"]', he: 'התוכנית שלי: המשימות, המועדים והמטרות, במקום אחד.', en: 'My plan: your tasks, dates and goals, in one place.'},
+        {hi: '#plusChatFab', he: 'כאן מדברים עם המלווה. לפני השיחה הראשונה נבקש את האישור שלך לשימוש ב-AI.', en: 'Talk with the Companion here. Before the first conversation we ask for your OK to use AI.'}
       ]).slice(0, 5);
     }
     function shortDefs() { return fiveSteps(); }
@@ -2916,23 +2876,24 @@
     // the fuller walk (owner, 2 Dec 2026: "the explanation of the site a bit longer"): every main area of Home and the menu
     function fullDefs() {
       return build([
-        {hi: '.plus-finish-fit', he: 'כאן משלימים את ההתאמה האישית: כמה שאלות קצרות על המטרות שלך, ואז הבית, המסלול והכלים מותאמים בדיוק אליך.', en: 'Finish fitting the app to you here: a few short questions about your goals, and Home, your path and the tools fit you exactly.'},
-        {hi: '.plus-home-grid', he: 'הכפתורים הגדולים הם הדרך המהירה לעיקר: הזכויות שמגיעות לך, הכסף, עבודה ולימודים. כל אחד נפתח לפי הפרטים שלך.', en: 'The big buttons are the quick way to what matters: your rights, money, work and studies. Each opens according to your details.'},
-        {hi: '.plus-slim-list', he: 'השורות כאן מתחלפות לפי מה שסיפרת: הצעדים הבאים שלך, מה שמתאים לך, מלגות שנסגרות בקרוב והכלים של המטרות שלך.', en: 'These rows follow what you told us: your next steps, what fits you, scholarships closing soon and the tools for your goals.'},
-        {hi: '.plus-today-row', he: 'צעד קטן אחד להיום. 10 דקות זה מספיק, וגם לדלג זה בסדר.', en: 'One small step for today. Ten minutes is plenty, and skipping is fine too.'},
-        {hi: '[data-nav="journey"]', he: 'המסלול שלי: המטרות שבחרת בהרשמה כבר שם, כל אחת עם צעדים ותאריכים. מסמנים צעד כשעשית אותו, ואפשר להוסיף או להוריד מטרות.', en: 'My Path: the goals you picked at sign-up are already there, each with steps and dates. Tick a step when it is done, and add or remove goals any time.'},
-        {hi: '.plus-chat-entry', he: 'כאן מדברים עם המלווה, על כל שאלה. לפני השיחה הראשונה נבקש את האישור שלך לשימוש ב-AI.', en: 'Talk with the Companion here, about anything. Before the first conversation we ask for your OK to use AI.'},
-        {hi: '[data-nav="tools"]', he: 'כל הכלים במקום אחד: כסף ומועדים, סידורים, עבודה ולימודים, מאגרי המלגות, הקורסים והמעסיקים.', en: 'All the tools in one place: money and dates, arrangements, work and studies, and the scholarship, course and employer databases.'},
-        {hi: '[data-nav="help"]', he: 'הגדרות: הפרטים שלך, תצוגה, פרטיות, גיבוי, ומחיקת המידע. הכול נשמר רק בטלפון שלך.', en: 'Settings: your details, display, privacy, backup and deleting your information. Everything stays on your phone.'},
+        {hi: '.plus-steps', he: 'שלושת הצעדים הבאים שלך: מה הכי חשוב עכשיו, לפי התאריכים, המטרות והפרטים שלך. ✓ כשסיימת, או "לא עכשיו" כדי לדחות בשבוע.', en: 'Your three next steps: what matters most now, by your dates, goals and details. ✓ when done, or "Not now" to move it a week.'},
+        {hi: '.plus-status-line', he: 'המספרים שלך: כמה מגיע לך, כמה משימות בוצעו, וכמה הטבות מתאימות לך. לחיצה פותחת את הפירוט.', en: 'Your numbers: what you may get, tasks done, and benefits that fit you. Tap for the details.'},
+        {hi: '.plus-home-mood', he: 'איך ההרגשה היום: לחיצה אחת, ומקבלים רעיון קטן שמתאים לה. זה רק בשבילך.', en: 'How you feel today: one tap, and a small idea that fits. It is just for you.'},
+        {hi: '[data-nav="owed"]', he: 'מגיע לי: הכסף שלך, ההטבות והמלגות שמתאימות לך, תכנון הכסף, התלוש והמס.', en: 'What I get: your money, the benefits and scholarships that fit you, planning the money, the payslip and tax.'},
+        {hi: '[data-nav="plan"]', he: 'התוכנית שלי: המשימות, המועדים, המטרות והמסלול. מה שמסמנים במקום אחד מסומן בכל מקום.', en: 'My plan: tasks, dates, goals and the path. What you tick in one place is ticked everywhere.'},
+        {hi: '[data-nav="workstudy"]', he: 'עבודה ולימודים: קורות חיים, ראיונות, מקצועות, מעסיקים, קורסים, תארים והחוזקות שלך.', en: 'Work & study: CV, interviews, professions, employers, courses, degrees and your strengths.'},
+        {hi: '[data-nav="life"]', he: 'חיים ועזרה: תמיכה כשקשה, דירה וחיים, וכל הבירוקרטיה עם הטלפונים הרשמיים.', en: 'Life & help: support when it is hard, home and life, and the paperwork with the official numbers.'},
+        {hi: '#plusMeBtn', he: 'אני: הפרטים שלך, מה האפליקציה יודעת עליך, תצוגה, פרטיות, גיבוי, וכל הכלים א-ת.', en: 'Me: your details, what the app knows about you, display, privacy, backup and all tools A–Z.'},
+        {hi: '#plusChatFab', he: 'הצ\'אט עם המלווה זמין מכל מסך. לפני השיחה הראשונה נבקש את האישור שלך לשימוש ב-AI.', en: 'The chat with the Companion is there from every screen. Before the first conversation we ask for your OK to use AI.'},
         // into the screens themselves (owner, 2 Dec 2026: "a longer tour, don't be shy about moving between pages")
-        {nav: () => ensurePage('path'), avail: () => !!PAGES.path, he: 'זה "המסלול שלי" מבפנים: כל מטרה עם הצעדים והתאריכים שלה, מה הכי דחוף עכשיו, וכפתור שמכניס את כל הצעדים ליומן בטלפון.', en: 'This is My Path from the inside: each goal with its steps and dates, what is most urgent now, and a button that puts every step into your phone calendar.'},
-        {nav: () => ensurePage('matches'), avail: () => !!PAGES.matches, he: 'מה מגיע לך: ההטבות והזכויות לפי הפרטים שלך. למעלה מסננים "מתאים לך", "כדאי לבדוק" או הכול.', en: 'What you are entitled to: benefits and rights by your details. At the top, filter "Fits you", "Worth checking" or everything.'},
-        {nav: () => ensurePage('scholarships'), avail: () => !!PAGES.scholarships, he: 'מלגות: רואים קודם את מה שמתאים לך ואת מה שנסגר בקרוב, ולכל מלגה יש קישור רשמי ותאריך.', en: 'Scholarships: what fits you and what closes soon come first, each with its official link and date.'},
-        {nav: () => ensurePage('professions'), avail: () => !!PAGES.professions, he: 'מקצועות, קורסים ותארים מחוברים: נוגעים במקצוע ורואים שכר, איך נראית העבודה, ואילו קורסים ותארים מובילים אליו.', en: 'Professions, courses and degrees are connected: tap a profession to see pay, what the work is like, and the courses and degrees that lead to it.'},
-        {nav: () => ensurePage('deadlines'), avail: () => !!PAGES.deadlines, he: 'המועדים שלי: כל התאריכים החשובים אחרי השחרור, לפי התאריך שלך, עם תזכורת ביומן בטלפון.', en: 'My dates: every important date after discharge, from your own date, with a reminder in your phone calendar.'},
-        {nav: () => ensurePage('cv'), avail: () => !!PAGES.cv, he: 'קורות חיים: נבנים מהשירות שלך בשפה אזרחית, ומשם אפשר לעבור לתרגול ראיון.', en: 'CV: built from your service in civilian words, and from there you can practise an interview.'},
-        {nav: () => ensureChat(), avail: () => !P.infoOnly, he: 'בצ\'אט: כשמבקשים משהו (למשל קורות חיים או מלגה), מתחת לתשובה מופיע כפתור שפותח את הכלי עצמו באפליקציה.', en: 'In the chat: when you ask for something (say a CV or a scholarship), a button under the reply opens that tool in the app.'},
-        {hi: '.plus-explain-home', he: 'אפשר להפעיל את ההסבר הזה שוב מתי שרוצים, מכאן.', en: 'You can run this tour again any time, from here.'}
+        {nav: () => ensurePage('owed'), avail: () => !!PAGES.owed, he: 'כל אזור נפתח כך: קודם מה שמתאים לך, אחר כך כל הכלים באזור, ולמעלה הלשוניות שלו.', en: 'Every area opens like this: what fits you first, then every tool in it, with its tabs on top.'},
+        {nav: () => ensurePage('matches'), avail: () => !!PAGES.matches, he: 'ההטבות לפי הפרטים שלך. למעלה מסננים "מתאים לך", "כדאי לבדוק" או הכול, ו"טיפלתי בזה" נשמר בכל מקום.', en: 'Benefits by your details. Filter "Fits you", "Worth checking" or all on top; "I handled this" is saved everywhere.'},
+        {nav: () => ensurePage('mytasks'), avail: () => !!PAGES.mytasks, he: 'המשימות: הצעדים מהתוכנית, צעדים ששמרת ומלגות שסימנת בכוכב, לפי עכשיו, החודש ואחר כך.', en: 'Tasks: steps from your plan, steps you saved and scholarships you starred, by now, this month and later.'},
+        {nav: () => ensurePage('deadlines'), avail: () => !!PAGES.deadlines, he: 'המועדים: כל התאריכים החשובים לפי התאריך שלך, וכפתור שמכניס הכול ליומן בטלפון.', en: 'Dates: every important date by your own date, and a button that puts them all in your phone calendar.'},
+        {nav: () => ensurePage('path'), avail: () => !!PAGES.path, he: 'המטרות והמסלול: כל מטרה עם הצעדים והתאריכים שלה. מטרה שמוסיפים כאן מתעדכנת גם בפרטים שלך.', en: 'Goals & path: every goal with its steps and dates. A goal added here updates your details too.'},
+        {nav: () => ensurePage('cv'), avail: () => !!PAGES.cv, he: 'קורות חיים: נבנים מהשירות שלך בשפה אזרחית, עם השם והטלפון מהפרטים שלך, ומשם לתרגול ראיון.', en: 'CV: built from your service in civilian words, with the name and phone from your details, then interview practice.'},
+        {nav: () => ensureChat(), avail: () => !P.infoOnly, he: 'בצ\'אט: כשמבקשים משהו (למשל קורות חיים או מלגה), מתחת לתשובה מופיע כפתור שפותח את הכלי עצמו באפליקציה.', en: 'In the chat: when you ask for something (a CV, a scholarship), a button under the reply opens that tool in the app.'},
+        {hi: '#plusMeBtn', he: 'אפשר להפעיל את ההסבר הזה שוב מתי שרוצים, מ"אני".', en: 'You can run this tour again any time, from "Me".'}
       ]);
     }
     function startFull() {
@@ -3115,6 +3076,467 @@
     try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); if (factory === window.MomentumTools && T && typeof T.aiScholarships === 'function') toolsAPI = T; }
     catch (e) { console.warn('tools', e); }
   });
+  /* ================================================================
+     ONE CLEAR STRUCTURE (owner's declutter brief, 2 Dec 2026)
+     Five areas in the bottom bar, "Me" in the header, the chat as a floating button,
+     a calm Home with the three next steps, and one store behind every screen.
+     Nothing is removed: every screen keeps its id and opens inside its area and tab.
+     ================================================================ */
+  var RT = window.MomentumRoutes;
+  var Canon = window.TCTaskCanon;
+  // one word for one thing (brief §6): headings are nouns, buttons are verbs
+  Object.assign(PAGE_HEAD, {
+    owed: {icon: 'wallet', title: ['What I get', 'מגיע לי']},
+    plan: {icon: 'map', title: ['My plan', 'התוכנית שלי']},
+    workstudy: {icon: 'briefcase', title: ['Work & study', 'עבודה ולימודים']},
+    life: {icon: 'lifebuoy', title: ['Life & help', 'חיים ועזרה']},
+    me: {icon: 'person', title: ['Me', 'אני']},
+    journeyview: {icon: 'map', title: ['Goals, education and CVs', 'מטרות, השכלה וקורות חיים']},
+    skillsview: {icon: 'star', title: ['Strengths questionnaire', 'שאלון החוזקות']},
+    money: {icon: 'coins', title: ['My money', 'הכסף שלי']},
+    rights: {icon: 'wallet', title: ['My rights', 'הזכויות שלי']},
+    total: {icon: 'bag', title: ['The full breakdown', 'הפירוט המלא']},
+    matches: {icon: 'bag', title: ['Benefits that fit me', 'הטבות שמתאימות לי']},
+    mytasks: {icon: 'listcheck', title: ['Tasks', 'משימות']},
+    guide: {icon: 'book', title: ['The task list', 'רשימת המשימות']},
+    afterlist: {icon: 'check', title: ['The task list', 'רשימת המשימות']},
+    help: {icon: 'person', title: ['Display, privacy and data', 'תצוגה, פרטיות ונתונים']},
+    guided: {icon: 'compass', title: ['Build my plan', 'לבנות את התוכנית']},
+    path: {icon: 'map', title: ['Goals & path', 'מטרות ומסלול']},
+    profile: {icon: 'star', title: ['My strengths', 'החוזקות שלי']},
+    tools: {icon: 'bulb', title: ['All tools A–Z', 'כל הכלים א-ת']},
+    practical: {icon: 'briefcase', title: ['Work & study', 'עבודה ולימודים']}
+  });
+  function pageTitle(id) { const hd = PAGE_HEAD[id]; if (hd && hd.title) return tr(hd.title[0], hd.title[1]); const t = (window.MomentumToolList ? window.MomentumToolList() : []).find(x => x.id === id); return t ? t.name : id; };
+  function pageWhy(id) { const t = (window.MomentumToolList ? window.MomentumToolList() : []).find(x => x.id === id); return t && t.why ? t.why : ''; };
+  function modeNow() { try { return window.TCStore ? window.TCStore.select.mode() : ''; } catch (_) { return ''; } };
+  function tabShown(t) { return (!t.when || t.when === modeNow()) && t.pages.some(p => PAGES[p]); }
+
+  /* ---------- relevance (brief §5): "for you" / "maybe" / "not relevant now" — nothing disappears ---------- */
+  function relevance(pid) {
+    let p = null; try { p = window.TCProfile ? window.TCProfile.get() : null; } catch (_) {}
+    const G = (p && p.goals && p.goals.selected) || [], mode = modeNow();
+    const lone = !!(p && p.groups && p.groups.lone), hesder = !!(p && p.service && p.service.track === 'hesder');
+    if (pid === 'mygroup') return (lone || hesder) ? 'for' : 'no';
+    if (pid === 'predischarge') return mode === 'pre' ? 'for' : 'no';
+    const WANT = {study: ['studies', 'fieldquiz', 'degrees', 'courses', 'scholarships', 'studypaths', 'psychometric'], bagrut_psy: ['psychometric', 'studies', 'studypaths'],
+      job: ['work', 'cv', 'interviewsim', 'employers', 'professions', 'workerrights'], fast_money: ['prefwork', 'employers', 'work', 'cv'], business: ['entrepreneurship'],
+      big_trip: ['bigtrip', 'travel'], own_place: ['apartment', 'costliving', 'insurance'], money_order: ['money', 'budgetplan', 'grantplan', 'deposit', 'payslip'],
+      unsure: ['fieldquiz', 'lost', 'guided', 'profile'], rest: ['feel', 'mentoring'], driving: ['money', 'deposit'], marriage: ['budgetplan', 'apartment']};
+    if (G.some(g => (WANT[g] || []).includes(pid))) return 'for';
+    if (!G.length && ['fieldquiz', 'lost', 'guided', 'matches', 'money'].includes(pid)) return 'for';
+    if (['matches', 'money', 'mytasks', 'deadlines'].includes(pid)) return 'for';
+    return 'maybe';
+  }
+
+  /* ---------- the tabs on top of every screen (replaces the old "families") ---------- */
+  function goTab(pid, id) {
+    if (pid === id) return;
+    if (pageStack[pageStack.length - 1] === id) pageStack.pop();
+    famSwitch = true; showPage(pid);
+  }
+  function areaBar(id) {
+    const RT = window.MomentumRoutes, loc = RT && RT.areaOf(id); if (!loc || !loc.area || !loc.area.tabs || !loc.area.tabs.length) return null;
+    const A = loc.area, tabs = A.tabs.filter(t => tabShown(t) || t === loc.tab);
+    const first = t => t.pages.find(p => PAGES[p]);
+    const row1 = h('div', {class: 'plus-subtabs', role: 'tablist', 'aria-label': tr(A.en, A.he)},
+      h('button', {type: 'button', role: 'tab', class: 'plus-subtab' + (!loc.tab ? ' on' : ''), 'aria-selected': String(!loc.tab), onclick: () => goTab(A.id, id)}, tr('All', 'הכול')),
+      ...tabs.map(t => h('button', {type: 'button', role: 'tab', class: 'plus-subtab' + (loc.tab === t ? ' on' : ''), 'aria-selected': String(loc.tab === t), onclick: () => goTab(first(t), id)}, tr(t.en, t.he))));
+    const inTab = loc.tab ? loc.tab.pages.filter(p => PAGES[p] && p !== 'afterlist') : [];
+    const row2 = inTab.length > 1 ? h('div', {class: 'plus-family plus-tabpages', role: 'group', 'aria-label': tr('In this tab', 'בלשונית הזאת')},
+      inTab.map(p => h('button', {type: 'button', class: 'plus-family-b' + (p === id || (id === 'afterlist' && p === 'guide') ? ' on' : ''), 'aria-pressed': String(p === id), onclick: () => goTab(p, id)}, pageTitle(p)))) : null;
+    return h('div', {class: 'plus-areabar'}, row1, row2);
+  }
+  // no dead ends (brief §6 EmptyState): every screen ends with where to go next
+  function nextBox(id) {
+    const RT = window.MomentumRoutes, loc = RT && RT.areaOf(id); if (!loc || !loc.tab || id === 'onboarding') return null;
+    const L = loc.tab.pages.filter(p => PAGES[p] && p !== 'afterlist'), i = L.indexOf(id === 'afterlist' ? 'guide' : id);
+    const nxt = i >= 0 && i < L.length - 1 ? L[i + 1] : null;
+    const otherTab = loc.area.tabs.filter(tabShown).find(t => t !== loc.tab);
+    return h('nav', {class: 'plus-next', 'aria-label': tr('What next', 'מה הלאה')},
+      h('h2', {}, tr('What next', 'מה הלאה')),
+      h('div', {class: 'plus-row'},
+        nxt ? btn(pageTitle(nxt) + (he() ? ' ‹' : ' ›'), () => goTab(nxt, id), 'plus-btn') : (otherTab ? btn(tr(otherTab.en, otherTab.he) + (he() ? ' ‹' : ' ›'), () => goTab(otherTab.pages.find(p => PAGES[p]), id), 'plus-btn') : null),
+        btn(tr('All of ', 'כל ') + tr(loc.area.en, loc.area.he), () => goTab(loc.area.id, id), 'plus-link'),
+        btn(tr('Home', 'לבית'), () => goHome(), 'plus-link')));
+  }
+
+  /* ---------- the four area screens: a few things for you, then everything in the area ---------- */
+  function areaPage(aid) {
+    return function () {
+      const A = RT.area(aid), wrap = h('div', {class: 'plus-area'});
+      if (!A) return wrap;
+      put(wrap, h('p', {class: 'plus-soft plus-pill'}, tr(A.why[0], A.why[1])));
+      const all = [], seen = new Set(), hiddenTab = new Set();
+      // a tab that is not for you now (before discharge, for someone already out) still opens from "not relevant now"
+      A.tabs.forEach(t => t.pages.forEach(p => { if (PAGES[p] && p !== 'afterlist' && !seen.has(p)) { seen.add(p); all.push([p, t]); if (!tabShown(t)) hiddenTab.add(p); } }));
+      const rel = p => hiddenTab.has(p) ? 'no' : relevance(p);
+      const forYou = all.filter(([p]) => rel(p) === 'for').slice(0, 5);
+      const card = p => h('button', {type: 'button', class: 'plus-area-card', onclick: () => showPage(p)}, icon((PAGE_HEAD[p] && PAGE_HEAD[p].icon) || 'compass', 'plus-area-ico'),
+        h('span', {}, h('strong', {}, pageTitle(p)), pageWhy(p) ? h('small', {}, pageWhy(p)) : null));
+      if (forYou.length) put(wrap, h('section', {class: 'plus-card plus-for-you'}, h('h2', {}, tr('For you', 'בשבילך')), h('div', {class: 'plus-area-grid'}, forYou.map(([p]) => card(p)))));
+      const shownFor = new Set(forYou.map(x => x[0]));
+      const rest = all.filter(([p]) => !shownFor.has(p) && rel(p) !== 'no');
+      const sec = h('section', {class: 'plus-card'}, h('h2', {}, tr('Everything in this area', 'כל הכלים באזור')));
+      A.tabs.filter(tabShown).forEach(t => {
+        const L = rest.filter(([, tt]) => tt === t).map(([p]) => p); if (!L.length) return;
+        sec.append(h('h3', {class: 'plus-area-tab'}, tr(t.en, t.he)), h('div', {class: 'plus-chips plus-area-list'}, L.map(p => h('button', {type: 'button', class: 'plus-chip', onclick: () => showPage(p)}, pageTitle(p)))));
+      });
+      put(wrap, sec);
+      const no = all.filter(([p]) => rel(p) === 'no');
+      if (no.length) put(wrap, h('details', {class: 'plus-card plus-not-now'}, h('summary', {}, tr('Not relevant to me now', 'לא רלוונטי לי עכשיו') + ' (' + no.length + ')'),
+        h('div', {class: 'plus-chips'}, no.map(([p]) => h('button', {type: 'button', class: 'plus-chip', onclick: () => showPage(p)}, pageTitle(p))))));
+      if (aid === 'life') wrap.prepend(distressBtn());
+      return wrap;
+    };
+  }
+  ['owed', 'plan', 'workstudy', 'life'].forEach(a => { PAGES[a] = areaPage(a); });
+
+  /* ---------- the journey and the strengths questionnaire, inside the app (no separate shell) ---------- */
+  const frameView = (src, label) => () => h('div', {class: 'plus-frame-wrap'}, h('iframe', {class: 'plus-frame', src: src(), title: label(), loading: 'eager'}));
+  PAGES.journeyview = frameView(() => './my-journey.html?embed=1&lang=' + S.lang + (window.__mpJTab ? '#' + window.__mpJTab : ''), () => pageTitle('journeyview'));
+  PAGES.skillsview = frameView(() => './skills-business.html?embed=1&lang=' + S.lang, () => pageTitle('skillsview'));
+
+  /* ---------- "Me": details, what the app knows, display, privacy, backup, the app, all tools ---------- */
+  PAGES.me = function () {
+    const wrap = h('div'), row = (...k) => h('div', {class: 'plus-row'}, ...k);
+    const sec = (title, text, ...k) => h('section', {class: 'plus-card plus-me-sec'}, h('h2', {}, title), text ? h('p', {class: 'plus-muted'}, text) : null, row(...k));
+    put(wrap,
+      sec(tr('My details', 'הפרטים שלי'), P.name ? (P.name + ' · ' + stageLine()) : tr('Name, service, goals and what you need.', 'שם, שירות, מטרות ומה שחשוב לך.'),
+        PAGES.onboarding ? btn(tr('Edit my details', 'לערוך את הפרטים'), () => showPage('onboarding'), 'plus-btn primary') : null,
+        PAGES.guided ? btn(tr('Change my guidance answers', 'לשנות את התשובות בהכוונה'), () => showPage('guided'), 'plus-btn') : null),
+      guidanceDone() ? null : h('div', {class: 'plus-me-fit'}, finishFitButton()),
+      PAGES.aboutme ? sec(tr('What the app knows about me', 'מה האפליקציה יודעת עליי'), tr('Everything saved about you on this phone, in one place.', 'כל מה שנשמר עליך בטלפון הזה, במקום אחד.'), btn(tr('Open', 'לפתוח'), () => showPage('aboutme'), 'plus-btn')) : null,
+      sec(tr('Display and accessibility', 'תצוגה ונגישות'), tr('Dark mode, text size, contrast, underlined links, less motion.', 'מצב כהה, גודל טקסט, ניגודיות, הדגשת קישורים, פחות תנועה.'), btn(tr('Change', 'לשנות'), () => showPage('help'), 'plus-btn')),
+      sec(tr('Privacy and AI', 'פרטיות ו-AI'), tr('What is shared with the AI, and turning it on or off. Everything else stays on this phone.', 'מה משותף עם ה-AI, והפעלה או כיבוי. כל השאר נשאר בטלפון הזה.'), btn(tr('Privacy settings', 'הגדרות פרטיות'), () => { showPage('help'); setTimeout(() => { try { const t = [...document.querySelectorAll('#plusPage h2, #plusPage summary')].find(x => /פרטיות|Privacy|AI/.test(x.textContent)); if (t) t.scrollIntoView({block: 'start'}); } catch (_) {} }, 60); }, 'plus-btn')),
+      sec(tr('Backup and restore', 'גיבוי ושחזור'), tr('An encrypted backup with your password, and getting it back on a new phone.', 'גיבוי מוצפן בסיסמה שלך, והחזרה שלו בטלפון חדש.'),
+        PAGES.backup ? btn(tr('Backup', 'גיבוי'), () => showPage('backup'), 'plus-btn') : null, PAGES.restore ? btn(tr('Restore', 'שחזור'), () => showPage('restore'), 'plus-btn') : null),
+      PAGES.install ? sec(tr('The app on my phone', 'אפליקציה בטלפון'), tr('Add it to the home screen; it also works offline.', 'להוסיף למסך הבית; עובד גם בלי אינטרנט.'), btn(tr('How to add it', 'איך מוסיפים'), () => showPage('install'), 'plus-btn')) : null,
+      sec(tr('Explain the app', 'הסבר על האפליקציה'), tr('A short walk through every area.', 'סיור קצר בכל האזורים.'), h('button', {type: 'button', class: 'plus-btn plus-explain-home', onclick: () => Guide.startFull()}, icon('compass', 'plus-explain-ico'), h('span', {}, tr('Start the tour', 'להתחיל את הסיור')))),
+      PAGES.tools ? sec(tr('All tools A–Z', 'כל הכלים א-ת'), tr('Every tool in the app, in one list.', 'כל הכלים באפליקציה, ברשימה אחת.'), btn(tr('Open the list', 'לפתוח את הרשימה'), () => showPage('tools'), 'plus-btn')) : null,
+      sec('English / עברית', null, h('a', {class: 'plus-btn', href: he() ? './index.html?lang=en&page=me' : './indexH.html?lang=he&page=me'}, he() ? 'English' : 'עברית')),
+      sec(tr('Delete everything', 'למחוק הכול'), tr('Removes everything saved on this phone. Make a backup first if you want to keep it.', 'מוחק את כל מה שנשמר בטלפון הזה. כדאי לגבות קודם אם רוצים לשמור.'),
+        btn(tr('To deleting', 'למחיקה'), () => { showPage('help'); setTimeout(() => { try { const t = [...document.querySelectorAll('#plusPage h2, #plusPage summary, #plusPage button')].reverse().find(x => /מחיק|למחוק|Delete/.test(x.textContent)); if (t) t.scrollIntoView({block: 'center'}); } catch (_) {} }, 60); }, 'plus-btn plus-danger')));
+    return wrap;
+  };
+
+  /* ---------- the questions on Home move to the glossary (brief §2) ---------- */
+  if (PAGES.glossary) {
+    const origGlossary = PAGES.glossary;
+    PAGES.glossary = function () {
+      const body = origGlossary();
+      try { const faq = quickChips(); if (faq) body.prepend(h('section', {class: 'plus-card plus-home-faq'}, h('h2', {}, tr('Common questions', 'שאלות נפוצות')), faq)); } catch (_) {}
+      return body;
+    };
+  }
+
+  /* ---------- one list of tasks (brief D2–D5, P5, P6, P16) ---------- */
+  var GUIDE_IDS = ['w1a', 'w1b', 'w1c', 'w1d', 'w1e', 'w2a', 'w2b', 'w2c', 'w2d', 'w3a', 'w3b', 'w3c', 'w3d', 'w4a', 'w4b', 'w4c', 'm2a', 'm2b', 'm2c', 'm2d', 'm3a', 'm3b', 'm3c', 'm3d', 'm6a', 'm6b', 'm6c', 'm6d', 'y1a', 'y1b', 'y1c', 'y1d', 'y1e'];
+  function taskList() {
+    const todo = window.MomentumTodoItems ? window.MomentumTodoItems() : [], seen = new Set(), out = [];
+    const C0 = Canon || window.TCTaskCanon, cn = (ns, id) => C0 ? C0.canon(ns, id) : ns + ':' + id, GIDS = GUIDE_IDS || [];
+    todo.forEach(t => { const c = cn('after', t.id); if (!seen.has(c)) { seen.add(c); out.push({ns: 'after', id: t.id, title: t.title, page: t.page, goals: t.goals || []}); } });
+    GIDS.forEach(id => { const c = cn('guide', id); if (!seen.has(c)) { seen.add(c); out.push({ns: 'guide', id, title: '', page: 'guide', goals: []}); } });
+    return out;
+  }
+  function isDone(ns, id) { try { return window.TCStore ? window.TCStore.isDone(ns, id) : ((ns === 'after' ? P.afterChecks : P.guideChecks) || []).includes(id); } catch (_) { return false; } }
+  function taskStats() { const L = taskList(); return {done: L.filter(t => isDone(t.ns, t.id)).length, total: L.length}; }
+  try { if (window.TCStore) { window.TCStore.select.register('taskStats', taskStats); } } catch (_) {}
+  // mark through the Home copy, so this page's copy and the store agree; one toast with "Undo" (brief P7)
+  function markDone(ns, id, on, label) {
+    const F = {after: 'afterChecks', guide: 'guideChecks', bn: 'bnDone', dl: 'dlDone'}[ns]; if (!F) return;
+    const cur = Array.isArray(P[F]) ? P[F] : [];
+    P[F] = on ? [...new Set([...cur, id])] : cur.filter(x => x !== id); store();
+    if (on) toast(tr('Saved ✓', 'נשמר ✓') + (label ? ' · ' + label : ''), {undo: () => { markDone(ns, id, false); refreshHere(); }});
+  }
+  function refreshHere() { try { if (!page.hidden && pageStack.length) showPageNow(pageStack[pageStack.length - 1], false); else renderHome(); } catch (_) {} }
+
+  /* ---------- the three next steps (brief §3.2): a date closing soon → an open task for your goals → a benefit that fits → your details ---------- */
+  function snoozedNow(key) { const s = (P.snooze || {})[key]; return !!s && s > todayStr(); }
+  function snoozeStep(key) { const d = new Date(); d.setDate(d.getDate() + 7); P.snooze = Object.assign({}, P.snooze || {}, {[key]: todayStr(d)}); store(); toast(tr('Moved to next week', 'נדחה לשבוע הבא'), {undo: () => { const s = Object.assign({}, P.snooze || {}); delete s[key]; P.snooze = s; store(); renderHome(); }}); renderHome(); }
+  function nextSteps(n) {
+    n = n || 3;
+    const out = [], seen = new Set();
+    const add = s => { if (!s || out.length >= n || seen.has(s.key) || snoozedNow(s.key)) return; seen.add(s.key); out.push(s); };
+    let p = null; try { p = window.TCProfile ? window.TCProfile.get() : null; } catch (_) {}
+    const G = (p && p.goals && p.goals.selected) || [];
+    const onbDone = !!(p && p.onboarding && p.onboarding.status === 'done');
+    const days = d => Math.ceil((d - new Date()) / 864e5);
+    const left = k => k === 0 ? tr('today', 'היום') : k === 1 ? tr('tomorrow', 'מחר') : tr(k + ' days left', 'נשארו ' + k + ' ימים');
+    if (!onbDone && PAGES.onboarding) add({key: 'fit', title: tr('Finish fitting the app to you', 'להשלים את ההתאמה האישית'), why: tr('A few short questions, and everything here fits you.', 'כמה שאלות קצרות, וכל מה שכאן מותאם אליך.'), go: () => showPage('onboarding')});
+    // 1. a date that closes within 30 days
+    try {
+      let D = null;
+      if (/^\d{4}-\d{2}-\d{2}/.test(P.dischargeDate || '')) D = new Date(P.dischargeDate.slice(0, 10) + 'T12:00:00');
+      else if (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '')) { const [y, m] = P.dischargeMonth.split('-').map(Number); D = new Date(y, m - 1, 1); }
+      if (D && window.MomentumDeadlineItems) (window.MomentumDeadlineItems(D) || []).filter(it => it.date && days(it.date) >= 0 && days(it.date) <= 30 && !(P.dlDone || []).includes(it.id))
+        .sort((a, b) => a.date - b.date).forEach(it => add({key: 'dl:' + it.id, title: it.title, why: left(days(it.date)), go: () => showPage('deadlines'), done: () => markDone('dl', it.id, true, it.title)}));
+    } catch (_) {}
+    try { if (/^\d{4}-\d{2}-\d{2}$/.test(P.psyDate || '')) { const k = days(new Date(P.psyDate + 'T09:00:00')); if (k >= 0 && k <= 30) add({key: 'psy', title: tr('Psychometric exam', 'המבחן הפסיכומטרי'), why: left(k), go: () => showPage('psychometric')}); } } catch (_) {}
+    try { if (Array.isArray(P.schSaved) && P.schSaved.length && window.MomentumSchClosing) window.MomentumSchClosing(30).filter(x => P.schSaved.includes(x.name) && x.days >= 0).forEach(x => add({key: 'sch:' + x.name, title: x.name, why: tr('Scholarship you saved · ', 'מלגה ששמרת · ') + left(x.days), go: () => showPage('scholarships')})); } catch (_) {}
+    try { const J = Journey(); if (J) (J.read().actions || []).map(a => Object.assign({}, a, {due: String(a.dueDate || a.due || '')})).filter(a => a && a.title && !/^(done|achieved|completed)$/.test(a.status || '') && /^\d{4}-\d{2}-\d{2}/.test(a.due) && days(new Date(a.due.slice(0, 10) + 'T12:00:00')) >= 0 && days(new Date(a.due.slice(0, 10) + 'T12:00:00')) <= 30)
+      .forEach(a => add({key: 'act:' + a.id, title: a.title, why: left(days(new Date(a.due.slice(0, 10) + 'T12:00:00'))), go: () => showPage('mytasks'), done: () => { try { J.upsert('actions', {...a, status: 'done'}); toast(tr('Saved ✓', 'נשמר ✓'), {undo: () => { try { J.upsert('actions', {...a}); } catch (_) {} renderHome(); }}); } catch (_) {} }})); } catch (_) {}
+    // 2. an open task, the ones for your goals first
+    try { (Array.isArray(P.planTasks) ? P.planTasks : []).forEach((t, i) => { if (t && !t.done && t.title) add({key: 'plan:' + (t.key || i), title: t.title, why: t.why || tr('From your plan', 'מהתוכנית שלך'), go: () => showPage(t.page && PAGES[t.page] ? t.page : 'mytasks'), done: () => { t.done = true; store(); toast(tr('Saved ✓', 'נשמר ✓'), {undo: () => { t.done = false; store(); renderHome(); }}); }}); }); } catch (_) {}
+    try {
+      const L = taskList().filter(t => t.ns === 'after' && !isDone(t.ns, t.id));
+      L.sort((a, b) => ((b.goals || []).some(g => G.includes(g)) ? 1 : 0) - ((a.goals || []).some(g => G.includes(g)) ? 1 : 0));
+      L.forEach(t => add({key: 'after:' + t.id, title: t.title, why: tr('From the task list', 'מרשימת המשימות'), go: () => showPage(t.page && PAGES[t.page] ? t.page : 'guide'), done: () => markDone('after', t.id, true, t.title)}));
+    } catch (_) {}
+    // 3. a benefit that fits you and was not handled yet
+    try {
+      const B = window.TCBenefits; if (B && B.match) {
+        const L = (B.match().fits || []).filter(x => !(P.bnDone || []).includes(x.item.id)).sort((a, b) => (b.score || 0) - (a.score || 0));
+        L.forEach(x => add({key: 'bn:' + x.item.id, title: he() ? x.item.title.he : x.item.title.en, why: x.reason ? (he() ? x.reason.he : x.reason.en) : tr('Fits you by your details', 'מתאים לך לפי הפרטים'),
+          go: () => { window.__v6Focus = x.item.id; showPage('matches'); }, done: () => markDone('bn', x.item.id, true)}));
+      }
+    } catch (_) {}
+    // 4. your details, when the guidance is still open
+    if (onbDone && !guidanceDone() && PAGES.guided) add({key: 'guided', title: tr('Build your plan', 'לבנות את התוכנית שלך'), why: tr('A few questions about your goals, and the steps are ready.', 'כמה שאלות על המטרות שלך, והצעדים מוכנים.'), go: () => showPage('guided')});
+    return out;
+  }
+  try { if (window.TCStore) window.TCStore.select.register('nextSteps', nextSteps); } catch (_) {}
+  function nextStepsCard() {
+    const L = nextSteps(3);
+    if (!L.length) return h('section', {class: 'plus-card plus-steps'}, h('h2', {}, tr('Your next steps', 'הצעדים הבאים שלך')),
+      h('p', {class: 'plus-muted'}, tr('Nothing urgent right now. Your plan is under "My plan".', 'אין כרגע משהו דחוף. התוכנית שלך נמצאת ב"התוכנית שלי".')));
+    return h('section', {class: 'plus-card plus-steps', 'aria-labelledby': 'plusStepsT'}, h('h2', {id: 'plusStepsT'}, tr('Your next steps', 'הצעדים הבאים שלך')),
+      h('ol', {class: 'plus-steps-list'}, L.map(s => h('li', {class: 'plus-step'},
+        h('button', {type: 'button', class: 'plus-step-go', onclick: s.go}, h('strong', {}, s.title), s.why ? h('small', {}, s.why) : null),
+        h('div', {class: 'plus-step-acts'},
+          s.done ? h('button', {type: 'button', class: 'plus-step-done', 'aria-label': tr('Done: ', 'בוצע: ') + s.title, title: tr('Done', 'בוצע'), onclick: () => { s.done(); renderHome(); }}, '✓') : null,
+          h('button', {type: 'button', class: 'plus-step-later', onclick: () => snoozeStep(s.key)}, tr('Not now', 'לא עכשיו')))))));
+  }
+  // one status line, three numbers from one place (brief §3.3, D14)
+  function statusLine() {
+    const e = profileEstimate(), sum = e ? (e.grant || 0) + (e.deposit || 0) : 0;
+    const ts = taskStats();
+    let mc = {fit: 0}; try { mc = window.TCStore ? window.TCStore.select.matchCounts() : mc; } catch (_) {}
+    const seg = (label, val, go, cls) => h('button', {type: 'button', class: 'plus-stat-seg' + (cls ? ' ' + cls : ''), onclick: go}, h('small', {}, label), h('b', {}, val));
+    return h('div', {class: 'plus-status-line', role: 'group', 'aria-label': tr('Your numbers', 'המספרים שלך')},
+      sum ? seg(tr('Grant + deposit', 'מענק + פיקדון'), '≈ ' + money(sum), () => showPage('money')) : seg(tr('What I get', 'כמה מגיע לי'), tr('Work it out', 'לחשב'), () => showPage('money')),
+      seg(tr('Tasks done', 'משימות שבוצעו'), h('bdi', {dir: 'ltr'}, ts.done + '/' + ts.total), () => showPage('guide')),
+      seg(tr('Benefits that fit', 'הטבות מתאימות'), String(mc.fit || 0), () => showPage('matches')));
+  }
+  // the mood on Home is a choice of one (a radio group): five faces in one line (brief §3.4)
+  function homeMood() {
+    const t = todayStr(), today = P.moods.find(m => m.d === t);
+    const row = h('div', {class: 'plus-mood-card plus-mood-radios', role: 'radiogroup', 'aria-label': tr('How do you feel today?', 'איך ההרגשה היום?')},
+      MOODS.map(m => h('label', {class: 'plus-mood-item' + (today && today.v === m.v ? ' is-on' : '')},
+        h('input', {type: 'radio', name: 'plusHomeMood', value: String(m.v), class: 'plus-sr-input', checked: (today && today.v === m.v) || undefined, onchange: () => {
+          try { if (window.MomentumStats) window.MomentumStats.track('mood', String(m.v)); } catch (_) {}
+          P.moods = [...P.moods.filter(x => x.d !== t), {d: t, v: m.v, note: (today && today.note) || ''}].slice(-90); store(); moodOpen = true; renderHome();
+        }}), face(m), h('span', {class: 'plus-mood-label'}, he() ? m.he : m.en))));
+    return h('div', {class: 'plus-mood-wrap plus-home-mood'}, h('p', {class: 'plus-hello-sub'}, tr('How are you feeling today?', 'איך ההרגשה היום?')), row, today && moodOpen ? moodResponse(today) : null);
+  }
+  // one notice at most (brief §3.5): the sign-up to finish, a card for before discharge, or a backup
+  function homeAlert() {
+    try {
+      if (window.TCProfile && window.TCOnboardingLogic && window.TCOnboardingCopy) {
+        const op = window.TCProfile.get().onboarding, oc = ((!he() && window.TCOnboardingCopyEn) ? window.TCOnboardingCopyEn : window.TCOnboardingCopy).home;
+        if (op.status === 'in_progress') {
+          let lft = typeof window.TCOnboardingLeft === 'function' ? window.TCOnboardingLeft() : null;
+          if (lft == null) lft = window.TCOnboardingLogic.visibleQuestions(window.TCProfile.get()).length;
+          if (lft === 0) { try { window.TCProfile.patch({'onboarding.status': 'done'}); } catch (_) {} }
+        }
+      }
+      if (window.TCHomeCards) { const c = window.TCHomeCards({h, btn, showPage, icon}); if (c && c[0]) return c[0]; }
+    } catch (_) {}
+    try { const b = backupCard(); if (b) return b; } catch (_) {}
+    return null;
+  }
+
+  /* ---------- the header: "Me"; the chat: a floating button ---------- */
+  if (bar && !$('plusMeBtn')) bar.append(h('button', {type: 'button', id: 'plusMeBtn', class: 'plus-me-btn', onclick: () => showPage('me')}, icon('person', 'plus-me-ico'), h('span', {id: 'plusMeLabel'}, tr('Me', 'אני'))));
+  if (!$('plusChatFab')) document.body.append(h('button', {type: 'button', id: 'plusChatFab', class: 'plus-chat-fab', onclick: () => goChat()}, icon('chat', 'plus-fab-ico'), h('span', {class: 'plus-fab-label', id: 'plusChatFabLabel'}, tr('Chat', "צ'אט"))));
+  function paintChrome() {
+    try {
+      const me = $('plusMeLabel'); if (me) me.textContent = tr('Me', 'אני');
+      const mb = $('plusMeBtn'); if (mb) { mb.setAttribute('aria-label', tr('Me: my details, display, privacy and backup', 'אני: הפרטים שלי, תצוגה, פרטיות וגיבוי')); if (currentNav === 'me') mb.setAttribute('aria-current', 'page'); else mb.removeAttribute('aria-current'); }
+      const fab = $('plusChatFab'), fl = $('plusChatFabLabel');
+      if (fl) fl.textContent = tr('Chat', "צ'אט");
+      if (fab) { fab.hidden = !!P.infoOnly || currentNav === 'chat' || document.documentElement.classList.contains('mp-onb'); fab.setAttribute('aria-label', tr('Talk with the Companion', 'לדבר עם המלווה')); }
+    } catch (_) {}
+  }
+  {
+    const sn = setNav;
+    setNav = function (id) { sn(id); paintChrome(); };
+  }
+
+  /* ---------- long lists: the first 20, then 20 more (brief §2) ---------- */
+  var PAGE_SIZE = 20;
+  function paginate(root) {
+    if (!root) return;
+    try { foldFilters(root); } catch (_) {}
+    const PAGE_SIZE = 20;
+    const units = el => {
+      // a glossary is pairs: a term with its explanation
+      if (el.tagName === 'DL') { const out = []; let cur = null; [...el.children].forEach(k => { if (k.tagName === 'DT') { cur = [k]; out.push(cur); } else if (cur && !k.classList.contains('plus-more-20')) cur.push(k); }); return out; }
+      const kids = [...el.children].filter(k => !k.matches('.plus-more-20, h2, h3, h4, .chk-group, .v6-h, .plus-group-title'));
+      const sig = k => k.tagName + '.' + (k.classList[0] || '');
+      const counts = {}; kids.forEach(k => { counts[sig(k)] = (counts[sig(k)] || 0) + 1; });
+      const top = Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0];
+      if (!top || counts[top] / Math.max(1, kids.length) < 0.6) return [];
+      return kids.filter(k => sig(k) === top).map(k => [k]);
+    };
+    const cands = [];
+    root.querySelectorAll('ul, ol, dl, div, section').forEach(el => {
+      if (el.closest('.plus-areabar, .plus-next, .plus-subtabs') || el.matches('.plus-chips, .plus-row, .plus-family')) return;
+      const U = units(el);
+      if (U.length > PAGE_SIZE + 4 || (el._pg && U.length)) cands.push([el, U]);
+    });
+    cands.forEach(([el, U]) => {
+      // a list inside a bigger paged list is left to its parent
+      if (cands.some(([o, OU]) => o !== el && o.contains(el) && OU.length >= U.length)) return;
+      if (!el._pg) {
+        const more = h('button', {type: 'button', class: 'plus-btn plus-more-20'});
+        el._pg = {shown: PAGE_SIZE, more};
+        more.addEventListener('click', () => { el._pg.shown += PAGE_SIZE; paginate(root); });
+        el.after(more);
+      }
+      // secondary actions behind "⋯" (brief §2): links to related records fold into one small "related" box per card
+      U.forEach(u => u.forEach(foldRelated));
+      const st = el._pg, left = U.length - st.shown;
+      U.forEach((u, i) => u.forEach(k => k.classList.toggle('mp-pg-hide', i >= st.shown)));
+      if (!st.more.isConnected) el.after(st.more);
+      st.more.hidden = left <= 0;
+      st.more.textContent = left > 0 ? tr('Show ' + Math.min(PAGE_SIZE, left) + ' more (' + left + ' left)', 'להציג עוד ' + Math.min(PAGE_SIZE, left) + ' (נשארו ' + left + ')') : '';
+    });
+  }
+  // many topic chips fold under one "more filters" line; the main filter (fits you / worth checking / all) stays in view
+  function foldFilters(root) {
+    if (!root) return;
+    root.querySelectorAll('.v6-filter:not(.v6-fit-filter), .bn-filter').forEach(row => {
+      if (row._mpFold || row.closest('.plus-more-filters')) return;
+      const n = row.querySelectorAll('button').length; if (n <= 8) return;
+      row._mpFold = true;
+      const on = [...row.querySelectorAll('button.on, button[aria-pressed="true"]')].some((b, i) => i > 0 || b !== row.querySelector('button'));
+      const d = h('details', {class: 'plus-more-filters', open: on || undefined}, h('summary', {}, tr('More filters', 'עוד סינונים') + ' (' + n + ')'));
+      row.replaceWith(d); d.append(row);
+    });
+  }
+  const HANDLED_RE = /טיפלתי|טופל|handled/i;
+  function foldRelated(card) {
+    if (!card || card._mpFolded || card.nodeType !== 1) return; card._mpFolded = true;
+    const chips = [...card.querySelectorAll('button.plus-chip')].filter(b => !HANDLED_RE.test(b.textContent) && !b.closest('.plus-more-acts'));
+    [...new Set(chips.map(b => b.parentElement))].forEach(par => {
+      if (!par || par === card || par.closest('.plus-more-acts')) return;
+      const only = [...par.children].every(k => (k.matches('button.plus-chip') && !HANDLED_RE.test(k.textContent)) || k.matches('span, small, b, strong, i, br'));
+      const n = par.querySelectorAll('button').length;
+      if (!only || n < 1) return;
+      const d = h('details', {class: 'plus-more-acts'}, h('summary', {}, '⋯ ' + tr('Related', 'קשור') + ' (' + n + ')'));
+      par.replaceWith(d); d.append(par);
+    });
+  }
+  // a list that grows or repaints (a filter, a search, a catalog drawn in parts) is paged again
+  let pagerT = 0;
+  const pager = new MutationObserver(muts => {
+    if (page.hidden) return;
+    if (!muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && !(n.classList && n.classList.contains('plus-more-20'))))) return;
+    clearTimeout(pagerT);
+    pagerT = setTimeout(() => { try { paginate(page.querySelector('.plus-inner')); } catch (_) {} }, 60);
+  });
+  pager.observe(page, {childList: true, subtree: true});
+
+  /* ---------- one backup (brief D11): the encrypted backup, and under it an advanced file export / import of the one store ---------- */
+  if (PAGES.backup && window.TCStore) {
+    const origBackup = PAGES.backup;
+    PAGES.backup = function () {
+      const body = origBackup();
+      const file = h('input', {type: 'file', accept: 'application/json,.json', class: 'plus-sr-input', 'aria-label': tr('Choose a file to import', 'לבחור קובץ לייבוא')});
+      file.addEventListener('change', () => {
+        const f = file.files && file.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const doc = JSON.parse(String(rd.result || ''));
+            if (!doc || doc.schema !== 'tc-store') { toast(tr('This is not a Momentum data file.', 'זה לא קובץ נתונים של מומנטום.')); return; }
+            if (!confirm(tr('Replace everything on this phone with the file? This cannot be undone.', 'להחליף את כל מה שבטלפון הזה בקובץ? אי אפשר לבטל.'))) return;
+            window.TCStore.replaceAll(doc); toast(tr('Imported ✓', 'יובא ✓')); setTimeout(() => location.reload(), 600);
+          } catch (_) { toast(tr('The file could not be read.', 'לא הצלחנו לקרוא את הקובץ.')); }
+        };
+        rd.readAsText(f);
+      });
+      const exp = () => {
+        try {
+          const blob = new Blob([JSON.stringify(window.TCStore.exportAll(), null, 1)], {type: 'application/json'});
+          const a = h('a', {href: URL.createObjectURL(blob), download: 'momentum-data-' + todayStr() + '.json'}); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        } catch (_) { toast(tr('Could not create the file.', 'לא הצלחנו ליצור את הקובץ.')); }
+      };
+      const adv = h('details', {class: 'plus-card plus-right-fold'}, h('summary', {class: 'plus-right-sum'}, h('strong', {}, tr('Advanced: a data file (JSON)', 'מתקדם: קובץ נתונים (JSON)'))),
+        h('div', {class: 'plus-right-body'},
+          h('p', {class: 'plus-muted'}, tr('A plain, unencrypted file of everything you filled in. Keep it somewhere safe: anyone with the file can read it.', 'קובץ רגיל, לא מוצפן, עם כל מה שמילאת. כדאי לשמור אותו במקום בטוח: מי שיש לו את הקובץ יכול לקרוא אותו.')),
+          h('div', {class: 'plus-row'}, btn(tr('Export a file', 'לייצא קובץ'), exp, 'plus-btn'), h('label', {class: 'plus-btn'}, file, tr('Import a file', 'לייבא קובץ')))));
+      try { body.append(adv); } catch (_) {}
+      return body;
+    };
+  }
+
+  /* ---------- Tasks: one place for every step (brief D5, P5) — the plan's steps, steps you saved, scholarships you starred ---------- */
+  const origMyTasksCard = myTasksCard;
+  PAGES.mytasks = function () {
+    const wrap = h('div'), J = Journey(), t0 = todayStr();
+    const dd = s => { if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return null; return Math.ceil((new Date(String(s).slice(0, 10) + 'T12:00:00') - new Date()) / 864e5); };
+    const items = [];
+    (Array.isArray(P.planTasks) ? P.planTasks : []).forEach((t, i) => { if (t && t.title) items.push({key: 'plan:' + (t.key || i), title: t.title, src: tr('From your plan', 'מהתוכנית שלך'), due: t.due || '', done: !!t.done, page: t.page,
+      toggle: on => { t.done = on; store(); }}); });
+    try { if (J) (J.read().actions || []).forEach(a => { if (a && a.title) items.push({key: 'act:' + a.id, title: a.title, src: tr('A step you saved', 'צעד ששמרת'), due: String(a.dueDate || a.due || ''), done: /^(done|achieved|completed)$/.test(a.status || ''),
+      toggle: on => { try { J.upsert('actions', {...a, status: on ? 'done' : 'todo'}); } catch (_) {} }}); }); } catch (_) {}
+    try { const cl = window.MomentumSchClosing ? window.MomentumSchClosing(800) : []; (Array.isArray(P.schSaved) ? P.schSaved : []).forEach(nm => { const c = cl.find(x => x.name === nm), d = new Date(); if (c) d.setDate(d.getDate() + c.days);
+      items.push({key: 'sch:' + nm, title: nm, src: tr('A scholarship you starred', 'מלגה ששמרת'), due: c ? todayStr(d) : '', done: !!(c && c.days < 0), page: 'scholarships'}); }); } catch (_) {}
+    const VIEWS = [['now', tr('Now', 'עכשיו')], ['month', tr('This month', 'החודש')], ['later', tr('Later', 'אחר כך')], ['done', tr('Done', 'בוצע')]];
+    const viewOf = it => { if (it.done) return 'done'; const k = dd(it.due); if (k === null) return 'now'; return k <= 7 ? 'now' : k <= 31 ? 'month' : 'later'; };
+    let v = (P.uiFilters && P.uiFilters.mytasks) || 'now';
+    const listBox = h('div'), chips = h('div', {class: 'plus-chips', role: 'group', 'aria-label': tr('Show', 'להציג')});
+    const order = items.slice();   // fixed while the page is open: ticking does not move a step (P7)
+    const paint = () => {
+      chips.replaceChildren(...VIEWS.map(([k, l]) => { const n = order.filter(it => viewOf(it) === k).length; return h('button', {type: 'button', class: 'plus-chip' + (v === k ? ' on' : ''), 'aria-pressed': String(v === k), onclick: () => { v = k; P.uiFilters = Object.assign({}, P.uiFilters || {}, {mytasks: k}); store(); paint(); }}, l + ' · ' + n); }));
+      const L = order.filter(it => viewOf(it) === v || (it._touched && v !== 'done'));
+      listBox.replaceChildren(L.length ? h('ul', {class: 'plus-check plus-task-list'}, L.map(it => {
+        const cb = it.toggle ? h('input', {type: 'checkbox', checked: it.done || undefined, 'aria-label': it.title}) : null;
+        if (cb) cb.addEventListener('change', () => { it.done = cb.checked; it._touched = true; it.toggle(cb.checked); paint(); if (cb.checked) toast(tr('Saved ✓', 'נשמר ✓'), {undo: () => { it.done = false; it.toggle(false); paint(); }}); });
+        const k = dd(it.due);
+        return h('li', {class: it.done ? 'is-done' : ''}, h('label', {}, cb, h('span', {}, it.title, h('small', {class: 'plus-muted'}, ' · ' + it.src + (k !== null ? ' · ' + (k < 0 ? tr('date passed', 'המועד עבר') : k === 0 ? tr('today', 'היום') : tr('in ' + k + ' days', 'בעוד ' + k + ' ימים')) : '')))),
+          it.page && PAGES[it.page] ? btn(tr('Open', 'לפתוח'), () => showPage(it.page), 'plus-link') : null);
+      })) : h('p', {class: 'plus-muted'}, v === 'done' ? tr('Nothing marked done yet.', 'עוד לא סימנת משהו כבוצע.') : tr('Nothing here. Steps from your plan, steps you save from the chat or the dates, and scholarships you star appear here.', 'אין כאן כלום. צעדים מהתוכנית, צעדים ששומרים מהצ\'אט או מהמועדים, ומלגות שמסמנים בכוכב, מופיעים כאן.')));
+    };
+    paint();
+    put(wrap, h('section', {class: 'plus-card'}, h('h2', {}, tr('My steps', 'הצעדים שלי')), chips, listBox));
+    // the task list (the after-discharge list and the guide, as one list): progress and what is next
+    try {
+      const st = taskStats(), open = taskList().filter(t => t.ns === 'after' && !isDone(t.ns, t.id)).slice(0, 3);
+      put(wrap, h('section', {class: 'plus-card'}, h('h2', {}, tr('The task list', 'רשימת המשימות')),
+        h('p', {class: 'plus-muted'}, h('bdi', {dir: 'ltr'}, st.done + '/' + st.total), ' ' + tr('done. Next:', 'בוצעו. הבא בתור:')),
+        open.length ? h('ul', {class: 'plus-list'}, open.map(t => h('li', {}, t.title))) : null,
+        btn(tr('To the task list', 'לרשימת המשימות'), () => showPage('guide'), 'plus-btn primary')));
+    } catch (_) {}
+    // a small step for today, and the full view of the plan from the guidance
+    try { const tc = todayStepCard(); if (tc) put(wrap, h('section', {class: 'plus-card'}, h('h2', {}, tr('A step for today', 'צעד להיום')), tc)); } catch (_) {}
+    try { const pc = origMyTasksCard(); if (pc) put(wrap, h('details', {class: 'plus-card plus-right-fold'}, h('summary', {class: 'plus-right-sum'}, h('strong', {}, tr('The plan from the guidance, in full', 'התוכנית מההכוונה, במלואה'))), h('div', {class: 'plus-right-body'}, pc))); } catch (_) {}
+    if (!items.length && PAGES.guided) put(wrap, btn(tr('Build my plan', 'לבנות את התוכנית'), () => showPage('guided'), 'plus-btn primary'));
+    return wrap;
+  };
+
+  /* ---------- one store (brief §4.3): what another tab or the journey frame saved shows here at once ---------- */
+  function syncInto(t, src, top) {
+    Object.keys(t).forEach(k => { if (!(k in src) && !(top && k in DEFAULTS)) delete t[k]; });
+    Object.keys(src).forEach(k => {
+      const a = t[k], b = src[k];
+      if (JSON.stringify(a) === JSON.stringify(b)) return;
+      if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) syncInto(a, b, false);
+      else if (Array.isArray(a) && Array.isArray(b)) { a.length = 0; b.forEach(x => a.push(x)); }
+      else t[k] = b;
+    });
+  }
+  if (window.TCStore) window.TCStore.subscribe(ev => {
+    try { syncInto(P, load(), true); } catch (_) {}
+    if (!ev || !ev.external) return;
+    // something changed elsewhere: repaint what is on screen, unless the person is typing here
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.closest('#plusPage, #plusHome')) return;
+    try { applyDisplay(); } catch (_) {}
+    try { if (!page.hidden && pageStack.length && !/^(journeyview|skillsview)$/.test(pageStack[pageStack.length - 1])) showPageNow(pageStack[pageStack.length - 1], false); else if (page.hidden && hub && !hub.hidden) renderHome(); } catch (_) {}
+  });
   window.MomentumPlus = {pageIds: () => Object.keys(PAGES), toast, promptContext, showPage, goHome, goChat, prefs: () => ({...P}), renderHome, armTour, startTour: () => { try { Guide.startFull(); } catch (_) {} } /* the sign-up's last screen starts the site tour (owner, 2 Dec 2026) */, signupTourPending: () => !P.signupTourDone, tourBusy: () => { try { return Guide.isActive() || wizardJustFinished; } catch (_) { return false; } }};
   new MutationObserver(paintAll).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   new MutationObserver(() => { if (!hub.hidden) { hidePage(); if (performance.now() - lastHomeRender > 120) renderHome(); setNav('home'); } }).observe(hub, {attributes: true, attributeFilter: ['hidden']});
@@ -3127,8 +3549,10 @@
   paintAll();
   decorateTurns();
   const params = new URLSearchParams(location.search);
+  try { window.__mpJTab = params.get('jtab') || ''; } catch (_) {}
   const PAGE_ALIAS = {study: 'studies', education: 'studies', support: 'distress', emotional: 'distress', apply: 'work', benefits: 'rights', updates: 'rights', skills: 'profile', tasks: 'mytasks',
-    settings: 'help', setting: 'help', journey: 'path', mypath: 'path', 'my-path': 'path'}; // bug #11: the tab ids people see in links
+    settings: 'me', setting: 'me', journey: 'plan', mypath: 'path', 'my-path': 'path'}; // bug #11: the tab ids people see in links
+  try { Object.keys(window.MomentumRoutes ? window.MomentumRoutes.ALIAS : {}).forEach(k => { if (!(k in PAGE_ALIAS) && k !== 'home') PAGE_ALIAS[k] = window.MomentumRoutes.ALIAS[k]; }); } catch (_) {}
   let draft = '';
   try { draft = sessionStorage.getItem('momentum-plus-draft') || ''; sessionStorage.removeItem('momentum-plus-draft'); } catch (_) {}
   if (draft) { openTopic('cv', draft); return; }
