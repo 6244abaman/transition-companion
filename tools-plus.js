@@ -1872,6 +1872,11 @@
         if (work && f === 'creative') add(q3('creative.portfolio', 'Do you have things you made (a portfolio)?', 'יש לך דברים שעשית (תיק עבודות)?', 'In creative fields a portfolio often matters more than a certificate.', 'בתחומים יצירתיים תיק עבודות שווה הרבה פעמים יותר מתעודה.', [['Yes', 'כן', 'yes'], ['A little', 'קצת', 'some'], ['Not yet', 'עוד לא', 'no']]));
         if (work && f === 'safety') add(q3('safety.track', 'Which kind of security work?', 'איזה סוג עבודה בביטחון?', '', '', [['Police, fire or prison service', 'משטרה, כיבוי או שב"ס', 'state'], ['Security companies', 'חברות אבטחה', 'private'], ['Back to the army (career service)', 'חזרה לצבא (קבע)', 'keva'], ['Not sure', 'עוד לא יודע/ת', 'unsure']]));
         if (work && f === 'business') add(q3('biz.kind', 'In business, what draws you?', 'בעולם העסקים, מה מושך אותך?', '', '', [['Numbers and money', 'מספרים וכסף', 'numbers'], ['Selling and people', 'מכירות ואנשים', 'sales'], ['Organising and managing', 'לארגן ולנהל', 'manage'], ['Marketing and online', 'שיווק ודיגיטל', 'marketing']]));
+        if (work && f && f !== 'unsure' && f !== 'safety') {
+          add(q3('work.where', 'Where would you like to work most of the day?', 'איפה בא לך לעבוד רוב היום?', 'It separates jobs on site, in an office, in a workshop or with people.', 'זה מבדיל בין עבודה בשטח, במשרד, בסדנה או מול אנשים.', [['On site / outdoors', 'בשטח או בחוץ', 'site'], ['In an office', 'במשרד', 'office'], ['In a workshop or lab', 'בסדנה או במעבדה', 'lab'], ['With people / customers', 'מול אנשים ולקוחות', 'people'], ['From home', 'מהבית', 'home']]));
+          add(q3('study.travel', 'How far are you willing to travel to a course or work?', 'כמה רחוק מוכן/ה לנסוע לקורס או לעבודה?', 'Courses run in specific cities; this keeps the list close to you.', 'קורסים נפתחים בערים מסוימות; ככה הרשימה תישאר קרוב אליך.', [['Up to 30 minutes', 'עד חצי שעה', '30'], ['Up to an hour', 'עד שעה', '60'], ['Doesn\'t matter / can move', 'לא משנה, אפשר גם לעבור', 'any']]));
+          add(q3('study.pay', 'How much are you willing to put into training?', 'כמה מוכן/ה להשקיע בהכשרה?', 'Many courses are funded for discharged soldiers, some with a small self-payment.', 'הרבה קורסים ממומנים למשוחררים, חלקם עם השתתפות עצמית קטנה.', [['Only free / fully funded', 'רק בחינם או במימון מלא', 'free'], ['A small self-payment is fine', 'השתתפות עצמית קטנה זה בסדר', 'small'], ['I can invest in it', 'אפשר להשקיע בזה', 'invest']]));
+        }
         if (g === 'study') {
           add(q3('study.speed', 'How soon should studying lead to work?', 'כמה מהר הלימודים צריכים להוביל לעבודה?', 'A short course can get you working within months; a degree takes years and opens other doors.', 'קורס קצר יכול להביא לעבודה תוך חודשים; תואר לוקח שנים ופותח דלתות אחרות.', [['As soon as possible', 'כמה שיותר מהר', 'short'], ['Within about a year', 'תוך שנה בערך', 'year'], ['A long track is fine', 'מסלול ארוך זה בסדר', 'long']]));
           add(q3('study.time', 'When is it easier for you to study?', 'מתי נוח לך ללמוד?', '', '', [['Daytime', 'ביום', 'day'], ['Evenings', 'בערב', 'evening'], ['Online, from home', 'אונליין מהבית', 'online'], ['Doesn\'t matter', 'לא משנה', 'any']]));
@@ -1947,9 +1952,9 @@
       }
       const branchKeys = () => st.goals.concat(lifeKeys());
       // the order inside a branch: most telling first, so a small budget still asks the questions that matter
-      const QPRI = {'job.dir': 1, 'job.field': 2, 'job.explore': 2.5, 'job.sub': 3, 'job.cv': 4, 'job.need': 5, 'job.search': 6, 'job.reserve': 6.5, 'job.exp': 7, 'job.interview': 8, 'job.101': 9, 'job.train': 10, 'job.hours': 11, 'job.salary': 12,
+      const QPRI = {'job.dir': 1, 'job.field': 2, 'job.explore': 2.5, 'job.sub': 3, 'job.cv': 4, 'work.where': 4.5, 'job.need': 5, 'study.travel': 6.8, 'job.search': 6, 'job.reserve': 6.5, 'job.exp': 7, 'job.interview': 8, 'job.101': 9, 'job.train': 10, 'job.hours': 11, 'job.salary': 12,
         'study.type': 1, 'study.course': 1.5, 'study.field': 2, 'study.sub': 3, 'study.bagrut': 3.5, 'study.complete': 4, 'hands.physical': 4.2, 'hands.precision': 4.4, 'hands.license': 4.6, 'tech.base': 4.2, 'tech.math': 4.5,
-        'study.speed': 5, 'study.when': 6, 'study.fund': 7, 'study.english': 7.5, 'study.psy': 8, 'study.psy_prep': 8.5, 'study.reserve': 8.8, 'study.time': 9, 'hands.self': 9.5, 'study.sure': 10, 'study.work': 11, 'practical.field': 4, 'degree.where': 12, 'degree.housing': 13};
+        'study.speed': 5, 'work.where': 5.3, 'study.pay': 5.6, 'study.travel': 6.2, 'study.when': 6, 'study.fund': 7, 'study.english': 7.5, 'study.psy': 8, 'study.psy_prep': 8.5, 'study.reserve': 8.8, 'study.time': 9, 'hands.self': 9.5, 'study.sure': 10, 'study.work': 11, 'practical.field': 4, 'degree.where': 12, 'degree.housing': 13};
       const IDKISH = v => v === 'idk' || v === 'unsure' || v === 'none' || v === 'no' || v === 'what' || v === 'didnt';
       function branchBudget(g, a) {
         const BASE = {study: 6, job: 6, fast_money: 3, big_trip: 4, business: 4, driving: 3, own_place: 5, bagrut_psy: 4, marriage: 3, money_order: 4, rest: 3, unsure: 4,
@@ -1957,7 +1962,7 @@
         let b = BASE[g] || 3;
         const f = fieldOf(a);
         // a chosen trade or field opens its own deeper level (what to study, which profession)
-        if ((g === 'study' || g === 'job') && f && f !== 'unsure') b += 3;
+        if ((g === 'study' || g === 'job') && f && f !== 'unsure') b += 5;
         // uncertainty and real need earn more questions in that branch (up to +3)…
         const mine = Object.keys(a).filter(id => (st.qGoal || {})[id] === g);
         b += Math.min(3, mine.filter(id => IDKISH(a[id])).length);
@@ -2406,7 +2411,7 @@
         if (a['study.course'] === 'hands' || a['study.course'] === 'tech') boost(/course|practical|hightech|tracks|itq/);
         if (a['money.bank'] && a['money.bank'] !== 'ok') boost(/credit|bank|consumer|paamonim|ogen/);
         if (a['trip.ni'] === 'no') boost(/abroad|trip|btl/);
-        if (a['study.speed'] === 'short' || a['hands.license'] === 'quick') boost(/course|division|employment_service/);
+        if (a['study.speed'] === 'short' || a['hands.license'] === 'quick' || a['study.pay'] === 'free') boost(/course|division|employment_service|hitech|itq|ai_/);
         if (a['study.english'] === 'weak' || a['study.english'] === 'mid') boost(/english|amirnet/);
         if (a['degree.housing'] === 'yes') boost(/dorm|housing|meonot|rent/);
         if (a['tech.base'] === 'none') boost(/hitech|itq|ai_|data/);
