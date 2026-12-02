@@ -1999,6 +1999,21 @@
      ================================================================ */
   const nav = h('nav', {id: 'plusNav', class: 'plus-nav'});
   document.body.append(nav);
+  // a newer release was published: say so quietly instead of holding the first screen for a version check
+  function offerUpdate(live) {
+    try {
+      if (!live || $('mpUpdate') || sessionStorage.getItem('mp-upd-offer-' + live)) return;
+      sessionStorage.setItem('mp-upd-offer-' + live, '1');
+      const go = () => { const q = new URLSearchParams(location.search); q.set('v', live); location.replace(location.pathname + '?' + q.toString() + location.hash); };
+      const bar = h('div', {id: 'mpUpdate', class: 'mp-update', role: 'status'},
+        h('span', {}, tr('A new version of the app is ready.', 'גרסה חדשה של האפליקציה מוכנה.')),
+        h('button', {type: 'button', class: 'mp-update-go', onclick: go}, tr('Refresh', 'לרענן')),
+        h('button', {type: 'button', class: 'mp-update-x', 'aria-label': tr('Later', 'אחר כך'), onclick: () => bar.remove()}, '✕'));
+      document.body.append(bar);
+    } catch (_) {}
+  }
+  window.addEventListener('mp-update', e => offerUpdate(e.detail));
+  if (window.__mpUpdate) offerUpdate(window.__mpUpdate);
   // the chat welcome shows its quick starts next to the main button instead of inside the folded box (brief P1-3)
   try {
     const qs = document.querySelector('#welcome .quick-start'), go = $('btnStart');

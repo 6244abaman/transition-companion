@@ -123,7 +123,7 @@ self.addEventListener("fetch", event => {
   // ?v=<build> on a page or a file means "this exact version": wait for it rather than showing an older saved copy
   // (an old copy next to a new page is what made the old screen flash). Files keep a long safety net so nothing hangs.
   const wantsFresh = url.searchParams.has('v');
-  const wait = wantsFresh ? (req.mode === 'navigate' ? 0 : 9000) : (req.mode === 'navigate' ? 4500 : 2500);
+  const wait = wantsFresh ? (req.mode === 'navigate' ? 0 : 9000) : (req.mode === 'navigate' ? 2500 : 2500);   // a weak connection shows the saved copy after 2.5 s; a newer release is offered in the app
   const timer = hasTimer && wait ? setTimeout(() => saved().then(finish), wait) : 0;
     const stop = () => { if (hasTimer) clearTimeout(timer); };
     network.then(r => { stop(); finish(r); })
