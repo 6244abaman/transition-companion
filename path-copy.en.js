@@ -240,7 +240,7 @@
       {key: 'map', weeks: 1, domain: 'money', go: 'budgetplan', actionLabel: 'Budget planner', title: 'Mapping income and spending', detail: 'Write down what comes in and what goes out. The site\'s budget planner does it in a few minutes — you can\'t plan without it.'},
       {key: 'rights', weeks: 2, domain: 'money', go: 'total', actionLabel: 'Everything I may get', title: 'Claiming your discharge rights', detail: 'Make sure you got the grant, and check exemptions (council tax, National Insurance) and tax credit points — that\'s money you\'re owed.', url: HACHVANA},
       {key: 'debt', weeks: 8, domain: 'money', branch: 'hasDebt', title: 'Dealing with debt / overdraft', detail: 'List your debts by interest rate and start with the most expensive. You can ask the bank to spread or consolidate them.'},
-      {key: 'emergency', weeks: 12, domain: 'money', title: 'An emergency fund', detail: 'First goal: savings that cover about 3 months of spending, set aside for when you need it.'},
+      {key: 'emergency', weeks: 12, domain: 'money', title: 'An emergency fund', detail: 'Savings set aside for when you need them, in an amount that suits you.'},
       {key: 'save', weeks: 8, domain: 'money', title: 'Regular saving', detail: 'A fixed monthly deposit, even a small one. Look at simple, safe saving options.'},
       {key: 'balanced', weeks: 0, domain: 'money', title: 'A stable budget', detail: 'You\'re in control: you know what comes in, what goes out, and you have a safety cushion.'}
     ]
@@ -266,16 +266,18 @@
     fromGrant: 'From the grant (free)',
     fromDeposit: 'From the deposit (for a goal)',
     emergency: 'Emergency fund',
-    emergencyWhy: 'A safety cushion (about 3 months of spending). A starting point — adjust it to you.',
+    emergencyWhy: 'A safety cushion. The amount is up to you.',
     flexible: 'Flexible — a trip, setting-up costs or savings',
     flexibleWhy: 'Whatever is left of the grant, for what matters to you.',
     toGoalWhy: 'Aimed at the goal you picked (an approved use of the deposit).',
-    tipsTitle: 'Rules that are worth money',
+    // owner (2 Dec 2026): facts only, no financial advice
+    tipsTitle: 'Key facts about the grant and the deposit',
     tips: [
-      'Tax credit points for the 36 months after discharge: 2 points if you served 23 months or more (22 for women), one point for 12–23 months. Make sure you claim them (Form 101).',
-      'Don\'t take a bank loan against the deposit — it\'s your money anyway, and you\'d pay needless interest.',
-      'Use the deposit for a goal within 5 years; after 5 years it\'s released for any purpose anyway.',
-      'Don\'t mix the two: don\'t plan spending on money that is still locked in the deposit.'
+      'Tax credit points for the 36 months after discharge: 2 points if you served 23 months or more (22 for women), one point for 12–23 months. They are not automatic: you ask for them on Form 101 with your employer.',
+      'The discharge grant is free money. It goes into your bank account and can be used for anything.',
+      'In the first 5 years the deposit is only for the purposes set in law: studies and the psychometric exam, courses and vocational training, a business, driving lessons, marriage, and a home. Only within Israel.',
+      'After 5 years the balance moves automatically to your bank account and can be used for anything.',
+      'The deposit is used only through the personal area on the Division\'s site, at no cost.'
     ],
     openDeposit: 'Deposit planner',
     openBudget: 'Budget planner',
