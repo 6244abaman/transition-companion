@@ -157,7 +157,7 @@
     let part = 0, root = null, mode = 'menu';
     const PARTS = [['service', 'Your service', 'השירות שלך', 'flag'], ['school', 'High school', 'תיכון', 'book'], ['feedback', 'What others say about me', 'מה אחרים אומרים עליי', 'users'], ['self', 'How you work', 'איך את/ה עובד/ת', 'compass'], ['deep', 'Deeper (optional)', 'להעמיק (לא חובה)', 'heart']];
     const chipSet = (list, selected, onToggle, multi) => h('div', {class: 'pa-chips'}, list.map(([id, en, he_]) => h('button', {type: 'button', class: 'pa-chip' + (selected.includes(id) ? ' on' : ''), 'aria-pressed': String(selected.includes(id)), onclick: () => onToggle(id)}, he() ? he_ : en)));
-    const txt = (val, ph, on, rows) => { const el = rows ? h('textarea', {rows: String(rows), placeholder: ph, class: 'pa-in'}) : h('input', {type: 'text', placeholder: ph, class: 'pa-in'}); el.value = val || ''; el.addEventListener('input', () => on(el.value)); return el; };
+    const txt = (val, ph, on, rows) => { const el = rows ? h('textarea', {rows: String(rows), placeholder: ph, 'aria-label': ph, class: 'pa-in'}) : h('input', {type: 'text', placeholder: ph, 'aria-label': ph, class: 'pa-in'}); el.value = val || ''; el.addEventListener('input', () => on(el.value)); return el; };
     const skillChoices = SKILLS.map(s => [s[0], s[1], s[2]]);
 
     function serviceForm(p) {
@@ -254,7 +254,7 @@
     }
 
     function aboutBox(p) {
-      const ta = h('textarea', {rows: '4', class: 'pa-in'}); ta.value = MP.about();
+      const ta = h('textarea', {rows: '4', class: 'pa-in', 'aria-label': tr('What the app knows about you, in your words', 'מה שהאפליקציה יודעת עליך, במילים שלך')}); ta.value = MP.about();
       ta.addEventListener('input', () => { const q = MP.read(); q.about = ta.value; q.aboutEdited = true; MP.write(q); });
       const status = h('p', {class: 'plus-muted', 'aria-live': 'polite'});
       return h('section', {class: 'pa-card'}, h('div', {class: 'pa-card-head'}, illu('pen', 34), h('b', {}, tr('About me', 'עליי')), h('small', {}, tr('Used in your CV, interview and chat. Edit freely.', 'משמש בקורות החיים, בראיון ובצ\'אט. אפשר לערוך חופשי.'))),

@@ -1261,7 +1261,7 @@
     if (!done) return null;
     let unsure = false; try { const gp = window.TCProfile.get().goals, g = (gp.selected || []).filter(x => x !== 'rest'); unsure = !g.length || g.includes('unsure') || !!gp.provisional || gp.unsureNext === 'idk'; } catch (_) {}
     return h('button', {type: 'button', class: 'plus-btn primary plus-finish-fit', onclick: () => showPage('guided')},
-      icon('compass', 'plus-finish-fit-ico'), h('span', {}, unsure ? tr('Find a direction together (about 5 min)', 'למצוא כיוון יחד (כ-5 דקות)') : tr('Finish fitting the app to you (about 2 min)', 'להשלים את ההתאמה האישית (כ-2 דקות)')));
+      icon('compass', 'plus-finish-fit-ico'), h('span', {}, unsure ? tr('Find a direction together (a few minutes)', 'למצוא כיוון יחד (כמה דקות)') : tr('Finish fitting the app to you (about 2 min)', 'להשלים את ההתאמה האישית (כ-2 דקות)')));
   }
   function renderHome() {
     syncLegal();
@@ -1929,7 +1929,7 @@
       const pw = KB.rightsCards().find(c => c.id === 'preferred_work_grant');
       const kit = (ill, title, sub, id) => PAGES[id] ? h('button', {type: 'button', class: 'plus-kit', onclick: () => showPage(id)}, illu(ill, 46), h('b', {}, title), h('small', {}, sub)) : null;
       const wrap = h('div', {}, h('h1', {class: 'plus-title'}, tr('Work & CV', 'עבודה וקורות חיים')),
-        h('div', {class: 'plus-kits'}, kit('pen', tr('Build my CV', 'בנה קורות חיים'), tr('Guided + clean PDF', 'מודרך + PDF נקי'), 'cv'), kit('talk', tr('Interview simulator', 'סימולטור ראיון'), tr('Practice with feedback', 'תרגול עם משוב'), 'interviewsim'),
+        h('div', {class: 'plus-kits'}, kit('signpost', tr('Fit questionnaire: work', 'שאלון התאמה: עבודה'), tr('The work tree, to make your plan exact', 'העץ של העבודה, כדי לדייק את התוכנית'), 'guidedwork'), kit('pen', tr('Build my CV', 'בנה קורות חיים'), tr('Guided + clean PDF', 'מודרך + PDF נקי'), 'cv'), kit('talk', tr('Interview simulator', 'סימולטור ראיון'), tr('Practice with feedback', 'תרגול עם משוב'), 'interviewsim'),
           h('a', {class: 'plus-kit plus-kit-wide', href: './skills-business.html?lang=' + S.lang}, illu('award', 46), h('b', {}, tr('Strengths from your service', 'החוזקות מהשירות')), h('small', {}, tr('Rate 12 skills, get CV lines and interview strengths', 'מדרגים 12 כישורים, מקבלים שורות לקורות החיים וחוזקות לראיון')))),
         profileBox('work'), hebrewNote(), disclaimer());
       // personal preferred-work window: 6 months of work must be completed within 24 months of discharge
@@ -1969,6 +1969,7 @@
       const kit = (ill, title, sub, id) => PAGES[id] ? h('button', {type: 'button', class: 'plus-kit', onclick: () => showPage(id)}, illu(ill, 46), h('b', {}, title), h('small', {}, sub)) : null;
       return h('div', {}, h('h1', {class: 'plus-title'}, tr('Studies', 'לימודים')), profileBox('study'),
         h('div', {class: 'plus-kits'},
+          kit('signpost', tr('Fit questionnaire: studies', 'שאלון התאמה: לימודים'), tr('The studies tree, to make your plan exact', 'העץ של הלימודים, כדי לדייק את התוכנית'), 'guidedstudy'),
           kit('compass', tr('Which field fits me?', 'איזה תחום מתאים לי?'), tr('A short questionnaire', 'שאלון קצר'), 'fieldquiz'),
           kit('signpost', tr('Compare study paths', 'השוואת מסלולים'), tr('Degree, practical engineer, mechina…', 'תואר, הנדסאי, מכינה…'), 'studypaths'),
           kit('cap', tr('Scholarships', 'מלגות'), tr('What fits you + closing dates', 'מה מתאים לך + מועדי סגירה'), 'scholarships'),
