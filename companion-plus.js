@@ -483,7 +483,7 @@
     [/(^|[^א-ת])([ובלהמש]{0,2}תשמ["״]ש)(?![א-ת])/, /\bTashmash\b/i, 'family payments: monthly help for soldiers\' families in financial hardship', 'תשלומי משפחה: סיוע חודשי למשפחות של חיילים במצב כלכלי קשה', 'tashmash'],
   ];
   const NO_WORDS = 'input,textarea,select,option,script,style,[contenteditable],.mp-term,.cv-paper,.cv-preview,.no-words';
-  const NO_TERMS = 'button,a,summary,h1,h2,h3,h4,label,nav,.plus-head,.plus-chip,.gd-opt,.ob-bar,.plus-family,.bn-badge,.plus-toast,#plusToast';
+  const NO_TERMS = 'button,a,summary,h1,h2,h3,h4,label,nav,.plus-head,.plus-chip,.gd-opt,.ob-bar,.plus-family,.bn-badge,.plus-toast,#plusToast,.ob-about,.ob-goals'; // the about and goals screens stay short (owner, 2 Dec 2026)
   let termsShown = new Set();
   // a screen that is about the term already explains it (testers: "points (a discount on tax; … extra points)" read twice)
   const TERM_HOME = {deposit: ['deposit'], grantplan: ['deposit'], taxcalc: ['points', 'f101', 'f106'], payslip: ['points', 'f101', 'f106'], letters: ['f106'], total: ['points', 'f101', 'preferred'], rights: ['deposit']};
@@ -2994,7 +2994,7 @@
     try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); if (factory === window.MomentumTools && T && typeof T.aiScholarships === 'function') toolsAPI = T; }
     catch (e) { console.warn('tools', e); }
   });
-  window.MomentumPlus = {toast, promptContext, showPage, goHome, goChat, prefs: () => ({...P}), renderHome, armTour, signupTourPending: () => !P.signupTourDone, tourBusy: () => { try { return Guide.isActive() || wizardJustFinished; } catch (_) { return false; } }};
+  window.MomentumPlus = {toast, promptContext, showPage, goHome, goChat, prefs: () => ({...P}), renderHome, armTour, startTour: () => { try { Guide.startFull(); } catch (_) {} } /* the sign-up's last screen starts the site tour (owner, 2 Dec 2026) */, signupTourPending: () => !P.signupTourDone, tourBusy: () => { try { return Guide.isActive() || wizardJustFinished; } catch (_) { return false; } }};
   new MutationObserver(paintAll).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   new MutationObserver(() => { if (!hub.hidden) { hidePage(); if (performance.now() - lastHomeRender > 120) renderHome(); setNav('home'); } }).observe(hub, {attributes: true, attributeFilter: ['hidden']});
   if ($('chat')) new MutationObserver(() => { if (!$('chat').hidden) { setNav('chat'); decorateTurns(); paintChatHead(); paintSavePill(); paintTools(); } }).observe($('chat'), {attributes: true, attributeFilter: ['hidden']});

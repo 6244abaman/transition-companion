@@ -568,3 +568,19 @@ html[data-theme="dark"] .ob-points li:first-child .ob-point-ic { color: var(--ob
 html[data-motion="reduce"] .obw-poster *, html[data-motion="reduce"] .obw-poster *::before, html[data-motion="reduce"] .ob-intro.obw .obw-start > * { animation: none !important; transition: none !important; }
 html[data-motion="reduce"] .obw-bg { opacity: 1; }
 html[data-motion="reduce"] .obw-mote { display: none; }
+
+/* the end of the sign-up: the goals the app saved (owner, 2 Dec 2026) */
+.ob-goals .ob-body { padding-bottom: 24px; }
+.ob-goal-list { list-style: none; margin: 8px 0 16px; padding: 0; display: grid; gap: 10px; }
+.ob-goal-list li { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--card, #fff); border: 1px solid var(--line, rgba(0,0,0,.08)); box-shadow: 0 1px 2px rgba(0,0,0,.04); font-weight: 600; line-height: 1.45; animation: ob-goal-in .32s cubic-bezier(.2,.8,.2,1) both; }
+.ob-goal-list li:nth-child(2) { animation-delay: .05s; } .ob-goal-list li:nth-child(3) { animation-delay: .1s; } .ob-goal-list li:nth-child(n+4) { animation-delay: .15s; }
+.ob-goal-list li svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--accent, #2b6cb0); }
+.ob-goal-list .ob-goal-small { background: color-mix(in srgb, var(--accent, #2b6cb0) 8%, var(--card, #fff)); }
+.ob-goals-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.ob-goals-actions .plus-btn { flex: 1 1 140px; min-height: 48px; }
+@keyframes ob-goal-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ob-goal-list li { animation: none; } }
+html[data-theme="dark"] .ob-goal-list li { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); }
+.ob-about-list li span { display: grid; gap: 2px; }
+.ob-about-list li b { font-weight: 700; }
+.ob-about-sub { font-weight: 400; opacity: .78; font-size: .92em; }

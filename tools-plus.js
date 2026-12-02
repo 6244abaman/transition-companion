@@ -1821,6 +1821,65 @@
       const whyQ = pid => ({id: 'why.' + pid, q: tr('What fits that "don\'t know" best?', 'מה הכי נכון לגבי ה"לא יודע" הזה?'), opts: [[tr('I haven\'t got to thinking about it', 'עוד לא הגעתי לחשוב על זה'), 'later'], [tr('I\'m not sure what suits me', 'לא בטוח/ה מה מתאים לי'), 'self'], [tr('I don\'t know the options well', 'לא מכיר/ה מספיק את האפשרויות'), 'options'], [tr('There are a few ways and I\'m torn', 'יש כמה כיוונים ואני מתלבט/ת'), 'torn'], [tr('Others want something else for me', 'אחרים רוצים בשבילי משהו אחר'), 'others'], [tr('I\'m afraid to choose wrong', 'מפחד/ת לבחור לא נכון'), 'fear']]});
       const STEP_OPTS = {'rest': [[tr('Rest properly for one week', 'לנוח כמו שצריך שבוע אחד'), 'rest'], [tr('Check what not to miss', 'לבדוק מה חשוב לא לפספס'), 'deadlines']], 'trip': [[tr('Build a trip budget', 'לבנות תקציב לטיול'), 'budget'], [tr('Look into travel insurance', 'לבדוק ביטוח נסיעות'), 'insurance'], [tr('Pick a month to fly', 'לקבוע חודש לטיסה'), 'date']], 'work': [[tr('Build a CV', 'לבנות קורות חיים'), 'cv'], [tr('Send 3 CVs', 'לשלוח 3 קורות חיים'), 'apply'], [tr('Do the fit quiz', 'למלא את שאלון ההתאמה'), 'quiz'], [tr('Talk to a youth-centre advisor', 'לדבר עם יועץ במרכז צעירים'), 'advisor']], 'study': [[tr('Check admission requirements', 'לבדוק תנאי קבלה'), 'admit'], [tr('Check scholarships', 'לבדוק מלגות'), 'sch'], [tr('Pick 2 paths to compare', 'לבחור 2 מסלולים להשוואה'), 'paths'], [tr('Book an advice call', 'לקבוע שיחת ייעוץ'), 'advisor']], 'settle': [[tr('Check what I am entitled to', 'לבדוק מה מגיע לי'), 'rights'], [tr('Build a monthly budget', 'לבנות תקציב חודשי'), 'budget'], [tr('See what rent costs', 'לבדוק כמה עולה שכר דירה'), 'rent']], 'other': [[tr('Write down what I want', 'לכתוב לעצמי מה אני רוצה'), 'write'], [tr('Talk to someone close', 'לדבר עם מישהו קרוב'), 'talk'], [tr('Pick one small thing and do it', 'לבחור דבר אחד קטן ולעשות אותו'), 'small']]};
       const stepQ = a => ({id: 'near.step', q: tr('What is one small step you will take this week?', 'מה צעד אחד קטן שתעשה/י השבוע?'), opts: STEP_OPTS[a['near.half']] || STEP_OPTS.other});
+      /* the same answer opens a different question for a different person: who they are (service, time since discharge,
+         groups, home, reserve duty) picks the next question too (owner: "not everyone gets the same questions"). */
+      const PQ = (id, en, he_, o) => ({id, q: tr(en, he_), opts: o.map(([e, hh, v]) => [tr(e, hh), v])});
+      const P_DEF = {
+        'p.combat.work': PQ('p.combat.work', 'Want work that uses what you learned as a combat soldier?', 'רוצה עבודה שמשתמשת במה שלמדת כלוחם/ת?', [['Security and protection', 'ביטחון ואבטחה', 'security'], ['Training and instructing', 'הדרכה ואימון', 'instruct'], ['Something completely different', 'משהו אחר לגמרי', 'different']]),
+        'p.support.work': PQ('p.support.work', 'Want to keep working in the field of your service role?', 'רוצה להמשיך בתחום של התפקיד בשירות?', [['Yes, the same field', 'כן, באותו תחום', 'same'], ['Something close to it', 'משהו קרוב', 'close'], ['Something new', 'משהו חדש', 'new']]),
+        'p.late': PQ('p.late', 'It has been a while since discharge. What happened in between?', 'עבר זמן מאז השחרור. מה היה בינתיים?', [['I worked and it did not fit', 'עבדתי וזה לא התאים', 'tried'], ['I travelled', 'טיילתי', 'trip'], ['I studied for a while', 'למדתי קצת', 'study'], ['Mostly at home', 'בעיקר בבית', 'home']]),
+        'p.fresh': PQ('p.fresh', 'Just discharged — what do you need most this month?', 'רק השתחררת — מה הכי צריך בחודש הזה?', [['Some quiet', 'קצת שקט', 'quiet'], ['Money coming in', 'שייכנס כסף', 'money'], ['A plan', 'תוכנית', 'plan']]),
+        'p.pre': PQ('p.pre', 'You are still serving. When do you want to start preparing?', 'עוד לא השתחררת. מתי בא לך להתחיל להתכונן?', [['Now', 'כבר עכשיו', 'now'], ['In the last months', 'בחודשים האחרונים', 'last'], ['After discharge', 'אחרי השחרור', 'after']]),
+        'p.haredi': PQ('p.haredi', 'Are you missing core subjects (maths, English)?', 'חסרים לך לימודי ליבה (מתמטיקה, אנגלית)?', [['Yes, missing', 'כן, חסרים', 'yes'], ['A little', 'קצת', 'some'], ['No', 'לא', 'no']]),
+        'p.minority': PQ('p.minority', 'Would you rather study or work near home, in your community?', 'מעדיף/ה ללמוד או לעבוד קרוב לבית, בקהילה שלך?', [['Yes, near home', 'כן, קרוב לבית', 'near'], ['Doesn\'t matter', 'לא משנה', 'any']]),
+        'p.periph': PQ('p.periph', 'Are there jobs that suit you in your area?', 'יש באזור שלך עבודות שמתאימות לך?', [['Yes', 'כן', 'yes'], ['A few', 'מעט', 'few'], ['I will need to travel or move', 'אצטרך לנסוע או לעבור', 'travel']]),
+        'p.parents': PQ('p.parents', 'Living with your parents — how is it for you?', 'גר/ה אצל ההורים — איך זה בשבילך?', [['Fine for now', 'טוב בינתיים', 'ok'], ['I want to move out', 'רוצה לצאת', 'out'], ['It is hard', 'קשה לי', 'hard']]),
+        'p.reserve.half': PQ('p.reserve.half', 'Will reserve duty be part of this half year?', 'המילואים יהיו חלק מחצי השנה הזאת?', [['Yes, a lot', 'כן, הרבה', 'lots'], ['A little', 'קצת', 'some'], ['Probably not', 'כנראה שלא', 'no']]),
+        'p.wounded': PQ('p.wounded', 'Does the injury limit the kind of work or studies you can do?', 'הפציעה מגבילה את סוג העבודה או הלימודים?', [['Yes', 'כן', 'yes'], ['A little', 'קצת', 'some'], ['No', 'לא', 'no']]),
+        'p.national': PQ('p.national', 'Did your national service give you a direction?', 'השירות הלאומי נתן לך כיוון?', [['Yes, I want to continue it', 'כן, רוצה להמשיך בזה', 'yes'], ['A little', 'קצת', 'some'], ['Not really', 'לא ממש', 'no']])
+      };
+      const PROFILE_FOLLOW = [
+        ['near.half', 'work', p => p.service.type === 'combat', 'p.combat.work'],
+        ['near.half', 'work', p => p.service.type === 'support' || p.service.type === 'other', 'p.support.work'],
+        ['job.dir', 'yes', p => p.service.type === 'combat', 'p.combat.work'],
+        ['job.dir', 'no', (p, d) => d.monthsSinceDischarge != null && d.monthsSinceDischarge >= 18, 'p.late'],
+        ['unsure.lean', 'none', (p, d) => d.monthsSinceDischarge != null && d.monthsSinceDischarge >= 18, 'p.late'],
+        ['near.half', 'rest', (p, d) => d.monthsSinceDischarge != null && d.monthsSinceDischarge <= 2, 'p.fresh'],
+        ['near.half', 'idk', (p, d) => d.mode === 'pre', 'p.pre'],
+        ['near.half', 'study', p => p.groups.haredi === true, 'p.haredi'],
+        ['study.type', 'degree', p => p.groups.haredi === true, 'p.haredi'],
+        ['near.half', 'study', p => p.groups.minority === true, 'p.minority'],
+        ['job.need', 'stable', p => p.groups.minority === true, 'p.minority'],
+        ['near.half', 'work', p => p.home.priorityArea === true, 'p.periph'],
+        ['job.dir', 'some', p => p.home.priorityArea === true, 'p.periph'],
+        ['near.half', 'settle', p => p.living.type === 'parents', 'p.parents'],
+        ['place.mode', 'rent', p => p.living.type === 'parents', 'p.parents'],
+        ['near.half', 'study', p => /^yes/.test(p.reserve.status || ''), 'p.reserve.half'],
+        ['near.half', 'work', p => /^yes/.test(p.reserve.status || ''), 'p.reserve.half'],
+        ['near.half', 'work', p => p.groups.wounded === true, 'p.wounded'],
+        ['near.half', 'study', p => p.groups.wounded === true, 'p.wounded'],
+        ['job.dir', 'some', p => p.service.type === 'national', 'p.national'],
+        ['near.half', 'work', p => p.groups.lone === true, 'llone.support'],
+        ['near.half', 'study', p => p.groups.oleh === true, 'oleh.hebrew'],
+        ['study.type', 'degree', p => /^yes/.test(p.reserve.status || ''), 'study.reserve']
+      ];
+      const P_NEXT = {
+        'p.combat.work': {'security': ['safety.track'], 'instruct': ['dk.lead'], 'different': ['dk.self']},
+        'p.support.work': {'same': ['job.exp'], 'close': ['dk.info'], 'new': ['dk.self']},
+        'p.late': {'tried': [PQ('p.late.why', 'What did not fit there?', 'מה לא התאים שם?', [['The pay', 'השכר', 'pay'], ['The people', 'האנשים', 'people'], ['The work itself', 'העבודה עצמה', 'work'], ['The hours', 'השעות', 'hours']])], 'trip': ['trip.after'], 'study': ['study.sure'], 'home': ['dk.now']},
+        'p.late.why': {'pay': ['job.salary'], 'people': ['people.who'], 'work': ['dk.self'], 'hours': ['job.hours']},
+        'p.fresh': {'quiet': ['rest.len'], 'money': ['lm.grant'], 'plan': ['near.importance']},
+        'p.pre': {'now': ['near.importance'], 'last': ['near.importance'], 'after': ['rest.after']},
+        'p.haredi': {'yes': ['study.complete'], 'some': ['study.complete']},
+        'p.periph': {'travel': ['study.travel'], 'few': ['fm.move']},
+        'p.parents': {'out': ['place.mode'], 'hard': ['dk.family']},
+        'p.reserve.half': {'lots': ['lres.affect']},
+        'p.wounded': {'yes': [PQ('p.wounded.help', 'Want to see help built for this (recognition, adjusted studies)?', 'רוצה לראות עזרה שמותאמת לזה (הכרה, התאמות בלימודים)?', [['Yes', 'כן', 'yes'], ['Not now', 'לא עכשיו', 'no']])], 'some': ['p.wounded.help']},
+        'p.national': {'yes': ['study.speed'], 'some': ['dk.info'], 'no': ['dk.self']}
+      };
+      Object.values(P_NEXT).forEach(m => Object.values(m).forEach(l => l.forEach(x => { if (typeof x === 'object') P_DEF[x.id] = x; })));
+      const profKids = (id, v, p, d) => { const out = PROFILE_FOLLOW.filter(r => r[0] === id && r[1] === v && (() => { try { return r[2](p, d || {}); } catch (_) { return false; } })()).map(r => r[3]);
+        const n = P_NEXT[id] && P_NEXT[id][v]; if (n) n.forEach(x => out.push(typeof x === 'object' ? x.id : x)); return out; };
       const ALL_BRANCHES = ['study', 'job', 'fast_money', 'big_trip', 'business', 'driving', 'own_place', 'bagrut_psy', 'marriage', 'money_order', 'rest', 'unsure',
         'life_near', 'life_job', 'life_money', 'life_housing', 'life_rights', 'life_reserve', 'life_lone', 'life_oleh', 'life_lonely', 'life_mood'];
       const IDK_SET = ['idk', 'unsure', 'unknown', 'not_sure', 'what', 'didnt'];
@@ -1832,12 +1891,13 @@
         return null; };
       const rawFor = (g, p, a) => /^life_/.test(g) ? lifeQuestions(g, p, a) : questionsForRaw(g, p, a);
       // the questions an answer opened (in this branch, by what was answered in it)
-      const opened = (g, a) => { const out = []; Object.keys(a).forEach(id => { if ((st.qGoal || {})[id] !== g) return; const k = kidsOf(id, a[id]); if (k) k.forEach(x => out.push(x)); }); return out; };
+      const opened = (g, a) => { const out = []; let p = null, d = {}; try { p = prof(); d = TCProfile.derived() || {}; } catch (_) {}
+        Object.keys(a).forEach(id => { if ((st.qGoal || {})[id] !== g) return; const k = (kidsOf(id, a[id]) || []).concat(p ? profKids(id, a[id], p, d) : []); k.forEach(x => out.push(x)); }); return out; };
       function questionsFor(g, p, a) {
         const out = rawFor(g, p, a).slice();
         const pri = {}; out.forEach((q, i) => { pri[q.id] = /^life_/.test(g) ? i : (QPRI[q.id] != null ? QPRI[q.id] : 20 + i); });
         let lookup = null;
-        const find = id => { const own = out.find(x => x.id === id); if (own) return own; if (FOLLOW_DEF[id]) return FOLLOW_DEF[id];
+        const find = id => { const own = out.find(x => x.id === id); if (own) return own; if (FOLLOW_DEF[id]) return FOLLOW_DEF[id]; if (P_DEF[id]) return P_DEF[id];
           if (/^why\./.test(id)) return whyQ(id.slice(4)); if (id === 'near.step') return stepQ(a);
           if (!lookup) { lookup = {}; ALL_BRANCHES.forEach(k => { try { rawFor(k, p, a).forEach(x => { if (!lookup[x.id]) lookup[x.id] = x; }); } catch (_) {} }); }
           return lookup[id] || null; };
@@ -1845,7 +1905,8 @@
         for (let pass = 0; pass < 4; pass++) {
           let changed = false;
           out.slice().forEach(q => {
-            const v = a[q.id], kids = kidsOf(q.id, v); if (!kids) return;
+            const v = a[q.id]; let dd = {}; try { dd = TCProfile.derived() || {}; } catch (_) {}
+            const kids = (kidsOf(q.id, v) || []).concat(p ? profKids(q.id, v, p, dd) : []); if (!kids.length) return;
             kids.forEach((id, j) => {
               // "don't know" asks why at most twice in a branch, so it never feels like a cross-examination
               if (/^why\./.test(id) && !(id in a) && out.filter(x => /^why\./.test(x.id)).length >= 2) return;
@@ -2456,6 +2517,8 @@
         if (a['dk.short'] === 'yes' || a['ly.meet'] === 'vol') goPage(2.2, 'heart', 'volunteering', tr('A short try-out', 'ניסיון קצר'), tr('Volunteering to try a field', 'התנדבות כדי לנסות תחום'), O);
         if (a['near.half'] === 'trip' || a['near.step'] === 'budget') goPage(2.0, 'calc', 'budgetplan', tr('Plan the money', 'לתכנן את הכסף'), tr('A simple budget', 'תקציב פשוט'), O);
         if (a['lh.urgent'] === 'yes') goPage(0.5, 'phone', 'contacts', tr('Who to call today', 'למי לפנות היום'), tr('Housing help near you', 'עזרה בדיור קרוב אליך'), O);
+        if (a['p.wounded.help'] === 'yes') goPage(1.2, 'shield', 'matches', tr('Help built for an injury', 'עזרה שמותאמת לפציעה'), tr('Recognition and adjustments', 'הכרה והתאמות'), O);
+        if (a['p.combat.work'] === 'security' || a['p.periph'] === 'yes') goPage(2.0, 'briefcase', 'employers', tr('Employers near you', 'מעסיקים קרוב אליך'), tr('From the app database', 'מהמאגר באפליקציה'), O);
         if (a['exp.try'] === 'vol') goPage(2.4, 'heart', 'volunteering', tr('Volunteering that fits', 'התנדבות שמתאימה'), tr('A way to try a field', 'דרך לנסות תחום'), O);
         // —— the big tree (Dec 2026) ——
         if (g === 'study') {
