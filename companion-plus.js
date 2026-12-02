@@ -1240,6 +1240,18 @@
         btn(tr('To my tasks', 'למשימות שלי'), () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} showPage('mytasks'); }, 'plus-btn primary'),
         PAGES.guided ? btn(tr('A few more questions (about 2 min)', 'עוד כמה שאלות הכוונה (כ-2 דקות)'), () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} showPage('guided'); }, 'plus-link') : null));
   }
+  /* owner (2 Dec 2026): whoever skipped the refining questions after sign-up finds them right under their name */
+  function guidanceDone() {
+    if (P.guidedDone) return true;
+    const g = P.guided; return !!(g && (g.skipToPlan || Object.keys(g.answers || {}).length >= 8));
+  }
+  function finishFitButton() {
+    if (!PAGES.guided || guidanceDone()) return null;
+    let done = false; try { done = window.TCProfile && window.TCProfile.get().onboarding.status === 'done'; } catch (_) {}
+    if (!done) return null;
+    return h('button', {type: 'button', class: 'plus-btn primary plus-finish-fit', onclick: () => showPage('guided')},
+      icon('compass', 'plus-finish-fit-ico'), h('span', {}, tr('Finish fitting the app to you (about 2 min)', 'להשלים את ההתאמה האישית (כ-2 דקות)')));
+  }
   function renderHome() {
     syncLegal();
     lastHomeRender = performance.now();
@@ -1253,6 +1265,7 @@
       h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
       h('p', {class: 'plus-hello-line'}, stageLine(),
         PAGES.onboarding ? h('button', {type: 'button', class: 'plus-link plus-edit-details', onclick: () => showPage('onboarding')}, tr('Edit my details', 'עריכת הפרטים')) : null),
+      finishFitButton(),
       // the time-sensitive tip comes first (brief P2-15), then the rest of the day
       personalTip(),
       planReadyCard(),
@@ -2861,7 +2874,20 @@
       if (!start(steps, done)) { done(); }
     }
     // ---- the fuller, on-demand walk-through: every main area, stepping into the key pages ----
-    function fullDefs() { return fiveSteps(); }
+    // the fuller walk (owner, 2 Dec 2026: "the explanation of the site a bit longer"): every main area of Home and the menu
+    function fullDefs() {
+      return build([
+        {hi: '.plus-finish-fit', he: 'כאן משלימים את ההתאמה האישית: כמה שאלות קצרות על המטרות שלך, ואז הבית, המסלול והכלים מותאמים בדיוק אליך.', en: 'Finish fitting the app to you here: a few short questions about your goals, and Home, your path and the tools fit you exactly.'},
+        {hi: '.plus-home-grid', he: 'הכפתורים הגדולים הם הדרך המהירה לעיקר: הזכויות שמגיעות לך, הכסף, עבודה ולימודים. כל אחד נפתח לפי הפרטים שלך.', en: 'The big buttons are the quick way to what matters: your rights, money, work and studies. Each opens according to your details.'},
+        {hi: '.plus-slim-list', he: 'השורות כאן מתחלפות לפי מה שסיפרת: הצעדים הבאים שלך, מה שמתאים לך, מלגות שנסגרות בקרוב והכלים של המטרות שלך.', en: 'These rows follow what you told us: your next steps, what fits you, scholarships closing soon and the tools for your goals.'},
+        {hi: '.plus-today-row', he: 'צעד קטן אחד להיום. 10 דקות זה מספיק, וגם לדלג זה בסדר.', en: 'One small step for today. Ten minutes is plenty, and skipping is fine too.'},
+        {hi: '[data-nav="journey"]', he: 'המסלול שלי: המטרות שבחרת בהרשמה כבר שם, כל אחת עם צעדים ותאריכים. מסמנים צעד כשעשית אותו, ואפשר להוסיף או להוריד מטרות.', en: 'My Path: the goals you picked at sign-up are already there, each with steps and dates. Tick a step when it is done, and add or remove goals any time.'},
+        {hi: '.plus-chat-entry', he: 'כאן מדברים עם המלווה, על כל שאלה. לפני השיחה הראשונה נבקש את האישור שלך לשימוש ב-AI.', en: 'Talk with the Companion here, about anything. Before the first conversation we ask for your OK to use AI.'},
+        {hi: '[data-nav="tools"]', he: 'כל הכלים במקום אחד: כסף ומועדים, סידורים, עבודה ולימודים, מאגרי המלגות, הקורסים והמעסיקים.', en: 'All the tools in one place: money and dates, arrangements, work and studies, and the scholarship, course and employer databases.'},
+        {hi: '[data-nav="help"]', he: 'הגדרות: הפרטים שלך, תצוגה, פרטיות, גיבוי, ומחיקת המידע. הכול נשמר רק בטלפון שלך.', en: 'Settings: your details, display, privacy, backup and deleting your information. Everything stays on your phone.'},
+        {hi: '.plus-explain-home', he: 'אפשר להפעיל את ההסבר הזה שוב מתי שרוצים, מכאן.', en: 'You can run this tour again any time, from here.'}
+      ]);
+    }
     function startFull() {
       if (blocked()) return;
       const back = page.hidden ? null : (pageStack[pageStack.length - 1] || 'help');

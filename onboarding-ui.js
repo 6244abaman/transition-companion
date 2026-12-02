@@ -149,6 +149,7 @@ window.MomentumOnboarding = function (ctx) {
     container.replaceChildren();
     if (curId === '__intro__') return container.append(introScreen());
     if (curId === '__details__') return container.append(detailsScreen());
+    if (curId === '__choice__') return container.append(choiceScreen());
     if (curId === '__tree__') return container.append(treeScreen());
     if (curId === '__goals__') return container.append(goalsScreen());
     if (curId === '__about__') return container.append(aboutScreen()); // owner (2 Dec 2026): the sign-up ends with "these are your goals"
@@ -848,7 +849,8 @@ window.MomentumOnboarding = function (ctx) {
     try { sessionStorage.setItem('mp-plan-ready', '1'); } catch (e) {}
     // The sign-up goes on as a tree (owner, Dec 2026): after question 12 every goal and situation opens
     // its own branches, each answer opening the next, so Home opens already built for this person.
-    if (typeof window.MomentumGuidedEmbed === 'function') { curId = '__tree__'; paint(); return; }
+    // owner (2 Dec 2026): after the 12 questions the person chooses — a few more questions to refine, or Home with the app tour
+    if (typeof window.MomentumGuidedEmbed === 'function') { curId = '__choice__'; paint(); return; }
     curId = '__goals__'; paint();
   }
   /* No goal picked (or only "don't know"): the app reads what was said and suggests one goal for now, already in
@@ -946,6 +948,28 @@ window.MomentumOnboarding = function (ctx) {
       btn(he ? 'יאללה, נכיר את האתר' : "Let's see around the app", function () { goHome(); setTimeout(function () { try { window.MomentumPlus && window.MomentumPlus.startTour && window.MomentumPlus.startTour(); } catch (e) {} }, 450); }, 'plus-btn primary ob-primary'),
       btn(he ? 'למסלול שלי' : 'To My Path', toPath, 'plus-btn ob-secondary'));
     box.append(body, actions);
+    return box;
+  }
+  /* After question 12: refine now (a short tree, about 2 minutes), or go Home and get the app tour.
+     The goals are already in My Path either way; Home keeps a "finish fitting it to you" button next to the name. */
+  function choiceScreen() {
+    var he = isHe(), p = profile(), a = p.me.address || 'n', name = (p.me.name || '').trim().split(/\s+/)[0];
+    var g3 = function (m, f, n) { return a === 'm' ? m : a === 'f' ? f : n; };
+    var toTree = function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'choice_refine'); } catch (e) {} curId = '__tree__'; paint(); };
+    var toHome = function () {
+      try { window.MomentumStats && window.MomentumStats.track('signup', 'choice_home'); } catch (e) {}
+      goHome(); refreshHome();
+      setTimeout(function () { try { window.MomentumPlus && window.MomentumPlus.startTour && window.MomentumPlus.startTour(); } catch (e) {} }, 450);
+    };
+    var box = h('div', { class: 'ob-screen ob-goals ob-choice' });
+    box.append(h('div', { class: 'ob-body' },
+      h('p', { class: 'ob-eyebrow' }, he ? 'סיימנו את השאלות' : 'That was the last question'),
+      h('h1', { class: 'ob-title', tabindex: '-1' }, he ? ((name ? name + ', ' : '') + 'רוצה שנתאים לך הכול עוד יותר?') : ((name ? name + ', ' : '') + 'want everything fitted to you even more?')),
+      h('p', { class: 'ob-sub' }, he ? 'עוד כמה שאלות קצרות על המטרות שלך (בערך 2 דקות), ואז הבית, המסלול שלי והכלים יהיו מותאמים בדיוק אליך.' : 'A few more short questions about your goals (about 2 minutes), and Home, My Path and the tools will fit you exactly.'),
+      h('p', { class: 'ob-why' }, lc('info'), h('span', {}, he ? g3('המטרות שבחרת כבר נשמרו ב"המסלול שלי". אפשר לדייק גם אחר כך, מהבית.', 'המטרות שבחרת כבר נשמרו ב"המסלול שלי". אפשר לדייק גם אחר כך, מהבית.', 'המטרות שנבחרו כבר נשמרו ב"המסלול שלי". אפשר לדייק גם אחר כך, מהבית.') : 'The goals you picked are already in My Path. You can refine later too, from Home.'))));
+    box.append(h('div', { class: 'ob-bar ob-goals-actions' },
+      btn(he ? 'להמשיך לדייק' : 'Refine now', toTree, 'plus-btn primary ob-primary'),
+      btn(he ? 'לא עכשיו — לבית, עם הסבר על האתר' : 'Not now — Home, with a tour of the app', toHome, 'plus-btn ob-secondary')));
     return box;
   }
   function treeScreen() {
