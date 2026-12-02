@@ -1,11 +1,12 @@
 /* profile-analyzer.js — Optional Skill & Personality Analyzer (27 Nov 2026).
    window.MomentumProfile: a private, on-device profile (questionnaire + skills noticed in chat + confirmed
-   skills from My Journey) that quietly improves the CV builder, interview simulator, chat, work and study
-   suggestions, My Journey and tool recommendations. Nothing is invented: every item comes from the user.
+   skills from My plan) that quietly improves the CV builder, interview simulator, chat, work and study
+   suggestions, My plan and tool recommendations. Nothing is invented: every item comes from the user.
    window.MomentumProfileUI: the questionnaire (in parts) and "What the app knows about me". */
 (function () {
   'use strict';
   const KEY = 'momentum-profile-v1';
+  const DS = () => window.TCStore ? window.TCStore.ls : localStorage;   // the one store (declutter brief §4)
   const isHe = () => (document.documentElement.lang || '').startsWith('he') || /indexH\.html/.test(location.pathname) || new URLSearchParams(location.search).get('lang') === 'he';
   const T = (en, he) => isHe() ? he : en;
 
@@ -58,25 +59,25 @@
   const blank = () => ({v: 1, enabled: true, shareWithAI: false, military: {roles: '', activities: []}, school: {liked: [], stoodOut: '', activities: ''}, feedback: [],
     self: {strengths: [], workStyle: '', learnStyle: '', environment: []}, deep: {values: [], pace: '', structure: ''}, chat: {}, hidden: [], about: '', aboutEdited: false, updated: ''});
   function read() {
-    let p; try { p = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (_) { p = null; }
+    let p; try { p = JSON.parse(DS().getItem(KEY) || 'null'); } catch (_) { p = null; }
     const b = blank(); if (!p || typeof p !== 'object') return b;
     const out = {...b, ...p, military: {...b.military, ...(p.military || {})}, school: {...b.school, ...(p.school || {})}, self: {...b.self, ...(p.self || {})}, deep: {...b.deep, ...(p.deep || {})}};
     if (!Array.isArray(out.military.activities)) out.military.activities = []; if (!Array.isArray(out.feedback)) out.feedback = []; if (!Array.isArray(out.hidden)) out.hidden = [];
     if (!out.chat || typeof out.chat !== 'object') out.chat = {};
     return out;
   }
-  function write(p) { p.updated = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (_) {} try { window.dispatchEvent(new CustomEvent('momentum-profile-changed')); } catch (_) {} return p; }
+  function write(p) { p.updated = new Date().toISOString(); try { DS().setItem(KEY, JSON.stringify(p)); } catch (_) {} try { window.dispatchEvent(new CustomEvent('momentum-profile-changed')); } catch (_) {} return p; }
   const clip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n || 400);
   const detect = text => { const t = String(text || '').toLowerCase(); return SKILLS.filter(s => s[4].some(k => t.includes(k.toLowerCase()))).map(s => s[0]); };
-  function journeySkills() { // skills the user confirmed in My Journey / the 36-skills questionnaire
+  function journeySkills() { // skills the user confirmed in My plan / the 36-skills questionnaire
     try { const J = window.MomentumJourney && window.MomentumJourney.read(); if (!J) return [];
       const names = [...(J.skills || []).filter(x => x.confirmed).map(x => [x.he, x.en].filter(Boolean).join(' ')), ...(J.manualSkills || []).map(x => x.name)];
       return [...new Set(names.flatMap(detect))]; } catch (_) { return []; }
   }
   /* The 36-skills questionnaire (skills-business.html) → profile skill ids. A rating of 5+ counts. */
   const ASSESS_MAP = {1: 'responsibility', 2: 'pressure', 3: 'planning', 4: 'planning', 5: 'problem', 6: 'technical', 7: 'planning', 8: 'problem', 9: 'planning', 10: 'responsibility', 11: 'leadership', 12: 'teamwork', 13: 'leadership', 14: 'teaching', 15: 'teamwork', 16: 'service', 17: 'planning', 18: 'precision', 19: 'pressure', 20: 'pressure', 21: 'learning', 22: 'pressure', 23: 'problem', 24: 'problem', 25: 'creative', 26: 'creative', 27: 'data', 28: 'learning', 29: 'creative', 30: 'learning', 31: 'responsibility', 32: 'responsibility', 33: 'responsibility', 34: 'precision', 35: 'service', 36: 'creative'};
-  function assessment() { try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); return a && a.answers && typeof a.answers === 'object' ? a.answers : {}; } catch (_) { return {}; } }
-  /* Ranked skills with their sources. Same skill in the questionnaire AND in chat (or My Journey) = stronger. */
+  function assessment() { try { const a = JSON.parse(DS().getItem('momentum-business-skills-v1') || 'null'); return a && a.answers && typeof a.answers === 'object' ? a.answers : {}; } catch (_) { return {}; } }
+  /* Ranked skills with their sources. Same skill in the questionnaire AND in chat (or My plan) = stronger. */
   function skills(p) {
     p = p || read(); const map = {};
     const add = (id, pts, src) => { if (!SK(id) || p.hidden.includes(id)) return; const m = map[id] || (map[id] = {id, score: 0, src: new Set(), evidence: []}); m.score += pts; m.src.add(src); };
@@ -148,7 +149,7 @@
   const cvBullets = () => { const p = read(); if (!p.enabled) return []; const fromQ = p.military.activities.filter(a => a.what && (Number(a.rating) || 0) >= 5).sort((a, b) => b.rating - a.rating).map(a => clip(a.what, 200)); const fromA = Object.values(assessment()).filter(a => a && a.confirmed && a.evidence && Number(a.rating) >= 5).sort((a, b) => b.rating - a.rating).map(a => clip(a.evidence, 200)); return [...new Set([...fromQ, ...fromA])].slice(0, 6); };
 
   window.MomentumProfile = {basis, read, write, blank, skills, tags, has, active, completion, about, aboutDraft, aiSummary, noteChat, workDirections, studyDirections, recommendedTools, cvBullets, skillName, SKILLS, SUBJECTS, VALUES, WORKSTYLE, LEARN, ENV,
-    clear() { try { localStorage.removeItem(KEY); } catch (_) {} try { window.dispatchEvent(new CustomEvent('momentum-profile-changed')); } catch (_) {} }};
+    clear() { try { DS().removeItem(KEY); } catch (_) {} try { window.dispatchEvent(new CustomEvent('momentum-profile-changed')); } catch (_) {} }};
 
   /* =================== UI =================== */
   window.MomentumProfileUI = function (ctx) {
@@ -269,7 +270,7 @@
     /* "What the app knows about me" — see, edit, delete, switch off. */
     function knows() {
       const p = MP.read(), sk = MP.skills(p);
-      const srcL = {questionnaire: tr('questionnaire', 'שאלון'), chat: tr('chat', 'צ\'אט'), journey: tr('My Journey', 'המסע שלי'), feedback: tr('others', 'אחרים'), assessment: tr('strengths check', 'שאלון החוזקות')};
+      const srcL = {questionnaire: tr('questionnaire', 'שאלון'), chat: tr('chat', 'צ\'אט'), journey: tr('My plan', 'התוכנית שלי'), feedback: tr('others', 'אחרים'), assessment: tr('strengths check', 'שאלון החוזקות')};
       const row = (title, sub, onDel) => h('div', {class: 'pa-know'}, h('div', {}, h('b', {}, title), sub ? h('small', {}, sub) : null), onDel ? btn(tr('Delete', 'מחיקה'), onDel, 'pa-x') : null);
       const toggle = (labelTxt, key) => { const c = h('input', {type: 'checkbox'}); c.checked = !!p[key]; c.addEventListener('change', () => { const q = MP.read(); q[key] = c.checked; MP.write(q); paint(); }); return h('label', {class: 'pa-toggle'}, c, h('span', {}, labelTxt)); };
       return [h('div', {class: 'pa-card'}, toggle(tr('Use my profile to personalise the app', 'להשתמש בפרופיל כדי להתאים את האפליקציה'), 'enabled'),
@@ -333,6 +334,6 @@
     }
     function page() { root = h('div', {class: 'pa'}); const q = new URLSearchParams(location.search); mode = q.get('view') === 'knows' ? 'knows' : 'menu'; paint(); return root; }
     function knowsPage() { root = h('div', {class: 'pa'}); mode = 'knows'; paint(); return root; }
-    return {pages: {profile: page, aboutme: knowsPage}, heads: {profile: {icon: 'compass', title: ['My strengths profile', 'פרופיל החוזקות שלי']}, aboutme: {icon: 'compass', title: ['What the app knows about me', 'מה האפליקציה יודעת עליי']}}};
+    return {pages: {profile: page, aboutme: knowsPage}, heads: {profile: {icon: 'compass', title: ['My strengths', 'החוזקות שלי']}, aboutme: {icon: 'compass', title: ['What the app knows about me', 'מה האפליקציה יודעת עליי']}}};
   };
 })();

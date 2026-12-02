@@ -20,7 +20,7 @@
   function goalCopy() { var en = false; try { en = document.documentElement.lang === 'en'; } catch (e) {} return (en && window.TCPathCopyEn) ? window.TCPathCopyEn : window.TCPathCopy; }
   function syncToday() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   // what the guidance tree learned (kept with the app's display settings on this phone)
-  function treeAnswers() { try { var P0 = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); return (P0.guided && P0.guided.answers) || {}; } catch (e) { return {}; } }
+  function treeAnswers() { try { var P0 = JSON.parse((window.TCStore ? window.TCStore.ls : localStorage).getItem('momentum-companion-plus-v1') || '{}'); return (P0.guided && P0.guided.answers) || {}; } catch (e) { return {}; } }
   function pathAnswers(type, p) {
     var a = {}; if (!p) return a;
     var t = treeAnswers();
@@ -110,7 +110,28 @@
       Prof.set('goals.selected', goals);
     } catch (e) {}
   }
-  window.MomentumGoalSync = { sync: syncGoals, goalForType: goalForType };
+  // the other way round (declutter brief P4): a goal added or removed in the journey ("My plan") updates the goal list too
+  var lastJ = null;
+  function fromJourney() {
+    var J = window.MomentumJourney, Prof = window.TCProfile; if (!J || !J.read || !Prof) return;
+    try {
+      var CATG = { education: 'study', work: 'job', business: 'business' }, keys = [];
+      (J.read().goals || []).forEach(function (x) {
+        if (!x || /^(dropped|abandoned|archived)$/.test(x.status || '')) return;
+        var k = /^signup-goal-(.+)$/.exec(String(x.id || '')), g = k ? k[1] : (x.key || CATG[x.category] || '');
+        if (g && g !== 'unsure' && keys.indexOf(g) < 0) keys.push(g);
+      });
+      var p = Prof.get(), sel = (p.goals.selected || []).slice(), changed = false;
+      if (lastJ) {
+        keys.forEach(function (g) { if (lastJ.indexOf(g) < 0 && sel.indexOf(g) < 0) { sel = sel.filter(function (x) { return x !== 'unsure'; }).concat([g]); changed = true; } });
+        lastJ.forEach(function (g) { if (keys.indexOf(g) < 0 && sel.indexOf(g) >= 0) { sel = sel.filter(function (x) { return x !== g; }); changed = true; } });
+      }
+      lastJ = keys;
+      if (changed) Prof.set('goals.selected', sel);
+    } catch (e) {}
+  }
+  try { if (window.TCStore && window.TCStore.subscribe) { window.TCStore.subscribe('goals', fromJourney); setTimeout(fromJourney, 0); } } catch (e) {}
+  window.MomentumGoalSync = { sync: syncGoals, goalForType: goalForType, fromJourney: fromJourney };
   try { window.addEventListener('tc-profile-changed', function () { setTimeout(function () { syncGoals(false); }, 0); }); } catch (e) {}
 
   window.MomentumPath = function (ctx) {
@@ -341,7 +362,7 @@
         h('span', {}, h('b', {}, U.combinedCta), h('small', {}, U.combinedSub)), h('span', { class: 'tcp-combined-arr' }, isHe() ? '‹' : '›')));
       paths.forEach(function (p) { wrap.append(pathCard(p)); });
       // the plan from the personal guidance stays one tap away from the goals it was built for (it doesn't vanish after the questions)
-      var guidedDone = false; try { var P1 = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); guidedDone = !!(P1.guidedDone || (P1.guided && (P1.guided.skipToPlan || Object.keys(P1.guided.answers || {}).length >= 8))); } catch (e) {}
+      var guidedDone = false; try { var P1 = JSON.parse((window.TCStore ? window.TCStore.ls : localStorage).getItem('momentum-companion-plus-v1') || '{}'); guidedDone = !!(P1.guidedDone || (P1.guided && (P1.guided.skipToPlan || Object.keys(P1.guided.answers || {}).length >= 8))); } catch (e) {}
       wrap.append(h('div', { class: 'tcp-road-actions' }, btn(guidedDone ? (isHe() ? 'התוכנית מההכוונה האישית' : 'My plan from the personal guidance') : (isHe() ? 'להשלים את ההתאמה האישית (כ-2 דקות)' : 'Finish fitting the app to you (about 2 min)'), function () { openTool('guided'); }, 'plus-btn tcp-mini')));
       // every step of every goal (and the personal dates) into the phone calendar, in one file
       if (window.MomentumCalendarAll) wrap.append(h('div', { class: 'tcp-road-actions' }, btn(isHe() ? 'הכול ליומן בטלפון' : 'Everything to my phone calendar', function () { try { window.MomentumCalendarAll(); } catch (e) {} }, 'plus-btn tcp-cal-all')));

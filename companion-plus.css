@@ -858,3 +858,85 @@ html[data-theme="dark"] .v6-prof-row { background: var(--card, #1b2420); border-
 /* the two actions under the name on Home: finish the fit, explain the app */
 .plus-hello-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 14px; }
 .plus-hello-actions .plus-finish-fit { margin: 0; }
+
+/* ===== One clear structure (declutter brief, 2 Dec 2026): five areas, "Me" in the header, the chat floats ===== */
+.plus-nav { grid-template-columns:repeat(5,1fr) !important; }
+.plus-nav button span:last-child { font-size:11.5px;line-height:1.15;text-align:center; }
+.plus-me-btn { display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-inline-start:6px; }
+.plus-me-btn[aria-current="page"] { background:var(--plus-accent);border-color:var(--plus-accent);color:#fff; }
+.plus-me-btn .plus-me-ico svg { width:18px;height:18px; }
+.plus-chat-fab { position:fixed;z-index:61;inset-inline-end:16px;bottom:calc(var(--plus-nav-h) + 14px + env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;border:0;background:var(--plus-accent);color:#fff;font:inherit;font-weight:600;font-size:15px;box-shadow:0 6px 18px #142e2d33;cursor:pointer; }
+.plus-chat-fab .plus-fab-ico svg { width:20px;height:20px; }
+.plus-chat-fab:focus-visible { outline:3px solid #28649b;outline-offset:3px; }
+html.mp-onb .plus-chat-fab, html.mp-booting .plus-chat-fab { display:none; }
+/* the tabs of an area, on top of every screen in it */
+.plus-areabar { margin:0 0 10px; }
+.plus-subtabs { display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px;border-bottom:1px solid var(--line);margin-bottom:8px; }
+.plus-subtabs::-webkit-scrollbar { display:none; }
+.plus-subtab { flex:0 0 auto;min-height:40px;padding:8px 14px;border:0;border-radius:10px 10px 0 0;background:none;color:var(--ink-2);font:inherit;font-size:14px;font-weight:500;cursor:pointer;border-bottom:3px solid transparent; }
+.plus-subtab.on { color:var(--plus-accent);font-weight:700;border-bottom-color:var(--plus-accent); }
+.plus-tabpages { padding-bottom:6px; }
+/* an area's own screen */
+.plus-area-grid { display:grid;grid-template-columns:1fr;gap:8px; }
+.plus-area-card { display:flex;align-items:center;gap:12px;text-align:start;width:100%;min-height:56px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer; }
+.plus-area-card strong { display:block;font-size:15px; }
+.plus-area-card small { display:block;color:var(--ink-2);font-size:13px;margin-top:2px; }
+.plus-area-ico svg { width:24px;height:24px;color:var(--plus-accent); }
+.plus-area-tab { font-size:14px;margin:14px 0 6px;color:var(--ink-2); }
+.plus-area-list { flex-wrap:wrap; }
+.plus-not-now summary { cursor:pointer;font-weight:600; }
+/* Home: the three next steps, one status line */
+.plus-steps h2 { margin:0 0 8px;font-size:17px; }
+.plus-steps-list { list-style:none;margin:0;padding:0;display:grid;gap:8px; }
+.plus-step { display:flex;align-items:stretch;gap:6px;border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:4px; }
+.plus-step-go { flex:1;text-align:start;min-height:52px;padding:8px 10px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;border-radius:10px; }
+.plus-step-go strong { display:block;font-size:15px; }
+.plus-step-go small { display:block;color:var(--ink-2);font-size:13px;margin-top:2px; }
+.plus-step-acts { display:flex;flex-direction:column;gap:4px;justify-content:center; }
+.plus-step-done { min-width:44px;min-height:40px;border-radius:10px;border:1px solid var(--plus-accent);background:var(--plus-accent-soft);color:var(--plus-accent);font-size:18px;font-weight:700;cursor:pointer; }
+.plus-step-later { min-height:32px;padding:2px 8px;border:0;background:none;color:var(--ink-2);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer; }
+.plus-status-line { display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0; }
+.plus-stat-seg { display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:8px 6px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;text-align:center; }
+.plus-stat-seg small { color:var(--ink-2);font-size:12px; }
+.plus-stat-seg b { font-size:16px;color:var(--plus-accent); }
+.plus-home-mood { margin:8px 0; }
+.plus-sr-input { position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none; }
+.plus-mood-radios .plus-mood-item:focus-within .plus-face { outline:3px solid #28649b;outline-offset:2px; }
+.plus-mood-radios .plus-mood-item.is-on .plus-face { outline:2.5px solid var(--m-green,#2F6B5E);outline-offset:2px; }
+.plus-mood-radios .plus-mood-item.is-on .plus-mood-label { font-weight:600;color:var(--m-green,#2F6B5E); }
+/* "How I feel" shows today's choice clearly (P11) */
+.plus-mood-btn[aria-pressed="true"] { box-shadow:0 0 0 3px var(--plus-accent-soft); }
+/* the journey and the strengths questionnaire inside the app */
+.plus-frame-wrap { margin:0 -4px; }
+.plus-frame { display:block;width:100%;height:calc(100dvh - 190px);min-height:520px;border:1px solid var(--line);border-radius:14px;background:var(--paper); }
+/* no dead ends: what next */
+.plus-next { margin:18px 0 6px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px; }
+.plus-next h2 { font-size:15px;margin:0 0 8px; }
+.plus-more-20 { display:block;margin:10px auto 4px; }
+.plus-me-sec h2 { font-size:16px;margin:0 0 4px; }
+.plus-me-fit { margin:0 0 10px; }
+.plus-danger { color:#932f37;border-color:#cfa7aa; }
+/* wide screens: the areas become a side bar, the content uses the width (brief §2) */
+@media (min-width:1024px) {
+  body { padding-bottom:0 !important;padding-inline-start:104px !important; }
+  .plus-nav { inset-inline-start:0 !important;inset-inline-end:auto !important;left:auto;top:0;bottom:0;transform:none !important;width:96px !important;height:auto !important;display:flex !important;flex-direction:column;justify-content:flex-start;gap:6px;padding:84px 4px 16px !important;border-radius:0 !important;border:0;border-inline-end:1px solid var(--line);box-shadow:none; }
+  html[dir="rtl"] .plus-nav { right:0;left:auto; }
+  html[dir="ltr"] .plus-nav { left:0;right:auto; }
+  .plus-nav button { min-height:68px;border-radius:12px; }
+  .plus-nav button[aria-current="page"] { background:var(--plus-accent-soft); }
+  .plus-chat-fab { bottom:24px; }
+  #plusPage .plus-inner { max-width:1100px; }
+  .plus-area-grid { grid-template-columns:repeat(2,1fr); }
+  .plus-task-list, .bn-list { columns:2;column-gap:16px; }
+}
+.mp-pg-hide { display:none !important; }
+.plus-more-acts { margin:6px 0 2px; }
+.plus-more-acts > summary { display:inline-flex;align-items:center;min-height:36px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);font-size:13px;cursor:pointer;list-style:none; }
+.plus-more-acts > summary::-webkit-details-marker { display:none; }
+.plus-more-acts[open] > summary { margin-bottom:6px; }
+.plus-more-filters { margin:4px 0 8px; }
+.plus-more-filters > summary { display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--plus-accent);font-size:13px;font-weight:600;cursor:pointer;list-style:none; }
+.plus-more-filters > summary::-webkit-details-marker { display:none; }
+.plus-more-filters[open] > summary { margin-bottom:6px; }
+/* room under the content for the floating chat button */
+@media (max-width:1023px) { .plus-home { padding-bottom:64px; } #plusPage .plus-inner { padding-bottom:72px; } }
