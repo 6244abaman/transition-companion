@@ -509,7 +509,7 @@
         action('wallet', tr('Check what I am entitled to', 'לבדוק מה מגיע לי'), null, () => showPage('rights')),
         action('heart', tr('One minute of breathing', 'דקה של נשימה'), null, e => breathe(e.currentTarget))];
     } else {
-      title = tr('Good day! Use the energy for something that moves you forward.', 'יום טוב! כדאי לנצל את האנרגיה למשהו שמקדם.');
+      title = tr('Good day! Use the energy for something that moves you forward.', 'יום טוב. כדאי לנצל את האנרגיה למשהו שמקדם.');
       acts = [PAGES.cv ? action('pen', tr('Work on my CV', 'לעבוד על קורות החיים'), tr('About 10 minutes', 'בערך 10 דקות'), () => showPage('cv')) : null,
         action('calendar', tr('Plan the week', 'לתכנן את השבוע'), tr('In My Journey', 'במסע שלי'), null, './my-journey.html?lang=' + S.lang),
         action('wallet', tr('Claim something I am owed', 'לממש משהו שמגיע לי'), null, () => showPage('rights'))];
@@ -615,7 +615,7 @@
     row.setAttribute('aria-expanded', String(todayOpen));
     // one tap to mark the step done (or undo), right on the row
     const check = step ? h('button', {type: 'button', class: 'plus-today-check' + (isDone ? ' on' : ''), 'aria-pressed': String(!!isDone), 'aria-label': isDone ? tr('Mark as not done', 'לסמן כלא בוצע') : tr('Mark as done', 'לסמן שבוצע'), onclick: () => {
-      try { Journey().upsert('actions', {...step, status: isDone ? 'todo' : 'done'}); toast(isDone ? tr('Marked as not done', 'סומן כלא בוצע') : tr('Well done! Step completed ✓', 'כל הכבוד! הצעד הושלם ✓')); } catch (e) { toast(e.message); }
+      try { Journey().upsert('actions', {...step, status: isDone ? 'todo' : 'done'}); toast(isDone ? tr('Marked as not done', 'סומן כלא בוצע') : tr('Well done. Step completed ✓', 'כל הכבוד, הצעד הושלם ✓')); } catch (e) { toast(e.message); }
       todayOpen = false; renderHome(); }}, icon('check')) : null;
     return h('div', {class: 'plus-today-wrap'}, h('div', {class: 'plus-today-line'}, row, check), todayOpen ? todayStepCard() : null);
   }
@@ -666,7 +666,7 @@
     const [label, page] = M[first];
     const extra = goals.length > 1 ? ' ' + tr('(+' + (goals.length - 1) + ' more)', '(ועוד ' + (goals.length - 1) + ')') : '';
     return h('button', {type: 'button', class: 'plus-goal-nudge', onclick: () => showPage(page)},
-      MomentumPlusIcon ? null : null, h('span', {}, label + extra + ' · '), h('b', {}, tr('continue ›', 'להמשיך ›')));
+      MomentumPlusIcon ? null : null, h('span', {}, label + extra + ' · '), h('b', {}, tr('continue ›', 'להמשיך ‹')));
   }
   /* a single, honest, time-and-profile-aware personal tip ("notification") on Home.
      No invented amounts or dates; each tip routes to the tool that has the real detail.
@@ -691,7 +691,7 @@
     // the person's own dates first: their psychometric exam, and scholarships they saved
     if (/^\d{4}-\d{2}-\d{2}$/.test(P.psyDate || '') && PAGES.psychometric) {
       const dd = Math.ceil((new Date(P.psyDate + 'T09:00:00') - new Date()) / 864e5);
-      if (dd >= 0 && dd <= 60) add('psy-date', dd === 0 ? tr('Psychometric exam today — good luck!', 'המבחן הפסיכומטרי היום — בהצלחה!') : tr('Your psychometric exam is in ' + dd + ' days — see this week\'s stage.', 'המבחן הפסיכומטרי שלך בעוד ' + dd + ' ימים — לראות את השלב של השבוע.'), 'psychometric');
+      if (dd >= 0 && dd <= 60) add('psy-date', dd === 0 ? tr('Psychometric exam today — good luck', 'המבחן הפסיכומטרי היום — בהצלחה') : tr('Your psychometric exam is in ' + dd + ' days — see this week\'s stage.', 'המבחן הפסיכומטרי שלך בעוד ' + dd + ' ימים — לראות את השלב של השבוע.'), 'psychometric');
     }
     if (Array.isArray(P.schSaved) && P.schSaved.length && PAGES.scholarships && window.MomentumSchClosing) {
       try { const mine = window.MomentumSchClosing(30).filter(x => P.schSaved.includes(x.name)); if (mine.length) add('sch-saved', tr('The scholarship you saved, ' + mine[0].name + ', closes in ' + mine[0].days + ' days.', 'המלגה ששמרת, ' + mine[0].name + ', נסגרת בעוד ' + mine[0].days + ' ימים.'), 'scholarships'); } catch (_) {}
@@ -722,8 +722,8 @@
     const pick = cands.find(c => !dism.includes(c.id));
     if (!pick) return null;
     return h('div', {class: 'plus-tip'},
-      h('span', {class: 'plus-tip-ic', 'aria-hidden': 'true'}, MomentumPlusIcon ? MomentumPlusIcon('bulb') : '💡'),
-      h('button', {type: 'button', class: 'plus-tip-body', onclick: () => showPage(pick.page)}, h('span', {}, pick.text), h('b', {}, ' ' + tr('check ›', 'לבדוק ›'))),
+      h('span', {class: 'plus-tip-ic', 'aria-hidden': 'true'}, MomentumPlusIcon ? MomentumPlusIcon('bulb') : ''),
+      h('button', {type: 'button', class: 'plus-tip-body', onclick: () => showPage(pick.page)}, h('span', {}, pick.text), h('b', {}, ' ' + tr('check ›', 'לבדוק ‹'))),
       h('button', {type: 'button', class: 'plus-tip-x', 'aria-label': tr('Dismiss', 'סגירה'), onclick: () => { const t = (P.tipDismissed && P.tipDismissed.date === today) ? P.tipDismissed : {date: today, ids: []}; t.ids = (t.ids || []).concat(pick.id); P.tipDismissed = t; store(); renderHome(); }}, '✕'));
   }
   /* the single nearest upcoming benefit deadline, counted from the person's own
@@ -740,7 +740,7 @@
     const days = Math.round((next.date - now) / 86400000);
     const when = days <= 45 ? tr(days + ' days left', 'נשארו ' + days + ' ימים') : tr('about ' + Math.round(days / 30) + ' months left', 'נשארו כ-' + Math.round(days / 30) + ' חודשים');
     return h('button', {type: 'button', class: 'plus-deadline-chip' + (days <= 30 ? ' is-soon' : ''), onclick: () => showPage('deadlines')},
-      h('span', {'aria-hidden': 'true'}, '🗓️ '), h('b', {}, when + ' · '), h('span', {}, next.title), h('span', {class: 'plus-deadline-go'}, ' ›'));
+      icon('calendar', 'plus-ico-dot'), h('b', {}, when + ' · '), h('span', {}, next.title), h('span', {class: 'plus-deadline-go'}, he() ? ' ‹' : ' ›'));
   }
   /* a compact personal dashboard: money you may be owed + how much of the
      critical-rights checklist you've handled. Both tap through to the full tool. */
@@ -752,7 +752,7 @@
       parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('total')},
         h('small', {}, tr('You may be owed (estimate)', 'מגיע לך בערך')),
         h('strong', {}, '≈ ' + money(sum)),
-        h('span', {class: 'plus-dash-go'}, tr('see details ›', 'פירוט ›'))));
+        h('span', {class: 'plus-dash-go'}, tr('see details ›', 'פירוט ‹'))));
     }
     const ts = window.MomentumTodoStats ? window.MomentumTodoStats() : {done: (P.afterChecks || []).length, total: 12};
     const done = ts.done, totalN = ts.total || 12;
@@ -768,7 +768,7 @@
         parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('matches')},
           h('small', {}, tr('Benefits that fit you', 'הטבות שמתאימות לך')),
           h('strong', {}, got ? got + ' / ' + fitIds.length : String(fitIds.length)),
-          got ? h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.round(got / fitIds.length * 100) + '%'})) : h('span', {class: 'plus-dash-go'}, tr('see them ›', 'לראות ›'))));
+          got ? h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.round(got / fitIds.length * 100) + '%'})) : h('span', {class: 'plus-dash-go'}, tr('see them ›', 'לראות ‹'))));
       }
     } catch (_) {}
     if (!parts.length) return null;
@@ -791,7 +791,7 @@
     if (!T.length) return null;
     const countEl = h('span', {class: 'mt-count'});
     const barEl = h('i');
-    const paintCount = () => { const d = T.filter(t => t.done).length; countEl.textContent = d === T.length ? tr('All done! 🎉', 'הכל בוצע! 🎉') : tr(d + ' of ' + T.length + ' done', d + ' מתוך ' + T.length + ' בוצעו'); barEl.style.width = Math.round(d / T.length * 100) + '%'; };
+    const paintCount = () => { const d = T.filter(t => t.done).length; countEl.textContent = d === T.length ? tr('All done', 'הכל בוצע') : tr(d + ' of ' + T.length + ' done', d + ' מתוך ' + T.length + ' בוצעו'); barEl.style.width = Math.round(d / T.length * 100) + '%'; };
     const openTask = t => { if (t.href) { location.href = t.href; return; } if (t.page && PAGES[t.page]) { showPage(t.page); return; } if (t.topic) { try { openTopic(t.topic, t.seed); } catch (_) { goChat(); } } };
     const list = h('ul', {class: 'mt-list'}, T.map(t => {
       const cb = h('input', {type: 'checkbox', 'aria-label': tr('Done: ', 'בוצע: ') + t.title});
@@ -900,8 +900,8 @@
     if (step) {
       const done = step.status === 'done';
       card.append(h('p', {class: done ? 'plus-done' : ''}, (done ? '✓ ' : '') + step.title),
-        btn(done ? tr('Mark as not done', 'לסמן כלא בוצע') : tr('Done!', 'עשיתי!'), () => {
-          try { Journey().upsert('actions', {...step, status: done ? 'todo' : 'done'}); toast(done ? tr('Marked as not done', 'סומן כלא בוצע') : tr('Well done! Step completed ✓', 'כל הכבוד! הצעד הושלם ✓')); } catch (e) { toast(tr('Could not update: ', 'לא הצלחתי לעדכן: ') + e.message); }
+        btn(done ? tr('Mark as not done', 'לסמן כלא בוצע') : tr('Done', 'עשיתי'), () => {
+          try { Journey().upsert('actions', {...step, status: done ? 'todo' : 'done'}); toast(done ? tr('Marked as not done', 'סומן כלא בוצע') : tr('Well done. Step completed ✓', 'כל הכבוד, הצעד הושלם ✓')); } catch (e) { toast(tr('Could not update: ', 'לא הצלחתי לעדכן: ') + e.message); }
           if (!done) todayOpen = false;
           renderHome();
         }, 'plus-btn primary'),
@@ -1129,14 +1129,14 @@
     let pp = null; try { pp = window.TCProfile && window.TCProfile.get(); } catch (_) {}
     const loc = pp && pp.home && (pp.home.livesElsewhere ? pp.home.actualLocality : pp.home.locality) || '';
     const box = h('section', {class: 'plus-card bn-personal'},
-      h('h2', {class: 'bn-personal-h'}, '✨ ' + (loc ? tr('Matched to you in ', 'מותאם בשבילך ב') + loc : tr('Matched to you', 'מותאם בשבילך'))));
+      h('h2', {class: 'bn-personal-h'}, '' + (loc ? tr('Matched to you in ', 'מותאם בשבילך ב') + loc : tr('Matched to you', 'מותאם בשבילך'))));
     top.forEach(x => {
       const e = x.item;
       box.append(h('button', {type: 'button', class: 'plus-kit plus-kit-wide bn-hit', onclick: () => { if (e.tool && PAGES[e.tool]) showPage(e.tool); else if (e.source && e.source.url) window.open(e.source.url, '_blank', 'noopener'); else if (PAGES.matches) showPage('matches'); }},
         h('b', {}, L(e.title)), h('small', {}, L(x.reason || e.reason || e.desc))));
     });
     const more = (r.fits.length - top.length) + (r.check ? r.check.length : 0);
-    if (PAGES.matches) box.append(h('button', {type: 'button', class: 'plus-link bn-seeall', onclick: () => showPage('matches')}, more > 0 ? tr('See all ' + (r.fits.length + (r.check ? r.check.length : 0)) + ' that fit you ›', 'לכל ' + (r.fits.length + (r.check ? r.check.length : 0)) + ' ההתאמות שלך ›') : tr('See everything that fits me ›', 'לכל מה שמתאים לי ›')));
+    if (PAGES.matches) box.append(h('button', {type: 'button', class: 'plus-link bn-seeall', onclick: () => showPage('matches')}, more > 0 ? tr('See all ' + (r.fits.length + (r.check ? r.check.length : 0)) + ' that fit you ›', 'לכל ' + (r.fits.length + (r.check ? r.check.length : 0)) + ' ההתאמות שלך ‹') : tr('See everything that fits me ›', 'לכל מה שמתאים לי ‹')));
     return box;
   }
 
@@ -1316,7 +1316,7 @@
           cb.innerHTML = checked ? '<svg width="22" height="22" viewBox="0 0 22 22"><rect width="22" height="22" rx="5" fill="var(--plus-accent,#3FB37F)"/><path d="M6.5 11l3.5 3.5 5.5-6.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
             : '<svg width="22" height="22" viewBox="0 0 22 22"><rect x=".75" y=".75" width="20.5" height="20.5" rx="5" fill="none" stroke="var(--border-strong,#bbb)" stroke-width="1.5"/></svg>';
           const extUrl = t.ext && KB && KB.officialLink ? KB.officialLink(t.ext) : '';
-          const linkStyle = 'background:none;border:none;color:var(--plus-accent,#3FB37F);font:inherit;font-size:13px;font-weight:700;padding:0;cursor:pointer;text-decoration:none';
+          const linkStyle = 'background:none;border:none;color:var(--plus-accent,#3FB37F);font:inherit;font-size:13px;font-weight:600;padding:0;cursor:pointer;text-decoration:none';
           const links = [];
           if (t.link && PAGES[t.link]) links.push(h('button', {type: 'button', style: linkStyle, onclick: e => { e.stopPropagation(); showPage(t.link); }}, tr('Open in app →', 'פתח באפליקציה →')));
           if (extUrl && /^https?:\/\//.test(extUrl)) links.push(h('a', {href: extUrl, target: '_blank', rel: 'noopener noreferrer', style: linkStyle, onclick: e => e.stopPropagation()}, tr('Official site ↗', 'לאתר הרשמי ↗')));
@@ -1328,7 +1328,7 @@
               links.length ? h('div', {style: 'display:flex;flex-wrap:wrap;gap:16px;margin-top:6px'}, ...links) : null));
           return row;
         });
-        const counter = h('span', {dir: 'ltr', style: 'font-size:12px;font-weight:700;unicode-bidi:isolate;color:' + (stepDone === stepTotal ? 'var(--plus-accent,#3FB37F)' : 'var(--text-3)') + ';white-space:nowrap;margin-inline-end:8px'}, stepDone === stepTotal ? '✓' : stepDone + '/' + stepTotal);
+        const counter = h('span', {dir: 'ltr', style: 'font-size:12px;font-weight:600;unicode-bidi:isolate;color:' + (stepDone === stepTotal ? 'var(--plus-accent,#3FB37F)' : 'var(--text-3)') + ';white-space:nowrap;margin-inline-end:8px'}, stepDone === stepTotal ? '✓' : stepDone + '/' + stepTotal);
         const detail = h('details', {class: 'plus-card plus-right-fold', open: guideOpenSteps.has(si) || undefined, ontoggle: e => { if (e.target.open) guideOpenSteps.add(si); else guideOpenSteps.delete(si); }},
           h('summary', {class: 'plus-right-sum'},
             illu(s.illu, 44, 'plus-right-illu'),
@@ -1348,7 +1348,7 @@
       const wrap = h('div');
       put(wrap, h('h1', {class: 'plus-title plus-sr'}, tr('What am I entitled to?', 'מה מגיע לי?')), rightsSummary(), hebrewNote(),
         personalBenefits(),
-        PAGES.guided ? h('button', {type: 'button', class: 'plus-link bn-guided-link', onclick: () => showPage('guided')}, tr('Not sure where to start? Answer a few questions ›', 'לא בטוח מאיפה להתחיל? ענה על כמה שאלות ›')) : null,
+        PAGES.guided ? h('button', {type: 'button', class: 'plus-link bn-guided-link', onclick: () => showPage('guided')}, tr('Not sure where to start? Answer a few questions ›', 'לא בטוח מאיפה להתחיל? ענה על כמה שאלות ‹')) : null,
         grantVsDeposit());
       const input = h('input', {type: 'search', id: 'plusRightsSearch', placeholder: tr('Search: grant, deposit, studies…', 'חיפוש: מענק, פיקדון, לימודים…'), 'aria-label': tr('Search rights and benefits', 'חיפוש בזכויות והטבות')});
       const results = h('div', {id: 'plusRightsResults', 'aria-live': 'polite'});
@@ -1422,7 +1422,7 @@
         const msg = left <= 0 ? tr('Your 24-month preferred-work window has passed (reserve days can extend it — check with National Insurance).', 'חלון 24 החודשים לעבודה מועדפת עבר (ימי מילואים יכולים להאריך אותו — כדאי לבדוק בביטוח לאומי).')
           : left < 6 ? tr('Only ' + left + ' months left in your preferred-work window — 6 full months of work are needed, so it may be too late to start now. Check with National Insurance.', 'נשארו רק ' + left + ' חודשים בחלון לעבודה מועדפת — צריך 6 חודשי עבודה מלאים, אז ייתכן שכבר מאוחר להתחיל. כדאי לבדוק בביטוח לאומי.')
           : tr('You have ' + left + ' months left to complete 6 months of preferred work (24-month window).', 'נשארו לך ' + left + ' חודשים להשלים 6 חודשי עבודה מועדפת (חלון של 24 חודשים).');
-        put(wrap, h('p', {class: left > 0 && left < 9 ? 'plus-card gd-urgent' : 'plus-pill'}, '⏳ ' + msg));
+        put(wrap, h('p', {class: left > 0 && left < 9 ? 'plus-card gd-urgent' : 'plus-pill'}, '' + msg));
       })();
       if (pw && !P.hidden.includes('right:' + pw.id)) put(wrap, rightCard(pw));
       put(wrap, section(tr('Preferred work, examples', 'עבודה מועדפת, דוגמאות'), h('p', {}, tr('Approved sectors often include:', 'ענפים שמאושרים לרוב:')), list((KB.data.rights_and_benefits.preferred_work_grant || {}).sectors),
@@ -1540,7 +1540,7 @@
     paint();
     wrap.append(form, note, noteExtra, cards);
     const w = (KB.data.important_warnings || [])[0];
-    if (w) wrap.append(h('div', {class: 'plus-know', role: 'note'}, h('div', {class: 'plus-know-head'}, h('strong', {}, tr('Good to know!', 'חשוב לדעת!')), icon('warn', 'plus-know-ico')),
+    if (w) wrap.append(h('div', {class: 'plus-know', role: 'note'}, h('div', {class: 'plus-know-head'}, h('strong', {}, tr('Good to know', 'חשוב לדעת')), icon('warn', 'plus-know-ico')),
       h('p', {}, w), (() => {
         const more = h('ul', {class: 'plus-list', hidden: true}, (KB.data.important_warnings || []).slice(1).map(x => h('li', {}, x)));
         const b = btn(tr('More information', 'למידע נוסף'), () => { more.hidden = !more.hidden; b.textContent = more.hidden ? tr('More information', 'למידע נוסף') : tr('Show less', 'להסתיר'); b.setAttribute('aria-expanded', String(!more.hidden)); }, 'plus-know-more');

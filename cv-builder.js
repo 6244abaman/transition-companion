@@ -291,7 +291,7 @@
         h('div', {class: 'cv-q-top'}, h('strong', {}, tr('CV strength', 'חוזק קורות החיים')), h('span', {class: 'cv-q-score'}, ok + '/' + items.length)),
         h('div', {class: 'cv-q-bar'}, h('i', {style: 'width:' + Math.round(ok / items.length * 100) + '%'})),
         h('ul', {}, items.map(([v, t, go, key]) => h('li', {class: v ? 'ok' : ''}, h('span', {'aria-hidden': 'true'}, v ? '✓' : '○'), ' ',
-          v ? t : h('button', {type: 'button', class: 'cv-q-fix', onclick: () => jumpTo(go, key)}, t, h('b', {}, tr(' — fix ›', ' — לתקן ›')))))));
+          v ? t : h('button', {type: 'button', class: 'cv-q-fix', onclick: () => jumpTo(go, key)}, t, h('b', {}, tr(' — fix ›', ' — לתקן ‹')))))));
     }
 
     /* ---------- UI ---------- */
@@ -367,7 +367,7 @@
             try { if (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available() && c.milRole) { const tx = window.MomentumMil.translate(c.milRole, {lang: he() ? 'he' : 'en'}); if (tx && tx.lines && tx.lines[0]) milTitle = tx.lines[0]; } } catch (_) {}
             if (c.milRole) c.milRole = milTitle || civilian(c.milRole);
             c.bullets = c.bullets.map(b => pro(civilian(b))); const add = localBullets(c).filter(b => !c.bullets.includes(b)); c.bullets.push(...add); if (!add.length) toast(tr('Add a few details first', 'כדאי להוסיף קודם כמה פרטים')); store(); paintBullets(); refreshPreview(); checkJargon(); }, 'plus-btn primary'),
-          P.infoOnly ? null : aiBtn(tr('Write it better with AI ✨', 'ה-AI ינסח לי יותר טוב ✨'), 'service', 'plus-btn cv-ai-btn')),
+          P.infoOnly ? null : aiBtn(tr('Write it better with AI', 'ה-AI ינסח לי יותר טוב'), 'service', 'plus-btn cv-ai-btn')),
         aiPanel(), suggestionCard(), warn, milBox,
         (() => { const M = window.MomentumProfile; const rdp = b => { try { return (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available()) ? (window.MomentumMil.redact(String(b || '')).text || b) : b; } catch (_) { return b; } }; const sug = M ? M.cvBullets().map(b => pro(civilian(rdp(b)))).filter(b => b && !c.bullets.includes(b)) : [];
           let rated = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); rated = a && a.answers ? Object.keys(a.answers).length : 0; } catch (_) {}
@@ -408,7 +408,7 @@
           field('jobAd', tr('Job ad text, the AI will match your real experience to it', 'טקסט המודעה, ה-AI יתאים אליה את הניסיון האמיתי שלך'), {rows: '5'}, true)),
         P.infoOnly ? null : h('div', {class: 'cv-ai-cta'}, illu('pen', 40), h('div', {}, h('strong', {}, tr('Let AI write a professional CV from your details', 'ה-AI יכתוב לך קורות חיים מקצועיים מהפרטים שלך')),
           h('p', {}, tr('Summary, service lines and skills, like a career counsellor. Uses only what you wrote; you approve every change.', 'תקציר, שורות שירות וכישורים, כמו יועץ קריירה. רק ממה שכתבת; אתה מאשר כל שינוי.'))),
-          aiBtn(tr('Write my CV with AI ✨', 'כתוב לי עם AI ✨'), 'full', 'plus-btn primary')),
+          aiBtn(tr('Write my CV with AI', 'כתוב לי עם AI'), 'full', 'plus-btn primary')),
         aiPanel(), suggestionCard(), quality()];
     }
     function paint() {

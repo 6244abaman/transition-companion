@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v243-tests-ok";
+const CACHE = "tc-v244-unslop-polish";
 const APP_FILES = [
   "./",
   "./index.html",

@@ -73,7 +73,7 @@
         ? (s.lastBackupAt ? tr('Backed up online · last: ', 'מגובה בענן · אחרון: ') + when(s.lastBackupAt) : tr('Backed up online', 'מגובה בענן'))
         : (s.lastFileAt ? tr('Encrypted file · last downloaded: ', 'קובץ מוצפן · הורד לאחרונה: ') + when(s.lastFileAt) : tr('Encrypted file — download it to keep a copy', 'קובץ מוצפן — להוריד כדי לשמור עותק'));
       out.push(h('section', {class: 'plus-card vault-status is-on'},
-        h('p', {class: 'vault-badge'}, '🔒 ' + tr('Backup is on', 'הגיבוי פעיל')),
+        h('p', {class: 'vault-badge'}, '' + tr('Backup is on', 'הגיבוי פעיל')),
         h('p', {}, stat),
         h('p', {class: 'plus-muted'}, s.passkey ? tr('Fingerprint / face unlock: on', 'פתיחה בטביעת אצבע / פנים: פעילה') : tr('Unlock with: password or recovery code', 'פתיחה עם: סיסמה או קוד שחזור'))));
       if (s.conflict) {
@@ -161,7 +161,7 @@
           btn(tr('Download the file', 'להוריד את הקובץ'), function (e) { run(e.currentTarget, msg, function () { return Vt.exportFile().then(function (txt) { download('momentum-backup-' + new Date().toISOString().slice(0, 10) + '.json', txt); go('done'); }); }); }, 'plus-btn primary')), msg];
     }
     function doneScreen() {
-      return [h('h1', {class: 'plus-title'}, tr('You\'re backed up 🔒', 'אתה מגובה 🔒')),
+      return [h('h1', {class: 'plus-title'}, tr('You\'re backed up', 'אתה מגובה')),
         h('p', {}, Vt.status().mode === 'server' ? tr('From now on the app backs up quietly by itself whenever something changes.', 'מעכשיו האפליקציה מגבה לבד, בשקט, בכל פעם שמשהו משתנה.') : tr('Download a fresh file from time to time (we\'ll remind you on this page).', 'כדאי להוריד קובץ מעודכן מדי פעם (העמוד הזה יזכיר).')),
         h('div', {class: 'plus-row'}, btn(tr('Done', 'סיום'), function () { go('main'); }, 'plus-btn primary'))];
     }

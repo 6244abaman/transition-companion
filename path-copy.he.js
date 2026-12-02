@@ -83,12 +83,12 @@
     created: 'המסלול שלך מוכן ✓',
     tooLate: 'התאריך שבחרת כבר עבר. בחר תאריך עתידי.',
     overviewNext: 'מה הכי דחוף עכשיו',
-    allDone: 'הגעת ליעד 🎉',
+    allDone: 'הגעת ליעד',
     late: 'באיחור',
     behind: 'קצת פיגרת? אין בעיה. אפשר לסדר מחדש את התאריכים מהיום.',
     catchUp: 'עדכן אותי להיום',
-    momentum: 'השלמת {d} מתוך {t} צעדים במסע שלך 💪',
-    momentumDone: 'סיימת את כל הצעדים 🎉 כל הכבוד!',
+    momentum: 'השלמת {d} מתוך {t} צעדים במסע שלך',
+    momentumDone: 'סיימת את כל הצעדים. כל הכבוד',
     // integrated journey
     combinedCta: 'המסע המשולב שלי',
     combinedTitle: 'המסע המשולב שלך',
@@ -167,7 +167,7 @@
       {key: 'apply', weeks: 4, domain: 'education', go: 'studypaths', actionLabel: 'מסלולי לימוד', title: 'הרשמה למוסדות', detail: 'מגישים מועמדות לחוגים שבחרת. מועדי ההרשמה משתנים בין מוסדות — בדוק מוקדם כדי לא לפספס.'},
       {key: 'funding', weeks: 3, domain: 'money', go: 'deposit', actionLabel: 'מתכנן הפיקדון', title: 'סידור מימון', detail: 'מפעילים את הפיקדון ללימודים, בודקים "ממדים ללימודים" ומחפשים מלגות. מתחילים מוקדם — לחלקן יש מועדי הגשה.', url: HACHVANA},
       {key: 'accept', weeks: 6, domain: 'education', title: 'קבלה, שיבוץ והסדר תשלום', detail: 'קיבלת תשובה? אשר מקום, הסדר שכר לימוד, ובדוק דיור אם צריך.'},
-      {key: 'start', weeks: 0, domain: 'education', title: 'תחילת הלימודים 🎓', detail: 'הגעת. בשבוע הראשון — גש לדקאנט הסטודנטים; שם יש מלגות והקלות נוספות למשוחררים.'}
+      {key: 'start', weeks: 0, domain: 'education', title: 'תחילת הלימודים', detail: 'הגעת. בשבוע הראשון — גש לדקאנט הסטודנטים; שם יש מלגות והקלות נוספות למשוחררים.'}
     ],
     job: [
       {key: 'target', weeks: 2, domain: 'work', go: 'profile', actionLabel: 'אבחון החוזקות שלי', title: 'הגדרת כיוון', detail: 'מתחילים מלהבין מה החוזקות שלך ואיזה תפקיד מתאים. אבחון החוזקות באתר ממקד את זה תוך כמה דקות.'},
@@ -176,7 +176,7 @@
       {key: 'preferred', weeks: 1, domain: 'work', url: BTL, actionLabel: 'מידע רשמי', title: 'בדיקת "עבודה מועדפת"', detail: 'אם העבודה בענף מאושר, 6 חודשים מלאים (כ-150 ימי עבודה) בתוך 24 חודש מהשחרור מזכים במענק. בדוק אם זה מתאים לך.'},
       {key: 'search', weeks: 6, domain: 'work', title: 'חיפוש והגשות', detail: 'מגישים בקביעות, עוקבים אחרי מה שהוגש, ומפעילים את הרשת — חברים מהצבא, מרכז צעירים, קבוצות בתחום.'},
       {key: 'interview', weeks: 4, domain: 'work', go: 'interviewsim', actionLabel: 'סימולטור ראיון', title: 'ראיונות', detail: 'מתכוננים לשאלות הנפוצות ולומדים לספר על התפקיד הצבאי בשפה אזרחית. הסימולטור באתר נותן לתרגל בלי לחץ.'},
-      {key: 'start', weeks: 0, domain: 'work', title: 'התחלת העבודה 💼', detail: 'התקבלת. בדוק תלוש ראשון, זכויות עובד ונקודות זיכוי בטופס 101.'}
+      {key: 'start', weeks: 0, domain: 'work', title: 'התחלת העבודה', detail: 'התקבלת. בדוק תלוש ראשון, זכויות עובד ונקודות זיכוי בטופס 101.'}
     ],
     travel: [
       {key: 'decide', weeks: 2, domain: 'life', title: 'יעד ותקופה', detail: 'בוחרים לאן ולכמה זמן — זה קובע את התקציב, הוויזות והחיסונים.'},
@@ -186,7 +186,7 @@
       {key: 'visa', weeks: 3, domain: 'life', title: 'ויזות וחיסונים', detail: 'בודקים לכל יעד אם צריך ויזה ואילו חיסונים מומלצים (לשכת הבריאות).'},
       {key: 'insurance', weeks: 1, domain: 'life', go: 'insurance', actionLabel: 'מדריך הביטוחים', title: 'ביטוח נסיעות', detail: 'מסדרים ביטוח שמכסה את מה שאתה מתכנן (טרקים, ספורט אתגרי וכו׳).'},
       {key: 'booking', weeks: 2, domain: 'life', title: 'כרטיסים והזמנות', detail: 'מזמינים טיסות ולינה ראשונה, ושומרים עותקים דיגיטליים של המסמכים.'},
-      {key: 'depart', weeks: 0, domain: 'life', title: 'יוצאים לדרך ✈️', detail: 'בדרך! השאר פרטי קשר וביטוח אצל מישהו בבית.'}
+      {key: 'depart', weeks: 0, domain: 'life', title: 'יוצאים לדרך', detail: 'בדרך. השאר פרטי קשר וביטוח אצל מישהו בבית.'}
     ],
     business: [
       {key: 'idea', weeks: 3, domain: 'business', title: 'גיבוש הרעיון', detail: 'מנסחים במשפט מה מוכרים, למי ולמה דווקא ממך — ובודקים ביקוש אמיתי.'},
@@ -194,7 +194,7 @@
       {key: 'funding', weeks: 4, domain: 'money', go: 'deposit', actionLabel: 'מתכנן הפיקדון', title: 'מימון', detail: 'אפשר לממש פיקדון לפתיחת עסק, ולבדוק קרנות הלוואה לעצמאים צעירים ומשוחררים.', url: HACHVANA},
       {key: 'register', weeks: 3, domain: 'business', title: 'רישום מול הרשויות', detail: 'פותחים תיק (עוסק פטור/מורשה) ברשות המסים ומסדירים ביטוח לאומי.'},
       {key: 'marketing', weeks: 4, domain: 'business', title: 'שיווק ולקוחות ראשונים', detail: 'נוכחות בסיסית והלקוחות הראשונים — הם המשוב הכי חשוב.'},
-      {key: 'open', weeks: 0, domain: 'business', title: 'פותחים את העסק 🚀', detail: 'יצאת לדרך. עקוב אחרי ההכנסות וההוצאות מהיום הראשון.'}
+      {key: 'open', weeks: 0, domain: 'business', title: 'פותחים את העסק', detail: 'יצאת לדרך. עקוב אחרי ההכנסות וההוצאות מהיום הראשון.'}
     ],
     marriage: [
       {key: 'plan', weeks: 4, domain: 'life', title: 'תאריך, סגנון ותקציב', detail: 'קובעים יחד תאריך, גודל וסגנון, ומסגרת תקציב — הבסיס לכל השאר.'},
@@ -202,7 +202,7 @@
       {key: 'deposit', weeks: 2, domain: 'money', go: 'deposit', actionLabel: 'מתכנן הפיקדון', title: 'מימוש הפיקדון לנישואין', detail: 'נישואין הם מטרה מאושרת של הפיקדון — מגישים בקשה דרך האזור האישי.', url: HACHVANA},
       {key: 'venue', weeks: 6, domain: 'life', title: 'אולם וספקים', detail: 'סוגרים אולם, קייטרינג וספקים עיקריים. משווים הצעות וסוגרים מוקדם את המבוקשים.'},
       {key: 'invites', weeks: 8, domain: 'life', title: 'הזמנות וסידורים אחרונים', detail: 'רשימת מוזמנים, הזמנות, הושבה ותיאומים אחרונים.'},
-      {key: 'wedding', weeks: 0, domain: 'life', title: 'מזל טוב 💍', detail: 'היום הגדול. תיהנו — התכנון עבד.'}
+      {key: 'wedding', weeks: 0, domain: 'life', title: 'מזל טוב', detail: 'היום הגדול. תיהנו — התכנון עבד.'}
     ],
     money: [
       {key: 'map', weeks: 1, domain: 'money', go: 'budgetplan', actionLabel: 'מתכנן התקציב', title: 'מיפוי הכנסות והוצאות', detail: 'כותבים כמה נכנס וכמה יוצא. מתכנן התקציב באתר עושה את זה בכמה דקות — בלי זה אי אפשר לתכנן.'},
@@ -210,7 +210,7 @@
       {key: 'debt', weeks: 8, domain: 'money', branch: 'hasDebt', title: 'טיפול בחוב / אוברדרפט', detail: 'ממפים את החובות לפי ריבית ומתחילים מהיקר. אפשר לבקש פריסה או איחוד בבנק.'},
       {key: 'emergency', weeks: 12, domain: 'money', title: 'קרן חירום', detail: 'יעד ראשון: חיסכון שמכסה כ-3 חודשי הוצאות, בצד, לשעת צורך.'},
       {key: 'save', weeks: 8, domain: 'money', title: 'חיסכון קבוע', detail: 'הפקדה חודשית קבועה, אפילו קטנה. בדוק אפשרויות חיסכון פשוטות ובטוחות.'},
-      {key: 'balanced', weeks: 0, domain: 'money', title: 'תקציב יציב 💪', detail: 'הגעת לשליטה: יודע כמה נכנס, כמה יוצא, ויש כרית ביטחון.'}
+      {key: 'balanced', weeks: 0, domain: 'money', title: 'תקציב יציב', detail: 'הגעת לשליטה: יודע כמה נכנס, כמה יוצא, ויש כרית ביטחון.'}
     ]
   };
 

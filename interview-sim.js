@@ -393,7 +393,7 @@
         h('div', {class: 'sim-ai-loading'}, h('span', {class: 'sim-ai-dot'}), h('span', {class: 'sim-ai-dot'}), h('span', {class: 'sim-ai-dot'}), h('span', {}, tr('The interviewer is reading your answer…', 'המראיין קורא את התשובה שלך…')))];
       if (st.ai && j) return [head,
         h('div', {class: 'sim-score'}, h('div', {class: 'sim-ring', style: '--p:' + pct}, h('b', {}, sc + '/10')),
-          h('div', {}, h('strong', {}, sc >= 8 ? tr('Strong answer!', 'תשובה חזקה!') : sc >= 6 ? tr('Good, a couple of fixes', 'טוב, כמה תיקונים') : tr('A good start, let us sharpen it', 'התחלה טובה, בוא נחדד')),
+          h('div', {}, h('strong', {}, sc >= 8 ? tr('Strong answer', 'תשובה חזקה') : sc >= 6 ? tr('Good, a couple of fixes', 'טוב, כמה תיקונים') : tr('A good start, let us sharpen it', 'התחלה טובה, בוא נחדד')),
             h('small', {}, tr(r.n + ' words', r.n + ' מילים') + (cur.sec ? ', ' + Math.floor(cur.sec / 60) + ':' + String(cur.sec % 60).padStart(2, '0') : '')))),
         h('details', {class: 'sim-mine-box'}, h('summary', {}, tr('Your answer', 'התשובה שלך')), h('p', {}, cur.a)),
         aiCard(j),

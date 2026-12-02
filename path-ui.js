@@ -109,7 +109,7 @@
     }
     function topbar(title, onBack) {
       return h('div', { class: 'tcp-bar' },
-        onBack ? h('button', { type: 'button', class: 'tcp-nav', 'aria-label': U.back, onclick: onBack }, icon('back')) : h('span', {}),
+        onBack ? h('button', { type: 'button', class: 'tcp-nav tcp-back', 'aria-label': U.back, onclick: onBack }, icon('back')) : h('span', {}),
         h('span', { class: 'tcp-bar-t' }, title), h('span', {}));
     }
 
@@ -210,14 +210,14 @@
           ring(pct),
           h('div', { class: 'tcp-momentum-txt' },
             h('b', {}, allDone ? U.momentumDone : U.momentum.replace('{d}', dn).replace('{t}', tot)),
-            h('span', {}, allDone ? greet('כל הכבוד על הדרך 🎉') : (paths.length + (paths.length === 1 ? ' מטרה פעילה' : ' מטרות פעילות'))))));
+            h('span', {}, allDone ? greet('כל הכבוד על הדרך') : (paths.length + (paths.length === 1 ? ' מטרה פעילה' : ' מטרות פעילות'))))));
       }
       // the single most urgent next step across every goal
       var urgent = null;
       paths.forEach(function (p) { var n = L.nextMilestone(p); if (n && (!urgent || n.date < urgent.m.date)) urgent = { p: p, m: n }; });
       if (urgent) wrap.append(nextActionCard(urgent.p, urgent.m, U.overviewNext));
       if (paths.length >= 2) wrap.append(h('button', { type: 'button', class: 'tcp-combined-cta', onclick: function () { view = 'combined'; paint(); } },
-        h('span', { class: 'tcp-combined-ico' }, illu ? illu('map', 24) : '🧭'),
+        h('span', { class: 'tcp-combined-ico' }, illu ? illu('map', 24) : ''),
         h('span', {}, h('b', {}, U.combinedCta), h('small', {}, 'רצף חכם אחד לכל המטרות')), h('span', { class: 'tcp-combined-arr' }, '‹')));
       paths.forEach(function (p) { wrap.append(pathCard(p)); });
       wrap.append(moneyCard());
@@ -238,7 +238,7 @@
       var actions = h('div', { class: 'tcp-hero-row' });
       if (m.go) {
         actions.append(btn((m.actionLabel || U.openTool), function () { openTool(m.go); }, 'plus-btn primary tcp-hero-go'));
-        actions.append(h('button', { type: 'button', class: 'tcp-hero-see', onclick: openRoad }, U.seeFullPath + ' ›'));
+        actions.append(h('button', { type: 'button', class: 'tcp-hero-see', onclick: openRoad }, U.seeFullPath + ' ‹'));
       } else {
         actions.append(btn(U.openNext, openRoad, 'plus-btn primary tcp-hero-go'));
       }
@@ -342,7 +342,7 @@
           helpBox.hidden = false;
           helpBox.append(h('b', { class: 'tcp-help-t' }, U.helpTitle), h('p', { class: 'tcp-help-l' }, U.helpLead));
           var row = h('div', { class: 'tcp-help-row' });
-          q.helpTools.forEach(function (t) { row.append(btn(t.label + ' ›', function () { openTool(t.go); }, 'plus-btn tcp-help-go')); });
+          q.helpTools.forEach(function (t) { row.append(btn(t.label + ' ‹', function () { openTool(t.go); }, 'plus-btn tcp-help-go')); });
           helpBox.append(row);
         } else { helpBox.hidden = true; }
       }
@@ -365,7 +365,7 @@
       if (type === 'money' && est.grant) rows.push({ k: U.grantEst, v: money(est.grant), go: 'total', g: U.seeRights });
       if (!rows.length) return null;
       var box = h('div', { class: 'tcp-connected' }, h('span', { class: 'tcp-connected-t' }, '◆ ' + U.connectedTitle));
-      rows.forEach(function (r) { box.append(h('div', { class: 'tcp-connected-row' }, h('span', { class: 'tcp-connected-k' }, r.k), h('b', { class: 'tcp-connected-v' }, r.v), btn(r.g + ' ›', function () { openTool(r.go); }, 'plus-btn tcp-connected-go'))); });
+      rows.forEach(function (r) { box.append(h('div', { class: 'tcp-connected-row' }, h('span', { class: 'tcp-connected-k' }, r.k), h('b', { class: 'tcp-connected-v' }, r.v), btn(r.g + ' ‹', function () { openTool(r.go); }, 'plus-btn tcp-connected-go'))); });
       return box;
     }
     function quizScreen() {
@@ -460,7 +460,7 @@
         btn(U.catchUp, function () { catchUp(p); paint(); }, 'plus-btn tcp-catchup-btn')));
 
       body.append(h('div', { class: 'tcp-road-actions' },
-        btn('📅 ' + U.allToCal, function () { downloadICS('my-path.ics', p.milestones); }, 'plus-btn tcp-cal-all'),
+        btn('' + U.allToCal, function () { downloadICS('my-path.ics', p.milestones); }, 'plus-btn tcp-cal-all'),
         btn(U.editTarget, function () { retune(p); }, 'plus-btn tcp-mini'),
         btn(U.deletePath, function () { if (confirm(U.deleteConfirm)) { Store.remove(p.id); view = 'home'; openId = null; paint(); } }, 'plus-btn tcp-mini tcp-danger')));
 
@@ -477,7 +477,7 @@
       var node = h('button', { type: 'button', class: 'tcp-node', 'aria-pressed': String(!!m.done), 'aria-label': m.done ? U.undo : U.markDone,
         onclick: function () { Store.setMilestoneDone(p.id, m.key, !m.done); paint(); } }, m.done ? '✓' : String(i + 1));
       var row = h('div', { class: 'tcp-step-row' });
-      if (m.go) row.append(btn((m.actionLabel || U.openTool) + ' ›', function () { openTool(m.go); }, 'plus-btn tcp-step-go'));
+      if (m.go) row.append(btn((m.actionLabel || U.openTool) + ' ‹', function () { openTool(m.go); }, 'plus-btn tcp-step-go'));
       if (m.url) row.append(h('a', { class: 'plus-btn tcp-step-link', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official));
       row.append(btn(U.toCal, function () { downloadICS('step-' + m.key + '.ics', [m]); }, 'plus-btn tcp-step-cal'));
       row.append(btn(m.done ? U.done + ' ✓' : U.markDone, function () { Store.setMilestoneDone(p.id, m.key, !m.done); paint(); }, 'plus-btn tcp-step-do' + (m.done ? ' tcp-on' : '')));
@@ -523,7 +523,7 @@
         body.append(ins);
       }
       body.append(h('div', { class: 'tcp-road-actions' },
-        btn('📅 ' + U.allToCal, function () { downloadICS('my-journey.ics', cj.milestones); }, 'plus-btn tcp-cal-all')));
+        btn('' + U.allToCal, function () { downloadICS('my-journey.ics', cj.milestones); }, 'plus-btn tcp-cal-all')));
       var tl = h('ol', { class: 'tcp-tl' });
       cj.milestones.forEach(function (m, i) { tl.append(combinedItem(cj, m, i, m === next)); });
       body.append(tl);
@@ -535,7 +535,7 @@
       var node = h('button', { type: 'button', class: 'tcp-node', 'aria-label': m.done ? U.undo : U.markDone,
         onclick: function () { Store.setMilestoneDone(m.pathId, m.key, !m.done); paint(); } }, m.done ? '✓' : String(i + 1));
       var row = h('div', { class: 'tcp-step-row' });
-      if (m.go) row.append(btn((m.actionLabel || U.openTool) + ' ›', function () { openTool(m.go); }, 'plus-btn tcp-step-go'));
+      if (m.go) row.append(btn((m.actionLabel || U.openTool) + ' ‹', function () { openTool(m.go); }, 'plus-btn tcp-step-go'));
       if (m.url) row.append(h('a', { class: 'plus-btn tcp-step-link', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official));
       row.append(btn(m.done ? U.done + ' ✓' : U.markDone, function () { Store.setMilestoneDone(m.pathId, m.key, !m.done); paint(); }, 'plus-btn tcp-step-do' + (m.done ? ' tcp-on' : '')));
       var card = h('div', { class: 'tcp-step-card' },

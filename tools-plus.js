@@ -116,12 +116,12 @@
           shareBtn(tr('My dates after discharge', 'המועדים שלי אחרי השחרור'), () => items.map(i => fmtDate(i.date) + ', ' + i.title).join('\n'))));
         const daysTo = x => Math.round((x - now) / 864e5);
         const soon = items.filter(i => i.date >= now && daysTo(i.date) <= 30);
-        if (soon.length) out.append(h('p', {class: 'plus-card gd-urgent dl-soon'}, '⏳ ' + tr('In the next 30 days: ' + soon.map(i => i.title + ' (' + daysTo(i.date) + 'd)').join(' · '), 'ב-30 הימים הקרובים: ' + soon.map(i => i.title + ' (בעוד ' + daysTo(i.date) + ' ימים)').join(' · '))));
+        if (soon.length) out.append(h('p', {class: 'plus-card gd-urgent dl-soon'}, '' + tr('In the next 30 days: ' + soon.map(i => i.title + ' (' + daysTo(i.date) + 'd)').join(' · '), 'ב-30 הימים הקרובים: ' + soon.map(i => i.title + ' (בעוד ' + daysTo(i.date) + ' ימים)').join(' · '))));
         const ol = h('ol', {class: 'plus-timeline'});
         const olPast = h('ol', {class: 'plus-timeline'});
         items.forEach(i => {
           const past = i.date < now, dd = daysTo(i.date);
-          const when = past ? tr(', passed', ', עבר') : dd === 0 ? tr(', today!', ', היום!') : tr(', in ' + dd + ' days', ', בעוד ' + dd + ' ימים');
+          const when = past ? tr(', passed', ', עבר') : dd === 0 ? tr(', today', ', היום') : tr(', in ' + dd + ' days', ', בעוד ' + dd + ' ימים');
           (past ? olPast : ol).append(h('li', {class: 'plus-tl-item' + (past ? ' is-past' : '') + (i === next ? ' is-next' : '') + (!past && dd <= 30 ? ' is-soon' : '')},
             h('span', {class: 'plus-tl-date'}, fmtDate(i.date) + when + (i === next ? tr(' · next', ' · הבא') : '')),
             h('strong', {}, i.title), h('p', {}, i.text),
@@ -467,7 +467,7 @@
         const days = Math.round((d - today) / 864e5);
         const lbl = d.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'numeric'});
         return h('small', {class: 'chk-due' + (days >= 0 && days <= 30 ? ' is-soon' : days < 0 ? ' is-past' : '')},
-          days < 0 ? tr('date passed (' + lbl + ')', 'המועד עבר (' + lbl + ')') : days === 0 ? tr('today!', 'היום!') : tr('by ' + lbl + ' · in ' + days + ' days', 'עד ' + lbl + ' · בעוד ' + days + ' ימים'));
+          days < 0 ? tr('date passed (' + lbl + ')', 'המועד עבר (' + lbl + ')') : days === 0 ? tr('today', 'היום') : tr('by ' + lbl + ' · in ' + days + ' days', 'עד ' + lbl + ' · בעוד ' + days + ' ימים'));
       };
       let afterOrder = null;
       const paint = () => {
@@ -598,7 +598,7 @@
       const end = schEnd(when); if (!end) return null;
       const days = Math.ceil((end - new Date()) / 864e5);
       if (days < 0) return h('span', {class: 'sch-clock is-closed'}, tr(' · window closed', ' · החלון נסגר'));
-      if (days <= 45) return h('span', {class: 'sch-clock is-soon'}, days <= 1 ? tr(' · last day!', ' · יום אחרון!') : tr(' · closes in ' + days + ' days', ' · נסגר בעוד ' + days + ' ימים'));
+      if (days <= 45) return h('span', {class: 'sch-clock is-soon'}, days <= 1 ? tr(' · last day', ' · יום אחרון') : tr(' · closes in ' + days + ' days', ' · נסגר בעוד ' + days + ' ימים'));
       return null;
     }
     function scholarships() {
@@ -647,7 +647,7 @@
           h('button', {type: 'button', class: 'plus-chip' + ((P.schFilter || '') === f ? ' on' : ''), 'aria-pressed': String((P.schFilter || '') === f), onclick: () => { P.schFilter = f; store(); steady(paint, '.sch-filter'); }}, label + ' · ' + cnt(f))));
         const topMatches = SCH().filter(s => why(s).length && srch(s));
         const topSection = topMatches.length ? h('section', {class: 'plus-sch-group plus-sch-toppick'},
-          h('h2', {class: 'plus-group-title'}, '✨ ' + tr('Matched to you', 'מותאם בשבילך')),
+          h('h2', {class: 'plus-group-title'}, '' + tr('Matched to you', 'מותאם בשבילך')),
           h('p', {class: 'plus-muted'}, tr('These fit your details — the rest are below, open to many.', 'אלה מתאימים לפרטים שלך — השאר למטה, פתוחים לרבים.')),
           ...topMatches.map(card)) : null;
         // my shortlist first, soonest closing first
@@ -1126,9 +1126,9 @@
         you ? h('p', { class: 'bn-you' }, you) : null,
         reason ? h('p', { class: 'bn-why' }, bnL(reason)) : null,
         h('p', { class: 'bn-desc' }, bnL(entry.desc)),
-        entry.timing ? h('p', { class: 'plus-muted bn-when' }, '🗓️ ' + bnL(entry.timing)) : null,
+        entry.timing ? h('p', { class: 'plus-muted bn-when' }, '' + bnL(entry.timing)) : null,
         h('div', { class: 'plus-row bn-actions' },
-          entry.tool && PAGES[entry.tool] ? btn(tr('Open in app', 'פתח באפליקציה') + ' ›', function () { showPage(entry.tool); }, 'plus-link') : null,
+          entry.tool && PAGES[entry.tool] ? btn(tr('Open in app', 'פתח באפליקציה') + (he() ? ' ‹' : ' ›'), function () { showPage(entry.tool); }, 'plus-link') : null,
           entry.source && entry.source.url ? h('a', { class: 'plus-link', href: entry.source.url, target: '_blank', rel: 'noopener noreferrer' }, tr('Official site ↗', 'לאתר הרשמי ↗')) : null,
           onToggle ? btn(done ? tr('Handled ✓ (undo)', 'טופל ✓ (לבטל)') : tr('I handled this', 'טיפלתי בזה'), function () { bnToggle(entry.id); onToggle(); }, done ? 'plus-chip on bn-done-btn' : 'plus-chip bn-done-btn') : null));
     }
@@ -1569,7 +1569,7 @@
       function planCard(c) {
         const handler = c.action ? c.action : c.href ? null : () => showPage(c.page);
         const attrs = (c.href && !c.action) ? {class: 'plus-kit', href: c.href} : {type: 'button', class: 'plus-kit', onclick: handler};
-        return h((c.href && !c.action) ? 'a' : 'button', attrs, illu(c.ill, 44), h('b', {}, c.title), h('small', {}, c.desc), h('span', {class: 'plus-btn primary', style: 'margin-top:auto;pointer-events:none'}, (c.label || tr('Open', 'פתח')) + ' ›'));
+        return h((c.href && !c.action) ? 'a' : 'button', attrs, illu(c.ill, 44), h('b', {}, c.title), h('small', {}, c.desc), h('span', {class: 'plus-btn primary', style: 'margin-top:auto;pointer-events:none'}, (c.label || tr('Open', 'פתח')) + (he() ? ' ‹' : ' ›')));
       }
 
       function cardsFor(g, p, a) {
@@ -1749,7 +1749,7 @@
           h('p', {class: 'gd-narrative'}, narrative),
           finishRow(cards, 'top'),
           h('p', {class: 'plus-pill'}, tr('Built from what you told me', 'נבנה ממה שסיפרת') + (bits.length ? ' (' + bits.join(', ') + ')' : '') + tr('. Everything stays on your device.', '. הכל נשאר במכשיר שלך.')),
-          urgent.length ? h('p', {class: 'gd-urgent'}, '⏳ ' + tr('Time-sensitive: ', 'דחוף מבחינת זמן: ') + urgent.join(' · ')) : null,
+          urgent.length ? h('p', {class: 'gd-urgent'}, '' + tr('Time-sensitive: ', 'דחוף מבחינת זמן: ') + urgent.join(' · ')) : null,
           goalsLine ? h('p', {class: 'plus-muted gd-goals'}, tr('Your goals: ', 'המטרות שלך: ') + goalsLine) : null,
           h('h3', {class: 'gd-steps-h'}, tr('Your first steps', 'הצעדים הראשונים שלך')),
           (() => { const grid = h('div', {class: 'plus-kits'}); cards.slice(0, 4).forEach(c => grid.append(planCard(c))); return grid; })(),
@@ -1763,7 +1763,7 @@
               let n = 0; cards.slice(0, 6).forEach(c => { try { saveAction(c.title, c.desc || ''); n++; } catch (_) {} });
               toast(tr(n + ' steps saved to My Journey ✓', n + ' צעדים נשמרו במסע שלי ✓'));
             }, 'plus-btn primary'),
-            shareBtn(tr('My personal plan', 'התוכנית האישית שלי'), () => [narrative, '', ...cards.slice(0, 6).map(c => '• ' + c.title + (c.desc ? ' — ' + c.desc : '')), ...(urgent.length ? ['', '⏳ ' + urgent.join(' · ')] : [])].join('\n'))),
+            shareBtn(tr('My personal plan', 'התוכנית האישית שלי'), () => [narrative, '', ...cards.slice(0, 6).map(c => '• ' + c.title + (c.desc ? ' — ' + c.desc : '')), ...(urgent.length ? ['', '' + urgent.join(' · ')] : [])].join('\n'))),
           h('div', {class: 'plus-row'},
             btn(tr('Change my goals', 'לשנות מטרות'), () => { st.editingGoals = true; st.maxPct = 0; paint(); }, 'plus-link'),
             btn(tr('Start over', 'להתחיל מחדש'), () => { resetSt(); paint(); }, 'plus-link'),
@@ -1855,7 +1855,7 @@
       const n = (KB && KB.data && KB.data.emotional_support && KB.data.emotional_support.normalization) || '';
       // the three real ways the app can guide someone with no direction
       const guideCard = (ill, title, desc, label, go, primary) => h('button', {type: 'button', class: 'plus-kit ld-card', onclick: go},
-        illu(ill, 46), h('b', {}, title), h('small', {}, desc), h('span', {class: 'plus-btn' + (primary ? ' primary' : '') + ' ld-go'}, label + ' ›'));
+        illu(ill, 46), h('b', {}, title), h('small', {}, desc), h('span', {class: 'plus-btn' + (primary ? ' primary' : '') + ' ld-go'}, label + (he() ? ' ‹' : ' ›')));
       const talkSeed = tr('I honestly have no direction after discharge — I don\'t know what I want to do. Ask me a few questions, get to know me, and help me find something that could fit.', 'האמת שאין לי כיוון אחרי השחרור — אני לא יודע מה בא לי לעשות. תשאל אותי כמה שאלות, תכיר אותי, ותעזור לי למצוא משהו שיכול להתאים לי.');
       const S2 = [
         tr('Today: sleep, eat and get outside for 20 minutes. That counts.', 'היום: לישון, לאכול ולצאת החוצה ל-20 דקות. זה נחשב.'),
@@ -1874,7 +1874,7 @@
         h('div', {class: 'plus-kits ld-kits'},
           P.infoOnly ? null : guideCard('talk', tr('Talk it through', 'לדבר על זה'), tr('The Companion asks, listens, and helps you find a direction.', 'המלווה שואל, מקשיב ועוזר לך למצוא כיוון.'), tr('Start a conversation', 'להתחיל שיחה'), () => openTopic('support', talkSeed), true),
           guideCard('compass', tr('Find a field that fits', 'למצוא תחום שמתאים'), tr('A short, precise questionnaire points you to realistic directions.', 'שאלון קצר ומדויק שמכוון אותך לכיוונים ריאליים.'), tr('Which field fits me?', 'איזה תחום מתאים לי?'), () => showPage('fieldquiz')),
-          h('a', {class: 'plus-kit ld-card', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, illu('award', 46), h('b', {}, tr('See your strengths', 'לגלות את החוזקות')), h('small', {}, tr('Turn what you did in service into civilian strengths and directions.', 'להפוך את מה שעשית בשירות לחוזקות וכיוונים אזרחיים.')), h('span', {class: 'plus-btn ld-go'}, tr('Strengths questionnaire', 'שאלון הכישורים') + ' ›'))),
+          h('a', {class: 'plus-kit ld-card', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, illu('award', 46), h('b', {}, tr('See your strengths', 'לגלות את החוזקות')), h('small', {}, tr('Turn what you did in service into civilian strengths and directions.', 'להפוך את מה שעשית בשירות לחוזקות וכיוונים אזרחיים.')), h('span', {class: 'plus-btn ld-go'}, tr('Strengths questionnaire', 'שאלון הכישורים') + (he() ? ' ‹' : ' ›')))),
         section(tr('If even that feels like a lot', 'ואם גם זה נשמע הרבה'),
           h('ol', {class: 'plus-list'}, S2.map(x => h('li', {}, x, ' ', h('button', {type: 'button', class: 'plus-link', 'aria-label': tr('Save as a step', 'לשמור כצעד'), onclick: () => saveAction(x, tr('Small steps', 'צעדים קטנים'))}, '＋')))),
           h('div', {class: 'plus-row'}, btn(tr('After-discharge list', 'רשימה אחרי השחרור'), () => showPage('afterlist'), 'plus-link'),
@@ -1945,7 +1945,7 @@
         if (d.maybe.niExemption) { msg = tr('Most urgent for you: if you\'re not working, a National Insurance exemption has a short window — handle it now.', 'הכי דחוף בשבילך: אם אתה לא עובד, לפטור מביטוח לאומי יש חלון קצר — טפל בזה עכשיו.'); go = 'afterlist'; }
         else if (d.maybe.arnona && !done.includes('arnona')) { msg = tr('Most urgent for you: the arnona discount is only for the first months — ask your city.', 'הכי דחוף בשבילך: הנחת הארנונה היא רק לחודשים הראשונים — בקש בעירייה.'); go = 'afterlist'; }
         else if (d.maybe.taxRefund && !done.includes('tax')) { msg = tr('Worth doing soon: you may have a tax refund waiting — check form 101.', 'כדאי בקרוב: ייתכן שמחכה לך החזר מס — בדוק טופס 101.'); go = 'afterlist'; }
-        if (msg) wrap.append(h('div', {class: 'plus-card gd-urgent tot-priority'}, h('p', {}, '⏳ ' + msg), go && PAGES[go] ? btn(tr('Take care of it', 'לטפל בזה'), () => showPage(go), 'plus-btn primary') : null));
+        if (msg) wrap.append(h('div', {class: 'plus-card gd-urgent tot-priority'}, h('p', {}, '' + msg), go && PAGES[go] ? btn(tr('Take care of it', 'לטפל בזה'), () => showPage(go), 'plus-btn primary') : null));
       })();
       const e = P.service && P.monthsServed && KB ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
       if (!e) { wrap.append(section(tr('First, your service details', 'קודם, פרטי השירות'), note(tr('Enter service type and months to calculate.', 'צריך להזין סוג שירות וחודשים כדי לחשב.')), btn(tr('Enter details', 'להזין פרטים'), () => showPage('rights'), 'plus-btn primary'))); return wrap; }
@@ -2017,7 +2017,7 @@
           h('ol', {class: 'plus-list'}, plan.map(([t, f], idx) => h('li', {}, t, h('small', {class: 'plus-muted'}, ' · ' + (idx === plan.length - 1 ? tr('test day ', 'יום המבחן ') : tr('by ', 'עד ')) + fmtD(byDate(f, idx)))))),
           note(tr('Many people prepare about 2–4 months. Psychometric prep can be paid from the deposit.', 'הרבה מתכוננים בערך 2–4 חודשים. אפשר לממן הכנה לפסיכומטרי מהפיקדון.')),
           h('div', {class: 'plus-row'}, btn(tr('Plan + test date to calendar', 'התוכנית ותאריך המבחן ליומן'), () => download('psychometric.ics', 'text/calendar', ics(plan.slice(0, -1).map(([t, f], idx) => ({id: 'psy-' + idx, date: byDate(f, idx), title: tr('Psychometric prep: ', 'הכנה לפסיכומטרי: ') + t, text: tr('Stage ' + (idx + 1) + ' of your plan', 'שלב ' + (idx + 1) + ' בתוכנית שלך')}))
-              .concat([{id: 'psy', date: T, title: tr('Psychometric test', 'מבחן פסיכומטרי'), text: tr('Good luck!', 'בהצלחה!')}]))), 'plus-btn primary'),
+              .concat([{id: 'psy', date: T, title: tr('Psychometric test', 'מבחן פסיכומטרי'), text: tr('Good luck', 'בהצלחה')}]))), 'plus-btn primary'),
             btn(tr('Deposit planner', 'מתכנן פיקדון'), () => { P.depositGoal = 'studies'; store(); showPage('deposit'); }, 'plus-link'))));
       };
       input.addEventListener('change', () => { P.psyDate = input.value; store(); paint(); });
@@ -2183,7 +2183,7 @@
       const mergedIds = [...new Set([...goalTools, ...rec])];
       const recItems = mergedIds.map(id => allItems.find(x => x[0] === id)).filter(Boolean).slice(0, 4);
       if (recItems.length) wrap.append(h('section', {class: 'plus-tools-group plus-tools-rec'}, h('h2', {}, icon('star', 'plus-ico-dot'), tr('Recommended for you', 'מומלץ בשבילך'), h('small', {class: 'plus-rec-why'}, hasGoals ? tr('Based on your goals', 'לפי המטרות שלך') : tr('Based on your strengths profile', 'לפי פרופיל החוזקות שלך'))),
-        h('div', {class: 'plus-tools-grid'}, recItems.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool plus-tool-rec', 'data-tool': id, onclick: () => showPage(id)}, illu(TOOL_ILLU[id] || 'star', 44, 'plus-tool-illu'), h('strong', {}, name), h('small', {}, why))))));
+        h('div', {class: 'plus-tools-grid'}, recItems.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool plus-tool-rec', 'data-tool': id, onclick: () => showPage(id)}, icon(TOOL_ICON[id] || 'star', 'plus-tool-ico plus-tool-quiet'), h('strong', {}, name), h('small', {}, why))))));
       // quick search across every tool (name + what it does)
       const tq = h('input', {type: 'search', placeholder: tr('Find a tool… (budget, tax, CV)', 'חיפוש כלי… (תקציב, מס, קורות חיים)'), 'aria-label': tr('Find a tool', 'חיפוש כלי')});
       const tres = h('div', {class: 'plus-tools-grid', 'aria-live': 'polite'});
@@ -2192,7 +2192,7 @@
         if (!w) { tres.replaceChildren(); wrap.classList.remove('is-searching'); return; }
         wrap.classList.add('is-searching');
         const hits = GROUPS().flatMap(g => g[1]).filter(([id, ic, name, why]) => (name + ' ' + why).toLowerCase().includes(w));
-        tres.replaceChildren(...(hits.length ? hits.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool', onclick: () => showPage(id)}, illu(TOOL_ILLU[id] || 'star', 44), h('b', {}, name), h('small', {}, why)))
+        tres.replaceChildren(...(hits.length ? hits.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool', onclick: () => showPage(id)}, icon(TOOL_ICON[id] || 'star', 'plus-tool-ico plus-tool-quiet'), h('b', {}, name), h('small', {}, why)))
           : [h('p', {class: 'plus-muted'}, tr('No tool by that name — try another word, or ask the Companion.', 'אין כלי בשם הזה — לנסות מילה אחרת, או לשאול את המלווה.'))]));
       });
       wrap.prepend(h('div', {class: 'plus-search plus-tools-search'}, tq), tres);
@@ -2203,7 +2203,7 @@
         const recIds = recItems.map(x => x[0]);
         const shown = items.filter(([id]) => !recIds.includes(id));
         if (!shown.length) return;
-        shown.forEach(([id, ic, name, why]) => grid.append(h('button', {type: 'button', class: 'plus-tool', 'data-tool': id, onclick: () => showPage(id)}, (window.MomentumIllu && TOOL_ILLU[id] ? illu(TOOL_ILLU[id], 44, 'plus-tool-illu') : icon(TOOL_ICON[id] || ic, 'plus-tool-ico topic-' + topic)), h('strong', {}, name), h('small', {}, why))));
+        shown.forEach(([id, ic, name, why]) => grid.append(h('button', {type: 'button', class: 'plus-tool', 'data-tool': id, onclick: () => showPage(id)}, icon(TOOL_ICON[id] || ic, 'plus-tool-ico plus-tool-quiet'), h('strong', {}, name), h('small', {}, why))));
         wrap.append(h('section', {class: 'plus-tools-group'}, h('h2', {}, icon(['calc', 'listcheck', 'cap', 'building', 'flag'][gi] || 'info', 'plus-ico-dot topic-' + topic), title), grid));
       });
       return wrap;
