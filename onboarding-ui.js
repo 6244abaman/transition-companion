@@ -199,7 +199,7 @@ window.MomentumOnboarding = function (ctx) {
             h('p', { class: 'ob-lead' }, c.lead || c.line),
             h('ul', { class: 'ob-points' }, c.points.map(function (t, i) { return h('li', {}, h('span', { class: 'ob-point-ic' }, lc(pointIcons[i] || 'check')), h('span', {}, t)); })))
         : h('p', { class: 'ob-lead' }, c.line),
-      h('p', { class: 'ob-small ob-privacy' }, lc('lock'), h('span', {}, c.small)),
+      h('p', { class: 'ob-small ob-privacy' }, lc('lock'), h('span', {}, c.small, c.privacyLink ? [' ', h('a', { href: './legal.html', target: '_blank', rel: 'noopener' }, c.privacyLink)] : null)),
       h('div', { class: 'ob-cta' },
         startBtn,
         btn(c.later, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'later'); } catch (e) {} Prof.patch({ 'onboarding.status': 'later' }); try { ctx.P.onboarded = true; ctx.store(); } catch (e) {} goHome(); }, 'plus-btn ob-secondary')),

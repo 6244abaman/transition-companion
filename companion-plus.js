@@ -30,6 +30,8 @@
     try { const v = JSON.parse(localStorage.getItem(PKEY) || 'null'); return v && typeof v === 'object' ? {...DEFAULTS, ...v} : {...DEFAULTS}; }
     catch (_) { return {...DEFAULTS}; }
   }
+  // was this browser used before this page load? (read before anything here writes) — for the one-time policy notice
+  const HAD_DATA = (() => { try { return ['momentum-companion-plus-v1', 'tc-profile-v2', 'momentum-ai-consent-v2', 'momentum-stats-consent-v1', 'tc-vault-v1'] /* not the journey store: it writes itself on every first load */.some(k => localStorage.getItem(k) !== null); } catch (_) { return false; } })();
   let P = load();
   function store() { try { localStorage.setItem(PKEY, JSON.stringify(P)); return true; } catch (_) { return false; } }
   const todayStr = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1960,10 +1962,17 @@
   }
   // A wipe that really wipes (brief P1-25 / P1-16): from the moment it is confirmed nothing in this tab
   // (or another open tab of the app) can write the old data back; caches go too; then a clean start.
-  function eraseEverything() {
+  async function eraseEverything() {
     const files = tr('Files you downloaded earlier stay on the device: CV PDFs, momentum-recovery-code.txt, backups (momentum-backup-*.json, *.journey), my-steps.ics. Delete them from Downloads yourself.',
       'קבצים שכבר הורדו נשארים במכשיר: קורות חיים (PDF), momentum-recovery-code.txt, גיבויים (momentum-backup-*.json, ‎*.journey), my-steps.ics. כדאי למחוק אותם בעצמך מתיקיית ההורדות.');
     if (!confirm(tr('Delete everything saved on this device and start over? This removes your name, details, CV, strengths profile, skills, plans, mood check-ins and all conversations. It cannot be undone.\n\n', 'למחוק את כל מה ששמור במכשיר ולהתחיל מחדש? זה מוחק את השם, הפרטים, קורות החיים, פרופיל החוזקות, המיומנויות, התוכניות, בדיקות מצב הרוח וכל השיחות. אי אפשר לבטל.\n\n') + files)) return;
+    // the encrypted online backup lives on the server, not on this device: say so and let the person choose (privacy review, Dec 2026)
+    let online = false; try { const st = window.TCVault && window.TCVault.status(); online = !!(st && st.on && st.mode === 'server'); } catch (_) {}
+    if (online && confirm(tr('You also have an encrypted backup online. Delete it too?\n\nOK = delete the online backup as well.\nCancel = keep it, so you can restore on another phone.',
+      'יש לך גם גיבוי מוצפן באינטרנט. למחוק גם אותו?\n\nאישור = למחוק גם את הגיבוי באינטרנט.\nביטול = להשאיר אותו, כדי שאפשר יהיה לשחזר בטלפון אחר.'))) {
+      try { await Promise.race([window.TCVault.deleteRemote(), new Promise((_, rej) => setTimeout(() => rej(new Error('TIMEOUT')), 12000))]); }
+      catch (_) { alert(tr('The online backup could not be deleted right now (no connection?). Nothing was deleted. Try again when you are online.', 'לא הצלחתי למחוק עכשיו את הגיבוי באינטרנט (אין חיבור?). לא נמחק כלום. אפשר לנסות שוב כשיש חיבור.')); return; }
+    }
     wipeNow(true);
   }
   function wipeNow(broadcast) {
@@ -2014,6 +2023,22 @@
   }
   window.addEventListener('mp-update', e => offerUpdate(e.detail));
   if (window.__mpUpdate) offerUpdate(window.__mpUpdate);
+  // The privacy policy promises an in-app notice on material changes: someone who already used the app sees one
+  // quiet line once per policy version; a first-time visitor is simply marked as up to date.
+  const POLICY_VERSION = '2026-12-02';
+  (function policyNotice() {
+    try {
+      if (localStorage.getItem('mp-policy-seen') === POLICY_VERSION) return;
+      const used = HAD_DATA;
+      const seen = () => { try { localStorage.setItem('mp-policy-seen', POLICY_VERSION); } catch (_) {} };
+      if (!used) { seen(); return; }
+      const bar = h('div', {id: 'mpPolicy', class: 'mp-update mp-policy', role: 'status'},
+        h('span', {}, tr('We updated the privacy policy (2 Dec 2026): the optional online backup, and exactly what goes to the AI.', 'עדכנו את מדיניות הפרטיות (2.12.2026): הגיבוי המוצפן באינטרנט, ובדיוק מה נשלח ל-AI.')),
+        h('a', {class: 'mp-update-go', href: './legal.html', target: '_blank', rel: 'noopener', onclick: () => { seen(); bar.remove(); }}, tr('Read', 'לקריאה')),
+        h('button', {type: 'button', class: 'mp-update-x', 'aria-label': tr('Close', 'סגירה'), onclick: () => { seen(); bar.remove(); }}, '✕'));
+      setTimeout(() => { if (!$('mpUpdate') && !$('mpPolicy')) document.body.append(bar); }, 1500);
+    } catch (_) {}
+  })();
   // the chat welcome shows its quick starts next to the main button instead of inside the folded box (brief P1-3)
   try {
     const qs = document.querySelector('#welcome .quick-start'), go = $('btnStart');
@@ -2277,13 +2302,21 @@
       const rel = B.items().map((e, i) => [e, hits(e), i]).filter(x => x[1] > 0).sort((a, b) => (b[1] - a[1]) || (a[2] - b[2])).slice(0, 8).map(x => line(x[0]));
       return rel.length ? head + ' Records related to this message (no personal matching: the soldier has not shared their details with the AI):\n' + rel.join('\n') : '';
     }
-    const m = B.match(), noteWords = n => ({serviceType: 'service type', certificate: 'discharge certificate', groups: 'a group they marked', periphery: 'national-priority locality', reservist: 'active reservist', window: 'within the time window', window_extended: 'extended 10-year window', living: 'housing situation', region: 'region', locality: 'locality', maybe: 'by their details', anyOf: 'one condition met', after_discharge: 'after discharge'}[n] || '');
+    // the policy promises "never your town": anything whose answer depends on where the soldier lives (priority area,
+    // region, a specific locality, a local benefit) never goes out with a personal status — only as general information
+    const LOC_KEYS = ['periphery', 'region', 'localities', 'localityDependent'], LOC_MAYBE = ['periphery45'];
+    const locBound = el => !!el && (LOC_KEYS.some(k => el[k]) || LOC_MAYBE.indexOf(el.maybe) >= 0 || (el.anyOf || []).some(locBound));
+    const m0 = B.match(), keep = rows => rows.filter(x => !locBound(x.item.elig));
+    const m = {fits: keep(m0.fits), check: keep(m0.check), no: keep(m0.no)};
+    const general = m0.fits.concat(m0.check, m0.no).filter(x => locBound(x.item.elig)).map((x, i) => [x.item, hits(x.item), i]).filter(x => x[1] > 0).sort((a, b) => (b[1] - a[1]) || (a[2] - b[2])).slice(0, 5).map(x => line(x[0]));
+    const noteWords = n => ({serviceType: 'service type', certificate: 'discharge certificate', groups: 'a group they marked', periphery: 'national-priority locality', reservist: 'active reservist', window: 'within the time window', window_extended: 'extended 10-year window', living: 'housing situation', region: 'region', locality: 'locality', maybe: 'by their details', anyOf: 'one condition met', after_discharge: 'after discharge'}[n] || '');
     const fits = byHit(m.fits).slice(0, 12).map(x => line(x.item, (x.item.elig && x.item.elig.maybe ? 'may fit — check' : 'fits by their details') + ((x.notes || []).map(noteWords).filter(Boolean).length ? ': ' + (x.notes || []).map(noteWords).filter(Boolean).join(', ') : '')));
     const checks = byHit(m.check).slice(0, 8).map(x => line(x.item, 'worth checking' + ((x.notes || []).some(n => /^check_/.test(n)) ? ': depends on ' + (x.notes || []).filter(n => /^check_/.test(n)).map(n => n.slice(6)).join(', ') : '')));
     const nos = m.no.slice(0, 30).map(x => L(x.item.title));
     return head + ' Status comes from the app\'s own matching on the soldier\'s on-device answers (they opted in to share). "fits by their details" is guidance, not a ruling; "worth checking" depends on something the app does not know; "not eligible by their details" holds only if those details are right — if they think it is wrong, suggest updating their details in the app.\n' +
       'FITS (' + m.fits.length + ', most relevant first):\n' + (fits.join('\n') || '- none') + '\nWORTH CHECKING (' + m.check.length + ', top ones):\n' + (checks.join('\n') || '- none') +
-      (nos.length ? '\nNOT ELIGIBLE BY THEIR DETAILS (' + m.no.length + '): ' + nos.join('; ') : '');
+      (nos.length ? '\nNOT ELIGIBLE BY THEIR DETAILS (' + m.no.length + '): ' + nos.join('; ') : '') +
+      (general.length ? '\nALSO RELATED (depends on where they live — no personal status; tell them to check it in the app):\n' + general.join('\n') : '');
   }
 
   /* ================================================================

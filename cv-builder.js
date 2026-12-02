@@ -443,7 +443,9 @@
       const pgS = document.getElementById('plusPage'), scS = pgS && pgS.classList.contains('plus-sheet') ? pgS : (document.scrollingElement || document.documentElement), yS = scS ? scS.scrollTop : 0;
       requestAnimationFrame(() => { try { if (scS && Math.abs(scS.scrollTop - yS) > 2 && !root.dataset.toTop) scS.scrollTop = yS; delete root.dataset.toTop; } catch (_) {} });
       root.replaceChildren(
-        h('div', {class: 'cv-hero'}, illu('pen', 54, 'cv-hero-ill'), h('div', {}, h('h1', {}, tr('Build my CV', 'בניית קורות חיים')), h('p', {}, tr('Private, on your phone. Download a clean PDF in minutes.', 'פרטי, בטלפון שלך. PDF נקי להורדה תוך דקות.')))),
+        h('div', {class: 'cv-hero'}, illu('pen', 54, 'cv-hero-ill'), h('div', {}, h('h1', {}, tr('Build my CV', 'בניית קורות חיים')), h('p', {}, tr('Private, on your phone. Download a clean PDF in minutes.', 'פרטי, בטלפון שלך. PDF נקי להורדה תוך דקות.')),
+          // privacy notice beside the form: what stays local, what the optional AI step sends, that nothing is mandatory
+          h('p', {class: 'cv-privacy'}, tr('Saved only on this phone. Every field is optional. The AI writer is optional too: only after you agree, it sends the CV content — never your name, phone or email — to an outside AI provider. ', 'נשמר רק בטלפון הזה. כל השדות לא חובה. גם כתיבה עם AI היא לא חובה: רק אחרי הסכמה נשלח תוכן קורות החיים — אף פעם לא השם, הטלפון או המייל — לספק AI חיצוני. '), h('a', {href: './legal.html', target: '_blank', rel: 'noopener'}, tr('Privacy policy', 'מדיניות הפרטיות'))))),
         h('ol', {class: 'cv-steps', 'aria-label': tr('Step ' + (step + 1) + ' of 3', 'שלב ' + (step + 1) + ' מתוך 3')}, titles.map((t, i) => h('li', {class: i === step ? 'on' : i < step ? 'done' : ''}, h('button', {type: 'button', onclick: () => { step = i; paint(); }}, h('b', {}, String(i + 1)), h('span', {}, t))))),
         h('p', {class: 'cv-progress'}, tr('Step ' + (step + 1) + ' of 3', 'שלב ' + (step + 1) + ' מתוך 3')),
         h('div', {class: 'cv-form'}, ...steps[step]()),

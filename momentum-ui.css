@@ -496,3 +496,4 @@ details[open] > summary .rc-sum-first { display: none; }
 .mp-update span { flex: 1; }
 .mp-update .mp-update-go { background: #fff; color: #183D39; border: 0; border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 700; min-height: 36px; cursor: pointer; }
 .mp-update .mp-update-x { background: transparent; color: #fff; border: 0; font-size: 16px; min-width: 36px; min-height: 36px; cursor: pointer; }
+.mp-policy .mp-update-go { text-decoration: none; display: inline-flex; align-items: center; }

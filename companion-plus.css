@@ -698,3 +698,4 @@ html[data-theme="dark"] .bn-pre { background:#3a2f1e; border-color:#6b5330; colo
 .bn-soon { border-color:#b5d6c8; background:var(--plus-accent-soft, #eef6f2); }
 html[data-theme="dark"] .bn-gaps { background:#2e2719; border-color:#6b5330; }
 html[data-theme="dark"] .bn-gap { background:#4a3b22; color:#f3dcb6; }
+.cv-privacy { font-size:12.5px; color:var(--ink-2); margin:6px 0 0; line-height:1.5; }

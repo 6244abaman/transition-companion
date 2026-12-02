@@ -60,7 +60,9 @@
           h('li', {}, online
             ? tr('New phone, or the browser was cleared? Your password' + (fp ? ', fingerprint' : '') + ' or recovery code brings everything back.', 'טלפון חדש, או שהדפדפן נמחק? הסיסמה' + (fp ? ', טביעת האצבע' : '') + ' או קוד השחזור מחזירים הכול.')
             : tr('New phone, or the browser was cleared? The backup file plus your password or recovery code brings everything back.', 'טלפון חדש, או שהדפדפן נמחק? קובץ הגיבוי יחד עם הסיסמה או קוד השחזור מחזירים הכול.')),
-          h('li', {}, tr('If both the password and the recovery code are lost, nobody can restore it — not us either. That\'s what proves it\'s really yours.', 'אם גם הסיסמה וגם קוד השחזור אבדו, אף אחד לא יכול לשחזר — גם לא אנחנו. זה בדיוק מה שמוכיח שהמידע באמת שלך.'))));
+          online ? h('li', {}, tr('The locked copy is kept on our server on Render (USA) until you delete it here, or after 2 years without any use. Backup is optional — the app works without it.', 'העותק הנעול נשמר בשרת שלנו ב-Render (ארה״ב) עד שמוחקים אותו כאן, או אחרי שנתיים בלי שום שימוש. הגיבוי לא חובה — האפליקציה עובדת גם בלעדיו.')) : null,
+          h('li', {}, tr('If both the password and the recovery code are lost, nobody can restore it — not us either. That\'s what proves it\'s really yours.', 'אם גם הסיסמה וגם קוד השחזור אבדו, אף אחד לא יכול לשחזר — גם לא אנחנו. זה בדיוק מה שמוכיח שהמידע באמת שלך.'))),
+        h('p', {class: 'plus-muted vault-who'}, tr('Run by Momentum, the companion for discharged soldiers · momentum.companion.app@gmail.com · ', 'מפעיל השירות: מומנטום – המלווה לחיילים משוחררים · momentum.companion.app@gmail.com · '), h('a', {href: './legal.html', target: '_blank', rel: 'noopener'}, tr('Privacy policy', 'מדיניות הפרטיות'))));
     }
 
     // ---------- main ----------

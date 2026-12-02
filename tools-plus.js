@@ -2729,9 +2729,11 @@
       aiScholarships: personal => {
         const row = (s, tag) => '- ' + s.name + (tag ? ' [' + tag + ']' : '') + (s.who ? ' | ' + s.who : '') + (s.when ? ' | ' + s.when : '') + (s.url ? ' | ' + s.url : '');
         if (!personal || !window.TCBenefits) return SCH().map(s => row(s)).join('\n');
-        const ev = SCH().map((s, i) => { const r = s.elig ? EV(s) : null; return {s, i, st: r ? r.status : 'check', sc: r ? r.score : 0}; });
-        const fit = ev.filter(x => x.st === 'fit').sort((a, b) => (b.sc - a.sc) || (a.i - b.i)), chk = ev.filter(x => x.st === 'check'), no = ev.filter(x => x.st === 'no');
-        return fit.map(x => row(x.s, 'fits by their details')).concat(chk.map(x => row(x.s, 'worth checking'))).join('\n') +
+        // "never your town": rows that depend on where the soldier lives go out without a personal status
+        const LOC = ['periphery', 'region', 'localities', 'localityDependent'], locBound = el => !!el && (LOC.some(k => el[k]) || el.maybe === 'periphery45' || (el.anyOf || []).some(locBound));
+        const ev = SCH().map((s, i) => { const r = s.elig && !locBound(s.elig) ? EV(s) : null; return {s, i, loc: !!(s.elig && locBound(s.elig)), st: r ? r.status : 'check', sc: r ? r.score : 0}; });
+        const fit = ev.filter(x => !x.loc && x.st === 'fit').sort((a, b) => (b.sc - a.sc) || (a.i - b.i)), chk = ev.filter(x => !x.loc && x.st === 'check'), no = ev.filter(x => !x.loc && x.st === 'no'), loc = ev.filter(x => x.loc);
+        return fit.map(x => row(x.s, 'fits by their details')).concat(chk.map(x => row(x.s, 'worth checking')), loc.map(x => row(x.s, 'depends on where they live'))).join('\n') +
           (no.length ? '\nNot eligible by their details (only if those details are right): ' + no.map(x => x.s.name).join('; ') : '');
       },
       aiContacts: () => CONTACTS.filter(c => c.tel).map(c => '- ' + c.name + ': ' + c.tel + (c.note ? ' (' + c.note + ')' : '')).join('\n')

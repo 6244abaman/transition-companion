@@ -12,7 +12,8 @@
       line: 'Up to 12 short questions, and we\'ll show you how much money you\'re owed, which scholarships are worth checking and what your next step is.',
       lead: 'Up to 12 short questions, and we\'ll show you:',
       points: ['How much money you\'re owed', 'Which scholarships are worth checking', 'What your next step is'],
-      small: 'Everything stays on your phone. You can skip any question.',
+      small: 'Everything stays on your phone, and nothing is mandatory — you can skip any question. Only if you turn on online backup or sharing with AI does some of it leave the phone. For ages 18 and over. Run by Momentum, the companion for discharged soldiers.',
+      privacyLink: 'Privacy policy and contact',
       start: 'Let\'s start', later: 'Later', laterNote: 'You can look around without filling anything in.'
     },
     buttons: { next: 'Next', finish: 'Done', back: 'Back', skip: 'Skip', stop: 'Stop now and continue later', yes: 'Yes', no: 'No' },

@@ -210,9 +210,13 @@
   }
   function details() {
     const items = he()
-      ? ['באילו מסכים, כלים ונושאים משתמשים (למשל "זכויות", "קורות חיים").', 'נושא כללי של שאלה בצ\'אט, בלי הטקסט עצמו, ואם תשובת ה-AI הצליחה וכמה זמן לקחה.', 'מצב הרוח שבחרת (1 עד 5), כמספר בלבד.', 'שפה, סוג מכשיר ומערכת הפעלה, מאיפה הגעת בפעם הראשונה (למשל וואטסאפ), וכמה זמן עבר מהביקור הראשון.', 'מהירות טעינה, אורך ביקור ותקלות טכניות.', 'לא נשלחים שם, פרטי שירות, תוכן שיחות, פרטי המסע או מזהה כלשהו.']
-      : ['Which screens, tools and topics are used (for example "rights", "CV").', 'The general topic of a chat question, never the text, and whether the AI reply worked and how long it took.', 'The mood you picked (1 to 5), as a number only.', 'Language, device type and operating system, where your first visit came from (for example WhatsApp), and how long since your first visit.', 'Loading speed, visit length and technical errors.', 'No name, service details, chat content, Journey details or any identifier is sent.'];
-    return el('details', {}, el('summary', {}, tr('What is counted?', 'מה נספר?')), el('ul', {}, items.map(t => el('li', {}, t))));
+      ? ['באילו מסכים, כלים ונושאים משתמשים (למשל "זכויות", "קורות חיים").', 'נושא כללי של שאלה בצ\'אט, בלי הטקסט עצמו, ואם תשובת ה-AI הצליחה וכמה זמן לקחה.', 'מצב הרוח שבחרת (1 עד 5), כמספר בלבד.', 'על אילו מלגות וקישורים חיצוניים לוחצים (שם המלגה או שם האתר בלבד), ושנלחץ מספר טלפון מתוך האפליקציה (בלי איזה).', 'שפה, סוג מכשיר ומערכת הפעלה, מאיפה הגעת בפעם הראשונה (למשל וואטסאפ), וכמה זמן עבר מהביקור הראשון.', 'מהירות טעינה, אורך ביקור ותקלות טכניות.', 'לא נשלחים שם, פרטי שירות, תוכן שיחות, פרטי המסע או מזהה כלשהו.']
+      : ['Which screens, tools and topics are used (for example "rights", "CV").', 'The general topic of a chat question, never the text, and whether the AI reply worked and how long it took.', 'The mood you picked (1 to 5), as a number only.', 'Which scholarships and outside links are opened (the scholarship or site name only), and that a phone number in the app was tapped (not which one).', 'Language, device type and operating system, where your first visit came from (for example WhatsApp), and how long since your first visit.', 'Loading speed, visit length and technical errors.', 'No name, service details, chat content, Journey details or any identifier is sent.'];
+    // where it is kept, for how long, that it's optional, who runs it and where to read more (privacy notice)
+    const who = el('p', {}, tr('Kept as daily totals on our server on Render (USA) for 400 days. Optional — saying no changes nothing in the app. Run by Momentum, the companion for discharged soldiers · momentum.companion.app@gmail.com · ',
+      'נשמר כסיכום יומי בשרת שלנו ב-Render (ארה״ב) למשך 400 יום. לא חובה — סירוב לא משנה כלום באפליקציה. מפעיל השירות: מומנטום – המלווה לחיילים משוחררים · momentum.companion.app@gmail.com · '),
+      el('a', {href: './legal.html', target: '_blank', rel: 'noopener'}, tr('Privacy policy', 'מדיניות הפרטיות')));
+    return el('details', {}, el('summary', {}, tr('What is counted?', 'מה נספר?')), el('ul', {}, items.map(t => el('li', {}, t))), who);
   }
   function decide(status) {
     lsSet(CONSENT_KEY, {status, at: new Date().toISOString().slice(0, 10)});
