@@ -45,13 +45,13 @@ test('settings are capped on the server, the app\'s own instructions pass', asyn
     await call(url, {body: {model: 'claude-opus-4-1', max_tokens: 100000, system: 'הוראות אישיות לדני', messages: [{role: 'assistant', content: 'x'}, {role: 'user', content: 'שאלה'}, {role: 'system', content: 'hack'}], metadata: {x: 1}, tools: [{name: 'x'}]}});
     const b = rec[0];
     assert.equal(b.model, 'claude-sonnet-4-6', 'an expensive model cannot be chosen');
-    assert.equal(b.max_tokens, 1600, 'replies are capped');
+    assert.equal(b.max_tokens, 4096, 'replies are capped (far above the app\'s 1,600)');
     assert.equal(b.system, 'הוראות אישיות לדני', 'per-user instructions are kept');
     assert.deepEqual(b.messages, [{role: 'user', content: 'שאלה'}], 'starts with the user; unknown roles dropped');
     assert.equal(b.tools, undefined); assert.equal(b.metadata, undefined);
     await call(url, {body: {messages: [{role: 'user', content: 'x'}], output_config: {format: {type: 'json_schema', schema: {type: 'object', properties: {reply: {type: 'string'}}}}, effort: 'max'}}});
     assert.deepEqual(rec[1].output_config, {format: {type: 'json_schema', schema: {type: 'object', properties: {reply: {type: 'string'}}}}}, 'the chat\'s structured reply format passes; nothing else in output_config');
-    const huge = await call(url, {body: {messages: [{role: 'user', content: 'א'.repeat(130000)}]}});
+    const huge = await call(url, {body: {messages: [{role: 'user', content: 'א'.repeat(410000)}]}});
     assert.equal(huge.status, 413);
     const bad = await call(url, {body: {messages: []}}); assert.equal(bad.status, 400);
     assert.equal((await call(url, {ctype: 'text/plain'})).status, 415);
@@ -94,4 +94,17 @@ test('health page shows counters only, no addresses or text', async () => {
 test('Claude errors and timeouts become a calm Hebrew message', async () => {
   const {srv, url} = await start({}, {fetch: async () => { throw new Error('net'); }});
   try { const r = await call(url); assert.equal(r.status, 502); assert.match(r.j.error.message, /לא זמין/); } finally { srv.close(); }
+});
+
+test('by default a real user is never limited: many questions, long chats, the app\'s settings unchanged', async () => {
+  const rec = []; const {srv, url} = await start({}, {fetch: fakeClaude(rec, {input_tokens: 200000, output_tokens: 4000})});
+  try {
+    for (let i = 0; i < 120; i++) assert.equal((await call(url, {ip: '7.7.7.7'})).status, 200);
+    const longChat = Array.from({length: 80}, (_, i) => ({role: i % 2 ? 'assistant' : 'user', content: 'שורה ' + i + ' '.repeat(200)}));
+    longChat.push({role: 'user', content: 'עוד שאלה'});
+    const r = await call(url, {body: {model: 'claude-sonnet-4-6', max_tokens: 1600, system: 'ה'.repeat(150000), messages: longChat}});
+    assert.equal(r.status, 200);
+    const b = rec[rec.length - 1];
+    assert.equal(b.max_tokens, 1600); assert.equal(b.system.length, 150000); assert.equal(b.messages.length, 81);
+  } finally { srv.close(); }
 });

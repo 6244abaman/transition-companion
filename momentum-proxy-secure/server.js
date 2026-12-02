@@ -8,14 +8,12 @@
  * What it adds:
  *  1. Only your site: requests must come from an allowed Origin (the review site and the
  *     local Windows app). Any other website's browser is refused, CORS never says "*".
- *  2. Settings are capped on the server: only allowed models, a max reply length, size
- *     limits on the instructions and the conversation — nobody can pick an expensive model
- *     or ask for huge answers. The app's own instructions (personal, per user) still pass.
- *  3. Rate limits: per user address (per 10 minutes and per day) and for the whole site per
- *     day, so a script that fakes the Origin still cannot run up a bill quickly.
- *  4. A monthly budget guard: it adds up the real token usage Claude reports and stops
- *     answering (politely, in Hebrew) when the month's budget is used. The hard ceiling is
- *     still the spend limit in the Anthropic Console — set it too.
+ *  2. Settings are capped on the server, far above what the app uses: only allowed models,
+ *     a max reply length, size limits — nobody can pick an expensive model or ask for huge
+ *     answers. The app's own instructions (personal, per user) and reply format pass unchanged.
+ *  3. Optional (OFF by default, so real users are never limited): rate limits per address
+ *     and per day, and a monthly budget that pauses the AI politely. Turn on only if needed;
+ *     the hard ceiling is the spend limit in the Anthropic Console.
  *  5. Privacy: it logs no message text and no addresses, only counters.
  *
  * Node.js 24, no dependencies. Settings come from environment variables (see README.md).
@@ -29,18 +27,19 @@ const num = (k, d) => { const v = Number(env(k, d)); return Number.isFinite(v) ?
 function config(over = {}) {
   const c = {
     apiKey: env('ANTHROPIC_API_KEY', env('CLAUDE_API_KEY', env('API_KEY', ''))),
-    origins: String(env('ALLOWED_ORIGINS', 'https://transition-companion-review.onrender.com,http://127.0.0.1:43127,http://localhost:43127'))
+    origins: String(env('ALLOWED_ORIGINS', 'https://transition-companion-review.onrender.com,http://127.0.0.1:43127,http://localhost:43127,http://127.0.0.1:43128,http://localhost:43128,http://127.0.0.1:43129,http://localhost:43129'))
       .split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean),
     models: String(env('ALLOWED_MODELS', 'claude-sonnet-4-6')).split(',').map(s => s.trim()).filter(Boolean),
-    maxTokens: num('MAX_TOKENS_CAP', 1600),
-    maxSystemChars: num('MAX_SYSTEM_CHARS', 120000),
-    maxMessages: num('MAX_MESSAGES', 60),
-    maxConversationChars: num('MAX_CONVERSATION_CHARS', 120000),
-    maxBodyBytes: num('MAX_BODY_BYTES', 600000),
-    perIp10Min: num('RATE_PER_IP_10MIN', 30),
-    perIpDay: num('RATE_PER_IP_DAY', 200),
-    siteDay: num('RATE_SITE_DAY', 3000),
-    monthlyBudgetUsd: num('MONTHLY_BUDGET_USD', 30),
+    maxTokens: num('MAX_TOKENS_CAP', 4096),            // the app asks for at most 1,600 — plenty of headroom
+    maxSystemChars: num('MAX_SYSTEM_CHARS', 400000),
+    maxMessages: num('MAX_MESSAGES', 200),
+    maxConversationChars: num('MAX_CONVERSATION_CHARS', 400000),
+    maxBodyBytes: num('MAX_BODY_BYTES', 3000000),
+    // optional extra guards — OFF by default (0 = off), so real users are never limited; the Origin lock is the protection
+    perIp10Min: num('RATE_PER_IP_10MIN', 0),
+    perIpDay: num('RATE_PER_IP_DAY', 0),
+    siteDay: num('RATE_SITE_DAY', 0),
+    monthlyBudgetUsd: num('MONTHLY_BUDGET_USD', 0),
     priceInPerMTok: num('PRICE_INPUT_PER_MTOK', 3),     // Sonnet list price, $ per million input tokens
     priceOutPerMTok: num('PRICE_OUTPUT_PER_MTOK', 15),  // Sonnet list price, $ per million output tokens
     upstream: env('ANTHROPIC_URL', 'https://api.anthropic.com/v1/messages'),
@@ -123,7 +122,7 @@ function createProxy(over = {}, deps = {}) {
   }
 
   function buildBody(b) {
-    const model = C.models.includes(b.model) ? b.model : C.models[0];
+    const model = C.models.includes(b.model) ? b.model : C.models[0];   // an unknown/expensive model → the app's own model, so the reply still comes
     const max_tokens = Math.max(1, Math.min(Math.floor(Number(b.max_tokens) || 900), C.maxTokens));
     const system = cleanSystem(b.system);
     if (system.length > C.maxSystemChars) return {error: 'big'};
@@ -136,7 +135,10 @@ function createProxy(over = {}, deps = {}) {
     if (total > C.maxConversationChars) return {error: 'big'};
     const out = {model, max_tokens, messages};
     if (system) out.system = system;
+    // ordinary generation settings pass unchanged, so nothing the app does today (or adds later) breaks
     if (typeof b.temperature === 'number' && b.temperature >= 0 && b.temperature <= 1) out.temperature = b.temperature;
+    if (typeof b.top_p === 'number' && b.top_p > 0 && b.top_p <= 1) out.top_p = b.top_p;
+    if (Array.isArray(b.stop_sequences)) out.stop_sequences = b.stop_sequences.filter(x => typeof x === 'string').slice(0, 8);
     // the app asks for a structured (JSON-schema) reply in the chat — pass that through, size-limited
     const f = b.output_config && b.output_config.format;
     if (f && f.type === 'json_schema' && f.schema && typeof f.schema === 'object' && JSON.stringify(f.schema).length <= 20000) out.output_config = {format: {type: 'json_schema', schema: f.schema}};
@@ -145,12 +147,12 @@ function createProxy(over = {}, deps = {}) {
 
   function rateOk(ip) {
     roll();
-    if (siteCount >= C.siteDay) return 'siteBusy';
+    if (C.siteDay > 0 && siteCount >= C.siteDay) return 'siteBusy';
     const t = now(), win = 10 * 60 * 1000;
     const list = (ipHits.get(ip) || []).filter(x => t - x < win);
-    if (list.length >= C.perIp10Min) { ipHits.set(ip, list); return 'rate'; }
+    if (C.perIp10Min > 0 && list.length >= C.perIp10Min) { ipHits.set(ip, list); return 'rate'; }
     const d = ipDay.get(ip) || 0;
-    if (d >= C.perIpDay) return 'rate';
+    if (C.perIpDay > 0 && d >= C.perIpDay) return 'rate';
     list.push(t); ipHits.set(ip, list); ipDay.set(ip, d + 1); siteCount++;
     if (ipHits.size > 20000) { for (const [k, v] of ipHits) if (!v.some(x => t - x < win)) ipHits.delete(k); }
     return '';
@@ -215,7 +217,7 @@ if (require.main === module) {
   const server = http.createServer((req, res) => { p.handler(req, res).catch(() => { try { res.statusCode = 500; res.end('{"type":"error","error":{"type":"server","message":"שגיאה זמנית."}}'); } catch (_) {} }); });
   server.requestTimeout = 90000; server.headersTimeout = 20000;
   const port = Number(process.env.PORT) || 10000;
-  server.listen(port, () => console.log('momentum-proxy (secure) on ' + port + ' · origins: ' + p.config.origins.join(', ') + ' · models: ' + p.config.models.join(', ') + ' · budget $' + p.config.monthlyBudgetUsd + '/month'));
+  server.listen(port, () => console.log('momentum-proxy (secure) on ' + port + ' · origins: ' + p.config.origins.join(', ') + ' · models: ' + p.config.models.join(', ') + (p.config.monthlyBudgetUsd > 0 ? ' · budget $' + p.config.monthlyBudgetUsd + '/month' : ' · no monthly budget (use the Anthropic Console limit)')));
 }
 
 module.exports = {createProxy, config};
