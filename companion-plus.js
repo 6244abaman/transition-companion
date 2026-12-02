@@ -1247,7 +1247,8 @@
       h('p', {}, tr('Built from your answers, the first steps are in My tasks. Everything stays on this phone.', 'נבנתה מהתשובות שלך, והצעדים הראשונים כבר ב"המשימות שלי". הכול נשמר רק בטלפון הזה.')),
       h('div', {class: 'plus-row'},
         btn(tr('To my tasks', 'למשימות שלי'), () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} showPage('mytasks'); }, 'plus-btn primary'),
-        PAGES.guided ? btn(tr('A few more questions (about 2 min)', 'עוד כמה שאלות הכוונה (כ-2 דקות)'), () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} showPage('guided'); }, 'plus-link') : null));
+        // the same offer already sits under the name until the guidance is done — not twice on one screen
+        PAGES.guided && guidanceDone() ? btn(tr('Refine my plan', 'לדייק את התוכנית'), () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} showPage('guided'); }, 'plus-link') : null));
   }
   /* owner (2 Dec 2026): whoever skipped the refining questions after sign-up finds them right under their name */
   function guidanceDone() {
