@@ -315,7 +315,7 @@ html[data-theme="dark"] .tcp-catchup-t { color: #f1c3b4; }
 /* ---------- money split helper ---------- */
 .tcp-money-card .tcp-combined-ico { background: #e6efdf; color: #40611f; font-weight: 600; }
 html[data-theme="dark"] .tcp-money-card .tcp-combined-ico { background: #242e1c; color: #a7c988; }
-.tcp-pots { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.tcp-pots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
 .tcp-pot { padding: 14px; border-radius: 16px; border: 1.5px solid var(--tcp-line); background: var(--tcp-surface); display: flex; flex-direction: column; gap: 6px; }
 .pot-grant { border-color: color-mix(in srgb, #40611f 28%, var(--tcp-line)); background: linear-gradient(160deg, #eef3e6, var(--tcp-surface) 70%); }
 .pot-dep { border-color: color-mix(in srgb, var(--plus-accent) 28%, var(--tcp-line)); background: linear-gradient(160deg, color-mix(in srgb, var(--plus-accent) 9%, var(--tcp-surface)), var(--tcp-surface) 70%); }
@@ -394,3 +394,7 @@ html[data-theme="dark"] .tcp-hero-see { color: var(--tcp-amber-2); }
   .tcp-type:hover { border-color: var(--plus-accent, #175c4f); box-shadow: 0 12px 28px -20px rgba(23,92,79,.55); }
   .tcp-combined-cta:hover { box-shadow: 0 12px 30px -22px rgba(23,92,79,.6); }
 }
+/* scan (2 Dec 2026): in English the tag pushed the pot card wider than a 390px screen */
+.tcp-pot-top { flex-wrap: wrap; min-width: 0; }
+.tcp-pot-tag { white-space: normal; max-width: 100%; }
+.tcp-pot-amt { font-size: clamp(1.15rem, 5vw, 1.5rem); overflow-wrap: anywhere; }

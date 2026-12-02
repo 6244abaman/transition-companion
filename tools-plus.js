@@ -36,7 +36,9 @@
     }
     const R = () => (KB && KB.data && KB.data.rights_and_benefits) || {};
     const HACHVANA = 'https://www.hachvana.mod.gov.il/';
-    const ext = (label, url) => h('a', {class: 'plus-link', href: url, target: '_blank', rel: 'noopener'}, label + ' ↗');
+    // a link from the data is a real web address or nothing (scan, 2 Dec 2026: "www.…" without https, or an address instead of a site)
+    const webUrl = u => { u = String(u || '').trim(); if (/^https?:\/\//i.test(u)) return u; if (/^www\.[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(u)) return 'https://' + u; return ''; };
+    const ext = (label, url) => !webUrl(url) ? null : h('a', {class: 'plus-link', href: webUrl(url), target: '_blank', rel: 'noopener'}, label + ' ↗');
     const note = text => h('p', {class: 'plus-muted'}, text);
     const verify = () => note(tr('General information, checked November 2026. Always confirm in your personal area or on the official site.',
       'מידע כללי, נבדק בנובמבר 2026. תמיד לאמת באזור האישי או באתר הרשמי.'));

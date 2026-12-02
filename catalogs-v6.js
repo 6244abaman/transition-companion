@@ -38,6 +38,8 @@
     const v = isHe() ? (o.he || o.en || '') : (o.en || o.he || '');
     return isHe() ? neutral(v) : v;
   }
+  // a data note: an English-only string is an internal note, not shown on the Hebrew site (scan, 2 Dec 2026)
+  const Lh = o => (isHe() && typeof o === 'string' && !/[\u0590-\u05FF]/.test(o)) ? '' : L(o);
   const num = n => typeof n === 'number' ? n.toLocaleString(isHe() ? 'he-IL' : 'en-GB', {maximumFractionDigits: 2}) : String(n);
   const fmtDate = d => { const x = new Date(String(d).length === 10 ? d + 'T12:00:00' : d); return isNaN(x) ? String(d) : x.toLocaleDateString(isHe() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'numeric', year: 'numeric'}); };
 
@@ -139,12 +141,12 @@
     const rows = [];
     const row = (label, ...val) => { rows.push(h('dt', {}, label), h('dd', {}, ...val)); };
     const amt = amountText(entry.amount);
-    if (amt) row(T('כמה', 'How much'), amt, entry.amount.note ? h('small', {class: 'plus-muted'}, ' · ' + L(entry.amount.note)) : null);
+    if (amt) row(T('כמה', 'How much'), amt, Lh(entry.amount.note) ? h('small', {class: 'plus-muted'}, ' · ' + Lh(entry.amount.note)) : null);
     else if (entry.amount && entry.amount.needsCheck) row(T('כמה', 'How much'), h('span', {class: 'v6-check'}, T('לא פורסם סכום שנבדק — כדאי לבדוק', 'No checked amount — worth checking')));
     const dl = deadlineText(entry.deadline);
-    if (dl || (entry.deadline && entry.deadline.note)) row(T('עד מתי', 'By when'), dl || '', entry.deadline && entry.deadline.note ? h('small', {class: 'plus-muted'}, (dl ? ' · ' : '') + L(entry.deadline.note)) : null);
+    if (dl || (entry.deadline && entry.deadline.note)) row(T('עד מתי', 'By when'), dl || '', entry.deadline && Lh(entry.deadline.note) ? h('small', {class: 'plus-muted'}, (dl ? ' · ' : '') + Lh(entry.deadline.note)) : null);
     else if (entry.deadline && entry.deadline.needsCheck) row(T('עד מתי', 'By when'), h('span', {class: 'v6-check'}, T('לא פורסם מועד — כדאי לבדוק', 'No published date — worth checking')));
-    if (entry.elig && entry.elig.note) row(T('תנאי', 'Condition'), L(entry.elig.note));
+    if (entry.elig && entry.elig.note && !(isHe() && typeof entry.elig.note === 'string' && !/[\u0590-\u05FF]/.test(entry.elig.note))) row(T('תנאי', 'Condition'), L(entry.elig.note)); // English-only data notes stay off the Hebrew site
     const how = entry.howToApply;
     if (how && Array.isArray(how.steps) && how.steps.length) {
       row(T('איך מממשים', 'How to apply'), h('ol', {class: 'v6-steps'}, how.steps.map(s => h('li', {}, L(s)))),
@@ -153,7 +155,7 @@
     const docs = arr(entry.documents).map(L).filter(Boolean);
     if (docs.length) row(T('מסמכים', 'Documents'), h('ul', {class: 'v6-list'}, docs.map(d => h('li', {}, d))));
     const pt = daysText(entry.processingTime);
-    if (pt) row(T('זמן טיפול', 'Processing'), pt, entry.processingTime.note ? h('small', {class: 'plus-muted'}, ' · ' + L(entry.processingTime.note)) : null);
+    if (pt) row(T('זמן טיפול', 'Processing'), pt, Lh(entry.processingTime.note) ? h('small', {class: 'plus-muted'}, ' · ' + Lh(entry.processingTime.note)) : null);
     const B = W.TCBenefits;
     const name = id => { const x = B && B.byId ? B.byId(id) : null; return x ? L(x.title) : ''; };
     const chip = id => { const n = name(id); return n ? h('button', {type: 'button', class: 'plus-chip v6-rel', onclick: () => opts.go && opts.go(id)}, n) : null; };
@@ -264,7 +266,9 @@
   /* =============================== pages =============================== */
   W.MomentumCatalogs = function (ctx) {
     const {h, btn, tr, he, P, store, toast, saveAction, showPage, section} = ctx;
-    const ext = (label, url) => h('a', {class: 'plus-link', href: url, target: '_blank', rel: 'noopener noreferrer'}, label + ' ↗');
+    // a link from the data is a real web address or nothing (scan, 2 Dec 2026: "www.…" without https, or an address instead of a site)
+    const webUrl = u => { u = String(u || '').trim(); if (/^https?:\/\//i.test(u)) return u; if (/^www\.[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(u)) return 'https://' + u; return ''; };
+    const ext = (label, url) => !webUrl(url) ? null : h('a', {class: 'plus-link', href: webUrl(url), target: '_blank', rel: 'noopener noreferrer'}, label + ' ↗');
     const note = text => h('p', {class: 'plus-muted'}, text);
     const FIELD = (W.TCBenefits && W.TCBenefits.tagLabels && W.TCBenefits.tagLabels.fields) || {};
     const AUD = (W.TCBenefits && W.TCBenefits.tagLabels && W.TCBenefits.tagLabels.audience) || {};
@@ -301,7 +305,7 @@
         s && s.url ? [' ', h('a', {href: s.url, target: '_blank', rel: 'noopener noreferrer', class: 'plus-link'}, tr('source', 'למקור') + ' ↗')] : null);
     };
     const checkLine = r => (r.needsCheck === true || (r.needsCheck && typeof r.needsCheck === 'object')) ? h('p', {class: 'v6-check'},
-      r.needsCheckNote ? L(r.needsCheckNote) : (r.needsCheck && typeof r.needsCheck === 'object' && (r.needsCheck.he || r.needsCheck.en) ? L(r.needsCheck) : tr('Some details were not checked yet — worth confirming with them.', 'חלק מהפרטים עוד לא נבדקו — כדאי לוודא מולם.'))) : null;
+      r.needsCheckNote && !(isHe() && typeof r.needsCheckNote === 'string' && !/[\u0590-\u05FF]/.test(r.needsCheckNote)) ? L(r.needsCheckNote) : /* an English-only internal note never shows on the Hebrew site (scan, 2 Dec 2026) */ (r.needsCheck && typeof r.needsCheck === 'object' && (r.needsCheck.he || r.needsCheck.en) ? L(r.needsCheck) : tr('Some details were not checked yet — worth confirming with them.', 'חלק מהפרטים עוד לא נבדקו — כדאי לוודא מולם.'))) : null;
     const badge = (st, maybe) => h('span', {class: 'bn-badge bn-badge-' + (st === 'other' ? 'no' : st)}, badgeText(st, maybe));
     const addTask = (title, details) => btn(tr('Add to my tasks', 'להוסיף למשימות שלי'), () => { try { saveAction(title, details); toast(tr('Added to your tasks', 'נוסף למשימות שלך')); } catch (_) {} }, 'plus-link');
     // a value: its label (by key or by the unit text), the number (or range) and the unit, with the date it applies from
@@ -316,7 +320,7 @@
         rows.push(h('dt', {}, lab || L(r.title)), h('dd', {}, h('b', {}, n), ' ' + unitWord(v.unit),
           v.effectiveFrom ? h('small', {class: 'plus-muted'}, tr(' · from ', ' · מ-') + fmtDate(v.effectiveFrom)) : null,
           v.asOf ? h('small', {class: 'plus-muted'}, tr(' · as of ', ' · נכון ל-') + fmtDate(v.asOf)) : null,
-          v.note ? h('small', {class: 'plus-muted'}, ' · ' + L(v.note)) : null));
+          Lh(v.note) ? h('small', {class: 'plus-muted'}, ' · ' + Lh(v.note)) : null));
       });
       return rows.length ? [h('dl', {class: 'plus-glossary v6-dl v6-values'}, ...rows)] : [];
     };
@@ -337,7 +341,7 @@
           cfg.catLabel && cfg.catLabel(r) ? h('p', {class: 'bn-cat'}, cfg.catLabel(r)) : null,
           r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null,
           ...valuesLine(r), extra,
-          r.elig && r.elig.note ? h('p', {class: 'plus-muted'}, tr('Condition: ', 'תנאי: ') + L(r.elig.note)) : null,
+          r.elig && Lh(r.elig.note) ? h('p', {class: 'plus-muted'}, tr('Condition: ', 'תנאי: ') + Lh(r.elig.note)) : null,
           checkLine(r), relChips(r), srcLine(r.sources, r.verified),
           h('div', {class: 'plus-row bn-actions'},
             r.phone ? h('a', {class: 'plus-btn primary plus-call', href: telHref(r.phone)}, h('bdi', {dir: 'ltr'}, String(r.phone))) : null,
@@ -432,7 +436,7 @@
         h('p', {class: 'bn-cat'}, [c.status && ST[c.status] ? ST[c.status] : '', c.provider ? L(c.provider) : ''].filter(Boolean).join(' · ')),
         opts.short ? null : h('details', {class: 'plus-sch-more'}, h('summary', {}, tr('What the course is', 'מה הקורס')), h('p', {}, L(c.desc))),
         lines.length ? h('dl', {class: 'plus-glossary v6-dl'}, ...lines) : null,
-        c.elig && c.elig.note ? h('p', {class: 'plus-muted'}, tr('Who: ', 'למי: ') + L(c.elig.note)) : null,
+        c.elig && Lh(c.elig.note) ? h('p', {class: 'plus-muted'}, tr('Who: ', 'למי: ') + Lh(c.elig.note)) : null,
         srcLine([c.source], c.verified),
         h('div', {class: 'plus-row bn-actions'}, c.source && c.source.url ? ext(tr('Course page', 'לעמוד הקורס'), c.source.url) : null,
           addTask(tr('Check the course: ', 'לבדוק את הקורס: ') + L(c.title), [c.source && c.source.url, c.applyBy ? tr('Apply by ', 'הרשמה עד ') + fmtDate(c.applyBy) : ''].filter(Boolean).join('\n')),
@@ -585,7 +589,7 @@
                 h('dl', {class: 'plus-glossary v6-dl'},
                   I.instTypeName ? [h('dt', {}, tr('Type', 'סוג')), h('dd', {}, L(I.instTypeName))] : null,
                   I.address ? [h('dt', {}, tr('Address', 'כתובת')), h('dd', {}, I.address)] : null,
-                  I.phone ? [h('dt', {}, tr('Phone', 'טלפון')), h('dd', {}, h('a', {href: telHref(I.phone)}, h('bdi', {dir: 'ltr'}, I.phone)))] : null,
+                  I.phone ? [h('dt', {}, tr('Phone', 'טלפון')), h('dd', {}, h('a', {class: 'v6-tel', href: telHref(I.phone)}, h('bdi', {dir: 'ltr'}, I.phone)))] : null,
                   I.dischargedAdmission ? [h('dt', {}, tr('For discharged soldiers', 'למשוחררים')), h('dd', {}, L(I.dischargedAdmission))] : null,
                   I.dorms ? [h('dt', {}, tr('Dorms', 'מעונות')), h('dd', {}, L(I.dorms))] : null,
                   I.tuitionReference && I.tuitionReference.value != null ? [h('dt', {}, tr('Tuition (reference)', 'שכר לימוד (ייחוס)')), h('dd', {}, num(I.tuitionReference.value) + ' ₪ ' + tr('a year', 'לשנה') + (I.tuitionReference.year ? ' · ' + I.tuitionReference.year : ''), I.tuitionReference.note ? h('small', {class: 'plus-muted'}, ' · ' + L(I.tuitionReference.note)) : null)] : null,
@@ -872,7 +876,7 @@
       const wrap = h('div', {class: 'plus-inner-cards v6-group'});
       if (people.length) wrap.append(section(tr('Who to contact first', 'למי לפנות קודם'), h('ul', {class: 'v6-list'}, people.map(c => {
         const ph = phoneOf(c), wa = /whatsapp/.test(c.id) ? ph : '';
-        return h('li', {}, h('b', {}, L(c.name || c.title)), c.note ? h('span', {class: 'plus-muted'}, ' · ' + L(c.note)) : null,
+        return h('li', {}, h('b', {}, L(c.name || c.title)), Lh(c.note) ? h('span', {class: 'plus-muted'}, ' · ' + Lh(c.note)) : null,
           ph ? [' ', h('a', {class: 'plus-link', href: (wa ? 'https://wa.me/972' + String(wa).replace(/\D/g, '').replace(/^0/, '') : 'tel:' + String(ph).replace(/[^\d*#+]/g, '')), dir: 'ltr'}, ph)] : null,
           c.url ? [' ', h('a', {class: 'plus-link', href: c.url, target: '_blank', rel: 'noopener noreferrer'}, tr('site', 'לאתר') + ' ↗')] : null);
       }))));
