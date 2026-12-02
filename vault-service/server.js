@@ -7,7 +7,10 @@
  * nothing it stores can be decrypted here. It never logs bodies, ids or headers.
  *
  * Node 22+/24, no dependencies. Storage: one JSON file per backup under VAULT_DATA_DIR
- * (put it on a persistent disk). */
+ * (put it on a persistent disk).
+ *
+ * Runs on its own (`node vault-service/server.js`) or inside the stats service, which
+ * mounts it under /vault on the disk it already has (createVault). */
 const http = require('node:http');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
@@ -16,10 +19,7 @@ const path = require('node:path');
 const VERSION = '1.0.0';
 const MAX_BODY = 1024 * 1024;                       // 1 MB of ciphertext is far beyond a profile
 const MAX_IDLE_MS = 2 * 365 * 24 * 3600 * 1000;     // untouched for 2 years → deleted
-const DATA = path.resolve(process.env.VAULT_DATA_DIR || path.join(__dirname, 'data'));
-const ORIGINS = new Set((process.env.ALLOWED_ORIGINS || 'https://transition-companion-review.onrender.com,http://127.0.0.1:43127,http://localhost:43127')
-  .split(',').map(s => s.trim()).filter(Boolean));
-for (const d of ['vaults', 'name', 'recovery']) fs.mkdirSync(path.join(DATA, d), {recursive: true});
+const DEFAULT_ORIGINS = 'https://transition-companion-review.onrender.com,http://127.0.0.1:43127,http://localhost:43127';
 
 // ---------- validation ----------
 const ID = /^[A-Za-z0-9_-]{22}$/;        // 16 random bytes, base64url
@@ -37,6 +37,16 @@ function validBlob(b) {
 }
 const tokenHash = t => crypto.createHash('sha256').update('tc-vault/write/v1|' + t).digest('base64url');
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+
+const bearer = req => { const m = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization || ''); return m ? m[1] : ''; };
+
+// opts: {dataDir, origins: [..], ipOf(req)} — each call is an independent store (own folder, limits, timers)
+function createVault(opts = {}) {
+const DATA = path.resolve(opts.dataDir || process.env.VAULT_DATA_DIR || path.join(__dirname, 'data'));
+const ORIGINS = new Set((opts.origins ? [].concat(opts.origins) : String(process.env.ALLOWED_ORIGINS || DEFAULT_ORIGINS).split(','))
+  .map(s => String(s).trim()).filter(Boolean));
+const ipOf = opts.ipOf || (req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim());
+for (const d of ['vaults', 'name', 'recovery']) fs.mkdirSync(path.join(DATA, d), {recursive: true});
 
 // ---------- storage (atomic writes) ----------
 const fileOf = (dir, k) => path.join(DATA, dir, k + '.json');
@@ -64,8 +74,9 @@ function limited(ip, kind, max, windowMs) {
   let b = buckets.get(k); if (!b || now > b.reset) { b = {n: 0, reset: now + windowMs}; buckets.set(k, b); }
   b.n++; return b.n > max;
 }
-setInterval(() => { const now = Date.now(); for (const [k, b] of buckets) if (now > b.reset) buckets.delete(k); }, 60000).unref();
-setInterval(purgeIdle, 24 * 3600 * 1000).unref();
+const timers = [setInterval(() => { const now = Date.now(); for (const [k, b] of buckets) if (now > b.reset) buckets.delete(k); }, 60000),
+  setInterval(purgeIdle, 24 * 3600 * 1000)];
+timers.forEach(t => t.unref());
 
 // ---------- http ----------
 function send(res, code, obj, origin) {
@@ -83,9 +94,8 @@ function body(req) {
     req.on('error', reject);
   });
 }
-const bearer = req => { const m = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(req.headers.authorization || ''); return m ? m[1] : ''; };
-
-async function handle(req, res) {
+// pathname: the path inside the vault (the stats service passes it without its /vault prefix)
+async function handle(req, res, pathname) {
   const origin = req.headers.origin;
   const okOrigin = origin && ORIGINS.has(origin) ? origin : '';
   if (origin && !okOrigin) return send(res, 403, {error: 'ORIGIN'});
@@ -93,9 +103,9 @@ async function handle(req, res) {
     res.writeHead(204, {'access-control-allow-origin': okOrigin || '', 'access-control-allow-methods': 'GET,POST,PUT,DELETE', 'access-control-allow-headers': 'content-type,authorization', 'access-control-max-age': '600', 'vary': 'Origin'});
     return res.end();
   }
-  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-  const url = new URL(req.url, 'http://x'), parts = url.pathname.split('/').filter(Boolean);
-  if (req.method === 'GET' && url.pathname === '/healthz') return send(res, 200, {service: 'tc-vault', version: VERSION}, okOrigin);
+  const ip = ipOf(req);
+  const url = new URL(req.url, 'http://x'), p = pathname || url.pathname, parts = p.split('/').filter(Boolean);
+  if (req.method === 'GET' && p === '/healthz') return send(res, 200, {service: 'tc-vault', version: VERSION}, okOrigin);
   if (parts[0] !== 'v1' || parts[1] !== 'vaults') return send(res, 404, {error: 'NOT_FOUND'}, okOrigin);
   if (req.method !== 'GET' && req.headers['content-type'] && !/^application\/json/.test(req.headers['content-type'])) return send(res, 415, {error: 'TYPE'}, okOrigin);
 
@@ -143,14 +153,27 @@ async function handle(req, res) {
   }
   return send(res, 405, {error: 'METHOD'}, okOrigin);
 }
+// errors from a request become a clean JSON answer (never a stack or a body)
+function serve(req, res, pathname) {
+  return handle(req, res, pathname).catch(e => { const m = e && e.message; if (res.headersSent) return res.end(); send(res, m === 'TOO_BIG' ? 413 : m === 'BAD_JSON' ? 400 : 500, {error: m === 'TOO_BIG' || m === 'BAD_JSON' ? m : 'SERVER'}); });
+}
+try { purgeIdle(); } catch (_) {}
+return {serve, dataDir: DATA, close: () => timers.forEach(clearInterval)};
+}
 
-const server = http.createServer((req, res) => {
-  handle(req, res).catch(e => { const m = e && e.message; send(res, m === 'TOO_BIG' ? 413 : m === 'BAD_JSON' ? 400 : 500, {error: m === 'TOO_BIG' || m === 'BAD_JSON' ? m : 'SERVER'}); });
-});
-server.headersTimeout = 15000; server.requestTimeout = 20000;
+// the stand-alone service (created on first use, so mounting it elsewhere starts nothing here)
+let standalone = null;
+function standaloneServer() {
+  if (standalone) return standalone;
+  const v = createVault();
+  standalone = http.createServer((req, res) => { v.serve(req, res); });
+  standalone.headersTimeout = 15000; standalone.requestTimeout = 20000;
+  standalone.on('close', v.close);
+  return standalone;
+}
 if (require.main === module) {
-  purgeIdle();
+  const server = standaloneServer();
   server.listen(Number(process.env.PORT) || 3000, () => console.log('tc-vault ' + VERSION + ' listening'));
   for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.close(() => process.exit(0)));
 }
-module.exports = {server, validBlob, tokenHash};
+module.exports = {createVault, validBlob, tokenHash, VERSION, get server() { return standaloneServer(); }};

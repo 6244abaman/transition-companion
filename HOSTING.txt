@@ -114,9 +114,11 @@ ENCRYPTED BACKUP (new, December 2026)
 The app can back up the soldier's own information, encrypted on the phone with a
 password only they know (plus a recovery code and optional fingerprint). Until the
 backup service is deployed it works as an encrypted file the soldier saves.
-To switch on online backup: follow vault-service/README.md (a separate Render web
-service with a small disk), then put its address in VAULT_URL in the CONFIG block of
-indexH.html and index.html. It does not touch momentum-proxy or this review site.
+Online backup runs inside the existing stats service (transition-companion.onrender.com,
+under /vault) on the disk it already has - no extra Render service and no extra cost. Check it
+at https://transition-companion.onrender.com/vault/healthz. The app uses it through VAULT_URL in
+the CONFIG block of indexH.html and index.html. It does not touch momentum-proxy or this review
+site. Details: stats-service/README.md and vault-service/README.md.
 
 SECURE AI SERVER (momentum-proxy) — optional upgrade
 The folder momentum-proxy-secure/ holds a drop-in replacement for the momentum-proxy

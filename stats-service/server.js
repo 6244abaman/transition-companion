@@ -9,6 +9,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
+const { createVault } = require("../vault-service/server.js");
 
 const MAX_BODY = 8 * 1024;
 const MAX_EVENTS = 80;
@@ -103,6 +104,16 @@ function createApp(options = {}) {
   const dbPath = options.dbPath || env.STATS_DB_PATH || path.join(__dirname, "data", "stats.sqlite");
   if (dbPath !== ":memory:") fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
+  /* The encrypted backup (vault-service) lives here too, under /vault, on the same persistent disk
+     (<disk>/vault next to the stats file) — no second service. It stores only locked blobs; see
+     vault-service/server.js. Off when the stats file is in memory (tests) unless VAULT_DATA_DIR is
+     given, or when VAULT_DISABLED=1. The local Windows app's address may back up too. */
+  const vaultDir = env.VAULT_DATA_DIR || (dbPath !== ":memory:" ? path.join(path.dirname(dbPath), "vault") : "");
+  const vault = env.VAULT_DISABLED === "1" || !vaultDir ? null : createVault({
+    dataDir: vaultDir,
+    origins: String(env.VAULT_ALLOWED_ORIGINS || [...origins, "http://127.0.0.1:43127", "http://localhost:43127"].join(",")).split(","),
+    ipOf: req => clientAddress(req)
+  });
   db.exec(`PRAGMA journal_mode=WAL;
     CREATE TABLE IF NOT EXISTS counts (
       day TEXT NOT NULL, event TEXT NOT NULL, key TEXT NOT NULL,
@@ -221,6 +232,7 @@ function createApp(options = {}) {
     const addr = clientAddress(req);
 
     if (p === "/health") return json(res, 200, { ok: true });
+    if (vault && (p === "/vault" || p.startsWith("/vault/"))) return vault.serve(req, res, p.slice(6) || "/");
 
     if (p === "/v1/events") {
       const origin = req.headers.origin;
@@ -272,7 +284,7 @@ function createApp(options = {}) {
   const server = http.createServer((req, res) => {
     handle(req, res).catch(() => { if (!res.headersSent) send(res, 500, ""); else res.end(); });
   });
-  server.on("close", () => { clearInterval(pruneTimer); clearInterval(sweep); try { db.close(); } catch {} });
+  server.on("close", () => { clearInterval(pruneTimer); clearInterval(sweep); if (vault) vault.close(); try { db.close(); } catch {} });
   return { server, ingest, stats, db };
 }
 

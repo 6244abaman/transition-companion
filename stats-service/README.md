@@ -26,6 +26,17 @@ The numbers therefore cover only people who agreed, and a person using two brows
   API calls also need an `X-Requested-With` header, so another site cannot trigger them.
 - Dashboard: strict Content-Security-Policy with a per-response script nonce, no framing, no indexing.
 
+## Encrypted backup (same service, under `/vault`)
+
+The soldier's optional online backup (`vault-service/server.js`) runs inside this service, so no
+second Render service is needed. It answers under `/vault` (`/vault/healthz`, `/vault/v1/vaults/...`)
+and keeps its files in a `vault` folder next to the stats file on the same persistent disk
+(e.g. `/var/data/vault`). It stores only locked blobs: no name, phone, email, password or key.
+It accepts the same `ALLOWED_ORIGINS` plus the local Windows app (`http://127.0.0.1:43127`).
+Optional: `VAULT_DATA_DIR` (another folder on the disk), `VAULT_ALLOWED_ORIGINS`, `VAULT_DISABLED=1`.
+The app uses it when `VAULT_URL` in the `CONFIG` block of `indexH.html` and `index.html` is
+`https://transition-companion.onrender.com/vault`.
+
 ## Environment
 
 | Variable | Value |

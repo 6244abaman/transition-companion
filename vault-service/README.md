@@ -21,6 +21,13 @@ tap ("Move the backup online") — same password, same recovery code.
 Not stored: names, phone numbers, emails, IPs in files, request bodies in logs.
 Backups untouched for 2 years are deleted automatically.
 
+## Where it runs now
+
+It runs **inside the stats service** (`stats-service/server.js` mounts it under `/vault`) and uses
+that service's persistent disk — no extra service or cost. Address for the app:
+`https://transition-companion.onrender.com/vault` (check: `/vault/healthz`). The steps below are
+only for running it as a separate service instead.
+
 ## Deploy on Render (about 5 minutes)
 
 1. Render → **New → Web Service** → connect `6244abaman/transition-companion`, branch
