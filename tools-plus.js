@@ -1573,9 +1573,291 @@
       const FIELD_OPTS = [[tr('Tech / computers', 'הייטק / מחשבים'), 'tech'], [tr('Hands-on / building / field', 'עבודת כפיים / בנייה / שטח'), 'hands'], [tr('Business / sales / finance', 'עסקים / מכירות / כספים'), 'business'], [tr('People / care / education', 'אנשים / טיפול / חינוך'), 'people'], [tr('Design / media / creative', 'עיצוב / מדיה / יצירה'), 'creative'], [tr('Health / rescue / security', 'בריאות / הצלה / ביטחון'), 'safety'], [tr('Not sure', 'עוד לא יודע/ת'), 'unsure']];
       /* the deepening questions each goal unlocks — a real tree. Only those the
          profile hasn't answered; later ones depend on earlier answers (a). */
+      /* tree branches (owner, 2 Dec 2026): every answer opens its own next question, asked right after it — hundreds of
+         answer→question links, so two people rarely walk the same path. A string promotes a question that already exists;
+         an object exists only on that path; '*' means any answer. "Don't know" opens a why-question (Gati's career-indecision
+         taxonomy: readiness, information, inconsistent information), and the next half year runs vision → importance →
+         confidence → one small step → when (motivational interviewing). A low mood is not treated as a crisis here.
+         Questions and options only: no amounts, dates or eligibility. */
+      const FOLLOW_DEF = {
+        'deg.kind': {id: 'deg.kind', q: tr('What kind of degree?', 'איזה סוג תואר?'), opts: [[tr('A regular BA/BSc', 'תואר ראשון רגיל'), 'ba'], [tr('A long one (engineering, medicine…)', 'מקצוע ארוך (הנדסה, רפואה…)'), 'long'], [tr('At the Open University', 'באוניברסיטה הפתוחה'), 'open'], [tr('Not sure yet', 'עוד לא יודע/ת'), 'unsure']]},
+        'study.why': {id: 'study.why', q: tr('What stops you from deciding?', 'מה הכי עוצר אותך מלהחליט?'), opts: [[tr('I don\'t know what interests me', 'לא יודע/ת מה מעניין אותי'), 'interest'], [tr('Worried about paying for it', 'דואג/ת מהמימון'), 'money'], [tr('Not sure I\'d get in', 'לא בטוח/ה שאתקבל'), 'admit'], [tr('No time', 'אין לי זמן'), 'time']]},
+        'bag.left': {id: 'bag.left', q: tr('How many subjects are missing?', 'כמה מקצועות חסרים?'), opts: [[tr('One or two', 'מקצוע או שניים'), 'few'], [tr('Three or more', 'שלושה ויותר'), 'many'], [tr('Don\'t know', 'לא יודע/ת'), 'idk']]},
+        'mech.when': {id: 'mech.when', q: tr('When would you start a mechina?', 'מתי בא לך להתחיל מכינה?'), opts: [[tr('Next semester', 'בסמסטר הקרוב'), 'soon'], [tr('Next year', 'בשנה הבאה'), 'later'], [tr('Not sure', 'עוד לא יודע/ת'), 'unsure']]},
+        'comp.pref': {id: 'comp.pref', q: tr('What matters most on the way there?', 'מה הכי חשוב לך בדרך לשם?'), opts: [[tr('Fast', 'שיהיה מהר'), 'fast'], [tr('A framework and support', 'מסגרת וליווי'), 'frame'], [tr('As cheap as possible', 'כמה שיותר זול'), 'cheap']]},
+        'psy.score': {id: 'psy.score', q: tr('Is your score enough for what you want?', 'הציון מספיק למה שאתה רוצה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('I want to improve it', 'רוצה לשפר'), 'improve'], [tr('Don\'t know', 'לא יודע/ת'), 'idk']]},
+        'psy.no': {id: 'psy.no', q: tr('Want to see paths that don\'t need the psychometric?', 'רוצה לראות מסלולים בלי פסיכומטרי?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not now', 'לא עכשיו'), 'no']]},
+        'fund.deposit': {id: 'fund.deposit', q: tr('Do you know how much is in your deposit?', 'יודע/ת כמה יש לך בפיקדון?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Roughly', 'בערך'), 'some'], [tr('No', 'לא'), 'no']]},
+        'fund.sch': {id: 'fund.sch', q: tr('What kind of scholarship suits you?', 'איזו מלגה מתאימה לך?'), opts: [[tr('One with volunteering', 'מלגה עם התנדבות'), 'vol'], [tr('By financial need', 'לפי מצב כלכלי'), 'need'], [tr('By where I live', 'לפי אזור המגורים'), 'area'], [tr('Whatever fits', 'כל מה שמתאים'), 'any']]},
+        'fund.family': {id: 'fund.family', q: tr('Does the family cover all of it?', 'המשפחה מכסה את הכול?'), opts: [[tr('All of it', 'הכול'), 'all'], [tr('Part of it', 'חלק'), 'part']]},
+        'fund.plan': {id: 'fund.plan', q: tr('Want to build a study budget together?', 'רוצה שנבנה תקציב לימודים יחד?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Later', 'אחר כך'), 'later']]},
+        'job.narrow': {id: 'job.narrow', q: tr('What are you torn between?', 'בין מה למה את/ה מתלבט/ת?'), opts: [[tr('Two close fields', 'שני תחומים קרובים'), 'two'], [tr('Working or studying', 'עבודה או לימודים'), 'workstudy'], [tr('A quick job or a good one', 'עבודה מהר או עבודה טובה'), 'fastgood']]},
+        'ws.lean': {id: 'ws.lean', q: tr('Which way do you lean today?', 'לאן את/ה נוטה היום?'), opts: [[tr('Work first', 'קודם לעבוד'), 'work'], [tr('Study first', 'קודם ללמוד'), 'study'], [tr('Both together', 'גם וגם'), 'both']]},
+        'exp.talk': {id: 'exp.talk', q: tr('Who would you like to talk it through with?', 'עם מי נוח לך לדבר על זה?'), opts: [[tr('The companion here', 'עם המלווה כאן'), 'app'], [tr('An advisor at a youth centre', 'עם יועץ במרכז צעירים'), 'youth'], [tr('A friend who already works', 'עם חבר שכבר עובד'), 'friend']]},
+        'exp.quiz': {id: 'exp.quiz', q: tr('What should the quiz check most?', 'מה הכי חשוב שהשאלון יבדוק?'), opts: [[tr('What I like', 'מה אני אוהב/ת'), 'likes'], [tr('What I\'m good at', 'במה אני טוב/ה'), 'skills'], [tr('What pays', 'מה משתלם'), 'pay']]},
+        'exp.try': {id: 'exp.try', q: tr('What short try-out suits you?', 'איזה ניסיון קצר מתאים לך?'), opts: [[tr('A temporary job', 'עבודה זמנית'), 'temp'], [tr('Volunteering', 'התנדבות'), 'vol'], [tr('A day shadowing someone', 'יום התנסות ליד מישהו'), 'shadow']]},
+        'need.money': {id: 'need.money', q: tr('For higher pay, are shifts or physical work OK?', 'בשביל שכר גבוה יותר, משמרות או עבודה פיזית בסדר?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('One of them', 'רק אחד מהם'), 'one'], [tr('No', 'לא'), 'no']]},
+        'need.grow': {id: 'need.grow', q: tr('Would you start lower to learn and grow?', 'מוכן/ה להתחיל בשכר נמוך יותר בשביל ללמוד ולהתקדם?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Depends', 'תלוי'), 'depends'], [tr('No', 'לא'), 'no']]},
+        'need.stable': {id: 'need.stable', q: tr('What does stability mean to you?', 'מה זה יציבות בשבילך?'), opts: [[tr('A permanent contract', 'חוזה קבוע'), 'contract'], [tr('A big employer', 'מעסיק גדול'), 'big'], [tr('Close to home', 'קרוב לבית'), 'near']]},
+        'cv.help': {id: 'cv.help', q: tr('Build or update your CV now with the tool?', 'לבנות או לעדכן קורות חיים עכשיו עם הכלי?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Later', 'אחר כך'), 'later']]},
+        'search.start': {id: 'search.start', q: tr('Where would you start looking?', 'איפה בא לך להתחיל לחפש?'), opts: [[tr('Job sites', 'אתרי דרושים'), 'sites'], [tr('Friends and contacts', 'חברים ומכרים'), 'network'], [tr('The Employment Service', 'שירות התעסוקה'), 'es'], [tr('Employers in the app', 'מעסיקים מהמאגר באפליקציה'), 'employers']]},
+        'search.reply': {id: 'search.reply', q: tr('Have you had replies?', 'קיבלת תשובות?'), opts: [[tr('A few', 'מעט'), 'few'], [tr('None at all', 'בכלל לא'), 'none']]},
+        'fm.months': {id: 'fm.months', q: tr('How long have you worked in it?', 'כמה זמן כבר עבדת בזה?'), opts: [[tr('Under 3 months', 'פחות מ-3 חודשים'), 'lt3'], [tr('3–5 months', '3–5 חודשים'), '3to5'], [tr('6 months or more', '6 חודשים ומעלה'), '6plus']]},
+        'fm.learn': {id: 'fm.learn', q: tr('See the list of jobs that count?', 'לראות רשימה של עבודות שנחשבות?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Later', 'אחר כך'), 'later']]},
+        'fm.hotel': {id: 'fm.hotel', q: tr('Which hotel role?', 'באיזה תפקיד במלון?'), opts: [[tr('Kitchen', 'מטבח'), 'kitchen'], [tr('Housekeeping', 'משק בית'), 'house'], [tr('Front desk and service', 'קבלה ושירות'), 'front'], [tr('Doesn\'t matter', 'לא משנה'), 'any']]},
+        'fm.build': {id: 'fm.build', q: tr('Any experience with physical work?', 'יש לך ניסיון בעבודה פיזית?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('A little', 'קצת'), 'some'], [tr('No', 'לא'), 'no']]},
+        'trip.grant': {id: 'trip.grant', q: tr('Has the discharge grant arrived?', 'מענק השחרור כבר נכנס?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not yet', 'עוד לא'), 'no'], [tr('Don\'t know', 'לא יודע/ת'), 'idk']]},
+        'trip.budget': {id: 'trip.budget', q: tr('Do you know roughly what the trip will cost?', 'יש לך הערכה כמה הטיול יעלה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Roughly', 'בערך'), 'some'], [tr('No', 'לא'), 'no']]},
+        'biz.reg': {id: 'biz.reg', q: tr('Is the business registered yet?', 'העסק כבר רשום (עוסק פטור או מורשה)?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not yet', 'עוד לא'), 'no'], [tr('Don\'t know what that is', 'לא יודע/ת מה זה'), 'what']]},
+        'biz.mentor': {id: 'biz.mentor', q: tr('What support would help?', 'איזה ליווי היה עוזר?'), opts: [[tr('A personal mentor', 'מנטור אישי'), 'mentor'], [tr('A course', 'קורס'), 'course'], [tr('A community of founders', 'קהילת יזמים'), 'community']]},
+        'biz.market': {id: 'biz.market', q: tr('Where are your customers?', 'איפה הלקוחות שלך נמצאים?'), opts: [[tr('On social media', 'ברשתות'), 'social'], [tr('In my area', 'באזור שלי'), 'local'], [tr('Other businesses', 'עסקים אחרים'), 'b2b'], [tr('Don\'t know', 'לא יודע/ת'), 'idk']]},
+        'drive.left': {id: 'drive.left', q: tr('How many lessons are left, roughly?', 'כמה שיעורים נשארו בערך?'), opts: [[tr('A few', 'מעט'), 'few'], [tr('Many', 'הרבה'), 'many'], [tr('Don\'t know', 'לא יודע/ת'), 'idk']]},
+        'place.compare': {id: 'place.compare', q: tr('What matters more right now?', 'מה יותר חשוב לך עכשיו?'), opts: [[tr('Flexibility', 'גמישות'), 'flex'], [tr('Saving for later', 'לחסוך לעתיד'), 'save'], [tr('Don\'t know', 'לא יודע/ת'), 'idk']]},
+        'marry.save': {id: 'marry.save', q: tr('Have you started saving?', 'התחלתם לחסוך?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not yet', 'עוד לא'), 'no']]},
+        'rest.lines': {id: 'rest.lines', q: tr('Keep free, discreet support lines within reach?', 'רוצה שיהיו לך בהישג יד קווי תמיכה חינמיים ודיסקרטיים?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not now', 'לא עכשיו'), 'no']]},
+        'lean.study': {id: 'lean.study', q: tr('What draws you in studying?', 'מה מושך אותך בלימודים?'), opts: [[tr('A practical trade', 'מקצוע מעשי'), 'practical'], [tr('A degree', 'תואר'), 'degree'], [tr('A short course', 'קורס קצר'), 'course']]},
+        'lj.travel': {id: 'lj.travel', q: tr('How far would you travel to work?', 'כמה רחוק מוכן/ה לנסוע לעבודה?'), opts: [[tr('Up to half an hour', 'עד חצי שעה'), '30'], [tr('Up to an hour', 'עד שעה'), '60'], [tr('Doesn\'t matter', 'לא משנה'), 'any']]},
+        'lm.daily': {id: 'lm.daily', q: tr('What is the biggest expense?', 'מה ההוצאה הכי גדולה?'), opts: [[tr('Rent', 'שכירות'), 'rent'], [tr('Food', 'אוכל'), 'food'], [tr('Transport', 'תחבורה'), 'transport'], [tr('Something else', 'משהו אחר'), 'other']]},
+        'lm.track': {id: 'lm.track', q: tr('Do you know where the money goes each month?', 'ידוע לך לאן הולך הכסף כל חודש?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Roughly', 'בערך'), 'rough'], [tr('No idea', 'אין לי מושג'), 'no']]},
+        'dk.now': {id: 'dk.now', q: tr('What takes up your head these days?', 'מה הכי תופס לך את הראש בתקופה הזאת?'), opts: [[tr('Resting and resetting', 'לנוח ולהתאפס'), 'rest'], [tr('Money', 'כסף'), 'money'], [tr('Sorting things out', 'לסדר עניינים'), 'admin'], [tr('Family or a relationship', 'משפחה או זוגיות'), 'family'], [tr('Reserve duty', 'המילואים'), 'reserve']]},
+        'dk.self': {id: 'dk.self', q: tr('When did you feel best, in service or before?', 'מתי הרגשת הכי טוב, בשירות או לפני?'), opts: [[tr('Working with people', 'כשעבדתי עם אנשים'), 'people'], [tr('Fixing or building', 'כשתיקנתי או בניתי משהו'), 'hands'], [tr('Solving problems', 'כשפתרתי בעיות'), 'tech'], [tr('Creating something', 'כשיצרתי משהו'), 'creative'], [tr('Outdoors, on the move', 'בשטח ובתנועה'), 'outdoors'], [tr('Leading others', 'כשהובלתי אחרים'), 'lead']]},
+        'dk.info': {id: 'dk.info', q: tr('What would help you get to know the options?', 'מה היה עוזר לך להכיר את האפשרויות?'), opts: [[tr('Hearing from someone who does it', 'לשמוע ממי שעושה את זה'), 'talk'], [tr('Seeing what each job pays', 'לראות כמה כל מקצוע מרוויח'), 'pay'], [tr('Trying it for a day or a week', 'לנסות יום או שבוע'), 'try'], [tr('A clear list to read', 'רשימה מסודרת לקרוא'), 'read']]},
+        'dk.torn': {id: 'dk.torn', q: tr('What will decide it for you in the end?', 'מה בסוף יכריע אצלך?'), opts: [[tr('The money', 'הכסף'), 'money'], [tr('What interests me', 'מה שמעניין אותי'), 'interest'], [tr('Close to home', 'שיהיה קרוב לבית'), 'near'], [tr('What opens doors later', 'מה שיפתח דלתות בהמשך'), 'future']]},
+        'dk.others': {id: 'dk.others', q: tr('How much does what they think matter to you?', 'עד כמה חשוב לך מה שהם חושבים?'), opts: [[tr('A lot', 'מאוד'), 'high'], [tr('A little', 'קצת'), 'some'], [tr('In the end I decide', 'בסוף אני מחליט/ה'), 'low']]},
+        'dk.fear': {id: 'dk.fear', q: tr('What worries you most?', 'ממה הכי חושש/ת?'), opts: [[tr('Wasting time', 'לבזבז זמן'), 'time'], [tr('Wasting money', 'לבזבז כסף'), 'money'], [tr('That I won\'t make it', 'שלא אצליח'), 'fail'], [tr('Getting stuck with it', 'שאתקע עם זה'), 'stuck']]},
+        'dk.family': {id: 'dk.family', q: tr('Something you would like to talk about with someone?', 'זה משהו שתרצה/י לדבר עליו עם מישהו?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not now', 'לא עכשיו'), 'no']]},
+        'dk.out': {id: 'dk.out', q: tr('Outdoors: what draws you most?', 'בשטח: מה הכי מושך?'), opts: [[tr('Nature and farming', 'טבע וחקלאות'), 'nature'], [tr('Security', 'ביטחון ושמירה'), 'security'], [tr('Building and infrastructure', 'בנייה ותשתיות'), 'build'], [tr('Guiding and tourism', 'הדרכה ותיירות'), 'guide']]},
+        'dk.lead': {id: 'dk.lead', q: tr('What kind of leading did you enjoy?', 'איזה סוג הובלה אהבת?'), opts: [[tr('Teaching and training', 'לחנך ולהדריך'), 'teach'], [tr('Running a team and tasks', 'לנהל צוות ומשימות'), 'manage'], [tr('Organising and planning', 'לארגן ולתכנן'), 'plan']]},
+        'dk.talk': {id: 'dk.talk', q: tr('Who would you rather talk to?', 'עם מי הכי נוח לך לדבר?'), opts: [[tr('An advisor at a youth centre', 'יועץ במרכז צעירים'), 'youth'], [tr('A mentor from the field', 'מנטור שעבד בתחום'), 'mentor'], [tr('A friend who already works', 'חבר שכבר עובד'), 'friend']]},
+        'dk.read': {id: 'dk.read', q: tr('What to read about first?', 'על מה קודם לקרוא?'), opts: [[tr('Jobs and pay', 'מקצועות ושכר'), 'jobs'], [tr('Studies and admission', 'לימודים ותנאי קבלה'), 'studies'], [tr('What I am entitled to', 'מה מגיע לי'), 'rights']]},
+        'dk.future': {id: 'dk.future', q: tr('In 3 years, where would you like to be?', 'בעוד 3 שנים, איפה היית רוצה להיות?'), opts: [[tr('With a trade in hand', 'עם מקצוע ביד'), 'trade'], [tr('With a degree', 'עם תואר'), 'degree'], [tr('With my own business', 'עם עסק משלי'), 'business'], [tr('With savings and a home', 'עם חיסכון ודירה'), 'home']]},
+        'dk.othersWhat': {id: 'dk.othersWhat', q: tr('What do they want for you?', 'מה הם רוצים בשבילך?'), opts: [[tr('That I study', 'שאלמד'), 'study'], [tr('That I work', 'שאעבוד'), 'work'], [tr('That I stay close', 'שאשאר קרוב'), 'near'], [tr('That I decide fast', 'שאחליט מהר'), 'fast']]},
+        'dk.short': {id: 'dk.short', q: tr('How about a short try-out instead of a big decision?', 'מה דעתך להתחיל בניסוי קצר במקום החלטה גדולה?'), opts: [[tr('Yes, something short', 'כן, משהו קצר'), 'yes'], [tr('I\'d rather decide now', 'מעדיף/ה להחליט מיד'), 'decide'], [tr('Not yet', 'עוד לא'), 'no']]},
+        'dk.free': {id: 'dk.free', q: tr('Look first at free or funded things only?', 'לחפש קודם רק דברים בחינם או במימון?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]},
+        'dk.support': {id: 'dk.support', q: tr('What would help you feel surer?', 'מה יעזור לך להרגיש בטוח/ה יותר?'), opts: [[tr('Someone alongside me', 'ליווי של מישהו'), 'mentor'], [tr('Seeing others make it', 'לראות שאחרים הצליחו'), 'stories'], [tr('A plan B', 'תוכנית ב\''), 'planb'], [tr('Starting small', 'להתחיל בקטן'), 'small']]},
+        'near.half': {id: 'near.half', q: tr('How would you like your next half year to look?', 'איך היית רוצה שתיראה חצי השנה הקרובה שלך?'), opts: [[tr('Resting and resetting', 'לנוח ולהתאפס'), 'rest'], [tr('Travelling', 'לטייל'), 'trip'], [tr('Working and saving', 'לעבוד ולחסוך'), 'work'], [tr('Studying or starting to', 'ללמוד או להתחיל ללמוד'), 'study'], [tr('Sorting a home and money', 'לסדר דירה וכסף'), 'settle'], [tr('Something else', 'משהו אחר'), 'other']]},
+        'near.trip': {id: 'near.trip', q: tr('What is still missing for the trip?', 'מה עוד חסר בשביל הטיול?'), opts: [[tr('Money', 'כסף'), 'money'], [tr('A date', 'תאריך'), 'date'], [tr('A travel partner', 'שותף/ה לטיול'), 'partner'], [tr('Insurance and documents', 'ביטוח ומסמכים'), 'docs']]},
+        'near.work': {id: 'near.work', q: tr('What needs to happen first?', 'מה צריך לקרות קודם?'), opts: [[tr('Choosing a direction', 'לבחור כיוון'), 'dir'], [tr('A CV', 'קורות חיים'), 'cv'], [tr('Finding places', 'למצוא מקומות'), 'find'], [tr('Transport or a licence', 'הסעה או רישיון'), 'transport']]},
+        'near.study': {id: 'near.study', q: tr('What step is missing?', 'מה הצעד שחסר?'), opts: [[tr('Choosing what to study', 'לבחור מה ללמוד'), 'what'], [tr('Admission requirements', 'תנאי קבלה'), 'admit'], [tr('Funding', 'מימון'), 'fund'], [tr('Registering', 'להירשם'), 'register']]},
+        'near.settle': {id: 'near.settle', q: tr('Which of these is most urgent?', 'מה הכי דחוף מבין אלה?'), opts: [[tr('A home', 'דירה'), 'home'], [tr('Order in money', 'סדר בכסף'), 'money'], [tr('What I am entitled to', 'מה מגיע לי'), 'rights'], [tr('A steady job', 'עבודה קבועה'), 'job']]},
+        'near.otherWhat': {id: 'near.otherWhat', q: tr('Is it more about…', 'זה יותר קשור ל…'), opts: [[tr('Work or money', 'עבודה או כסף'), 'work'], [tr('Studies', 'לימודים'), 'study'], [tr('Family and home', 'משפחה ובית'), 'family'], [tr('Something personal', 'משהו אישי'), 'personal']]},
+        'near.partner': {id: 'near.partner', q: tr('Anyone who might join?', 'יש מישהו שאולי יצטרף?'), opts: [[tr('Yes, we need to plan', 'כן, צריך לתאם'), 'yes'], [tr('No, I\'ll go alone', 'לא, אסע לבד'), 'solo'], [tr('I\'ll find people on the way', 'אחפש בדרך'), 'onway']]},
+        'near.personal': {id: 'near.personal', q: tr('What would help most with it?', 'מה הכי היה עוזר בזה?'), opts: [[tr('Time for myself', 'זמן לעצמי'), 'time'], [tr('Someone to talk to', 'מישהו לדבר איתו'), 'talk'], [tr('Order and routine', 'סדר ושגרה'), 'routine']]},
+        'near.importance': {id: 'near.importance', q: tr('How important is it to you, 1 to 5?', 'כמה זה חשוב לך, מ-1 עד 5?'), opts: [[tr('1', '1'), '1'], [tr('2', '2'), '2'], [tr('3', '3'), '3'], [tr('4', '4'), '4'], [tr('5', '5'), '5']]},
+        'near.raise': {id: 'near.raise', q: tr('What would make it a bit more important?', 'מה יגרום לזה להיות קצת יותר חשוב?'), opts: [[tr('Money', 'כסף'), 'money'], [tr('Someone doing it with me', 'מישהו שיעשה את זה איתי'), 'company'], [tr('Seeing progress', 'לראות התקדמות'), 'progress'], [tr('Not yet, and that\'s OK', 'עוד לא, וזה בסדר'), 'not']]},
+        'near.confidence': {id: 'near.confidence', q: tr('And how sure are you that you will manage, 1 to 5?', 'וכמה את/ה בטוח/ה שתצליח/י, מ-1 עד 5?'), opts: [[tr('1', '1'), '1'], [tr('2', '2'), '2'], [tr('3', '3'), '3'], [tr('4', '4'), '4'], [tr('5', '5'), '5']]},
+        'near.block': {id: 'near.block', q: tr('What could stop you most?', 'מה הכי יכול לעצור אותך?'), opts: [[tr('Time', 'זמן'), 'time'], [tr('Money', 'כסף'), 'money'], [tr('Motivation', 'מוטיבציה'), 'motivation'], [tr('Don\'t know where to start', 'לא יודע/ת מאיפה להתחיל'), 'start']]},
+        'rest.day': {id: 'rest.day', q: tr('What does a good day of rest look like?', 'איך נראה יום טוב של מנוחה?'), opts: [[tr('Sport', 'ספורט'), 'sport'], [tr('Friends', 'חברים'), 'friends'], [tr('Nature', 'טבע'), 'nature'], [tr('Quiet on my own', 'שקט לבד'), 'alone']]},
+        'rest.signal': {id: 'rest.signal', q: tr('What will tell you you\'ve rested enough?', 'מה יגיד לך שנחת מספיק?'), opts: [[tr('When I get bored', 'כשיתחיל לשעמם'), 'bored'], [tr('When money starts to run low', 'כשהכסף יתחיל להיגמר'), 'money'], [tr('After a certain event', 'אחרי אירוע מסוים'), 'event']]},
+        'ly.meet': {id: 'ly.meet', q: tr('How do you like to meet people?', 'איך נוח לך להכיר אנשים?'), opts: [[tr('Through volunteering', 'דרך התנדבות'), 'vol'], [tr('Through sport or a class', 'בספורט או בחוג'), 'sport'], [tr('At a youth centre', 'במרכז צעירים'), 'youth']]},
+        'course.lang': {id: 'course.lang', q: tr('English for what?', 'לאיזו מטרה האנגלית?'), opts: [[tr('For work', 'לעבודה'), 'work'], [tr('For studies', 'ללימודים'), 'study'], [tr('For travel', 'לטיול'), 'trip']]},
+        'study.until': {id: 'study.until', q: tr('And until then?', 'ומה עד אז?'), opts: [[tr('Work and save', 'לעבוד ולחסוך'), 'work'], [tr('Travel', 'לטייל'), 'trip'], [tr('Bagrut or psychometric', 'להשלים בגרות או פסיכומטרי'), 'prep'], [tr('Rest', 'לנוח'), 'rest']]},
+        'deg.open': {id: 'deg.open', q: tr('Study alongside work?', 'ללמוד במקביל לעבודה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]},
+        'int.help': {id: 'int.help', q: tr('What would help most with interviews?', 'מה הכי יעזור לראיון?'), opts: [[tr('Practising', 'לתרגל'), 'practice'], [tr('Knowing what to say about my service', 'לדעת מה לספר על השירות'), 'story'], [tr('Knowing what pay to ask', 'להבין כמה שכר לבקש'), 'pay']]},
+        'j101.help': {id: 'j101.help', q: tr('Check together what the credit points are worth to you?', 'רוצה שנבדוק יחד מה נקודות הזיכוי שוות לך?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]},
+        'keva.why': {id: 'keva.why', q: tr('What draws you back?', 'מה מושך אותך לחזור?'), opts: [[tr('Security and pay', 'הביטחון והמשכורת'), 'pay'], [tr('The meaning', 'המשמעות'), 'meaning'], [tr('The people', 'החברים'), 'people']]},
+        'fm.where': {id: 'fm.where', q: tr('Where would that suit you?', 'איפה זה היה מתאים?'), opts: [[tr('Eilat', 'אילת'), 'eilat'], [tr('A kibbutz or moshav', 'קיבוץ או מושב'), 'kibbutz'], [tr('Doesn\'t matter', 'לא משנה'), 'any']]},
+        'fm.claim': {id: 'fm.claim', q: tr('Have you already filed with National Insurance?', 'כבר הגשת תביעה לביטוח לאומי?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]},
+        'trip.ins': {id: 'trip.ins', q: tr('What matters to you in insurance?', 'מה חשוב לך שיהיה בביטוח?'), opts: [[tr('Extreme sports', 'ספורט אתגרי'), 'extreme'], [tr('Gear and laptop', 'ציוד ומחשב'), 'gear'], [tr('I don\'t know what\'s needed', 'לא יודע/ת מה צריך'), 'idk']]},
+        'biz.loan': {id: 'biz.loan', q: tr('Roughly how much do you need to start?', 'כמה בערך צריך כדי להתחיל?'), opts: [[tr('Up to 10k', 'עד 10 אלף'), 'small'], [tr('10–50k', '10–50 אלף'), 'mid'], [tr('More', 'יותר'), 'big'], [tr('Don\'t know', 'לא יודע/ת'), 'idk']]},
+        'biz.split': {id: 'biz.split', q: tr('Agreed who does what?', 'כבר סיכמתם מי עושה מה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]},
+        'place.mates': {id: 'place.mates', q: tr('Do you have roommates already?', 'כבר יש שותפים?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Looking', 'מחפש/ת'), 'looking']]},
+        'rent.guar': {id: 'rent.guar', q: tr('Who could be a guarantor?', 'מי יכול/ה להיות ערב/ה?'), opts: [[tr('Family', 'מישהו מהמשפחה'), 'family'], [tr('No one', 'אין לי'), 'none'], [tr('Don\'t know', 'לא יודע/ת'), 'idk']]},
+        'grant.when': {id: 'grant.when', q: tr('Roughly when were you discharged?', 'מתי השתחררת בערך?'), opts: [[tr('Under two months ago', 'לפני פחות מחודשיים'), 'recent'], [tr('Over two months ago', 'לפני יותר מחודשיים'), 'late']]},
+        'lh.urgent': {id: 'lh.urgent', q: tr('See right away who you can call today?', 'רוצה לראות מיד למי אפשר לפנות היום?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]},
+        'lr.help': {id: 'lr.help', q: tr('What is most confusing in the personal area?', 'מה הכי מבלבל באזור האישי?'), opts: [[tr('Getting in at all', 'להיכנס בכלל'), 'login'], [tr('Understanding it', 'להבין מה כתוב'), 'read'], [tr('Knowing what to ask for', 'לדעת מה לבקש'), 'ask']]},
+        'oleh.ulpan': {id: 'oleh.ulpan', q: tr('Want to improve your Hebrew soon?', 'רוצה לשפר את העברית בתקופה הקרובה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]},
+        'rest.over': {id: 'rest.over', q: tr('It\'s OK and understandable that it all feels like a lot. What feels heaviest right now?', 'זה בסדר ומובן שהכול מציף. מה הכי מציף עכשיו?'), opts: [[tr('Too many decisions', 'יותר מדי החלטות'), 'decisions'], [tr('Money', 'כסף'), 'money'], [tr('Family or home', 'משפחה או בית'), 'family'], [tr('All of it together', 'הכול ביחד'), 'all']]},
+        'rest.must': {id: 'rest.must', q: tr('A few things are important not to miss right now. See them now, briefly?', 'יש כמה דברים שחשוב לא לפספס בתקופה הזאת. לראות אותם עכשיו, בקצרה?'), opts: [[tr('Yes, show me', 'כן, תראו לי'), 'yes'], [tr('Later', 'אחר כך'), 'later']]},
+        'rest.one': {id: 'rest.one', q: tr('Let\'s pick one small goal for the coming week. What fits?', 'בוא/י נבחר מטרה אחת קטנה לשבוע הקרוב. מה מתאים?'), opts: [[tr('Sleep and eat well', 'לישון ולאכול טוב'), 'sleep'], [tr('Get out and move every day', 'לצאת לזוז כל יום'), 'move'], [tr('Sort one thing that bothers me', 'לסדר דבר אחד שמציק'), 'one'], [tr('Meet someone I feel good with', 'לפגוש מישהו שטוב לי איתו'), 'friend'], [tr('Check the grant came in', 'לבדוק שהמענק נכנס'), 'grant']]},
+        'near.when': {id: 'near.when', q: tr('When will you do it?', 'מתי תעשה/י את זה?'), opts: [[tr('Today', 'היום'), 'today'], [tr('Tomorrow', 'מחר'), 'tomorrow'], [tr('By the end of the week', 'עד סוף השבוע'), 'week']]},
+        'lmo.help': {id: 'lmo.help', q: tr('What usually helps you when your mood is lower?', 'מה בדרך כלל עוזר לך כשמצב הרוח פחות טוב?'), opts: [[tr('Getting out and moving', 'לצאת לזוז'), 'move'], [tr('Friends', 'חברים'), 'friends'], [tr('A steady routine', 'שגרה קבועה'), 'routine'], [tr('Talking to someone', 'לדבר עם מישהו'), 'talk']]},
+        'near.stepWhen': {id: 'near.stepWhen', q: tr('And when will you take that step?', 'ומתי תעשה/י את הצעד הזה?'), opts: [[tr('Today', 'היום'), 'today'], [tr('Tomorrow', 'מחר'), 'tomorrow'], [tr('By the end of the week', 'עד סוף השבוע'), 'week']]}
+      };
+      const FOLLOW = {
+        'study.type': {'degree': ['deg.kind'], 'practical': ['practical.field'], 'course': ['study.course'], 'unsure': ['study.why']},
+        'study.why': {'interest': ['unsure.energy'], 'money': ['study.fund'], 'admit': ['study.bagrut', 'study.psy'], 'time': ['study.time']},
+        'study.bagrut': {'full': ['study.psy'], 'partial': ['study.complete'], 'none': ['study.complete']},
+        'study.complete': {'bagrut': ['bag.left'], 'mechina': ['mech.when'], 'unsure': ['comp.pref']},
+        'study.psy': {'done': ['psy.score'], 'planning': ['study.psy_prep'], 'no': ['psy.no']},
+        'study.fund': {'deposit': ['fund.deposit'], 'scholar': ['fund.sch'], 'work': ['study.work'], 'family': ['fund.family'], 'unsure': ['fund.plan']},
+        'job.dir': {'yes': ['job.field'], 'some': ['job.narrow'], 'no': ['job.explore']},
+        'job.narrow': {'two': ['job.field'], 'workstudy': ['ws.lean'], 'fastgood': ['job.need']},
+        'job.explore': {'talk': ['exp.talk'], 'quiz': ['exp.quiz'], 'try': ['exp.try']},
+        'job.need': {'money': ['need.money'], 'grow': ['need.grow'], 'stable': ['need.stable'], 'flex': ['job.hours']},
+        'job.cv': {'yes': ['job.interview'], 'old': ['cv.help'], 'no': ['cv.help']},
+        'job.search': {'not': ['search.start'], 'sent': ['search.reply'], 'inter': ['job.interview']},
+        'fm.state': {'working': ['fm.months'], 'start': ['fm.area'], 'what': ['fm.learn']},
+        'fm.area': {'agri': ['fm.move'], 'hotel': ['fm.hotel'], 'build': ['fm.build'], 'any': ['fm.far']},
+        'trip.when': {'soon': ['trip.insurance'], 'later': ['trip.fund'], 'unsure': ['trip.len']},
+        'trip.fund': {'work': ['trip.saved'], 'grant': ['trip.grant'], 'unsure': ['trip.budget']},
+        'biz.stage': {'idea': ['biz.course'], 'plan': ['biz.need'], 'started': ['biz.reg']},
+        'biz.need': {'money': ['biz.fund'], 'know': ['biz.mentor'], 'customers': ['biz.market']},
+        'drive.stage': {'no': ['drive.theory'], 'mid': ['drive.left'], 'fund': ['drive.deposit']},
+        'place.mode': {'rent': ['rent.area'], 'buy': ['buy.first'], 'unsure': ['place.compare']},
+        'money.issue': {'tight': ['money.grant_in'], 'debt': ['money.debt'], 'order': ['money.track']},
+        'marry.when': {'soon': ['marry.budget'], 'later': ['marry.home'], 'early': ['marry.save']},
+        'rest.why': {'tired': ['rest.len'], 'low': ['rest.someone'], 'over': ['rest.over']},
+        'unsure.lean': {'work': ['pref.do'], 'study': ['lean.study'], 'rest': ['rest.len'], 'none': ['unsure.energy']},
+        'lj.what': {'dir': ['unsure.energy'], 'cv': ['cv.help'], 'exp': ['exp.try'], 'near': ['lj.travel']},
+        'lm.what': {'daily': ['lm.daily'], 'debt': ['lm.help'], 'bank': ['lm.help'], 'unsure': ['lm.track']},
+        'dk.now': {'rest': ['rest.len'], 'money': ['lm.what'], 'admin': ['lr.checked'], 'family': ['dk.family'], 'reserve': ['lres.affect']},
+        'dk.self': {'people': ['people.who'], 'hands': ['hands.physical'], 'tech': ['tech.base'], 'creative': ['creative.portfolio'], 'outdoors': ['dk.out'], 'lead': ['dk.lead']},
+        'dk.info': {'talk': ['dk.talk'], 'pay': ['job.need'], 'try': ['unsure.try'], 'read': ['dk.read']},
+        'dk.torn': {'money': ['job.need'], 'interest': ['dk.self'], 'near': ['study.travel'], 'future': ['dk.future']},
+        'dk.others': {'high': ['dk.othersWhat'], 'some': ['dk.torn'], 'low': ['dk.self']},
+        'dk.fear': {'time': ['dk.short'], 'money': ['dk.free'], 'fail': ['dk.support'], 'stuck': ['dk.short']},
+        'dk.short': {'yes': ['unsure.try'], 'decide': ['dk.torn'], 'no': ['dk.now']},
+        'dk.support': {'mentor': ['dk.talk'], 'stories': ['dk.talk'], 'planb': ['dk.torn'], 'small': ['dk.short']},
+        'dk.lead': {'teach': ['people.who'], 'manage': ['biz.kind'], 'plan': ['biz.kind']},
+        'dk.future': {'trade': ['study.course'], 'degree': ['deg.kind'], 'business': ['biz.stage'], 'home': ['place.mode']},
+        'near.half': {'rest': ['rest.why', 'near.importance'], 'trip': ['near.trip'], 'work': ['near.work'], 'study': ['near.study'], 'settle': ['near.settle'], 'other': ['near.otherWhat'], 'idk': ['why.near.half']},
+        'near.trip': {'money': ['trip.fund', 'near.importance'], 'date': ['trip.when', 'near.importance'], 'partner': ['near.partner', 'near.importance'], 'docs': ['trip.insurance', 'near.importance']},
+        'near.work': {'dir': ['job.dir', 'near.importance'], 'cv': ['cv.help', 'near.importance'], 'find': ['search.start', 'near.importance'], 'transport': ['drive.stage', 'near.importance']},
+        'near.study': {'what': ['study.type', 'near.importance'], 'admit': ['study.bagrut', 'near.importance'], 'fund': ['study.fund', 'near.importance'], 'register': ['study.when', 'near.importance']},
+        'near.settle': {'home': ['place.mode', 'near.importance'], 'money': ['money.issue', 'near.importance'], 'rights': ['lr.checked', 'near.importance'], 'job': ['need.stable', 'near.importance']},
+        'near.otherWhat': {'work': ['near.work', 'near.importance'], 'study': ['near.study', 'near.importance'], 'family': ['dk.family', 'near.importance'], 'personal': ['near.personal', 'near.importance']},
+        'near.importance': {'1': ['near.raise'], '2': ['near.raise'], '3': ['near.confidence'], '4': ['near.confidence'], '5': ['near.confidence']},
+        'near.confidence': {'1': ['near.block'], '2': ['near.block'], '3': ['near.block'], '4': ['near.step'], '5': ['near.step']},
+        'near.block': {'time': ['near.step'], 'money': ['dk.free', 'near.step'], 'motivation': ['near.step'], 'start': ['dk.short', 'near.step']},
+        'rest.len': {'weeks': ['rest.day'], 'months': ['rest.day'], 'unsure': ['rest.signal']},
+        'rest.day': {'sport': ['rest.after'], 'friends': ['rest.after'], 'nature': ['rest.after'], 'alone': ['rest.someone']},
+        'rest.signal': {'bored': ['rest.after'], 'money': ['lm.grant'], 'event': ['rest.after']},
+        'rest.someone': {'yes': ['rest.after'], 'no': ['ly.want']},
+        'rest.after': {'work': ['job.dir'], 'study': ['study.type'], 'trip': ['trip.when']},
+        'ly.want': {'meet': ['ly.meet'], 'mentor': ['dk.talk'], 'pro': ['dk.talk']},
+        'study.course': {'hands': ['hands.license'], 'tech': ['tech.base'], 'lang': ['course.lang'], 'unsure': ['dk.self']},
+        'study.speed': {'short': ['study.course'], 'year': ['practical.field'], 'long': ['deg.kind']},
+        'study.work': {'yes': ['job.hours'], 'maybe': ['study.time'], 'no': ['study.fund']},
+        'study.when': {'now': ['study.bagrut'], 'later': ['study.until']},
+        'study.until': {'work': ['job.need'], 'trip': ['trip.when'], 'prep': ['study.psy'], 'rest': ['rest.len']},
+        'deg.kind': {'ba': ['study.field'], 'long': ['study.psy'], 'open': ['deg.open'], 'unsure': ['dk.info']},
+        'degree.where': {'uni': ['study.psy'], 'college': ['study.travel'], 'near': ['study.travel'], 'unsure': ['dk.info']},
+        'degree.housing': {'yes': ['place.mode']},
+        'practical.field': {'elec': ['hands.license'], 'mech': ['hands.precision'], 'soft': ['tech.math'], 'arch': ['creative.portfolio']},
+        'study.psy_prep': {'course': ['study.pay'], 'self': ['study.time'], 'unsure': ['dk.info']},
+        'study.reserve': {'both': ['lres.know'], 'starting': ['lres.know']},
+        'study.english': {'weak': ['course.lang']},
+        'study.sure': {'sure': ['study.when'], 'lean': ['dk.info'], 'checking': ['dk.short']},
+        'study.travel': {'any': ['degree.housing']},
+        'study.pay': {'free': ['dk.free'], 'invest': ['study.fund']},
+        'psy.score': {'improve': ['study.psy_prep']},
+        'mech.when': {'soon': ['study.fund']},
+        'job.hours': {'shifts': ['need.money'], 'part': ['study.work']},
+        'job.interview': {'mid': ['int.help'], 'stress': ['int.help']},
+        'job.salary': {'no': ['int.help'], 'some': ['int.help']},
+        'job.101': {'heard': ['j101.help'], 'no': ['j101.help']},
+        'job.exp': {'yes': ['job.salary'], 'some': ['job.train'], 'no': ['job.train']},
+        'job.train': {'yes': ['study.pay'], 'no': ['job.search']},
+        'need.money': {'yes': ['fm.state'], 'one': ['job.hours']},
+        'need.grow': {'yes': ['dk.talk'], 'depends': ['job.salary']},
+        'need.stable': {'contract': ['job.search'], 'big': ['search.start'], 'near': ['study.travel']},
+        'search.reply': {'none': ['cv.help'], 'few': ['job.interview']},
+        'ws.lean': {'work': ['job.field'], 'study': ['study.type'], 'both': ['study.work']},
+        'exp.try': {'temp': ['fm.state'], 'vol': ['ly.meet'], 'shadow': ['dk.talk']},
+        'work.where': {'site': ['hands.physical'], 'office': ['pref.schedule'], 'lab': ['hands.precision'], 'people': ['people.who'], 'home': ['tech.base']},
+        'hands.license': {'yes': ['study.pay'], 'quick': ['study.course']},
+        'hands.self': {'own': ['biz.stage']},
+        'tech.base': {'none': ['tech.math']},
+        'tech.math': {'hard': ['study.course']},
+        'safety.track': {'keva': ['keva.why'], 'unsure': ['dk.info']},
+        'biz.kind': {'numbers': ['study.course'], 'sales': ['job.need'], 'manage': ['dk.lead'], 'marketing': ['creative.portfolio']},
+        'creative.portfolio': {'no': ['study.course'], 'some': ['study.course']},
+        'people.who': {'youth': ['dk.lead'], 'care': ['study.speed']},
+        'fm.when': {'now': ['fm.far'], 'soon': ['fm.far'], 'later': ['near.half']},
+        'fm.far': {'yes': ['fm.move'], 'near': ['study.travel']},
+        'fm.move': {'yes': ['fm.where']},
+        'fm.months': {'6plus': ['fm.claim']},
+        'trip.len': {'long': ['trip.ni'], 'mid': ['trip.where'], 'short': ['trip.fund']},
+        'trip.where': {'other': ['dk.info']},
+        'trip.insurance': {'no': ['trip.ins']},
+        'trip.after': {'study': ['study.when'], 'work': ['job.dir']},
+        'trip.saved': {'no': ['money.budget']},
+        'biz.fund': {'deposit': ['fund.deposit'], 'loan': ['biz.loan']},
+        'biz.course': {'want': ['study.pay'], 'no': ['biz.mentor']},
+        'biz.alone': {'partner': ['biz.split']},
+        'biz.reg': {'what': ['biz.course'], 'no': ['biz.mentor']},
+        'drive.deposit': {'no': ['fund.deposit']},
+        'drive.type': {'pro': ['fm.state'], 'moto': ['drive.theory']},
+        'drive.theory': {'no': ['drive.left']},
+        'place.who': {'roommates': ['place.mates'], 'partner': ['marry.when']},
+        'place.when': {'soon': ['rent.budget'], 'explore': ['money.save']},
+        'rent.budget': {'no': ['money.budget']},
+        'rent.guarantee': {'no': ['rent.guar']},
+        'buy.savings': {'no': ['money.save'], 'some': ['buy.mortgage']},
+        'buy.first': {'yes': ['buy.savings']},
+        'money.income': {'none': ['lm.grant'], 'some': ['job.need']},
+        'money.debt': {'no': ['lm.help'], 'lost': ['lm.help']},
+        'money.grant_in': {'no': ['grant.when']},
+        'money.bank': {'charges': ['lm.help'], 'problem': ['lm.help']},
+        'money.track': {'no': ['money.budget'], 'rough': ['money.save']},
+        'money.save': {'no': ['money.budget']},
+        'marry.budget': {'no': ['money.save'], 'some': ['money.save']},
+        'marry.home': {'rent': ['rent.area'], 'buy': ['buy.savings'], 'unsure': ['place.compare']},
+        'unsure.energy': {'people': ['people.who'], 'hands': ['hands.physical'], 'tech': ['tech.base'], 'creative': ['creative.portfolio'], 'outdoors': ['dk.out']},
+        'unsure.try': {'course': ['study.course'], 'work': ['fm.state'], 'volunteer': ['ly.meet'], 'no': ['near.half']},
+        'unsure.likes': {'people': ['people.who'], 'hands': ['hands.physical'], 'think': ['tech.base'], 'out': ['dk.out'], 'create': ['creative.portfolio']},
+        'bp.missing': {'many': ['study.complete'], 'none': ['study.psy']},
+        'bp.when': {'later': ['study.until']},
+        'lj.urgency': {'now': ['fm.state'], 'month': ['search.start']},
+        'lm.grant': {'no': ['grant.when']},
+        'lh.now': {'none': ['lh.sleep'], 'rent': ['rent.guarantee']},
+        'lh.sleep': {'unsure': ['lh.urgent']},
+        'lh.next': {'rent': ['rent.area'], 'room': ['place.mates'], 'unsure': ['place.compare']},
+        'llone.support': {'no': ['dk.talk'], 'didnt': ['dk.talk']},
+        'lr.checked': {'no': ['lr.help'], 'what': ['lr.help']},
+        'lres.affect': {'work': ['job.reserve'], 'study': ['study.reserve'], 'money': ['lm.what'], 'family': ['dk.family']},
+        'oleh.hebrew': {'weak': ['oleh.ulpan'], 'mid': ['oleh.ulpan']},
+        'oleh.family': {'abroad': ['llone.support']},
+        'rest.over': {'decisions': ['rest.must', 'dk.short'], 'money': ['rest.must', 'lm.what'], 'family': ['rest.must', 'dk.family'], 'all': ['rest.must']},
+        'rest.must': {'yes': ['rest.one'], 'later': ['rest.one']},
+        'rest.one': {'sleep': ['near.when', 'rest.after'], 'move': ['near.when', 'rest.day'], 'one': ['near.when', 'lr.checked'], 'friend': ['near.when', 'ly.want'], 'grant': ['near.when', 'lm.grant']},
+        'near.raise': {'money': ['near.step'], 'company': ['near.step'], 'progress': ['near.step'], 'not': ['rest.len']},
+        'near.step': {'*': ['near.stepWhen']},
+        'near.personal': {'time': ['rest.day'], 'talk': ['dk.talk'], 'routine': ['rest.one']},
+        'lmo.help': {'move': ['rest.one'], 'friends': ['ly.meet'], 'routine': ['rest.one'], 'talk': ['dk.talk']}
+      };
+      const WHY_NEXT = {'later': ['dk.now'], 'self': ['dk.self'], 'options': ['dk.info'], 'torn': ['dk.torn'], 'others': ['dk.others'], 'fear': ['dk.fear']};
+      const whyQ = pid => ({id: 'why.' + pid, q: tr('What fits that "don\'t know" best?', 'מה הכי נכון לגבי ה"לא יודע" הזה?'), opts: [[tr('I haven\'t got to thinking about it', 'עוד לא הגעתי לחשוב על זה'), 'later'], [tr('I\'m not sure what suits me', 'לא בטוח/ה מה מתאים לי'), 'self'], [tr('I don\'t know the options well', 'לא מכיר/ה מספיק את האפשרויות'), 'options'], [tr('There are a few ways and I\'m torn', 'יש כמה כיוונים ואני מתלבט/ת'), 'torn'], [tr('Others want something else for me', 'אחרים רוצים בשבילי משהו אחר'), 'others'], [tr('I\'m afraid to choose wrong', 'מפחד/ת לבחור לא נכון'), 'fear']]});
+      const STEP_OPTS = {'rest': [[tr('Rest properly for one week', 'לנוח כמו שצריך שבוע אחד'), 'rest'], [tr('Check what not to miss', 'לבדוק מה חשוב לא לפספס'), 'deadlines']], 'trip': [[tr('Build a trip budget', 'לבנות תקציב לטיול'), 'budget'], [tr('Look into travel insurance', 'לבדוק ביטוח נסיעות'), 'insurance'], [tr('Pick a month to fly', 'לקבוע חודש לטיסה'), 'date']], 'work': [[tr('Build a CV', 'לבנות קורות חיים'), 'cv'], [tr('Send 3 CVs', 'לשלוח 3 קורות חיים'), 'apply'], [tr('Do the fit quiz', 'למלא את שאלון ההתאמה'), 'quiz'], [tr('Talk to a youth-centre advisor', 'לדבר עם יועץ במרכז צעירים'), 'advisor']], 'study': [[tr('Check admission requirements', 'לבדוק תנאי קבלה'), 'admit'], [tr('Check scholarships', 'לבדוק מלגות'), 'sch'], [tr('Pick 2 paths to compare', 'לבחור 2 מסלולים להשוואה'), 'paths'], [tr('Book an advice call', 'לקבוע שיחת ייעוץ'), 'advisor']], 'settle': [[tr('Check what I am entitled to', 'לבדוק מה מגיע לי'), 'rights'], [tr('Build a monthly budget', 'לבנות תקציב חודשי'), 'budget'], [tr('See what rent costs', 'לבדוק כמה עולה שכר דירה'), 'rent']], 'other': [[tr('Write down what I want', 'לכתוב לעצמי מה אני רוצה'), 'write'], [tr('Talk to someone close', 'לדבר עם מישהו קרוב'), 'talk'], [tr('Pick one small thing and do it', 'לבחור דבר אחד קטן ולעשות אותו'), 'small']]};
+      const stepQ = a => ({id: 'near.step', q: tr('What is one small step you will take this week?', 'מה צעד אחד קטן שתעשה/י השבוע?'), opts: STEP_OPTS[a['near.half']] || STEP_OPTS.other});
+      const ALL_BRANCHES = ['study', 'job', 'fast_money', 'big_trip', 'business', 'driving', 'own_place', 'bagrut_psy', 'marriage', 'money_order', 'rest', 'unsure',
+        'life_near', 'life_job', 'life_money', 'life_housing', 'life_rights', 'life_reserve', 'life_lone', 'life_oleh', 'life_lonely', 'life_mood'];
+      const IDK_SET = ['idk', 'unsure', 'unknown', 'not_sure', 'what', 'didnt'];
+      // the questions one answer opens: its own branch, '*' for any answer, and "don't know" → why (once per question)
+      const kidsOf = (id, v) => { if (v == null) return null; const F0 = FOLLOW[id];
+        if (F0 && (F0[v] || F0['*'])) return F0[v] || F0['*'];
+        if (/^why\./.test(id)) return WHY_NEXT[v] || null;
+        if (IDK_SET.includes(v) && !/^(why|dk)\./.test(id)) return ['why.' + id];
+        return null; };
+      const rawFor = (g, p, a) => /^life_/.test(g) ? lifeQuestions(g, p, a) : questionsForRaw(g, p, a);
+      // the questions an answer opened (in this branch, by what was answered in it)
+      const opened = (g, a) => { const out = []; Object.keys(a).forEach(id => { if ((st.qGoal || {})[id] !== g) return; const k = kidsOf(id, a[id]); if (k) k.forEach(x => out.push(x)); }); return out; };
       function questionsFor(g, p, a) {
-        if (/^life_/.test(g)) return lifeQuestions(g, p, a);
-        return questionsForRaw(g, p, a).map((q, i) => [q, QPRI[q.id] != null ? QPRI[q.id] : 20 + i]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
+        const out = rawFor(g, p, a).slice();
+        const pri = {}; out.forEach((q, i) => { pri[q.id] = /^life_/.test(g) ? i : (QPRI[q.id] != null ? QPRI[q.id] : 20 + i); });
+        let lookup = null;
+        const find = id => { const own = out.find(x => x.id === id); if (own) return own; if (FOLLOW_DEF[id]) return FOLLOW_DEF[id];
+          if (/^why\./.test(id)) return whyQ(id.slice(4)); if (id === 'near.step') return stepQ(a);
+          if (!lookup) { lookup = {}; ALL_BRANCHES.forEach(k => { try { rawFor(k, p, a).forEach(x => { if (!lookup[x.id]) lookup[x.id] = x; }); } catch (_) {} }); }
+          return lookup[id] || null; };
+        // each answered question with a follow-up puts that follow-up right after itself (children of children too)
+        for (let pass = 0; pass < 4; pass++) {
+          let changed = false;
+          out.slice().forEach(q => {
+            const v = a[q.id], kids = kidsOf(q.id, v); if (!kids) return;
+            kids.forEach((id, j) => {
+              // "don't know" asks why at most twice in a branch, so it never feels like a cross-examination
+              if (/^why\./.test(id) && !(id in a) && out.filter(x => /^why\./.test(x.id)).length >= 2) return;
+              const k = find(id); if (!k) return;
+              if (!out.some(x => x.id === id)) { out.push(k); changed = true; }
+              const want = pri[q.id] + 0.001 * (j + 1);
+              if (pri[id] == null || pri[id] > want) { pri[id] = want; changed = true; }
+            });
+          });
+          if (!changed) break;
+        }
+        return out.map((q, i) => [q, pri[q.id] != null ? pri[q.id] : 50 + i]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
       }
       function questionsForRaw(g, p, a) {
         const Q = [], bag = p && p.education.bagrut, psy = p && p.education.psychometric, prior = p && p.education.prior;
@@ -1768,7 +2050,7 @@
       /* life situations from the sign-up (what is hard, special situations, reserve duty) open their own branches */
       function lifeKeys() {
         const p = prof(); if (!p) return [];
-        const n = (p.needs && p.needs.selected) || [], G = st.goals, out = [];
+        const n = (p.needs && p.needs.selected) || [], G = st.goals, out = ['life_near']; // the next half year, for everyone
         if ((n.includes('job') || n.includes('direction')) && !G.some(g => ['job', 'fast_money', 'unsure', 'study'].includes(g))) out.push('life_job');
         if (n.includes('money') && !G.includes('money_order')) out.push('life_money');
         if ((n.includes('housing') || (p.living && p.living.type === 'unsettled')) && !G.includes('own_place')) out.push('life_housing');
@@ -1788,8 +2070,9 @@
       const IDKISH = v => v === 'idk' || v === 'unsure' || v === 'none' || v === 'no' || v === 'what' || v === 'didnt';
       function branchBudget(g, a) {
         const BASE = {study: 6, job: 6, fast_money: 3, big_trip: 4, business: 4, driving: 3, own_place: 5, bagrut_psy: 4, marriage: 3, money_order: 4, rest: 3, unsure: 4,
-          life_job: 2, life_money: 2, life_housing: 2, life_rights: 1, life_reserve: 2, life_lone: 2, life_oleh: 2, life_lonely: 2, life_mood: 1};
+          life_near: 1, life_job: 2, life_money: 2, life_housing: 2, life_rights: 1, life_reserve: 2, life_lone: 2, life_oleh: 2, life_lonely: 2, life_mood: 1};
         let b = BASE[g] || 3;
+        b += opened(g, a).length; // every question an answer opened is asked
         const f = fieldOf(a);
         // a chosen trade or field opens its own deeper level (what to study, which profession)
         if ((g === 'study' || g === 'job') && f && f !== 'unsure') b += 5;
@@ -1805,6 +2088,7 @@
       function lifeQuestions(k, p, a) {
         const Q = [], add = q => { if (q && !Q.some(x => x.id === q.id)) Q.push(q); };
         const living = p && p.living && p.living.type;
+        if (k === 'life_near') add(FOLLOW_DEF['near.half']);
         if (k === 'life_job') {
           add(q3('lj.what', 'In the job search, what is missing most right now?', 'בחיפוש עבודה, מה הכי חסר עכשיו?', '', '', [['A direction', 'כיוון', 'dir'], ['A CV', 'קורות חיים', 'cv'], ['Experience', 'ניסיון', 'exp'], ['Jobs near home', 'עבודות קרוב לבית', 'near']]));
           if (a['lj.what'] === 'dir') add(q3('unsure.energy', 'What gives you energy?', 'מה נותן לך אנרגיה?', 'No right answer. It points to fields worth trying.', 'אין תשובה נכונה. זה מכוון לתחומים ששווה לנסות.', [['Being with people', 'להיות עם אנשים', 'people'], ['Doing with my hands', 'לעשות עם הידיים', 'hands'], ['Solving problems', 'לפתור בעיות', 'tech'], ['Creating', 'ליצור', 'creative'], ['Being outdoors', 'להיות בחוץ', 'outdoors']]));
@@ -1834,7 +2118,7 @@
           add(q3('rest.someone', 'Is there someone close you can talk to?', 'יש מישהו קרוב שאפשר לדבר איתו?', 'No right answer. If not, the plan puts free, confidential lines first.', 'אין תשובה נכונה. אם לא, התוכנית תשים קודם קווים חינמיים ודיסקרטיים.', [['Yes', 'כן', 'yes'], ['Not really', 'לא ממש', 'no']]));
           add(q3('ly.want', 'What would help most?', 'מה הכי היה עוזר?', '', '', [['Meeting people my age', 'להכיר אנשים בגילי', 'meet'], ['Someone to guide me', 'מישהו שילווה אותי', 'mentor'], ['Talking to a professional', 'לדבר עם איש/אשת מקצוע', 'pro'], ['Not now', 'לא עכשיו', 'no']]));
         }
-        if (k === 'life_mood') add(q3('lmo.lines', 'Would you like free, confidential support lines at hand?', 'רוצה שיהיו לך בהישג יד קווי תמיכה חינמיים ודיסקרטיים?', 'Nothing to explain. They will just be there if you need them.', 'לא צריך להסביר כלום. הם פשוט יהיו שם אם תצטרך/י.', [['Yes', 'כן', 'yes'], ['Not now', 'לא עכשיו', 'no']]));
+        if (k === 'life_mood') add(FOLLOW_DEF['lmo.help']); // owner: a low mood is not a crisis — ask what helps
         return Q;
       }
       /* deeper trees: the exact sub-field inside a broad field, and more questions per goal, so the plan
@@ -2015,6 +2299,11 @@
           // fair rotation: the goal asked least so far goes next (ties → the order the person picked),
           // so with several goals each one gets its most important questions within the budget.
           const by = st.askedBy || {};
+          // a branch keeps going while its last answer opened a question: answer → the question it leads to
+          if (st.lastGoal && !st.tired && branchKeys().includes(st.lastGoal)) {
+            const g = st.lastGoal, nq = questionsFor(g, p, st.answers).find(qq => !(qq.id in st.answers));
+            if (nq && opened(g, st.answers).includes(nq.id)) return Object.assign({goal: g}, nq);
+          }
           let best = null;
           branchKeys().forEach((g, idx) => {
             if (st.tired) return;
@@ -2079,6 +2368,15 @@
         else if (q.id === 'lone') st.lone = v;
         else st.answers[q.id] = v;
         if (q.goal) { st.askedBy = st.askedBy || {}; st.askedBy[q.goal] = (st.askedBy[q.goal] || 0) + 1; st.qGoal = st.qGoal || {}; st.qGoal[q.id] = q.goal; }
+        st.lastGoal = q.goal || ''; // tree branches: the answer's own follow-up comes next
+        // one small goal for the week (rest.one / near.step) + when → it goes into My tasks with that date
+        if (q.id === 'near.when' || q.id === 'near.stepWhen') { try {
+          const pick = (id, src) => { const v0 = st.answers[id]; if (!v0) return ''; const o = (src || []).find(x => x[1] === v0); return o ? o[0] : ''; };
+          const label = q.id === 'near.when' ? pick('rest.one', FOLLOW_DEF['rest.one'].opts) : pick('near.step', stepQ(st.answers).opts);
+          st.goalsSaved = st.goalsSaved || [];
+          if (label && st.goalsSaved.indexOf(label) < 0) { st.goalsSaved.push(label); const d = new Date(); d.setDate(d.getDate() + (v === 'today' ? 0 : v === 'tomorrow' ? 1 : Math.max(1, 6 - d.getDay())));
+            saveAction(label, tr('Your small goal for this week, from the guidance', 'המטרה הקטנה שלך לשבוע הזה, מההכוונה'), d.toISOString().slice(0, 10)); }
+        } catch (_) {} }
         // three "don't know" in a row: enough for now — no point pressing on (adaptive stop rule)
         st.idkRun = v === 'idk' ? (st.idkRun || 0) + 1 : 0;
         if (st.idkRun >= 3) st.tired = true;
@@ -2141,6 +2439,24 @@
         if (g === 'big_trip') goPage(1.9, 'letter', 'bigtrip', tr('Before the big trip', 'לפני הטיול הגדול'), tr('Money, documents, health — official sources', 'כסף, מסמכים, בריאות — ממקורות רשמיים'), O);
         if (g === 'own_place') goPage(2.4, 'house', 'costliving', tr('What rent costs', 'כמה עולה שכר דירה'), tr('Average rent where you live (CBS)', 'שכר דירה ממוצע אצלך (למ"ס)'), O);
         if (g === 'unsure' || g === 'rest' || g === 'life_lonely') goPage(2.5, 'users', 'mentoring', tr('Someone to walk it with', 'מישהו שילווה אותך'), tr('Youth centres, mentors, volunteering', 'מרכזי צעירים, מנטורים, התנדבות'), O);
+        // —— tree branches (2 Dec 2026): what a branch answer opens in the plan ——
+        if (a['psy.no'] === 'yes' || a['comp.pref']) goPage(2.1, 'signpost', 'studypaths', tr('Study paths that fit you', 'מסלולי לימוד שמתאימים לך'), tr('Including paths without the psychometric', 'כולל מסלולים בלי פסיכומטרי'), O);
+        if (a['cv.help'] === 'yes') goPage(1.4, 'pen', 'cv', tr('Your CV, now', 'קורות החיים, עכשיו'), tr('Built from your service', 'נבנים מהשירות שלך'), O);
+        if (a['search.start'] === 'employers' || a['need.stable'] === 'big') goPage(2.0, 'users', 'employers', tr('Employers hiring now', 'מעסיקים שמגייסים'), tr('From the app database', 'מהמאגר באפליקציה'), O);
+        if (a['fm.learn'] === 'yes' || a['fm.months']) goPage(1.7, 'users', 'prefwork', tr('Preferred work: approved places', 'עבודה מועדפת: מקומות מאושרים'), tr('From National Insurance', 'מביטוח לאומי'), O);
+        if (a['fund.plan'] === 'yes' || a['trip.budget'] === 'no' || a['lm.track'] === 'no') goPage(1.9, 'calc', 'budgetplan', tr('Plan the money', 'לתכנן את הכסף'), tr('A simple monthly budget', 'תקציב חודשי פשוט'), O);
+        if (a['fund.sch']) goPage(1.8, 'award', 'scholarships', tr('Scholarships that fit', 'מלגות שמתאימות'), tr('Sorted by your answers', 'מסודרות לפי התשובות שלך'), O);
+        if (a['exp.quiz']) goPage(1.6, 'compass', 'fieldquiz', tr('Which field fits me', 'איזה תחום מתאים לי'), tr('A short quiz', 'שאלון קצר'), O);
+        if (a['exp.talk'] === 'youth' || a['biz.mentor'] === 'mentor') goPage(2.2, 'users', 'mentoring', tr('Someone to walk it with', 'מישהו שילווה אותך'), tr('Youth centres and mentors', 'מרכזי צעירים ומנטורים'), O);
+        if (a['rest.must'] === 'yes') goPage(0.9, 'calendar', 'deadlines', tr('What not to miss right now', 'מה חשוב לא לפספס עכשיו'), tr('Only what has a date for you', 'רק מה שיש לו תאריך אצלך'), O);
+        if (a['dk.talk'] === 'youth' || a['dk.talk'] === 'mentor' || a['lmo.help'] === 'talk') goPage(2.0, 'users', 'mentoring', tr('Someone to walk it with', 'מישהו שילווה אותך'), tr('Youth centres and mentors', 'מרכזי צעירים ומנטורים'), O);
+        if (a['dk.info'] === 'pay' || a['dk.read'] === 'jobs' || a['dk.self']) goPage(2.1, 'briefcase', 'professions', tr('Jobs that match what you said', 'מקצועות שמתאימים למה שסיפרת'), tr('With pay and the way in', 'עם שכר ודרך הכניסה'), O);
+        if (a['dk.read'] === 'studies' || a['dk.future'] === 'degree') goPage(2.3, 'signpost', 'studypaths', tr('Study paths', 'מסלולי לימוד'), tr('Admission and options', 'תנאי קבלה ואפשרויות'), O);
+        if (a['dk.read'] === 'rights' || a['lr.help'] || a['near.settle'] === 'rights') goPage(1.5, 'wallet', 'matches', tr('What you are entitled to', 'מה מגיע לך'), tr('By your details', 'לפי הפרטים שלך'), O);
+        if (a['dk.short'] === 'yes' || a['ly.meet'] === 'vol') goPage(2.2, 'heart', 'volunteering', tr('A short try-out', 'ניסיון קצר'), tr('Volunteering to try a field', 'התנדבות כדי לנסות תחום'), O);
+        if (a['near.half'] === 'trip' || a['near.step'] === 'budget') goPage(2.0, 'calc', 'budgetplan', tr('Plan the money', 'לתכנן את הכסף'), tr('A simple budget', 'תקציב פשוט'), O);
+        if (a['lh.urgent'] === 'yes') goPage(0.5, 'phone', 'contacts', tr('Who to call today', 'למי לפנות היום'), tr('Housing help near you', 'עזרה בדיור קרוב אליך'), O);
+        if (a['exp.try'] === 'vol') goPage(2.4, 'heart', 'volunteering', tr('Volunteering that fits', 'התנדבות שמתאימה'), tr('A way to try a field', 'דרך לנסות תחום'), O);
         // —— the big tree (Dec 2026) ——
         if (g === 'study') {
           if (a['study.speed'] === 'short' || a['unsure.try'] === 'course' || a['hands.license'] === 'quick') goPage(1.6, 'award', 'courses', tr('Short funded courses', 'קורסים קצרים במימון'), tr('The courses that fit you, from the catalog', 'הקורסים שמתאימים לך, מתוך המאגר'), O);
@@ -2167,7 +2483,7 @@
         if (g === 'life_reserve') goPage(1.5, 'flag', 'matches', tr('Benefits for reservists', 'הטבות למשרתי מילואים'), tr('The ones that fit you', 'אלה שמתאימות לך'), O, catOn('goal:job'));
         if (g === 'life_oleh' && (a['oleh.hebrew'] === 'weak' || a['oleh.hebrew'] === 'mid') && !P.infoOnly) talk(2.2, 'talk', tr('Hebrew for work and studies', 'עברית לעבודה וללימודים'), tr('Ask the Companion for ways to improve', 'לשאול את המלווה על דרכים להשתפר'), tr('Ask', 'לשאול'), 'study', tr('I am a new immigrant after discharge and my Hebrew is not strong. What options are there to improve it for work or studies?', 'אני עולה חדש/ה אחרי השחרור והעברית שלי לא חזקה. אילו אפשרויות יש לשפר אותה לעבודה או ללימודים?'));
         if (g === 'life_lonely') { if (a['rest.someone'] === 'no' || a['ly.want'] === 'pro') page(1.1, 'heart', 'distress', tr('Someone to talk to', 'מישהו לדבר איתו'), tr('Free, confidential lines', 'קווים חינמיים ודיסקרטיים'), O); }
-        if (g === 'life_mood' && a['lmo.lines'] === 'yes') page(0.8, 'heart', 'distress', tr('Support lines', 'קווי תמיכה'), tr('Free and confidential', 'חינמיים ודיסקרטיים'), O);
+        if (g === 'life_mood' && a['lmo.help'] === 'talk') page(2.2, 'users', 'mentoring', tr('Someone to talk to', 'מישהו לדבר איתו'), tr('Youth centres and mentors', 'מרכזי צעירים ומנטורים'), O);
         if (g === 'study' || g === 'bagrut_psy') {
           page(2, 'compass', 'fieldquiz', tr('Which field fits me', 'איזה תחום מתאים לי'), (a['study.bagrut'] === 'none' || a['study.bagrut'] === 'partial') ? tr('Includes mechina / completion routes', 'כולל מכינה והשלמות') : tr('Degree directions from your strengths', 'כיווני תואר לפי החוזקות שלך'), tr('Start', 'להתחיל'));
           page(3, 'signpost', 'studypaths', tr('Study paths & funding', 'מסלולי לימוד ומימון'), tr('Degree / practical / course + scholarships', 'תואר / הנדסאי / קורס + מלגות'), tr('Compare', 'השווה'));
@@ -2284,8 +2600,9 @@
           if (sf.length) extra.push(h('button', {type: 'button', class: 'gd-match gd-match-sch', onclick: () => showPage('scholarships')},
             h('b', {}, tr(sf.length + ' scholarships fit you', sf.length + ' מלגות מתאימות לך')), h('small', {}, sf.slice(0, 2).map(x => x.s.name).join(' · '))));
         }
-        if (g === 'rest' && (a['rest.someone'] === 'no' || a['rest.why'] === 'over')) {
-          const lines = CONTACTS.filter(c => c.group === 'support' && c.tel && (c.needs || []).includes('mood')).slice(0, 3);
+        // owner (2 Dec 2026): resting or feeling overwhelmed is not a crisis — no hotlines here; people to talk to instead
+        if (g === 'rest' && a['rest.someone'] === 'no') {
+          const lines = CONTACTS.filter(c => c.group !== 'emergency' && c.tel && (c.needs || []).includes('lonely') && !(c.needs || []).includes('crisis')).slice(0, 2);
           lines.forEach(c => extra.push(h('a', {class: 'gd-match', href: window.TCSupport ? window.TCSupport.href(c.tel) : 'tel:' + c.tel, 'data-no-track': ''}, h('b', {}, c.name), h('small', {}, h('bdi', {dir: 'ltr'}, c.tel), c.note ? ' · ' + c.note : ''))));
         }
         if (!rows.length && !extra.length) return null;
@@ -2514,7 +2831,12 @@
           q.goal ? h('p', {class: 'gd-about'}, icon(GOAL_ICON[q.goal] || 'compass', 'gd-about-ico'), h('span', {}, goalTopic(q.goal))) : null,
           h('h2', {class: 'gd-q'}, q.q),
           q.hint ? h('p', {class: 'gd-hint'}, q.hint) : null,
-          h('div', {class: 'gd-opts'}, withIdk(q).map(([label, v]) => h('button', {type: 'button', class: 'gd-opt' + (v === 'idk' ? ' gd-opt-idk' : ''), onclick: () => answer(q, v)},
+          h('div', {class: 'gd-opts'}, withIdk(q).map(([label, v]) => h('button', {type: 'button', class: 'gd-opt' + (v === 'idk' ? ' gd-opt-idk' : ''), onclick: e => {
+              // "something else" (the next half year): a few words in the person's own language, kept on this phone only
+              if (v === 'other' && q.id === 'near.half') { const wrap = e.currentTarget.closest('.gd-opts'); const ta = h('input', {type: 'text', class: 'plus-input gd-other', maxlength: '80', dir: 'auto', placeholder: tr('In a few words…', 'בכמה מילים…'), 'aria-label': tr('Something else', 'משהו אחר')});
+                wrap.replaceChildren(ta, h('div', {class: 'plus-row'}, btn(tr('Continue', 'להמשיך'), () => { const t = ta.value.trim().slice(0, 80); if (t) st.answers['near.half.text'] = t; answer(q, 'other'); }, 'plus-btn primary')));
+                try { ta.focus({preventScroll: true}); } catch (_) {} return; }
+              answer(q, v); }},
             h('span', {class: 'gd-opt-dot', 'aria-hidden': 'true'}), h('span', {class: 'gd-opt-t'}, label)))),
           answered > 0 || st.goals.length ? h('div', {class: 'gd-foot'},
             signup ? btn(tr('Skip the rest — take me Home', 'לדלג על השאר ולעבור לבית'), () => endSignup(), 'plus-link gd-enough') :
@@ -2552,7 +2874,7 @@
         h('p', {}, tr('If things feel heavy, you don\'t have to carry it alone. ERAN — free, anonymous, 24/7:', 'אם כבד לך, לא צריך להחזיק את זה לבד. ער"ן — חינם, אנונימי, 24/7:')),
         h('div', {class: 'plus-row'}, h('a', {class: 'plus-btn' + (heavy ? ' primary' : ''), href: (window.TCSupport ? window.TCSupport.href('1201') : 'tel:' + '1201'.replace(/[^\d*#+]/g, '')), 'data-no-track': ''}, tr('Call 1201', 'להתקשר 1201')),
           h('a', {class: 'plus-link', href: (window.TCSupport ? window.TCSupport.href('*8944') : 'tel:' + '*8944'.replace(/[^\d*#+]/g, '')), 'data-no-track': ''}, tr('Nefesh Achat for veterans ', 'נפש אחת ללוחמים ומשוחררים '), h('bdi', {dir: 'ltr'}, '*8944'))));
-      return h('div', {}, heavy ? human : null,
+      return h('div', {}, // owner (2 Dec 2026): choosing "mood" or "lonely" no longer puts a hotline at the top of this page
         section(tr('No direction yet? That\'s completely normal.', 'אין עדיין כיוון? זה לגמרי נורמלי.'),
           h('p', {class: 'plus-pill'}, n || tr('Most people leave the army without a clear plan. You don\'t have to decide your whole life — just take the next small step. Here are three ways to start, pick whatever feels easiest.', 'רוב האנשים משתחררים בלי תוכנית ברורה. לא צריך להחליט על כל החיים — רק לעשות את הצעד הקטן הבא. הנה שלוש דרכים להתחיל, אפשר לבחור את מה שהכי קל לך עכשיו.'))),
         h('div', {class: 'plus-kits ld-kits'},

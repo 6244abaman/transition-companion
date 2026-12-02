@@ -682,18 +682,16 @@
     };
     let title, acts, support = null;
     if (v === 1) {
-      // "Very hard" is not the same as "hard": people first, then the rest.
-      title = tr('That sounds really hard. You do not have to carry it alone, a person can help right now.', 'נשמע שקשה מאוד עכשיו. לא צריך לשאת את זה לבד, אדם יכול לעזור כבר עכשיו.');
-      support = window.TCSupport ? window.TCSupport.card(S.lang === 'he' ? 'he' : 'en', {title: tr('Free, 24/7, tap to call:', 'בחינם, מסביב לשעון, לחיצה לחיוג:')}) : null;
-      acts = [action('users', tr('More human help', 'עוד עזרה אנושית'), tr('Calm list of who to call', 'רשימה רגועה למי לפנות'), () => showPage('distress')),
-        action('heart', tr('One minute of breathing', 'דקה של נשימה'), tr('In 4, hold 4, out 6', 'שאיפה 4, עצירה 4, נשיפה 6'), e => breathe(e.currentTarget)),
-        P.infoOnly ? null : action('talk', tr('Write it to the Companion', 'לכתוב למלווה'), tr('Not a person, but it listens', 'לא אדם, אבל מקשיב'), () => openTopic('support'))];
-    } else if (v === 2) {
-      title = lowRun ? tr('A few hard days in a row. That is a good reason to talk to someone.', 'כמה ימים קשים ברצף. זו סיבה טובה לדבר עם מישהו.') : tr('Thanks for being honest. A hard day is allowed.', gword('תודה שאתה כן. מותר שיהיה יום קשה.', 'תודה שאת כנה. מותר שיהיה יום קשה.', 'תודה על הכנות. מותר שיהיה יום קשה.'));
-      acts = [action('phone', tr('Talk to a person now', 'לדבר עם אדם עכשיו'), tr('ERAN 1201, free, anonymous, 24/7', 'ער"ן 1201, חינם, אנונימי, 24/7'), null, window.TCSupport ? window.TCSupport.href('1201') : 'tel:1201', true),
-        action('heart', tr('One minute of breathing', 'דקה של נשימה'), tr('In 4, hold 4, out 6', 'שאיפה 4, עצירה 4, נשיפה 6'), e => breathe(e.currentTarget)),
+      // owner (2 Dec 2026): a hard or very hard day is not a crisis. Calm, practical options; no hotline pushed here.
+      title = tr('That sounds like a really hard day. It is OK to slow down. What would help a little right now?', 'נשמע שזה יום ממש קשה. מותר להאט. מה יעזור קצת עכשיו?');
+      acts = [action('heart', tr('One minute of breathing', 'דקה של נשימה'), tr('In 4, hold 4, out 6', 'שאיפה 4, עצירה 4, נשיפה 6'), e => breathe(e.currentTarget)),
         P.infoOnly ? null : action('talk', tr('Write it to the Companion', 'לכתוב למלווה'), tr('Not a person, but it listens', 'לא אדם, אבל מקשיב'), () => openTopic('support')),
-        action('users', tr('More human help', 'עוד עזרה אנושית'), tr('Calm list of who to call', 'רשימה רגועה למי לפנות'), () => showPage('distress'))];
+        action('users', tr('Someone to talk to', 'מישהו לדבר איתו'), tr('Mentors and youth centres', 'מנטורים ומרכזי צעירים'), () => showPage(PAGES.mentoring ? 'mentoring' : 'contacts'))];
+    } else if (v === 2) {
+      title = lowRun ? tr('A few hard days in a row. Maybe one small thing that usually helps you?', 'כמה ימים קשים ברצף. אולי דבר אחד קטן שבדרך כלל עוזר לך?') : tr('Thanks for being honest. A hard day is allowed.', gword('תודה שאתה כן. מותר שיהיה יום קשה.', 'תודה שאת כנה. מותר שיהיה יום קשה.', 'תודה על הכנות. מותר שיהיה יום קשה.'));
+      acts = [action('heart', tr('One minute of breathing', 'דקה של נשימה'), tr('In 4, hold 4, out 6', 'שאיפה 4, עצירה 4, נשיפה 6'), e => breathe(e.currentTarget)),
+        P.infoOnly ? null : action('talk', tr('Write it to the Companion', 'לכתוב למלווה'), tr('Not a person, but it listens', 'לא אדם, אבל מקשיב'), () => openTopic('support')),
+        action('footsteps', tr('One small step', 'צעד קטן אחד'), tr('5–10 minutes is enough', '5–10 דקות זה מספיק'), () => { const el = document.querySelector('.plus-today-row'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); })];
     } else if (v === 3) {
       title = tr('An ordinary day, good for one small step.', 'יום רגיל, מתאים לצעד קטן אחד.');
       acts = [action('footsteps', tr('Pick one small step', 'לבחור צעד קטן אחד'), tr('5–10 minutes is enough', '5–10 דקות זה מספיק'), () => { const el = document.querySelector('.plus-today-row'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); else showPage('rights'); }),
