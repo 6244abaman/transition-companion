@@ -1259,8 +1259,9 @@
     if (!PAGES.guided || guidanceDone()) return null;
     let done = false; try { done = window.TCProfile && window.TCProfile.get().onboarding.status === 'done'; } catch (_) {}
     if (!done) return null;
+    let unsure = false; try { const gp = window.TCProfile.get().goals, g = (gp.selected || []).filter(x => x !== 'rest'); unsure = !g.length || g.includes('unsure') || !!gp.provisional || gp.unsureNext === 'idk'; } catch (_) {}
     return h('button', {type: 'button', class: 'plus-btn primary plus-finish-fit', onclick: () => showPage('guided')},
-      icon('compass', 'plus-finish-fit-ico'), h('span', {}, tr('Finish fitting the app to you (about 2 min)', 'להשלים את ההתאמה האישית (כ-2 דקות)')));
+      icon('compass', 'plus-finish-fit-ico'), h('span', {}, unsure ? tr('Find a direction together (about 5 min)', 'למצוא כיוון יחד (כ-5 דקות)') : tr('Finish fitting the app to you (about 2 min)', 'להשלים את ההתאמה האישית (כ-2 דקות)')));
   }
   function renderHome() {
     syncLegal();

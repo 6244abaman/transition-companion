@@ -962,13 +962,20 @@ window.MomentumOnboarding = function (ctx) {
       setTimeout(function () { try { window.MomentumPlus && window.MomentumPlus.startTour && window.MomentumPlus.startTour(); } catch (e) {} }, 450);
     };
     var box = h('div', { class: 'ob-screen ob-goals ob-choice' });
+    // who doesn't know yet what to do gets the deep questions — that is where it matters most (owner, 2 Dec 2026)
+    var gsel = (p.goals.selected || []).filter(function (x) { return x !== 'rest'; }), unsure = !gsel.length || gsel.indexOf('unsure') >= 0 || !!p.goals.provisional || p.goals.unsureNext === 'idk';
     box.append(h('div', { class: 'ob-body' },
       h('p', { class: 'ob-eyebrow' }, he ? 'סיימנו את השאלות' : 'That was the last question'),
-      h('h1', { class: 'ob-title', tabindex: '-1' }, he ? ((name ? name + ', ' : '') + 'רוצה שנתאים לך הכול עוד יותר?') : ((name ? name + ', ' : '') + 'want everything fitted to you even more?')),
-      h('p', { class: 'ob-sub' }, he ? 'עוד כמה שאלות קצרות על המטרות שלך (בערך 2 דקות), ואז הבית, המסלול שלי והכלים יהיו מותאמים בדיוק אליך.' : 'A few more short questions about your goals (about 2 minutes), and Home, My Path and the tools will fit you exactly.'),
+      unsure
+        ? h('h1', { class: 'ob-title', tabindex: '-1' }, he ? ((name ? name + ', ' : '') + g3('בוא נמצא יחד כיוון', 'בואי נמצא יחד כיוון', 'נמצא יחד כיוון?')) : ((name ? name + ', ' : '') + "let's find a direction together"))
+        : h('h1', { class: 'ob-title', tabindex: '-1' }, he ? ((name ? name + ', ' : '') + 'רוצה שנתאים לך הכול עוד יותר?') : ((name ? name + ', ' : '') + 'want everything fitted to you even more?')),
+      unsure
+        ? h('p', { class: 'ob-sub' }, he ? 'לא לדעת מה הלאה זה הכי נפוץ אחרי השחרור. כמה שאלות (בערך 5 דקות), וכל "לא יודע" פותח שאלה שעוזרת להבין מה מתאים לך, עד שיש כיוון ותוכנית.' : 'Not knowing what is next is the most common thing after discharge. A few questions (about 5 minutes), and every "don\'t know" opens a question that helps work out what suits you, until there is a direction and a plan.')
+        : h('p', { class: 'ob-sub' }, he ? 'עוד כמה שאלות קצרות על המטרות שלך (בערך 2 דקות), ואז הבית, המסלול שלי והכלים יהיו מותאמים בדיוק אליך.' : 'A few more short questions about your goals (about 2 minutes), and Home, My Path and the tools will fit you exactly.'),
+      unsure ? h('p', { class: 'ob-why' }, lc('info'), h('span', {}, he ? 'אפשר גם אחר כך: בבית, מתחת לשם, יחכה כפתור "למצוא כיוון יחד".' : 'You can also do it later: on Home, under your name, a "Find a direction together" button waits.')) :
       h('p', { class: 'ob-why' }, lc('info'), h('span', {}, he ? g3('המטרות שבחרת כבר נשמרו ב"המסלול שלי". אפשר לדייק גם אחר כך, מהבית.', 'המטרות שבחרת כבר נשמרו ב"המסלול שלי". אפשר לדייק גם אחר כך, מהבית.', 'המטרות שנבחרו כבר נשמרו ב"המסלול שלי". אפשר לדייק גם אחר כך, מהבית.') : 'The goals you picked are already in My Path. You can refine later too, from Home.'))));
     box.append(h('div', { class: 'ob-bar ob-goals-actions' },
-      btn(he ? 'להמשיך לדייק' : 'Refine now', toTree, 'plus-btn primary ob-primary'),
+      btn(unsure ? (he ? 'למצוא כיוון עכשיו' : 'Find a direction now') : (he ? 'להמשיך לדייק' : 'Refine now'), toTree, 'plus-btn primary ob-primary'),
       btn(he ? 'לא עכשיו — לבית, עם הסבר על האתר' : 'Not now — Home, with a tour of the app', toHome, 'plus-btn ob-secondary')));
     return box;
   }

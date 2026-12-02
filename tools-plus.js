@@ -1551,11 +1551,21 @@
 
       /* flow state. goals is an ARRAY — several goals at once. answers is keyed by question id. */
       const st = {status: '', goals: [], answers: {}, periphery: '', lone: '', editingGoals: false, note: ''};
+      // someone who doesn't know yet what to do: no goal, "don't know", a goal picked for them, or several "don't know" answers here.
+      // For them the tree goes deep — finding a direction is the whole point (owner, 2 Dec 2026)
+      const unsureMode = () => {
+        let p = null; try { p = window.TCProfile ? window.TCProfile.get() : null; } catch (_) {}
+        const g = (st.goals && st.goals.length ? st.goals : ((p && p.goals && p.goals.selected) || [])).filter(x => x !== 'rest');
+        if (!g.length || g.includes('unsure')) return true;
+        if (p && p.goals && (p.goals.unsureNext === 'idk' || p.goals.provisional)) return true;
+        const IDK = ['idk', 'unsure', 'not_sure', 'what', 'none'];
+        return Object.keys(st.answers || {}).filter(k => IDK.includes(st.answers[k])).length >= 3;
+      };
       // the answers are kept on the phone: leaving the page (or the app) and coming back continues
       // where you were — or straight to your plan if you finished. Nothing is asked twice.
       try { if (P.guided && typeof P.guided === 'object') Object.assign(st, JSON.parse(JSON.stringify(P.guided))); } catch (_) {}
-      const saveSt = () => { try { P.guided = {status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone, askedBy: st.askedBy || {}, qGoal: st.qGoal || {}, tired: !!st.tired, skipToPlan: !!st.skipToPlan, savedId: st.savedId || '', r1: st.r1 != null ? st.r1 : null, deep: !!st.deep}; store(); } catch (_) {} };
-      const resetSt = () => { Object.assign(st, {status: '', goals: [], answers: {}, periphery: '', lone: '', editingGoals: false, note: '', maxPct: 0, askedBy: {}, qGoal: {}, tired: false, idkRun: 0, skipToPlan: false, viewPlans: false, savedId: '', trail: [], base: null, r1: 0, deep: false}); try { delete P.guided; store(); } catch (_) {} };
+      const saveSt = () => { try { P.guided = {status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone, askedBy: st.askedBy || {}, qGoal: st.qGoal || {}, tired: !!st.tired, skipToPlan: !!st.skipToPlan, savedId: st.savedId || '', r1: st.r1 != null ? st.r1 : null, deep: !!st.deep, qText: st.qText || {}}; store(); } catch (_) {} };
+      const resetSt = () => { Object.assign(st, {status: '', goals: [], answers: {}, periphery: '', lone: '', editingGoals: false, note: '', maxPct: 0, askedBy: {}, qGoal: {}, tired: false, idkRun: 0, skipToPlan: false, viewPlans: false, savedId: '', trail: [], base: null, r1: 0, deep: false, qText: {}}); try { delete P.guided; store(); } catch (_) {} };
       const plans = () => { P.guidedPlans = Array.isArray(P.guidedPlans) ? P.guidedPlans : []; return P.guidedPlans; };
       const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
       const fmtDate = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'long', year: 'numeric'}); } catch (_) { return d; } };
@@ -2027,7 +2037,7 @@
             const kids = (kidsOf(q.id, v) || []).concat(p ? profKids(q.id, v, p, dd) : []); if (!kids.length) return;
             kids.forEach((id, j) => {
               // "don't know" asks why at most twice in a branch, so it never feels like a cross-examination
-              if (/^why\./.test(id) && !(id in a) && out.filter(x => /^why\./.test(x.id)).length >= 2) return;
+              if (/^why\./.test(id) && !(id in a) && out.filter(x => /^why\./.test(x.id)).length >= (unsureMode() ? 5 : 2)) return;
               // one "don't know" question per area: the same area's question is not asked twice (owner, 2 Dec 2026)
               if (/^why\./.test(id) && !(id in a)) { const ar = whyArea(id.slice(4)); if (ar && (out.some(x => /^why\./.test(x.id) && x.id !== id && whyArea(x.id.slice(4)) === ar) || Object.keys(a).some(k => /^why\./.test(k) && k !== id && whyArea(k.slice(4)) === ar))) return; }
               const k = find(id); if (!k) return;
@@ -2255,6 +2265,7 @@
         const BASE = {study: 6, job: 6, fast_money: 3, big_trip: 4, business: 4, driving: 3, own_place: 5, bagrut_psy: 4, marriage: 3, money_order: 4, rest: 3, unsure: 4,
           life_near: 1, life_job: 2, life_money: 2, life_housing: 2, life_rights: 1, life_reserve: 2, life_lone: 2, life_oleh: 2, life_lonely: 2, life_mood: 1};
         let b = BASE[g] || 3;
+        if (unsureMode()) { if (g === 'unsure') b = 18; else if (g === 'life_near') b = 6; else b += 3; }
         b += opened(g, a).length; // every question an answer opened is asked
         const f = fieldOf(a);
         // a chosen trade or field opens its own deeper level (what to study, which profession)
@@ -2472,8 +2483,17 @@
       // the start is short (owner, 2 Dec 2026: "the questions at the start are too long"): a first round of
       // FIRST_ROUND questions leads to the plan; the rest of the big tree is one tap away ("refine my plan")
       const FIRST_ROUND = 10;
-      const capNow = () => st.deep ? GD_CAP : Math.min(GD_CAP, (st.r1 || 0) + FIRST_ROUND);
+      // the short first round is for people who already know where they're going; who doesn't know gets the whole tree
+      const capNow = () => (st.deep || unsureMode()) ? GD_CAP : Math.min(GD_CAP, (st.r1 || 0) + FIRST_ROUND);
       const GD_CAP = 44;   // a big tree (owner, Dec 2026) — only relevant branches open, and "enough" ends it any time   // deeper than before; the person can stop any time with "show me the plan"
+      // the same question can sit in two branches; it is asked once and its answer counts for both (owner: "no duplicates")
+      const seenAns = qq => { const T = st.qText || {}; for (const id in T) if (T[id] === qq.q && id !== qq.id && (id in st.answers)) return st.answers[id]; return undefined; };
+      const fresh = (g, qq) => {
+        if (qq.id in st.answers) return false;
+        const v = seenAns(qq); if (v === undefined) return true;
+        st.answers[qq.id] = (qq.opts || []).some(o => o[1] === v) ? v : '__dup'; st.qGoal = st.qGoal || {}; st.qGoal[qq.id] = g; st.qText[qq.id] = qq.q;
+        return false;
+      };
       function nextQ() {
         const p = prof();
         if (!st.status) return {id: 'status', q: tr('Where are you right now?', 'איפה זה עומד עכשיו?'), opts: [[tr('Before discharge', 'לפני שחרור'), 'pre'], [tr('Discharged recently', 'השתחררתי לאחרונה'), 'recent'], [tr('Discharged a while ago', 'השתחררתי מזמן'), 'past'], [tr('In the reserves', 'במילואים'), 'reserve']]};
@@ -2488,17 +2508,21 @@
           const by = st.askedBy || {};
           // a branch keeps going while its last answer opened a question: answer → the question it leads to
           if (st.lastGoal && !st.tired && branchKeys().includes(st.lastGoal)) {
-            const g = st.lastGoal, nq = questionsFor(g, p, st.answers).find(qq => !(qq.id in st.answers));
+            const g = st.lastGoal, nq = questionsFor(g, p, st.answers).find(qq => fresh(g, qq));
             if (nq && opened(g, st.answers).includes(nq.id)) return Object.assign({goal: g}, nq);
           }
           let best = null;
           branchKeys().forEach((g, idx) => {
-            if (st.tired) return;
+            // many "don't know"s end a branch — except finding a direction for someone who doesn't know yet: its questions
+            // ("if you had to lean", "what gives you energy", "try something short") are built for exactly that
+            if (st.tired && !(g === 'unsure' && unsureMode())) return;
             const n = by[g] || 0;
             if (n >= branchBudget(g, st.answers)) return;
-            const nq = questionsFor(g, p, st.answers).find(qq => !(qq.id in st.answers));
+            const nq = questionsFor(g, p, st.answers).find(qq => fresh(g, qq));
             if (!nq) return;
-            if (!best || n < best.n || (n === best.n && idx < best.idx)) best = {g, q: nq, n, idx};
+            // who doesn't know yet: the direction questions come first (the first 8), then the rest in turn
+            const lead = g === 'unsure' && unsureMode() && n < 8 ? -1 : n;
+            if (!best || lead < best.n || (lead === best.n && idx < best.idx)) best = {g, q: nq, n: lead, idx};
           });
           if (best) return Object.assign({goal: best.g}, best.q);
         }
@@ -2554,6 +2578,7 @@
         else if (q.id === 'periphery') st.periphery = v;
         else if (q.id === 'lone') st.lone = v;
         else st.answers[q.id] = v;
+        st.qText = st.qText || {}; if (q.q) st.qText[q.id] = q.q; // the same question in other words is never asked again
         if (q.goal) { st.askedBy = st.askedBy || {}; st.askedBy[q.goal] = (st.askedBy[q.goal] || 0) + 1; st.qGoal = st.qGoal || {}; st.qGoal[q.id] = q.goal; }
         st.lastGoal = q.goal || ''; // tree branches: the answer's own follow-up comes next
         // one small goal for the week (rest.one / near.step) + when → it goes into My tasks with that date
@@ -2566,7 +2591,8 @@
         } catch (_) {} }
         // three "don't know" in a row: enough for now — no point pressing on (adaptive stop rule)
         st.idkRun = v === 'idk' ? (st.idkRun || 0) + 1 : 0;
-        if (st.idkRun >= 3) st.tired = true;
+        // who doesn't know yet is not stopped for saying "don't know": the "why" questions are how a direction is found (the budget still ends it)
+        if (st.idkRun >= 3 && !unsureMode()) st.tired = true;
         st.note = reflectionFor(q.id, v);
         st.animNext = true;
         paint();
