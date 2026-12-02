@@ -23,6 +23,8 @@
       lead: 'Up to 12 short questions, and we\'ll show you:',
       points: ['How much money you\'re owed', 'Which scholarships are worth checking', 'What your next step is'],
       small: 'Everything stays on your phone, and nothing is mandatory — you can skip any question. Only if you turn on online backup or sharing with AI does some of it leave the phone. For ages 18 and over. Run by Momentum, the companion for discharged soldiers.',
+      // lone-hesder: the hesder card counts only the active months; the yeshiva-month rate is not published
+      hesder: 'For {A} months of active service: grant ≈ {X} ₪ · deposit ≈ {Y} ₪', hesderSmall: 'The yeshiva months add to the amount. The full amount is in your personal area.', hesderAssumed: 'Based on 17 months, the usual track',
       privacyLink: 'Privacy policy and contact',
       start: 'Let\'s start', later: 'Later', laterNote: 'You can look around without filling anything in.'
     },
@@ -51,7 +53,15 @@
         stages: [ ['compulsory', 'Compulsory army service'], ['national', 'National or civil service'], ['keva', 'I finished compulsory service and I\'m now in keva (paid career service)'] ],
         expectedLabel: 'When is your discharge?', kevaEndLabel: 'When did your compulsory service end?', kevaExitLabel: 'When do you leave keva, roughly?',
         monthsConfirm: 'That comes to {N} months of service. Right?', monthsConfirmPre: 'By discharge that comes to {N} months of service. Right?', monthsConfirmKeva: 'Compulsory service comes to {N} months. Right?',
-        monthsFix: 'Correct it', monthsExact: 'How many months exactly?'
+        monthsFix: 'Correct it', monthsExact: 'How many months exactly?',
+        // lone-hesder (2 Dec 2026): the hesder chip, branch 2.7 and the SHAT stage
+        hesderChip: 'I served in the hesder yeshiva track', enlistHesder: 'Enlistment date (induction)',
+        stageShalat: 'In the hesder track, and I am now at the yeshiva (SHAT)',
+        expectedShalat: { m: 'When are you discharged?', f: 'When are you discharged?', n: 'When is the discharge?' },
+        monthsConfirmHesder: 'That is {N} months, including the yeshiva. Right?', monthsConfirmPreHesder: 'Until discharge that is {N} months, including the yeshiva. Right?',
+        activeLegend: 'How many months were you in active service, in uniform?', activeLegendPre: 'How many months of active service does your track have?',
+        activeOptions: [ ['17', '17'], ['18', '18'], ['other', 'Another number'], ['idk', 'I don\'t remember'] ],
+        activeOther: 'Number of months'
       },
       {
         id: 'q3', why: 'Your type of service affects the amounts and some of your rights. It\'s on your service confirmation (discharge certificate / personal area). "Combat support" is an official army category — not sure? Pick the closest and fix it later.', short: 'Service type', kind: 'single',
@@ -133,7 +143,10 @@
           ['wounded', 'I was wounded in service'],
           ['orphan', 'My father or mother was killed in the security services before I turned 21']
         ],
-        closers: [ ['none', 'None of these'], ['undisclosed', 'I\'d rather not say'] ]
+        closers: [ ['none', 'None of these'], ['undisclosed', 'I\'d rather not say'] ],
+        // lone-hesder: branch 10.2, only when "lone" is picked. Kept on this device only, never sent to the AI.
+        loneTypeLegend: 'On what basis were you recognised as a lone soldier?',
+        loneTypes: [ ['abroad', 'My parents live abroad'], ['shlichut', 'My parents are on an official mission abroad'], ['no_support', 'I have no contact with my parents, or cannot live with them'], ['orphan_both', 'Both my parents have passed away'], ['undisclosed', 'I prefer not to answer'] ]
       },
       {
         id: 'q11', why: 'So the app starts from what matters most to you right now. Your answer stays on your phone only.', short: 'What\'s hard', kind: 'multi', max: 3,
@@ -194,6 +207,7 @@
       'V-KEVA-ORDER': 'Leaving keva needs to be after the end of compulsory service.',
       'V-KEVA-PAST': 'That date has already passed.',
       'V-MONTHS': 'The number of months needs to be between 1 and 60.',
+      'V-ACTIVE-OVER': 'That is more than the whole track. Fix it?', 'V-ACTIVE-RANGE': 'The number of months needs to be between 1 and 36.', // lone-hesder
       'V-MAX3': 'You can pick up to 3. To choose something else, untick one first.',
       'V-PREFERRED-START': 'That month hasn\'t come yet.',
       'S-STORAGE': 'I couldn\'t save on your phone. The browser may be in private mode, or out of space. You can carry on, but your answers will only be kept until the page closes.'

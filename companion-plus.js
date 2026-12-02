@@ -457,7 +457,7 @@
     [['deadlines', 'My dates', 'המועדים שלי'], ['calendar', 'General dates', 'לוח מועדים'], ['summary', 'My month', 'החודש שלי']],
     [['professions', 'Professions', 'מקצועות'], ['courses', 'Courses', 'קורסים'], ['degrees', 'Degrees', 'תארים']],
     [['employers', 'Employers', 'מעסיקים'], ['prefwork', 'Preferred work', 'עבודה מועדפת'], ['workerrights', 'Rights at work', 'זכויות בעבודה']],
-    [['mentoring', 'Mentoring', 'ליווי'], ['volunteering', 'Volunteering', 'התנדבות']],
+    [['mentoring', 'Mentoring', 'ליווי'], ['volunteering', 'Volunteering', 'התנדבות'], ['mygroup', 'Lone & hesder', 'בודדים והסדר']], // lone-hesder
     [['costliving', 'Cost of living', 'יוקר מחיה'], ['apartment', 'First apartment', 'דירה ראשונה']]
   ];
   function familyBar(id) {
@@ -821,6 +821,41 @@
       tr('You rated ' + ratedN + ' skills. Add what you actually did to your top ones and they become CV lines.', 'דירגת ' + ratedN + ' כישורים. מוסיפים מה עשית בפועל לחזקים ביותר, והם הופכים לשורות בקורות חיים.'), tr('Add my examples', 'להוסיף דוגמאות'), () => { location.href = './skills-business.html?lang=' + S.lang; });
     return null;
   }
+  /* lone-hesder (2 Dec 2026): six Home cards for lone soldiers and hesder students — one at a time, after the cards above.
+     "Not now" brings the card back after a week; "done"/"arrived" closes it for good. Nothing here leaves the phone. */
+  function loneHesderNudge() {
+    let p, d; try { p = window.TCProfile.get(); d = window.TCProfile.derived(); } catch (_) { return null; }
+    if (!p || !d) return null;
+    const D = P.nudgeOff || {}, WEEK = 7 * 864e5;
+    const off = key => D[key] === 'done' || (typeof D[key] === 'number' && Date.now() - D[key] < WEEK);
+    const close = (key, v, el) => { P.nudgeOff = {...(P.nudgeOff || {}), [key]: v}; store(); const c = el && el.closest('.plus-nudge'); if (c) c.remove(); };
+    const ext = u => { try { window.open(u, '_blank', 'noopener'); } catch (_) {} };
+    const focusBenefit = id => { window.__v6Focus = id; showPage('matches'); };
+    const focusTopic = id => { window.__groupFocus = id; showPage(PAGES.mygroup ? 'mygroup' : 'rights'); };
+    const card = (key, ill, text, buttons) => off(key) ? null : h('div', {class: 'plus-nudge plus-nudge-lh', role: 'status'}, illu(ill, 40, 'plus-nudge-ill'),
+      h('div', {class: 'plus-nudge-t'}, h('b', {}, text), h('div', {class: 'plus-nudge-row'},
+        ...buttons.map(([label, go, primary]) => btn(label, e => go(e), primary ? 'plus-btn primary plus-nudge-go' : 'plus-btn plus-nudge-go')),
+        h('button', {type: 'button', class: 'plus-nudge-x', onclick: e => close(key, Date.now(), e.currentTarget)}, tr('Not now', 'לא עכשיו')))));
+    const lone = p.groups && p.groups.lone === true, hes = p.service && p.service.track === 'hesder', shalat = hes && p.service.hesderPhase === 'shalat_final';
+    const ms = d.monthsSinceDischarge, ds = d.daysSinceDischarge, post = d.mode === 'post';
+    const needs = (p.needs && p.needs.selected) || [];
+    const list = [];
+    if (lone && post && ds != null && ds >= 31 && ds <= 60) list.push(card('lh_advance', 'wallet', tr('The advance on your grant should arrive within 30 days. Has it arrived?', 'המקדמה על המענק אמורה להגיע תוך 30 יום. הגיעה?'), [
+      [tr('It arrived', 'הגיעה'), e => close('lh_advance', 'done', e && e.currentTarget), true],
+      [tr('It didn\'t arrive', 'לא הגיעה'), () => ext('https://wa.me/972509741790')]]));
+    if (lone && post && ['rent', 'own'].includes(p.living && p.living.type) && ms != null && ms <= 4) list.push(card('lh_arnona', 'home', tr('Council tax exemption for lone soldiers: up to 4 months from discharge, not backdated. Worth contacting the council this week.', 'פטור מארנונה לבודדים: עד 4 חודשים מהשחרור, ולא אחורה. כדאי לפנות לעירייה השבוע.'), [
+      [tr('What to bring', 'מה להביא'), () => focusBenefit('lone_arnona_exemption'), true]]));
+    if (lone && post && ms != null && ms <= 6) list.push(card('lh_start', 'checklist', tr('There are a few things lone soldiers have to do in the first months. We made you a list.', 'יש כמה דברים שבודדים חייבים לעשות בחודשים הראשונים. הכנו לך רשימה.'), [
+      [tr('To the list', 'לרשימה'), () => focusTopic('extra.lone_first_steps'), true]]));
+    if (shalat) list.push(card('lh_shalat_ins', 'shield', tr('During SHAT you have to register with a health fund and National Insurance yourself. Done it?', 'בשל"ת צריך להירשם לבד לקופת חולים ולביטוח לאומי. עשית?'), [
+      [tr('Done', 'עשיתי'), e => close('lh_shalat_ins', 'done', e && e.currentTarget), true],
+      [tr('How to do it', 'איך עושים'), () => focusBenefit('hesder_shalat_health_ni')]]));
+    if (shalat && (needs.includes('job') || needs.includes('money'))) list.push(card('lh_shalat_work', 'briefcase', tr('Want to work during SHAT? You need a work permit from the yeshiva and the association.', 'רוצה לעבוד בשל"ת? צריך אישור עבודה מהישיבה ומהאיגוד.'), [
+      [tr('How to get one', 'איך מקבלים'), () => focusBenefit('hesder_work_permit'), true]]));
+    if (hes && post && ds != null && ds >= 60) list.push(card('lh_hesder_money', 'wallet', tr('The yeshiva months count toward the grant and the deposit. Worth checking in your personal area that they are there.', 'חודשי הישיבה נספרים במענק ובפיקדון. כדאי לבדוק באזור האישי שהם שם.'), [
+      [tr('To my personal area', 'לאזור האישי'), () => ext('https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/default.aspx'), true]]));
+    return list.find(Boolean) || null;
+  }
   function todayRow() {
     const p = journey(), t = todayStr();
     const step = p && P.todayStep && P.todayStep.date === t && p.actions.find(a => a.id === P.todayStep.id);
@@ -1002,6 +1037,8 @@
       costliving: ['house', tr('What rent costs where you live', 'כמה עולה שכר דירה אצלך'), tr('Average rent by city (CBS)', 'שכר דירה ממוצע לפי עיר (למ"ס)')]};
     const GT = {job: ['professions', 'cv', 'employers', 'interviewsim'], fast_money: ['employers', 'cv'], study: ['professions', 'fieldquiz', 'studypaths'], bagrut_psy: ['psychometric'], money_order: ['budgetplan'], big_trip: ['bigtrip', 'grantplan'],
       own_place: ['costliving', 'apartment'], marriage: ['deposit'], business: ['entrepreneurship', 'deposit'], driving: ['deposit'], unsure: ['professions', 'fieldquiz', 'mentoring'], rest: ['mentoring']};
+    // lone-hesder: lone soldiers and hesder students get their own page first
+    try { const pp = window.TCProfile && window.TCProfile.get(); if (pp && (pp.groups.lone || pp.service.track === 'hesder') && PAGES.mygroup) add('mygroup', 'users', pp.groups.lone && pp.service.track !== 'hesder' ? tr('For lone soldiers', 'לחיילים בודדים') : pp.groups.lone ? tr('Lone soldiers & hesder', 'בודדים והסדר') : tr('For hesder students', 'לבני ישיבות ההסדר'), tr('Who to contact first, and what to know', 'למי לפנות קודם, ומה חשוב לדעת'), () => showPage('mygroup')); } catch (_) {}
     // lonely / looking for direction → someone to walk it with
     try { const nd = (window.TCProfile && window.TCProfile.get().needs.selected) || []; if ((nd.includes('lonely') || nd.includes('direction')) && PAGES.mentoring) { const t = T.mentoring; add('mentoring', t[0], t[1], t[2], () => showPage('mentoring')); } } catch (_) {}
     G.forEach(g => (GT[g] || []).forEach(id => { const t = T[id]; if (t && PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); }));
@@ -1213,7 +1250,7 @@
         icon('compass', 'plus-explain-ico'), h('span', {}, tr('Explain the app', 'הסבר על האפליקציה')))));
     // Calm home (progressive disclosure): one "today" item, one short shortcut list, everything else folded.
     put(plusHome, todayRow());
-    { const nd = smartNudge(); if (nd) plusHome.append(nd); }
+    { const nd = smartNudge() || loneHesderNudge(); if (nd) plusHome.append(nd); } // lone-hesder: after the cards above
     // the dashboard already shows the money total when there's an estimate — the row stays only as the "enter your months" prompt
     const dashMoney = (() => { try { const e = profileEstimate(); return !!(e && (e.grant || e.deposit)); } catch (_) { return false; } })();
     const est = (P.hidden.includes('home:estimate') || dashMoney) ? null : estimateRow();

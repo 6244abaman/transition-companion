@@ -125,6 +125,14 @@ function build() {
       relatedId: x.relatedId || null, url: (x.source && x.source.url) || null})).filter(x => x.term && x.definition);
     K.guides_v6 = KBV.guides.map(g => ({id: g.id, title: pick(g.title), verified: g.verified, steps: (g.steps || []).map(st => typeof st === 'object' && (st.he || st.en) ? pick(st) : pick(st && st.text)).filter(Boolean),
       sources: (g.sources || []).map(x => x.url).filter(Boolean)}));
+    // lone-hesder (2 Dec 2026): the lone-soldier and hesder topics (Hebrew data; English titles where given)
+    const GT = KBV.topics.filter(t => /^(special_groups\.lone_definition|special_groups\.hesder|extra\.lone_(how_recognized|first_steps|shlichut_housing|oleh_extras|haredi)|extra\.hesder_)/.test(t.id));
+    const lst = KBV.topics.find(t => t.id === 'special_groups.lone_soldiers');
+    K.groups_v6 = {
+      lone: {title: pick(lst && lst.title), see: (lst && lst.data && lst.data.see) || [], url: (lst && lst.source && lst.source.url) || null},
+      topics: GT.map(t => ({id: t.id, group: /hesder/.test(t.id) ? 'hesder' : 'lone', title: pick(t.title), verified: t.verified || null, url: (t.source && t.source.url) || null,
+        items: ((t.data && (t.data.he || t.data.items)) || []).map(x => lang === 'he' ? neutral(x) : x), note: t.data && t.data.note ? (lang === 'he' ? neutral(t.data.note) : t.data.note) : '', hebrewOnly: lang !== 'he'}))
+    };
     K.official_links_v6 = Object.fromEntries(Object.entries(KBV.officialLinks).map(([k, list]) => [k, list.map(x => ({title: pick(x.title), url: x.url, forId: x.forId || null, verified: x.verified || null}))]));
     fs.writeFileSync(f, JSON.stringify(K, null, 2) + '\n');
   }

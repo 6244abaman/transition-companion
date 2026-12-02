@@ -73,6 +73,9 @@
      They only rank and filter. Unknown profile data → 'check' (never a false 'fit' or 'no'). */
   function anyGroup(p, list) {
     if (!p || !p.groups) return null; // unknown
+    // lone-hesder: 'hesder' is not a q10 group — it comes from the track asked in q2 (groupsAll)
+    if ((list || []).indexOf('hesder') >= 0 && p.service && p.service.track === 'hesder') return true;
+    if (list && list.length === 1 && list[0] === 'hesder') return (p.service && p.service.status) ? false : null;
     var hit = false;
     (list || []).forEach(function (g) { if (p.groups[g] === true) hit = true; });
     var known = p.groups.none === true || Object.keys(p.groups).some(function (k) { return p.groups[k] === true; });
@@ -169,13 +172,44 @@
     var rg = p && p.home ? p.home.region : null;
     return rg ? regions.indexOf(rg) >= 0 : null;
   }
+  /* lone-hesder (2 Dec 2026): who sees a record at all, and how sure the answer can be.
+     hidden: the SHAT-only records outside SHAT, the Mahal record unless the parents are abroad and not oleh,
+     and a record another one marks as its duplicate (duplicateOf). */
+  var DUP = null;
+  function dupSet() { if (DUP) return DUP; DUP = {}; ITEMS.forEach(function (x) { if (x.duplicateOf) DUP[x.duplicateOf] = x.id; }); return DUP; }
+  function hiddenFor(e, p) {
+    if (dupSet()[e.id]) return true;
+    var nc = e.elig && e.elig.needsCheck;
+    if (nc === 'shalat_phase') return !(p && p.service && p.service.hesderPhase === 'shalat_final');
+    if (nc === 'mahal') return !(p && p.groups && p.groups.lone === true && p.groups.loneType === 'abroad' && p.groups.oleh !== true);
+    return false;
+  }
+  function lhAdjust(e, p, d, r) {
+    if (!r || r.status === 'no') return r;
+    var cap = function (note) { if (r.status === 'fit') r = { status: 'check', reason: r.reason, notes: (r.notes || []).concat(note ? [note] : []) }; else if (note) r.notes = (r.notes || []).concat([note]); };
+    var ad = e.audienceDetail, lone = p && p.groups && p.groups.lone === true, lt = lone ? (p.groups.loneType || '') : '';
+    // the lone-oleh records are for someone who is both (their groups list reads "any of")
+    if (/^lone_oleh_/.test(e.id || '') && !(lone && p.groups.oleh === true)) return { status: 'no', reason: null, notes: ['groups'] };
+    if (ad && lone) {
+      if (ad.loneTypesExcluded && ad.loneTypesExcluded.indexOf(lt) >= 0) return { status: 'no', reason: null, notes: ['lone_type'] };
+      if (ad.loneTypesExcluded && (!lt || lt === 'undisclosed')) cap('lone_type_unknown');
+      if (ad.loneTypesCheck && ad.loneTypesCheck.indexOf(lt) >= 0) cap('lone_type_check');
+    }
+    if (e.eligNote) cap('elig_note');
+    if (e.needsCheck === true) cap('');
+    if (e.id === 'preferred_work' && d && d.maybe && d.maybe.hesderPreferredWork === null) cap('hesder');
+    return r;
+  }
   function matchOne(e, p, d) {
+    return lhAdjust(e, p, d, matchOne0(e, p, d));
+  }
+  function matchOne0(e, p, d) {
     var gate = localityGate(e, p);
     if (gate !== null) {
       var el0 = {}; Object.keys(e.elig || {}).forEach(function (k) { if (k !== 'localityDependent') el0[k] = e.elig[k]; });
       if (gate === false) return { status: 'no', reason: null, notes: ['locality'] };
       e = Object.assign({}, e, { elig: el0, residency: null, localityIds: null });
-      var r0 = matchOne(e, p, d);
+      var r0 = matchOne0(e, p, d);
       if (r0.notes.indexOf('locality') < 0) r0.notes = r0.notes.concat(['locality']);
       return r0;
     }
@@ -258,6 +292,7 @@
     var c = ctx(), out = { fits: [], check: [], no: [] };
     ITEMS.forEach(function (e, i) {
       if (opts.filter && !passFilter(e, opts.filter)) return;
+      if (hiddenFor(e, c.p)) return; // lone-hesder
       var r = matchOne(e, c.p, c.d), sc = relevance(e, c.p, c.d);
       var row = { item: e, reason: r.reason, notes: r.notes || [], score: sc, boost: sc > 0 ? 1 : 0, _i: i };
       (r.status === 'fit' ? out.fits : r.status === 'check' ? out.check : out.no).push(row);
@@ -289,7 +324,9 @@
   }
   // evaluate(record) — for SCH / CONTACTS / TODO / KB / feed records that carry {elig, tags}
   function evaluate(rec) {
-    var c = ctx(), r = matchOne({ elig: (rec && rec.elig) || {}, reason: null, cat: rec && rec.cat, localityIds: rec && rec.localityIds, residency: rec && rec.residency }, c.p, c.d);
+    var c = ctx(), r = matchOne({ id: rec && rec.id, elig: (rec && rec.elig) || {}, reason: null, cat: rec && rec.cat, localityIds: rec && rec.localityIds, residency: rec && rec.residency,
+      audienceDetail: rec && rec.audienceDetail, eligNote: rec && rec.eligNote, needsCheck: rec && rec.needsCheck }, c.p, c.d);
+    if (rec && hiddenFor(rec, c.p)) r = { status: 'hidden', notes: [] };
     return { status: r.status, notes: r.notes || [], score: relevance({ tags: (rec && rec.tags) || {}, cat: rec && rec.cat }, c.p, c.d) };
   }
   function byId(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
@@ -308,6 +345,7 @@
     facets: facets,
     byCategory: byCategory,
     byId: byId,
+    hidden: function (rec) { var c = ctx(); return hiddenFor(rec, c.p); },
     audienceOf: function () { var c = ctx(); return audienceOf(c.p, c.d); },
     profileSoft: function () { var c = ctx(); return profileSoft(c.p, c.d); },
     tagLabels: (V6 && V6.tagLabels) || null,

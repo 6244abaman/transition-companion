@@ -302,6 +302,11 @@ window.MomentumOnboarding = function (ctx) {
         d.keva = p.service.continuedKeva; d.expectedDischarge = p.service.expectedDischarge;
         d.dischargeEnd = p.service.dischargeDate; d.kevaExit = p.service.kevaExitDate;
         d.monthsConfirmed = p.service.monthsConfirmed; d.monthsCorrected = p.service.monthsConfirmed ? p.service.monthsServed : null;
+        // lone-hesder: the track, active months and the SHAT stage
+        d.hesder = p.service.track === 'hesder' && p.me.address !== 'f';
+        d.activeMonths = typeof p.service.activeMonths === 'number' ? p.service.activeMonths : null;
+        d.activeChoice = !d.hesder ? '' : d.activeMonths == null ? (p.service.track === 'hesder' ? 'idk' : '') : (d.activeMonths === 17 || d.activeMonths === 18) ? String(d.activeMonths) : 'other';
+        if (d.hesder && p.service.status === 'serving' && p.service.hesderPhase === 'shalat_final') d.stage = 'shalat';
         d._today = todayISO(); break;
       case 'q3': d.type = p.service.type; break;
       case 'q4': d.certificate = p.service.certificate; break;
@@ -311,7 +316,7 @@ window.MomentumOnboarding = function (ctx) {
         d.bagrutAvg = p.education.bagrutAvg == null ? '' : p.education.bagrutAvg; d.bagrutAvgBand = p.education.bagrutAvgBand || ''; d.psyScore = p.education.psyScore == null ? '' : p.education.psyScore; d.psyBand = p.education.psyBand || ''; break;
       case 'q8': d.locality = p.home.locality; d.region = p.home.region; d.livesElsewhere = p.home.livesElsewhere; d.actual = p.home.actualLocality; break;
       case 'q9': d.type = p.living.type; break;
-      case 'q10': d.sel = selectedGroups(p); break;
+      case 'q10': d.sel = selectedGroups(p); d.loneType = p.groups.loneType || ''; break; // lone-hesder
       case 'q11': d.selected = (p.needs.selected || []).slice(); break;
       case 'q12': d.selected = (p.goals.selected || []).slice(); d.fields = (p.goals.fields || []).slice(); d.text = p.goals.text; d.first = p.goals.first; d.studyStage = p.goals.studyStage; break;
     }
@@ -375,11 +380,13 @@ window.MomentumOnboarding = function (ctx) {
     var months = p.service.monthsServed;
     if (months == null || !ctx.KB || !ctx.KB.estimate) { if (old) old.remove(); return; }
     var gender = (p.me.address === 'm' || p.me.address === 'f') ? p.me.address : (p.calc.genderForCalc || '');
-    var e = ctx.KB.estimate(type, months, gender);
+    // lone-hesder: in hesder only the active months are counted (activeMonths, or 17), as a soldier
+    var hes = p.service.track === 'hesder' && Copy.money.hesder, A = hes ? (typeof p.service.activeMonths === 'number' ? p.service.activeMonths : 17) : null;
+    var e = ctx.KB.estimate(type, hes ? A : months, hes ? 'm' : gender);
     var mode = Logic.mode(p) || 'post';
     var card = h('div', { class: 'ob-money', 'aria-live': 'polite' });
     if (e && e.grant != null) {
-      var tmpl = Copy.money[mode] || Copy.money.post;
+      var tmpl = hes ? Copy.money.hesder.replace('{A}', String(A)) : (Copy.money[mode] || Copy.money.post);
       var line = tmpl.replace('{X}', fmt(e.grant)).replace('{Y}', fmt(e.deposit));
       // "[prefix: ]מענק ≈ {X} ₪ · פיקדון ≈ {Y} ₪" → a heading and two figures; falls back to the plain line
       var m = /^(?:(.*?):\s*)?([^≈·]+?)\s*≈\s*\{X\}\s*₪\s*·\s*([^≈·]+?)\s*≈\s*\{Y\}\s*₪\s*$/.exec(tmpl);
@@ -390,7 +397,8 @@ window.MomentumOnboarding = function (ctx) {
           m[1] ? h('p', { class: 'ob-money-h' }, m[1]) : null,
           h('span', { class: 'ob-money-ic' }, lc('wallet')),
           h('div', { class: 'ob-stats' }, stat(m[2], e.grant), stat(m[3], e.deposit)),
-          h('p', { class: 'ob-money-small' }, Copy.money.small));
+          hes && typeof p.service.activeMonths !== 'number' ? h('p', { class: 'ob-money-small ob-money-assumed' }, Copy.money.hesderAssumed) : null,
+          h('p', { class: 'ob-money-small' }, hes ? Copy.money.hesderSmall : Copy.money.small));
       } else card.append(h('p', { class: 'ob-money-line' }, bidiNums(line)), h('p', { class: 'ob-money-small' }, Copy.money.small));
     } else if (p.service.earlyReason === 'medical') {
       card.append(h('p', { class: 'ob-money-line' }, Copy.money.medical));
@@ -417,10 +425,18 @@ window.MomentumOnboarding = function (ctx) {
           if (sel.length >= max && closerVals.indexOf(o[0]) < 0) { errCode = 'V-MAX3'; showErr(body); return; }
           sel.push(o[0]);
         }
-        errCode = ''; showErr(body); refreshChips(grp, opts, sel); paintCount();
+        errCode = ''; showErr(body); refreshChips(grp, opts, sel); paintCount(); if (q.id === 'q10') loneBranch();
       });
       grp.append(b);
     });
+    // lone-hesder: branch 10.2 on the same screen, only when "lone" is picked (sensitive: this device only)
+    var loneBox = q.id === 'q10' && q.loneTypes ? h('div', { class: 'ob-branches ob-lonetype' }) : null;
+    function loneBranch() {
+      if (!loneBox) return;
+      loneBox.replaceChildren();
+      if (sel.indexOf('lone') < 0) return;
+      loneBox.append(radioGroup(gx(q.loneTypeLegend), q.loneTypes.map(function (o) { return [o[0], gx(o[1])]; }), draft.loneType || '', function (v) { draft.loneType = v; }, 'ob-lone-type'));
+    }
     var count = max < 99 ? h('p', { class: 'ob-small ob-pickcount', 'aria-live': 'polite' }) : null;
     function paintCount() {
       if (!count) return;
@@ -430,6 +446,7 @@ window.MomentumOnboarding = function (ctx) {
     }
     body.append(grp);
     if (count) { body.append(count); paintCount(); }
+    if (loneBox) { body.append(loneBox); loneBranch(); }
   }
   function refreshChips(grp, opts, sel) { Array.prototype.forEach.call(grp.children, function (b, i) { var on = sel.indexOf(opts[i][0]) >= 0; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); }); }
 
@@ -600,12 +617,15 @@ window.MomentumOnboarding = function (ctx) {
     if (old) old.replaceWith(wrap); else body.append(wrap);
     // no scrollIntoView here: tapping a goal used to throw the screen down to this box
   }
+  // lone-hesder: a copy value can be { m, f, n } — pick by the chosen form of address
+  function gx(t) { if (!t || typeof t === 'string') return t; var a = (draft && draft._addr) || (profile().me.address) || 'n'; return t[a] || t.n || t.m || ''; }
   function labelOf(opts, v) { for (var i = 0; i < opts.length; i++) if (opts[i][0] === v) return opts[i][1]; return v; }
 
   // ---------- q2 dates (with the key branches) ----------
   function buildDates(q, body) {
     var wrap = h('div', { class: 'ob-dates' });
-    var enlist = dateField(q.enlist, draft.enlist, function (v) { draft.enlist = v; branchRefresh(q, body); });
+    var enlist = dateField(draft.hesder ? q.enlistHesder : q.enlist, draft.enlist, function (v) { draft.enlist = v; branchRefresh(q, body); });
+    enlist.classList.add('ob-enlist');
     wrap.append(enlist);
     body.append(wrap);
     // "not discharged yet" sits ABOVE the discharge date: ticking it only changes what's below it (it used to hide
@@ -616,6 +636,17 @@ window.MomentumOnboarding = function (ctx) {
     body.append(radioGroup(q.statusLegend || (isHe() ? 'מצב השירות' : 'Service status'), statuses, statusVal, function (v) {
       draft.notYet = v === 'notYet'; draft.keva = v === 'keva'; branchRefresh(q, body);
     }, 'ob-status'));
+    // lone-hesder: the hesder chip — for "m" and "n" only; it can go together with "not discharged yet"
+    if (q.hesderChip && profile().me.address !== 'f') {
+      var hc = chip(q.hesderChip, !!draft.hesder, function () {
+        draft.hesder = !draft.hesder; hc.classList.toggle('on', draft.hesder); hc.setAttribute('aria-pressed', String(draft.hesder));
+        if (!draft.hesder) { draft.activeMonths = null; draft.activeChoice = ''; if (draft.stage === 'shalat') draft.stage = 'compulsory'; }
+        var lab = body.querySelector('.ob-enlist .ob-label'); if (lab) lab.textContent = draft.hesder ? q.enlistHesder : q.enlist;
+        branchRefresh(q, body);
+      });
+      hc.classList.add('ob-hesder-chip');
+      body.append(h('div', { class: 'ob-chips ob-hesder' }, hc));
+    }
     var discWrap = h('div', { class: 'ob-discharge' });
     fillDischarge(q, body, discWrap);
     body.append(discWrap);
@@ -637,8 +668,9 @@ window.MomentumOnboarding = function (ctx) {
     var p = profile(); p._today = draft._today;
     var branches = Logic.visibleBranches('q2', draft, p);
     if (branches.indexOf('2.1') >= 0) {
-      area.append(radioGroup(q.stageLegend, q.stages, stageVal(), function (v) { draft.stage = v; branchArea(q, body); }));
-      if (branches.indexOf('2.1a') >= 0) area.append(h('div', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.expectedLabel), monthInput(draft.expectedDischarge, function (v) { draft.expectedDischarge = v; })));
+      var stages = draft.hesder && q.stageShalat ? q.stages.concat([['shalat', q.stageShalat]]) : q.stages; // lone-hesder: a fourth option
+      area.append(radioGroup(q.stageLegend, stages, stageVal(), function (v) { draft.stage = v; branchArea(q, body); }));
+      if (branches.indexOf('2.1a') >= 0) area.append(h('div', { class: 'ob-field' }, h('span', { class: 'ob-label' }, draft.stage === 'shalat' ? gx(q.expectedShalat) : q.expectedLabel), monthInput(draft.expectedDischarge, function (v) { draft.expectedDischarge = v; })));
       if (branches.indexOf('2.1b') >= 0) { area.append(h('div', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.kevaEndLabel), monthInput(draft.dischargeEnd, function (v) { draft.dischargeEnd = v; }))); area.append(h('div', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.kevaExitLabel), monthInput(draft.kevaExit, function (v) { draft.kevaExit = v; }))); }
     }
     if (branches.indexOf('2.2') >= 0) { area.append(h('div', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.kevaEndLabel), monthInput(draft.dischargeEnd, function (v) { draft.dischargeEnd = v; }))); area.append(h('div', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.kevaLeftLabel || U('kevaLeft')), monthInput(draft.kevaExit, function (v) { draft.kevaExit = v; }))); }
@@ -646,6 +678,7 @@ window.MomentumOnboarding = function (ctx) {
     if (branches.indexOf('2.3') >= 0 && Nchk != null && Nchk > 0 && !errCode) {
       var N = Nchk;
       var tmpl = draft.notYet ? q.monthsConfirmPre : (draft.keva || draft.stage === 'keva') ? q.monthsConfirmKeva : q.monthsConfirm;
+      if (draft.hesder && !(draft.keva || draft.stage === 'keva')) tmpl = draft.notYet ? q.monthsConfirmPreHesder : q.monthsConfirmHesder; // lone-hesder
       var row = h('div', { class: 'ob-confirm' }, h('p', {}, tmpl.replace('{N}', String(N))),
         h('div', { class: 'ob-chips' },
           chip(Copy.buttons.yes, draft.monthsConfirmed !== true, function () { draft.monthsConfirmed = false; draft.monthsCorrected = null; branchArea(q, body); }),
@@ -655,6 +688,21 @@ window.MomentumOnboarding = function (ctx) {
         var num = h('input', { type: 'number', inputmode: 'numeric', class: 'ob-input ob-num', min: '1', max: '60', value: String(draft.monthsCorrected != null ? draft.monthsCorrected : N) });
         num.addEventListener('input', function () { draft.monthsCorrected = num.value === '' ? null : Number(num.value); });
         area.append(h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.monthsExact), num));
+      }
+    }
+    // lone-hesder: branch 2.7 — active months in uniform (17 / 18 / another number / don't remember)
+    if (branches.indexOf('2.7') >= 0) {
+      var aopts = (q.activeOptions || []).map(function (o) { return [o[0], gx(o[1])]; });
+      area.append(radioGroup(draft.notYet ? q.activeLegendPre : q.activeLegend, aopts, draft.activeChoice || '', function (v) {
+        draft.activeChoice = v;
+        draft.activeMonths = v === '17' ? 17 : v === '18' ? 18 : v === 'idk' ? null : draft.activeMonths;
+        if (v === 'other' && (draft.activeMonths === 17 || draft.activeMonths === 18)) draft.activeMonths = null;
+        branchRefresh(q, body);
+      }, 'ob-active'));
+      if (draft.activeChoice === 'other') {
+        var an = h('input', { type: 'number', inputmode: 'numeric', class: 'ob-input ob-num ob-active-num', min: '1', max: '36', value: draft.activeMonths != null ? String(draft.activeMonths) : '', 'aria-label': q.activeOther });
+        an.addEventListener('change', function () { draft.activeMonths = an.value === '' ? null : Number(an.value); var p0 = profile(); p0._today = draft._today || todayISO(); errCode = Logic.validate('q2', draft, p0) || ''; showErr(body); });
+        area.append(h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.activeOther), an));
       }
     }
     if (old && old.parentNode) old.replaceWith(area); else body.append(area);
@@ -843,10 +891,17 @@ window.MomentumOnboarding = function (ctx) {
     var N = Logic.monthsServed(draft);
     if (draft.monthsConfirmed === true && draft.monthsCorrected != null) { patch['service.monthsServed'] = draft.monthsCorrected; patch['service.monthsConfirmed'] = true; }
     else if (N != null) { patch['service.monthsServed'] = N; patch['service.monthsConfirmed'] = false; }
+    // lone-hesder: track, active months and the SHAT stage (all stay on this device)
+    var hes = !!draft.hesder && profile().me.address !== 'f';
+    patch['service.track'] = hes ? 'hesder' : '';
+    patch['service.activeMonths'] = hes && typeof draft.activeMonths === 'number' ? draft.activeMonths : null;
+    patch['service.hesderPhase'] = !hes || !draft.notYet ? '' : draft.stage === 'shalat' ? 'shalat_final' : draft.stage === 'compulsory' ? 'active' : '';
+    if (hes && draft.notYet && draft.stage === 'shalat') { patch['service.status'] = 'serving'; patch['service.expectedDischarge'] = draft.expectedDischarge || ''; patch['service.expectedPrecision'] = 'month'; patch['service.dischargeDate'] = ''; }
   }
   function commitGroups(patch) {
     var sel = draft.sel || [];
     ['lone', 'oleh', 'tashmash', 'minority', 'ethiopian', 'haredi', 'wounded', 'orphan', 'none', 'undisclosed'].forEach(function (k) { patch['groups.' + k] = sel.indexOf(k) >= 0; });
+    patch['groups.loneType'] = sel.indexOf('lone') >= 0 ? (draft.loneType || 'undisclosed') : ''; // lone-hesder: skipping = undisclosed
   }
 
   function createJourneyRecords() {
@@ -887,7 +942,8 @@ window.MomentumOnboarding = function (ctx) {
     switch (id) {
       case 'q1': return p.me.name || '';
       case 'q2': return p.service.dischargeDate || p.service.expectedDischarge || '';
-      case 'q3': return labelOf(qById('q3').options, p.service.type);
+      // lone-hesder: the hesder track shows on the service row (the lone type never shows here: q10 shows only a count)
+      case 'q3': return [labelOf(qById('q3').options, p.service.type), p.service.track === 'hesder' ? (qById('q2').hesderChip || '') : ''].filter(Boolean).join(' · ');
       case 'q4': return labelOf(qById('q4').options, p.service.certificate);
       case 'q5': return labelOf(qById('q5').options, p.reserve.status);
       case 'q6': return (p.now.status || []).map(function (v) { return labelOf(qById('q6').options, v); }).join(', ');

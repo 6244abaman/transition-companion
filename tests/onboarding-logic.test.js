@@ -88,5 +88,27 @@ let plus = null; try { plus = JSON.parse((global.localStorage && global.localSto
 // in Node there's no localStorage; verify via a fresh profile roundtrip instead
 ok(P.derived().mode === 'pre', 'D4 pre mode');
 
+// ---- lone-hesder (2 Dec 2026): LH3, LH5, LH6, LH8, LH9 at logic level ----
+{ const d = { hesder: true, enlist: '2022-08-01', discharge: '2026-04-01' };
+  eq(L.monthsServed(d), 44, 'LH3 hesder 44 months');
+  ok(L.visibleBranches('q2', d, { _today: '2026-12-02' }).indexOf('2.5') < 0, 'LH3 no 2.5 at 44 in hesder');
+  ok(L.visibleBranches('q2', d, { _today: '2026-12-02' }).indexOf('2.7') >= 0, 'LH2 2.7 with the hesder chip');
+  ok(L.visibleBranches('q2', { enlist: '2022-08-01', discharge: '2026-04-01' }, { _today: '2026-12-02' }).indexOf('2.7') < 0, 'no 2.7 without the chip');
+  eq(L.validate('q2', { hesder: true, enlist: '2022-08-01', discharge: '2026-04-01', monthsConfirmed: true, monthsCorrected: 30, activeMonths: 34 }, { _today: '2026-12-02' }), 'V-ACTIVE-OVER', 'LH6 active over the whole track');
+  eq(L.validate('q2', { hesder: true, enlist: '2022-08-01', discharge: '2026-04-01', activeMonths: 18 }, { _today: '2026-12-02' }), '', 'LH4 18 is valid');
+  ok(L.visibleBranches('q3', { type: 'combat' }, { me: { address: 'n' }, service: { monthsServed: 44, track: 'hesder' } }).indexOf('3.1') < 0, 'LH4 no 3.1 in hesder');
+  ok(L.visibleBranches('q2', { notYet: true, hesder: true, stage: 'shalat' }, { _today: '2026-12-02' }).indexOf('2.1a') >= 0, 'LH7 SHAT asks the discharge month');
+  P._reset();
+  P.patch({ 'me.address': 'm', 'service.status': 'discharged', 'service.track': 'hesder', 'service.enlistDate': '2022-08-01', 'service.dischargeDate': '2026-04-01', 'service.monthsServed': 44, 'service.type': 'combat' });
+  const dd = P.derived();
+  ok(dd.groupsAll.indexOf('hesder') >= 0, 'LH8 groupsAll has hesder');
+  eq(dd.taxMonths, 44, 'LH9 taxMonths = whole track');
+  eq(dd.hesder.activeMonths, 17, 'LH5 null → 17'); ok(dd.hesder.assumed === true, 'LH5 assumed');
+  eq(dd.maybe.hesderPreferredWork, null, 'preferred work → worth checking in hesder');
+  P.patch({ 'groups.loneType': 'shlichut' }); eq(P.get().groups.loneType, 'shlichut', 'loneType stored');
+  P.patch({ 'groups.loneType': 'bogus' }); eq(P.get().groups.loneType, 'shlichut', 'loneType rejects an unknown value');
+  P.patch({ 'service.activeMonths': 40 }); ok(P.get().service.activeMonths !== 40, 'activeMonths over 36 rejected');
+  P._reset(); }
+
 console.log(`\nonboarding-logic: ${pass} passed, ${fail} failed`);
 if (fail) { console.log('FAILURES:\n - ' + fails.join('\n - ')); process.exit(1); }
