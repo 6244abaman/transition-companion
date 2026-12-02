@@ -1570,6 +1570,8 @@ function userFactsBlock(){
     else if(d.baseDate)lines.push("- discharged: "+String(d.baseDate).slice(0,7)+(d.monthsSinceDischarge!=null?" ("+d.monthsSinceDischarge+" months ago)":""));
     if(p.service&&p.service.certificate)lines.push("- discharge certificate: "+p.service.certificate);
     if(groups.length)lines.push("- groups: "+groups.join(", "));
+    // lone-hesder: the hesder track (not the lone type, which never leaves the phone)
+    if(p.service&&p.service.track==="hesder"&&d.hesder)lines.push("- service track: hesder yeshiva ("+d.hesder.activeMonths+" active months in uniform"+(d.hesder.assumed?", assumed: the usual track":"")+"; the yeshiva months also count toward the grant and deposit up to 32, the rate is not published"+(d.hesder.phase==="shalat_final"?"; now in the yeshiva phase (SHAT)":"")+")");
     const e=d.estimate;
     if(e&&(e.grant||e.deposit))lines.push("- the app's own estimate (say it is an estimate; the binding amount is in the personal area): grant ≈ "+Math.round(e.grant||0)+" ₪, deposit ≈ "+Math.round(e.deposit||0)+" ₪ ("+e.countedMonths+" months counted)");
     return lines.length>2?lines.join("\n"):"";

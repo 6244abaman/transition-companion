@@ -183,7 +183,9 @@
     let ev = null; try { ev = B && B.evaluate ? B.evaluate(rec) : null; } catch (_) {}
     const hasElig = rec.elig && Object.keys(rec.elig).some(k => k !== 'note' && k !== 'everyone');
     const score = ev ? ev.score : 0;
+    if (ev && ev.status === 'hidden') return {st: 'hidden', score: 0, notes: []}; // lone-hesder
     let st = hasElig && ev ? ev.status : (score >= 2 ? 'fit' : 'check');
+    if (st === 'fit' && (rec.needsCheck === true || rec.eligNote || (ev && (ev.notes || []).some(n => /^lone_type|^elig_note/.test(n))))) st = 'check';
     // a place-bound record in another region is not "for you" (folded, not hidden)
     const rg = myPlace().region, tr0 = arr(rec.tags && rec.tags.region);
     if (st !== 'no' && rg && tr0.length && tr0.indexOf('all') < 0 && tr0.indexOf(rg) < 0) st = 'other';
@@ -323,7 +325,7 @@
 
     /* a generic catalog list: fits first, then worth checking, the rest folded at the end */
     function catalogList(records, cfg) {
-      const rated = records.map(r => Object.assign({r}, rate(r)));
+      const rated = records.map(r => Object.assign({r}, rate(r))).filter(x => x.st !== 'hidden');
       const by = (a, b) => (b.score - a.score) || String(L(a.r.title)).localeCompare(String(L(b.r.title)), he() ? 'he' : 'en');
       const fits = rated.filter(x => x.st === 'fit').sort(by), check = rated.filter(x => x.st === 'check').sort(by);
       const rest = rated.filter(x => x.st === 'no' || x.st === 'other').sort(by);
@@ -851,7 +853,42 @@
             h('div', {class: 'plus-row'}, btn(tr('Build my CV', 'לבנות קורות חיים'), () => showPage('cv'), 'plus-link'))); }, intro: tr('Which military training is officially recognised in civilian life — only recognitions that were published.', 'אילו הכשרות צבאיות מוכרות רשמית באזרחות — רק הכרות שפורסמו.'),
         cats: {mil_recognition_driving: tr('Driving licences', 'רישיונות נהיגה'), mil_recognition_license: tr('Licences', 'רישיונות'), mil_recognition_health: tr('Health', 'בריאות'), mil_recognition_academic: tr('Academic', 'אקדמי'), mil_recognition_general: tr('General', 'כללי')}, extra: extraMil})
     };
+    /* lone-hesder (2 Dec 2026): "your group" — the lone-soldier and hesder topics, with the people to contact first.
+       The lone type is read on this device only and never leaves it. */
+    pages.mygroup = () => {
+      const KBD = (W.MomentumKB && W.MomentumKB.data) || W.MOMENTUM_KB_DATA || {}, G = KBD.groups_v6 || {topics: []};
+      let p = {}; try { p = W.TCProfile.get() || {}; } catch (_) {}
+      const lone = !!(p.groups && p.groups.lone), hes = !!(p.service && p.service.track === 'hesder'), oleh = !!(p.groups && p.groups.oleh);
+      const want = lone || hes ? t => (lone && t.group === 'lone') || (hes && t.group === 'hesder') : () => true;
+      const focus = W.__groupFocus; W.__groupFocus = null;
+      const topics = arr(G.topics).filter(want);
+      const C = (W.TC_V6_CONTACTS && (W.TC_V6_CONTACTS.contacts || W.TC_V6_CONTACTS.items)) || [];
+      let ds = null; try { ds = W.TCProfile.derived().daysSinceDischarge; } catch (_) {}
+      const ids = [].concat(lone ? ['ct_agaf_lone', 'ct_idf_lone_center'] : [], lone && oleh ? ['ct_nbn_lone', 'ct_kenafayim', 'ct_aliyah_ministry', 'ct_moia_students'] : [],
+        lone && !oleh ? ['ct_yated', 'ct_yated_army_society'] : [], lone && ds != null && ds >= 31 && ds <= 60 ? ['ct_mofet_grant_whatsapp'] : [], hes ? ['ct_hesder_association', 'ct_shaar_laatid'] : []);
+      const people = ids.map(id => C.find(c => c.id === id)).filter(Boolean);
+      const phoneOf = c => c.tel || (c.channels && c.channels.phone) || '';
+      const wrap = h('div', {class: 'plus-inner-cards v6-group'});
+      if (people.length) wrap.append(section(tr('Who to contact first', 'למי לפנות קודם'), h('ul', {class: 'v6-list'}, people.map(c => {
+        const ph = phoneOf(c), wa = /whatsapp/.test(c.id) ? ph : '';
+        return h('li', {}, h('b', {}, L(c.name || c.title)), c.note ? h('span', {class: 'plus-muted'}, ' · ' + L(c.note)) : null,
+          ph ? [' ', h('a', {class: 'plus-link', href: (wa ? 'https://wa.me/972' + String(wa).replace(/\D/g, '').replace(/^0/, '') : 'tel:' + String(ph).replace(/[^\d*#+]/g, '')), dir: 'ltr'}, ph)] : null,
+          c.url ? [' ', h('a', {class: 'plus-link', href: c.url, target: '_blank', rel: 'noopener noreferrer'}, tr('site', 'לאתר') + ' ↗')] : null);
+      }))));
+      topics.forEach(t => {
+        const d = h('details', {class: 'plus-card v6-topic', id: 'gt-' + t.id.replace(/\W/g, '-')}, h('summary', {}, t.title || t.id),
+          t.hebrewOnly ? h('p', {class: 'plus-muted'}, 'Details in Hebrew:') : null,
+          h('ul', {class: 'v6-list', dir: t.hebrewOnly ? 'rtl' : null, lang: t.hebrewOnly ? 'he' : null}, arr(t.items).map(x => h('li', {}, x))),
+          t.note ? h('p', {class: 'plus-muted', dir: t.hebrewOnly ? 'rtl' : null}, t.note) : null,
+          h('p', {class: 'plus-muted v6-src'}, t.verified ? tr('checked ', 'נבדק ') + fmtDate(t.verified) : '', t.url ? [' ', h('a', {class: 'plus-link', href: t.url, target: '_blank', rel: 'noopener noreferrer'}, tr('source', 'למקור') + ' ↗')] : null));
+        if (focus && focus === t.id) { d.open = true; setTimeout(() => { try { d.scrollIntoView({block: 'start'}); } catch (_) {} }, 60); }
+        wrap.append(d);
+      });
+      wrap.append(h('div', {class: 'plus-row'}, btn(tr('What I\'m entitled to', 'מה מגיע לי'), () => showPage('matches'), 'plus-btn primary')));
+      return wrap;
+    };
     const heads = {
+      mygroup: {icon: 'users', title: ['Lone soldiers & hesder', 'בודדים והסדר']},
       professions: {icon: 'briefcase', title: ['Professions', 'מקצועות']}, courses: {icon: 'bulb', title: ['Courses & training', 'קורסים והכשרות']},
       degrees: {icon: 'cap', title: ['Degrees & institutions', 'תארים ומוסדות']}, prefwork: {icon: 'briefcase', title: ['Preferred work — where', 'עבודה מועדפת — איפה']},
       employers: {icon: 'briefcase', title: ['Employers', 'מעסיקים']}, mentoring: {icon: 'heart', title: ['Mentoring & guidance', 'ליווי ומנטורינג']},

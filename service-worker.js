@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v250-maagarim-v6";
+const CACHE = "tc-v251-lone-hesder"; // lone-hesder
 const APP_FILES = [
   "./",
   "./index.html",

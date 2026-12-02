@@ -59,17 +59,18 @@
       case 'q2': {
         if (d.notYet) {
           b.push('2.1');
-          if (d.stage === 'compulsory' || d.stage === 'national') b.push('2.1a');
+          if (d.stage === 'compulsory' || d.stage === 'national' || d.stage === 'shalat') b.push('2.1a'); // lone-hesder: SHAT asks the same date
           if (d.stage === 'keva') b.push('2.1b');
         } else if (d.keva) b.push('2.2');
         var N = monthsServed(d);
         if (N != null) b.push('2.3');
         if (!d.notYet && N != null && N < 12) b.push('2.4');
-        if (!d.notYet && !d.keva && N != null && N > 36) b.push('2.5');
+        if (!d.notYet && !d.keva && N != null && N > (d.hesder ? 56 : 36)) b.push('2.5'); // lone-hesder: the track runs 44 or 56 months
+        if (d.hesder) b.push('2.7'); // lone-hesder: active months in uniform
         if (!d.notYet && isFuture(d.discharge, p._today)) b.push('2.6');
         break;
       }
-      case 'q3': if (p.me && p.me.address === 'n' && (p.service && p.service.monthsServed || 0) > 22 && d.type) b.push('3.1'); break;
+      case 'q3': if (p.me && p.me.address === 'n' && !(p.service && p.service.track === 'hesder') && (p.service && p.service.monthsServed || 0) > 22 && d.type) b.push('3.1'); break; // lone-hesder: hesder is calculated as a soldier
       case 'q4': if (p.service && p.service.status === 'serving') b.push('4.1'); break;
       case 'q5': if (/^yes_/.test(d.status || '')) { b.push('5.1', '5.3'); if (d.status === 'yes_combat' && ['30-49', '50-99', '100plus'].indexOf(d.days) >= 0) b.push('5.2'); } break;
       case 'q6': {
@@ -114,7 +115,12 @@
       if (!d.notYet && d.discharge && monthsBetween(today, d.discharge) > 1) return 'V-DISCHARGE-FUTURE';
       // over 5 years between enlistment and discharge is almost always a typo (career service has its own chip)
       if (!d.notYet && !d.keva && d.enlist && d.discharge && monthsBetween(d.enlist, d.discharge) > 60) return 'V-LONG';
-      if (d.notYet && (d.stage === 'compulsory' || d.stage === 'national') && d.expectedDischarge) {
+      // lone-hesder: active months 1–36, and never more than the whole track
+      if (d.hesder && d.activeMonths != null && d.activeMonths !== '') {
+        if (!(d.activeMonths >= 1 && d.activeMonths <= 36)) return 'V-ACTIVE-RANGE';
+        var Nall = monthsServed(d); if (Nall != null && d.activeMonths > Nall) return 'V-ACTIVE-OVER';
+      }
+      if (d.notYet && (d.stage === 'compulsory' || d.stage === 'national' || d.stage === 'shalat') && d.expectedDischarge) {
         if (before(d.expectedDischarge, monthFloor(today))) return 'V-EXPECTED-PAST';
         if (monthsBetween(today, d.expectedDischarge) > 40) return 'V-EXPECTED-FAR';
         if (d.enlist && !after(d.expectedDischarge, d.enlist)) return 'V-ORDER';

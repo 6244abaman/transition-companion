@@ -1,0 +1,134 @@
+{
+ "patch": "lone-hesder-2026-12-02",
+ "catalog": "mentoring",
+ "target": "new/mentoring.json (records)",
+ "generated": "2026-12-02",
+ "rules": {
+  "he": "מפתח עם נקודה = נתיב בתוך הרשומה. מפתח שנגמר ב-_add = מוסיפים לרשימה בלי כפילויות. רשומות add הן רשומות חדשות שלמות. לא למחוק שום דבר.",
+  "en": "Dotted key = path inside the record. A key ending in _add appends to the list without duplicates. add records are complete new records. Never delete anything."
+ },
+ "add": [
+  {
+   "id": "mentor_wings_lone_olim",
+   "cat": "mentoring_org",
+   "title": {
+    "he": "כנפיים – ליווי עולים בודדים",
+    "en": "Wings – support for lone olim"
+   },
+   "desc": {
+    "he": "תוכנית של הסוכנות היהודית שמלווה חיילים בודדים עולים בשירות ואחריו. קו חינם 1-800-303040.",
+    "en": "A Jewish Agency programme supporting lone-soldier olim during and after service. Free line 1-800-303040."
+   },
+   "tags": {
+    "needs": [
+     "lonely",
+     "rights",
+     "direction"
+    ],
+    "goals": [
+     "unsure"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ],
+    "audience": [
+     "lone",
+     "oleh"
+    ]
+   },
+   "sources": [
+    {
+     "name": {
+      "he": "כנפיים (הסוכנות היהודית)",
+      "en": "Wings (Jewish Agency)"
+     },
+     "url": "https://www.wings.org.il/",
+     "verified": "2026-12-02"
+    }
+   ],
+   "verified": "2026-12-02",
+   "needsCheck": false,
+   "mode": "mixed",
+   "duration": null,
+   "cost": {
+    "value": 0,
+    "unit": "ILS"
+   },
+   "address": null,
+   "phone": "1-800-303040",
+   "url": "https://www.wings.org.il/",
+   "relatedIds": [
+    "ct_kenafayim"
+   ]
+  },
+  {
+   "id": "mentor_yated_lone",
+   "cat": "mentoring_program",
+   "title": {
+    "he": "יתד – עובד סוציאלי צמוד לבודדים",
+    "en": "Yated – a personal social worker for lone young adults"
+   },
+   "desc": {
+    "he": "תוכנית של משרד הרווחה לבודדים ילידי הארץ: חיבור לעובד סוציאלי ולתוכניות, כולל דירות מעבר. הרשמה: 118.",
+    "en": "A Welfare Ministry programme for Israeli-born lone young adults: a social worker and programmes, including transition flats. Register: 118."
+   },
+   "tags": {
+    "needs": [
+     "lonely",
+     "housing",
+     "mood"
+    ],
+    "goals": [
+     "own_place",
+     "unsure"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ],
+    "audience": [
+     "lone"
+    ]
+   },
+   "sources": [
+    {
+     "name": {
+      "he": "האגף לחיילים משוחררים ומילואים",
+      "en": "Division for Discharged Soldiers and Reservists"
+     },
+     "url": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/guide.aspx",
+     "verified": "2026-12-02"
+    },
+    {
+     "name": {
+      "he": "צה\"ל: דף החיילים הבודדים",
+      "en": "IDF: lone soldiers pages"
+     },
+     "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/",
+     "verified": "2026-11-30"
+    }
+   ],
+   "verified": "2026-12-02",
+   "needsCheck": false,
+   "mode": "in_person",
+   "duration": null,
+   "cost": {
+    "value": 0,
+    "unit": "ILS"
+   },
+   "address": null,
+   "phone": "118",
+   "url": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/guide.aspx",
+   "relatedIds": [
+    "ct_yated",
+    "lone_yated_apartments"
+   ]
+  }
+ ],
+ "update": []
+}

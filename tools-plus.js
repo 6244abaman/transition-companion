@@ -702,7 +702,12 @@
       // catalog v5 §ט.3: lines that are "no" for this person move to "More lines" at the end; emergency is never filtered or sorted
       const conStatus = c => (c.group === 'emergency' || !c.elig) ? 'fit' : ((EV({elig: c.elig}) || {}).status || 'check');
       const myNeeds = (() => { try { return (window.TCProfile.get().needs.selected) || []; } catch (_) { return []; } })();
-      const conScore = c => (c.needs || []).filter(n => myNeeds.includes(n)).length;
+      // lone-hesder: for lone soldiers, olim and hesder students their own lines come first, in the order the brief sets
+      const LH_ORDER = (() => { try { const pp = window.TCProfile.get(), dd = window.TCProfile.derived(), lone = !!pp.groups.lone, oleh = !!pp.groups.oleh, hes = pp.service.track === 'hesder', ds = dd.daysSinceDischarge;
+        return [].concat(lone ? ['ct_agaf_lone', 'ct_idf_lone_center'] : [], lone && oleh ? ['ct_nbn_lone', 'ct_kenafayim', 'ct_aliyah_ministry', 'ct_moia_students'] : [],
+          lone && !oleh ? ['ct_yated', 'ct_yated_army_society'] : [], lone && ds != null && ds >= 31 && ds <= 60 ? ['ct_mofet_grant_whatsapp'] : [], hes ? ['ct_hesder_association', 'ct_shaar_laatid'] : []); } catch (_) { return []; } })();
+      const lhRank = c => { const i = LH_ORDER.indexOf(c.id); return i < 0 ? 0 : 100 - i; };
+      const conScore = c => lhRank(c) * 10 + (c.needs || []).filter(n => myNeeds.includes(n)).length;
       const conRow = c => h('li', {},
         h('div', {}, h('strong', {}, c.name), c.note ? h('small', {}, c.note) : null, c.address ? h('small', {}, c.address + (c.city && c.address.indexOf(c.city) < 0 ? ', ' + c.city : '')) : null),
         h('div', {class: 'plus-row'},
@@ -747,7 +752,8 @@
        A fact without a source stays null and is never shown as known. */
     const L6 = o => o ? (typeof o === 'string' ? o : tr(o.en || o.he || '', o.he || o.en || '')) : '';
     let SCH_CACHE = null, SCH_LANG = '';
-    const SCH = () => {
+    const SCH = () => SCH_ALL().filter(x => { try { return !(window.TCBenefits && window.TCBenefits.hidden && window.TCBenefits.hidden(x)); } catch (_) { return true; } }); // lone-hesder
+    const SCH_ALL = () => {
       const lang = he() ? 'he' : 'en';
       if (SCH_CACHE && SCH_LANG === lang) return SCH_CACHE;
       const V = window.TC_V6_SCHOLARSHIPS;
@@ -761,7 +767,7 @@
         volunteerHours: x.volunteerHours, volunteerRequired: x.volunteerRequired, servicePeriod: x.servicePeriod || null,
         status: x.status || null, studyFields: x.studyFields || [], fieldsAny: x.fieldsAny === true,
         documents: Array.isArray(x.documents) ? x.documents.map(L6).filter(Boolean) : [], documentsNeedsCheck: x.documentsNeedsCheck === true,
-        howManyGranted: x.howManyGranted || null, residency: x.residency || null
+        howManyGranted: x.howManyGranted || null, residency: x.residency || null, audienceDetail: x.audienceDetail || null, eligNote: x.eligNote || null, needsCheck: x.needsCheck, duplicateOf: x.duplicateOf || null
       }));
       SCH_LANG = lang;
       return SCH_CACHE;
@@ -1395,6 +1401,12 @@
         checkLine ? h('p', { class: 'plus-muted bn-checkwhy' }, checkLine) : null,
         reason ? h('p', { class: 'bn-why' }, bnL(reason)) : null,
         h('p', { class: 'bn-desc' }, bnL(entry.desc)),
+        // lone-hesder: a line only for the person it is about (the hesder note, the lone note, the shlichut note)
+        ...(() => { try { const pp = window.TCProfile.get(), out = [], ids = t => String(t || '').replace(/\b([a-z]+(?:_[a-z0-9]+)+)\b/g, (m) => { const x = window.TCBenefits.byId(m); return x ? bnL(x.title) : m; });
+          if (entry.hesderNote && pp.service && pp.service.track === 'hesder') out.push(h('p', { class: 'bn-why v6-note' }, ids(bnL(entry.hesderNote))));
+          if (entry.loneNote && pp.groups && pp.groups.lone) out.push(h('p', { class: 'bn-why v6-note' }, bnL(entry.loneNote)));
+          const ad = entry.audienceDetail; if (ad && ad.note && pp.groups && pp.groups.lone && ((ad.loneTypesCheck || []).concat(ad.loneTypesExcluded || []).indexOf(pp.groups.loneType) >= 0)) out.push(h('p', { class: 'bn-why v6-note' }, bnL(ad.note)));
+          return out; } catch (_) { return []; } })(),
         entry.timing ? h('p', { class: 'plus-muted bn-when' }, '' + bnL(entry.timing)) : null,
         // v6: how much, by when, how to apply, documents, who handles it — only what the database has with a source
         (() => { try { return window.MomentumV6 ? window.MomentumV6.benefitFacts(entry, h, {go: id => { window.__v6Focus = id; showPage('matches'); }}) : null; } catch (_) { return null; } })(),
@@ -2867,6 +2879,7 @@
         ['apartment', 'home', tr('First apartment', 'דירה ראשונה'), tr('Contract, guarantees, moving in', 'חוזה, ערבויות, כניסה')],
         ['insurance', 'bookmark', tr('Insurance', 'ביטוחים'), tr('What you really need', 'מה באמת צריך')],
         ['costliving', 'home', tr('Cost of living', 'יוקר מחיה'), tr('Average rent by city, transport fares', 'שכר דירה ממוצע לפי עיר, מחירי תחבורה')],
+        ['mygroup', 'users', tr('Lone soldiers & hesder', 'בודדים והסדר'), tr('Who to contact and what to know', 'למי לפנות ומה חשוב לדעת')], // lone-hesder
         ['mentoring', 'heart', tr('Mentoring and volunteering', 'ליווי והתנדבות'), tr('Youth centres, mentors, places to give', 'מרכזי צעירים, מנטורים, מקומות לתת')],
         ['bigtrip', 'send', tr('The big trip', 'הטיול הגדול'), tr('Money, documents and health before you fly', 'כסף, מסמכים ובריאות לפני שטסים')]]]
     ];

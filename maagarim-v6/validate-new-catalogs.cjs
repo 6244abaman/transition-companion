@@ -12,7 +12,7 @@ const ALLOWED={
  physical:['low','medium','high'],
  region:['north','haifa','center','tel_aviv','jerusalem','south','judea_samaria','all'],
  cost:['free','small_selfpay','paid','deposit_ok'],
- audience:['combat','support','lone','oleh','haredi','minority','ethiopian','wounded','orphan','reservist','national_service','periphery','everyone'],
+ audience:['combat','support','lone','oleh','haredi','minority','ethiopian','wounded','orphan','reservist','national_service','periphery','everyone','hesder'],
 };
 const EXPECTED=['preferred_work','employers','degrees_institutions','degrees_programs','deadlines_calendar','cost_of_living','mentoring','volunteering','entrepreneurship','worker_rights','big_trip','military_recognition'];
 const DATE=/^\d{4}-\d{2}-\d{2}$/, ID=/^[a-z0-9_]+$/;

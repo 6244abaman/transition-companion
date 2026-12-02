@@ -32,14 +32,17 @@
         expectedDischarge: '', expectedPrecision: 'month',
         continuedKeva: false, kevaExitDate: '', kevaExitPlanned: false,
         monthsServed: null, monthsConfirmed: false, earlyReason: '',
-        type: '', certificate: '', certificateExpected: false
+        type: '', certificate: '', certificateExpected: false,
+        // lone-hesder: the hesder track (asked in q2), its active months in uniform, and where in the track the person is now
+        track: '', activeMonths: null, hesderPhase: ''
       },
       reserve: { status: '', daysSinceOct23: '', combat30in2026: '', lastRound: '' },
       now: { status: [], updatedAt: '', employmentService: '', preferredStart: '', preferredFullTime: '', taxForm101: '', studyYear: '' },
       education: { bagrut: '', psychometric: '', prior: '', psyMonth: '', degreeStatus: '', bagrutAvg: '', bagrutAvgBand: '', psyScore: '', psyBand: '' },
       home: { locality: '', localityCode: '', region: '', priorityArea: null, registered5of6: '', livesElsewhere: false, actualLocality: '', localitiesFileVersion: '' },
       living: { type: '', leaseOnName: '', sleepSafe: '' },
-      groups: { lone: false, oleh: false, tashmash: false, minority: false, ethiopian: false, haredi: false, wounded: false, orphan: false, none: false, undisclosed: false, woundedRecognized: '' },
+      groups: { lone: false, oleh: false, tashmash: false, minority: false, ethiopian: false, haredi: false, wounded: false, orphan: false, none: false, undisclosed: false, woundedRecognized: '',
+        loneType: '' }, // lone-hesder: on what basis lone status was recognised — sensitive like all of q10: on this device only, never sent to the AI
       needs: { selected: [], updatedAt: '' },
       goals: { selected: [], fields: [], studyField: '', studyStage: '', first: '', text: '', setAt: '' },
       sharing: { withAI: false, aiFields: [] }
@@ -75,6 +78,8 @@
     'living.leaseOnName': ['self', 'other', 'unknown'],
     'living.sleepSafe': ['yes', 'not_always'],
     'groups.woundedRecognized': ['yes', 'pending', 'no', 'undisclosed'],
+    'groups.loneType': ['abroad', 'shlichut', 'no_support', 'orphan_both', 'undisclosed'], // lone-hesder
+    'service.track': ['hesder'], 'service.hesderPhase': ['active', 'shalat_final'], // lone-hesder
     'goals.studyStage': ['accepted', 'applied', 'not_yet', 'later']
   };
   var ENUM_ARRAY = {
@@ -93,6 +98,7 @@
     if (ENUM[path]) { return v === '' || ENUM[path].indexOf(v) >= 0; }
     // self-reported grades (Dec 2026): a number in range, or empty — never anything else
     if (path === 'education.bagrutAvg') return v === '' || (typeof v === 'number' && isFinite(v) && v >= 0 && v <= 130 && Math.abs(Math.round(v * 10) - v * 10) < 1e-9);
+    if (path === 'service.activeMonths') return v === null || (typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 36); // lone-hesder
     if (path === 'education.psyScore') return v === '' || (typeof v === 'number' && Number.isInteger(v) && v >= 200 && v <= 800);
     return true; // free text / dates / numbers / booleans validated by callers
   }
@@ -236,7 +242,20 @@
     d.grantEligibleByLength = ((ms != null && ms >= 12) || p.service.earlyReason === 'medical') ? true : (ms != null ? false : null);
     d.mimadimExtended = (p.service.continuedKeva || s === 'keva_serving') && (d.kevaMonths != null && d.kevaMonths >= 12);
     var gender = (p.me.address === 'm' || p.me.address === 'f') ? p.me.address : (p.calc.genderForCalc || '');
-    d.estimate = (root.MomentumKB && root.MomentumKB.estimate) ? root.MomentumKB.estimate(p.service.type, ms, gender) : null;
+    // lone-hesder: groupsAll = the q10 groups + 'hesder' when the track is hesder (every elig.groups check reads this)
+    var hes = p.service.track === 'hesder';
+    d.groupsAll = Object.keys(p.groups || {}).filter(function (k) { return p.groups[k] === true; });
+    if (hes) d.groupsAll.push('hesder');
+    d.hesder = null;
+    if (hes) {
+      var am = (typeof p.service.activeMonths === 'number') ? p.service.activeMonths : null;
+      d.hesder = { activeMonths: am != null ? am : 17, assumed: am == null, shalatMonths: ms != null ? Math.max(0, ms - (am != null ? am : 17)) : null, phase: p.service.hesderPhase || '' };
+    }
+    // tax credit points count the whole track in hesder (23-month threshold), the money card only the active months
+    d.taxMonths = ms;
+    // lone-hesder: hesder estimates use the active months, as a soldier (no 3.1 branch); the yeshiva months add on top (not computed)
+    d.estimate = (root.MomentumKB && root.MomentumKB.estimate) ? root.MomentumKB.estimate(p.service.type, hes ? d.hesder.activeMonths : ms, hes ? 'm' : gender) : null;
+    d.daysSinceDischarge = (d.mode === "post" || d.mode === "keva") && d.baseDate ? daysBetween(firstOfMonth(d.baseDate), today) : null;
     d.reserveActive = ['30-49', '50-99', '100plus'].indexOf(p.reserve.daysSinceOct23) >= 0 ||
       (p.reserve.daysSinceOct23 === '14-29' && (d.monthsSinceDischarge == null || d.monthsSinceDischarge < 36));
     d.reserveJobProtection = /^yes/.test(p.reserve.status || '') && ['now', 'lt2m'].indexOf(p.reserve.lastRound) >= 0 && (p.now.status || []).some(function (x) { return /^work_/.test(x); });
@@ -266,6 +285,8 @@
     m.taxRefund = ['no', 'unknown'].indexOf(p.now.taxForm101) >= 0;
     m.employmentServiceStep = (p.now.status || []).indexOf('job_seeking') >= 0 && ['no', 'didnt_know'].indexOf(p.now.employmentService) >= 0;
     m.kevaUnemployment = p.service.continuedKeva || (p.service.status === 'keva_serving' && !!p.service.kevaExitDate);
+    // lone-hesder: preferred work in hesder is always "worth checking" (from when the two years count is not published)
+    m.hesderPreferredWork = p.service.track === 'hesder' ? null : false;
     m.hatzdaa = (cert && cert !== 'none' && d.monthsSinceDischarge != null && d.monthsSinceDischarge <= 36) || /^yes/.test(p.reserve.status || '');
     // A "no" is only real when the facts that decide it are known. Missing facts → null ("worth checking"),
     // so a half-filled profile never hides a benefit the person may well have.
@@ -287,6 +308,7 @@
     // employmentServiceStep is a "next step" hint, not an eligibility rule: true = fits (job-seeking, not yet registered);
     // otherwise unknown (null = "worth checking"), so nobody is told "not eligible" for unemployment benefit (catalog v5 §ב.2)
     m.employmentServiceStep = m.employmentServiceStep ? true : null; m.kevaUnemployment = !!m.kevaUnemployment;
+    m.hesderPreferredWork = p.service.track === 'hesder' ? null : false; // lone-hesder
     return m;
   }
   function todayISO() { try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; } }
