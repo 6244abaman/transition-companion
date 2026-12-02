@@ -838,3 +838,5 @@ html[data-theme="dark"] .v6-prof-row { background: var(--card, #1b2420); border-
 /* bug #20: with big text the family bar wraps to a second line instead of hiding the last screen */
 .plus-family { flex-wrap:wrap; overflow-x:visible; row-gap:8px; }
 .plus-family-b { max-width:100%;white-space:normal;text-align:center;min-height:44px; }
+/* scan (2 Dec 2026): phone numbers in the degree cards are real tap targets */
+.v6-tel { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }

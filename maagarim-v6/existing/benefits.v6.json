@@ -13752,7 +13752,7 @@
     ]
    },
    "reason": {
-    "he": "אם אתה עוד לא בטוח מה הכיוון",
+    "he": "למי שעוד לא בטוח מה הכיוון",
     "en": "If you are not sure of your direction yet"
    },
    "fieldsAny": true,
@@ -15144,7 +15144,7 @@
     "en": "Mandatory pension from your first job"
    },
    "desc": {
-    "he": "כל עובד מגיל 21 ועובדת מגיל 20 זכאים להפרשות לפנסיה: 18.5% מהשכר — 6% מהעובד, 6.5% מהמעסיק לתגמולים ו-6% לפיצויים. מי שלא היה מבוטח בפנסיה לפני — זכאי אחרי 6 חודשי עבודה; מי שכבר היה מבוטח — מהיום הראשון. אתה בוחר את סוג הביטוח ואת הקרן; אי אפשר לוותר על הפנסיה.",
+    "he": "כל עובד מגיל 21 ועובדת מגיל 20 זכאים להפרשות לפנסיה: 18.5% מהשכר — 6% מהעובד, 6.5% מהמעסיק לתגמולים ו-6% לפיצויים. מי שלא היה מבוטח בפנסיה לפני — זכאי אחרי 6 חודשי עבודה; מי שכבר היה מבוטח — מהיום הראשון. בוחרים את סוג הביטוח ואת הקרן; אי אפשר לוותר על הפנסיה.",
     "en": "Every employee from 21 (men) / 20 (women) is entitled to pension contributions: 18.5% of salary — 6% from you, 6.5% employer savings and 6% severance. Not insured before — entitled after 6 months on the job; already insured — from day one. You choose the type and the fund; you cannot waive it."
    },
    "source": {

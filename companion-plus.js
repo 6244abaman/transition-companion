@@ -2921,7 +2921,7 @@
      text on screen is adapted ("אם את לומדת", "לוחמת"); masculine drops the slash forms ("לוחם");
      "doesn't matter" leaves everything as written. What people type (fields) and the chat are not
      touched — the AI gets its own instruction. Idempotent: adapted text is never adapted again. */
-  const GENDER_VERB_F = {'מחפש': 'מחפשת', 'לומד': 'לומדת', 'חושב': 'חושבת', 'גר': 'גרה', 'שוקל': 'שוקלת', 'עובד': 'עובדת', 'צריך': 'צריכה', 'יודע': 'יודעת', 'מתכנן': 'מתכננת', 'זכאי': 'זכאית', 'משוחרר': 'משוחררת', 'מוכן': 'מוכנה', 'בטוח': 'בטוחה', 'יכול': 'יכולה', 'מעוניין': 'מעוניינת', 'רשום': 'רשומה', 'מגיש': 'מגישה', 'מתחיל': 'מתחילה', 'נמצא': 'נמצאת', 'הולך': 'הולכת', 'מרגיש': 'מרגישה', 'עייף': 'עייפה', 'בודד': 'בודדה', 'מוכר': 'מוכרת', 'משרת': 'משרתת', 'מכיר': 'מכירה', 'שומע': 'שומעת', 'רואה': 'רואה', 'רוצה': 'רוצה', 'נוטה': 'נוטה', 'גאה': 'גאה', 'מסוגל': 'מסוגלת', 'לבד': 'לבד', 'חייל': 'חיילת', 'לוחם': 'לוחמת', 'סטודנט': 'סטודנטית', 'עצמאי': 'עצמאית', 'שכיר': 'שכירה', 'נשוי': 'נשואה', 'חוסך': 'חוסכת', 'בודק': 'בודקת', 'מתלבט': 'מתלבטת', 'מכוון': 'מכוונת', 'מעדיף': 'מעדיפה', 'מקבל': 'מקבלת', 'מסיים': 'מסיימת'};
+  const GENDER_VERB_F = {'מחפש': 'מחפשת', 'לומד': 'לומדת', 'חושב': 'חושבת', 'גר': 'גרה', 'שוקל': 'שוקלת', 'עובד': 'עובדת', 'צריך': 'צריכה', 'יודע': 'יודעת', 'מתכנן': 'מתכננת', 'זכאי': 'זכאית', 'משוחרר': 'משוחררת', 'מוכן': 'מוכנה', 'בטוח': 'בטוחה', 'יכול': 'יכולה', 'מעוניין': 'מעוניינת', 'רשום': 'רשומה', 'מגיש': 'מגישה', 'מתחיל': 'מתחילה', 'נמצא': 'נמצאת', 'הולך': 'הולכת', 'מרגיש': 'מרגישה', 'עייף': 'עייפה', 'בודד': 'בודדה', 'מוכר': 'מוכרת', 'משרת': 'משרתת', 'מכיר': 'מכירה', 'שומע': 'שומעת', 'רואה': 'רואה', 'רוצה': 'רוצה', 'נוטה': 'נוטה', 'גאה': 'גאה', 'מסוגל': 'מסוגלת', 'לבד': 'לבד', 'חייל': 'חיילת', 'לוחם': 'לוחמת', 'סטודנט': 'סטודנטית', 'עצמאי': 'עצמאית', 'שכיר': 'שכירה', 'נשוי': 'נשואה', 'חוסך': 'חוסכת', 'בודק': 'בודקת', 'מתלבט': 'מתלבטת', 'מכוון': 'מכוונת', 'בוחר': 'בוחרת', 'מחליט': 'מחליטה', 'מסתדר': 'מסתדרת', 'מתכונן': 'מתכוננת', 'מוכנה': 'מוכנה', 'מעדיף': 'מעדיפה', 'מקבל': 'מקבלת', 'מסיים': 'מסיימת'};
   const GENDER_FUT_F = {'תוכל': 'תוכלי', 'תרצה': 'תרצי', 'תקבל': 'תקבלי', 'תצטרך': 'תצטרכי', 'תלמד': 'תלמדי', 'תעבוד': 'תעבדי', 'תתכונן': 'תתכונני', 'תבחר': 'תבחרי', 'תמצא': 'תמצאי', 'תגיש': 'תגישי', 'תבדוק': 'תבדקי', 'תחסוך': 'תחסכי', 'תתחיל': 'תתחילי', 'תממן': 'תממני', 'תשמור': 'תשמרי', 'תספר': 'תספרי', 'תחשוב': 'תחשבי', 'תגיע': 'תגיעי'};
   const GENDER_PHRASE_F = [['אם זה אתה', 'אם זו את'], ['זה אתה', 'זו את'], ['היית מוכר', 'היית מוכרת'], ['כחייל בודד', 'כחיילת בודדה'], ['הייתי חייל בודד', 'הייתי חיילת בודדה'], ['לא יודע', 'לא יודעת'], ['לא בטוח', 'לא בטוחה'], ['לא מתכנן', 'לא מתכננת'], ['די בטוח', 'די בטוחה'], ['ממש בטוח', 'ממש בטוחה'], ['עוד בודק', 'עוד בודקת'], ['פשוט עייף', 'פשוט עייפה'], ['כבר עובד', 'כבר עובדת'], ['מוכן לגור', 'מוכנה לגור']];
   const FINAL_TO_MID = {'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ'};
@@ -2929,9 +2929,17 @@
   const reSlash = new RegExp('([' + HEB + '"׳״\']+)/(ת|ה|ית|י|ות)(?![' + HEB + '])', 'g');
   // bug #7: one optional word between the pronoun and the verb ("אתה כבר עובד", "אני עדיין לומד")
   const rePair = new RegExp('(^|[^' + HEB + '])(ו|ש|כש|וש)?(אתה|אני) (?:(כבר|לא|עדיין|גם|עוד) )?([' + HEB + ']+)', 'g');
+  // gender not chosen: the common slash forms read as neutral Hebrew instead (bug report, 2 Dec 2026)
+  const GENDER_NEUTRAL = [['כי את/ה סטודנט/ית ומשרת/ת במילואים', 'בגלל הלימודים והמילואים'], ['כי את/ה לומד/ת הנדסאים ומשרת/ת במילואים', 'בגלל לימודי ההנדסאים והמילואים'],
+    ['סטודנט/ית במילואים שעוד לא ביקש/ה', 'סטודנטים במילואים שעוד לא ביקשו'], ['אם את/ה משרת/ת מילואים', 'למי שמשרת במילואים'], ['את/ה משרת/ת במילואים', 'יש שירות מילואים'],
+    ['כבר לומד/ת ומשרת/ת', 'כבר בלימודים ובמילואים'], ['אני מרגיש/ה תקוע/ה', 'יש תחושה של תקיעות'], ['את/ה כאן', 'כאן עכשיו'], ['תושב/ת', 'תושב'], ['סטודנט/ית', 'סטודנט'], ['אני לא מרגיש/ה בסדר', 'לא טוב לי עכשיו'], ['מרגיש/ה טוב, אני מסתדר/ת', 'הכול טוב, מסתדרים'], ['עדיין לא יודע/ת', 'עדיין לא ידוע לי'], ['עוד לא יודע/ת', 'עוד לא ידוע לי'],
+    ['לא יודע/ת', 'לא ידוע לי'], ['לא בטוח/ה', 'לא בטוח לי'], ['ספר/י לי', 'אפשר לספר לי'], ['ספר/י על', 'אפשר לספר על'], ['לתושב/ת', 'לתושבי ישראל'], ['תומך/ת לחימה', 'תומך לחימה'],
+    ['לוחם/ת', 'שירות קרבי'], ['חייל/ת בודד/ה', 'חייל בודד'], ['משרת/ת מילואים', 'שירות מילואים']];
+  const GENDER_NEUTRAL_START = [['סטודנט/ית', 'לימודים (סטודנט)'], ['עובד/ת ', 'עבודה '], ['מחפש/ת ', 'חיפוש '], ['לא עובד/ת כרגע', 'לא בעבודה כרגע']]; // labels only: at the start of a line
   function genderText(t, g) {
     if (!t || !/[֐-׿]/.test(t)) return t;
     let s = t;
+    if (g === 'n') { if (s.indexOf('/') < 0) return s; GENDER_NEUTRAL_START.forEach(([a, b]) => { if (s.trim().indexOf(a) === 0) s = s.replace(a, b); }); GENDER_NEUTRAL.forEach(([a, b]) => { if (s.indexOf(a) >= 0) s = s.split(a).join(b); }); return s; }
     // slash forms: "לוחם/ת" → לוחמת (f) / לוחם (m); "את/ה" → את / אתה
     s = s.replace(/את\/ה(?![֐-׿])/g, g === 'f' ? 'את' : 'אתה');
     s = s.replace(reSlash, (m, w, suf) => {
@@ -2951,7 +2959,7 @@
   const genderNow = () => { try { const a = window.TCProfile && window.TCProfile.get().me.address; if (a === 'f' || a === 'm') return a; if (a === 'n') return 'n'; } catch (_) {} return P.gender === 'f' || P.gender === 'm' ? P.gender : 'n'; };
   const GENDER_SKIP = 'input, textarea, [contenteditable], script, style, #chat, #composer, .cv-paper, .cv-preview, [data-no-gender]';
   function genderizeTree(root) {
-    const g = genderNow(); if (g === 'n' || !root) return;
+    const g = genderNow(); if (!root) return;
     const walk = node => {
       if (node.nodeType === 3) { const v = node.nodeValue, nv = genderText(v, g); if (nv !== v) node.nodeValue = nv; return; }
       if (node.nodeType !== 1 || (node.matches && node.matches(GENDER_SKIP))) return;
@@ -2965,7 +2973,6 @@
     let queued = new Set(), timer = 0;
     const flush = () => { timer = 0; const list = [...queued]; queued.clear(); list.forEach(n => { if (n.isConnected) genderizeTree(n); }); };
     const mo = new MutationObserver(muts => {
-      if (genderNow() === 'n') return;
       muts.forEach(m => {
         if (m.type === 'characterData') { const el = m.target.parentElement; if (el && !el.closest(GENDER_SKIP)) queued.add(m.target); }
         else m.addedNodes.forEach(n => { const el = n.nodeType === 1 ? n : n.parentElement; if (el && !el.closest(GENDER_SKIP)) queued.add(n); });
@@ -3032,7 +3039,7 @@
     try { const T = factory(TOOL_CTX); Object.assign(PAGES, T.pages || {}); Object.assign(PAGE_HEAD, T.heads || {}); if (factory === window.MomentumTools && T && typeof T.aiScholarships === 'function') toolsAPI = T; }
     catch (e) { console.warn('tools', e); }
   });
-  window.MomentumPlus = {toast, promptContext, showPage, goHome, goChat, prefs: () => ({...P}), renderHome, armTour, startTour: () => { try { Guide.startFull(); } catch (_) {} } /* the sign-up's last screen starts the site tour (owner, 2 Dec 2026) */, signupTourPending: () => !P.signupTourDone, tourBusy: () => { try { return Guide.isActive() || wizardJustFinished; } catch (_) { return false; } }};
+  window.MomentumPlus = {pageIds: () => Object.keys(PAGES), toast, promptContext, showPage, goHome, goChat, prefs: () => ({...P}), renderHome, armTour, startTour: () => { try { Guide.startFull(); } catch (_) {} } /* the sign-up's last screen starts the site tour (owner, 2 Dec 2026) */, signupTourPending: () => !P.signupTourDone, tourBusy: () => { try { return Guide.isActive() || wizardJustFinished; } catch (_) { return false; } }};
   new MutationObserver(paintAll).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   new MutationObserver(() => { if (!hub.hidden) { hidePage(); if (performance.now() - lastHomeRender > 120) renderHome(); setNav('home'); } }).observe(hub, {attributes: true, attributeFilter: ['hidden']});
   if ($('chat')) new MutationObserver(() => { if (!$('chat').hidden) { setNav('chat'); decorateTurns(); paintChatHead(); paintSavePill(); paintTools(); } }).observe($('chat'), {attributes: true, attributeFilter: ['hidden']});
