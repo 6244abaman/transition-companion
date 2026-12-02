@@ -15,7 +15,7 @@
 
   // ---- storage shim (works in the browser and in Node tests) ----
   var mem = {};
-  function LS() { try { return root && root.TCStore ? root.TCStore.ls : (root && root.localStorage ? root.localStorage : null); } catch (e) { return null; } }
+  function LS() { try { return root && root.localStorage ? root.localStorage : null; } catch (e) { return null; } }
   var storageWarned = false;
   function readRaw() { var ls = LS(); try { return ls ? ls.getItem(KEY) : (KEY in mem ? mem[KEY] : null); } catch (e) { return KEY in mem ? mem[KEY] : null; } }
   function writeRaw(s) { var ls = LS(); try { if (ls) ls.setItem(KEY, s); else mem[KEY] = s; } catch (e) { mem[KEY] = s; if (!storageWarned) { storageWarned = true; emitStorageError(); } } }
@@ -194,9 +194,8 @@
     P.periphery = p.home.priorityArea === true;
     P.pressing = pressingFrom(p);
     if (p.onboarding.status && p.onboarding.status !== 'not_started') P.onboarded = true;
-    // the Home copy of these fields is a view of this profile now (one store): keep the open page's copy current, write nothing
-    if (legacyP) { Object.keys(P).forEach(function (k) { if (['name', 'gender', 'notDischarged', 'dischargeMonth', 'dischargeDate', 'service', 'monthsServed', 'lone', 'minority', 'reservist', 'periphery', 'pressing', 'onboarded'].indexOf(k) >= 0) legacyP[k] = P[k]; }); }
-    else if (!(root && root.TCStore)) { try { var ls = LS(); if (ls) ls.setItem('momentum-companion-plus-v1', JSON.stringify(P)); else mem['momentum-companion-plus-v1'] = JSON.stringify(P); } catch (e) {} }
+    if (legacyP) { Object.keys(P).forEach(function (k) { legacyP[k] = P[k]; }); if (typeof legacyStore === 'function') { try { legacyStore(); } catch (e) {} } }
+    else { try { var ls = LS(); if (ls) ls.setItem('momentum-companion-plus-v1', JSON.stringify(P)); else mem['momentum-companion-plus-v1'] = JSON.stringify(P); } catch (e) {} }
     // tc-benefits-preparation-v1
     try {
       var prep = lsJSON('tc-benefits-preparation-v1') || { profile: {} }; prep.profile = prep.profile || {};
@@ -205,15 +204,6 @@
       var ls2 = LS(); if (ls2) ls2.setItem('tc-benefits-preparation-v1', JSON.stringify(prep)); else mem['tc-benefits-preparation-v1'] = JSON.stringify(prep);
     } catch (e) {}
   }
-  // the one store (declutter brief §4): a change to the profile made through another view (the money calculator,
-  // another tab) is picked up here at once, so every screen shows the same figures
-  try {
-    if (root && root.TCStore && root.TCStore.subscribe) root.TCStore.subscribe('profile', function () {
-      var raw = readRaw(), next = null; try { next = raw ? Object.assign(fresh(), JSON.parse(raw)) : null; } catch (e) { next = null; }
-      if (!next || !cache || JSON.stringify(next) === JSON.stringify(cache)) return;   // our own write: keep the same object
-      cache = next; emit(); try { syncLegacy(); } catch (e) {}
-    });
-  } catch (e) {}
   function pressingFrom(p) {
     var g = p.goals.first, mg = { study: 'studies', job: 'work', fast_money: 'work', money_order: 'money', rest: 'feelings' };
     if (g && mg[g]) return mg[g]; if (g) return 'unsure';

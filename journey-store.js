@@ -133,7 +133,7 @@
     return result;
   }
   function storage() {
-    try { return root.TCStore ? root.TCStore.ls : (root.localStorage || null); }
+    try { return root.localStorage || null; }
     catch (_) { return null; }
   }
   function getRaw(key) {

@@ -9,7 +9,7 @@
   var KEY = 'tc-path-v1';
   var LIMIT = 20;
 
-  function ls() { try { return root.TCStore ? root.TCStore.ls : (root.localStorage || null); } catch (_) { return null; } }
+  function ls() { try { return root.localStorage || null; } catch (_) { return null; } }
   function nowISO() { return new Date().toISOString(); }
   function uid() {
     if (root.crypto && root.crypto.randomUUID) return root.crypto.randomUUID();

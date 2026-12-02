@@ -410,14 +410,10 @@
         load(cfg.file).then(doc => {
           const recs = cfg.records ? cfg.records(doc) : doc.records;
           const cats = cfg.cats ? Object.keys(cfg.cats).filter(c => recs.some(r => r.cat === c)) : [];
-          // the filters are remembered for each list (declutter brief P13); a link from another database still shows everything
-          const FK = 'cat:' + (cfg.id || cfg.file || 'list');
-          const saved = (P.uiFilters && P.uiFilters[FK]) || {};
-          let cat = cats.indexOf(saved.cat) >= 0 ? saved.cat : '', q = typeof saved.q === 'string' ? saved.q : '', fitF = W.__xFocus ? null : (['fit', 'check', 'all'].indexOf(saved.fitF) >= 0 ? saved.fitF : null);
-          const remember = () => { try { P.uiFilters = Object.assign({}, P.uiFilters || {}, {[FK]: {cat, q: q.slice(0, 60), fitF}}); store(); } catch (_) {} };
-          const search = h('input', {type: 'search', placeholder: tr('Search…', 'חיפוש…'), 'aria-label': tr('Search', 'חיפוש'), value: q});
+          let cat = '', q = '', fitF = null;
+          const search = h('input', {type: 'search', placeholder: tr('Search…', 'חיפוש…'), 'aria-label': tr('Search', 'חיפוש')});
           const chips = h('div', {class: 'plus-row v6-filter'});
-          const fitRow = h('div', {class: 'plus-row v6-filter v6-fit-filter', role: 'group', 'aria-label': tr('Benefits that fit me', 'הטבות שמתאימות לי')});
+          const fitRow = h('div', {class: 'plus-row v6-filter v6-fit-filter', role: 'group', 'aria-label': tr('What fits me', 'מה מתאים לי')});
           const list = h('div');
           const paint = () => {
             // fits you · worth checking · everything — "fits you" first when something fits (owner: "show me only what fits")
@@ -426,15 +422,15 @@
             const sts = inCat.map(r => rate(r).st).filter(x => x !== 'hidden'), nFit = sts.filter(x => x === 'fit').length, nCheck = sts.filter(x => x === 'check').length;
             // a link from another database to one record here shows everything, so that record is on screen
             if (fitF == null) fitF = (W.__xFocus && recs.some(r => r.id === W.__xFocus)) ? 'all' : nFit ? 'fit' : 'all';
-            const fchip = (v, label, n) => h('button', {type: 'button', class: 'plus-chip' + (fitF === v ? ' on' : ''), 'aria-pressed': String(fitF === v), onclick: () => { fitF = v; remember(); paint(); }}, label + ' · ' + n);
+            const fchip = (v, label, n) => h('button', {type: 'button', class: 'plus-chip' + (fitF === v ? ' on' : ''), 'aria-pressed': String(fitF === v), onclick: () => { fitF = v; paint(); }}, label + ' · ' + n);
             fitRow.replaceChildren(fchip('fit', tr('Fits you', 'מתאים לך'), nFit), fchip('check', tr('Worth checking', 'כדאי לבדוק'), nCheck), fchip('all', tr('Everything', 'הכול'), sts.length));
-            chips.replaceChildren(...(cats.length > 1 ? [''].concat(cats).map(c => h('button', {type: 'button', class: 'plus-chip' + (cat === c ? ' on' : ''), 'aria-pressed': String(cat === c), onclick: () => { cat = c; remember(); paint(); }},
+            chips.replaceChildren(...(cats.length > 1 ? [''].concat(cats).map(c => h('button', {type: 'button', class: 'plus-chip' + (cat === c ? ' on' : ''), 'aria-pressed': String(cat === c), onclick: () => { cat = c; paint(); }},
               c ? cfg.cats[c] : tr('All', 'הכול'))) : []));
             const qq = q.trim().toLowerCase();
             const shown = recs.filter(r => (!cat || r.cat === cat) && (!qq || JSON.stringify([r.title, r.desc, r.city, r.activityType]).toLowerCase().indexOf(qq) >= 0));
             list.replaceChildren(catalogList(shown, Object.assign({}, cfg, {only: fitF})));
           };
-          search.addEventListener('input', () => { q = search.value; remember(); paint(); });
+          search.addEventListener('input', () => { q = search.value; paint(); });
           body.replaceChildren(...(cfg.top ? [cfg.top(doc)] : []), h('div', {class: 'plus-search'}, search), fitRow, chips, list,
             doc.summary && doc.summary.missingSources ? note(L(doc.summary.missingSources)) : null);
           paint();
@@ -732,7 +728,7 @@
             rules.length ? catalogList(rules, {}) : null,
             section(tr('Sectors that count', 'ענפים שנחשבים'), catalogList(sectors, {cap: 30})),
             h('h2', {class: 'v6-h'}, tr('Approved places', 'מקומות מאושרים') + ' · ' + D.places.length), h('div', {class: 'plus-search'}, search), chips, list,
-            h('div', {class: 'plus-row'}, btn(tr('Employers', 'מעסיקים'), () => showPage('employers'), 'plus-link'), btn(tr('Benefits that fit me', 'הטבות שמתאימות לי'), () => showPage('matches'), 'plus-link')),
+            h('div', {class: 'plus-row'}, btn(tr('Employers', 'מעסיקים'), () => showPage('employers'), 'plus-link'), btn(tr('What fits me', 'מה מתאים לי'), () => showPage('matches'), 'plus-link')),
             srcLine(D.placeSources));
           paint();
         }).catch(() => body.replaceChildren(failed(go)));
@@ -971,7 +967,7 @@
         if (focus && focus === t.id) { d.open = true; setTimeout(() => { try { d.scrollIntoView({block: 'start'}); } catch (_) {} }, 60); }
         wrap.append(d);
       });
-      wrap.append(h('div', {class: 'plus-row'}, btn(tr('What I\'m entitled to', 'מגיע לי'), () => showPage('matches'), 'plus-btn primary')));
+      wrap.append(h('div', {class: 'plus-row'}, btn(tr('What I\'m entitled to', 'מה מגיע לי'), () => showPage('matches'), 'plus-btn primary')));
       return wrap;
     };
     const heads = {

@@ -1,7 +1,7 @@
 /* cv-builder.js — "Build my CV" (27 Nov 2026).
    Guided, private CV builder for discharged soldiers: 3 steps, live preview, military→civilian wording,
    optional AI polish (same consent gate as the chat, never invents numbers), clean ATS-friendly text PDF
-   generated on the device (pdf-maker.js) and saved to My plan. */
+   generated on the device (pdf-maker.js) and saved to My Journey. */
 (function () {
   'use strict';
   window.MomentumCV = function (ctx) {
@@ -25,17 +25,7 @@
         if (bag) c.education = bag;
       }
     };
-    const cv = () => { if (!P.cv || typeof P.cv !== 'object') P.cv = blank(); const b = blank(); for (const k in b) if (P.cv[k] === undefined) P.cv[k] = b[k]; if (!Array.isArray(P.cv.bullets)) P.cv.bullets = []; if (!P.cv._profileFilled) { fromProfile(P.cv); P.cv._profileFilled = true; } live(P.cv); return P.cv; };
-    // the CV shows the name, phone, e-mail and town from "My details" live, as long as the person did not type their own here (declutter brief P3)
-    function live(c) {
-      try {
-        const p = window.TCProfile ? window.TCProfile.get() : null, me = (p && p.me) || {};
-        const town = p && p.home ? (p.home.livesElsewhere && p.home.actualLocality ? p.home.actualLocality : p.home.locality) : '';
-        const cur = {first: String((P && P.name) || me.name || '').trim().slice(0, 30), phone: String(me.phone || ''), email: String(me.email || ''), city: town ? ((!he() && window.TC_LOCALITY_EN) ? window.TC_LOCALITY_EN(town) : town) : ''};
-        if (!c._auto || typeof c._auto !== 'object') { c._auto = {}; Object.keys(cur).forEach(k => { if (c[k] && c[k] === cur[k]) c._auto[k] = c[k]; }); }
-        Object.keys(cur).forEach(k => { if (cur[k] && (!c[k] || c[k] === c._auto[k])) { c[k] = cur[k]; c._auto[k] = cur[k]; } });
-      } catch (_) {}
-    }
+    const cv = () => { if (!P.cv || typeof P.cv !== 'object') P.cv = blank(); const b = blank(); for (const k in b) if (P.cv[k] === undefined) P.cv[k] = b[k]; if (!Array.isArray(P.cv.bullets)) P.cv.bullets = []; if (!P.cv._profileFilled) { fromProfile(P.cv); P.cv._profileFilled = true; } return P.cv; };
     let step = 0;
 
     /* ---------- military → civilian wording (local, no network) ---------- */
@@ -403,17 +393,17 @@
           P.infoOnly ? null : aiBtn(tr('Write it better with AI', 'ה-AI ינסח לי יותר טוב'), 'service', 'plus-btn cv-ai-btn')),
         aiPanel(), suggestionCard(), warn, milBox,
         (() => { const M = window.MomentumProfile; const rdp = b => { try { return (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available()) ? (window.MomentumMil.redact(String(b || '')).text || b) : b; } catch (_) { return b; } }; const sug = M ? M.cvBullets().map(b => pro(civilian(rdp(b)))).filter(b => b && !c.bullets.includes(b)) : [];
-          let rated = 0; try { const a = JSON.parse((window.TCStore ? window.TCStore.ls : localStorage).getItem('momentum-business-skills-v1') || 'null'); rated = a && a.answers ? Object.keys(a.answers).length : 0; } catch (_) {}
+          let rated = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); rated = a && a.answers ? Object.keys(a.answers).length : 0; } catch (_) {}
           const link = rated ? null : h('a', {class: 'cv-from-profile cv-skills-link', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, h('b', {}, tr('Not sure what to write?', 'לא בטוח/ה מה לכתוב?')), h('small', {}, tr('The 5-minute strengths check turns your service into ready CV lines', 'שאלון החוזקות (5 דקות) הופך את השירות לשורות מוכנות לקורות חיים')));
           if (!sug.length) return link;
-          return sug.length ? h('div', {class: 'cv-from-profile'}, h('small', {}, tr('From your strengths profile, your highest-rated activities (tap to add):', 'מ"החוזקות שלי", הפעילויות שדירגת הכי גבוה (לחיצה מוסיפה):')),
+          return sug.length ? h('div', {class: 'cv-from-profile'}, h('small', {}, tr('From your strengths profile, your highest-rated activities (tap to add):', 'מפרופיל החוזקות, הפעילויות שדירגת הכי גבוה (לחיצה מוסיפה):')),
             ...sug.map(b => btn('+ ' + b, () => { c.bullets.push(b); store(); paint(); }, 'cv-sug'))) : null; })(),
         h('strong', {class: 'cv-sub'}, tr('Lines in your CV (edit every line)', 'השורות בקורות החיים (אפשר לערוך כל שורה)')), bulletsBox,
         h('p', {class: 'plus-muted'}, tr('Tip: "I led a team of 12" beats "we were a platoon". Never add numbers that are not true.', 'טיפ: "הובלתי צוות של 12" עדיף על "היינו מחלקה". לא מוסיפים מספרים שלא נכונים.'))];
     }
     function stepMore() {
       const c = cv();
-      // pre-fill skills from My plan (confirmed skills + manual skills) the first time
+      // pre-fill skills from My Journey (confirmed skills + manual skills) the first time
       if (!c.skills) {
         try {
           const J = Journey() && Journey().read();
@@ -465,7 +455,7 @@
             : btn(tr('Next', 'הבא'), () => { step++; root.dataset.toTop = '1'; paint(); const pg = document.getElementById('plusPage'); if (pg) pg.scrollTo({top: 0}); }, 'plus-btn primary plus-wiz-next')),
         h('details', {class: 'cv-preview-wrap', open: true}, h('summary', {}, tr('Live preview', 'תצוגה מקדימה חיה')), previewBox),
         isLast ? (doneBox = h('div', {'aria-live': 'polite'})) : null,
-        isLast ? h('div', {class: 'plus-row'}, btn(tr('Save to My plan', 'לשמור במסע שלי'), saveJourney, 'plus-btn cv-save-j'), btn(tr('Start over', 'להתחיל מחדש'), () => { if (confirm(tr('Clear this CV?', 'למחוק את קורות החיים האלה?'))) { P.cv = blank(); store(); step = 0; paint(); } }, 'plus-link')) : null,
+        isLast ? h('div', {class: 'plus-row'}, btn(tr('Save to My Journey', 'לשמור במסע שלי'), saveJourney, 'plus-btn cv-save-j'), btn(tr('Start over', 'להתחיל מחדש'), () => { if (confirm(tr('Clear this CV?', 'למחוק את קורות החיים האלה?'))) { P.cv = blank(); store(); step = 0; paint(); } }, 'plus-link')) : null,
         h('p', {class: 'plus-muted'}, tr('Nothing leaves your phone unless you press an AI button and approve. The PDF has no logo or watermark.', 'שום דבר לא יוצא מהטלפון אלא אם לחצת על כפתור AI ואישרת. ב-PDF אין לוגו או סימן מים.')));
     }
     async function download() {
@@ -486,7 +476,7 @@
         const title = (c.lang === 'he' ? 'קורות חיים, ' : 'CV, ') + ([c.first, c.last].filter(Boolean).join(' ') || (c.headline || ''));
         const existing = (J.read().cvs || []).find(x => x.title === title);
         J.upsert('cvs', {...(existing || {}), title, targetRole: c.headline, language: c.lang, summary: c.summary, bullets: c.bullets.filter(Boolean), status: 'ready'});
-        if (quiet !== true) { toast(tr('Saved to My plan ✓', 'נשמר במסע שלך ✓')); try { const b = document.querySelector('.cv-save-j'); if (b) { b.textContent = tr('Saved in My plan ✓', 'נשמר במסע שלי ✓'); b.classList.add('is-saved'); } } catch (_) {} }
+        if (quiet !== true) { toast(tr('Saved to My Journey ✓', 'נשמר במסע שלך ✓')); try { const b = document.querySelector('.cv-save-j'); if (b) { b.textContent = tr('Saved in My Journey ✓', 'נשמר במסע שלי ✓'); b.classList.add('is-saved'); } } catch (_) {} }
       } catch (e) { if (quiet !== true) toast(e.message); }
     }
     function cvPage() { root = h('div', {class: 'cv-builder'}); paint(); return root; }
