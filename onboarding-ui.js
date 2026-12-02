@@ -202,6 +202,8 @@ window.MomentumOnboarding = function (ctx) {
       h('div', { class: 'ob-cta' },
         startBtn,
         btn(c.later, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'later'); } catch (e) {} Prof.patch({ 'onboarding.status': 'later' }); try { ctx.P.onboarded = true; ctx.store(); } catch (e) {} goHome(); }, 'plus-btn ob-secondary')),
+      // "Later" says what happens (brief P1-3)
+      c.laterNote ? h('p', { class: 'ob-small ob-later-note' }, c.laterNote) : null,
       // switched phones? bring everything back instead of filling it in again
       window.TCVault ? h('p', { class: 'ob-small ob-restore' }, btn(U('restore'), function () { try { if (ctx.showPage) ctx.showPage('restore'); } catch (e) {} }, 'plus-link')) : null);
   }

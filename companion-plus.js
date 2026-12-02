@@ -1997,6 +1997,11 @@
      ================================================================ */
   const nav = h('nav', {id: 'plusNav', class: 'plus-nav'});
   document.body.append(nav);
+  // the chat welcome shows its quick starts next to the main button instead of inside the folded box (brief P1-3)
+  try {
+    const qs = document.querySelector('#welcome .quick-start'), go = $('btnStart');
+    if (qs && go && qs.closest('details')) go.after(qs);
+  } catch (_) {}
   // keyboard users start from the content, not the header chips (brief P2-17)
   if (!$('mpSkip')) {
     const skip = h('a', {id: 'mpSkip', class: 'mp-skip', href: '#'}, tr('Skip to content', 'דילוג לתוכן'));

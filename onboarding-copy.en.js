@@ -13,7 +13,7 @@
       lead: 'Up to 12 short questions, and we\'ll show you:',
       points: ['How much money you\'re owed', 'Which scholarships are worth checking', 'What your next step is'],
       small: 'Everything stays on your phone. You can skip any question.',
-      start: 'Let\'s start', later: 'Later'
+      start: 'Let\'s start', later: 'Later', laterNote: 'You can look around without filling anything in.'
     },
     buttons: { next: 'Next', finish: 'Done', back: 'Back', skip: 'Skip', stop: 'Stop now and continue later', yes: 'Yes', no: 'No' },
     done: { saved: 'Saved ✓', savedName: 'Great, {name} ✓' },
