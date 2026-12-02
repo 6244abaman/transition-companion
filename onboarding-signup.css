@@ -113,7 +113,7 @@ html[data-theme="dark"] .ob-err { color: #f3c5c5; background: #3a1f1f; border-co
    supplies the "from", with `both` fill — so prefers-reduced-motion is handled
    by turning animation off, and nothing can get stuck invisible.
    ========================================================================= */
-.ob-root { --ob-ease: cubic-bezier(.2,.7,.2,1); }
+.ob-root { --ob-ease: var(--ease-out); }
 
 /* ---- welcome ---- */
 .ob-intro { justify-content: center; gap: 14px; max-width: 34rem; }
@@ -200,7 +200,7 @@ html[data-theme="dark"] .ob-intro .ob-cta .ob-primary { animation: ob-rise .6s v
 /* locality suggestions (replaces the native datalist, whose arrow did nothing on Android) */
 .ob-loc-sug{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .ob-loc-opt{text-align:start;min-height:44px;padding:10px 14px;border:1px solid #c9d6d2;border-radius:12px;background:#fff;font:inherit;color:inherit;cursor:pointer}
-.ob-loc-opt:hover,.ob-loc-opt:focus-visible{border-color:#2f6f4f;outline:2px solid #2f6f4f;outline-offset:1px}
+.ob-loc-opt:focus-visible {border-color:#2f6f4f;outline:2px solid #2f6f4f;outline-offset:1px}
 .ob-why{margin:-4px 0 14px;color:#5a6b66;font-size:.95em;line-height:1.5}
 
 /* locality: browse every locality by first letter */
@@ -214,3 +214,9 @@ html[data-theme="dark"] .ob-intro .ob-cta .ob-primary { animation: ob-rise .6s v
 /* typing: the next bar sits at the end instead of floating over lists and fields */
 .ob-typing .ob-foot { position: static; background: none; }
 .ob-loc-sug, .ob-loc-browse, .ob-textarea, .ob-goal-extras .ob-field { scroll-margin-bottom: 96px; }
+
+
+/* hover only where a mouse can hover — on phones a tap would leave it stuck */
+@media (hover: hover) and (pointer: fine) {
+  .ob-loc-opt:hover {border-color:#2f6f4f;outline:2px solid #2f6f4f;outline-offset:1px}
+}

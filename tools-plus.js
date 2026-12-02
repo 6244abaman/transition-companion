@@ -485,7 +485,7 @@
           return h('li', {class: done ? 'is-done' : ''}, h('label', {}, cb, h('span', {}, label, done ? null : dueTag(id))), goto ? btn(tr('Open', 'לפתוח'), () => showPage(goto), 'plus-link') : null);
         }));
         const n = P.afterChecks.filter(x => TODO.some(t => t[0] === x)).length;
-        bar.firstChild.style.width = Math.round(n / TODO.length * 100) + '%';
+        bar.firstChild.style.setProperty('--p', n / TODO.length);
         count.textContent = tr(n + ' of ' + TODO.length + ' done', n + ' מתוך ' + TODO.length + ' בוצעו');
       };
       put(wrap, section(tr('After discharge, one list', 'אחרי השחרור, רשימה אחת'),
@@ -1163,7 +1163,7 @@
         const fitsIds = r.fits.map(function (x) { return x.item.id; });
         const handled = fitsIds.filter(bnDone).length;
         if (fitsIds.length) L.push(h('div', { class: 'bn-progress' },
-          h('div', { class: 'gd-prog', 'aria-hidden': 'true' }, h('span', { style: 'width:' + Math.max(4, Math.round(handled / fitsIds.length * 100)) + '%' })),
+          h('div', { class: 'gd-prog', 'aria-hidden': 'true' }, h('span', { style: '--p:' + ((Math.max(4, Math.round(handled / fitsIds.length * 100))) / 100) })),
           h('p', { class: 'plus-muted' }, handled ? tr('You handled ' + handled + ' of the ' + fitsIds.length + ' that fit you', 'טיפלת ב-' + handled + ' מתוך ' + fitsIds.length + ' שמתאימים לך') : tr('Mark each one as you handle it — they move down and you see your progress.', 'מסמנים כל אחד כשמטפלים בו — הוא יורד למטה ורואים התקדמות.'))));
         const card = function (x, kind, goal) { return benefitCard(x.item, x.reason, kind, personalWhy(x.item, pp, dd), goal, function () { steady(paintList); }); };
         // goal-relevant items (fit first, then worth-checking) bubble to their own top section
@@ -1543,6 +1543,7 @@
         else st.answers[q.id] = v;
         if (q.goal) { st.askedBy = st.askedBy || {}; st.askedBy[q.goal] = (st.askedBy[q.goal] || 0) + 1; }
         st.note = reflectionFor(q.id, v);
+        st.animNext = true;
         paint();
         // bring the next question into view smoothly — only if it isn't already comfortably on screen
         try { requestAnimationFrame(() => { const r = box.getBoundingClientRect(), vh = window.innerHeight || 700; if (r.top < 0 || r.top > vh * 0.55) box.scrollIntoView({block: 'start', behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth'}); }); } catch (_) {}
@@ -1760,7 +1761,7 @@
           urgent.length ? h('p', {class: 'gd-urgent'}, '' + tr('Time-sensitive: ', 'דחוף מבחינת זמן: ') + urgent.join(' · ')) : null,
           goalsLine ? h('p', {class: 'plus-muted gd-goals'}, tr('Your goals: ', 'המטרות שלך: ') + goalsLine) : null,
           h('h3', {class: 'gd-steps-h'}, tr('Your first steps', 'הצעדים הראשונים שלך')),
-          (() => { const grid = h('div', {class: 'plus-kits'}); cards.slice(0, 4).forEach(c => grid.append(planCard(c))); return grid; })(),
+          (() => { const wave = !!st.animNext; st.animNext = false; const grid = h('div', {class: 'plus-kits' + (wave ? ' gd-wave' : '')}); cards.slice(0, 4).forEach(c => grid.append(planCard(c))); return grid; })(),
           cards.length > 4 ? h('details', {class: 'plus-details gd-more-steps'}, h('summary', {}, tr('More steps in your plan (', 'עוד צעדים בתוכנית (') + (cards.length - 4) + ')'),
             (() => { const grid = h('div', {class: 'plus-kits'}); cards.slice(4).forEach(c => grid.append(planCard(c))); return grid; })()) : null,
           insights.length ? section(tr('How your goals connect', 'איך המטרות שלך מתחברות'), h('ul', {class: 'plus-list gd-insights'}, insights.map(x => h('li', {}, x)))) : null,
@@ -1803,9 +1804,10 @@
           grid.append(b);
         });
         const countEl = h('span', {class: 'gd-count'}, chosen.length ? tr(chosen.length + ' selected', 'נבחרו ' + chosen.length) : '');
-        const cont = btn(tr('Continue', 'המשך'), () => { st.goals = chosen.slice(); st.editingGoals = false; paint(); }, 'plus-btn primary gd-cont');
+        const cont = btn(tr('Continue', 'המשך'), () => { st.goals = chosen.slice(); st.editingGoals = false; st.animNext = true; paint(); }, 'plus-btn primary gd-cont');
         cont.disabled = !chosen.length;
-        box.replaceChildren(h('section', {class: 'plus-card gd-card'},
+        const enterM = !!st.animNext; st.animNext = false;
+        box.replaceChildren(h('section', {class: 'plus-card gd-card' + (enterM ? ' gd-enter' : '')},
           st.goals.length || st.status ? null : h('p', {class: 'gd-opener'}, opener()),
           h('h2', {class: 'gd-q'}, q.q),
           h('p', {class: 'gd-hint'}, q.hint || tr('Pick everything on your mind — the plan adapts to all of them.', 'אפשר לסמן כמה — התוכנית תתאים לכולם.')),
@@ -1845,10 +1847,11 @@
         const pct = st.maxPct = Math.max(st.maxPct || 0, totalQ > 0 ? Math.round(answered / totalQ * 100) : 0);
         const goalsLine = st.goals.map(goalLabel).join(' · ');
         // one calm card: progress, the topic in plain words, the question, why we ask, the answers as a list
-        box.replaceChildren(h('section', {class: 'plus-card gd-card'},
+        const enter = !!st.animNext; st.animNext = false;
+        box.replaceChildren(h('section', {class: 'plus-card gd-card' + (enter ? ' gd-enter' : '')},
           st.goals.length ? h('div', {class: 'gd-top'},
             h('span', {class: 'gd-step'}, tr('Question ', 'שאלה ') + (answered + 1) + (remaining <= 2 ? tr(' · almost done', ' · כמעט סיימנו') : '')),
-            h('div', {class: 'gd-prog', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.max(6, pct) + '%'}))) : null,
+            (() => { const sp = h('span', {style: '--p:' + ((st.lastPct != null ? st.lastPct : Math.max(6, pct)) / 100)}); const to = Math.max(6, pct); st.lastPct = to; requestAnimationFrame(() => requestAnimationFrame(() => sp.style.setProperty('--p', to / 100))); return h('div', {class: 'gd-prog', 'aria-hidden': 'true'}, sp); })()) : null,
           answered === 0 ? h('p', {class: 'gd-opener'}, opener()) : null,
           st.note ? h('p', {class: 'gd-reflect'}, icon('check', 'gd-reflect-ico'), h('span', {}, st.note)) : null,
           q.goal ? h('p', {class: 'gd-about'}, icon(GOAL_ICON[q.goal] || 'compass', 'gd-about-ico'), h('span', {}, goalTopic(q.goal))) : null,
@@ -1857,7 +1860,7 @@
           h('div', {class: 'gd-opts'}, q.opts.map(([label, v]) => h('button', {type: 'button', class: 'gd-opt', onclick: () => answer(q, v)},
             h('span', {class: 'gd-opt-dot', 'aria-hidden': 'true'}), h('span', {class: 'gd-opt-t'}, label)))),
           answered > 0 || st.goals.length ? h('div', {class: 'gd-foot'},
-            Object.keys(st.answers).length >= 4 ? btn(tr('Enough questions — show me my plan', 'מספיק שאלות — תראה לי את התוכנית'), () => { st.skipToPlan = true; paint(); }, 'plus-btn gd-enough') : null,
+            Object.keys(st.answers).length >= 4 ? btn(tr('Enough questions — show me my plan', 'מספיק שאלות — תראה לי את התוכנית'), () => { st.skipToPlan = true; st.animNext = true; paint(); }, 'plus-btn gd-enough') : null,
             st.goals.length ? btn(tr('Change goals', 'לשנות מטרות'), () => { st.editingGoals = true; st.maxPct = 0; paint(); }, 'plus-link') : null,
             plans().length ? btn(tr('My saved plans (', 'התוכניות השמורות שלי (') + plans().length + ')', () => { st.viewPlans = true; paint(); }, 'plus-link') : null,
             btn(tr('Start over', 'להתחיל מחדש'), () => { resetSt(); paint(); }, 'plus-link')) : null));

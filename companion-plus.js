@@ -65,6 +65,8 @@
     root.dataset.text = P.textSize;
     root.dataset.motion = P.reduceMotion ? 'reduce' : 'full';
     root.dataset.infoOnly = P.infoOnly ? 'true' : 'false';
+    // the phone's status bar takes the colour of the top of the screen
+    try { let tc = document.querySelector('meta[name="theme-color"]'); if (!tc) { tc = document.createElement('meta'); tc.name = 'theme-color'; document.head.appendChild(tc); } tc.content = dark ? '#131915' : '#F3ECE0'; } catch (_) {}
   }
 
   /* ---------------- visits, streak, discharge timing ---------------- */
@@ -202,21 +204,18 @@
   const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'reduce'; } catch (_) { return false; } };
   let lastTapped = null;
   document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('.plus-slim, .plus-home-btn, .plus-tool, .plus-kit, .plus-tile, .plus-right-card, .plus-today'); lastTapped = t || null; }, true);
-  function withTransition(update, back) {
-    if (!document.startViewTransition || reduceMotion()) { update(); return; }
-    const root = document.documentElement;
-    root.classList.toggle('vt-back', !!back);
-    const src = !back && lastTapped && document.contains(lastTapped) ? lastTapped : null;
-    if (src) src.style.viewTransitionName = 'mp-card';
-    try {
-      const vt = document.startViewTransition(() => {
-        if (src) src.style.viewTransitionName = '';
-        update();
-        if (src) { const head = page.querySelector('.plus-head'); if (head && !page.hidden) head.style.viewTransitionName = 'mp-card'; }
-      });
-      vt.finished.finally(() => { root.classList.remove('vt-back'); const head = page.querySelector('.plus-head'); if (head) head.style.viewTransitionName = ''; });
-    } catch (_) { if (src) src.style.viewTransitionName = ''; update(); }
-    lastTapped = null;
+  // In-app navigation (tabs, pages, back, home) happens tens of times a day: no animation on the switch itself.
+  // The sheet carries its own single, spatial motion (rises from the bottom, leaves the same way) — see closeSheetThen.
+  function withTransition(update) { lastTapped = null; update(); }
+  let sheetClosing = false;
+  function closeSheetThen(fn) {
+    if (sheetClosing) return;
+    if (page.hidden || !page.classList.contains('plus-sheet') || reduceMotion()) { fn(); return; }
+    sheetClosing = true;
+    page.classList.remove('plus-page-in');
+    page.style.transition = 'transform 240ms var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1))';
+    requestAnimationFrame(() => { page.style.transform = 'translateY(100%)'; });
+    setTimeout(() => { sheetClosing = false; page.style.transition = ''; page.style.transform = ''; fn(); }, 250);
   }
   function haptic(ms) { try { if (navigator.vibrate && !reduceMotion()) navigator.vibrate(ms || 10); } catch (_) {} }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.plus-today-check, .plus-mood button, [data-haptic], .plus-check input, .plus-wiz-next')) haptic(10); }, true);
@@ -246,7 +245,7 @@
     const foldKey = d => { const s = d.querySelector(':scope > summary'); return (s ? s.textContent : '').replace(/\s+/g, ' ').trim().slice(0, 80); };
     const openFolds = sameRefresh ? [...page.querySelectorAll('details')].filter(d => d.open).map(foldKey) : [];
     page.replaceChildren();
-    if (!sameRefresh) { page.classList.remove('plus-page-in'); void page.offsetWidth; page.classList.add('plus-page-in'); }
+    if (!sameRefresh) { page.classList.remove('plus-page-in'); page.style.transform = ''; page.style.transition = ''; if (asSheet && !wasSheet && !reduceMotion()) { void page.offsetWidth; page.classList.add('plus-page-in'); } }
     const meta = PAGE_HEAD[id] || {};
     setTabTitle(meta.title ? tr(meta.title[0], meta.title[1]) : '');   // a page may refine it (the questionnaire shows its question)
     const head = h('div', {class: 'plus-head'},
@@ -287,9 +286,9 @@
     pageStack.pop();
     let prev = pageStack.pop();
     while (prev === 'onboarding' && P.onboarded) prev = pageStack.pop();
-    withTransition(() => { if (prev) showPageNow(prev); else goHomeNow(); }, true);
+    if (prev) showPageNow(prev); else closeSheetThen(goHomeNow);
   }
-  function goHome() { if (page.hidden) { goHomeNow(); return; } withTransition(goHomeNow, true); }
+  function goHome() { if (page.hidden) { goHomeNow(); return; } closeSheetThen(goHomeNow); }
   // the browser tab always names the screen you are on (the questionnaire used to leave "שאלה 12 מתוך 12" behind)
   const BASE_TITLE = () => tr('Momentum · after-service companion', 'מומנטום · המלווה אחרי השירות');
   function setTabTitle(t) { try { document.title = t ? t + ' · ' + tr('Momentum', 'מומנטום') : BASE_TITLE(); } catch (_) {} }
@@ -298,28 +297,33 @@
     hidePage();
     if (window.CompanionHome) window.CompanionHome.show();
     renderHome(); setNav('home');
-    if (hub && !hub.hidden) { hub.classList.remove('plus-page-in'); void hub.offsetWidth; hub.classList.add('plus-page-in'); }
   }
   (function gestures() {
-    let sx = 0, sy = 0, mode = '', active = false;
+    let sx = 0, sy = 0, t0 = 0, mode = '', active = false;
     page.addEventListener('touchstart', e => {
-      if (page.hidden || e.touches.length !== 1) return;
+      if (page.hidden || e.touches.length !== 1 || sheetClosing) return;
       const t = e.touches[0], w = window.innerWidth, rtl = page.dir === 'rtl';
-      sx = t.clientX; sy = t.clientY; active = true; mode = '';
+      sx = t.clientX; sy = t.clientY; t0 = Date.now(); active = true; mode = '';
       const fromEdge = rtl ? sx > w - 28 : sx < 28;
       const onGrab = page.classList.contains('plus-sheet') && page.scrollTop <= 0 && (e.target.closest('.plus-head') || sy - page.getBoundingClientRect().top < 64);
       mode = fromEdge ? 'edge' : onGrab ? 'drag' : '';
+      if (mode === 'drag') { page.classList.remove('plus-page-in'); page.style.transition = 'none'; }
     }, {passive: true});
     page.addEventListener('touchmove', e => {
-      if (!active || !mode) return;
+      if (!active || !mode || e.touches.length !== 1) return;   // a second finger never makes the sheet jump
       const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-      if (mode === 'drag' && dy > 0 && Math.abs(dy) > Math.abs(dx)) page.style.transform = 'translateY(' + Math.min(dy, 400) + 'px)';
+      // the sheet follows the finger 1:1 downward; past 360px it slows (rubber band) instead of hitting a wall
+      if (mode === 'drag' && dy > 0 && Math.abs(dy) > Math.abs(dx)) page.style.transform = 'translateY(' + (dy <= 360 ? dy : 360 + (dy - 360) * 0.35) + 'px)';
     }, {passive: true});
     page.addEventListener('touchend', e => {
       if (!active) return; active = false;
       const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, rtl = page.dir === 'rtl';
+      const v = dy / Math.max(1, Date.now() - t0);   // px per ms — a quick flick is enough, no need to drag far
       if (mode === 'edge' && Math.abs(dx) > 70 && Math.abs(dy) < 60 && (rtl ? dx < 0 : dx > 0)) { haptic(8); goBack(); }
-      else if (mode === 'drag') { if (dy > 120) { page.style.transform = ''; haptic(8); goHome(); } else { page.style.transition = 'transform .2s ease'; page.style.transform = ''; setTimeout(() => { page.style.transition = ''; }, 220); } }
+      else if (mode === 'drag') {
+        if (dy > 120 || (dy > 24 && v > 0.11)) { haptic(8); page.style.transition = ''; goHome(); }   // continues down from where the finger left it
+        else { page.style.transition = 'transform 200ms var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1))'; page.style.transform = ''; setTimeout(() => { if (!sheetClosing) page.style.transition = ''; }, 220); }
+      }
       mode = '';
     }, {passive: true});
   })();
@@ -592,7 +596,8 @@
     const cvB = (P.cv && Array.isArray(P.cv.bullets)) ? P.cv.bullets.length : 0;
     const lines = [...new Set([...readyLines, ...profLines])].filter(l => !(P.cv && (P.cv.bullets || []).includes(l)));
     const D = P.nudgeOff || {};
-    const card = (key, ill, title, sub, label, go) => D[key] ? null : h('div', {class: 'plus-nudge', role: 'status'}, illu(ill, 40, 'plus-nudge-ill'),
+    const nudgeFresh = key => { const today = todayStr(); P.nudgeSeen = P.nudgeSeen || {}; if (P.nudgeSeen[key] === today) return false; P.nudgeSeen[key] = today; store(); return true; };
+    const card = (key, ill, title, sub, label, go) => D[key] ? null : h('div', {class: 'plus-nudge' + (nudgeFresh(key) ? ' plus-nudge-new' : ''), role: 'status'}, illu(ill, 40, 'plus-nudge-ill'),
       h('div', {class: 'plus-nudge-t'}, h('b', {}, title), h('small', {}, sub), h('div', {class: 'plus-nudge-row'}, btn(label, go, 'plus-btn primary plus-nudge-go'),
         h('button', {type: 'button', class: 'plus-nudge-x', onclick: e => { P.nudgeOff = {...(P.nudgeOff || {}), [key]: Date.now()}; store(); e.currentTarget.closest('.plus-nudge').remove(); }}, tr('Not now', 'לא עכשיו')))));
     if (PAGES.cv && lines.length >= 2 && cvB < 3) return card('cv', 'pen', tr('You already have enough for a CV', 'יש לך כבר מספיק בשביל קורות חיים'),
@@ -759,7 +764,7 @@
     if (PAGES.afterlist) parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('afterlist')},
       h('small', {}, tr('Rights you\'ve handled', 'זכויות שטיפלת בהן')),
       h('strong', {}, done + ' / ' + totalN),
-      h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.round(done / totalN * 100) + '%'}))));
+      h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: '--p:' + ((Math.round(done / totalN * 100)) / 100)}))));
     // matched benefits the person has handled (from "What fits me")
     try {
       const M = window.TCBenefits && window.TCBenefits.match();
@@ -768,7 +773,7 @@
         parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('matches')},
           h('small', {}, tr('Benefits that fit you', 'הטבות שמתאימות לך')),
           h('strong', {}, got ? got + ' / ' + fitIds.length : String(fitIds.length)),
-          got ? h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.round(got / fitIds.length * 100) + '%'})) : h('span', {class: 'plus-dash-go'}, tr('see them ›', 'לראות ‹'))));
+          got ? h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: '--p:' + ((Math.round(got / fitIds.length * 100)) / 100)})) : h('span', {class: 'plus-dash-go'}, tr('see them ›', 'לראות ‹'))));
       }
     } catch (_) {}
     if (!parts.length) return null;
@@ -791,7 +796,8 @@
     if (!T.length) return null;
     const countEl = h('span', {class: 'mt-count'});
     const barEl = h('i');
-    const paintCount = () => { const d = T.filter(t => t.done).length; countEl.textContent = d === T.length ? tr('All done', 'הכל בוצע') : tr(d + ' of ' + T.length + ' done', d + ' מתוך ' + T.length + ' בוצעו'); barEl.style.width = Math.round(d / T.length * 100) + '%'; };
+    let mtCard = null;
+    const paintCount = () => { const d = T.filter(t => t.done).length; if (mtCard) mtCard.classList.toggle('all-done', d === T.length); countEl.textContent = d === T.length ? tr('All done', 'הכל בוצע') : tr(d + ' of ' + T.length + ' done', d + ' מתוך ' + T.length + ' בוצעו'); barEl.style.setProperty('--p', T.length ? d / T.length : 0); };
     const openTask = t => { if (t.href) { location.href = t.href; return; } if (t.page && PAGES[t.page]) { showPage(t.page); return; } if (t.topic) { try { openTopic(t.topic, t.seed); } catch (_) { goChat(); } } };
     const list = h('ul', {class: 'mt-list'}, T.map(t => {
       const cb = h('input', {type: 'checkbox', 'aria-label': tr('Done: ', 'בוצע: ') + t.title});
@@ -799,17 +805,18 @@
       const li = h('li', {class: 'mt-item' + (t.done ? ' is-done' : '')},
         h('label', {class: 'mt-label'}, cb, h('span', {class: 'mt-text'}, h('b', {}, t.title), t.desc ? h('small', {}, t.desc) : null)),
         (t.page || t.href || t.topic) ? btn(tr('Open', 'לפתוח'), () => openTask(t), 'plus-btn mt-go') : null);
-      cb.addEventListener('change', () => { t.done = cb.checked; li.classList.toggle('is-done', cb.checked); store(); paintCount(); if (cb.checked) toast(tr('Nice — one more done ✓', 'יפה — עוד משימה בוצעה ✓')); });
+      cb.addEventListener('change', () => { t.done = cb.checked; li.classList.toggle('is-done', cb.checked); if (cb.checked && !reduceMotion()) { li.classList.remove('mt-pop'); void li.offsetWidth; li.classList.add('mt-pop'); } store(); paintCount(); if (cb.checked) toast(tr('Nice — one more done ✓', 'יפה — עוד משימה בוצעה ✓')); });
       return li;
     }));
     paintCount();
-    return h('section', {class: 'plus-card mt-card', 'aria-label': tr('My tasks', 'המשימות שלי')},
+    mtCard = h('section', {class: 'plus-card mt-card' + (T.every(t => t.done) ? ' all-done' : ''), 'aria-label': tr('My tasks', 'המשימות שלי')},
       h('div', {class: 'mt-head'}, h('h2', {}, tr('My tasks', 'המשימות שלי')), countEl),
       h('div', {class: 'mt-bar', 'aria-hidden': 'true'}, barEl),
       list,
       h('div', {class: 'mt-foot'},
         btn(tr('My whole plan', 'לכל התוכנית שלי'), () => showPage('guided'), 'plus-link'),
         btn(tr('Build a new plan', 'לבנות תוכנית חדשה'), () => { try { delete P.guided; store(); } catch (_) {} showPage('guided'); }, 'plus-link')));
+    return mtCard;
   }
   function renderHome() {
     lastHomeRender = performance.now();
@@ -919,7 +926,7 @@
     if (actions.length) {
       const done = actions.filter(a => a.status === 'done').length;
       card.append(h('div', {class: 'plus-progress', role: 'img', 'aria-label': tr(done + ' of ' + actions.length + ' steps done', done + ' מתוך ' + actions.length + ' צעדים')},
-        h('div', {class: 'plus-progress-fill', style: 'width:' + Math.round(done / actions.length * 100) + '%'})),
+        h('div', {class: 'plus-progress-fill', style: '--p:' + ((Math.round(done / actions.length * 100)) / 100)})),
         h('p', {class: 'plus-muted'}, tr(done + ' of ' + actions.length + ' steps done', done + ' מתוך ' + actions.length + ' צעדים הושלמו')));
     }
     return card;
@@ -2079,7 +2086,7 @@
         if (hw <= 1 || hh <= 1 || rect.bottom < 0 || rect.top > vh) haveNode = false; // off-screen / collapsed → treat as centre
       }
       if (!haveNode) { hx = vw / 2; hy = vh / 2; hw = 0; hh = 0; } // collapsed hole = full dim
-      const setBox = (elm, t, l, w, hgt) => { elm.style.top = t + 'px'; elm.style.left = l + 'px'; elm.style.width = Math.max(0, w) + 'px'; elm.style.height = Math.max(0, hgt) + 'px'; };
+      const setBox = (elm, t, l, w, hgt) => { elm.style.top = '0px'; elm.style.left = '0px'; elm.style.transform = 'translate(' + l + 'px, ' + t + 'px)'; elm.style.width = Math.max(0, w) + 'px'; elm.style.height = Math.max(0, hgt) + 'px'; };
       setBox(T, 0, 0, vw, hy);
       setBox(B, hy + hh, 0, vw, vh - (hy + hh));
       setBox(L, hy, 0, hx, hh);

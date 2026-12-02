@@ -233,7 +233,7 @@
       if (!st.ai) return;
       const cur = st.answers[st.i];
       cur.loading = true; paint();
-      try { const j = await aiTurn(true); cur.ai = j; if (st.i < st.total - 1 && !st.qs[st.i + 1] && !pushNext(j.next)) fallbackQuestion(); }
+      try { const j = await aiTurn(true); cur.ai = j; cur.aiFresh = true; if (st.i < st.total - 1 && !st.qs[st.i + 1] && !pushNext(j.next)) fallbackQuestion(); }
       catch (e) { cur.aiError = e.canceled ? 'canceled' : 'error'; }
       cur.loading = false; if (st && st.phase === 'review') paint();
     }
@@ -243,9 +243,9 @@
         st.i++; st.phase = 'ask'; paint(); setTimeout(() => speak(qtext()), 250);
       } else { st.phase = 'done'; paint(); }
     }
-    function aiCard(j) {
+    function aiCard(j, fresh) {
       const fixes = Array.isArray(j.fix) ? j.fix.filter(f => f && (f.why || f.instead)).slice(0, 3) : [];
-      return h('div', {class: 'sim-ai-card'},
+      return h('div', {class: 'sim-ai-card' + (fresh ? ' is-new' : '')},
         h('div', {class: 'sim-ai-head'}, illu('talk', 38), h('div', {}, h('small', {}, tr('The interviewer thinks', 'המראיין חושב')), h('p', {class: 'sim-verdict'}, clean(j.verdict, 300)))),
         Array.isArray(j.good) && j.good.length ? h('div', {class: 'sim-ai-good'}, h('b', {}, tr('What works', 'מה עובד')), h('ul', {}, j.good.slice(0, 2).map(x => h('li', {}, clean(x, 300))))) : null,
         fixes.length ? h('div', {class: 'sim-ai-fixes'}, h('b', {}, tr('What to change', 'מה לשנות')), ...fixes.map(f => h('div', {class: 'sim-ai-fix'},
@@ -366,7 +366,7 @@
       if (mic) micLabel(mic, false);
       return [
         h('div', {class: 'sim-top'}, h('span', {}, tr('Question ' + (st.i + 1) + ' of ' + st.total, 'שאלה ' + (st.i + 1) + ' מתוך ' + st.total)),
-          h('div', {class: 'sim-prog', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(st.total), 'aria-valuenow': String(st.i + 1)}, h('i', {style: 'width:' + Math.round((st.i + 1) / st.total * 100) + '%'}))),
+          h('div', {class: 'sim-prog', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(st.total), 'aria-valuenow': String(st.i + 1)}, h('i', {style: '--p:' + ((Math.round((st.i + 1) / st.total * 100)) / 100)}))),
         st.notice ? h('p', {class: 'sim-notice'}, st.notice) : null,
         st.answers.filter(a => a && a.a).length ? h('details', {class: 'sim-transcript'}, h('summary', {}, tr('The interview so far', 'הראיון עד עכשיו') + ' (' + st.answers.filter(a => a && a.a).length + ')'),
           ...st.answers.filter(a => a && a.a).map(a => h('div', {class: 'sim-tr'}, h('p', {class: 'sim-tr-q'}, a.q), h('p', {class: 'sim-tr-a'}, a.a)))) : null,
@@ -385,7 +385,7 @@
       const sc = j && j.score ? Math.max(1, Math.min(10, Number(j.score) || 1)) : null;
       const pct = sc ? sc * 10 : r.pct;
       const lastQ = st.i >= st.total - 1;
-      const head = h('div', {class: 'sim-top'}, h('span', {}, tr('Feedback, question ' + (st.i + 1), 'משוב, שאלה ' + (st.i + 1))), h('div', {class: 'sim-prog'}, h('i', {style: 'width:' + Math.round((st.i + 1) / st.total * 100) + '%'})));
+      const head = h('div', {class: 'sim-top'}, h('span', {}, tr('Feedback, question ' + (st.i + 1), 'משוב, שאלה ' + (st.i + 1))), h('div', {class: 'sim-prog'}, h('i', {style: '--p:' + ((Math.round((st.i + 1) / st.total * 100)) / 100)})));
       const nav = h('div', {class: 'plus-row'},
         btn(tr('Answer again', 'לענות שוב'), () => { st.phase = 'ask'; paint(); }, 'plus-btn'),
         btn(lastQ ? tr('Finish', 'לסיום') : tr('Next question', 'לשאלה הבאה'), next, 'plus-btn primary', ));
@@ -396,7 +396,7 @@
           h('div', {}, h('strong', {}, sc >= 8 ? tr('Strong answer', 'תשובה חזקה') : sc >= 6 ? tr('Good, a couple of fixes', 'טוב, כמה תיקונים') : tr('A good start, let us sharpen it', 'התחלה טובה, בוא נחדד')),
             h('small', {}, tr(r.n + ' words', r.n + ' מילים') + (cur.sec ? ', ' + Math.floor(cur.sec / 60) + ':' + String(cur.sec % 60).padStart(2, '0') : '')))),
         h('details', {class: 'sim-mine-box'}, h('summary', {}, tr('Your answer', 'התשובה שלך')), h('p', {}, cur.a)),
-        aiCard(j),
+        (() => { const f = !!cur.aiFresh; cur.aiFresh = false; return aiCard(j, f); })(),
         !lastQ && st.qs[st.i + 1] && st.qs[st.i + 1].isFollow ? h('p', {class: 'sim-next-hint'}, tr('The interviewer wants to dig deeper into this answer.', 'המראיין רוצה להעמיק בתשובה הזו.')) : null,
         nav];
       // offline or AI unavailable: quick local checks

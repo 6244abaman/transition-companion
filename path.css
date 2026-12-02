@@ -3,7 +3,7 @@
    amber reserved for the three things that matter — the next step, the goal,
    and the app's own proposal. Splash spline ease; restrained motion. */
 .tcp-root {
-  --tcp-ease: cubic-bezier(.2,.7,.2,1);
+  --tcp-ease: var(--ease-out);
   --tcp-amber: #FF7A4D; --tcp-amber-2: #FFC36B; --tcp-amber-ink: #8a3b1c;
   --tcp-surface: var(--surface, #fff); --tcp-line: var(--line, #E3DBCB);
   /* warm, muted sage/sand soft fills that sit on the cream paper without the
@@ -13,7 +13,7 @@
   display: block;
 }
 html[data-theme="dark"] .tcp-root { --tcp-soft: #1e2a24; --tcp-ill: #232a23; --tcp-on-accent: #06140f; }
-.tcp-screen { display: flex; flex-direction: column; gap: 16px; padding-bottom: 44px; animation: tcp-rise .34s var(--tcp-ease) both; }
+.tcp-screen { display: flex; flex-direction: column; gap: 16px; padding-bottom: 44px; animation: tcp-rise .24s var(--tcp-ease) both; }
 @keyframes tcp-rise { from { opacity: 0; transform: translateY(12px); } }
 @keyframes tcp-fade { from { opacity: 0; } }
 
@@ -69,7 +69,7 @@ html[data-theme="dark"] .tcp-hero-eyebrow, html[data-theme="dark"] .tcp-hero-ope
   padding: 14px; background: var(--tcp-surface); border: 1.5px solid var(--tcp-line); border-radius: 16px; cursor: pointer;
   transition: border-color .16s var(--tcp-ease), transform .12s var(--tcp-ease), box-shadow .18s var(--tcp-ease); }
 .tcp-card:active { transform: scale(.99); }
-.tcp-card:hover { border-color: var(--plus-accent, #175c4f); box-shadow: 0 12px 30px -24px rgba(23,92,79,.6); }
+
 .tcp-card-ill { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; background: var(--tcp-ill); }
 .tcp-card-body { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .tcp-card-t { font-size: 1.06rem; color: var(--ink, #17201B); }
@@ -83,7 +83,7 @@ html[data-theme="dark"] .tcp-hero-eyebrow, html[data-theme="dark"] .tcp-hero-ope
   background: var(--tcp-surface); border: 1.5px solid var(--tcp-line); border-radius: 16px; cursor: pointer;
   transition: border-color .16s var(--tcp-ease), transform .12s var(--tcp-ease), box-shadow .18s var(--tcp-ease); }
 .tcp-type:active { transform: scale(.98); }
-.tcp-type:hover { border-color: var(--plus-accent, #175c4f); box-shadow: 0 12px 28px -20px rgba(23,92,79,.55); }
+
 .tcp-type-ill { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 13px; background: var(--tcp-ill); margin-bottom: 4px; }
 .tcp-type b { font-size: 1.02rem; color: var(--ink, #17201B); }
 .tcp-type small { color: var(--ink-2, #5b6560); line-height: 1.4; }
@@ -158,7 +158,7 @@ html[data-theme="dark"] .tcp-cal-all { color: #06140f; }
 .tcp-node { width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
   font-weight: 600; font-size: .95rem; color: var(--plus-accent, #175c4f); background: var(--tcp-surface);
   border: 2px solid var(--plus-accent, #175c4f); z-index: 1; transition: transform .14s var(--tcp-ease), background .18s var(--tcp-ease), box-shadow .18s var(--tcp-ease); }
-.tcp-node:active { transform: scale(.92); }
+.tcp-node:active { transform: scale(.95); }
 .tcp-step.tcp-done .tcp-node { background: var(--plus-accent, #175c4f); color: #fff; }
 html[data-theme="dark"] .tcp-step.tcp-done .tcp-node { color: #06140f; }
 .tcp-step.tcp-next .tcp-node { border-color: var(--tcp-amber); color: var(--tcp-amber); box-shadow: 0 0 0 4px rgba(255,122,77,.16);  }
@@ -231,14 +231,16 @@ html[data-theme="dark"] .tcp-help-t { color: #f0d9b5; }
   background: linear-gradient(170deg, color-mix(in srgb, var(--tcp-amber-2) 10%, var(--tcp-surface)), var(--tcp-surface) 55%);
   border: 1.5px solid var(--tcp-line); overflow: hidden; }
 .tcp-trail svg { display: block; width: 100%; height: auto; overflow: visible; }
-.t-base { fill: none; stroke: var(--tcp-line); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: .012 .03;
-  animation: t-draw 1.1s var(--tcp-ease, cubic-bezier(.2,.7,.2,1)) both; }
+.t-base { fill: none; stroke: var(--tcp-line); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: .012 .03; }
+.tcp-trail-fresh .t-base { animation: t-draw .9s var(--ease-out) both; }
 .t-prog { fill: none; stroke-width: 4; stroke-linecap: round;
-  stroke: var(--plus-accent, #175c4f); stroke-dasharray: 1; stroke-dashoffset: 1; animation: t-fill 1.1s var(--tcp-ease) .25s forwards; }
+  stroke: var(--plus-accent, #175c4f); stroke-dasharray: 1; stroke-dashoffset: 0; }
+.tcp-trail-fresh .t-prog { animation: t-fill .9s var(--ease-in-out) .2s both; }
 @keyframes t-draw { from { stroke-dashoffset: 1; } }
-@keyframes t-fill { to { stroke-dashoffset: 0; } }
-.t-dot { stroke-width: 2.5; transform-box: fill-box; transform-origin: center; animation: t-pop .4s var(--tcp-ease) both; animation-delay: calc(.3s + var(--d, 0) * .08s); }
-@keyframes t-pop { from { opacity: 0; transform: scale(.2); } }
+@keyframes t-fill { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.t-dot { stroke-width: 2.5; transform-box: fill-box; transform-origin: center; }
+.tcp-trail-fresh .t-dot { animation: t-pop .26s var(--ease-out) both; animation-delay: calc(.25s + var(--d, 0) * .05s); }
+@keyframes t-pop { from { opacity: 0; transform: scale(.6); } }
 .t-done { fill: var(--plus-accent, #175c4f); stroke: var(--plus-accent, #175c4f); }
 .t-next { fill: var(--tcp-amber); stroke: #fff; }
 html[data-theme="dark"] .t-next { stroke: #06140f; }
@@ -252,7 +254,7 @@ html[data-theme="dark"] .t-next { stroke: #06140f; }
 .t-flag { fill: var(--tcp-amber); }
 .t-here text { fill: var(--tcp-on-accent, #fff); font: 800 9.5px/1 Heebo, sans-serif; text-anchor: middle; dominant-baseline: middle; }
 .t-here rect { fill: var(--tcp-amber); }
-.t-here { animation: t-pop .5s var(--tcp-ease) .9s both; }
+.tcp-trail-fresh .t-here { animation: t-pop .3s var(--ease-out) .8s both; }
 .t-start { fill: var(--ink-2, #5b6560); font: 700 9px/1 Heebo, sans-serif; text-anchor: middle; }
 @media (prefers-reduced-motion: reduce) {
   .t-base, .t-prog, .t-dot, .t-here { animation: none !important; }
@@ -265,7 +267,7 @@ html[data-theme="dark"] .t-next { stroke: #06140f; }
   background: linear-gradient(135deg, color-mix(in srgb, var(--plus-accent) 10%, var(--tcp-surface)), var(--tcp-surface) 70%);
   transition: border-color .16s var(--tcp-ease), transform .12s var(--tcp-ease), box-shadow .18s var(--tcp-ease); }
 .tcp-combined-cta:active { transform: scale(.99); }
-.tcp-combined-cta:hover { box-shadow: 0 12px 30px -22px rgba(23,92,79,.6); }
+
 .tcp-combined-ico { width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: var(--tcp-ill); }
 .tcp-combined-cta b { font-size: 1.05rem; color: var(--ink, #17201B); display: block; }
 .tcp-combined-cta small { color: var(--ink-2, #5b6560); }
@@ -384,3 +386,11 @@ html[data-theme="dark"] .tcp-hero-chip { background: rgba(255,122,77,.18); color
   color: var(--tcp-amber-ink); padding: 10px 6px; }
 html[data-theme="dark"] .tcp-hero-see { color: var(--tcp-amber-2); }
 .tcp-hero-see:active { opacity: .6; }
+
+
+/* hover only where a mouse can hover — on phones a tap would leave it stuck */
+@media (hover: hover) and (pointer: fine) {
+  .tcp-card:hover { border-color: var(--plus-accent, #175c4f); box-shadow: 0 12px 30px -24px rgba(23,92,79,.6); }
+  .tcp-type:hover { border-color: var(--plus-accent, #175c4f); box-shadow: 0 12px 28px -20px rgba(23,92,79,.55); }
+  .tcp-combined-cta:hover { box-shadow: 0 12px 30px -22px rgba(23,92,79,.6); }
+}

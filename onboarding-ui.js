@@ -141,7 +141,7 @@ window.MomentumOnboarding = function (ctx) {
       h('span', { class: 'ob-count', 'aria-live': 'polite' }, 'שאלה ' + ct.n + ' מתוך ' + ct.m),
       h('button', { type: 'button', class: 'ob-nav ob-skip', onclick: skip }, Copy.buttons.skip),
       h('button', { type: 'button', class: 'ob-x', 'aria-label': Copy.buttons.stop, onclick: stop }, '✕'),
-      h('div', { class: 'ob-progress', 'aria-hidden': 'true' }, h('i', { style: '--ob-p:' + frac.toFixed(3) })));
+      h('div', { class: 'ob-progress', 'aria-hidden': 'true' }, obBar(frac)));
 
     var body = h('div', { class: 'ob-body' });
     buildQuestion(q, body);
@@ -473,6 +473,19 @@ window.MomentumOnboarding = function (ctx) {
     curId = vis[i + 1]; paint();
   }
   try { window.TCOnboardingLeft = function () { try { return leftCount(); } catch (e) { return null; } }; } catch (e) {}
+  // the progress line grows from where it was on the previous question — it never restarts from zero
+  var lastFrac = null;
+  function obBar(frac) {
+    var bar = h('i', { style: '--ob-p:' + (lastFrac != null ? lastFrac : frac).toFixed(3) });
+    var to = frac; lastFrac = to;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.setProperty('--ob-p', to.toFixed(3)); }); });
+    return bar;
+  }
+  function closeOverlay(o) {
+    var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'reduce'; } catch (e) {}
+    if (reduce) { o.remove(); return; }
+    o.classList.add('is-closing'); setTimeout(function () { o.remove(); }, 150);
+  }
   function leftCount() {
     var p = profile(), vis = Logic.visibleQuestions(p), sk = (p.onboarding && p.onboarding.skipped) || [];
     return vis.filter(function (id) { return !answered(id, p) && sk.indexOf(id) < 0; }).length;
@@ -490,7 +503,7 @@ window.MomentumOnboarding = function (ctx) {
     var box = h('div', { class: 'ob-stop' }, h('p', {}, d.title),
       h('div', { class: 'ob-stop-btns' },
         btn(d.continue, function () { Prof.set('onboarding.status', 'in_progress'); overlay.remove(); goHome(); refreshHome(); }, 'plus-btn primary'),
-        btn(d.back, function () { overlay.remove(); }, 'plus-btn')));
+        btn(d.back, function () { closeOverlay(overlay); }, 'plus-btn')));
     var overlay = h('div', { class: 'ob-overlay' }, box);
     container.append(overlay);
   }

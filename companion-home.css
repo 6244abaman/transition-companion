@@ -34,7 +34,7 @@ body:has(#companionHomeHub:not([hidden])) #topicPanel { display:none !important;
 .hub-primary { background:#175c4f;color:white;border:1px solid #175c4f;border-radius:12px;padding:12px 16px;font-weight:700;min-height:46px;cursor:pointer; }
 .hub-paths { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
 .hub-path { display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-align:start;text-decoration:none;line-height:1.45;cursor:pointer;font:inherit; }
-.hub-path:hover,.hub-path:focus-visible { border-color:#35755e;background:#edf6f1; }
+.hub-path:focus-visible { border-color:#35755e;background:#edf6f1; }
 .hub-path span:first-child { flex:0 0 26px;font-size:21px;color:#176253;text-align:center; }
 .hub-path span:last-child { flex:1; }
 .hub-note { font-size:12px;line-height:1.5;color:var(--ink-2);margin:13px 0 3px; }
@@ -55,4 +55,10 @@ body:has(#companionHomeHub:not([hidden])) #topicPanel { display:none !important;
  .hub-path { min-height:52px; }
  .companion-hub { padding:16px 12px 30px; }
  .bar :is(.companion-home-button,.companion-journey-link,.companion-more>summary) { padding:8px;min-height:44px; }
+}
+
+
+/* hover only where a mouse can hover — on phones a tap would leave it stuck */
+@media (hover: hover) and (pointer: fine) {
+  .hub-path:hover { border-color:#35755e;background:#edf6f1; }
 }

@@ -246,7 +246,7 @@
       return [h('div', {class: 'pa-hero'}, h('div', {}, h('small', {class: 'sim-kicker'}, tr('Optional, in parts, private', 'לא חובה, בחלקים, פרטי')),
           h('h2', {}, tr('Get to know your strengths', 'להכיר את החוזקות שלך')),
           h('p', {}, tr('A few short parts about your service, school and how you work. The app then quietly tailors your CV, interview practice, chat and suggestions.', 'כמה חלקים קצרים על השירות, התיכון ואיך את/ה עובד/ת. האפליקציה תתאים בשקט את קורות החיים, תרגול הראיון, הצ\'אט וההמלצות.'))), illu('compass', 66)),
-        h('div', {class: 'pa-progress'}, h('span', {}, tr(c.done + ' of ' + c.of + ' parts', c.done + ' מתוך ' + c.of + ' חלקים')), h('div', {class: 'sim-prog'}, h('i', {style: 'width:' + Math.round(c.done / c.of * 100) + '%'}))),
+        h('div', {class: 'pa-progress'}, h('span', {}, tr(c.done + ' of ' + c.of + ' parts', c.done + ' מתוך ' + c.of + ' חלקים')), h('div', {class: 'sim-prog'}, h('i', {style: '--p:' + ((Math.round(c.done / c.of * 100)) / 100)}))),
         h('div', {class: 'pa-parts'}, PARTS.map(([id, en, he_, ill], i) => h('button', {type: 'button', class: 'pa-part' + (c.parts[i] ? ' done' : ''), onclick: () => { mode = 'form'; part = i; paint(); }},
           illu(ill, 36), h('span', {}, h('b', {}, he() ? he_ : en), h('small', {}, c.parts[i] ? tr('Done, tap to edit', 'מולא, לעריכה') : tr('A minute or two', 'דקה-שתיים'))), h('span', {class: 'pa-tick', 'aria-hidden': 'true'}, c.parts[i] ? '✓' : '')))),
         started ? h('section', {class: 'pa-card'}, h('b', {}, tr('Your top strengths so far', 'החוזקות המובילות שלך עד עכשיו')),
@@ -259,7 +259,7 @@
     function form() {
       const p = MP.read(), [id, en, he_, ill] = PARTS[part];
       const body = [serviceForm, schoolForm, feedbackForm, selfForm, deepForm][part](p);
-      return [h('div', {class: 'sim-top'}, h('span', {}, tr('Part ' + (part + 1) + ' of ' + PARTS.length, 'חלק ' + (part + 1) + ' מתוך ' + PARTS.length)), h('div', {class: 'sim-prog'}, h('i', {style: 'width:' + Math.round((part + 1) / PARTS.length * 100) + '%'}))),
+      return [h('div', {class: 'sim-top'}, h('span', {}, tr('Part ' + (part + 1) + ' of ' + PARTS.length, 'חלק ' + (part + 1) + ' מתוך ' + PARTS.length)), h('div', {class: 'sim-prog'}, h('i', {style: '--p:' + ((Math.round((part + 1) / PARTS.length * 100)) / 100)}))),
         h('div', {class: 'pa-form-head'}, illu(ill, 44), h('h2', {}, he() ? he_ : en)),
         h('section', {class: 'pa-card pa-form'}, ...body),
         h('div', {class: 'plus-wiz-nav'}, btn(tr('Save and close', 'לשמור ולסגור'), () => { mode = 'menu'; paint(); toast(tr('Saved ✓', 'נשמר ✓')); }, 'plus-wiz-back'),

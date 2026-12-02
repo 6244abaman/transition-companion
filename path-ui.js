@@ -179,7 +179,12 @@
       var cur = pts[nextIdx];
       var here = !allDone ? '<g class="t-here" transform="translate(' + cur.x + ' ' + (cur.y - 19) + ')"><rect x="-26" y="-13" width="52" height="17" rx="8.5"/><text x="0" y="-0.5">אתה כאן</text></g>' : '';
       var start = '<text class="t-start" x="' + pts[0].x + '" y="' + (pts[0].y + 20) + '">התחלה</text>';
-      var wrap = h('div', { class: 'tcp-trail', 'aria-hidden': 'true' });
+      // the trail draws itself only when it's new to this person or when progress changed (a step done) —
+      // otherwise it is simply there; it's opened often and a 1s drawing every time would read as delay
+      var doneNow = 0; for (var q = 0; q < n; q++) if (ms[q].done) doneNow++;
+      var fresh = false;
+      try { var seenMap = JSON.parse(localStorage.getItem('tcp-trail-seen') || '{}'), key = (p && p.id) || 'x'; fresh = seenMap[key] !== doneNow; if (fresh) { seenMap[key] = doneNow; localStorage.setItem('tcp-trail-seen', JSON.stringify(seenMap)); } } catch (e) {}
+      var wrap = h('div', { class: 'tcp-trail' + (fresh ? ' tcp-trail-fresh' : ''), 'aria-hidden': 'true' });
       wrap.innerHTML = '<svg viewBox="0 0 320 182" xmlns="http://www.w3.org/2000/svg">' +
         '<path class="t-base" d="' + base + '" pathLength="1"/>' +
         '<path class="t-prog" d="' + prog + '" pathLength="1"/>' +

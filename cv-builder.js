@@ -176,20 +176,22 @@
         const arr = v => Array.isArray(v) ? v.map(String).map(x => x.trim()).filter(Boolean) : [];
         const sug = {mode, role: String(json.role || '').trim(), headline: String(json.headline || '').trim(), summary: String(json.summary || '').trim(), bullets: arr(json.bullets).slice(0, 7), skills: arr(json.skills).slice(0, 8), tips: arr(json.tips).slice(0, 4), questions: arr(json.questions).slice(0, 3)};
         if (!sug.summary && !sug.bullets.length && !sug.skills.length && !sug.headline && !sug.role) throw new Error(tr('the AI did not return usable text', 'ה-AI לא החזיר טקסט שמיש'));
-        suggestion = sug; aiState = {busy: false, error: '', mode}; paint();
+        suggestion = sug; suggestionFresh = true; aiState = {busy: false, error: '', mode}; paint();
         scrollToSel('.cv-ai');
       } catch (e) {
         aiState = {busy: false, mode, error: e.canceled ? tr('Nothing was sent, you canceled.', 'לא נשלח כלום, ביטלת.') : (tr('Could not reach the AI writer. ', 'לא הצלחתי להגיע לכותב ה-AI. ') + (e.message || ''))}; paint();
         scrollToSel('.cv-ai-error');
       }
     }
+    let suggestionFresh = false;   // the card enters once, when the AI answer arrives — not on every repaint
     function suggestionCard() {
       if (!suggestion) return null;
+      const fresh = suggestionFresh; suggestionFresh = false;
       const c = cv(), sg = suggestion;
       const apply = what => { if (what.includes('b') && sg.bullets.length) c.bullets = sg.bullets.slice(); if (what.includes('s') && sg.summary) c.summary = sg.summary;
         if (what.includes('h') && sg.headline && !c.headline) c.headline = sg.headline; if (what.includes('b') && sg.role) c.milRole = sg.role; else if (c.milRole) c.milRole = civilian(c.milRole); if (what.includes('k') && sg.skills.length) c.skills = [...new Set([...splitList(c.skills), ...sg.skills])].join(', ');
         store(); suggestion = null; paint(); toast(tr('Applied, read every line once more ✓', 'עודכן, כדאי לקרוא כל שורה שוב ✓')); };
-      return h('div', {class: 'cv-ai'},
+      return h('div', {class: 'cv-ai' + (fresh ? ' is-new' : '')},
         h('div', {class: 'cv-ai-head'}, illu('pen', 30), h('strong', {}, tr('AI suggestion, your call', 'הצעת AI, ההחלטה שלך'))),
         sg.role ? h('div', {class: 'cv-ai-block'}, h('small', {}, tr('Role, in civilian words', 'התפקיד, במילים אזרחיות')), h('p', {}, h('b', {}, sg.role))) : null,
         sg.summary ? h('div', {class: 'cv-ai-block'}, h('small', {}, tr('Summary', 'תקציר')), h('p', {}, sg.summary)) : null,
@@ -289,7 +291,7 @@
       const ok = items.filter(x => x[0]).length;
       return h('div', {class: 'cv-quality'},
         h('div', {class: 'cv-q-top'}, h('strong', {}, tr('CV strength', 'חוזק קורות החיים')), h('span', {class: 'cv-q-score'}, ok + '/' + items.length)),
-        h('div', {class: 'cv-q-bar'}, h('i', {style: 'width:' + Math.round(ok / items.length * 100) + '%'})),
+        h('div', {class: 'cv-q-bar'}, h('i', {style: '--p:' + ((Math.round(ok / items.length * 100)) / 100)})),
         h('ul', {}, items.map(([v, t, go, key]) => h('li', {class: v ? 'ok' : ''}, h('span', {'aria-hidden': 'true'}, v ? '✓' : '○'), ' ',
           v ? t : h('button', {type: 'button', class: 'cv-q-fix', onclick: () => jumpTo(go, key)}, t, h('b', {}, tr(' — fix ›', ' — לתקן ‹')))))));
     }
