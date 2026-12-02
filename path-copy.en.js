@@ -239,9 +239,9 @@
     money: [
       {key: 'map', weeks: 1, domain: 'money', go: 'budgetplan', actionLabel: 'Budget planner', title: 'Mapping income and spending', detail: 'Write down what comes in and what goes out. The site\'s budget planner does it in a few minutes — you can\'t plan without it.'},
       {key: 'rights', weeks: 2, domain: 'money', go: 'total', actionLabel: 'Everything I may get', title: 'Claiming your discharge rights', detail: 'Make sure you got the grant, and check exemptions (council tax, National Insurance) and tax credit points — that\'s money you\'re owed.', url: HACHVANA},
-      {key: 'debt', weeks: 8, domain: 'money', branch: 'hasDebt', title: 'Dealing with debt / overdraft', detail: 'List your debts by interest rate and start with the most expensive. You can ask the bank to spread or consolidate them.'},
+      {key: 'debt', weeks: 8, domain: 'money', branch: 'hasDebt', title: 'Dealing with debt / overdraft', detail: 'Write all your debts and payments in one place, to see the full picture. You can ask the bank what the options are.'},
       {key: 'emergency', weeks: 12, domain: 'money', title: 'An emergency fund', detail: 'Savings set aside for when you need them, in an amount that suits you.'},
-      {key: 'save', weeks: 8, domain: 'money', title: 'Regular saving', detail: 'A fixed monthly deposit, even a small one. Look at simple, safe saving options.'},
+      {key: 'save', weeks: 8, domain: 'money', title: 'Regular saving', detail: 'Pick a monthly amount that suits you, and mark it in your budget.'},
       {key: 'balanced', weeks: 0, domain: 'money', title: 'A stable budget', detail: 'You\'re in control: you know what comes in, what goes out, and you have a safety cushion.'}
     ]
   };

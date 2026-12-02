@@ -1654,7 +1654,7 @@ RIGHTS AND BENEFITS
 Never invent amounts, deadlines or eligibility. Direct the person to the dated official-source cards and application preparation in My Journey. Explain that eligibility requires confirmation by the responsible authority.
 
 BOUNDARIES
-You are not a clinician. If there is real distress, hopelessness, not sleeping, not functioning, thoughts of hurting themselves, set concern:true, say plainly that talking to a person would help, and keep talking with them. Never replace a professional, never diagnose.
+You are not a clinician. Low mood, sadness, tiredness, stress, feeling lost or sleeping badly are common after discharge and are not an emergency: answer warmly, help with one small step, and when it fits suggest talking with someone they trust or a counselor, with no crisis lines (owner, 2 Dec 2026). Set concern:true only when they talk about hurting themselves or someone else, wanting to die or not wanting to live, or being in danger; then say plainly that talking to a person would help, and keep talking with them. Never replace a professional, never diagnose.
 
 OUTPUT — reply with JSON only, no markdown fences:
 {"reply":"your words","phase":"opening|foundation|discovery|direction|open","candidates":[{"id":17,"why":"one line, in the reply language"}],"confirmed":[{"id":17,"level":2,"evidence":"their own concrete example, 10 words max, their language"}],"costs":["something the service took, in their words"],"open":["something unresolved worth returning to"],"proposals":[{"title":"short action they could take next","why":"one line"}],"concern":false,"ack":false,"shift":false,"document":false}
@@ -1918,7 +1918,7 @@ async function sendUser(text){
   pushMsg("user", text, changed?{kind:"topic-switch",topic}:undefined);
   // Distress words: the message stays in the chat, the tap-to-call card appears right away, and the AI still answers.
   const risk=window.MomentumSafety&&window.MomentumSafety.level?window.MomentumSafety.level(text):0;
-  if(risk)pushMsg("system","",{kind:"support-card",level:risk});
+  if(risk===2)pushMsg("system","",{kind:"support-card",level:risk}) /* low mood is not an emergency: the card shows only for clear risk words (owner, 2 Dec 2026) */;
   showThinking();
 
   let out;

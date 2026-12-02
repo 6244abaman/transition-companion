@@ -330,14 +330,9 @@
         let goals = []; try { goals = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
         const viaDeposit = [['study', tr('studies', 'לימודים')], ['bagrut_psy', tr('bagrut / psychometric prep', 'בגרות / הכנה לפסיכומטרי')], ['driving', tr('driving lessons', 'שיעורי נהיגה')], ['business', tr('opening a business', 'פתיחת עסק')], ['marriage', tr('a wedding', 'חתונה')]]
           .filter(([g]) => goals.includes(g)).map(([, l]) => l);
-        const BP = P.budgetPlan || {};
-        const spend = ['rent', 'food', 'transport', 'bills', 'health', 'fun', 'misc'].reduce((a, k) => a + (Number(BP[k]) || 0), 0);
-        const cushion = spend ? Math.round(spend * 2 / 100) * 100 : 0;
-        const bits = [];
-        if (viaDeposit.length) bits.push(h('p', {}, tr('Good to know: ' + viaDeposit.join(', ') + ' can be paid from your personal deposit (approved uses). Keep the grant for what the deposit can\'t cover — rent, a trip, a safety cushion.',
-          'כדאי לדעת: ' + viaDeposit.join(', ') + ' אפשר לממן מהפיקדון האישי (מטרות מאושרות). את המענק כדאי לשמור למה שהפיקדון לא מכסה — שכירות, טיול, כרית ביטחון.')));
-        if (cushion) bits.push(h('p', {}, tr('A common rule of thumb: a cushion of about two months of expenses — for you about ' + money(cushion) + '.', 'כלל אצבע נפוץ: כרית ביטחון של כחודשיים הוצאות — אצלך בערך ' + money(cushion) + '.'), ' ',
-          btn(tr('Use it', 'להשתמש בזה'), () => { G.parts.cushion = cushion; store(); const f = fields[0] && fields[0].children && fields[0].children[1]; if (f) f.value = cushion; calc(); }, 'plus-link')));
+        const bits = []; // owner (2 Dec 2026): facts only, no money advice or rules of thumb
+        if (viaDeposit.length) bits.push(h('p', {}, tr('Good to know: ' + viaDeposit.join(', ') + ' can be paid from your personal deposit (approved uses).',
+          'כדאי לדעת: ' + viaDeposit.join(', ') + ' אפשר לממן מהפיקדון האישי (מטרות מאושרות).')));
         return bits.length ? h('div', {class: 'plus-card gp-advice'}, ...bits) : null;
       }
       put(wrap, section(tr('Plan your grant your way', 'לתכנן את המענק בדרך שלך'),
@@ -433,7 +428,7 @@
             h('b', {}, tr('After the grant ends (≈ ' + endLbl + ')', 'אחרי שהמענק נגמר (≈ ' + endLbl + ')')),
             h('p', {}, noGrant >= 0
               ? tr('Your month still balances: ' + '+' + money(noGrant) + ' a month without the grant.', 'החודש עדיין מתאזן: ' + '+' + money(noGrant) + ' בחודש גם בלי המענק.')
-              : tr('Without the grant you\'d be ' + money(-noGrant) + ' short each month. Worth planning now: more income, a cheaper expense, or spreading the grant over more months.', 'בלי המענק יחסרו ' + money(-noGrant) + ' בכל חודש. כדאי לתכנן כבר עכשיו: עוד הכנסה, הוצאה זולה יותר, או לפרוס את המענק על יותר חודשים.'))));
+              : tr('Without the grant you\'d be ' + money(-noGrant) + ' short each month.', 'בלי המענק יחסרו ' + money(-noGrant) + ' בכל חודש.'))));
         }
         // savings goal: how much a month, and when at the current pace
         const ga = Number(B.goalAmount) || 0, gmo = Number(B.goalMonths) || 0;
@@ -1032,22 +1027,25 @@
             PAGES.matches ? btn(tr('All my benefits', 'כל ההטבות שלי'), () => showPage('matches'), 'plus-link') : null));
         }
       } catch (_) {}
-      // 2) quick affordability check — a common rule of thumb, stated as such
+      // 2) what is left after rent: plain arithmetic on the person's own numbers, no rule of thumb (owner, 2 Dec 2026)
       (function rentCheck() {
-        const inc = h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: '₪', 'aria-label': tr('Monthly net income', 'הכנסה חודשית נטו')});
+        const num = label => h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: '₪', 'aria-label': label});
+        const inc = num(tr('Monthly net income', 'הכנסה חודשית נטו')), rent = num(tr('Monthly rent', 'שכירות חודשית'));
         const out = h('p', {class: 'plus-soft', 'aria-live': 'polite'});
         const paint = () => {
-          const v = Math.round(Number(inc.value) || 0);
-          if (inc.value !== '' && v < 0) { out.textContent = tr('Income cannot be negative.', 'הכנסה לא יכולה להיות שלילית.'); return; }
-          if (v > 200000) { out.textContent = tr('That is above what this rule of thumb is meant for (up to 200,000 ₪ a month).', 'זה מעבר למה שכלל האצבע הזה מיועד לו (עד 200,000 ₪ בחודש).'); return; }
-          if (!v) { out.textContent = inc.value === '0' ? tr('With no income yet, start from the help options above and a shared apartment.', 'כשאין עדיין הכנסה, כדאי להתחיל מאפשרויות הסיוע למעלה ומדירת שותפים.') : tr('Type your monthly take-home pay (or what you expect).', 'כמה נכנס לך בחודש נטו (או כמה צפוי להיכנס)?'); return; }
-          const lo = Math.round(v * 0.25 / 50) * 50, hi = Math.round(v * 0.33 / 50) * 50;
-          out.textContent = tr('A common rule of thumb: rent of about ' + money(lo) + '–' + money(hi) + ' a month (25–33% of income), leaving room for bills, food and saving. Sharing an apartment lowers it a lot.',
-            'כלל אצבע נפוץ: שכירות של בערך ' + money(lo) + '–' + money(hi) + ' בחודש (25%–33% מההכנסה), כדי שיישאר לחשבונות, אוכל וחיסכון. דירת שותפים מורידה את זה משמעותית.');
+          const v = Math.round(Number(inc.value) || 0), r = Math.round(Number(rent.value) || 0);
+          if ((inc.value !== '' && v < 0) || (rent.value !== '' && r < 0)) { out.textContent = tr('Amounts cannot be negative.', 'סכום לא יכול להיות שלילי.'); return; }
+          if (v > 200000 || r > 200000) { out.textContent = tr('Please type an amount up to 200,000 ₪ a month.', 'אפשר להקליד סכום עד 200,000 ₪ בחודש.'); return; }
+          if (!v || !r) { out.textContent = tr('Type your monthly take-home pay and the rent, and see what is left for everything else.', 'כותבים כמה נכנס בחודש נטו וכמה השכירות, ורואים כמה נשאר לכל השאר.'); return; }
+          const left = v - r, pct = Math.round(r / v * 100);
+          out.textContent = left >= 0
+            ? tr('Rent is ' + pct + '% of your income. ' + money(left) + ' a month is left for bills, food and everything else.', 'השכירות היא ' + pct + '% מההכנסה. נשארים ' + money(left) + ' בחודש לחשבונות, אוכל וכל השאר.')
+            : tr('The rent is ' + money(-left) + ' more than your monthly income.', 'השכירות גבוהה ב-' + money(-left) + ' מההכנסה החודשית.');
         };
-        inc.addEventListener('input', paint); paint();
-        wrap.append(section(tr('How much rent can I afford?', 'כמה שכירות מתאימה לתקציב שלי?'),
-          h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly net income', 'הכנסה חודשית נטו')), inc), out));
+        inc.addEventListener('input', paint); rent.addEventListener('input', paint); paint();
+        wrap.append(section(tr('What is left after rent?', 'כמה נשאר אחרי השכירות?'),
+          h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly net income', 'הכנסה חודשית נטו')), inc),
+          h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly rent', 'שכירות חודשית')), rent), out));
       })();
       wrap.append(
         note(tr('Paying rent: the personal deposit cannot pay rent — but the discharge grant (free money) can.', 'לתשלום שכירות: אי אפשר לשלם שכירות מהפיקדון האישי — אבל כן אפשר ממענק השחרור (כסף חופשי).')),
@@ -2931,12 +2929,7 @@
         tr('Write 3 things you liked doing — in service or before.', 'לכתוב 3 דברים שאהבת לעשות — בשירות או לפני.'),
         tr('Try one thing for a week (a job, a course, volunteering). It is allowed to change.', 'לנסות דבר אחד לשבוע (עבודה, קורס, התנדבות). מותר לשנות.')
       ];
-      // a direct, calm line to a human — on the page itself, higher up when the person told us it's heavy
-      let heavy = false; try { const p = window.TCProfile && window.TCProfile.get(); heavy = !!(p && (p.needs.selected || []).some(x => x === 'mood' || x === 'lonely')); } catch (_) {}
-      const human = h('div', {class: 'plus-card ld-human'},
-        h('p', {}, tr('If things feel heavy, you don\'t have to carry it alone. ERAN — free, anonymous, 24/7:', 'אם כבד לך, לא צריך להחזיק את זה לבד. ער"ן — חינם, אנונימי, 24/7:')),
-        h('div', {class: 'plus-row'}, h('a', {class: 'plus-btn' + (heavy ? ' primary' : ''), href: (window.TCSupport ? window.TCSupport.href('1201') : 'tel:' + '1201'.replace(/[^\d*#+]/g, '')), 'data-no-track': ''}, tr('Call 1201', 'להתקשר 1201')),
-          h('a', {class: 'plus-link', href: (window.TCSupport ? window.TCSupport.href('*8944') : 'tel:' + '*8944'.replace(/[^\d*#+]/g, '')), 'data-no-track': ''}, tr('Nefesh Achat for veterans ', 'נפש אחת ללוחמים ומשוחררים '), h('bdi', {dir: 'ltr'}, '*8944'))));
+      // owner (2 Dec 2026): no direction is not an emergency, so this page has no crisis line; "Talk to a person" leads to the contacts page
       return h('div', {}, // owner (2 Dec 2026): choosing "mood" or "lonely" no longer puts a hotline at the top of this page
         section(tr('No direction yet? That\'s completely normal.', 'אין עדיין כיוון? זה לגמרי נורמלי.'),
           h('p', {class: 'plus-pill'}, n || tr('Most people leave the army without a clear plan. You don\'t have to decide your whole life — just take the next small step. Here are three ways to start, pick whatever feels easiest.', 'רוב האנשים משתחררים בלי תוכנית ברורה. לא צריך להחליט על כל החיים — רק לעשות את הצעד הקטן הבא. הנה שלוש דרכים להתחיל, אפשר לבחור את מה שהכי קל לך עכשיו.'))),
@@ -2947,7 +2940,7 @@
         section(tr('If even that feels like a lot', 'ואם גם זה נשמע הרבה'),
           h('ol', {class: 'plus-list'}, S2.map(x => h('li', {}, x, ' ', h('button', {type: 'button', class: 'plus-link', 'aria-label': tr('Save as a step', 'לשמור כצעד'), onclick: () => saveAction(x, tr('Small steps', 'צעדים קטנים'))}, '＋')))),
           h('div', {class: 'plus-row'}, btn(tr('Discharge guide', 'מדריך השחרור'), () => showPage('guide'), 'plus-link'),
-            P.infoOnly ? null : btn(tr('Talk to a person', 'לדבר עם אדם'), () => showPage('contacts'), 'plus-link'))), heavy ? null : human);
+            P.infoOnly ? null : btn(tr('Talk to a person', 'לדבר עם אדם'), () => showPage('contacts'), 'plus-link'))));
     }
 
     /* Monthly summary + calm badges */

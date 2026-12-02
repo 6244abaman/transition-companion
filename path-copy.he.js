@@ -249,9 +249,9 @@
     money: [
       {key: 'map', weeks: 1, domain: 'money', go: 'budgetplan', actionLabel: 'מתכנן התקציב', title: 'מיפוי הכנסות והוצאות', detail: 'כותבים כמה נכנס וכמה יוצא. מתכנן התקציב באפליקציה עושה את זה בכמה דקות — בלי זה אי אפשר לתכנן.'},
       {key: 'rights', weeks: 2, domain: 'money', go: 'total', actionLabel: 'כל מה שמגיע לי', title: 'מיצוי זכויות השחרור', detail: 'מוודאים שהמענק התקבל, ובודקים פטורים (ארנונה, ביטוח לאומי) ונקודות זיכוי — זה כסף שמגיע לך.', url: HACHVANA},
-      {key: 'debt', weeks: 8, domain: 'money', branch: 'hasDebt', title: 'טיפול בחוב / אוברדרפט', detail: 'ממפים את החובות לפי ריבית ומתחילים מהיקר. אפשר לבקש פריסה או איחוד בבנק.'},
+      {key: 'debt', weeks: 8, domain: 'money', branch: 'hasDebt', title: 'טיפול בחוב / אוברדרפט', detail: 'רושמים את כל החובות והתשלומים במקום אחד, כדי לראות את התמונה המלאה. מול הבנק אפשר לשאול מה האפשרויות.'},
       {key: 'emergency', weeks: 12, domain: 'money', title: 'קרן חירום', detail: 'חיסכון בצד לשעת צורך, בסכום שמתאים לך.'},
-      {key: 'save', weeks: 8, domain: 'money', title: 'חיסכון קבוע', detail: 'הפקדה חודשית קבועה, אפילו קטנה. כדאי לבדוק אפשרויות חיסכון פשוטות ובטוחות.'},
+      {key: 'save', weeks: 8, domain: 'money', title: 'חיסכון קבוע', detail: 'בוחרים סכום חודשי שמתאים לך, ומסמנים אותו בתקציב.'},
       {key: 'balanced', weeks: 0, domain: 'money', title: 'תקציב יציב', detail: 'יש שליטה: ידוע כמה נכנס, כמה יוצא, ויש כרית ביטחון.'}
     ]
   };
