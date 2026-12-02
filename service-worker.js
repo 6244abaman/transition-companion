@@ -32,17 +32,19 @@ const APP_FILES = [
   "./journey-tools-ui.js",
   "./journey-rights.js",
   "./onboarding.js", "./onboarding.css", "./chat-history.js", "./companion-home.js", "./companion-home.css",
-  "./companion-plus.js", "./usage-stats.js", "./tools-plus.js", "./benefits-registry.js", "./vault-crypto.js", "./vault-client.js", "./vault-ui.js", "./safe-dom.js", "./illustrations.js", "./pdf-maker.js", "./cv-builder.js", "./interview-sim.js", "./profile-analyzer.js", "./mil-translate.js", "./mil-data.js", "./mil-ui.js", "./mil-ui.css", "./profile-store.js", "./localities.he.js", "./onboarding-copy.he.js", "./onboarding-copy.en.js", "./onboarding-logic.js", "./pre-discharge.js", "./onboarding-ui.js", "./onboarding-signup.css", "./path-store.js", "./path-copy.he.js", "./path-copy.en.js", "./path-logic.js", "./path-ui.js", "./path.css", "./momentum-sans-regular.ttf", "./momentum-sans-bold.ttf", "./companion-plus.css", "./knowledge-base.js", "./knowledge-base-data.js", "./knowledge-base-full.json", "./journey-plus.js", "./journey-plus.css", "./momentum-theme.css", "./momentum-ui.css",
+  "./companion-plus.js", "./usage-stats.js", "./tools-plus.js", "./benefits-registry.js", "./vault-crypto.js", "./vault-client.js", "./vault-ui.js", "./safe-dom.js", "./illustrations.js", "./pdf-maker.js", "./cv-builder.js", "./interview-sim.js", "./profile-analyzer.js", "./mil-translate.js", "./mil-data.js", "./mil-ui.js", "./mil-ui.css", "./profile-store.js", "./localities.he.js", "./onboarding-copy.he.js", "./onboarding-copy.en.js", "./onboarding-logic.js", "./pre-discharge.js", "./onboarding-ui.js", "./onboarding-signup.css", "./path-store.js", "./path-copy.he.js", "./path-copy.en.js", "./path-logic.js", "./path-ui.js", "./path.css", "./fonts.css", "./heebo.woff", "./frank-ruhl-libre.woff", "./momentum-sans-regular.ttf", "./momentum-sans-bold.ttf", "./companion-plus.css", "./knowledge-base.js", "./knowledge-base-data.js", "./knowledge-base-full.json", "./journey-plus.js", "./journey-plus.css", "./momentum-theme.css", "./momentum-ui.css",
   "./benefits-updates.js",
   "./benefits-updates.css",
   "./benefits-updates.json",
   "./ai-consent.js",
   "./response-schema.js",
   "./skills-source.js",
+  "./support-lines.js",
   "./companion-safety.js",
   "./life-skills-ui.js",
   "./companion-mentor.jpeg",
   "./manifest.json",
+  "./manifest.he.json",
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png",
@@ -109,7 +111,9 @@ self.addEventListener("fetch", event => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); }
     return res;
   });
-  const saved = () => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === "navigate" ? caches.match("./index.html") : undefined));
+  // offline: the page itself if saved, otherwise the Hebrew app (English only for English pages) — brief P1-11
+  const fallbackPage = /\/index\.html$/.test(url.pathname) || url.searchParams.get("lang") === "en" ? "./index.html" : "./indexH.html";
+  const saved = () => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === "navigate" ? caches.match(fallbackPage) : undefined));
   event.respondWith(new Promise(resolve => {
     let done = false;
     const finish = r => { if (!done && r) { done = true; resolve(r); } };

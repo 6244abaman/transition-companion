@@ -4,12 +4,12 @@ const path = require('node:path');
 const PUBLIC_FILES = [
   'index.html', 'indexH.html', 'my-journey.html', 'skills-business.html',
   'onboarding.css', 'onboarding.js', 'chat-history.js', 'companion-home.js', 'companion-home.css',
-  'companion-plus.js', 'usage-stats.js', 'tools-plus.js', 'benefits-registry.js', 'vault-crypto.js', 'vault-client.js', 'vault-ui.js', 'safe-dom.js', 'illustrations.js', 'pdf-maker.js', 'cv-builder.js', 'interview-sim.js', 'profile-analyzer.js', 'mil-translate.js', 'mil-data.js', 'mil-ui.js', 'mil-ui.css', 'profile-store.js', 'localities.he.js', 'onboarding-copy.he.js', 'onboarding-copy.en.js', 'onboarding-logic.js', 'pre-discharge.js', 'onboarding-ui.js', 'onboarding-signup.css', 'path-store.js', 'path-copy.he.js', 'path-copy.en.js', 'path-logic.js', 'path-ui.js', 'path.css', 'momentum-sans-regular.ttf', 'momentum-sans-bold.ttf', 'momentum-sans-OFL.txt', 'companion-plus.css', 'knowledge-base.js', 'knowledge-base-data.js', 'knowledge-base-full.json', 'journey-plus.js', 'journey-plus.css',
+  'companion-plus.js', 'usage-stats.js', 'tools-plus.js', 'benefits-registry.js', 'vault-crypto.js', 'vault-client.js', 'vault-ui.js', 'safe-dom.js', 'illustrations.js', 'pdf-maker.js', 'cv-builder.js', 'interview-sim.js', 'profile-analyzer.js', 'mil-translate.js', 'mil-data.js', 'mil-ui.js', 'mil-ui.css', 'profile-store.js', 'localities.he.js', 'onboarding-copy.he.js', 'onboarding-copy.en.js', 'onboarding-logic.js', 'pre-discharge.js', 'onboarding-ui.js', 'onboarding-signup.css', 'path-store.js', 'path-copy.he.js', 'path-copy.en.js', 'path-logic.js', 'path-ui.js', 'path.css', 'fonts.css', 'heebo.woff', 'frank-ruhl-libre.woff', 'fonts-OFL.txt', 'momentum-sans-regular.ttf', 'momentum-sans-bold.ttf', 'momentum-sans-OFL.txt', 'companion-plus.css', 'knowledge-base.js', 'knowledge-base-data.js', 'knowledge-base-full.json', 'journey-plus.js', 'journey-plus.css',
   'momentum-theme.css', 'momentum-ui.css', 'benefits-updates.js', 'benefits-updates.css', 'benefits-updates.json',
-  'ai-consent.js', 'response-schema.js', 'skills-source.js', 'companion-safety.js',
+  'ai-consent.js', 'response-schema.js', 'skills-source.js', 'support-lines.js', 'companion-safety.js',
   'journey-store.js', 'journey-backup.js', 'journey-reminders.js', 'journey-rights.js',
   'journey-sync.js', 'journey-tools-ui.js', 'life-skills-ui.js', 'my-journey.js',
-  'manifest.json', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
+  'manifest.json', 'manifest.he.json', 'og-image.png', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
   'icon-512.png', 'companion-mentor.jpeg',
   'legal.html'
 ];
@@ -41,7 +41,7 @@ function buildReview(root = path.resolve(__dirname, '..')) {
     for (const [file, label] of [['index.html', 'Version'], ['indexH.html', 'גרסה']]) {
       const entry = path.join(dir, file);
       const html = fs.readFileSync(entry, 'utf8');
-      const footer = `<footer data-build="${version}" style="text-align:center;padding:4px;font-size:.8rem">${label} <bdi>${version}</bdi></footer>`;
+      const footer = `<footer data-build="${version}" class="dev-only" style="text-align:center;padding:4px;font-size:.8rem">${label} <bdi>${version}</bdi></footer>`;
       // mp-build lets the boot screen tell, before anything is shown, whether this page is the live version
       // every script and stylesheet of this page is asked for at this exact version, so a new page never runs with old files
       const pinned = html.replace(/(\s(?:src|href)=")\.\/([^"?#]+\.(?:js|css))"/g, (m, attr, file) => attr + './' + file + '?v=' + version + '"');
@@ -57,8 +57,13 @@ function buildReview(root = path.resolve(__dirname, '..')) {
   fs.writeFileSync(path.join(output, 'index.html'), `<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta http-equiv="refresh" content="0;url=./app/indexH.html">
-<title>Transition Companion</title></head><body>
-<p><a href="./app/indexH.html">פתיחת המלווה בעברית</a></p><p><a href="./app/index.html?lang=en" lang="en" dir="ltr">Open in English</a></p>
+<meta name="description" content="מומנטום – המלווה לחיילים משוחררים ולבוגרי שירות לאומי: זכויות, כסף, עבודה, לימודים ותמיכה.">
+<meta property="og:type" content="website"><meta property="og:locale" content="he_IL"><meta property="og:site_name" content="מומנטום">
+<meta property="og:title" content="מומנטום – המלווה לחיילים משוחררים"><meta property="og:description" content="זכויות, כסף, עבודה, לימודים ותמיכה אחרי השירות – במקום אחד.">
+<meta property="og:image" content="https://transition-companion-review.onrender.com/app/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<title>מומנטום – המלווה לחיילים משוחררים</title></head><body>
+<noscript><p>האפליקציה צריכה JavaScript. בכל מקרה, לעזרה דחופה: ער"ן 1201 · נפש אחת ‎*8944 · מד"א 101 · משטרה 100.</p></noscript>
+<p><a href="./app/indexH.html">פתיחת מומנטום בעברית</a></p><p><a href="./app/index.html?lang=en" lang="en" dir="ltr">Open in English</a></p>
 <script>location.replace(new URL('./app/indexH.html'+location.search+location.hash,location.href).href);</script></body></html>\n`, 'utf8');
   // Friendly 404 for unmatched routes (Render serves /404.html): a Hebrew sentence and a link home,
   // never a blank "Not Found".
@@ -67,8 +72,10 @@ function buildReview(root = path.resolve(__dirname, '..')) {
 <meta name="robots" content="noindex,nofollow"><title>הדף לא נמצא</title>
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F5F1E9;color:#1B3529;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:center;padding:24px}main{max-width:420px}h1{font-size:22px;margin:0 0 10px}p{font-size:16px;line-height:1.6;color:#2F5A46;margin:0 0 20px}a{display:inline-block;background:#2F5A46;color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;font-weight:700}a.en{background:none;color:#2F5A46;text-decoration:underline;padding:8px;font-weight:400;font-size:14px}</style></head>
 <body><main><h1>הדף לא נמצא</h1><p>הכתובת הזאת לא קיימת, אבל אפשר לחזור למסך הבית ולהמשיך מכאן.</p>
-<p><a href="/app/indexH.html">חזרה למלווה</a></p>
+<p><a href="/app/indexH.html">חזרה למומנטום</a></p>
 <p><a class="en" href="/app/index.html?lang=en" lang="en" dir="ltr">Page not found — open the Companion</a></p></main></body></html>\n`, 'utf8');
+  // review environment: not for search engines (brief P1-24); the production site can drop this
+  fs.writeFileSync(path.join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n', 'utf8');
   const info = {app:'transition-companion-review', commit:/^[a-f0-9]{40}$/.test(revision) ? revision : null, builtAt:new Date().toISOString()};
   fs.writeFileSync(path.join(output, 'build-info.json'), JSON.stringify(info, null, 2)+'\n');
   return {output, files:PUBLIC_FILES.length, info};

@@ -35,7 +35,8 @@ for(const file of ['index.html','indexH.html'])test(file+': browse, filter, ask 
   d.querySelector('[data-topic="money"]').click();w.eval('pushMsg("assistant","MONEY_SECTION_SENTINEL")');
   d.querySelector('[data-topic="updates"]').click();await w.MomentumBenefits.refresh();
   const panel=d.getElementById('benefitsUpdates');assert.equal(panel.hidden,false);assert.equal(panel.dir,file==='indexH.html'?'rtl':'ltr');
-  assert.equal(panel.querySelectorAll('article').length,data.items.length);
+  assert.equal(panel.querySelectorAll('article').length,data.items.filter(i=>!w.MomentumBenefits.gone(i)).length);
+  assert.ok(!panel.textContent.includes('תהליך עדכון ובדיקת תוכן')&&!panel.textContent.includes('editorial review'),'editor tools stay out of the user build');
   assert.ok(!d.getElementById('thread').textContent.includes('MONEY_SECTION_SENTINEL'));
   assert.ok(requests.every(r=>r.options.method!=='POST'),'browsing sends no model request');
   assert.equal(requests[0].options.credentials,'omit');

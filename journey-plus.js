@@ -124,7 +124,7 @@
       const d = new Date(); d.setDate(d.getDate() + i - 2); const k = todayKey(d); // today in the middle, like the reference
       const items = p.actions.filter(a => a.dueDate === k);
       const b = h('button', {type: 'button', class: 'jp-wday' + (k === selectedDay ? ' jp-wday-on' : ''), 'aria-pressed': String(k === selectedDay), onclick: () => { selectedDay = k; paintAll(); }},
-        h('span', {}, names[d.getDay()] + "'"), h('strong', {}, String(d.getDate())), h('i', {class: items.length ? 'jp-wdot' : 'jp-wdot jp-wdot-empty'}));
+        h('span', {}, names[d.getDay()] + (he() ? '׳' : '')), h('strong', {}, String(d.getDate())), h('i', {class: items.length ? 'jp-wdot' : 'jp-wdot jp-wdot-empty'}));
       days.append(b);
       if (k === selectedDay) detail.append(daySheet(p, k));
     }
@@ -147,7 +147,7 @@
       (() => { let n = 0; try { n = ((JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}').afterChecks) || []).length; } catch (_) {}
         return go(tr('After-discharge checklist', 'הרשימה אחרי השחרור'), tr(n + ' of 12 done', n + ' מתוך 12 בוצעו'), null, companionBase() + (he() ? '?page=afterlist' : '?lang=en&page=afterlist')); })(),
       go(tr('Goals and study plans', 'מטרות ותוכניות לימוד'), tr(p.goals.length + ' goals, ' + eduCount + ' study plans', p.goals.length + ' מטרות, ' + eduCount + ' תוכניות לימוד'), () => clickTab('goals')),
-      fold('jpFoldShare', tr('Download PDF or send to a counselor', 'הורדת PDF או שליחה ליועץ/ת'), tr('You choose what goes in', 'אתה בוחר מה נכנס'), tools),
+      fold('jpFoldShare', tr('Download PDF or send to a counselor', 'הורדת PDF או שליחה ליועץ/ת'), tr('You choose what goes in', 'הבחירה מה נכנס – שלך'), tools),
       fold('jpFoldLinks', tr('Saved links', 'קישורים שמורים'), linkCount ? tr(linkCount + ' saved', linkCount + ' שמורים') : tr('Forms and pages to come back to', 'טפסים ועמודים לחזור אליהם'), links),
       go(tr('Backup and privacy', 'גיבוי ופרטיות'), tr('Move to a new phone, delete data', 'מעבר לטלפון חדש, מחיקת מידע'), () => clickTab('privacy')));
     top.replaceChildren(
@@ -224,7 +224,7 @@
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
     const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Momentum Companion//My Journey//HE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
     list.forEach(a => L.push('BEGIN:VEVENT', 'UID:journey-' + a.id + '@momentum', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(a.dueDate), 'DTEND;VALUE=DATE:' + ymd(nextDay(a.dueDate)),
-      'SUMMARY:' + icsEsc(a.title), 'DESCRIPTION:' + icsEsc(tr('From My Journey, Momentum Companion', 'מהמסע שלי, המלווה מומנטום')),
+      'SUMMARY:' + icsEsc(a.title), 'DESCRIPTION:' + icsEsc(tr('From My Journey, Momentum', 'מהמסע שלי, מומנטום')),
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc(a.title), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT'));
     L.push('END:VCALENDAR');
     return L.join('\r\n');
@@ -245,7 +245,7 @@
         h('button', {type: 'button', class: 'button primary', disabled: upcoming.length ? undefined : true, onclick: () => downloadIcs(upcoming, tr('my-journey-steps.ics', 'המסע-שלי-צעדים.ics'))}, tr('iPhone / Android / Outlook', 'אייפון / אנדרואיד / אאוטלוק')),
         upcoming[0] ? h('a', {class: 'button', href: googleCal(upcoming[0]), target: '_blank', rel: 'noopener noreferrer'}, tr('Next step → Google Calendar', 'הצעד הבא ← יומן גוגל')) : null),
       h('details', {class: 'jp-how'}, h('summary', {}, tr('How does it work?', 'איך זה עובד?')),
-        h('ul', {}, h('li', {}, tr('iPhone: the file opens in Calendar, tap "Add all".', 'אייפון: הקובץ נפתח ביומן, לוחצים "הוסף הכול".')),
+        h('ul', {}, h('li', {}, tr('iPhone: the file opens in Calendar, tap "Add all".', 'אייפון: הקובץ נפתח ביומן, לוחצים "הוסף הכול" (Add All).')),
           h('li', {}, tr('Android: open the file and choose Google Calendar.', 'אנדרואיד: פותחים את הקובץ ובוחרים ביומן Google.')),
           h('li', {}, tr('This is a one-time copy. If you change a step here, add it again (the same step updates, it does not duplicate in most calendars).', 'זו העתקה חד-פעמית. אם משנים צעד כאן, מוסיפים שוב (ברוב היומנים אותו צעד מתעדכן ולא משתכפל).')),
           h('li', {}, tr('Nothing is sent anywhere, the file is created on your phone.', 'שום דבר לא נשלח לשום מקום, הקובץ נוצר בטלפון שלך.')))));
@@ -281,7 +281,7 @@
     const byDay = {};
     p.actions.filter(a => a.dueDate && a.dueDate.startsWith(key(1).slice(0, 7))).forEach(a => { (byDay[a.dueDate] = byDay[a.dueDate] || []).push(a); });
     const days = new Date(y, m + 1, 0).getDate(), first = new Date(y, m, 1).getDay();
-    const weekdays = he() ? ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    const weekdays = he() ? ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];   // the week starts on Sunday (brief P3-11)
     const grid = h('div', {class: 'jp-cal', role: 'grid', 'aria-label': tr('Planned steps calendar', 'לוח צעדים מתוכננים')}, weekdays.map(w => h('div', {class: 'jp-wd', role: 'columnheader'}, w)));
     for (let i = 0; i < first; i++) grid.append(h('div', {class: 'jp-day jp-empty'}));
     const today = new Date(); const todayKey = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');

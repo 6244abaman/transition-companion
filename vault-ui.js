@@ -47,13 +47,19 @@
     }
 
     // ---------- the promise, in plain words ----------
+    // Only what is true today (brief P1-15): with online backup off, the copy is an encrypted file the person keeps.
     function promise() {
+      var st = Vt.status(), online = !!st.server, fp = !!st.passkeySupported;
       return h('section', {class: 'plus-card vault-promise'},
         h('h2', {}, tr('Your information stays yours', 'המידע שלך נשאר שלך')),
         h('ul', {class: 'plus-list'},
-          h('li', {}, tr('Everything you fill in is kept on your phone, in this browser — that\'s how the app tailors itself to you.', 'כל מה שאתה ממלא נשמר אצלך בטלפון, בתוך הדפדפן — ככה האפליקציה מותאמת אליך.')),
-          h('li', {}, tr('Before a copy leaves the phone it is locked with a password only you know. We keep a locked block with no name, phone or email — and no key, so we can\'t open it even if we wanted to.', 'לפני שעותק יוצא מהטלפון הוא ננעל בסיסמה שרק אתה יודע. אצלנו נשמר גוש נעול בלי שם, בלי טלפון ובלי מייל — ובלי מפתח, אז אנחנו לא יכולים לפתוח אותו גם אם נרצה.')),
-          h('li', {}, tr('New phone, or the browser was cleared? Your password, fingerprint or recovery code brings everything back.', 'טלפון חדש, או שהדפדפן נמחק? הסיסמה, טביעת האצבע או קוד השחזור מחזירים הכל.')),
+          h('li', {}, tr('Everything you fill in is kept on your phone, in this browser — that\'s how the app tailors itself to you.', 'כל מה שממלאים נשמר בטלפון, בתוך הדפדפן — כך האפליקציה מותאמת אליך.')),
+          online
+            ? h('li', {}, tr('Before a copy leaves the phone it is locked with a password only you know. We keep a locked block with no name, phone or email — and no key, so we can\'t open it.', 'לפני שעותק יוצא מהטלפון הוא ננעל בסיסמה שרק לך ידועה. אצלנו נשמר גוש נעול בלי שם, בלי טלפון ובלי מייל — ובלי מפתח, ולכן אנחנו לא יכולים לפתוח אותו.'))
+            : h('li', {}, tr('The backup is an encrypted file that you keep (in Drive, or emailed to yourself). It is locked with a password only you know; we never receive it.', 'הגיבוי הוא קובץ מוצפן שנשמר אצלך (בדרייב, או במייל לעצמך). הוא נעול בסיסמה שרק לך ידועה, ואנחנו לא מקבלים אותו.')),
+          h('li', {}, online
+            ? tr('New phone, or the browser was cleared? Your password' + (fp ? ', fingerprint' : '') + ' or recovery code brings everything back.', 'טלפון חדש, או שהדפדפן נמחק? הסיסמה' + (fp ? ', טביעת האצבע' : '') + ' או קוד השחזור מחזירים הכול.')
+            : tr('New phone, or the browser was cleared? The backup file plus your password or recovery code brings everything back.', 'טלפון חדש, או שהדפדפן נמחק? קובץ הגיבוי יחד עם הסיסמה או קוד השחזור מחזירים הכול.')),
           h('li', {}, tr('If both the password and the recovery code are lost, nobody can restore it — not us either. That\'s what proves it\'s really yours.', 'אם גם הסיסמה וגם קוד השחזור אבדו, אף אחד לא יכול לשחזר — גם לא אנחנו. זה בדיוק מה שמוכיח שהמידע באמת שלך.'))));
     }
 
@@ -71,7 +77,7 @@
       var msg = h('p', {class: 'plus-muted', 'aria-live': 'polite'});
       var stat = s.mode === 'server'
         ? (s.lastBackupAt ? tr('Backed up online · last: ', 'מגובה בענן · אחרון: ') + when(s.lastBackupAt) : tr('Backed up online', 'מגובה בענן'))
-        : (s.lastFileAt ? tr('Encrypted file · last downloaded: ', 'קובץ מוצפן · הורד לאחרונה: ') + when(s.lastFileAt) : tr('Encrypted file — download it to keep a copy', 'קובץ מוצפן — להוריד כדי לשמור עותק'));
+        : (s.lastFileAt ? tr('Encrypted file · last downloaded: ', 'קובץ מוצפן · ירד לאחרונה: ') + when(s.lastFileAt) : tr('Encrypted file — download it to keep a copy', 'קובץ מוצפן — להוריד כדי לשמור עותק'));
       out.push(h('section', {class: 'plus-card vault-status is-on'},
         h('p', {class: 'vault-badge'}, '' + tr('Backup is on', 'הגיבוי פעיל')),
         h('p', {}, stat),
@@ -110,7 +116,8 @@
       var msg = h('p', {class: 'plus-muted', 'aria-live': 'polite'});
       var go$ = btn(tr('Lock & back up', 'לנעול ולגבות'), function (e) {
         if (online && !C.validName(name.value)) { msg.textContent = ERR({message: 'NAME_INVALID'}); name.focus(); return; }
-        if (pw.value !== pw2.value) { msg.textContent = tr('The two passwords are different.', 'שתי הסיסמאות שונות.'); pw2.focus(); return; }
+        if (C.passwordIssue(pw.value) === 'SHORT') { msg.textContent = tr('The password needs at least 10 characters.', 'הסיסמה צריכה לפחות 10 תווים.'); msg.classList.add('plus-warn'); pw.focus(); return; }
+        if (pw.value !== pw2.value) { msg.textContent = tr('The two passwords are different.', 'שתי הסיסמאות שונות.'); msg.classList.add('plus-warn'); pw2.focus(); return; }
         run(e.currentTarget, msg, function () {
           return Vt.create({password: pw.value, name: name.value, mode: online ? 'server' : 'file'}).then(function (r) { pw.value = pw2.value = ''; shownCode = r.code; go('code'); });
         });
@@ -119,7 +126,7 @@
         online ? field(tr('Nickname for your backup (not your real name)', 'כינוי לגיבוי (לא חייב להיות השם האמיתי)'), name, h('small', {class: 'plus-muted'}, tr('On a new phone: nickname + password find it. We never see your real name.', 'בטלפון חדש: כינוי + סיסמה מוצאים אותו. את השם האמיתי אנחנו לא רואים אף פעם.'))) : null,
         field(tr('Choose a password', 'לבחור סיסמה'), pw, meter),
         field(tr('Password again', 'שוב את הסיסמה'), pw2),
-        h('p', {class: 'plus-muted'}, tr('Only you know it. We can\'t reset it — that\'s why you also get a recovery code next.', 'רק אתה יודע אותה. אנחנו לא יכולים לאפס אותה — בגלל זה תקבל גם קוד שחזור בשלב הבא.')),
+        h('p', {class: 'plus-muted'}, tr('Only you know it. We can\'t reset it — that\'s why you also get a recovery code next.', 'רק לך היא ידועה. אנחנו לא יכולים לאפס אותה — ולכן בשלב הבא יתקבל גם קוד שחזור.')),
         h('div', {class: 'plus-row'}, btn(tr('Back', 'חזרה'), function () { go('main'); }, 'plus-btn'), go$), msg];
     }
 
@@ -131,11 +138,12 @@
         shownCode = ''; go(Vt.status().passkeySupported && !Vt.status().passkey ? 'passkey' : (Vt.status().mode === 'file' ? 'file' : 'done'));
       }, 'plus-btn primary');
       return [h('h1', {class: 'plus-title'}, tr('Your recovery code', 'קוד השחזור שלך')),
-        h('p', {}, tr('If you ever forget the password, this code brings everything back. It is shown only now.', 'אם תשכח פעם את הסיסמה, הקוד הזה מחזיר הכל. הוא מוצג רק עכשיו.')),
+        h('p', {}, tr('If you ever forget the password, this code brings everything back. It is shown only now.', 'אם הסיסמה תישכח פעם, הקוד הזה מחזיר הכול. הוא מוצג רק עכשיו.')),
         h('p', {class: 'vault-code', dir: 'ltr', 'aria-label': code.split('').join(' ')}, code),
         h('div', {class: 'plus-row'},
           btn(tr('Copy', 'העתקה'), function () { try { navigator.clipboard.writeText(code).then(function () { toast(tr('Copied ✓', 'הועתק ✓')); }); } catch (e) {} }, 'plus-btn'),
-          btn(tr('Save as a file', 'לשמור כקובץ'), function () { download('momentum-recovery-code.txt', tr('Momentum recovery code: ', 'קוד שחזור Momentum: ') + code + '\n'); }, 'plus-btn')),
+          btn(tr('Print', 'הדפסה'), function () { try { var w = window.open('', '_blank', 'noopener=no,width=480,height=360'); if (!w) { toast(tr('Printing was blocked — copy the code instead.', 'ההדפסה נחסמה — אפשר להעתיק את הקוד.')); return; } var d = w.document; d.title = tr('Recovery code', 'קוד שחזור'); var pEl = d.createElement('p'); pEl.style.font = '24px monospace'; pEl.style.direction = 'ltr'; pEl.textContent = code; var t = d.createElement('p'); t.textContent = tr('Momentum recovery code — keep it away from this phone.', 'קוד שחזור – מומנטום. לשמור הרחק מהטלפון הזה.'); d.body.append(t, pEl); w.focus(); w.print(); } catch (e) {} }, 'plus-btn'),
+          btn(tr('Save as a file', 'לשמור כקובץ'), function () { if (!window.confirm(tr('A text file with the code will stay in Downloads. On a shared computer, prefer Copy or Print. Save the file anyway?', 'קובץ טקסט עם הקוד יישאר בתיקיית ההורדות. במחשב משותף עדיף להעתיק או להדפיס. לשמור קובץ בכל זאת?'))) return; download('momentum-recovery-code.txt', tr('Momentum recovery code: ', 'קוד שחזור – מומנטום: ') + code + '\n'); }, 'plus-btn')),
         h('p', {class: 'plus-warn'}, tr('Keep it away from the phone too (a photo in another account, a note at home). Without the password AND this code, nobody can restore your backup — not us either.', 'כדאי לשמור אותו גם מחוץ לטלפון (צילום בחשבון אחר, פתק בבית). בלי הסיסמה וגם בלי הקוד, אף אחד לא יוכל לשחזר — גם לא אנחנו.')),
         h('label', {class: 'vault-check'}, saved, ' ', tr('I saved the recovery code', 'שמרתי את קוד השחזור')),
         h('div', {class: 'plus-row'}, next)];
@@ -146,7 +154,7 @@
       var msg = h('p', {class: 'plus-muted', 'aria-live': 'polite'});
       var after = function () { go(Vt.status().mode === 'file' ? 'file' : 'done'); };
       return [h('h1', {class: 'plus-title'}, tr('Unlock with your fingerprint?', 'לפתוח בטביעת אצבע?')),
-        h('p', {}, tr('Next time — even on a new phone signed in to the same Google / Apple account — a fingerprint or face brings everything back, no typing.', 'בפעם הבאה — גם בטלפון חדש עם אותו חשבון גוגל / אפל — טביעת אצבע או פנים מחזירות הכל, בלי להקליד.')),
+        h('p', {}, tr('Next time — even on a new phone signed in to the same Google / Apple account — a fingerprint or face brings everything back, no typing.', 'בפעם הבאה — גם בטלפון חדש עם אותו חשבון גוגל / אפל — טביעת אצבע או פנים מחזירות הכול, בלי להקליד.')),
         h('div', {class: 'plus-row'},
           btn(tr('Add fingerprint / face', 'להוסיף טביעת אצבע / פנים'), function (e) { run(e.currentTarget, msg, function () { return Vt.addPasskey().then(function () { toast(tr('Fingerprint added ✓', 'טביעת אצבע נוספה ✓')); after(); }); }); }, 'plus-btn primary'),
           btn(tr('Not now', 'לא עכשיו'), after, 'plus-btn')), msg];
@@ -161,7 +169,7 @@
           btn(tr('Download the file', 'להוריד את הקובץ'), function (e) { run(e.currentTarget, msg, function () { return Vt.exportFile().then(function (txt) { download('momentum-backup-' + new Date().toISOString().slice(0, 10) + '.json', txt); go('done'); }); }); }, 'plus-btn primary')), msg];
     }
     function doneScreen() {
-      return [h('h1', {class: 'plus-title'}, tr('You\'re backed up', 'אתה מגובה')),
+      return [h('h1', {class: 'plus-title'}, tr('You\'re backed up', 'יש גיבוי')),
         h('p', {}, Vt.status().mode === 'server' ? tr('From now on the app backs up quietly by itself whenever something changes.', 'מעכשיו האפליקציה מגבה לבד, בשקט, בכל פעם שמשהו משתנה.') : tr('Download a fresh file from time to time (we\'ll remind you on this page).', 'כדאי להוריד קובץ מעודכן מדי פעם (העמוד הזה יזכיר).')),
         h('div', {class: 'plus-row'}, btn(tr('Done', 'סיום'), function () { go('main'); }, 'plus-btn primary'))];
     }

@@ -12,34 +12,34 @@
     const Q = (en, he_, look_en, look_he) => ({en, he: he_, look: [look_en, look_he]});
     const BANK = {
       general: [
-        Q('Tell me about yourself.', 'ספר לי על עצמך.', 'A 60–90 second story: who you are, what you did, what you want now.', 'סיפור של דקה-דקה וחצי: מי אתה, מה עשית, מה אתה רוצה עכשיו.'),
+        Q('Tell me about yourself.', 'ספר/י לי על עצמך.', 'A 60–90 second story: who you are, what you did, what you want now.', 'סיפור של דקה-דקה וחצי: מי, מה עשית, ומה הכיוון עכשיו.'),
         Q('What did you do in the army, and what did you learn there?', 'מה עשית בצבא ומה למדת שם?', 'Civilian words, your own part, one example.', 'מילים אזרחיות, החלק שלך, דוגמה אחת.'),
-        Q('Tell me about a difficult situation and how you handled it.', 'ספר על מצב קשה ואיך התמודדת איתו.', 'Situation → what YOU did → result.', 'מצב ← מה אתה עשית ← מה יצא.'),
-        Q('Why do you want this job?', 'למה אתה רוצה את העבודה הזאת?', 'Connect your strengths to the job, not only the salary.', 'לחבר בין החוזקות שלך לתפקיד, לא רק המשכורת.'),
-        Q('What is a weakness of yours?', 'מה נקודת חולשה שלך?', 'A real one, and what you do to improve it.', 'חולשה אמיתית, ומה אתה עושה כדי להשתפר.'),
-        Q('Where do you see yourself in a year?', 'איפה אתה רואה את עצמך בעוד שנה?', 'Honest and relevant: learning, growing in the role.', 'כנה ורלוונטי: ללמוד, להתקדם בתפקיד.'),
-        Q('Tell me about a time you worked in a team.', 'ספר על פעם שעבדת בצוות.', 'Your role in the team, not only "we".', 'התפקיד שלך בצוות, לא רק "אנחנו".'),
+        Q('Tell me about a difficult situation and how you handled it.', 'ספר/י על מצב קשה ואיך התמודדת איתו.', 'Situation → what YOU did → result.', 'מצב ← מה עשית ← מה יצא.'),
+        Q('Why do you want this job?', 'למה העבודה הזאת מעניינת אותך?', 'Connect your strengths to the job, not only the salary.', 'לחבר בין החוזקות שלך לתפקיד, לא רק המשכורת.'),
+        Q('What is a weakness of yours?', 'מה נקודת חולשה שלך?', 'A real one, and what you do to improve it.', 'חולשה אמיתית, ומה עושים כדי להשתפר.'),
+        Q('Where do you see yourself in a year?', 'איפה היית רוצה להיות בעוד שנה?', 'Honest and relevant: learning, growing in the role.', 'כנה ורלוונטי: ללמוד, להתקדם בתפקיד.'),
+        Q('Tell me about a time you worked in a team.', 'ספר/י על פעם שעבדת בצוות.', 'Your role in the team, not only "we".', 'התפקיד שלך בצוות, לא רק "אנחנו".'),
         Q('Do you have any questions for us?', 'יש לך שאלות אלינו?', 'Always have one: training, a typical day, what success looks like.', 'תמיד להכין אחת: הכשרה, יום טיפוסי, איך נראית הצלחה.')
       ],
       operations: [
-        Q('How do you handle many tasks at the same time?', 'איך אתה מסתדר עם הרבה משימות במקביל?', 'A method (lists, priorities) + an example.', 'שיטה (רשימות, סדרי עדיפויות) + דוגמה.'),
-        Q('Tell me about a time something went wrong in a plan. What did you do?', 'ספר על פעם שתוכנית השתבשה. מה עשית?', 'Calm, fast decision, what you learned.', 'רוגע, החלטה מהירה, מה למדת.'),
-        Q('How do you make sure work is done accurately?', 'איך אתה מוודא שהעבודה נעשית בדיוק?', 'Checks, procedures, a number if you have one.', 'בקרות, נהלים, מספר אם יש.')
+        Q('How do you handle many tasks at the same time?', 'איך מסתדרים אצלך עם הרבה משימות במקביל?', 'A method (lists, priorities) + an example.', 'שיטה (רשימות, סדרי עדיפויות) + דוגמה.'),
+        Q('Tell me about a time something went wrong in a plan. What did you do?', 'ספר/י על פעם שתוכנית השתבשה. מה עשית?', 'Calm, fast decision, what you learned.', 'רוגע, החלטה מהירה, מה למדת.'),
+        Q('How do you make sure work is done accurately?', 'איך מוודאים אצלך שהעבודה נעשית בדיוק?', 'Checks, procedures, a number if you have one.', 'בקרות, נהלים, מספר אם יש.')
       ],
       service: [
-        Q('Tell me about an angry customer or person you had to calm down.', 'ספר על לקוח או אדם כועס שהיית צריך להרגיע.', 'Listening, empathy, a solution.', 'הקשבה, אמפתיה, פתרון.'),
+        Q('Tell me about an angry customer or person you had to calm down.', 'ספר/י על לקוח או אדם כועס שהיה צריך להרגיע.', 'Listening, empathy, a solution.', 'הקשבה, אמפתיה, פתרון.'),
         Q('What does good service mean to you?', 'מה זה שירות טוב בשבילך?', 'A short definition + an example from your life.', 'הגדרה קצרה + דוגמה מהחיים שלך.'),
-        Q('How do you handle a target you are not reaching?', 'מה אתה עושה כשאתה לא עומד ביעד?', 'Honesty, a plan, asking for help.', 'כנות, תוכנית, לבקש עזרה.')
+        Q('How do you handle a target you are not reaching?', 'מה עושים כשלא עומדים ביעד?', 'Honesty, a plan, asking for help.', 'כנות, תוכנית, לבקש עזרה.')
       ],
       security: [
-        Q('How do you stay alert during long shifts?', 'איך אתה נשאר ערני במשמרות ארוכות?', 'Concrete habits, responsibility.', 'הרגלים מעשיים, אחריות.'),
-        Q('Tell me about a time you had to follow a procedure strictly.', 'ספר על פעם שהיית צריך לפעול בדיוק לפי נוהל.', 'Why the procedure matters, what you did.', 'למה הנוהל חשוב, מה עשית.'),
+        Q('How do you stay alert during long shifts?', 'איך שומרים על ערנות במשמרות ארוכות?', 'Concrete habits, responsibility.', 'הרגלים מעשיים, אחריות.'),
+        Q('Tell me about a time you had to follow a procedure strictly.', 'ספר/י על פעם שהיה צריך לפעול בדיוק לפי נוהל.', 'Why the procedure matters, what you did.', 'למה הנוהל חשוב, מה עשית.'),
         Q('What would you do if a colleague broke a safety rule?', 'מה היית עושה אם עמית עבר על כלל בטיחות?', 'Respectful, but safety first.', 'בכבוד, אבל בטיחות קודם.')
       ],
       tech: [
-        Q('Tell me about a technical problem you solved.', 'ספר על בעיה טכנית שפתרת.', 'The problem, your steps, the result.', 'הבעיה, השלבים שלך, התוצאה.'),
-        Q('How do you learn a new system or tool?', 'איך אתה לומד מערכת או כלי חדש?', 'Your method + an example.', 'השיטה שלך + דוגמה.'),
-        Q('How do you explain a technical issue to someone who is not technical?', 'איך אתה מסביר בעיה טכנית למי שלא מבין בזה?', 'Simple words, patience.', 'מילים פשוטות, סבלנות.')
+        Q('Tell me about a technical problem you solved.', 'ספר/י על בעיה טכנית שפתרת.', 'The problem, your steps, the result.', 'הבעיה, השלבים שלך, התוצאה.'),
+        Q('How do you learn a new system or tool?', 'איך לומדים אצלך מערכת או כלי חדש?', 'Your method + an example.', 'השיטה שלך + דוגמה.'),
+        Q('How do you explain a technical issue to someone who is not technical?', 'איך מסבירים בעיה טכנית למי שלא מבין בזה?', 'Simple words, patience.', 'מילים פשוטות, סבלנות.')
       ],
       studies: [
         Q('Why did you choose this field of study?', 'למה בחרת בתחום הלימודים הזה?', 'A real reason + what you already did toward it.', 'סיבה אמיתית + מה כבר עשית בכיוון.'),
@@ -112,19 +112,19 @@
         }
       } catch (_) {}
       // 1. content that THIS question needs
-      if (kind === 'intro') { add(T.goal.test(t), 'Ends with what you are looking for', 'סוגר במה שאתה מחפש', 'Finish with one sentence: what you want now and why this place.', 'לסיים במשפט אחד: מה אתה מחפש עכשיו ולמה דווקא כאן.', 2); add(/\d|שירת|בצבא|בשירות|השירות|army|service|served/i.test(t) || has(t, JARGON).length > 0, 'Mentions your service briefly', 'מזכיר את השירות בקצרה', 'Add one sentence about what you did in service, in civilian words.', 'להוסיף משפט אחד על מה שעשית בשירות, במילים אזרחיות.'); }
-      if (kind === 'army') { add(T.action.test(t), 'Your own actions', 'מה אתה עשית', 'Describe what YOU did, with action words: "I led", "I organised".', 'לתאר מה אתה עשית, עם פעלים: "הובלתי", "ארגנתי".', 2); add(/(למדתי|הבנתי|learned|taught me)/i.test(t), 'What you learned', 'מה למדת', 'Add: "From this I learned…".', 'להוסיף: "מזה למדתי…".', 2); }
-      if (kind === 'story') { add(T.action.test(t), 'What YOU did (the action)', 'מה אתה עשית (הפעולה)', 'The heart of the story is your action: "I talked to…", "I decided…".', 'לב הסיפור הוא הפעולה שלך: "דיברתי עם…", "החלטתי…".', 2); add(T.result.test(t), 'The result', 'התוצאה', 'Finish with what came out of it or what you learned.', 'לסיים במה שיצא מזה או מה שלמדת.', 2); }
+      if (kind === 'intro') { add(T.goal.test(t), 'Ends with what you are looking for', 'סוגר/ת במה שמחפשים', 'Finish with one sentence: what you want now and why this place.', 'לסיים במשפט אחד: מה מחפשים עכשיו ולמה דווקא כאן.', 2); add(/\d|שירת|בצבא|בשירות|השירות|army|service|served/i.test(t) || has(t, JARGON).length > 0, 'Mentions your service briefly', 'מזכיר את השירות בקצרה', 'Add one sentence about what you did in service, in civilian words.', 'להוסיף משפט אחד על מה שעשית בשירות, במילים אזרחיות.'); }
+      if (kind === 'army') { add(T.action.test(t), 'Your own actions', 'מה עשית', 'Describe what YOU did, with action words: "I led", "I organised".', 'לתאר מה עשית, עם פעלים: "הובלתי", "ארגנתי".', 2); add(/(למדתי|הבנתי|learned|taught me)/i.test(t), 'What you learned', 'מה למדת', 'Add: "From this I learned…".', 'להוסיף: "מזה למדתי…".', 2); }
+      if (kind === 'story') { add(T.action.test(t), 'What YOU did (the action)', 'מה עשית (הפעולה)', 'The heart of the story is your action: "I talked to…", "I decided…".', 'לב הסיפור הוא הפעולה שלך: "דיברתי עם…", "החלטתי…".', 2); add(T.result.test(t), 'The result', 'התוצאה', 'Finish with what came out of it or what you learned.', 'לסיים במה שיצא מזה או מה שלמדת.', 2); }
       if (kind === 'motivation') { add(T.company.test(t), 'About this role, not general', 'על התפקיד הזה, לא כללי', 'Say what attracts you to THIS role or field.', 'להגיד מה מושך אותך דווקא בתפקיד או בתחום הזה.', 2); add(!(T.money.test(t) && !T.company.test(t)), 'More than money', 'יותר מכסף', 'Money is fine to want, but lead with interest and fit.', 'מותר לרצות כסף, אבל לפתוח בעניין ובהתאמה.'); }
-      if (kind === 'weakness') { add(!has(t, CLICHE).length, 'A real weakness (no cliché)', 'חולשה אמיתית (בלי קלישאה)', '"Perfectionist" sounds rehearsed, pick something real but not critical for the job.', '"פרפקציוניסט" נשמע משונן, לבחור משהו אמיתי שלא קריטי לתפקיד.', 2); add(T.improve.test(t), 'What you do about it', 'מה אתה עושה עם זה', 'Add how you are improving it, a habit, a tool, asking for feedback.', 'להוסיף איך אתה משתפר, הרגל, כלי, בקשת משוב.', 2); }
-      if (kind === 'future') add(T.learn.test(t), 'Growth, not a vague wish', 'התפתחות, לא משאלה כללית', 'Say what you want to learn or how you want to grow in the role.', 'להגיד מה אתה רוצה ללמוד או איך להתקדם בתפקיד.', 2);
+      if (kind === 'weakness') { add(!has(t, CLICHE).length, 'A real weakness (no cliché)', 'חולשה אמיתית (בלי קלישאה)', '"Perfectionist" sounds rehearsed, pick something real but not critical for the job.', '"פרפקציוניסט" נשמע משונן, לבחור משהו אמיתי שלא קריטי לתפקיד.', 2); add(T.improve.test(t), 'What you do about it', 'מה עושים עם זה', 'Add how you are improving it, a habit, a tool, asking for feedback.', 'להוסיף איך משתפרים: הרגל, כלי, בקשת משוב.', 2); }
+      if (kind === 'future') add(T.learn.test(t), 'Growth, not a vague wish', 'התפתחות, לא משאלה כללית', 'Say what you want to learn or how you want to grow in the role.', 'להגיד מה רוצים ללמוד או איך להתקדם בתפקיד.', 2);
       if (kind === 'ask') add(/\?/.test(t), 'An actual question', 'שאלה אמיתית', 'Ask at least one real question (with a "?"): training, a typical day, success.', 'לשאול לפחות שאלה אחת (עם "?"): הכשרה, יום טיפוסי, הצלחה.', 3);
       if (kind === 'method') { add(T.steps.test(t), 'A clear method (steps)', 'שיטה ברורה (צעדים)', 'Describe your steps: "first… then…".', 'לתאר צעדים: "קודם… ואז…".', 2); add(/(למשל|לדוגמה|פעם|בשירות|for example|once|in the army|when I)/i.test(t), 'An example', 'דוגמה', 'Back the method with one short example.', 'לגבות את השיטה בדוגמה קצרה אחת.', 2); }
       if (kind === 'hypo') { add(T.would.test(t), 'What you would do', 'מה היית עושה', 'Answer directly: "I would first…".', 'לענות ישירות: "קודם הייתי…".', 2); add(/(בטיחות|כבוד|safety|respect|rule|נוהל)/i.test(t), 'The principle behind it', 'העיקרון מאחורי זה', 'Add why: safety first, but with respect.', 'להוסיף למה: בטיחות קודם, אבל בכבוד.'); }
       // 2. general interview habits
       add(n >= lo && n <= hi, 'Length', 'אורך', n < lo ? 'A bit short, add one concrete detail.' : 'Too long, aim for about one minute.', n < lo ? 'קצר מעט, להוסיף פרט מוחשי אחד.' : 'ארוך מדי, לכוון לבערך דקה.');
       const j = has(t, JARGON); add(!j.length, 'No military jargon', 'בלי ז׳רגון צבאי', 'Replace the marked words above.', 'להחליף את המילים המסומנות למעלה.', 2);
-      if (kind !== 'ask' && kind !== 'future') { const we = has(t, WE).length, me = has(t, I).length; add(!(we > 0 && we >= me), '"I", not only "we"', '"אני", לא רק "אנחנו"', 'Interviewers hire you, not the unit, say what YOU did.', 'מראיינים מקבלים אותך, לא את היחידה, להגיד מה אתה עשית.', 2); }
+      if (kind !== 'ask' && kind !== 'future') { const we = has(t, WE).length, me = has(t, I).length; add(!(we > 0 && we >= me), '"I", not only "we"', '"אני", לא רק "אנחנו"', 'Interviewers hire you, not the unit, say what YOU did.', 'מראיינים מקבלים אותך, לא את היחידה – להגיד מה עשית.', 2); }
       if (['story', 'army', 'method', 'intro'].includes(kind)) add(/\d/.test(t), 'A real number', 'מספר אמיתי', 'Add one number if true: people, hours, how often, a result.', 'להוסיף מספר אחד אם נכון: אנשים, שעות, כמה פעמים, תוצאה.');
       add(!has(t.split(/\s+/).slice(0, 8).join(' '), RANK).length, 'Starts with you, not rank', 'פותח בך, לא בדרגה', 'Open with what you did; the rank later, if at all.', 'לפתוח במה שעשית; הדרגה אחר כך, אם בכלל.');
       add(!has(t, FORMAL).length, 'Natural tone', 'טון טבעי', 'Too formal, talk, do not write a letter.', 'רשמי מדי, לדבר, לא לכתוב מכתב.');
@@ -190,6 +190,7 @@
            : 'You are an experienced job interviewer and career coach running a realistic practice interview with a recently discharged Israeli soldier. Use natural, warm, direct English.',
       'Interview plan (' + st.total + ' questions): open with a warm opener, then motivation/fit, at least two behavioural questions that ask for a real example, one about turning their service into civilian value, one honest self-awareness question, and a closing. Adapt every next question to what the candidate actually said, dig into a vague answer, move on after a strong one. One question at a time, short like a real interviewer.',
       'Feedback rules: judge ONLY what the candidate said. Quote their exact words when pointing at a problem. Never invent facts, numbers, units, ranks or achievements, if a number would help, tell them to add one only if true. Turn military jargon into words an HR person understands. Be specific and kind, like a mentor who wants them to get the job. No classified detail.',
+      'The "better" answer must be built ONLY from what the candidate actually said: same facts, same role, same reasons. Never add motivation, feelings, enthusiasm, results or details they did not give (no "I discovered this is exactly what I love" unless they said so). If something important is missing, leave a [bracket] for them to fill in.',
       'Return ONLY valid JSON, no markdown.'].filter(Boolean).join('\n');
     const history = () => st.answers.filter(a => a && a.a).map((a, k) => 'Q' + (k + 1) + ': ' + a.q + '\nA' + (k + 1) + ': ' + clean(a.a, 1200)).join('\n\n');
     async function aiTurn(withAnswer) {
@@ -315,7 +316,7 @@
         (() => { const M = window.MomentumProfile; const sk = M && M.active() ? M.skills().slice(0, 4) : [];
           return sk.length ? h('div', {class: 'sim-strengths'}, h('b', {}, tr('Strengths to bring into your answers', 'חוזקות להכניס לתשובות')), h('div', {class: 'pa-chips'}, sk.map(s => h('span', {class: 'pa-chip on static'}, s.name + (s.strong ? ' ★' : ''))))) : null; })(),
         h('section', {class: 'sim-setup'},
-          h('label', {class: 'sim-field'}, h('b', {}, tr('Which job are you preparing for?', 'לאיזו משרה אתה מתכונן?')), target),
+          h('label', {class: 'sim-field'}, h('b', {}, tr('Which job are you preparing for?', 'לאיזו משרה ההכנה?')), target),
           h('div', {class: 'sim-chips'}, TRACKS.map(([id, en, he_]) => h('button', {type: 'button', class: 'sim-chip' + (P.simTrack === id ? ' on' : ''), onclick: () => { P.simTrack = id; if (!target.value || TRACKS.some(t => t[1] === target.value || t[2] === target.value)) { target.value = he() ? he_ : en; P.simTarget = target.value; } store(); paint(); }}, he() ? he_ : en))),
           ai ? h('details', {class: 'sim-ad-wrap', open: P.simAd ? true : undefined}, h('summary', {}, tr('Have a job ad? Paste it (optional)', 'יש מודעת דרושים? להדביק (לא חובה)')), ad) : null,
           (() => { let n = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); n = a && a.answers ? Object.keys(a.answers).length : 0; } catch (_) {} return n ? null : h('a', {class: 'sim-skills-link', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, tr('Tip: do the 5-minute strengths check first, the interviewer will ask about your real strengths', 'טיפ: שאלון החוזקות (5 דקות) לפני, המראיין ישאל על החוזקות האמיתיות שלך')); })(),
@@ -336,7 +337,7 @@
     }
     function askScreen() {
       const q = st.qs[st.i], cur = st.answers[st.i] || {a: ''};
-      const ta = h('textarea', {class: 'sim-answer', rows: '6', placeholder: tr('Type your answer, or press the microphone and talk', 'כתוב את התשובה, או לחץ על המיקרופון ודבר'), 'aria-label': tr('Your answer', 'התשובה שלך')});
+      const ta = h('textarea', {class: 'sim-answer', rows: '6', placeholder: tr('Type your answer, or press the microphone and talk', 'לכתוב את התשובה, או ללחוץ על המיקרופון ולדבר'), 'aria-label': tr('Your answer', 'התשובה שלך')});
       ta.value = st.prefill || cur.a || ''; st.prefill = '';
       const live = h('p', {class: 'sim-live', 'aria-live': 'polite'});
       const [lo, hi] = LEN[kindOf(q)] || [30, 170];
@@ -393,7 +394,7 @@
         h('div', {class: 'sim-ai-loading'}, h('span', {class: 'sim-ai-dot'}), h('span', {class: 'sim-ai-dot'}), h('span', {class: 'sim-ai-dot'}), h('span', {}, tr('The interviewer is reading your answer…', 'המראיין קורא את התשובה שלך…')))];
       if (st.ai && j) return [head,
         h('div', {class: 'sim-score'}, h('div', {class: 'sim-ring', style: '--p:' + pct}, h('b', {}, sc + '/10')),
-          h('div', {}, h('strong', {}, sc >= 8 ? tr('Strong answer', 'תשובה חזקה') : sc >= 6 ? tr('Good, a couple of fixes', 'טוב, כמה תיקונים') : tr('A good start, let us sharpen it', 'התחלה טובה, בוא נחדד')),
+          h('div', {}, h('strong', {}, sc >= 8 ? tr('Strong answer', 'תשובה חזקה') : sc >= 6 ? tr('Good, a couple of fixes', 'טוב, כמה תיקונים') : tr('A good start, let us sharpen it', 'התחלה טובה, נחדד יחד')),
             h('small', {}, tr(r.n + ' words', r.n + ' מילים') + (cur.sec ? ', ' + Math.floor(cur.sec / 60) + ':' + String(cur.sec % 60).padStart(2, '0') : '')))),
         h('details', {class: 'sim-mine-box'}, h('summary', {}, tr('Your answer', 'התשובה שלך')), h('p', {}, cur.a)),
         (() => { const f = !!cur.aiFresh; cur.aiFresh = false; return aiCard(j, f); })(),
@@ -429,7 +430,7 @@
       const prev = same.length >= 2 ? same[same.length - 2] : null;
       const trend = same.slice(-6);
       const progress = (avg != null && prev) ? h('div', {class: 'plus-card sim-progress'},
-        h('strong', {}, avg > prev.avg ? tr('You\'re improving', 'אתה משתפר') : avg === prev.avg ? tr('Holding steady', 'יציב') : tr('A harder round this time', 'סבב קשה יותר הפעם')),
+        h('strong', {}, avg > prev.avg ? tr('You\'re improving', 'יש שיפור') : avg === prev.avg ? tr('Holding steady', 'יציב') : tr('A harder round this time', 'סבב קשה יותר הפעם')),
         h('p', {}, tr('Last time ' + prev.avg + '% → now ' + avg + '%', 'בפעם הקודמת ' + prev.avg + '% ← עכשיו ' + avg + '%')),
         trend.length >= 3 ? h('div', {class: 'plus-trend sim-trend', role: 'img', 'aria-label': trend.map(x => x.avg + '%').join(', ')}, trend.map(x => h('span', {style: 'height:' + Math.max(8, Math.round(x.avg * 0.9)) + 'px', title: x.d + ': ' + x.avg + '%'}))) : null) : null;
       return [

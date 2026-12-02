@@ -8,7 +8,7 @@
   function mount(){
     const he=document.documentElement.lang==='he',t=(en,hw)=>he?hw:en;
     let section=document.getElementById('life-skills-discovery');
-    if(!section){section=document.createElement('div');section.id='life-skills-discovery';document.getElementById('view-skills').append(section);}
+    if(!section){const host=document.getElementById('view-skills');if(!host)return;section=document.createElement('div');section.id='life-skills-discovery';host.append(section);}
     const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n;};
     section.replaceChildren();section.append(el('h3',t('Explore life skills from your service','בירור מיומנויות חיים מהשירות')),el('p',t('Your role suggests questions, not conclusions. Choose a broad role and responsibility level; no unit names or operational details are needed. Source entry #63 repeats Professionalism (#55) and is not counted twice.','התפקיד מציע שאלות, לא מסקנות. בחרו תחום תפקיד ורמת אחריות כלליים; אין צורך בשמות יחידות או בפרטים מבצעיים. במקור, סעיף 63 חוזר על מקצועיות (55) ואינו נספר פעמיים.')));
     function select(id,label,items){const wrap=el('div');wrap.className='field';const l=el('label',label);l.htmlFor=id;const s=el('select');s.id=id;items.forEach((v,i)=>{const o=el('option',v);o.value=i;s.append(o);});wrap.append(l,s);section.append(wrap);return s;}

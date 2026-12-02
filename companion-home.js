@@ -56,7 +56,7 @@
     '<a data-path="education" class="hub-path"><span aria-hidden="true">▦</span><span data-path-label="education"></span></a>',
     '<a data-path="action" class="hub-path"><span aria-hidden="true">☑</span><span data-path-label="action"></span></a>',
     '</div><p id="hubSourceNotice" class="hub-note"></p>',
-    '<details id="hubTester" class="hub-tester"><summary id="hubTesterSummary"></summary>',
+    '<details id="hubTester" class="hub-tester dev-only"><summary id="hubTesterSummary"></summary>',
     '<p id="hubTesterIntro"></p><div id="hubTestTasks"></div>',
     '<label for="hubStuck" id="hubStuckLabel"></label><textarea id="hubStuck" rows="2" maxlength="1500"></textarea>',
     '<label for="hubValue" id="hubValueLabel"></label><textarea id="hubValue" rows="2" maxlength="1500"></textarea>',
@@ -80,7 +80,7 @@
   }
   const labels = {
     hubKicker: ['YOUR NEXT CHAPTER, MOMENTUM', 'הפרק הבא שלך, מומנטום'],
-    hubHeading: ['Momentum Companion', 'המלווה של מומנטום'],
+    hubHeading: ['Momentum, the companion for discharged soldiers', 'מומנטום – המלווה לחיילים משוחררים'],
     hubLede: ['Reliable information, practical next steps and a place to return to. Your choices stay yours.', 'מידע אמין, צעדים מעשיים ומקום לחזור אליו. ההחלטות נשארות בידיים שלכם.'],
     hubResumeTitle: ['Continue where you left off', 'ממשיכים מאיפה שהפסקנו'],
     hubPathsHeading: ['What would you like to do?', 'מה תרצו לעשות?'],
@@ -93,14 +93,14 @@
     hubPrivacyNote: ['Do not include names, contact details, military-sensitive or medical information. You decide whether to share the downloaded report.', 'נא לא לכלול שמות, פרטי קשר, מידע צבאי רגיש או מידע רפואי. אתם מחליטים אם לשתף את המשוב שהורדתם.']
   };
   function refresh() {
-    for (const [id, pair] of Object.entries(labels)) $(id).textContent = say(...pair);
+    for (const [id, pair] of Object.entries(labels)) { const n = $(id); if (n) n.textContent = say(...pair); }
     homeButton.textContent = say('Home', 'בית');
     homeButton.title = say('Return home without losing the conversation', 'חזרה לבית בלי למחוק את השיחה');
     drawerHome.textContent = say('Home', 'בית');
     summary.textContent = say('More', 'עוד');
     journey.textContent = say('My Journey', 'המסע שלי');
     journey.href = journeyUrl('overview');
-    $('hubResume').textContent = say(S.started ? 'Continue conversation' : 'Start a conversation', S.started ? 'המשך השיחה' : 'התחלת שיחה');
+    $('hubResume').textContent = say(S.started ? 'Continue conversation' : 'Start a conversation', S.started ? 'להמשיך את השיחה' : 'התחלת שיחה');
     const count = (S.savedChats || []).length + ((S.messages || []).length ? 1 : 0);
     let steps = [], completed = 0;
     try {
@@ -108,10 +108,12 @@
       steps = profile && Array.isArray(profile.actions) ? profile.actions : [];
       completed = steps.filter(a => a.status === 'done').length;
     } catch (_) { /* This UI also works with browser storage blocked. */ }
-    $('hubResumeInfo').textContent = say(
-      count + ' saved conversation(s), ' + completed + '/' + steps.length + ' follow-up steps completed',
-      count + ' שיחות שמורות, ' + completed + ' מתוך ' + steps.length + ' צעדים הושלמו'
-    );
+    // singular / plural / none, in both languages (brief §5.2)
+    const chatsHe = count === 0 ? 'אין עדיין שיחות שמורות' : count === 1 ? 'שיחה שמורה אחת' : count + ' שיחות שמורות';
+    const chatsEn = count === 0 ? 'No saved conversations yet' : count === 1 ? 'One saved conversation' : count + ' saved conversations';
+    const stepsHe = !steps.length ? 'עוד לא הוגדרו צעדים' : completed + ' מתוך ' + steps.length + ' צעדים הושלמו';
+    const stepsEn = !steps.length ? 'no follow-up steps yet' : completed + ' of ' + steps.length + ' follow-up steps completed';
+    $('hubResumeInfo').textContent = say(chatsEn + ' · ' + stepsEn, chatsHe + ' · ' + stepsHe);
     const pathNames = {
       benefit: ['Find a benefit or right', 'חיפוש הטבה או זכות'],
       resume: ['Prepare or download a resume', 'הכנה או הורדה של קורות חיים'],
@@ -119,7 +121,7 @@
       education: ['Compare study and training choices', 'השוואת מסלולי לימוד והכשרה'],
       action: ['Save a follow-up action', 'שמירת משימת המשך']
     };
-    for (const [path, pair] of Object.entries(pathNames)) hub.querySelector('[data-path-label="' + path + '"]').textContent = say(...pair);
+    for (const [path, pair] of Object.entries(pathNames)) { const n = hub.querySelector('[data-path-label="' + path + '"]'); if (n) n.textContent = say(...pair); }   // a missing node must not stop start-up (brief P2-22)
     for (const [path, tab] of [['resume','cvs'],['education','education'],['action','actions']])
       hub.querySelector('[data-path="' + path + '"]').href = journeyUrl(tab);
     hub.querySelectorAll('[data-test-task]').forEach(input => {
@@ -152,19 +154,20 @@
     $('hubHeading').focus({preventScroll:true});
     return true;
   }
-  homeButton.addEventListener('click', showHome);
-  drawerHome.addEventListener('click', showHome);
-  $('hubResume').addEventListener('click', openChat);
-  hub.querySelector('[data-path="benefit"]').addEventListener('click', () => {
+  const on = (node, ev, fn) => { if (node) node.addEventListener(ev, fn); };
+  on(homeButton, 'click', showHome);
+  on(drawerHome, 'click', showHome);
+  on($('hubResume'), 'click', openChat);
+  on(hub.querySelector('[data-path="benefit"]'), 'click', () => {
     const topic = TRANSITION_TOPICS.find(t => t[0] === 'updates');
     if (topic) { hub.hidden = true; prepareTopic(topic); }
   });
-  hub.querySelector('[data-path="history"]').addEventListener('click', () => {
+  on(hub.querySelector('[data-path="history"]'), 'click', () => {
     openChat();
     const panel = $('chatHistory');
-    if (panel) { panel.open = true; panel.querySelector('summary').focus({preventScroll:true}); }
+    if (panel) { panel.open = true; const sm = panel.querySelector('summary'); if (sm) sm.focus({preventScroll:true}); }
   });
-  $('hubDownloadTest').addEventListener('click', () => {
+  on($('hubDownloadTest'), 'click', () => {
     const rows = [...hub.querySelectorAll('[data-test-task]')].map(input => {
       const pair = tasks[Number(input.dataset.testTask)];
       return (input.checked ? '[x] ' : '[ ] ') + pair[0] + ' / ' + pair[1];

@@ -384,7 +384,7 @@ window.MomentumSkillSource = {
       "civilian": "Intuition",
       "prompt": "Describe one specific service situation that demonstrates intuition: objective, constraints, your actions, result, and who can verify it.",
       "note": null,
-      "he": "אינטואיציה מנוסיון"
+      "he": "אינטואיציה מניסיון"
     },
     {
       "id": 43,
@@ -573,7 +573,7 @@ window.MomentumSkillSource = {
       "civilian": "Professionalism",
       "prompt": "Describe one specific service situation that demonstrates professionalism: objective, constraints, your actions, result, and who can verify it.",
       "note": "Duplicate of #55 in source list; preserve pending owner decision.",
-      "he": "מקצועיות (כפילות במקור של 55)"
+      "he": "מקצועיות"
     }
   ],
   "roles": [

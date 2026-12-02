@@ -17,7 +17,8 @@ async function boot(file,opts={}){
 }
 const until=async fn=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,10));}throw new Error('Timed out waiting for UI');};
 test('actual My Journey scripts load, edit records, save life skills, and switch Hebrew',async()=>{
- const {dom,w,d,errors}=await boot('my-journey.html');try{
+ // My Journey now opens in Hebrew by default (brief); this test starts from English and switches to Hebrew
+ const {dom,w,d,errors}=await boot('my-journey.html',{storage:{'mp-lang':'en'}});try{
  d.getElementById('quickGoal').click();d.getElementById('field-title').value='My study goal';d.getElementById('editForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
  assert.equal(w.MomentumJourney.read().goals[0].title,'My study goal');
  d.querySelector('[data-tab="skills"]').click();d.querySelector('#life-skills-discovery button').click();
@@ -42,7 +43,7 @@ for(const file of ['index.html','indexH.html'])test(file+': cancel sends nothing
 test('unavailable AI can be retried and empty responses cannot masquerade as live answers',async()=>{
  let fail=true;const {dom,w,d}=await boot('index.html',{fetch:async()=>{if(fail)throw new Error('Unavailable');return {ok:true,json:async()=>({content:[]})};}});
  try{d.getElementById('btnStart').click();let p=w.eval('sendUser("Hello")');await until(()=>d.getElementById('ai-approve'));d.getElementById('ai-approve').click();await p;assert.equal(w.eval('S.practice'),true);
- const retry=[...d.querySelectorAll('button')].find(x=>/Try the real AI again|נסה שוב את ה-AI האמיתי/.test(x.textContent));assert.ok(retry);fail=false;retry.click();assert.equal(w.eval('S.practice'),false);await until(()=>!w.eval('sendingUserMessage'));
+ const retry=[...d.querySelectorAll('button')].find(x=>/^(?:Try again|לנסות שוב)$/.test(x.textContent));assert.ok(retry);fail=false;retry.click();assert.equal(w.eval('S.practice'),false);await until(()=>!w.eval('sendingUserMessage'));
  p=w.eval('sendUser("Try again")');await p;assert.equal(w.eval('S.practice'),true);
  }finally{dom.window.close();}
 });
@@ -63,7 +64,8 @@ for (const [file,key] of [['index.html','gtc_v2_state'],['indexH.html','gtc_H_st
       const panel = d.querySelector('#chatHistory');
       panel.open = true;
       await until(() => panel.textContent.includes('Earlier question'));
-      assert.ok(panel.querySelector('a').href.includes(file === 'index.html' ? 'indexH.html':'index.html'));
+      // brief P2-10: the drawer no longer sends people to the other language's history
+      assert.ok(![...panel.querySelectorAll('a')].some(x => /index(H)?\.html/.test(x.getAttribute('href') || '')));
       panel.querySelector('.new-chat').click();
       assert.equal(w.eval('S.savedChats[0].messages[0].text'),'Earlier question');
       w.eval('pushMsg("user","Second question")');
@@ -101,8 +103,7 @@ for (const [file,key] of [['index.html','gtc_v2_state'],['indexH.html','gtc_H_st
   try {
    if(file==='index.html')d.getElementById('btnLang').click();
    d.getElementById('btnStart').click();
-   assert.deepEqual([...d.querySelectorAll('#background input,#background select')].map(n=>n.id),['bg-contact','bg-service','bg-role','bg-reserve','bg-reserve-role']);
-   d.getElementById('bg-contact').value='tester@example.invalid';
+   assert.deepEqual([...d.querySelectorAll('#background input,#background select')].map(n=>n.id),['bg-service','bg-role','bg-reserve','bg-reserve-role']);
    d.getElementById('bg-service').value='General training unit';
    d.getElementById('bg-role').value='commander';
    const reserve=d.getElementById('bg-reserve'), reserveRole=d.getElementById('bg-reserve-role');
@@ -120,7 +121,7 @@ for (const [file,key] of [['index.html','gtc_v2_state'],['indexH.html','gtc_H_st
    d.getElementById('nextSetup').click();
    d.querySelector('.interestGrid input[value="study"]').checked=true;
    d.getElementById('finishSetup').click();d.getElementById('finishSetup').click();
-   assert.equal(w.eval('S.profile.background.contact'),'tester@example.invalid');
+   assert.equal(w.eval('S.profile.background.contact'),undefined,'no contact details are collected');
    assert.equal(w.eval('S.profile.background.service'),'General training unit');
    assert.equal(w.eval('S.profile.background.role'),'commander');assert.equal(w.eval('S.profile.background.reserve'),true);
    assert.equal(w.eval('S.profile.background.reserveRole'),'officer');

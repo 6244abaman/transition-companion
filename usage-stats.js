@@ -169,6 +169,14 @@
       if (f.host !== location.host) return;
       errors++; track('error', (f.pathname.split('/').pop() || 'page').slice(0, 40) + ':' + (e.lineno || 0));
     });
+    // promise failures are counted too (brief P2-22) — only the file name, never the message
+    root.addEventListener('unhandledrejection', e => {
+      if (errors >= 5) return;
+      errors++;
+      let where = 'promise';
+      try { const st = String(e && e.reason && e.reason.stack || ''); const m = st.match(/\/([\w.-]+\.js):(\d+)/); if (m) where = m[1].slice(0, 40) + ':' + m[2]; } catch (_) {}
+      track('error', where);
+    });
     root.addEventListener('appinstalled', () => track('install'));
     root.addEventListener('offline', () => track('offline', '-', {once: true}));
     if (navigator.onLine === false) track('offline', '-', {once: true});
@@ -185,7 +193,7 @@
     }
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { endSession(); flush(true); } else sessionDone = false; });
     root.addEventListener('pagehide', () => { endSession(); flush(true); });
-    setInterval(() => flush(false), FLUSH_MS);
+    setInterval(() => { if (!document.hidden) flush(false); }, FLUSH_MS);   // no background work while the tab is hidden
   }
 
   /* ---------- Asking, once, after onboarding ---------- */
@@ -216,7 +224,7 @@
     if (!document.getElementById('ms-style')) document.head.append(el('style', {id: 'ms-style'}, STYLE));
     const box = el('aside', {id: 'ms-ask', role: 'dialog', 'aria-labelledby': 'ms-ask-t', dir: he() ? 'rtl' : 'ltr', lang: lang()},
       el('h2', {id: 'ms-ask-t'}, tr('Help us improve the Companion?', 'לעזור לנו לשפר את המלווה?')),
-      el('p', {}, tr('We would like to count, anonymously, which parts of the app are used. Nothing personal is sent, and you can stop anytime in Settings.', 'נשמח לספור, בלי לדעת מי אתה, באילו חלקים באפליקציה משתמשים. שום דבר אישי לא נשלח, ואפשר להפסיק בכל רגע בהגדרות.')),
+      el('p', {}, tr('We would like to count, anonymously, which parts of the app are used. Nothing personal is sent, and you can stop anytime in Settings.', 'נשמח לספור, בלי לדעת מי משתמש, באילו חלקים באפליקציה משתמשים. שום דבר אישי לא נשלח, ואפשר להפסיק בכל רגע בהגדרות.')),
       details(),
       el('div', {class: 'ms-row'},
         el('button', {type: 'button', class: 'ms-yes', onclick: () => { decide('granted'); box.remove(); }}, tr('Yes, count anonymously', 'כן, אפשר לספור')),
@@ -244,6 +252,9 @@
     document.body.append(d); d.showModal();
   }
   /* Ask only on the main app's home, after onboarding, and not over another dialog. */
+  // the question appears only on Home, after the person has done something, never over another layer (brief P1-9)
+  let interacted = false;
+  try { root.addEventListener('pointerdown', () => { interacted = true; }, {once: true, capture: true}); root.addEventListener('keydown', () => { interacted = true; }, {once: true, capture: true}); } catch (_) {}
   function maybeAsk() {
     if (!enabled || consent()) return;
     let P = null; try { P = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); } catch (_) {}
@@ -252,7 +263,9 @@
     // the question waits for the next visit
     try { if (sessionStorage.getItem('mp-signup-session')) return; } catch (_) {}
     const hub = document.getElementById('companionHomeHub');
-    const busy = !hub || hub.hidden || document.querySelector('dialog[open]') || document.documentElement.classList.contains('mp-onb')
+    const drawer = document.getElementById('drawer'), pageEl = document.getElementById('plusPage');
+    const busy = !interacted || !hub || hub.hidden || document.querySelector('dialog[open]') || document.documentElement.classList.contains('mp-onb')
+      || (drawer && drawer.classList.contains('on')) || (pageEl && !pageEl.hidden)
       || document.documentElement.classList.contains('mp-sheet-open') || document.documentElement.classList.contains('mp-booting')
       || (window.MomentumPlus && window.MomentumPlus.tourBusy && window.MomentumPlus.tourBusy());
     if (busy) {

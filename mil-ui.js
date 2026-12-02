@@ -98,12 +98,12 @@
       function buttons() {
         if (isNotice) {
           return [
-            h('button', { type: 'button', class: 'mil-btn mil-btn-primary', onclick: function () { applyReplace(x._field, x, opts.find(function (s) { return s; }) || ''); onChange && onChange(); rerender(); }, text: T(lang, 'הסר', 'Remove') }),
+            h('button', { type: 'button', class: 'mil-btn mil-btn-primary', onclick: function () { applyReplace(x._field, x, opts.find(function (s) { return s; }) || ''); onChange && onChange(); rerender(); }, text: T(lang, 'להסיר', 'Remove') }),
             h('button', { type: 'button', class: 'mil-btn', onclick: function () { SESSION_IGNORE[x._ignKey] = true; rerender(); }, text: T(lang, 'השאר', 'Keep') })
           ];
         }
         var b = [];
-        b.push(h('button', { type: 'button', class: 'mil-btn mil-btn-primary', onclick: function () { applyReplace(x._field, x, removal ? '' : (opts[0] || '')); onChange && onChange(); rerender(); }, text: removal ? T(lang, 'הסר', 'Remove') : T(lang, 'קבל', 'Accept') }));
+        b.push(h('button', { type: 'button', class: 'mil-btn mil-btn-primary', onclick: function () { applyReplace(x._field, x, removal ? '' : (opts[0] || '')); onChange && onChange(); rerender(); }, text: removal ? T(lang, 'להסיר', 'Remove') : T(lang, 'קבל', 'Accept') }));
         // alternative wordings (if any beyond the first)
         opts.slice(1).forEach(function (s) { if (s) b.push(h('button', { type: 'button', class: 'mil-btn', onclick: function () { applyReplace(x._field, x, s); onChange && onChange(); rerender(); }, text: s })); });
         b.push(h('button', { type: 'button', class: 'mil-btn', onclick: function () { SESSION_IGNORE[x._ignKey] = true; rerender(); }, text: T(lang, 'התעלם', 'Ignore') }));
@@ -135,7 +135,7 @@
       h('h3', { class: 'mil-gate-title', text: T(lang, 'אי אפשר להוריד עדיין', "You can't download yet") }),
       h('p', { class: 'mil-gate-body', text: T(lang, 'יש בקו"ח ' + res.blocking.length + ' פרטים שאסור שיופיעו בו:', 'Your CV has ' + res.blocking.length + " details that can't be included:") }),
       h('ul', { class: 'mil-gate-list' }, items),
-      h('p', { class: 'mil-gate-how', text: T(lang, 'איך מתקנים: לוחצים על כל פרט למעלה בטופס ובוחרים "הסר" או "ערוך".', 'To fix: use the cards in the form above and choose "Remove" or "Edit".') }),
+      h('p', { class: 'mil-gate-how', text: T(lang, 'איך מתקנים: לוחצים על כל פרט למעלה בטופס ובוחרים "להסיר" או "לערוך".', 'To fix: use the cards in the form above and choose "Remove" or "Edit".') }),
       res.soft.length ? h('p', { class: 'mil-gate-soft', text: T(lang, 'יש עוד ' + res.soft.length + ' המלצות שאפשר לבדוק.', res.soft.length + ' more suggestions you can review.') }) : null,
       h('button', { type: 'button', class: 'mil-btn mil-btn-primary mil-gate-fix', onclick: function () { var g = d.getElementById('milGate'); if (g) g.remove(); }, text: T(lang, 'תקן עכשיו', 'Fix now') })
     ]);
@@ -165,8 +165,8 @@
       h('span', { class: 'mil-chatbar-t', text: T(lang, 'בהודעה יש פרטים שעדיף לא לשלוח (' + n + '). להסיר לפני שליחה?', 'This message has details you may not want to send (' + n + '). Remove them first?') }),
       h('div', { class: 'mil-chatbar-btns' }, [
         h('button', { type: 'button', class: 'mil-btn mil-btn-primary', onclick: function () { done(); var r = text; try { r = Mil().redact(text).text; } catch (e) {} proceedRedacted ? proceedRedacted(r) : proceed(r); }, text: T(lang, 'הסר ושלח', 'Remove & send') }),
-        h('button', { type: 'button', class: 'mil-btn', onclick: function () { done(); proceed(text); }, text: T(lang, 'שלח כמו שזה', 'Send as is') }),
-        h('button', { type: 'button', class: 'mil-btn', onclick: function () { done(); var inp = d.getElementById('input'); if (inp) { inp.value = text; try { inp.focus({ preventScroll: true }); } catch (e) {} } }, text: T(lang, 'ערוך', 'Edit') })
+        h('button', { type: 'button', class: 'mil-btn', onclick: function () { done(); proceed(text); }, text: T(lang, 'לשלוח כמו שזה', 'Send as is') }),
+        h('button', { type: 'button', class: 'mil-btn', onclick: function () { done(); var inp = d.getElementById('input'); if (inp) { inp.value = text; try { inp.focus({ preventScroll: true }); } catch (e) {} } }, text: T(lang, 'לערוך', 'Edit') })
       ])
     ]);
     composer.parentNode.insertBefore(bar, composer);

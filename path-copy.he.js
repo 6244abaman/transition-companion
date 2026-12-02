@@ -19,21 +19,21 @@
 
   var ui = {
     navTitle: 'המסלול שלי',
-    emptyTitle: 'לאן אתה רוצה להגיע?',
-    emptyLead: 'בחר מטרה, וענה על כמה שאלות קצרות. אני אבנה לך מסלול אמיתי — צעד אחרי צעד, עם זמנים ריאליים וכלים שפותחים בלחיצה.',
+    emptyTitle: 'לאן רוצים להגיע?',
+    emptyLead: 'בוחרים מטרה ועונים על כמה שאלות קצרות. אבנה לך מסלול אמיתי — צעד אחרי צעד, עם זמנים ריאליים וכלים שפותחים בלחיצה.',
     emptyCta: 'נתחיל במטרה הראשונה',
     addCta: 'מטרה חדשה',
     manyNote: 'אפשר לנהל כמה מטרות במקביל — כל אחת עם המסלול שלה.',
     recommended: 'מומלץ לך',
-    fromSignup: 'לפי מה שסימנת בהרשמה, סימנתי לך כמה מטרות מראש — אפשר לשנות.',
+    fromSignup: 'לפי מה שסימנת בשאלון הפתיחה, כמה מטרות כבר מסומנות — אפשר לשנות.',
     pickTitle: 'מה המטרות שלך?',
     pickLead: 'אפשר לבחור כמה — נבנה מסלול לכל אחת.',
-    pickContinue: 'המשך',
+    pickContinue: 'להמשיך',
     multiTitle: 'כמה דברים, ונצא לדרך',
     multiLead: 'אותן העדפות יחולו על כל המסלולים שבחרת. אפשר לכוונן כל אחד בנפרד אחר כך.',
     multiBuild: 'בנה את המסלולים',
-    helpTitle: 'לא בטוח? האתר יעזור לך לבחור',
-    helpLead: 'הכלים האלה באתר ממקדים אותך — ואז נחזור לבנות את המסלול.',
+    helpTitle: 'לא בטוח/ה? האפליקציה תעזור לבחור',
+    helpLead: 'הכלים האלה באפליקציה ממקדים אותך — ואז נחזור לבנות את המסלול.',
     connectedTitle: 'מחובר לפרופיל שלך',
     depositEst: 'פיקדון משוער לניצול',
     grantEst: 'מענק שחרור משוער',
@@ -43,11 +43,11 @@
     next: 'הבא',
     build: 'בנה לי את המסלול',
     // questionnaire
-    situationTitle: 'ספר לי קצת על המצב שלך, ואתאים את המסלול בדיוק אליך',
+    situationTitle: 'כמה מילים על המצב שלך, ואתאים את המסלול בדיוק אליך',
     outcomeLabel: 'איך זה ייראה כשתגיע לשם? (משפט אחד, לא חובה)',
     outcomePlaceholder: 'לדוגמה: "מתחיל תואר, רגוע מבחינה כלכלית".',
     obstacleLabel: 'מה הכי עלול לעכב אותך בדרך? (אפשר לבחור אחד)',
-    paceLabel: 'באיזה קצב אתה רוצה להתקדם?',
+    paceLabel: 'באיזה קצב להתקדם?',
     // suggestion screen
     suggestTitle: 'הנה ההצעה שלי',
     suggestLead: 'לפי מה שסיפרת, ככה נראה מסלול הגיוני:',
@@ -68,7 +68,7 @@
     stepOf: 'צעד {n} מתוך {t}',
     planLine: 'כשנהיה קשה:',
     done: 'בוצע',
-    markDone: 'סמן כבוצע',
+    markDone: 'לסמן כבוצע',
     undo: 'בטל',
     allToCal: 'כל המסלול ליומן',
     toCal: 'ליומן',
@@ -79,9 +79,9 @@
     deletePath: 'מחיקה',
     deleteConfirm: 'למחוק את המסלול? אי אפשר לשחזר.',
     savedLocal: 'נשמר רק אצלך במכשיר.',
-    warnTight: 'התאריך שבחרת צפוף למסלול כזה — דחסתי את השלבים, אבל שקול להקדים את ההתחלה.',
+    warnTight: 'התאריך שבחרת צפוף למסלול כזה — דחסתי את השלבים, אבל כדאי לשקול להקדים את ההתחלה.',
     created: 'המסלול שלך מוכן ✓',
-    tooLate: 'התאריך שבחרת כבר עבר. בחר תאריך עתידי.',
+    tooLate: 'התאריך שבחרת כבר עבר. אפשר לבחור תאריך עתידי.',
     overviewNext: 'מה הכי דחוף עכשיו',
     allDone: 'הגעת ליעד',
     late: 'באיחור',
@@ -94,14 +94,14 @@
     combinedTitle: 'המסע המשולב שלך',
     combinedLead: 'שזרתי את כל המטרות שלך לרצף אחד חכם, לפי מה שהכי עובד אחרי השחרור.',
     combinedWhy: 'למה בסדר הזה',
-    insDegTrip: 'סידרתי שתעשה את הפסיכומטרי לפני הטיול הגדול, כך שתחזור רגוע ותספיק להירשם לתואר. שנת הלימודים מתחילה באוקטובר.',
+    insDegTrip: 'הפסיכומטרי מתוכנן לפני הטיול הגדול, כך שבחזרה אפשר להירשם לתואר בלי לחץ. שנת הלימודים מתחילה באוקטובר.',
     insMoneyFirst: 'קודם מסדרים כסף ועבודה, כדי לצאת לדרך עם ראש שקט ותקציב מוכן.',
     insSequence: 'הסדר בנוי לפי מסלול החיים שמוכר אחרי הצבא: קודם לסדר את הבסיס, ואז המטרות הגדולות.',
     // small lines in the screens
     datesUpdated: 'עדכנתי את התאריכים ✓',
     calAdded: 'נוסף ליומן ✓',
     calFailed: 'לא ניתן לייצא יומן בדפדפן הזה.',
-    youAreHere: 'אתה כאן',
+    youAreHere: 'את/ה כאן',
     start: 'התחלה',
     wellDone: 'כל הכבוד על הדרך',
     goalsActive1: ' מטרה פעילה',
@@ -119,13 +119,16 @@
     {id: 'travel',   icon: 'bus',       category: 'life',      label: 'טיול גדול בחו״ל', desc: 'חיסכון, דרכון, ויזות וכרטיסים.',    goalWord: 'היציאה לטיול'},
     {id: 'business', icon: 'award',     category: 'business',  label: 'עסק משלי',        desc: 'רעיון, תוכנית, מימון ופתיחה.',      goalWord: 'פתיחת העסק'},
     {id: 'marriage', icon: 'heart',     category: 'life',      label: 'חתונה',           desc: 'תכנון, תקציב, פיקדון וספקים.',      goalWord: 'החתונה'},
-    {id: 'money',    icon: 'wallet',    category: 'life',      label: 'סדר בכסף',        desc: 'תקציב, זכויות, חובות וחיסכון.',     goalWord: 'תקציב יציב'}
+    {id: 'money',    icon: 'wallet',    category: 'life',      label: 'סדר בכסף',        desc: 'תקציב, זכויות, חובות וחיסכון.',     goalWord: 'תקציב יציב'},
+    {id: 'license',  icon: 'map',       category: 'life',      label: 'רישיון נהיגה',     desc: 'טופס ירוק, תאוריה, שיעורים ומימון מהפיקדון.', goalWord: 'הרישיון'},
+    {id: 'home',     icon: 'house',     category: 'life',      label: 'דירה משלי',        desc: 'כמה אפשר לשלם, חיפוש, חוזה וזכויות.', goalWord: 'המעבר לדירה'},
+    {id: 'rest',     icon: 'footsteps', category: 'life',      label: 'לנוח ולהתאפס',      desc: 'זמן להתאפס — בלי לפספס מועדים חשובים.', goalWord: 'חזרה לתנועה'}
   ];
 
   var obstacles = [
     {id: 'time',  label: 'זמן — קשה לי למצוא זמן',   ifThen: 'אם לא נשאר זמן השבוע, אז אשריין שעה קבועה ביומן לצעד הבא.'},
     {id: 'money', label: 'כסף — התקציב מעיק',         ifThen: 'אם התקציב נתקע, אז אבדוק מימון מהפיקדון, מלגה או זכות שעוד לא מימשתי.'},
-    {id: 'know',  label: 'לא יודע מאיפה להתחיל',     ifThen: 'אם אני תקוע, אז אפתח את הצעד הבא ואעשה רק אותו — כלום מעבר לזה.'},
+    {id: 'know',  label: 'לא יודע/ת מאיפה להתחיל',     ifThen: 'אם אני תקוע, אז אפתח את הצעד הבא ואעשה רק אותו — כלום מעבר לזה.'},
     {id: 'motiv', label: 'מוטיבציה — קשה להתמיד',     ifThen: 'אם בא לי לוותר, אז אסמן צעד קטן אחד כבוצע ואזכיר לעצמי למה התחלתי.'},
     {id: 'other', label: 'משהו אחר (לא ברשימה)',                  ifThen: 'אם משהו יעכב, אז אחזור למסלול ואבחר את הצעד הקטן הבא.'}
   ];
@@ -145,60 +148,61 @@
 
   var questions = {
     degree: [
-      {id: 'direction', q: 'יש לך כבר תחום שאתה רוצה ללמוד? (למשל מחשבים, כלכלה, סיעוד)', why: 'לפי זה נבנה את השלבים — בחירת מוסד, תנאי קבלה ומלגות.', helpTools: helpTools.degree,
+      {id: 'direction', q: 'יש לך כבר תחום שמעניין אותך ללמוד? (למשל מחשבים, כלכלה, סיעוד)', why: 'לפי זה נבנה את השלבים — בחירת מוסד, תנאי קבלה ומלגות.', helpTools: helpTools.degree,
         options: [{v: 'yes', label: 'כן, אני יודע'}, {v: 'some', label: 'יש לי כיוון כללי'}, {v: 'no', label: 'עדיין לא — עזרו לי', help: true}]},
       {id: 'bagrut', q: 'יש לך תעודת בגרות מלאה?', why: 'רוב התארים דורשים בגרות מלאה. בלעדיה המסלול יתחיל במכינה או בהשלמת בחינות.', options: [{v: 'yes', label: 'כן, בגרות מלאה'}, {v: 'partial', label: 'חלקית — חסרות לי בחינות'}, {v: 'no', label: 'אין לי בגרות'}]},
       {id: 'psychometric', q: 'עשית כבר את המבחן הפסיכומטרי? (או שיש לך פטור / מסלול חלופי)', why: 'זה מבחן הכניסה לאוניברסיטאות. אם עוד לא — נוסיף למסלול זמן הכנה.', options: [{v: 'yes', label: 'כן, עשיתי / יש לי פטור'}, {v: 'no', label: 'עוד לא'}]}
     ],
     job: [
-      {id: 'direction', q: 'אתה יודע איזו עבודה אתה מחפש?', why: 'גם כיוון כללי מספיק — לפיו נבנה את השלבים: קורות חיים, הכשרה וראיונות.', helpTools: helpTools.job,
+      {id: 'direction', q: 'יש לך כבר כיוון לעבודה מסוימת?', why: 'גם כיוון כללי מספיק — לפיו נבנה את השלבים: קורות חיים, הכשרה וראיונות.', helpTools: helpTools.job,
         options: [{v: 'yes', label: 'כן, אני יודע'}, {v: 'some', label: 'יש לי כיוון כללי, לא משרה מסוימת'}, {v: 'no', label: 'עדיין לא — עזרו לי', help: true}]},
-      {id: 'training', q: 'העבודה שאתה רוצה דורשת קורס או הכשרה קודם?', why: 'אם כן, נוסיף למסלול שלב הכשרה — חלק מהקורסים ממומנים לחיילים משוחררים.', options: [{v: 'yes', label: 'כן, צריך הכשרה'}, {v: 'no', label: 'לא / לא בטוח'}]}
+      {id: 'training', q: 'העבודה שמעניינת אותך דורשת קורס או הכשרה קודם?', why: 'אם כן, נוסיף למסלול שלב הכשרה — חלק מהקורסים ממומנים לחיילים משוחררים.', options: [{v: 'yes', label: 'כן, צריך הכשרה'}, {v: 'no', label: 'לא / לא בטוח/ה'}]}
     ],
     money: [
       {id: 'debt', q: 'יש לך כרגע חוב או מינוס בבנק שמעיק עליך?', why: 'אם כן, המסלול יתחיל בסידור החוב — יש לזה ליווי חינמי ודיסקרטי.', options: [{v: 'yes', label: 'כן, יש חוב או מינוס'}, {v: 'no', label: 'לא'}]}
     ],
-    travel: [], business: [], marriage: []
+    travel: [], business: [], marriage: [], license: [], home: [], rest: []
   };
 
   // which goal types can be funded from the discharge deposit (for the profile suggestion)
-  var depositGoals = {degree: true, business: true, marriage: true};
+  var depositGoals = {degree: true, business: true, marriage: true, license: true, home: true};
 
   // map the goals the soldier already picked at sign-up (goals.selected) to path types,
   // so "המסלול שלי" opens already knowing what they care about
   var onboardingGoalMap = {
     study: 'degree', bagrut_psy: 'degree', job: 'job', big_trip: 'travel',
-    business: 'business', marriage: 'marriage', money_order: 'money', fast_money: 'money'
+    business: 'business', marriage: 'marriage', money_order: 'money', fast_money: 'job',
+    driving: 'license', own_place: 'home', rest: 'rest'
   };
 
   // weeks = realistic length of the step; go = in-app page to open; actionLabel = the verb
   var templates = {
     degree: [
-      {key: 'explore', weeks: 3, domain: 'education', go: 'fieldquiz', actionLabel: 'איזה תחום מתאים לי', title: 'בחירת תחום וחוג', detail: 'תתחיל מהשאלה החשובה — מה מעניין אותך ובמה אתה טוב. הכלי באתר עוזר למקד תחום, ומשם בודקים 2–3 חוגים ואת סף הקבלה שלהם.'},
+      {key: 'explore', weeks: 3, domain: 'education', go: 'fieldquiz', actionLabel: 'איזה תחום מתאים לי', title: 'בחירת תחום וחוג', detail: 'מתחילים מהשאלה החשובה — מה מעניין אותך ובמה החוזקות שלך. הכלי באפליקציה עוזר למקד תחום, ומשם בודקים 2–3 חוגים ואת סף הקבלה שלהם.'},
       {key: 'bagrut', weeks: 20, domain: 'education', branch: 'noBagrut', go: 'studypaths', actionLabel: 'מסלולי השלמה', title: 'השלמת בגרויות', detail: 'אם חסרות יחידות — בודקים מסלול השלמה (מכינה, בית ספר ערב או בגרות למבוגרים) שעונה על הסף של החוג שבחרת.'},
       {key: 'psychoReg', weeks: 2, domain: 'education', branch: 'noPsycho', go: 'psychometric', actionLabel: 'מתכנן הפסיכומטרי', title: 'תכנון הפסיכומטרי', detail: 'קובעים מועד בחינה שמשאיר זמן ללמוד, ונרשמים לקורס הכנה. אפשר לממן קורס הכנה מהפיקדון.', url: HACHVANA},
-      {key: 'psychoExam', weeks: 12, domain: 'education', branch: 'noPsycho', go: 'psychometric', actionLabel: 'מתכנן הפסיכומטרי', title: 'לימוד ומבחן הפסיכומטרי', detail: 'תקופת לימוד מרוכזת עד הבחינה במרכז הארצי (נייט). שים לב שהציון יספיק עד ההרשמה למוסד.', url: NITE},
-      {key: 'apply', weeks: 4, domain: 'education', go: 'studypaths', actionLabel: 'מסלולי לימוד', title: 'הרשמה למוסדות', detail: 'מגישים מועמדות לחוגים שבחרת. מועדי ההרשמה משתנים בין מוסדות — בדוק מוקדם כדי לא לפספס.'},
+      {key: 'psychoExam', weeks: 12, domain: 'education', branch: 'noPsycho', go: 'psychometric', actionLabel: 'מתכנן הפסיכומטרי', title: 'לימוד ומבחן הפסיכומטרי', detail: 'תקופת לימוד מרוכזת עד הבחינה במרכז הארצי (נייט). חשוב לוודא שהציון יגיע לפני ההרשמה למוסד.', url: NITE},
+      {key: 'apply', weeks: 4, domain: 'education', go: 'studypaths', actionLabel: 'מסלולי לימוד', title: 'הרשמה למוסדות', detail: 'מגישים מועמדות לחוגים שבחרת. מועדי ההרשמה משתנים בין מוסדות — כדאי לבדוק מוקדם כדי לא לפספס.'},
       {key: 'funding', weeks: 3, domain: 'money', go: 'deposit', actionLabel: 'מתכנן הפיקדון', title: 'סידור מימון', detail: 'מפעילים את הפיקדון ללימודים, בודקים "ממדים ללימודים" ומחפשים מלגות. מתחילים מוקדם — לחלקן יש מועדי הגשה.', url: HACHVANA},
-      {key: 'accept', weeks: 6, domain: 'education', title: 'קבלה, שיבוץ והסדר תשלום', detail: 'קיבלת תשובה? אשר מקום, הסדר שכר לימוד, ובדוק דיור אם צריך.'},
-      {key: 'start', weeks: 0, domain: 'education', title: 'תחילת הלימודים', detail: 'הגעת. בשבוע הראשון — גש לדקאנט הסטודנטים; שם יש מלגות והקלות נוספות למשוחררים.'}
+      {key: 'accept', weeks: 6, domain: 'education', title: 'קבלה, שיבוץ והסדר תשלום', detail: 'הגיעה תשובה? מאשרים מקום, מסדרים שכר לימוד ובודקים דיור אם צריך.'},
+      {key: 'start', weeks: 0, domain: 'education', title: 'תחילת הלימודים', detail: 'הגעת. בשבוע הראשון — כדאי לפנות לדיקנאט הסטודנטים; שם יש מלגות והקלות נוספות למשוחררים.'}
     ],
     job: [
-      {key: 'target', weeks: 2, domain: 'work', go: 'profile', actionLabel: 'אבחון החוזקות שלי', title: 'הגדרת כיוון', detail: 'מתחילים מלהבין מה החוזקות שלך ואיזה תפקיד מתאים. אבחון החוזקות באתר ממקד את זה תוך כמה דקות.'},
-      {key: 'cv', weeks: 2, domain: 'work', go: 'cv', actionLabel: 'בניית קורות חיים', title: 'קורות חיים מוכנים', detail: 'בונים קו״ח נקיים שמתרגמים את השירות לשפה אזרחית — הכלי באתר עושה בדיוק את זה.'},
+      {key: 'target', weeks: 2, domain: 'work', go: 'profile', actionLabel: 'אבחון החוזקות שלי', title: 'הגדרת כיוון', detail: 'מתחילים מלהבין מה החוזקות שלך ואיזה תפקיד מתאים. אבחון החוזקות באפליקציה ממקד את זה תוך כמה דקות.'},
+      {key: 'cv', weeks: 2, domain: 'work', go: 'cv', actionLabel: 'בניית קורות חיים', title: 'קורות חיים מוכנים', detail: 'בונים קורות חיים נקיים שמתרגמים את השירות לשפה אזרחית — הכלי באפליקציה עושה בדיוק את זה.'},
       {key: 'training', weeks: 16, domain: 'work', branch: 'needTraining', go: 'studypaths', actionLabel: 'מסלולי הכשרה', title: 'קורס או הכשרה', detail: 'אם התפקיד דורש הסמכה — בוחרים קורס במוסד מוכר. אפשר לממן הכשרה מקצועית מהפיקדון.', url: HACHVANA},
-      {key: 'preferred', weeks: 1, domain: 'work', url: BTL, actionLabel: 'מידע רשמי', title: 'בדיקת "עבודה מועדפת"', detail: 'אם העבודה בענף מאושר, 6 חודשים מלאים (כ-150 ימי עבודה) בתוך 24 חודש מהשחרור מזכים במענק. בדוק אם זה מתאים לך.'},
+      {key: 'preferred', weeks: 1, domain: 'work', url: BTL, actionLabel: 'מידע רשמי', title: 'בדיקת "עבודה מועדפת"', detail: 'אם העבודה בענף מאושר, 6 חודשים מלאים (כ-150 ימי עבודה) בתוך 24 חודשים מהשחרור מזכים במענק. כדאי לבדוק אם זה מתאים לך.'},
       {key: 'search', weeks: 6, domain: 'work', title: 'חיפוש והגשות', detail: 'מגישים בקביעות, עוקבים אחרי מה שהוגש, ומפעילים את הרשת — חברים מהצבא, מרכז צעירים, קבוצות בתחום.'},
-      {key: 'interview', weeks: 4, domain: 'work', go: 'interviewsim', actionLabel: 'סימולטור ראיון', title: 'ראיונות', detail: 'מתכוננים לשאלות הנפוצות ולומדים לספר על התפקיד הצבאי בשפה אזרחית. הסימולטור באתר נותן לתרגל בלי לחץ.'},
-      {key: 'start', weeks: 0, domain: 'work', title: 'התחלת העבודה', detail: 'התקבלת. בדוק תלוש ראשון, זכויות עובד ונקודות זיכוי בטופס 101.'}
+      {key: 'interview', weeks: 4, domain: 'work', go: 'interviewsim', actionLabel: 'סימולטור ראיון', title: 'ראיונות', detail: 'מתכוננים לשאלות הנפוצות ולומדים לספר על התפקיד הצבאי בשפה אזרחית. הסימולטור באפליקציה נותן לתרגל בלי לחץ.'},
+      {key: 'start', weeks: 0, domain: 'work', title: 'התחלת העבודה', detail: 'הגשת מועמדות ✓. כשמתחילים לעבוד — לבדוק תלוש ראשון, זכויות עובד ונקודות זיכוי בטופס 101.'}
     ],
     travel: [
       {key: 'decide', weeks: 2, domain: 'life', title: 'יעד ותקופה', detail: 'בוחרים לאן ולכמה זמן — זה קובע את התקציב, הוויזות והחיסונים.'},
-      {key: 'budget', weeks: 4, domain: 'money', go: 'budgetplan', actionLabel: 'מתכנן התקציב', title: 'יעד חיסכון לטיול', detail: 'מחשבים כמה הטיול יעלה ומציבים יעד חודשי. שים לב: טיול אינו מטרה מאושרת של הפיקדון — חוסכים אליו מכסף עצמי.'},
+      {key: 'budget', weeks: 4, domain: 'money', go: 'budgetplan', actionLabel: 'מתכנן התקציב', title: 'יעד חיסכון לטיול', detail: 'מחשבים כמה הטיול יעלה ומציבים יעד חודשי. חשוב לדעת: טיול אינו מטרה מאושרת של הפיקדון — חוסכים אליו מכסף עצמי.'},
       {key: 'preferred', weeks: 1, domain: 'work', url: BTL, actionLabel: 'מידע רשמי', title: 'תזמון מול זכויות השחרור', detail: 'אם תכננת עבודה מועדפת או דמי אבטלה — ודא שהטיול לא פוגע בחלון הזמן שלהן.'},
       {key: 'passport', weeks: 3, domain: 'life', url: GOV, actionLabel: 'רשות האוכלוסין', title: 'דרכון בתוקף', detail: 'הדרכון צריך להיות בתוקף לפחות חצי שנה אחרי החזרה. אם צריך — מחדשים מוקדם.'},
       {key: 'visa', weeks: 3, domain: 'life', title: 'ויזות וחיסונים', detail: 'בודקים לכל יעד אם צריך ויזה ואילו חיסונים מומלצים (לשכת הבריאות).'},
-      {key: 'insurance', weeks: 1, domain: 'life', go: 'insurance', actionLabel: 'מדריך הביטוחים', title: 'ביטוח נסיעות', detail: 'מסדרים ביטוח שמכסה את מה שאתה מתכנן (טרקים, ספורט אתגרי וכו׳).'},
+      {key: 'insurance', weeks: 1, domain: 'life', go: 'insurance', actionLabel: 'מדריך הביטוחים', title: 'ביטוח נסיעות', detail: 'מסדרים ביטוח שמכסה את מה שמתוכנן (טרקים, ספורט אתגרי וכו׳).'},
       {key: 'booking', weeks: 2, domain: 'life', title: 'כרטיסים והזמנות', detail: 'מזמינים טיסות ולינה ראשונה, ושומרים עותקים דיגיטליים של המסמכים.'},
       {key: 'depart', weeks: 0, domain: 'life', title: 'יוצאים לדרך', detail: 'בדרך. השאר פרטי קשר וביטוח אצל מישהו בבית.'}
     ],
@@ -218,13 +222,37 @@
       {key: 'invites', weeks: 8, domain: 'life', title: 'הזמנות וסידורים אחרונים', detail: 'רשימת מוזמנים, הזמנות, הושבה ותיאומים אחרונים.'},
       {key: 'wedding', weeks: 0, domain: 'life', title: 'מזל טוב', detail: 'היום הגדול. תיהנו — התכנון עבד.'}
     ],
+    license: [
+      {key: 'green', weeks: 2, domain: 'life', url: GOV, actionLabel: 'מידע רשמי', title: 'טופס ירוק ובדיקת ראייה', detail: 'פותחים בקשה לרישיון (״טופס ירוק״): בדיקת ראייה, הצהרת בריאות ותמונה. הפרטים המדויקים באתר משרד התחבורה.'},
+      {key: 'theory', weeks: 4, domain: 'education', title: 'לימוד ומבחן תאוריה', detail: 'לומדים מתוך מאגר השאלות הרשמי ונבחנים. אחרי שעוברים את התאוריה מתחילים שיעורים מעשיים.'},
+      {key: 'fund', weeks: 1, domain: 'money', go: 'deposit', actionLabel: 'מתכנן הפיקדון', url: HACHVANA, title: 'מימון השיעורים מהפיקדון', detail: 'שיעורי נהיגה הם אחד השימושים המאושרים של הפיקדון האישי. את הבקשה מגישים באזור האישי.'},
+      {key: 'lessons', weeks: 10, domain: 'life', title: 'שיעורי נהיגה', detail: 'בוחרים מורה או בית ספר לנהיגה מורשה, ומתאמים שיעורים בקצב קבוע.'},
+      {key: 'test', weeks: 3, domain: 'life', title: 'טסט מעשי', detail: 'נבחנים בטסט. אם לא עוברים בפעם הראשונה — זה קורה להרבה אנשים, קובעים טסט חוזר.'},
+      {key: 'licensed', weeks: 0, domain: 'life', title: 'רישיון ביד', detail: 'נוהגים בזהירות, לפי הכללים של נהג חדש.'}
+    ],
+    home: [
+      {key: 'afford', weeks: 1, domain: 'money', go: 'apartment', actionLabel: 'דירה ראשונה', title: 'כמה שכירות מתאימה לי', detail: 'מחשבים כמה אפשר לשלם בחודש בלי להיתקע. הכלי "דירה ראשונה" עושה את החשבון.'},
+      {key: 'rights', weeks: 1, domain: 'money', go: 'total', actionLabel: 'כל מה שמגיע לי', title: 'זכויות וסיוע בדיור', detail: 'בודקים מה רלוונטי: סיוע לחיילים בודדים, הגרלות דירה בהנחה, ושימוש בפיקדון האישי לדיור.'},
+      {key: 'deposit', weeks: 2, domain: 'money', go: 'deposit', actionLabel: 'מתכנן הפיקדון', url: HACHVANA, title: 'הפיקדון האישי לדיור', detail: 'דיור הוא אחד משימושי הפיקדון. מה בדיוק מותר (רכישה או שכירות) ומתי — רואים באזור האישי.'},
+      {key: 'search', weeks: 6, domain: 'life', title: 'חיפוש וביקור בדירות', detail: 'מבקרים בכמה דירות בשעות שונות, בודקים רטיבות, רעש, לחץ מים וקליטה.'},
+      {key: 'lease', weeks: 1, domain: 'life', title: 'חוזה וערבויות', detail: 'קוראים את החוזה לפני חתימה, מבררים אילו ערבויות נדרשות, ומצלמים את מצב הדירה ביום הכניסה.'},
+      {key: 'arnona', weeks: 1, domain: 'money', go: 'deadlines', actionLabel: 'המועדים שלי', title: 'ארנונה ועדכון כתובת', detail: 'מעדכנים את העירייה. משוחררים יכולים לקבל פטור מארנונה לתקופה מוגבלת אחרי השחרור — כדאי לבדוק מוקדם.'},
+      {key: 'movedin', weeks: 0, domain: 'life', title: 'בבית החדש', detail: 'נכנסת לדירה משלך. בהצלחה!'}
+    ],
+    rest: [
+      {key: 'pause', weeks: 2, domain: 'life', title: 'זמן להתאפס', detail: 'מותר לנוח. שינה, תנועה, אנשים שטוב איתם — בלי לוח זמנים ובלי רגשות אשם.'},
+      {key: 'dates', weeks: 1, domain: 'money', go: 'deadlines', actionLabel: 'המועדים שלי', title: 'רק מה שיש לו מועד', detail: 'גם בזמן מנוחה, כדאי לדעת אילו מועדים קרובים (למשל פטור מביטוח לאומי) כדי ששום זכות לא תפוג.'},
+      {key: 'talk', weeks: 1, domain: 'life', go: 'distress', actionLabel: 'עזרה ושיחה', title: 'לדבר עם מישהו', detail: 'אם המנוחה מרגישה כבדה ולא מרעננת — כדאי לדבר עם חבר, עם המשפחה או עם אנשי מקצוע. אין צורך לחכות למשבר.'},
+      {key: 'direction', weeks: 4, domain: 'education', go: 'guided', actionLabel: 'הכוונה אישית', title: 'כיוון ראשון', detail: 'כשמרגישים מוכנים, עונים על כמה שאלות קצרות ומקבלים כיוון ראשון.'},
+      {key: 'ready', weeks: 0, domain: 'life', title: 'מוכנים להמשיך', detail: 'חוזרים לתנועה בקצב שלך.'}
+    ],
     money: [
-      {key: 'map', weeks: 1, domain: 'money', go: 'budgetplan', actionLabel: 'מתכנן התקציב', title: 'מיפוי הכנסות והוצאות', detail: 'כותבים כמה נכנס וכמה יוצא. מתכנן התקציב באתר עושה את זה בכמה דקות — בלי זה אי אפשר לתכנן.'},
-      {key: 'rights', weeks: 2, domain: 'money', go: 'total', actionLabel: 'כל מה שמגיע לי', title: 'מיצוי זכויות השחרור', detail: 'ודא שקיבלת את המענק, ובדוק פטורים (ארנונה, ביטוח לאומי) ונקודות זיכוי — זה כסף שמגיע לך.', url: HACHVANA},
+      {key: 'map', weeks: 1, domain: 'money', go: 'budgetplan', actionLabel: 'מתכנן התקציב', title: 'מיפוי הכנסות והוצאות', detail: 'כותבים כמה נכנס וכמה יוצא. מתכנן התקציב באפליקציה עושה את זה בכמה דקות — בלי זה אי אפשר לתכנן.'},
+      {key: 'rights', weeks: 2, domain: 'money', go: 'total', actionLabel: 'כל מה שמגיע לי', title: 'מיצוי זכויות השחרור', detail: 'מוודאים שהמענק התקבל, ובודקים פטורים (ארנונה, ביטוח לאומי) ונקודות זיכוי — זה כסף שמגיע לך.', url: HACHVANA},
       {key: 'debt', weeks: 8, domain: 'money', branch: 'hasDebt', title: 'טיפול בחוב / אוברדרפט', detail: 'ממפים את החובות לפי ריבית ומתחילים מהיקר. אפשר לבקש פריסה או איחוד בבנק.'},
       {key: 'emergency', weeks: 12, domain: 'money', title: 'קרן חירום', detail: 'יעד ראשון: חיסכון שמכסה כ-3 חודשי הוצאות, בצד, לשעת צורך.'},
-      {key: 'save', weeks: 8, domain: 'money', title: 'חיסכון קבוע', detail: 'הפקדה חודשית קבועה, אפילו קטנה. בדוק אפשרויות חיסכון פשוטות ובטוחות.'},
-      {key: 'balanced', weeks: 0, domain: 'money', title: 'תקציב יציב', detail: 'הגעת לשליטה: יודע כמה נכנס, כמה יוצא, ויש כרית ביטחון.'}
+      {key: 'save', weeks: 8, domain: 'money', title: 'חיסכון קבוע', detail: 'הפקדה חודשית קבועה, אפילו קטנה. כדאי לבדוק אפשרויות חיסכון פשוטות ובטוחות.'},
+      {key: 'balanced', weeks: 0, domain: 'money', title: 'תקציב יציב', detail: 'יש שליטה: ידוע כמה נכנס, כמה יוצא, ויש כרית ביטחון.'}
     ]
   };
 
@@ -235,7 +263,7 @@
     lead: 'עם השחרור מחכים לך שני סכומים נפרדים. הם מתנהגים אחרת לגמרי — וחבל לבזבז. הנה חלוקה חכמה.',
     noData: 'עוד לא חישבנו לך את הסכומים. אפשר לראות הערכה במתכנן הפיקדון, ואז לחזור לכאן.',
     estimateLabel: 'משוער',
-    estimateNote: 'הסכומים כאן משוערים לפי סוג ומשך השירות שלך, וצמודים למדד (משתנים מחודש לחודש). המספר המדויק מופיע באזור האישי באתר האגף והקרן לחיילים משוחררים.',
+    estimateNote: 'הסכומים כאן משוערים לפי סוג ומשך השירות שלך, וצמודים למדד (משתנים מחודש לחודש). המספר המדויק מופיע באזור האישי באתר האגף לחיילים משוחררים ומילואים.',
     planNote: 'זו הצעה להתנעה — לא כלל מחייב. התאם את החלוקה למצב שלך.',
     grantTitle: 'מענק שחרור',
     grantTag: 'כסף חופשי',
@@ -257,7 +285,7 @@
     tips: [
       'נקודות זיכוי במס ל-36 החודשים שאחרי השחרור: 2 נקודות למי ששירת 23 חודשים ומעלה (22 לחיילות), נקודה אחת ל-12–23 חודשים. ודא שמימשת (טופס 101).',
       'אל תיקח הלוואה מהבנק כנגד הפיקדון — זה הכסף שלך ממילא, ותשלם ריבית מיותרת.',
-      'נצל את הפיקדון למטרה בתוך 5 שנים; אחרי 5 שנים הוא משתחרר לכל מטרה ממילא.',
+      'כדאי לממש את הפיקדון למטרה בתוך 5 שנים; אחרי 5 שנים הוא משתחרר לכל מטרה ממילא.',
       'אל תערבב בין השניים: אל תתכנן הוצאות על כסף שעדיין סגור בפיקדון.'
     ],
     openDeposit: 'מתכנן הפיקדון',

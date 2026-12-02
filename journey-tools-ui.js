@@ -54,9 +54,9 @@
   }
   mount();
   new MutationObserver(mount).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  setInterval(()=>{update();Reminders.check(Store.read(),lang());},60000);
+  setInterval(()=>{if(document.hidden)return;update();Reminders.check(Store.read(),lang());},60000);
   setInterval(async()=>{
-    if(!auto||!Sync.ready())return;
+    if(document.hidden||!auto||!Sync.ready())return;
     try{const result=await Sync.tick();if(result){document.dispatchEvent(new Event('journey-updated'));msg(t().saved);}}
     catch(e){auto=false;$('sync-auto').checked=false;msg(t().error+e.message,true);}
     update();

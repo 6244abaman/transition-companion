@@ -48,7 +48,7 @@ for(const file of ['index.html','indexH.html']){
    assert.ok(w.eval('S.messages.length')>transcript,'saved transcript is retained');
    topic('cv');const cv=await send(he?'מתאם מחסן':'Warehouse coordinator',true);
    assert.match(cv.system,/SELECTED TOPIC: cv/);assert.ok(cv.system.includes('CV GUIDE —'),'CV guide selected even when answer has no CV keyword');
-   assert.ok(!cv.messages.some(m=>m.role==='assistant'&&/Where would you like to go|לאן תרצה לנסוע/.test(m.content)),'old travel questions are not active history');
+   assert.ok(!cv.messages.some(m=>m.role==='assistant'&&/Where would you like to go|לאן הנסיעה/.test(m.content)),'old travel questions are not active history');
    assert.equal(d.querySelector('[data-topic="cv"]').getAttribute('aria-pressed'),'true');
    assert.equal(w.eval('S.profile.strengths.length'),1);
    topic('travel');const back=await send(he?'שלושה שבועות':'Three weeks',true);
@@ -88,7 +88,7 @@ for(const file of ['index.html','indexH.html']){
    assert.ok(!w.eval('buildReference().labels.join(" ")').includes('evidence questions'));
    await w.eval('sendUser('+JSON.stringify(he?'עכשיו נסיעות':'Now travel')+')');
    assert.equal(w.eval('S.activeTopic'),'travel');
-   assert.match(d.querySelector('.turn.them:last-of-type .body').textContent,he?/לאן תרצה לנסוע/:/Where would you like to go/);
+   assert.match(d.querySelector('.turn.them:last-of-type .body').textContent,he?/לאן הנסיעה/:/Where would you like to go/);
    await w.eval('sendUser('+JSON.stringify(he?'קורות חיים':'CV')+')');
    assert.equal(w.eval('S.activeTopic'),'cv');
    assert.match(d.querySelector('.turn.them:last-of-type .body').textContent,he?/לאיזה סוג עבודה/:/What kind of job/);

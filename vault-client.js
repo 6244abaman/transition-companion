@@ -234,7 +234,7 @@
   }
   if (root.addEventListener) {
     root.addEventListener('visibilitychange', function () { try { if (root.document && root.document.visibilityState === 'hidden') { lastRun = 0; backupNow(false).catch(function () {}); } } catch (e) {} });
-    setInterval(schedule, 60000);
+    setInterval(function () { if (!(root.document && root.document.hidden)) schedule(); }, 60000);
     setTimeout(schedule, 8000);
   }
 

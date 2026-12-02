@@ -105,7 +105,7 @@
    * October academic year; and when a degree and a trip are combined, the
    * psychometric prep is pulled BEFORE the trip so registration happens calmly
    * on return. */
-  var PHASE = { money: 0, job: 1, travel: 3, business: 3.5, degree: 4, marriage: 4.5 };
+  var PHASE = { rest: -1, money: 0, job: 1, license: 2, travel: 3, home: 3.2, business: 3.5, degree: 4, marriage: 4.5 };
   var DEGREE_PREP = ['explore', 'bagrut', 'psychoReg', 'psychoExam'];
   function nextOctober(iso) {
     if (!isDate(iso)) return iso;

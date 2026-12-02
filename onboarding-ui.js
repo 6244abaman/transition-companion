@@ -80,6 +80,8 @@ window.MomentumOnboarding = function (ctx) {
 
   function firstUnanswered() {
     var p = profile(), vis = Logic.visibleQuestions(p);
+    var last = p.onboarding && p.onboarding.step, li = last ? vis.indexOf(last) : -1;
+    if (li >= 0 && li < vis.length - 1) return vis[li + 1];       // the question after the last one passed (even if a field there was left empty)
     for (var i = 0; i < vis.length; i++) { if (!answered(vis[i], p)) return vis[i]; }
     return vis[0];
   }
@@ -103,6 +105,35 @@ window.MomentumOnboarding = function (ctx) {
   function anyGroup(p) { return ['lone', 'oleh', 'tashmash', 'minority', 'ethiopian', 'haredi', 'wounded', 'orphan'].some(function (k) { return p.groups[k]; }); }
 
   // ---------- paint ----------
+  // radio groups behave like radio groups for the keyboard (brief P2-17): one tab stop per group
+  // (the chosen option, or the first), arrow keys move and choose
+  function rove(root) {
+    try {
+      Array.prototype.forEach.call(root.querySelectorAll('[role="radiogroup"]'), function (grp) {
+        var items = Array.prototype.filter.call(grp.children, function (x) { return x.getAttribute('role') === 'radio'; });
+        if (!items.length) return;
+        var on = items.filter(function (x) { return x.getAttribute('aria-checked') === 'true'; })[0] || items[0];
+        items.forEach(function (x) { x.tabIndex = x === on ? 0 : -1; });
+        if (grp.dataset.rove) return;
+        grp.dataset.rove = '1';
+        grp.addEventListener('keydown', function (e) {
+          var keys = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
+          if (keys.indexOf(e.key) < 0) return;
+          var list = Array.prototype.filter.call(grp.children, function (x) { return x.getAttribute('role') === 'radio'; });
+          var i = list.indexOf(document.activeElement); if (i < 0) return;
+          e.preventDefault();
+          var rtl = (document.documentElement.dir || 'rtl') === 'rtl';
+          var fwd = e.key === 'ArrowDown' || (e.key === 'ArrowLeft' && rtl) || (e.key === 'ArrowRight' && !rtl);
+          var n = e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : (i + (fwd ? 1 : -1) + list.length) % list.length;
+          list[n].click();
+          var again = Array.prototype.filter.call(grp.children, function (x) { return x.getAttribute('role') === 'radio'; });
+          again.forEach(function (x, k) { x.tabIndex = k === n ? 0 : -1; });
+          try { again[n].focus(); } catch (_) {}
+        });
+        grp.addEventListener('click', function () { setTimeout(function () { rove(grp.parentNode || root); }, 0); });
+      });
+    } catch (_) {}
+  }
   function paint() {
     if (!container) return;
     errCode = '';
@@ -110,6 +141,7 @@ window.MomentumOnboarding = function (ctx) {
     if (curId === '__intro__') return container.append(introScreen());
     if (curId === '__details__') return container.append(detailsScreen());
     container.append(questionScreen(curId));
+    rove(container);
     try { window.MomentumStats && window.MomentumStats.track('signup', curId, { once: true }); } catch (e) {} 
     // focus the title for screen readers
     // focus the title for screen readers without letting the browser pick its own scroll target,
@@ -144,6 +176,13 @@ window.MomentumOnboarding = function (ctx) {
     return wrap;
   }
 
+  // EN / עב right from the first screen (brief P1-11): progress is saved on the device, so the other
+  // language continues at the same question
+  function langSwitch() {
+    var toEn = isHe();
+    var a = h('a', { class: 'ob-lang', href: toEn ? './index.html?lang=en' : './indexH.html', lang: toEn ? 'en' : 'he', 'aria-label': toEn ? 'English' : 'עברית' }, toEn ? 'EN' : 'עב');
+    return a;
+  }
   function introScreen() {
     var c = Copy.intro;
     var startBtn = btn(c.start, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'start'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); }, 'plus-btn primary ob-primary');
@@ -151,6 +190,7 @@ window.MomentumOnboarding = function (ctx) {
     var pointIcons = ['wallet', 'graduation-cap', 'route'];
     return h('div', { class: 'ob-screen ob-intro' },
       h('div', { class: 'ob-intro-bg', 'aria-hidden': 'true' }),
+      h('div', { class: 'ob-intro-top' }, langSwitch()),
       heroMark(),
       h('h1', { class: 'ob-title', tabindex: '-1' }, c.title),
       c.points && c.points.length
@@ -178,7 +218,8 @@ window.MomentumOnboarding = function (ctx) {
       h('div', { class: 'ob-meter' },
         h('span', { class: 'ob-count', 'aria-live': 'polite' }, h('b', {}, String(ct.n)), ' ' + U('of') + ' ' + ct.m),
         stepsBar(ct.n, ct.m)),
-      h('button', { type: 'button', class: 'ob-x ob-iconbtn', 'aria-label': Copy.buttons.stop, onclick: stop }, lc('x')));
+      h('div', { class: 'ob-bar-end' }, langSwitch(),
+        h('button', { type: 'button', class: 'ob-x ob-iconbtn', 'aria-label': Copy.buttons.stop, onclick: stop }, lc('x'))));
 
     var body = h('div', { class: 'ob-body' });
     // the money estimate lives just above "next", where the eye already is — it never pushes the answers around
@@ -201,7 +242,7 @@ window.MomentumOnboarding = function (ctx) {
   function loadDraft(id, p) {
     var d = {};
     switch (id) {
-      case 'q1': d.name = p.me.name; d.address = p.me.address; break;
+      case 'q1': d.name = p.me.name; d.address = p.me.address || 'n'; break; // "doesn't matter" is the default until the person picks (brief P2-13)
       case 'q2':
         d.enlist = p.service.enlistDate; d.discharge = p.service.dischargeDate;
         d.notYet = p.service.status === 'serving' || p.service.status === 'national_serving' || p.service.status === 'keva_serving';
@@ -250,8 +291,16 @@ window.MomentumOnboarding = function (ctx) {
 
   function buildName(q, body) {
     var input = h('input', { type: 'text', class: 'ob-input', value: draft.name || '', maxlength: '30', autocomplete: 'given-name', lang: 'he', 'aria-label': q.nameLabel, placeholder: q.nameLabel });
-    input.addEventListener('input', function () { draft.name = input.value; });
-    body.append(h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.nameLabel), input));
+    // a gentle note instead of silent cutting (brief P2-3): the limit is said when it is reached, and an empty name is fine
+    var note = h('small', { class: 'ob-name-note', 'aria-live': 'polite' });
+    var paintNote = function () {
+      var n = input.value.length;
+      note.textContent = n >= 30 ? (isHe() ? 'עד 30 תווים — מספיק שם פרטי.' : 'Up to 30 characters — a first name is enough.')
+        : !input.value.trim() ? (isHe() ? 'לא חובה — אפשר גם בלי שם.' : 'Optional — you can skip your name.') : '';
+    };
+    input.addEventListener('input', function () { draft.name = input.value; paintNote(); });
+    paintNote();
+    body.append(h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.nameLabel), input, note));
     body.append(radioGroup(q.legend, q.options, draft.address, function (v) { draft.address = v; }));
   }
 
@@ -315,11 +364,19 @@ window.MomentumOnboarding = function (ctx) {
           if (sel.length >= max && closerVals.indexOf(o[0]) < 0) { errCode = 'V-MAX3'; showErr(body); return; }
           sel.push(o[0]);
         }
-        errCode = ''; showErr(body); refreshChips(grp, opts, sel);
+        errCode = ''; showErr(body); refreshChips(grp, opts, sel); paintCount();
       });
       grp.append(b);
     });
+    var count = max < 99 ? h('p', { class: 'ob-small ob-pickcount', 'aria-live': 'polite' }) : null;
+    function paintCount() {
+      if (!count) return;
+      var n = sel.filter(function (v) { return closerVals.indexOf(v) < 0; }).length;
+      count.textContent = isHe() ? ('נבחרו ' + n + ' מתוך ' + max) : (n + ' of ' + max + ' chosen');
+      Array.prototype.forEach.call(grp.children, function (b, i) { var v = opts[i][0], full = n >= max && sel.indexOf(v) < 0 && closerVals.indexOf(v) < 0; b.classList.toggle('is-full', full); b.setAttribute('aria-disabled', String(full)); });
+    }
     body.append(grp);
+    if (count) { body.append(count); paintCount(); }
   }
   function refreshChips(grp, opts, sel) { Array.prototype.forEach.call(grp.children, function (b, i) { var on = sel.indexOf(opts[i][0]) >= 0; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); }); }
 
@@ -381,7 +438,19 @@ window.MomentumOnboarding = function (ctx) {
     } }, lc('list'), h('span', {}, U('locBrowse')), lc('chevron-down', 'ob-ic-chev'));
     body.append(h('div', { class: 'ob-field' }, h('div', { class: 'ob-inputwrap' }, lc('map-pin', 'ob-ic-field'), input), sug), browseBtn, browse);
     var elsewhere = chip(q.elsewhereChip, !!draft.livesElsewhere, function () { draft.livesElsewhere = !draft.livesElsewhere; elsewhere.setAttribute('aria-pressed', String(draft.livesElsewhere)); elsewhere.classList.toggle('on', draft.livesElsewhere); });
-    body.append(h('div', { class: 'ob-chips' }, elsewhere));
+    // "I actually live elsewhere" opens a field for where (brief P1-5)
+    var actual = h('input', { type: 'text', class: 'ob-input', value: draft.actual || '', maxlength: '40', lang: 'he', dir: 'auto', 'aria-label': isHe() ? 'איפה המגורים בפועל?' : 'Where do you actually live?', placeholder: isHe() ? 'איפה המגורים בפועל? (יישוב)' : 'Where do you actually live? (town)', autocomplete: 'off' });
+    actual.addEventListener('input', function () { draft.actual = actual.value.trim(); });
+    var actualWrap = h('div', { class: 'ob-field ob-actual', hidden: !draft.livesElsewhere }, h('div', { class: 'ob-inputwrap' }, lc('map-pin', 'ob-ic-field'), actual));
+    elsewhere.addEventListener('click', function () { actualWrap.hidden = !draft.livesElsewhere; if (!actualWrap.hidden) { try { actual.focus({ preventScroll: true }); } catch (e) {} } });
+    // lone soldiers and olim may have no registered address yet (brief P1-5)
+    var noFixed = chip(isHe() ? 'אין לי כתובת קבועה / עוד לא' : 'No fixed address / not yet', !!draft.noFixed, function () {
+      draft.noFixed = !draft.noFixed; noFixed.setAttribute('aria-pressed', String(draft.noFixed)); noFixed.classList.toggle('on', draft.noFixed);
+      if (draft.noFixed) { input.value = ''; choose(''); sug.replaceChildren(); browse.hidden = true; input.setAttribute('aria-expanded', 'false'); }
+      input.disabled = !!draft.noFixed;
+    });
+    input.disabled = !!draft.noFixed;
+    body.append(h('div', { class: 'ob-chips' }, elsewhere, noFixed), actualWrap);
     paintRegion(); body.append(regionBox); paintRegionNeed();
   }
   function matchLocality(txt) {
@@ -431,10 +500,12 @@ window.MomentumOnboarding = function (ctx) {
     body.append(wrap);
     // "not discharged yet" sits ABOVE the discharge date: ticking it only changes what's below it (it used to hide
     // the field above it, so the whole question shifted up under the finger)
-    var chipRow = h('div', { class: 'ob-chips' });
-    var notYet = chip(q.chips[0][1], !!draft.notYet, function () { draft.notYet = !draft.notYet; if (draft.notYet) draft.keva = false; branchRefresh(q, body); });
-    chipRow.append(notYet);
-    body.append(chipRow);
+    // one clear "service status" choice instead of two small link-like buttons (brief P2-13)
+    var statusVal = draft.notYet ? 'notYet' : draft.keva ? 'keva' : (draft.discharge ? 'done' : '');
+    var statuses = q.statuses || [['done', isHe() ? 'השתחררתי' : 'Discharged'], ['notYet', q.chips[0][1]], ['keva', q.chips[1][1]]];
+    body.append(radioGroup(q.statusLegend || (isHe() ? 'מצב השירות' : 'Service status'), statuses, statusVal, function (v) {
+      draft.notYet = v === 'notYet'; draft.keva = v === 'keva'; branchRefresh(q, body);
+    }, 'ob-status'));
     var discWrap = h('div', { class: 'ob-discharge' });
     fillDischarge(q, body, discWrap);
     body.append(discWrap);
@@ -444,9 +515,12 @@ window.MomentumOnboarding = function (ctx) {
     disc.replaceChildren();
     if (draft.notYet) return;
     disc.append(dateField(q.discharge, draft.discharge, function (v) { draft.discharge = v; branchRefresh(q, body); }));
-    disc.append(h('div', { class: 'ob-chips' }, chip(q.chips[1][1], !!draft.keva, function () { draft.keva = !draft.keva; branchRefresh(q, body); })));
   }
-  function branchRefresh(q, body) { var disc = body.querySelector('.ob-discharge'); if (disc) fillDischarge(q, body, disc); branchArea(q, body); }
+  function branchRefresh(q, body) {
+    var disc = body.querySelector('.ob-discharge'); if (disc) fillDischarge(q, body, disc);
+    try { var p0 = profile(); p0._today = draft._today || todayISO(); errCode = Logic.validate('q2', draft, p0) || ''; } catch (e) {}
+    branchArea(q, body);
+  }
   function branchArea(q, body) {
     var old = body.querySelector('.ob-branches');
     var area = h('div', { class: 'ob-branches' });
@@ -458,8 +532,9 @@ window.MomentumOnboarding = function (ctx) {
       if (branches.indexOf('2.1b') >= 0) { area.append(h('div', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.kevaEndLabel), monthInput(draft.dischargeEnd, function (v) { draft.dischargeEnd = v; }))); area.append(h('div', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.kevaExitLabel), monthInput(draft.kevaExit, function (v) { draft.kevaExit = v; }))); }
     }
     if (branches.indexOf('2.2') >= 0) { area.append(h('div', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.kevaEndLabel), monthInput(draft.dischargeEnd, function (v) { draft.dischargeEnd = v; }))); area.append(h('div', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.kevaLeftLabel || U('kevaLeft')), monthInput(draft.kevaExit, function (v) { draft.kevaExit = v; }))); }
-    if (branches.indexOf('2.3') >= 0) {
-      var N = Logic.monthsServed(draft);
+    var Nchk = Logic.monthsServed(draft);
+    if (branches.indexOf('2.3') >= 0 && Nchk != null && Nchk > 0 && !errCode) {
+      var N = Nchk;
       var tmpl = draft.notYet ? q.monthsConfirmPre : (draft.keva || draft.stage === 'keva') ? q.monthsConfirmKeva : q.monthsConfirm;
       var row = h('div', { class: 'ob-confirm' }, h('p', {}, tmpl.replace('{N}', String(N))),
         h('div', { class: 'ob-chips' },
@@ -499,7 +574,7 @@ window.MomentumOnboarding = function (ctx) {
   function refreshCardGrp(grp, options, sel, single) { Array.prototype.forEach.call(grp.children, function (b, i) { var on = sel.indexOf(options[i][0]) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); }
   function bigCard(label, on, onclick, radio) { return h('button', { type: 'button', class: 'ob-card' + (on ? ' on' : ''), role: radio ? 'radio' : 'checkbox', 'aria-checked': String(on), 'aria-pressed': String(on), onclick: onclick }, h('span', { class: 'ob-check' + (radio ? '' : ' ob-check-sq'), 'aria-hidden': 'true' }, lc('check')), h('span', { class: 'ob-card-t' }, label)); }
   function chip(label, on, onclick) { return h('button', { type: 'button', class: 'ob-chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: onclick }, h('span', { class: 'ob-chip-mark', 'aria-hidden': 'true' }, lc('plus', 'ob-i-off'), lc('check', 'ob-i-on')), h('span', { class: 'ob-chip-t' }, label)); }
-  function dateField(label, value, onchange) { var i = h('input', { type: value && value.length === 7 ? 'month' : 'date', class: 'ob-input ob-date', dir: 'ltr', value: value || '' }); i.addEventListener('change', function () { onchange(i.value); }); return h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, label), i); }
+  function dateField(label, value, onchange) { var i = h('input', { type: value && value.length === 7 ? 'month' : 'date', class: 'ob-input ob-date', dir: 'ltr', lang: isHe() ? 'he-IL' : 'en-GB', min: '1980-01-01', max: (function () { var d = new Date(); d.setFullYear(d.getFullYear() + 4); return d.toISOString().slice(0, 10); })(), value: value || '' }); i.addEventListener('change', function () { onchange(i.value); }); return h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, label), i); }
   function monthInput(value, onchange) { var i = h('input', { type: 'month', class: 'ob-input ob-date', dir: 'ltr', value: value || '' }); i.addEventListener('change', function () { onchange(i.value); }); return i; }
 
   function showErr(bodyEl) {
@@ -526,6 +601,7 @@ window.MomentumOnboarding = function (ctx) {
     curId = vis[i - 1]; paint();
   }
   function advance(id) {
+    try { Prof.set('onboarding.step', id); } catch (e) {}
     var p = profile(), vis = Logic.visibleQuestions(p), i = vis.indexOf(id);
     if (qById(id).last || i >= vis.length - 1) return finish();
     curId = vis[i + 1]; paint();
@@ -543,6 +619,8 @@ window.MomentumOnboarding = function (ctx) {
   }
   function leftCount() {
     var p = profile(), vis = Logic.visibleQuestions(p), sk = (p.onboarding && p.onboarding.skipped) || [];
+    var last = p.onboarding && p.onboarding.step, li = last ? vis.indexOf(last) : -1;
+    if (li >= 0) return Math.max(0, vis.length - li - 1);
     return vis.filter(function (id) { return !answered(id, p) && sk.indexOf(id) < 0; }).length;
   }
   function stop() {
@@ -577,12 +655,10 @@ window.MomentumOnboarding = function (ctx) {
     // Arm the guided site tour so it runs once the user lands on Home — this is
     // the "explain the site" demo that should follow sign-up.
     try { if (window.MomentumPlus && window.MomentumPlus.armTour) window.MomentumPlus.armTour(true); } catch (e) {}
-    // Continue straight from q12 into Personal Guidance: it reads the answers just
-    // given (status + goals) and deepens them — no generic summary screen, a real
-    // next step tailored to the person. Falls back to Home if guidance isn't available.
-    var wentGuided = false;
-    try { if (window.MomentumPlus && window.MomentumPlus.showPage) { window.MomentumPlus.showPage('guided'); wentGuided = true; } } catch (e) {}
-    if (!wentGuided) goHome();
+    // Land on Home (brief P1-1): a "your plan is ready" card there opens My tasks, and the
+    // deeper personal guidance stays one tap away for whoever wants it.
+    try { sessionStorage.setItem('mp-plan-ready', '1'); } catch (e) {}
+    goHome();
   }
 
   // ---------- commit draft → profile ----------
@@ -601,7 +677,7 @@ window.MomentumOnboarding = function (ctx) {
       case 'q6': patch['now.status'] = draft.status || []; patch['now.updatedAt'] = todayISO(); break;
       case 'q7': patch['education.bagrut'] = draft.bagrut || ''; patch['education.psychometric'] = draft.psychometric || ''; patch['education.prior'] = draft.prior || ''; break;
       case 'q8':
-        patch['home.locality'] = (draft.locality || '').trim();
+        patch['home.locality'] = draft.noFixed ? '' : (draft.locality || '').trim();
         patch['home.livesElsewhere'] = !!draft.livesElsewhere; patch['home.actualLocality'] = draft.actual || '';
         if (draft.localityMatch) { patch['home.localityCode'] = draft.localityMatch.code || ''; patch['home.priorityArea'] = draft.localityMatch.priority === true ? true : (draft.localityMatch.priority === false ? false : null); patch['home.region'] = draft.localityMatch.region || ''; }
         else if (draft.region) { patch['home.region'] = draft.region; patch['home.priorityArea'] = null; }

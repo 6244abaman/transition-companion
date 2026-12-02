@@ -105,6 +105,7 @@
     const used = {regular: new Map(), bold: new Map()};
     const pages = [];
     let cur = null, y = 0;
+    const links = [];   // clickable areas: {page, rect, url}
     const W = A4[0], H = A4[1];
 
     function newPage() { cur = []; pages.push(cur); y = H - margin; return api; }
@@ -180,6 +181,34 @@
         cur.push(rgb(o.dotColor || o.color) + ' rg ' + bx.toFixed(2) + ' ' + by.toFixed(2) + ' 3.2 3.2 re f');
       },
       keep(h) { ensure(h); },
+      // short items on one line in reading order ("phone | email | city"): each item is laid out on its own,
+      // so a phone number and an e-mail never swap places in a right-to-left CV, and items with an href
+      // become clickable links (mailto:, tel:, https:) — brief P2-28
+      inline(items, o) {
+        o = o || {}; const size = o.size || 10, kind = o.bold ? 'bold' : 'regular', lh = (o.lineHeight || 1.45) * size;
+        const irtl = o.dir ? o.dir === 'rtl' : rtl, sep = '  |  ', sepW = width(sep, size, kind);
+        const list = (items || []).filter(it => it && String(it.text || '').trim());
+        if (!list.length) return 0;
+        const startLine = () => { ensure(lh); y -= size; return irtl ? W - margin : margin; };
+        let edge = startLine(), first = true, lines = 1;
+        list.forEach(it => {
+          const t = String(it.text).trim(), vis = visual(t, hasHebrew(t)), w = width(vis, size, kind);
+          const need = (first ? 0 : sepW) + w;
+          if (!first && (irtl ? edge - need < margin : edge + need > W - margin)) { y -= lh - size; edge = startLine(); first = true; lines++; }
+          if (!first) {
+            const sx = irtl ? edge - sepW : edge;
+            cur.push('BT /' + (kind === 'bold' ? 'F2' : 'F1') + ' ' + size + ' Tf ' + rgb(o.sepColor || o.color) + ' rg ' + sx.toFixed(2) + ' ' + y.toFixed(2) + ' Td <' + encode(sep, kind) + '> Tj ET');
+            edge = irtl ? sx : sx + sepW;
+          }
+          const x = irtl ? edge - w : edge;
+          cur.push('BT /' + (kind === 'bold' ? 'F2' : 'F1') + ' ' + size + ' Tf ' + rgb(o.color) + ' rg ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' Td <' + encode(vis, kind) + '> Tj ET');
+          if (it.href && /^(mailto:|tel:|https:\/\/)/.test(it.href)) links.push({page: pages.length - 1, rect: [x, y - size * 0.25, x + w, y + size * 0.9], url: it.href});
+          edge = irtl ? x : x + w;
+          first = false;
+        });
+        y -= lh - size;
+        return lines * lh;
+      },
       heading(str, o) {
         o = o || {}; const size = o.size || 12.5;
         ensure(size * 2.2); y -= size;
@@ -227,13 +256,20 @@
           return add('<< /Type /Font /Subtype /Type0 /BaseFont /MomentumSans-' + (kind === 'bold' ? 'Bold' : 'Regular') + ' /Encoding /Identity-H /DescendantFonts [' + cid + ' 0 R] /ToUnicode ' + tu + ' 0 R >>');
         };
         const f1 = fontObj('regular'), f2 = fontObj('bold');
+        // link annotations first, so the page/tree object numbers below stay consecutive
+        const annots = pages.map(() => []);
+        links.forEach(L => {
+          const uri = encodeURI(decodeURI(L.url)).replace(/[\\()]/g, m => '\\' + m);
+          annots[L.page].push(add('<< /Type /Annot /Subtype /Link /Rect [' + L.rect.map(v => v.toFixed(2)).join(' ') + '] /Border [0 0 0] /A << /S /URI /URI (' + uri + ') >> >>'));
+        });
         const pagesId = objs.length + 1 + pages.length * 2 + 0; // computed after pages are added
         const pageIds = [];
         const resources = '<< /Font << /F1 ' + f1 + ' 0 R /F2 ' + f2 + ' 0 R >> >>';
         const pagesRef = objs.length + pages.length * 2 + 1;
         pages.forEach(ops => {
           const content = add({stream: enc.encode(ops.join('\n')), dict: ''});
-          pageIds.push(add('<< /Type /Page /Parent ' + pagesRef + ' 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources ' + resources + ' /Contents ' + content + ' 0 R >>'));
+          const pi = pageIds.length;
+          pageIds.push(add('<< /Type /Page /Parent ' + pagesRef + ' 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources ' + resources + ' /Contents ' + content + ' 0 R' + (annots[pi] && annots[pi].length ? ' /Annots [' + annots[pi].map(i => i + ' 0 R').join(' ') + ']' : '') + ' >>'));
         });
         const pagesObj = add('<< /Type /Pages /Kids [' + pageIds.map(i => i + ' 0 R').join(' ') + '] /Count ' + pageIds.length + ' >>');
         if (pagesObj !== pagesRef) throw new Error('pdf structure');

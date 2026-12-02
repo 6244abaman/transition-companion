@@ -3,10 +3,10 @@
     "title": "Comprehensive knowledge base for discharged soldiers – Momentum Companion",
     "version": "2.2",
     "last_updated": "2026-11-27",
-    "disclaimer": "Amounts and conditions are estimates based on official sources (October–November 2026). Always verify with the Discharged Soldiers Department and Fund, National Insurance (Bituach Leumi) and the Tax Authority.",
+    "disclaimer": "Amounts and conditions are estimates based on official sources (October–November 2026). Always verify with the Division for Discharged Soldiers and Reserves, National Insurance (Bituach Leumi) and the Tax Authority.",
     "purpose": "Central knowledge base for the Transition Companion – for the companion, its pages and agents",
     "amounts_as_of": "2026-10",
-    "source": "Discharged Soldiers Department and Fund, National Insurance, Israel Tax Authority",
+    "source": "Division for Discharged Soldiers and Reserves, National Insurance, Israel Tax Authority",
     "language": "en",
     "translated_from": "knowledge-base-full.json (Hebrew)",
     "checked": "2026-11-27"
@@ -97,19 +97,19 @@
       "point_value_2026_monthly": 242,
       "not_automatic": "Tax credit points are not automatic — you must request them on Form 101 with your employer.",
       "refund": "If you did not request them in time, you can ask the Tax Authority for a tax refund later.",
-      "official_url": "https://www.gov.il/he/departments/israel_tax_authority"
+      "official_url": "https://www.kolzchut.org.il/he/%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA_%D7%96%D7%99%D7%9B%D7%95%D7%99_%D7%9E%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D_%D7%95%D7%9E%D7%A1%D7%99%D7%99%D7%9E%D7%99_%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%9C%D7%90%D7%95%D7%9E%D7%99-%D7%90%D7%96%D7%A8%D7%97%D7%99"
     },
     "bituach_leumi_exemption": {
       "name_he": "Temporary exemption from National Insurance and health tax",
       "duration": "Two months after the month of discharge",
       "condition": "If you are not working",
-      "official_url": "https://www.btl.gov.il/",
+      "official_url": "https://www.btl.gov.il/Insurance/National%20Insurance/Pages/%D7%9E%D7%99%20%D7%A4%D7%98%D7%95%D7%A8%20%D7%9E%D7%AA%D7%A9%D7%9C%D7%95%D7%9D%20%D7%93%D7%9E%D7%99%20%D7%91%D7%99%D7%98%D7%95%D7%97%20%D7%9C%D7%90%D7%95%D7%9E%D7%99.aspx",
       "after": "After the two months: if you are not working and not getting unemployment benefit, you pay minimum contributions yourself — about 266 ₪ a month, or about 171 ₪ for a non-working student (National Insurance 2026 booklet). Employees have it deducted from their salary."
     },
     "preferred_work_grant": {
       "name_he": "Preferred / required work grant",
       "amount_2026": "about 11,461 ₪ for 6 months",
-      "eligibility": "For soldiers discharged from regular service (even if not completed), and those who finished 24 months of national service, + work in approved sectors",
+      "eligibility": "For anyone recognised as a discharged soldier (usually at least 12 months of service, or a medical discharge of any length) and for 24-month national-service graduates, who worked in an approved sector.",
       "sectors": [
         "Industry",
         "Construction",
@@ -161,11 +161,10 @@
       "name_he": "Mimadim LeLimudim (studies grant)",
       "description": "A tuition scholarship for a first degree or art certificate studies: covers up to about 85% of tuition each year, with a top-up to about 100% in the final year.",
       "eligibility": [
-        "Combat soldiers with an honourable ('gold') discharge",
-        "Lone soldiers",
-        "New immigrants",
-        "Members of minority communities",
-        "Eligible for Tashmash parents"
+        "Full, proper service, and also one of these:",
+        "A combat soldier with a 'gold' honour certificate",
+        "Or an honour certificate and one of these groups: eligible under Tashmash (parents), a lone soldier recognised until the end of service, Arab / Druze / Circassian, olim defined as such during service",
+        "National-service graduates are not eligible"
       ],
       "duration": "3 years (4 in engineering, medicine, architecture)",
       "deadline": "First request usually within 5 years of discharge; a pre-academic programme, psychometric course or career service can extend the window (up to about 8 years). Check your exact eligibility in the personal area.",
@@ -183,7 +182,7 @@
     },
     "practical_engineering": {
       "name_he": "Practical engineers and technicians",
-      "description": "High partial funding at recognised institutions."
+      "description": "The Division funds 90% of tuition at colleges recognised by the Government Institute for Technological Training (MAHAT), by its criteria – up to 5 years from discharge (lone soldiers and active reservists: up to 10)."
     },
     "psychometric": {
       "name_he": "Psychometric exam funding",
@@ -289,10 +288,13 @@
       "notes": "Some rights are extended. There are dedicated benefits after long periods of reserve duty."
     },
     "national_service": {
-      "notes": "Entitled to most benefits, sometimes in slightly different amounts."
+      "notes": "What is different for national (civic) service graduates: a discharge grant and personal deposit at the \"other\" rate (the deposit opens on day 14 after the end of service); the preferred-work grant – for those who completed 24 months of service; Mimadim – not eligible. The end-of-service confirmation is sent by the National-Civic Service Authority."
     },
     "olim": {
       "notes": "Entitled to Mimadim LeLimudim and sometimes to additional benefits."
+    },
+    "minorities": {
+      "notes": "For Arab, Bedouin, Druze and Circassian veterans: Mimadim – with an honour certificate; Gruss Foundation scholarships – minorities are among the target groups; the Mashpiim scholarship – by the programme's conditions. Youth centres give free guidance on studies and work. Final eligibility – in the personal area on the Division's site."
     }
   },
   "practical_guides": {
@@ -339,7 +341,7 @@
     },
     {
       "question": "Who is eligible for Mimadim LeLimudim?",
-      "answer": "Mainly combat soldiers with a 'gold' discharge, and also lone soldiers, new immigrants and members of minority communities."
+      "answer": "Anyone who completed full, proper service and also: a combat soldier with a 'gold' honour certificate, or an honour certificate plus one of these groups – eligible under Tashmash (parents), a lone soldier recognised until the end of service, Arab / Druze / Circassian, or olim defined as such during service. National-service graduates are not eligible. The final check is in the personal area on the Division's site."
     },
     {
       "question": "Can the deposit be used for a trip?",
@@ -364,7 +366,7 @@
   ],
   "official_links": {
     "agaf_keren": "https://www.hachvana.mod.gov.il",
-    "personal_area": "https://www.hachvana.mod.gov.il",
+    "personal_area": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/default.aspx",
     "bituach_leumi": "https://www.btl.gov.il",
     "taxes": "https://www.gov.il/he/departments/israel_tax_authority",
     "eran": "1201",

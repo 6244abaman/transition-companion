@@ -80,17 +80,18 @@
       "checkedAt": "2026-11-28T07:03:51Z",
       "en": {
         "title": "Income-tax relief",
-        "summary": "Awaiting full re-verification (1 December): The Tax Authority’s 2026 guide confirms service-length-dependent tax credit on earned income during the 36-month post-discharge period. Not everyone receives two points; no personal amount is promised.",
-        "eligibility": "The Ministry confirms earned-income credit for the first 36 months after the discharge month, depending on eligible service length. The Tax Authority PDF could not be reread today; its previously checked employee-document details remain awaiting re-verification.",
-        "nextStep": "Employee: complete Form 101 box H.14, attach either the certificate of appreciation or official military-service record, and check the credit on your payslip. The source link is the previously checked 2026 PDF; the action link is the official Form 101 service."
+        "summary": "According to the Tax Authority’s 2026 guide, discharged soldiers receive tax credit points on earned income during the 36 months after discharge, depending on service length. Not everyone receives two points, and the personal amount depends on salary.",
+        "eligibility": "Credit on earned income for the first 36 months after the discharge month, by eligible service length: 2 points for at least 23 months of service (22 for women), 1 point for at least 12 months.",
+        "nextStep": "Employees: complete Form 101 box H.14, attach the certificate of appreciation or the official military-service record, and check the credit on your payslip. The form is at the \"Open provider / registration\" link."
       },
       "he": {
         "title": "הקלות במס הכנסה",
-        "summary": "ממתין לאימות מלא (1 בדצמבר): מדריך רשות המסים לשנת 2026 מאשר זיכוי על הכנסה מיגיעה אישית בתקופת 36 החודשים שלאחר השחרור, בהתאם למשך השירות. לא כולם זכאים לשתי נקודות; אין הבטחת סכום אישי.",
-        "eligibility": "המשרד מאשר זיכוי על הכנסה מיגיעה אישית ב־36 החודשים הראשונים לאחר חודש השחרור, לפי משך השירות המזכה. PDF רשות המסים לא היה קריא היום; פרטי מסמכי העובד שנבדקו בעבר ממתינים לאימות מחדש.",
-        "nextStep": "שכירים: מלאו טופס 101 בסעיף ח.14, צרפו תעודת הערכה או אישור על מהלך השירות הצבאי ובדקו את הזיכוי בתלוש. קישור המקור הוא PDF לשנת 2026 שנבדק בעבר; קישור הפעולה הוא שירות טופס 101 הרשמי."
+        "summary": "לפי מדריך רשות המסים לשנת 2026, חיילות וחיילים משוחררים מקבלים נקודות זיכוי על הכנסה מעבודה ב־36 החודשים שאחרי השחרור, לפי משך השירות. לא כולם זכאים לשתי נקודות, והסכום האישי תלוי בשכר.",
+        "eligibility": "זיכוי על הכנסה מעבודה ב־36 החודשים הראשונים אחרי חודש השחרור, לפי משך השירות המזכה: 2 נקודות לשירות של 23 חודשים לפחות (22 לאישה), ונקודה אחת לשירות של 12 חודשים לפחות.",
+        "nextStep": "שכירים: למלא טופס 101 בסעיף ח.14, לצרף תעודת הערכה או אישור על מהלך השירות הצבאי, ולבדוק שהזיכוי מופיע בתלוש. הטופס בקישור \"לאתר הגוף / הרשמה\"."
       },
-      "reviewNotes": "2026-12-01: Tax Authority PDF returned 403; MOD detailed tax page and Form 101 service page read; combined evidence incomplete. Previous checkedAt retained."
+      "reviewNotes": "2026-12-01: Tax Authority PDF returned 403; MOD detailed tax page and Form 101 service page read; combined evidence incomplete. Previous checkedAt retained.",
+      "reviewNote": "Tax Authority PDF could not be re-read on 1 Dec 2026; employee-document details were checked earlier and await re-verification. Source link is the 2026 PDF; action link is the official Form 101 service."
     },
     {
       "id": "preferred-work",
@@ -124,17 +125,18 @@
       "checkedAt": "2026-11-16T20:18:16Z",
       "en": {
         "title": "Behatsdaa: shows, cinema and culture",
-        "summary": "Awaiting full re-verification (1 December): The Ministry lists subsidized culture and leisure offers through Behatsdaa. Individual shows, prices and ticket availability could not be verified from the provider site.",
+        "summary": "The Ministry of Defense points to subsidized culture and leisure offers through the Behatsdaa club. Shows, prices and ticket availability change, so check them directly on the club’s site.",
         "eligibility": "Eligible honorably discharged soldiers and active reservists; membership rules apply.",
         "nextStep": "Open the club yourself to see current dates and stock. The Companion does not need your login."
       },
       "he": {
         "title": "בהצדעה: הופעות, קולנוע ותרבות",
-        "summary": "ממתין לאימות מלא (1 בדצמבר): משרד הביטחון מפנה להטבות תרבות ופנאי דרך בהצדעה. לא ניתן היה לאמת באתר הספק הופעות מסוימות, מחירים או זמינות כרטיסים.",
+        "summary": "משרד הביטחון מפנה להטבות תרבות ופנאי דרך מועדון בהצדעה. הופעות, מחירים וזמינות כרטיסים משתנים, ולכן כדאי לבדוק אותם ישירות באתר המועדון.",
         "eligibility": "משוחררים בכבוד ומשרתי מילואים פעילים הזכאים לחברות, לפי תנאי המועדון.",
         "nextStep": "פתחו בעצמכם את אתר המועדון לבדיקת מועדים ומלאי. אין צורך למסור למלווה פרטי כניסה."
       },
-      "reviewNotes": "2026-12-01: Official Ministry club link returned 403; no stock or price verified. Previous checkedAt retained."
+      "reviewNotes": "2026-12-01: Official Ministry club link returned 403; no stock or price verified. Previous checkedAt retained.",
+      "reviewNote": "Provider site individual shows, prices and availability could not be verified on 1 Dec 2026."
     },
     {
       "id": "behatsdaa-discounts",
@@ -146,17 +148,18 @@
       "checkedAt": "2026-11-16T20:18:16Z",
       "en": {
         "title": "Behatsdaa: shopping and leisure discounts",
-        "summary": "Awaiting full re-verification (1 December): The Ministry describes club discounts for shopping and leisure. No specific discount price is verified in this edition.",
+        "summary": "The Ministry of Defense describes Behatsdaa club discounts for shopping and leisure. Discount prices change, so check the final price on the club’s site.",
         "eligibility": "The official guide describes membership for honorably discharged soldiers within three years of discharge and active reservists. Confirm membership and payment conditions.",
         "nextStep": "Compare the final provider price and terms before buying."
       },
       "he": {
         "title": "בהצדעה: הנחות בקניות ובפנאי",
-        "summary": "ממתין לאימות מלא (1 בדצמבר): המשרד מציג הטבות מועדון בקניות ובפנאי. במהדורה זו לא אומת מחיר של הנחה מסוימת.",
+        "summary": "משרד הביטחון מציג הטבות מועדון בהצדעה בקניות ובפנאי. מחירי ההנחות משתנים, ולכן כדאי לבדוק את המחיר הסופי באתר המועדון.",
         "eligibility": "המדריך הרשמי מתאר חברות למשוחררים בכבוד עד שלוש שנים מהשחרור ולמשרתי מילואים פעילים. בדקו תנאי חברות ותשלום.",
         "nextStep": "השוו מחיר סופי ותנאים אצל הספק לפני רכישה."
       },
-      "reviewNotes": "2026-12-01: Official Ministry club link returned 403; no stock or price verified. Previous checkedAt retained."
+      "reviewNotes": "2026-12-01: Official Ministry club link returned 403; no stock or price verified. Previous checkedAt retained.",
+      "reviewNote": "No specific discount price verified in the 1 Dec 2026 edition."
     },
     {
       "id": "discharge-fair",
@@ -367,17 +370,18 @@
       "checkedAt": "2026-12-01T07:05:38Z",
       "en": {
         "title": "Amit La’Derech: mentoring after discharge",
-        "summary": "Nonprofit mentoring and guidance for employment, education and civilian life. This is a program information route; current intake dates, locations and costs were not verified.",
+        "summary": "Mentoring and guidance for employment, education and civilian life. Intake dates, locations and costs: ask the nonprofit.",
         "eligibility": "Discharged IDF soldiers from disadvantaged backgrounds, according to the provider’s public introduction; admission requires provider confirmation.",
-        "nextStep": "Read the public overview and ask the provider about fit and current intake. The detailed joining page was unreadable during this review."
+        "nextStep": "Read the overview on the nonprofit’s site and ask them about fit and the next intake."
       },
       "he": {
         "title": "עמית לדרך: ליווי אחרי השחרור",
-        "summary": "ליווי והכוונה לתעסוקה, השכלה וחיים אזרחיים. זהו עמוד מידע על תוכנית; מועדי קבלה, מיקומים ועלויות עדכניים לא אומתו.",
+        "summary": "ליווי והכוונה לתעסוקה, השכלה וחיים אזרחיים. מועדי קבלה, מיקומים ועלויות – אצל העמותה.",
         "eligibility": "משוחררי צה״ל מרקע מוחלש, לפי תיאור העמותה; הקבלה טעונה אישור שלה.",
-        "nextStep": "קראו את המבוא הציבורי ובררו התאמה ומחזור קבלה. עמוד ההצטרפות המפורט לא היה קריא בבדיקה."
+        "nextStep": "לקרוא את המבוא באתר העמותה ולברר איתה התאמה ומועד קבלה."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "reviewNote": "Detailed joining page unreadable during review; intake dates, locations and costs not verified."
     },
     {
       "id": "cameri-ushers",
@@ -439,11 +443,12 @@
       },
       "he": {
         "title": "מלגות קרן גרוס: הרשמה עד 15 בדצמבר",
-        "summary": "ללימודים בישראל בתשפ״ז: הרשמה מ־15.9 עד 15.12.2026; לנרשמים, הגשת מסמכים עד 31.12. אין שעת סגירה מפורשת. הסכום המוצג מסומן לשנה קודמת, ולכן אינו מוצג כאן כסכום עדכני.",
+        "summary": "ללימודים בישראל בתשפ״ז: הרשמה מ־15.9 עד 15.12.2026, ולנרשמים הגשת מסמכים עד 31.12.2026. סכום המלגה לשנה זו יפורסם באתר הקרן.",
         "eligibility": "אוכלוסיות יעד: פריפריה, בודדים, יוצאי אתיופיה, חרדים ובני מיעוטים. לפחות שנת שירות, פחות מחמש שנים מהשחרור ולימודים בהיקף 12 שעות שבועיות לפחות. חלות מגבלות פיקדון ומימון נוסף; מסלולי המכינה וההנדסאים המפורטים מוחרגים.",
         "nextStep": "קראו תנאי מסלול והגישו באתר הקרן ממחשב; לפי הספק אין הגשה בנייד ואין קבלת מסמכים בדוא״ל."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked.",
+      "reviewNote": "No explicit closing hour; the amount shown on the provider site is labelled for a previous year, so not shown as current."
     },
     {
       "id": "mashpiim-living-scholarship-2026",
@@ -628,22 +633,23 @@
       "status": "restricted",
       "sourceType": "nonprofit",
       "sourceUrl": "https://www.pnay.org.il/page.php?type=event&id=35498",
-      "actionUrl": "https://www.pnay.org.il/page.php?type=orederTickit&id=35498",
+      "actionUrl": "https://www.pnay.org.il/page.php?type=event&id=35498",
       "checkedAt": "2026-11-25T06:59:26Z",
       "en": {
         "title": "Hadera discharge fair — 27 December",
-        "summary": "Awaiting full re-verification (1 December): 27 December 2026, 09:30–12:00, Enerbox Hall, Mishmar HaGvul 1, Hadera. Free; advance registration required and capacity limited. Education/employer stands and rights guidance. Places not confirmed.",
+        "summary": "27 December 2026, 09:30–12:00, Enerbox Hall, Mishmar HaGvul 1, Hadera. Free, advance registration, limited places. Study and employer stands and rights guidance. Check with the organizer that places remain.",
         "eligibility": "People leaving military or national/civil service; confirm any local admission conditions with the organizer.",
-        "nextStep": "Use the organizer’s linked registration page; check admission before travelling. No booking has been made."
+        "nextStep": "Register through the organizer’s event page and check entry terms before you go."
       },
       "he": {
         "title": "כנס משתחררים חדרה — 27 בדצמבר",
-        "summary": "ממתין לאימות מלא (1 בדצמבר): 27.12.2026, 09:30–12:00, היכל אנרבוקס, משמר הגבול 1 בחדרה. ללא עלות, בהרשמה מראש ובמספר מקומות מוגבל. דוכני לימודים ומעסיקים והכוונת זכויות. זמינות לא אושרה.",
+        "summary": "27.12.2026, 09:30–12:00, היכל אנרבוקס, משמר הגבול 1 בחדרה. ללא עלות, בהרשמה מראש ובמספר מקומות מוגבל. דוכני לימודים ומעסיקים והכוונה בזכויות. כדאי לוודא אצל המארגן שנשארו מקומות.",
         "eligibility": "משתחררים משירות צבאי או לאומי־אזרחי; בררו תנאי כניסה מקומיים אצל המארגן.",
-        "nextStep": "השתמשו בעמוד ההרשמה המקושר מהמארגן ובדקו תנאי כניסה לפני ההגעה. לא בוצעה הזמנה."
+        "nextStep": "להירשם דרך עמוד האירוע של המארגן ולבדוק את תנאי הכניסה לפני ההגעה."
       },
       "eventAt": "2026-12-27T09:30:00+02:00",
-      "reviewNotes": "2026-12-01: Original organizer page inaccessible; no registration/availability verification. Previous checkedAt retained."
+      "reviewNotes": "2026-12-01: Original organizer page inaccessible; no registration/availability verification. Previous checkedAt retained.",
+      "reviewNote": "Organizer page failed to load on 1 Dec 2026 (bot block); details from the earlier check. Registration link had a typo (type=orederTickit); action now points to the event page."
     },
     {
       "id": "hagymnasia-rishon-2026-12-21",
@@ -656,17 +662,18 @@
       "eventAt": "2026-12-21T09:00:00+02:00",
       "en": {
         "title": "Hagymnasia: subsidized fitness-instructor course, 21 December",
-        "summary": "Rishon LeZion: starts online 21 December 2026 at 09:00; practical classes at Holmes Place, Yaldei Tehran 5. About three months, four mornings weekly. ₪800 participation, or ₪400 for discharged combat/lone soldiers; deposit use allowed. Seats unverified; minimum enrollment required.",
+        "summary": "Rishon LeZion: starts online on 21 December 2026 at 09:00; practical classes at Holmes Place, Yaldei Tehran 5. About three months, four mornings a week. ₪800, or ₪400 for discharged combat and lone soldiers; deposit use allowed. A minimum number of participants is required.",
         "eligibility": "Generally within five years of discharge; lone soldiers/active reservists up to ten. Twelve school years, signed proof of at least one year of gym training and interview; provider also requires age 17+ and good health.",
-        "nextStep": "Confirm admission and schedule with the linked provider before paying. Zoom finish conflicts: Ministry 14:30, provider 15:00. Callback is not acceptance. January 10 Rishon cohort is marked sold out; do not substitute it."
+        "nextStep": "Before paying, confirm admission and the exact schedule with the provider. A callback from the provider is not yet an acceptance."
       },
       "he": {
         "title": "הגימנסיה: קורס מדריכי כושר מסובסד, 21 בדצמבר",
-        "summary": "ראשון לציון: תחילה בזום ב־21.12.2026 ב־09:00; תרגול בהולמס פלייס, ילדי טהרן 5. כשלושה חודשים, ארבעה בקרים בשבוע. השתתפות 800 ₪ או 400 ₪ ללוחמים ולבודדים משוחררים; ניתן להשתמש בפיקדון. מקומות לא אומתו; נדרש מינימום משתתפים.",
+        "summary": "ראשון לציון: פתיחה בזום ב־21.12.2026 ב־09:00; תרגול בהולמס פלייס, ילדי טהרן 5. כשלושה חודשים, ארבעה בקרים בשבוע. השתתפות 800 ₪, או 400 ₪ ללוחמים ולבודדים משוחררים; אפשר להשתמש בפיקדון. נדרש מינימום משתתפים.",
         "eligibility": "לרוב עד חמש שנים מהשחרור; בודדים ומילואימניקים פעילים עד עשר. 12 שנות לימוד, אישור חתום על שנת אימון בחדר כושר וראיון; הספק דורש גם גיל 17 ומעלה ובריאות תקינה.",
-        "nextStep": "ודאו קבלה ומערכת שעות אצל הספק לפני תשלום. סיום הזום סותר: במשרד 14:30 ובספק 15:00. חזרה טלפונית אינה קבלה. מחזור 10 בינואר בראשון מסומן מלא; אין להחליף אליו."
+        "nextStep": "לפני תשלום – לוודא אצל הספק קבלה לקורס ואת מערכת השעות המדויקת. שיחה חוזרת מהספק עדיין אינה אישור קבלה."
       },
-      "reviewNotes": "2026-12-01: MOD subsidy/conditions and original provider cohort page read. Advertised cohort, no place or employment promise. Registration through opening day subject to space; no invented closing hour."
+      "reviewNotes": "2026-12-01: MOD subsidy/conditions and original provider cohort page read. Advertised cohort, no place or employment promise. Registration through opening day subject to space; no invented closing hour.",
+      "reviewNote": "Zoom end time differs: Ministry 14:30, provider 15:00. 10 January Rishon cohort marked full - not offered. Seats unverified."
     }
   ],
   "reviewNotes": "2026-12-01 completed Hebrew-first/English source review. Rent, grant/deposit, Mashpiim and other readable MOD sources restored. Lone-soldier grant advance now 14–30 days. New February conference date range, pending location/registration. Achim November event retired; rent top-up timetable now historical. New original provider Hagymnasia course added with hours conflict and no seat promise; sold-out cohort excluded. Gruss deadlines and prior-cycle amount limitation retained. Tax PDF, Behatsdaa and Hadera organizer failed: old item dates retained. Moshal closed 2026 intake and Latet distinct terms not added as discharged-specific offers. No profile data, accounts, AI requests, outreach or applications."

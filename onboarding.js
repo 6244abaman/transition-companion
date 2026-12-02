@@ -2,7 +2,8 @@
 (() => {
   const local = (en, he) => S.lang === 'he' ? he : en;
   const boxes = [...document.querySelectorAll('.interestGrid input')];
-  const fields = ['contact', 'service', 'role'];
+  // no phone/email question: it was saved but never used (brief P1-17)
+  const fields = ['service', 'role'];
   let finished = false;
   let background = {};
   function step(number) {
@@ -12,8 +13,8 @@
     $('interests').hidden = number !== 2;
     $('setupProgress').value = number || 1;
     paint();
-    if (number) $(number === 1 ? 'background' : 'interests').querySelector('h2').focus({preventScroll: true});
-    $('welcome').scrollTop = 0;
+    if (number) { const sec = $(number === 1 ? 'background' : 'interests'), h2 = sec && sec.querySelector('h2'); if (h2) h2.focus({preventScroll: true}); }
+    if ($('welcome')) $('welcome').scrollTop = 0;
   }
   function paint() {
     for (const item of document.querySelectorAll('[data-en][data-he]')) {

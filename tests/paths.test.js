@@ -68,10 +68,15 @@ const wait = ms => new Promise(r=>setTimeout(r,ms));
   await wait(100);
   w3.eval('applyReply({reply:"I hear you.", concern:true})');
   await wait(200);
-  const drawerOpen = d3.getElementById('drawer').classList.contains('on');
-  const body3 = d3.getElementById('dBody').textContent;
-  check('concern:true auto-opens support', drawerOpen);
-  check('Support shows crisis line + contacts', /101|100/.test(body3) && /ער"ן|ERAN/.test(body3));
+  // Brief P0-2: concern shows a tap-to-call card inside the conversation (no drawer over the reply).
+  const card3 = d3.querySelector('#thread .support-card');
+  const body3 = card3 ? card3.textContent : '';
+  check('concern:true shows the support card in the chat', !!card3);
+  check('Support card shows crisis lines + contacts', /101/.test(body3) && /100/.test(body3) && /ער"ן|ERAN/.test(body3) && /8944/.test(body3));
+  check('Support card numbers are tap-to-call (star kept)', !!card3 && !!card3.querySelector('a[href="tel:%2A8944"]'));
+  w3.eval('openSupport()');
+  const dBody3 = d3.getElementById('dBody').textContent;
+  check('Support drawer has no empty coordinator row', !/רכז\/ת מומנטום|Momentum coordinator/.test(dBody3) && /8944/.test(dBody3));
   const threadTxt = d3.getElementById('thread').textContent;
   check('Conversation continues after concern (not terminated)', /זה הרבה לשאת|a lot to carry/i.test(threadTxt) && d3.getElementById('composer').hidden===false);
 

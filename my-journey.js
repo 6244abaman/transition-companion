@@ -10,8 +10,8 @@
     if (value !== undefined && value !== null) x.textContent = String(value);
     return x;
   };
-  const initialLang = new URLSearchParams(location.search).get("lang");
-  let lang = initialLang === "he" ? "he" : "en", activeTab = "overview", editType = "", editItem = null, pendingFile = null;
+  const initialLang = (function(){try{var q=new URLSearchParams(location.search).get('lang');if(q==='he'||q==='en')return q;var l=localStorage.getItem('mp-lang');if(l==='he'||l==='en')return l;}catch(e){}return 'he';})();
+  let lang = initialLang === "en" ? "en" : "he", activeTab = "overview", editType = "", editItem = null, pendingFile = null;
   const TEXT = {
     en: {
       back: "← Back to Companion", assess: "Skill assessment", language: "עברית", title: "My Journey",
@@ -56,7 +56,7 @@
       deleteAllText: "Also erase saved skills and both Companion conversation histories",
       deleteButton: "Delete local data",
       legal: "Privacy Policy · Terms · Accessibility",
-      footer: "Momentum Transition Companion, Your journey belongs to you. This is a local-first prototype, not an emergency service or secure document vault.",
+      footer: "Momentum, the companion for discharged soldiers. Your journey belongs to you. This is a local-first prototype, not an emergency service or secure document vault.",
       activeGoals: "Active goals", pendingActions: "Open actions", confirmedSkills: "Confirmed skill examples", savedCVs: "Saved CVs",
       emptySkills: "No skill ratings yet. The assessment will help you find them.",
       emptyGoals: "No goals yet. Add one thing you want to move toward.",
@@ -104,7 +104,7 @@
       noAttachment: "The file could not be read."
     },
     he: {
-      back: "חזרה לעוזר המעבר", assess: "הערכת מיומנויות", language: "English", title: "המסע שלי",
+      back: "חזרה למומנטום", assess: "הערכת מיומנויות", language: "English", title: "המסע שלי",
       subtitle: "תודה על השירות שלכם. כאן אפשר לשמור מטרות, חוזקות וצעדים להמשך, ואתם מחליטים מה יקרה למידע.",
       local: "המידע נשמר בדפדפן במכשיר הזה בלבד. הוא אינו מוצפן כאן ואינו מסתנכרן אוטומטית לטלפון אחר. אתם שולטים בייצוא, במחיקה ובשיתוף עם AI.",
       overview: "תמונת מצב", skills: "מיומנויות", goals: "מטרות", cvs: "קורות חיים",
@@ -126,7 +126,7 @@
       addAction: "הוספת פעולה", privacyTitle: "פרטיות, שיתוף וגיבוי",
       privacyIntro: "הפרופיל נשמר בדפדפן, ללא הצפנה. אנשים אחרים המשתמשים באותו פרופיל דפדפן עלולים לראות אותו. שליחת הודעות לשירות ה-AI היא פעולה נפרדת.",
       shareHeading: "אישור הקשר מהפרופיל בשיחות AI",
-      shareWithAIText: "אני מאשר/ת לשלוח פרטים נבחרים מהמסע שלי לשירות AI כשאני מבקש/ת עזרה (כבוי כברירת מחדל). אפשר לבטל בכל עת.",
+      shareWithAIText: 'אישור לשלוח פרטים נבחרים מהמסע שלי לשירות AI כשאבקש עזרה (כבוי כברירת מחדל). אפשר לבטל בכל עת.',
       shareSkillsText: "מיומנויות ודוגמאות שאישרתי", shareGoalsText: "שמות המטרות ומצבן",
       shareEducationText: "שמות תוכניות לימודים ומצבן", shareActionsText: "שמות פעולות פתוחות ותאריכים",
       shareCVsText: "תקצירים וסעיפים מתוך קורות חיים (מידע אישי יותר; כבוי כברירת מחדל)",
@@ -143,8 +143,8 @@
       deleteHelp: "אפשר למחוק רק את 'המסע שלי', או גם את ההערכה והשיחות השמורות בדפדפן. מומלץ לייצא תחילה.",
       deleteAllText: "למחוק גם את הערכת המיומנויות ואת היסטוריות השיחה בשתי השפות",
       deleteButton: "מחיקת המידע המקומי",
-      legal: "מדיניות פרטיות · תנאים · נגישות",
-      footer: "מומנטום, עוזר המעבר, המסע שייך לכם. זוהי גרסת ניסיון מקומית, ולא שירות חירום או כספת מסמכים מאובטחת.",
+      legal: "מדיניות פרטיות · תנאי שימוש · נגישות",
+      footer: "מומנטום – המלווה לחיילים משוחררים. המסע שייך לכם. זוהי גרסת ניסיון מקומית, ולא שירות חירום או כספת מסמכים מאובטחת.",
       activeGoals: "מטרות פעילות", pendingActions: "פעולות פתוחות", confirmedSkills: "דוגמאות מיומנות מאושרות", savedCVs: "טיוטות קורות חיים",
       emptySkills: "עדיין אין דירוגי מיומנויות. אפשר להתחיל בהערכה.",
       emptyGoals: "עדיין אין מטרות. אפשר להגדיר דבר אחד שרוצים להתקדם לקראתו.",
@@ -710,3 +710,4 @@
   document.addEventListener("journey-updated",render);
   wire();
 })();
+;(function(){try{if('BroadcastChannel'in window){var bc=new BroadcastChannel('mp-wipe');bc.onmessage=function(e){if(e.data==='wipe'){try{Storage.prototype.setItem=function(){};}catch(_){}location.replace(location.pathname);}};}}catch(_){}})();

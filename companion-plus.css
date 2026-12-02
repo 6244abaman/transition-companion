@@ -666,3 +666,4 @@ html[data-theme="dark"] .mg-pop .mg-next { color:#0e2420; }
   .gd-card .gd-opt:hover { border-color:color-mix(in srgb, var(--plus-accent, #175c4f) 45%, transparent); background:color-mix(in srgb, var(--plus-accent, #175c4f) 4%, var(--surface, #fff)); }
   .gd-card .gd-opt:hover .gd-opt-dot { border-color:var(--plus-accent, #175c4f); }
 }
+#chatHistory .chat-rename-form { display: flex; gap: 6px; flex: 1; } #chatHistory .chat-rename-form input { flex: 1; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }

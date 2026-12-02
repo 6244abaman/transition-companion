@@ -66,7 +66,7 @@
       ]
     },
     family: {
-      intro: 'החזרה הביתה היא שינוי גם בשבילך וגם בשביל הקרובים אליך. הרבה מרגישים שהם "לא באותו מקום" כמו המשפחה או בן/בת הזוג.',
+      intro: 'החזרה הביתה היא שינוי גם בשבילך וגם בשביל הקרובים אליך. הרבה מרגישים שהם "לא באותו מקום" כמו המשפחה או בן או בת הזוג.',
       points: [
         'זה בסדר להזדקק לזמן ולמרחב לפני שחוזרים לשגרה המשפחתית.',
         'אפשר להגיד לקרובים מה עוזר ומה פחות ("אני צריך קצת זמן לבד אחרי יום ארוך").',
@@ -89,7 +89,7 @@
       overYear: 'עברה יותר משנה. חלק מההטבות מוגבלות בזמן (למשל נסיעות חינם ועבודה מועדפת), כדאי לבדוק מה עוד בתוקף.'
     },
     officialLinksInfo: [
-      {key: 'agaf_keren', title: 'האגף והקרן לחיילים משוחררים', why: 'האזור האישי: מענק שחרור, פיקדון, ממדים ללימודים, עבודה מועדפת.'},
+      {key: 'agaf_keren', title: 'האגף לחיילים משוחררים ומילואים', why: 'האזור האישי: מענק שחרור, פיקדון, ממדים ללימודים, עבודה מועדפת.'},
       {key: 'bituach_leumi', title: 'ביטוח לאומי', why: 'פטור זמני מתשלום, דמי אבטלה, עבודה מועדפת/נדרשת.'},
       {key: 'taxes', title: 'רשות המסים', why: 'נקודות זיכוי לחיילים משוחררים ותיאום מס (טופס 101).'},
       {key: 'transport', title: 'נסיעות חינם בתחבורה ציבורית', why: 'איך מעדכנים פרופיל "משוחרר" ברב-קו.'},
@@ -102,8 +102,8 @@
       {name: '"נפש אחת", קו תמיכה ללוחמים ומשוחררים', contact: '*8944', tel: '*8944', note: '24/7, של משרד הביטחון בשיתוף נט"ל.'},
       {name: 'מד"א — חירום רפואי', contact: '101', tel: '101', note: 'אם יש סכנה מיידית לך או למישהו אחר.'},
       {name: 'משטרה', contact: '100', tel: '100', note: 'במצב חירום או סכנה.'},
-      {name: 'תוכנית עמית', contact: 'אפליקציה', note: 'טיפולים וסדנאות רווחה נפשית לחיילים משוחררים.'},
-      {name: 'אגף השיקום', contact: 'משרד הביטחון', note: 'טיפול נפשי ותמיכה למי שנפגע בשירות.'},
+      {name: 'תוכנית עמית', contact: 'דרך האגף לחיילים משוחררים', note: 'טיפולים וסדנאות רווחה נפשית לחיילים משוחררים.'},
+      {name: 'אגף השיקום, משרד הביטחון', contact: 'shikum.mod.gov.il', note: 'טיפול נפשי ותמיכה למי שנפגע בשירות.'},
       {name: 'מרכזי צעירים', contact: 'לפי אזור', note: 'ייעוץ והכוונה חינם ללימודים, עבודה וזכויות.'}
     ]
   };
@@ -175,7 +175,7 @@
       overYear: 'More than a year has passed. Some benefits are time-limited (for example free transport and preferred work), check what is still valid.'
     },
     officialLinksInfo: [
-      {key: 'agaf_keren', title: 'Discharged Soldiers Department and Fund', why: 'Personal area: discharge grant, deposit, Mimadim LeLimudim, preferred work.'},
+      {key: 'agaf_keren', title: 'Division for Discharged Soldiers and Reserves', why: 'Personal area: discharge grant, deposit, Mimadim LeLimudim, preferred work.'},
       {key: 'bituach_leumi', title: 'National Insurance (Bituach Leumi)', why: 'Temporary payment exemption, unemployment benefit, preferred/required work.'},
       {key: 'taxes', title: 'Israel Tax Authority', why: 'Tax credit points for discharged soldiers and tax coordination (Form 101).'},
       {key: 'transport', title: 'Free public transport', why: 'How to set the "discharged soldier" profile on Rav-Kav.'},
@@ -188,8 +188,8 @@
       {name: '"Nefesh Achat", support line for veterans', contact: '*8944', tel: '*8944', note: '24/7, by the Defense Ministry with NATAL.'},
       {name: 'MDA — medical emergency', contact: '101', tel: '101', note: 'If you or someone else is in immediate danger.'},
       {name: 'Police', contact: '100', tel: '100', note: 'In an emergency or danger.'},
-      {name: 'Amit program', contact: 'App', note: 'Therapy and wellness workshops for discharged soldiers.'},
-      {name: 'Rehabilitation Department, Ministry of Defense', contact: 'Ministry of Defense', note: 'Mental health treatment and support for those injured in service.'},
+      {name: 'Amit program', contact: 'through the Division for Discharged Soldiers', note: 'Therapy and wellness workshops for discharged soldiers.'},
+      {name: 'Rehabilitation Division, Ministry of Defense', contact: 'shikum.mod.gov.il', note: 'Mental health treatment and support for those injured in service.'},
       {name: 'Youth centers', contact: 'By region', note: 'Free counseling and guidance for studies, work and rights.'}
     ]
   };
@@ -223,7 +223,7 @@
     cards.forEach(c => { const src = own[c.id]; if (src && src.official_url) c.url = src.official_url; if (src) c.how = src.how_to_claim || src.how || ''; });
     // Standard eligibility labels (brief §rights): only where the knowledge base supports them.
     const ELIG = {discharge_grant: ['all'], personal_deposit: ['all'], tax_credit_points: ['all'], bituach_leumi_exemption: ['all'], preferred_work_grant: ['all'], public_transport_free: ['all'], arnona: ['all'], unemployment: ['all'],
-      mimadim_lelimudim: ['combat', 'lone', 'oleh'], lone_soldiers_extra: ['lone'], periphery_scholarships: ['periphery']};
+      mimadim_lelimudim: ['gold', 'honour_group'], lone_soldiers_extra: ['lone'], periphery_scholarships: ['periphery']};
     cards.forEach(c => { c.elig = ELIG[c.id] || []; });
     const meta = D().metadata || {};
     cards.forEach(c => { if (c.cat === 'money' || c.cat === 'work') c.source = {asOf: meta.amounts_as_of || meta.last_updated, by: meta.source || ''}; });

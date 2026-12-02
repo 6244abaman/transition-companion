@@ -29,7 +29,7 @@
       const a=el('a',w.source);a.href=record.source;a.target='_blank';a.rel='noopener noreferrer';a.className='button';card.append(el('br',''),a);
       const prep=document.createElement('details');prep.append(el('summary',w.prepare));const checklist=el('ol','');for(const step of r.steps)checklist.append(el('li',step));prep.append(checklist);
       const save=el('button',w.save);save.type='button';save.onclick=()=>{try{root.MomentumJourney.upsert('actions',{id:'rights-'+record.id,title:r.title,status:'todo',notes:draft(record,lang)});document.dispatchEvent(new Event('journey-updated'));status.textContent=w.saved;}catch(e){status.textContent=e.message;}};
-      const download=el('button',w.download);download.type='button';download.onclick=()=>{const url=URL.createObjectURL(new Blob([draft(record,lang)],{type:'text/plain;charset=utf-8'}));const a=el('a','');a.href=url;a.download='application-preparation-'+record.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+      const download=el('button',w.download);download.type='button';download.onclick=()=>{const url=URL.createObjectURL(new Blob([draft(record,lang)],{type:'text/plain;charset=utf-8'}));const a=el('a','');a.href=url;a.download='momentum-application-preparation-'+record.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
       const ask=el('button',w.ask);ask.type='button';ask.onclick=()=>{question.textContent=w.question;};const question=el('p',''),status=el('p','');status.setAttribute('role','status');
       prep.append(save,download,ask,question,status);card.append(prep);details.append(card);
     }

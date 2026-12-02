@@ -1,0 +1,33 @@
+{
+  "name": "מומנטום – המלווה לחיילים משוחררים",
+  "short_name": "מומנטום",
+  "description": "זכויות, כסף, עבודה, לימודים ותמיכה אחרי השירות – לחיילים משוחררים ולבוגרי שירות לאומי. המידע נשמר בטלפון שלך.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./indexH.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3ECE0",
+  "theme_color": "#F3ECE0",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

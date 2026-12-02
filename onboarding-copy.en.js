@@ -30,6 +30,8 @@
         title: 'When did you enlist in the army or national service, and when were you discharged?',
         enlist: 'Enlistment date', discharge: 'Discharge date',
         monthChip: 'I only remember the month, not the day',
+        statusLegend: 'Service status',
+        statuses: [ ['done', 'Discharged'], ['notYet', 'Not discharged yet'], ['keva', 'Went on to career service (keva) after compulsory'] ],
         chips: [
           ['notYet', 'I haven\'t been discharged yet'],
           ['keva', 'After compulsory service I went on serving as paid career staff (keva)']
@@ -61,7 +63,7 @@
       {
         id: 'q5', why: 'Anyone who has done reserve duty since the war is entitled to extra benefits — in tax, grants and studies.', short: 'Reserves', kind: 'single',
         title: 'Have you done reserve duty since 7 October 2023?',
-        options: [ ['no', 'No'], ['yes_combat', 'Yes, in a combat unit'], ['yes_noncombat', 'Yes, in a non-combat unit'], ['not_called', 'I haven\'t been called up yet'] ]
+        options: [ ['no', 'No (or not called up yet)'], ['yes_combat', 'Yes, in a combat unit'], ['yes_noncombat', 'Yes, in a non-combat unit'] ]
       },
       {
         id: 'q6', why: 'So we know what matters to you right now — work, studies or finding a direction.', short: 'Right now', kind: 'multi',
@@ -69,7 +71,7 @@
         options: [
           ['work_full', 'Working full time'],
           ['work_part', 'Working part time'],
-          ['work_preferred', 'Working in "preferred work" — farming, construction, industry, hotels, petrol stations or caring for people with disabilities'],
+          ['work_preferred', 'Working in "preferred work" (farming, construction, industry and more)'],
           ['job_seeking', 'Looking for work'],
           ['studying', 'Studying for a degree, at college or a practical-engineering course'],
           ['training', 'On a course or vocational training'],
@@ -101,11 +103,11 @@
         options: [ ['parents', 'With my parents or family'], ['rent', 'In a rented flat'], ['own', 'In my own flat (I bought it)'], ['soldier_home', 'In a soldiers\' home, a lone-soldier flat or on a kibbutz'], ['unsettled', 'I don\'t have a fixed place yet'] ]
       },
       {
-        id: 'q10', why: 'Some scholarships and benefits are meant especially for these situations. You can also skip.', short: 'Special situations', kind: 'multi',
-        title: 'Is any of these true for you? There are special scholarships and benefits for them',
+        id: 'q10', why: 'Why we ask: some scholarships and benefits are meant especially for these situations. You can also skip.', short: 'Special situations', kind: 'multi',
+        title: 'Is any of these true for you?',
         options: [
-          ['lone', 'The army recognised me as a lone soldier'],
-          ['oleh', 'I immigrated to Israel, and the army listed me as a new immigrant'],
+          ['lone', 'During my service I was recognised as a lone soldier'],
+          ['oleh', 'I immigrated to Israel, and during my service I was listed as a new immigrant'],
           ['tashmash', 'During my service my parents got monthly money from the army because they were struggling (tashmash)'],
           ['minority', 'I\'m from the Arab, Bedouin, Druze or Circassian community'],
           ['ethiopian', 'My family immigrated from Ethiopia'],
@@ -141,7 +143,7 @@
           ['driving', 'Get a driving licence'],
           ['own_place', 'Move into my own place (rent or buy)'],
           ['bagrut_psy', 'Complete matriculation or take the psychometric exam'],
-          ['marriage', 'Get married'],
+          ['marriage', 'Wedding / building a home'],
           ['money_order', 'Sort out my money and understand what I\'m owed'],
           ['rest', 'Rest and reset first'],
           ['unsure', 'I don\'t know yet']
@@ -164,6 +166,10 @@
     },
     errors: {
       'V-ENLIST-FUTURE': 'The enlistment date can\'t be in the future.',
+      'V-ENLIST-OLD': 'That enlistment date looks too early. Could you check the year?',
+      'V-DISCHARGE-FUTURE': "That discharge date hasn't come yet. If you haven't been discharged, tick 'not discharged yet'.",
+      'V-LONG': 'That is more than 5 years between enlistment and discharge. Could you check the dates? (Career service has its own option below.)',
+      'V-DATE-NEEDED': "Your enlistment date is what the rights are calculated from. If you'd rather not now, tap 'Skip'.",
       'V-ORDER': 'The discharge date needs to be after the enlistment date.',
       'V-EXPECTED-PAST': 'That date has already passed. If you\'ve been discharged, untick "I haven\'t been discharged yet".',
       'V-EXPECTED-FAR': 'That looks too far away. Could you check the month again?',

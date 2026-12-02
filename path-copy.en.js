@@ -115,7 +115,10 @@
     {id: 'travel',   icon: 'bus',       category: 'life',      label: 'A big trip abroad', desc: 'Savings, passport, visas and tickets.', goalWord: 'Setting off'},
     {id: 'business', icon: 'award',     category: 'business',  label: 'My own business', desc: 'Idea, plan, funding and opening.', goalWord: 'Opening the business'},
     {id: 'marriage', icon: 'heart',     category: 'life',      label: 'Wedding',          desc: 'Planning, budget, deposit and suppliers.', goalWord: 'The wedding'},
-    {id: 'money',    icon: 'wallet',    category: 'life',      label: 'Getting money in order', desc: 'Budget, rights, debts and savings.', goalWord: 'A stable budget'}
+    {id: 'money',    icon: 'wallet',    category: 'life',      label: 'Getting money in order', desc: 'Budget, rights, debts and savings.', goalWord: 'A stable budget'},
+    {id: 'license',  icon: 'map',       category: 'life',      label: 'Driving licence',   desc: 'Green form, theory, lessons and deposit funding.', goalWord: 'The licence'},
+    {id: 'home',     icon: 'house',     category: 'life',      label: 'A place of my own', desc: 'What you can afford, searching, the lease and your rights.', goalWord: 'Moving in'},
+    {id: 'rest',     icon: 'footsteps', category: 'life',      label: 'Rest and reset',    desc: 'Time to reset — without missing important dates.', goalWord: 'Back in motion'}
   ];
 
   var obstacles = [
@@ -152,14 +155,15 @@
     money: [
       {id: 'debt', q: 'Do you have a debt or an overdraft that\'s weighing on you right now?', why: 'If so, the path starts with sorting the debt — there\'s free, discreet support for that.', options: [{v: 'yes', label: 'Yes, a debt or overdraft'}, {v: 'no', label: 'No'}]}
     ],
-    travel: [], business: [], marriage: []
+    travel: [], business: [], marriage: [], license: [], home: [], rest: []
   };
 
-  var depositGoals = {degree: true, business: true, marriage: true};
+  var depositGoals = {degree: true, business: true, marriage: true, license: true, home: true};
 
   var onboardingGoalMap = {
     study: 'degree', bagrut_psy: 'degree', job: 'job', big_trip: 'travel',
-    business: 'business', marriage: 'marriage', money_order: 'money', fast_money: 'money'
+    business: 'business', marriage: 'marriage', money_order: 'money', fast_money: 'job',
+    driving: 'license', own_place: 'home', rest: 'rest'
   };
 
   var templates = {
@@ -207,6 +211,30 @@
       {key: 'venue', weeks: 6, domain: 'life', title: 'Venue and suppliers', detail: 'Book the venue, catering and main suppliers. Compare offers and book the popular ones early.'},
       {key: 'invites', weeks: 8, domain: 'life', title: 'Invitations and final arrangements', detail: 'Guest list, invitations, seating and last coordination.'},
       {key: 'wedding', weeks: 0, domain: 'life', title: 'Mazal tov', detail: 'The big day. Enjoy it — the planning worked.'}
+    ],
+    license: [
+      {key: 'green', weeks: 2, domain: 'life', url: GOV, actionLabel: 'Official info', title: 'Green form and eye test', detail: 'Open a licence application (the "green form"): an eye test, a health declaration and a photo. The exact details are on the Ministry of Transport site.'},
+      {key: 'theory', weeks: 4, domain: 'education', title: 'Theory study and test', detail: 'Study from the official question bank and take the test. Once you pass, practical lessons start.'},
+      {key: 'fund', weeks: 1, domain: 'money', go: 'deposit', actionLabel: 'Deposit planner', url: HACHVANA, title: 'Funding lessons from the deposit', detail: 'Driving lessons are one of the approved uses of the personal deposit. You apply in your personal area.'},
+      {key: 'lessons', weeks: 10, domain: 'life', title: 'Driving lessons', detail: 'Choose a licensed instructor or driving school and set a steady lesson rhythm.'},
+      {key: 'test', weeks: 3, domain: 'life', title: 'Practical test', detail: 'Take the test. If you don\'t pass the first time — many people don\'t; book a retest.'},
+      {key: 'licensed', weeks: 0, domain: 'life', title: 'Licence in hand', detail: 'Drive carefully, following the new-driver rules.'}
+    ],
+    home: [
+      {key: 'afford', weeks: 1, domain: 'money', go: 'apartment', actionLabel: 'First apartment', title: 'What rent fits me', detail: 'Work out what you can pay each month without getting stuck. The "First apartment" tool does the maths.'},
+      {key: 'rights', weeks: 1, domain: 'money', go: 'total', actionLabel: 'Everything I may get', title: 'Housing rights and help', detail: 'Check what applies: help for lone soldiers, discounted-housing lotteries, and using the personal deposit for housing.'},
+      {key: 'deposit', weeks: 2, domain: 'money', go: 'deposit', actionLabel: 'Deposit planner', url: HACHVANA, title: 'The personal deposit for housing', detail: 'Housing is one of the deposit\'s uses. What exactly is allowed (buying or renting) and when — see your personal area.'},
+      {key: 'search', weeks: 6, domain: 'life', title: 'Searching and viewing', detail: 'Visit several places at different times of day; check damp, noise, water pressure and reception.'},
+      {key: 'lease', weeks: 1, domain: 'life', title: 'Lease and guarantees', detail: 'Read the lease before signing, ask which guarantees are needed, and photograph the flat on move-in day.'},
+      {key: 'arnona', weeks: 1, domain: 'money', go: 'deadlines', actionLabel: 'My dates', title: 'Arnona and your address', detail: 'Update the municipality. Discharged soldiers can get an arnona exemption for a limited time after discharge — check early.'},
+      {key: 'movedin', weeks: 0, domain: 'life', title: 'In your new home', detail: 'You have a place of your own. Good luck!'}
+    ],
+    rest: [
+      {key: 'pause', weeks: 2, domain: 'life', title: 'Time to reset', detail: 'Resting is allowed. Sleep, movement, people you feel good with — no timetable and no guilt.'},
+      {key: 'dates', weeks: 1, domain: 'money', go: 'deadlines', actionLabel: 'My dates', title: 'Only what has a deadline', detail: 'Even while resting, know which dates are close (for example the National Insurance exemption) so no right expires.'},
+      {key: 'talk', weeks: 1, domain: 'life', go: 'distress', actionLabel: 'Help and talk', title: 'Talk to someone', detail: 'If rest feels heavy rather than refreshing, talk to a friend, family or a professional. No need to wait for a crisis.'},
+      {key: 'direction', weeks: 4, domain: 'education', go: 'guided', actionLabel: 'Personal guidance', title: 'A first direction', detail: 'When you feel ready, answer a few short questions and get a first direction.'},
+      {key: 'ready', weeks: 0, domain: 'life', title: 'Ready to move on', detail: 'Back in motion, at your own pace.'}
     ],
     money: [
       {key: 'map', weeks: 1, domain: 'money', go: 'budgetplan', actionLabel: 'Budget planner', title: 'Mapping income and spending', detail: 'Write down what comes in and what goes out. The site\'s budget planner does it in a few minutes — you can\'t plan without it.'},

@@ -170,8 +170,10 @@
     P.service = p.service.type;
     // stated months win; otherwise the months worked out from the dates, so estimates appear without retyping
     var msv = p.service.monthsServed != null ? p.service.monthsServed : d.monthsServed;
-    if (msv != null && msv > 0 && msv <= 60) P.monthsServed = Math.round(msv);
+    // one cap for months (60); an invalid new value clears the old one instead of leaving stale data (brief P1-19)
+    if (msv != null && msv > 0 && msv <= 60) P.monthsServed = Math.round(msv); else if (msv != null) P.monthsServed = '';
     P.lone = !!p.groups.lone;
+    P.minority = !!p.groups.minority;
     P.reservist = /^yes/.test(p.reserve.status || '');
     P.periphery = p.home.priorityArea === true;
     P.pressing = pressingFrom(p);
@@ -218,6 +220,8 @@
     d.daysToDischarge = d.mode === 'pre' ? daysBetween(today, firstOfMonth(d.baseDate)) : null;
     d.monthsSinceDischarge = (d.mode === 'post' || d.mode === 'keva') ? monthsBetween(d.baseDate, today) : null;
     var ms = p.service.monthsServed != null ? p.service.monthsServed : monthsServed(p);
+    // impossible values (discharge before enlistment, decades of service) never feed the calculators (brief P1-7)
+    if (ms != null && (!isFinite(ms) || ms < 0 || ms > 480)) ms = null;
     d.monthsServed = ms;
     d.kevaMonths = monthsBetween(p.service.dischargeDate, p.service.kevaExitDate);
     // true = 12+ months (or medical discharge); false = known to be under 12; null = not known yet (never treat as "no")
@@ -242,8 +246,9 @@
       (p.reserve.status === 'yes_combat' && ['50-99', '100plus'].indexOf(p.reserve.daysSinceOct23) >= 0);
     m.reserveTaxPoints = p.reserve.status === 'yes_combat' && p.reserve.combat30in2026 === 'yes';
     m.impact = ['combat', 'support'].indexOf(p.service.type) >= 0 && (p.needs.selected || []).indexOf('money') >= 0;
-    m.mimadim = (p.service.type === 'combat' && cert === 'gold') ||
-      (['gold', 'silver_combat', 'silver', 'bronze'].indexOf(cert) >= 0 && (p.groups.lone || p.groups.oleh || p.groups.tashmash || p.groups.minority));
+    // canonical rule (KB "mimadim" FAQ): national-service graduates are not eligible
+    m.mimadim = p.service.type !== 'national' && ((p.service.type === 'combat' && cert === 'gold') ||
+      (['gold', 'silver_combat', 'silver', 'bronze'].indexOf(cert) >= 0 && !!(p.groups.lone || p.groups.oleh || p.groups.tashmash || p.groups.minority)));
     m.mashpiim = ['combat', 'support'].indexOf(p.service.type) >= 0 && ['gold', 'silver_combat', 'silver'].indexOf(cert) >= 0 &&
       (p.groups.lone || p.groups.tashmash || p.groups.minority || p.groups.ethiopian || p.groups.oleh || p.groups.haredi);
     m.periphery45 = p.home.priorityArea === true && p.home.registered5of6 !== 'no';

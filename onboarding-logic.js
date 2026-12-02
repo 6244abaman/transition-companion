@@ -26,7 +26,7 @@
   function visibleQuestions(p) {
     var hide = {};
     var type = p && p.service && p.service.type, status = p && p.service && p.service.status;
-    if (NATIONAL.indexOf(type) >= 0 || status === 'national_serving') hide.q4 = 1;
+    if (NATIONAL.indexOf(type) >= 0 || status === 'national_serving') { hide.q4 = 1; hide.q5 = 1; } // no discharge-certificate colour and no reserve duty in national service (brief P1-20)
     if (STILL_SERVING.indexOf(status) >= 0) { hide.q5 = 1; hide.q6 = 1; }
     return ALL.filter(function (id) { return !hide[id]; });
   }
@@ -108,7 +108,12 @@
     d = d || {}; p = p || {}; var today = p._today || todayISO();
     if (id === 'q2') {
       if (d.enlist && after(d.enlist, today)) return 'V-ENLIST-FUTURE';
+      if (d.enlist && before(d.enlist, '1980-01')) return 'V-ENLIST-OLD';
       if (!d.notYet && d.discharge && !after(d.discharge, d.enlist)) return 'V-ORDER';
+      // a discharge date more than a month ahead belongs to "not discharged yet" (brief P1-7)
+      if (!d.notYet && d.discharge && monthsBetween(today, d.discharge) > 1) return 'V-DISCHARGE-FUTURE';
+      // over 5 years between enlistment and discharge is almost always a typo (career service has its own chip)
+      if (!d.notYet && !d.keva && d.enlist && d.discharge && monthsBetween(d.enlist, d.discharge) > 60) return 'V-LONG';
       if (d.notYet && (d.stage === 'compulsory' || d.stage === 'national') && d.expectedDischarge) {
         if (before(d.expectedDischarge, monthFloor(today))) return 'V-EXPECTED-PAST';
         if (monthsBetween(today, d.expectedDischarge) > 40) return 'V-EXPECTED-FAR';
@@ -118,6 +123,8 @@
       if (d.keva && d.kevaExit && d.dischargeEnd && !after(d.kevaExit, d.dischargeEnd)) return 'V-KEVA-ORDER';
       if (d.stage === 'keva' && d.kevaExit) { if (before(d.kevaExit, monthFloor(today))) return 'V-KEVA-PAST'; if (d.dischargeEnd && !after(d.kevaExit, d.dischargeEnd)) return 'V-KEVA-ORDER'; }
       if (d.monthsConfirmed && d.monthsCorrected != null && (d.monthsCorrected < 1 || d.monthsCorrected > 60)) return 'V-MONTHS';
+      // "next" with no dates at all says why the date matters; "skip" stays available (brief P1-7)
+      if (!d.notYet && !d.enlist && !d.discharge && d.stage !== 'keva' && !d.monthsConfirmed) return 'V-DATE-NEEDED';
     }
     if (id === 'q6' && d.preferredStart && after(d.preferredStart, monthFloor(today))) return 'V-PREFERRED-START';
     if (id === 'q11' && (d.selected || []).length > 3) return 'V-MAX3';

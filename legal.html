@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>מידע משפטי — Momentum Companion</title>
+<title>מידע משפטי · מומנטום</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0}
 :root{
@@ -53,9 +53,8 @@ li{margin-bottom:4px}
 footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid var(--border);font-size:.85rem;color:var(--muted)}
 [hidden]{display:none!important}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" href="./heebo.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="./fonts.css">
 </head>
 <body>
 
@@ -63,19 +62,18 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
 <div id="he-content">
 
 <div class="top-bar">
-  <a href="./indexH.html" class="back-link">← חזרה למלווה</a>
+  <a href="./indexH.html" class="back-link">חזרה למלווה ›</a>
   <div class="lang-toggle">
-    <button class="active" onclick="showLang('he')">עב</button>
-    <button onclick="showLang('en')">EN</button>
+    <button onclick="showLang('en')" lang="en" aria-label="English">EN</button>
   </div>
 </div>
 
 <h1>מידע משפטי</h1>
 <p class="subtitle">מדיניות פרטיות · תנאי שימוש · הצהרת נגישות</p>
-<p class="updated">עודכן לאחרונה: נובמבר 2026</p>
+<p class="updated">עודכן לאחרונה: דצמבר 2026</p>
 
 <div class="disclaimer">
-  <strong>שירות עצמאי ולא רשמי.</strong> אתר זה אינו שייך, אינו מופעל, אינו ממומן ואינו מאושר על ידי צה"ל, משרד הביטחון, אגף השיקום, הוועדה לחיילים משוחררים, ביטוח לאומי או כל גוף ממשלתי אחר. שמות רשמיים מופיעים לצרכי תיאור בלבד.
+  <strong>שירות עצמאי ולא רשמי.</strong> אתר זה אינו שייך, אינו מופעל, אינו ממומן ואינו מאושר על ידי צה"ל, משרד הביטחון, אגף השיקום, האגף לחיילים משוחררים ומילואים, ביטוח לאומי או כל גוף ממשלתי אחר. שמות רשמיים מופיעים לצרכי תיאור בלבד.
 </div>
 
 <div class="nav">
@@ -91,7 +89,7 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
   <strong>בקצרה:</strong>
   <ul style="margin-top:6px">
     <li>הנתונים שלך (קורות חיים, מסע, היסטוריית שיחות) נשמרים <strong>רק בדפדפן שלך</strong>. אנחנו לא רואים אותם.</li>
-    <li>צ'אט AI — רק אם תסכים. ההודעות עוברות לשירות AI חיצוני (Anthropic, ארה"ב) ונמחקות תוך 30 יום.</li>
+    <li>צ'אט AI — רק בהסכמה. ההודעות עוברות לשירות AI חיצוני (Anthropic, ארה"ב), ושם נמחקות בדרך כלל תוך 30 יום (חריגים: הפרת מדיניות השימוש או דרישה בחוק).</li>
     <li>ספירה אנונימית — רק אם תסכים. מה נספר ומה לא מפורט בכרטיס ההסכמה.</li>
     <li>אין פרסום, אין מכירת מידע, אין עוגיות מעקב.</li>
     <li>תמיד אפשר למחוק הכול מהגדרות או מניקוי נתוני הדפדפן.</li>
@@ -99,19 +97,19 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
 </div>
 
 <h3>1. מי אנחנו</h3>
-<p>Momentum Companion ("המלווה") הוא שירות חינמי ועצמאי המספק מידע כללי וכלי עזר עצמיים לחיילים משוחררים. לשאלות בנושא פרטיות: <a href="mailto:momentum.companion.app@gmail.com">momentum.companion.app@gmail.com</a>.</p>
+<p>מומנטום – המלווה לחיילים משוחררים ("המלווה") הוא שירות חינמי ועצמאי המספק מידע כללי וכלי עזר עצמיים לחיילים משוחררים. לשאלות בנושא פרטיות: <a href="mailto:momentum.companion.app@gmail.com">momentum.companion.app@gmail.com</a>.</p>
 
 <h3>2. מידע שנשמר רק במכשיר שלך</h3>
-<p>קורות חיים, פרופיל מסע, בדיקות מצב רוח, חוזקות, היסטוריית שיחות, הגדרות ונתוני הצעדים הבאים שלך נשמרים ב-localStorage וב-IndexedDB של הדפדפן. אנחנו לא מקבלים, לא רואים ולא שולטים במידע הזה.</p>
+<p>קורות חיים, פרופיל מסע, בדיקות מצב רוח, חוזקות, היסטוריית שיחות, הגדרות ונתוני הצעדים הבאים שלך נשמרים ב-localStorage של הדפדפן. אנחנו לא מקבלים, לא רואים ולא שולטים במידע הזה.</p>
 <p><strong>שימוש במכשיר משותף:</strong> כל מי שפותח את הדפדפן באותו מכשיר עלול לראות את המידע. ניקוי נתוני הדפדפן מוחק הכול.</p>
 <p><strong>מחיקה:</strong> דרך ההגדרות באפליקציה או דרך ניקוי נתוני האתר בדפדפן.</p>
 
 <h3>3. צ'אט AI (אופציונלי)</h3>
 <p>הצ'אט עם ה-AI פועל <strong>רק לאחר הסכמתך המפורשת</strong>. לאחר הסכמה:</p>
 <ul>
-  <li><strong>מה נשלח:</strong> ההודעות שלך, מצב השיחה, קטגוריות המסע שבחרת והוראות המערכת.</li>
+  <li><strong>מה נשלח:</strong> ההודעות שלך, מצב השיחה, קטגוריות המסע שבחרת, הוראות המערכת, ופרטי רקע בסיסיים מהשאלון (לשון פנייה, סוג שירות, חודשי שירות, חודש השחרור והקבוצות שסימנת) – בלי שם ובלי יישוב.</li>
   <li><strong>לאן:</strong> דרך שרת הפרוקסי שלנו ב-Render (ארה"ב) אל Anthropic PBC (ארה"ב).</li>
-  <li><strong>שמירה:</strong> Anthropic לא מאמנת מודלים על נתוני API ומוחקת את המידע תוך 30 יום (או יותר אם סומן לבדיקת בטיחות).</li>
+  <li><strong>שמירה:</strong> Anthropic לא מאמנת מודלים על נתוני API, ומוחקת קלט ופלט תוך 30 יום, אלא אם נדרש לשמור יותר כדי לאכוף את מדיניות השימוש או לפי חוק (בדיקה אחרונה: דצמבר 2026, privacy.claude.com).</li>
   <li><strong>ביטול:</strong> אפשר לבטל הסכמה בכל רגע. ביטול אינו רטרואקטיבי — הודעות שכבר נשלחו לא ניתנות לשליפה חזרה.</li>
 </ul>
 <p><strong>AI עלול לטעות.</strong> תשובות AI עלולות להיות שגויות או לא עדכניות. תמיד בדקו מול המקור הרשמי לפני שפועלים לפי המידע.</p>
@@ -132,10 +130,10 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
 
 <h3>6. צדדים שלישיים שנטענים בעמוד</h3>
 <ul>
-  <li><strong>Google Fonts:</strong> גופנים נטענים מ-Google; כתובת ה-IP שלכם נשלחת ל-Google.</li>
-  <li><strong>תוסף נגישות (negishot.co.il):</strong> סקריפט חיצוני עם גישה לעמוד. פרטים ב<a href="#he-accessibility">הצהרת הנגישות</a>.</li>
+  <li><strong>גופנים:</strong> מתארחים בשרת של האפליקציה עצמה – אין פנייה ל-Google Fonts.</li>
+  <li><strong>תוסף נגישות חיצוני:</strong> אין. הגדרות הנגישות (גודל טקסט, ניגודיות, מצב כהה, הפחתת אנימציה) מובנות באפליקציה ונשמרות במכשיר.</li>
   <li><strong>זיהוי דיבור:</strong> אם תבחרו במצב דיבור, ההקלטה עוברת לשרתי יצרן הדפדפן (Google, Apple או Microsoft בהתאם לדפדפן).</li>
-  <li><strong>קישורים חיצוניים:</strong> קישורים לאתרים ממשלתיים, ל-ChatGPT, Gemini ולשירותים אחרים כפופים למדיניות הפרטיות שלהם.</li>
+  <li><strong>קישורים חיצוניים:</strong> קישורים לאתרים ממשלתיים ולשירותים אחרים כפופים למדיניות הפרטיות שלהם.</li>
 </ul>
 
 <h3>7. עוגיות ואחסון מקומי</h3>
@@ -147,7 +145,7 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
 <h3>9. תקופות שמירה</h3>
 <ul>
   <li>נתוני מכשיר: עד שתמחקו.</li>
-  <li>Anthropic (הודעות AI): עד 30 יום.</li>
+  <li>Anthropic (הודעות AI): בדרך כלל עד 30 יום.</li>
   <li>סטטיסטיקה אנונימית: 400 יום.</li>
 </ul>
 
@@ -177,7 +175,7 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
 <p>המלווה הוא שירות חינמי המספק <strong>מידע כללי וכלי עזר עצמיים</strong>. השירות נמצא בשלב סקירה/ניסיון ועשוי להשתנות או להפסיק.</p>
 
 <div class="disclaimer">
-  <strong>שירות עצמאי.</strong> אין שום קשר, שיוך, מימון או אישור מצד צה"ל, משרד הביטחון, אגף השיקום, הוועדה לחיילים משוחררים, ביטוח לאומי או כל גוף ממשלתי. שמות רשמיים מופיעים לצרכי תיאור בלבד.
+  <strong>שירות עצמאי.</strong> אין שום קשר, שיוך, מימון או אישור מצד צה"ל, משרד הביטחון, אגף השיקום, האגף לחיילים משוחררים ומילואים, ביטוח לאומי או כל גוף ממשלתי. שמות רשמיים מופיעים לצרכי תיאור בלבד.
 </div>
 
 <h3>3. לא ייעוץ מקצועי</h3>
@@ -195,7 +193,7 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
   <p><strong>בסכנה:</strong> 101 (מד"א) / 100 (משטרה)</p>
   <p><strong>מצוקה נפשית:</strong> ער"ן (עזרה ראשונה נפשית) — <a href="tel:1201">1201</a></p>
   <p><strong>NATAL</strong> (נפגעי טראומה) — <a href="tel:1-800-363-363">1-800-363-363</a></p>
-  <p><strong>"נפש אחת"</strong> (קו תמיכה ללוחמים ומשוחררים, 24/7) — <a href="tel:*8944">*8944</a></p>
+  <p><strong>"נפש אחת"</strong> (קו תמיכה ללוחמים ומשוחררים, 24/7) — <a href="tel:%2A8944"><bdi dir="ltr">*8944</bdi></a></p>
 </div>
 
 <h3>7. התנהגות המשתמש</h3>
@@ -246,8 +244,8 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
   <li>חלק מהתרשימים באזור הניהול עשויים שלא להיות נגישים מלאים לקוראי מסך.</li>
 </ul>
 
-<h3>4. תוסף הנגישות</h3>
-<p>האתר טוען תוסף נגישות מ-negishot.co.il. זהו כלי נוחות נוסף בלבד — <strong>הוא אינו מחליף נגישות מובנית בקוד</strong>.</p>
+<h3>4. הגדרות נגישות מובנות</h3>
+<p>באפליקציה עצמה (לשונית "אישי" ← תצוגה): גודל טקסט, ניגודיות גבוהה, הדגשת קישורים, מצב כהה והפחתת אנימציה. ההגדרות נשמרות במכשיר. אין תוסף נגישות חיצוני שטוען קוד מצד שלישי.</p>
 
 <h3>5. יצירת קשר בנושא נגישות</h3>
 <p>נתקלתם בבעיית נגישות? פנו אלינו ונטפל: <a href="mailto:momentum.companion.app@gmail.com">momentum.companion.app@gmail.com</a>.</p>
@@ -264,14 +262,13 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
 <div class="top-bar">
   <a href="./index.html" class="back-link">← Back to Companion</a>
   <div class="lang-toggle">
-    <button onclick="showLang('he')">עב</button>
-    <button class="active" onclick="showLang('en')">EN</button>
+    <button onclick="showLang('he')" lang="he" aria-label="עברית">עב</button>
   </div>
 </div>
 
 <h1>Legal Information</h1>
 <p class="subtitle">Privacy Policy · Terms of Use · Accessibility Statement</p>
-<p class="updated">Last updated: November 2026</p>
+<p class="updated">Last updated: December 2026</p>
 
 <div class="disclaimer">
   <strong>Independent, unofficial service.</strong> This site is not owned, operated, funded or endorsed by the IDF, the Ministry of Defense, the Rehabilitation Division, the Discharged Soldiers Directorate, Bituach Leumi (National Insurance) or any other government body. Official names are used for descriptive purposes only.
@@ -298,10 +295,10 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
 </div>
 
 <h3>1. Who we are</h3>
-<p>Momentum Companion ("the Companion") is a free, independent service providing general information and self-help tools for discharged soldiers. For privacy questions: <a href="mailto:momentum.companion.app@gmail.com">momentum.companion.app@gmail.com</a>.</p>
+<p>Momentum – the companion for discharged soldiers ("the Companion") is a free, independent service providing general information and self-help tools for discharged soldiers. For privacy questions: <a href="mailto:momentum.companion.app@gmail.com">momentum.companion.app@gmail.com</a>.</p>
 
 <h3>2. Data stored only on your device</h3>
-<p>Your CV, journey profile, mood check-ins, strengths, chat history, settings and next-steps data are stored in your browser's localStorage and IndexedDB. We do not receive, see or control this data.</p>
+<p>Your CV, journey profile, mood check-ins, strengths, chat history, settings and next-steps data are stored in your browser's localStorage. We do not receive, see or control this data.</p>
 <p><strong>Shared devices:</strong> anyone using the same browser can open this data. Clearing browser data deletes everything.</p>
 <p><strong>Deletion:</strong> through the app's Settings or through clearing site data in your browser.</p>
 
@@ -331,8 +328,8 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
 
 <h3>6. Third parties loading on the page</h3>
 <ul>
-  <li><strong>Google Fonts:</strong> fonts are loaded from Google; your IP address is sent to Google.</li>
-  <li><strong>Accessibility widget (negishot.co.il):</strong> an external script with access to the page. See the <a href="#en-accessibility">accessibility statement</a>.</li>
+  <li><strong>Fonts:</strong> hosted on the app's own server – no request to Google Fonts.</li>
+  <li><strong>External accessibility widget:</strong> none. Accessibility settings (text size, high contrast, dark mode, reduced motion) are built into the app and saved on the device.</li>
   <li><strong>Speech recognition:</strong> if you choose voice mode, the recording is sent to your browser vendor's servers (Google, Apple or Microsoft depending on your browser).</li>
   <li><strong>External links:</strong> links to government sites, ChatGPT, Gemini and other services are subject to their own privacy policies.</li>
 </ul>
@@ -445,19 +442,19 @@ footer{text-align:center;margin-top:40px;padding-top:16px;border-top:1px solid v
 </ul>
 
 <h3>4. Accessibility widget</h3>
-<p>The site loads an accessibility widget from negishot.co.il. This is an optional convenience tool — <strong>it does not replace built-in accessibility in the code</strong>.</p>
+<p>Built into the app (Me tab → Display): text size, high contrast, link highlighting, dark mode and reduced motion. Settings are saved on the device. No external accessibility widget loads third-party code.</p>
 
 <h3>5. Contact for accessibility</h3>
 <p>Encountered an accessibility issue? Contact us and we'll address it: <a href="mailto:momentum.companion.app@gmail.com">momentum.companion.app@gmail.com</a>.</p>
 <p>We commit to addressing accessibility issues within 60 days.</p>
 
 <h3>6. Last updated</h3>
-<p>This statement was last updated in November 2026.</p>
+<p>This statement was last updated in December 2026.</p>
 
 </div>
 
 <footer>
-  Momentum Companion © 2026 · <a href="mailto:momentum.companion.app@gmail.com">momentum.companion.app@gmail.com</a>
+  מומנטום · Momentum © 2026 · <a href="mailto:momentum.companion.app@gmail.com">momentum.companion.app@gmail.com</a>
 </footer>
 
 <script>

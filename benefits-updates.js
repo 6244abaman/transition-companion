@@ -39,7 +39,7 @@
   form.onsubmit=e=>{e.preventDefault();preparation.profile={date:date.input.value,service:select.value};persistPreparation();render();};details.append(form);
   const journey=node('a',tr('פתיחת התוכנית והגיבוי במסע שלי','Open my plan & backup in My Journey'));journey.href='my-journey.html?lang='+lang;details.append(journey);
   details.append(node('p',tr('רשימות הכנה והעדפות אינן נשלחות למלווה. שמירה למסע שלי כפופה לבקרות השיתוף הקיימות שלכם. מידע מקומי אינו מוצפן; ניקוי נתוני הדפדפן מוחק אותו. אין מאגר חדש של חיילים או מעקב שרת.','Preparation checklists and preferences are not sent to the Companion. Actions saved to My Journey follow your existing sharing controls. Local data is not encrypted; clearing browser data deletes it. No new soldier database or server tracking.')));
-  details.append(button(tr('ייצוא העדפות ורשימות הכנה','Export preferences & checklists'),()=>download('benefits-preparation.json',JSON.stringify(preparation,null,2))));
+  details.append(button(tr('ייצוא העדפות ורשימות הכנה','Export preferences & checklists'),()=>download('momentum-benefits-preparation.json',JSON.stringify(preparation,null,2))));
   details.append(button(tr('מחיקת העדפות ורשימות הכנה','Delete preferences & checklists'),()=>{if(root.confirm(tr('למחוק את העדפות ההטבות ורשימות ההכנה במכשיר? צעדים שנשמרו במסע שלי נשארים שם.','Delete local benefits preferences and checklists? Saved My Journey actions remain there.'))){preparation={profile:{},checks:{}};localStorage.removeItem(PRIVATE_KEY);render();}}));return details;
  }
  function checklist(item){
@@ -51,7 +51,7 @@
   const t=item[lang],details=node('details',null,'benefits-preparation');details.append(node('summary',tr('מסמכים, עזרה בהגשה והצעד הבא','Documents, application help & follow-through')));
   details.append(node('p',eligibility(item),'benefits-match'),node('p',tr('רשימת הכנה בלבד — הדרישות המדויקות באתר הגוף המציע. אין להעלות מסמכים או פרטים מזהים לכאן.','Preparation aid only — exact requirements are on the provider site. Do not upload documents or identifying details here.')));
   checklist(item).forEach((text,i)=>{const label=node('label',null,'benefits-check'),box=node('input');box.type='checkbox';box.checked=preparation.checks[item.id+':'+i]===true;box.onchange=()=>{preparation.checks[item.id+':'+i]=box.checked;persistPreparation();};label.append(box,document.createTextNode(text));details.append(label);});
-  const draftLabel=node('label',tr('נוסח פנייה להתאמה אישית','Inquiry draft to adapt'),'benefits-field'),draft=node('textarea');draft.value=tr('שלום, אשמח לברר לגבי ','Hello, I would like information about ')+t.title+tr('. מהם תנאי הזכאות, המסמכים הנדרשים והמועד האחרון? איך מגישים בקשה וכיצד עוקבים אחריה? תודה.','. What are the eligibility conditions, required documents and deadline? How do I apply and follow up? Thank you.');draftLabel.append(draft);details.append(draftLabel,button(tr('הורדת נוסח הפנייה','Download inquiry draft'),()=>download('provider-inquiry.txt',draft.value,'text/plain')));
+  const draftLabel=node('label',tr('נוסח פנייה להתאמה אישית','Inquiry draft to adapt'),'benefits-field'),draft=node('textarea');draft.value=tr('שלום, אשמח לברר לגבי ','Hello, I would like information about ')+t.title+tr('. מהם תנאי הזכאות, המסמכים הנדרשים והמועד האחרון? איך מגישים בקשה וכיצד עוקבים אחריה? תודה.','. What are the eligibility conditions, required documents and deadline? How do I apply and follow up? Thank you.');draftLabel.append(draft);details.append(draftLabel,button(tr('הורדת נוסח הפנייה','Download inquiry draft'),()=>download('momentum-provider-inquiry.txt',draft.value,'text/plain')));
   details.append(node('p',tr('הפנייה אינה נשלחת אוטומטית. הגישו באתר הרשמי ושמרו אישור אצלכם.','The inquiry is not sent automatically. Submit through the official site and keep your confirmation.')));
   const existing=root.MomentumJourney?.read().actions.find(x=>x.id==='benefit-'+item.id);
   const due=field(tr('תאריך מעקב לבחירתכם — אינו מועד רשמי','Your follow-up date — not an official deadline'),'date',existing?.dueDate||'');details.append(due.wrap);
@@ -100,6 +100,13 @@
   if([item.validUntil,item.deadline].filter(Boolean).some(d=>Date.parse(d)<now))return 'expired';
   return item.status;
  }
+ function debugOn(){try{return /(?:^|[?&])debug=1(?:&|$)/.test(location.search);}catch{return false;}}
+ // An item that ended or closed stays for 3 days (so a visitor sees what happened), then leaves the feed.
+ function gone(item,now=Date.now()){
+  const st=state(item,now);if(!['ended','expired','closed'].includes(st))return false;
+  const when=Date.parse(item.eventAt||item.deadline||item.validUntil||'');
+  return !Number.isFinite(when)||now-when>3*DAY;
+ }
  function stale(item,now=Date.now()){return !feed||now>=Date.parse(feed.nextReviewDue)||now-Date.parse(item.checkedAt)>=3*DAY;}
  function date(value){return value?new Date(value).toLocaleString(lang==='he'?'he-IL':'en-GB',{timeZone:'Asia/Jerusalem',dateStyle:'medium',timeStyle:'short'}):words[lang].unknown;}
  function node(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -117,7 +124,7 @@
   const tabs=node('div',null,'benefits-filters');tabs.setAttribute('aria-label',w.title);
   for(const key of ['all',...categories]){const b=node('button',w[key]);b.type='button';b.setAttribute('aria-pressed',String(filter===key));b.onclick=()=>{filter=key;render();};tabs.append(b);}host.append(tabs);
   const cards=node('div',null,'benefits-grid');let count=0;
-  for(const item of feed.items.filter(i=>(filter==='all'||i.category===filter)&&(!search||JSON.stringify([i.en,i.he]).toLowerCase().includes(search)))){
+  for(const item of feed.items.filter(i=>(debugOn()||!gone(i))&&(filter==='all'||i.category===filter)&&(!search||JSON.stringify([i.en,i.he]).toLowerCase().includes(search)))){
    const t=item[lang],status=state(item),old=stale(item);count++;
    const card=node('article',null,'benefits-card');card.dataset.item=item.id;
    card.append(node('small',w[item.category]+' · '+w[item.sourceType]+' · '+w[status]),node('h3',t.title),node('p',t.summary));
@@ -128,7 +135,7 @@
    if(ask){const b=node('button',w.chat);b.type='button';b.onclick=()=>ask((lang==='he'?'עזור לי לבדוק אם זה מתאים לי ומה הצעד הבא: ':'Help me check whether this applies to me and what to do next: ')+t.title+'\n'+item.sourceUrl);actions.append(b);}
    card.append(actions,workflow(item));cards.append(card);
   }
-  if(!count)cards.append(node('p',w.empty));host.append(cards,node('p',w.notice,'benefits-small'),editorialPanel());
+  if(!count)cards.append(node('p',w.empty));host.append(cards,node('p',w.notice,'benefits-small'));if(debugOn())host.append(editorialPanel());
  }
  async function refresh(force=false){
   if(pending)return pending;
@@ -169,6 +176,6 @@
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&host&&!host.hidden)refresh();});
  root.addEventListener('online',()=>{if(host&&!host.hidden)refresh(true);});
- setInterval(()=>{if(host&&!host.hidden){render();if(!feed||Date.now()-lastDownload>=3*DAY)refresh(true);}},60000);
- root.MomentumBenefits={mount,refresh,context,valid,state,words,eligibility};
+ setInterval(()=>{if(document.hidden)return;if(host&&!host.hidden){render();if(!feed||Date.now()-lastDownload>=3*DAY)refresh(true);}},60000);
+ root.MomentumBenefits={mount,refresh,context,valid,state,gone,words,eligibility};
 })(window);

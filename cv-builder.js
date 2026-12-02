@@ -52,13 +52,12 @@
       [W('מבצעי'), 'תפעולי'],
       [W('תרגילים'), 'אימונים מעשיים'],
       [W('שמירות'), 'משמרות אבטחה'],
-      [W('חיילים'), 'אנשים'],
       [W('לוחמים'), 'אנשי צוות'],
       [W('חי"?ר'), 'כוחות קרקעיים'],
       [W('נשק'), 'ציוד מבצעי']
     ];
     const JARGON_EN = [[/\bsquad leader\b/gi, 'team leader'], [/\bplatoon\b/gi, 'team'], [/\bcompany\b/gi, 'unit'], [/\bbattalion\b/gi, 'organisation of several hundred people'],
-      [/\bsoldiers\b/gi, 'people'], [/\bmission(s)?\b/gi, 'project$1'], [/\bdrills\b/gi, 'hands-on training'], [/\bguard duty\b/gi, 'security shifts'], [/\boperational\b/gi, 'operations']];
+      [/\bmission(s)?\b/gi, 'project$1'], [/\bdrills\b/gi, 'hands-on training'], [/\bguard duty\b/gi, 'security shifts'], [/\boperational\b/gi, 'operations']];
     const isHe = t => /[\u0590-\u05FF]/.test(String(t || ''));
     const civilian = t => isHe(t) ? JARGON_HE.reduce((s, [re, to]) => s.replace(re, (m, pre, pfx) => pre + (pfx || '') + to), String(t || '')) : JARGON_EN.reduce((s, [re, to]) => s.replace(re, to), String(t || ''));
     const jargonFound = t => { const hits = []; (isHe(t) ? JARGON_HE : JARGON_EN).forEach(([re]) => { const m = new RegExp(re.source, re.flags.replace('g', '')).exec(String(t)); if (m) hits.push((m[3] || m[0]).trim()); }); return [...new Set(hits)]; };
@@ -66,10 +65,10 @@
     const FP_HE = [['הובלתי', 'הובלת'], ['ניהלתי', 'ניהול'], ['הדרכתי', 'הדרכת'], ['עבדתי', 'עבודה'], ['תכננתי', 'תכנון'], ['טיפלתי', 'טיפול'], ['ביצעתי', 'ביצוע'], ['תיאמתי', 'תיאום'],
       ['אחראי על', 'אחריות על'], ['אחראית על', 'אחריות על'], ['הייתי אחראי', 'אחריות'], ['הייתי אחראית', 'אחריות'], ['ארגנתי', 'ארגון'], ['שיפרתי', 'שיפור'], ['בניתי', 'בניית'], ['פיתחתי', 'פיתוח'],
       ['לימדתי', 'הוראה'], ['ליוויתי', 'ליווי'], ['פיקדתי על', 'הובלת'], ['פיקדתי', 'הובלה'], ['הכשרתי', 'הכשרת'], ['קידמתי', 'קידום'], ['השתתפתי', 'השתתפות'], ['נתתי', 'מתן'], ['כתבתי', 'כתיבת'], ['הכנתי', 'הכנת'], ['דאגתי', 'הקפדה'], ['סידרתי', 'סידור'], ['אחראי', 'אחריות'], ['אחראית', 'אחריות']];
-    const pro = t => { let x = String(t || '').trim(); if (/[֐-׿]/.test(x)) FP_HE.forEach(([a, b]) => { x = x.replace(new RegExp('(^|[\\s,(])' + a + '(?=[\\s,.]|$)', 'g'), '$1' + b); }); else x = x.replace(/^I\s+/i, '').replace(/^./, m => m.toUpperCase()); return x; };
+    const pro = t => { let x = String(t || '').trim().replace(/^(?:הייתי|היית|הייתה)\s+(?=[\u0590-\u05FF])/, '').replace(/^[ו]?הייתי\s+/, ''); if (/[֐-׿]/.test(x)) FP_HE.forEach(([a, b]) => { x = x.replace(new RegExp('(^|[\\s,(])' + a + '(?=[\\s,.]|$)', 'g'), '$1' + b); }); else x = x.replace(/^I\s+/i, '').replace(/^./, m => m.toUpperCase()); return x; };
     function localBullets(c) {
       const H = c.lang === 'he', out = [];
-      if (c.people) out.push(H ? 'הובלת צוות של ' + c.people + ' אנשים, תכנון משימות, חלוקת עבודה וליווי אישי.' : 'Led a team of ' + c.people + ' people, planning tasks, dividing work and supporting each person.');
+      if (/^\d{1,5}$/.test(String(c.people || '').trim())) out.push(H ? 'הובלת צוות של ' + String(c.people).trim() + ' אנשים, תכנון משימות, חלוקת עבודה וליווי אישי.' : 'Led a team of ' + c.people + ' people, planning tasks, dividing work and supporting each person.');
       if (c.systems) out.push(H ? 'אחריות על ' + civilian(c.systems) + '.' : 'Responsible for ' + civilian(c.systems) + '.');
       if (c.results) out.push(pro(civilian(c.results)));
       if (c.story) civilian(c.story).split(/[\n.]+/).map(x => x.trim()).filter(x => x.length > 12).slice(0, 4).forEach(x => out.push(pro(x.replace(/^[-•*]\s*/, '')) + '.'));
@@ -81,7 +80,9 @@
       ? {summary: 'תקציר מקצועי', exp: 'שירות צבאי', mil: 'שירות צבאי', jobs: 'ניסיון תעסוקתי', edu: 'השכלה וקורסים', skills: 'כישורים', computer: 'יישומי מחשב', langs: 'שפות', extra: 'התנדבות ופעילות נוספת', refs: 'המלצות יינתנו לפי דרישה'}
       : {summary: 'Professional summary', exp: 'Military service', mil: 'Military service', jobs: 'Work experience', edu: 'Education & courses', skills: 'Skills', computer: 'Computer skills', langs: 'Languages', extra: 'Volunteering & activities', refs: 'References available on request'};
     const job = x => { let yrs = '', rest = x; const m = x.match(/^\s*([^|]{2,20}?)\s*\|\s*(.+)$/); if (m && /\d/.test(m[1])) { yrs = m[1].trim(); rest = m[2]; } const [t, ...d] = rest.split(' — '); return {yrs, t: t.trim(), d: d.join(' — ').trim()}; };
-    const contactLine = c => [c.phone, c.email, c.city, c.linkedin].filter(Boolean).join(', ');
+    const contactLine = c => [c.phone, c.email, c.city, c.linkedin].filter(Boolean).join(' | ');
+    // one year format everywhere: "2023–2026" (brief P2-28)
+    const yearsFmt = t => String(t || '').replace(/\s*[-–—]+\s*/g, '–').trim();
     const lines = s => String(s || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
     const splitList = s => String(s || '').split(/[,\n]+/).map(x => x.trim()).filter(Boolean);
     function preview() {
@@ -90,10 +91,10 @@
       return h('div', {class: 'cv-preview', dir: c.lang === 'he' ? 'rtl' : 'ltr', lang: c.lang},
         h('div', {class: 'cv-name'}, [c.first, c.last].filter(Boolean).join(' ') || (c.lang === 'he' ? 'השם שלך' : 'Your name')),
         c.headline ? h('div', {class: 'cv-head'}, c.headline) : null,
-        contactLine(c) ? h('div', {class: 'cv-contact'}, contactLine(c)) : null,
+        contactLine(c) ? h('div', {class: 'cv-contact'}, ...[c.phone, c.email, c.city, c.linkedin].filter(Boolean).flatMap((x, i) => [i ? ' | ' : null, h('bdi', {}, x)]).filter(Boolean)) : null,
         h('hr'),
         sec(l.summary, c.summary ? h('p', {}, c.summary) : null),
-        sec(l.exp, (c.milRole || c.bullets.length) ? [h('p', {class: 'cv-role'}, h('b', {}, c.milRole || l.mil), (c.milFrom || c.milTo) ? h('span', {}, '  ' + [c.milFrom, c.milTo].filter(Boolean).join('–')) : null),
+        sec(l.exp, (c.milRole || c.bullets.length) ? [h('p', {class: 'cv-role'}, h('b', {}, c.milRole || (c.lang === 'he' ? 'תפקיד בשירות' : 'Role in service')), (c.milFrom || c.milTo) ? h('span', {}, '  ' + [c.milFrom, c.milTo].filter(Boolean).join('–')) : null),
           h('ul', {}, c.bullets.filter(Boolean).map(b => h('li', {}, b)))] : null),
         sec(l.jobs, lines(c.jobs).map(x => { const j = job(x); return h('div', {class: 'cv-job'}, h('p', {class: 'cv-role'}, h('b', {}, j.t), j.yrs ? h('span', {}, '  ' + j.yrs) : null), j.d ? h('p', {class: 'cv-jobd'}, j.d) : null); })),
         sec(l.edu, lines(c.education).map(x => h('p', {}, x))),
@@ -117,23 +118,27 @@
       d.space(4);
       d.text(name, {size: 26, bold: true, color: ACCENT, dir, lineHeight: 1.2});
       if (c.headline) { d.space(3); d.text(c.headline, {size: 13.5, color: ACCENT2, dir}); }
-      if (contactLine(c)) { d.space(3); d.text(contactLine(c), {size: 10, color: GREY, dir}); }
+      // contact items each laid out on their own and clickable (brief P2-28)
+      const tel = String(c.phone || '').replace(/[^\d+]/g, '');
+      const contacts = [{text: c.phone, href: tel.length >= 7 ? 'tel:' + tel : ''}, {text: c.email, href: /@/.test(c.email || '') ? 'mailto:' + String(c.email).trim() : ''},
+        {text: c.city}, {text: c.linkedin, href: /^https:\/\//.test(String(c.linkedin || '').trim()) ? String(c.linkedin).trim() : (/linkedin\.com/i.test(c.linkedin || '') ? 'https://' + String(c.linkedin).trim().replace(/^\/+/, '') : '')}];
+      if (contacts.some(x => String(x.text || '').trim())) { d.space(3); d.inline(contacts, {size: 10, color: GREY, sepColor: '#B6C2CE', dir}); }
       d.space(6); d.rule({color: ACCENT, width: 1.4, gap: 6});
       const head = t => { d.keep(54); d.space(8); d.heading(t, {size: 12.5, color: ACCENT, dir, marker: ACCENT2}); d.rule({color: '#D5DEE7', width: 0.6, gap: 4}); };
       const body = {size: 10.6, dir, color: '#1C232B', lineHeight: 1.5};
       if (c.summary) { head(l.summary); d.text(c.summary, body); }
       if (c.milRole || c.bullets.filter(Boolean).length) {
         head(l.exp);
-        d.twoSided((c.milRole || l.mil), [c.milFrom, c.milTo].filter(Boolean).join(' – '), {size: 11.2, bold: true, dir, color: '#1C232B', color2: GREY});
+        d.twoSided((c.milRole || (c.lang === 'he' ? 'תפקיד בשירות' : 'Role in service')), yearsFmt([c.milFrom, c.milTo].filter(Boolean).join('–')), {size: 11.2, bold: true, dir, color: '#1C232B', color2: GREY});
         d.space(3);
         c.bullets.filter(Boolean).forEach(b => { d.bullet(b, {...body, dotColor: ACCENT2}); d.space(2); });
       }
-      if (lines(c.jobs).length) { head(l.jobs); lines(c.jobs).forEach(x => { const j = job(x); d.keep(30); d.twoSided(j.t, j.yrs, {size: 11, bold: true, dir, color: '#1C232B', color2: GREY}); if (j.d) { d.space(1); d.text(j.d, body); } d.space(4); }); }
-      if (lines(c.education).length) { head(l.edu); lines(c.education).forEach(x => { d.text(x, body); d.space(1); }); }
+      if (lines(c.jobs).length) { head(l.jobs); lines(c.jobs).forEach(x => { const j = job(x); d.keep(30); d.twoSided(j.t, yearsFmt(j.yrs), {size: 11, bold: true, dir, color: '#1C232B', color2: GREY}); if (j.d) { d.space(2); j.d.split(/\s*[•;]\s*/).filter(Boolean).forEach(b => { d.bullet(b, {...body, dotColor: ACCENT2}); d.space(1); }); } d.space(4); }); }
+      if (lines(c.education).length) { head(l.edu); lines(c.education).forEach(x => { d.bullet(x, {...body, dotColor: ACCENT2}); d.space(1); }); }
       if (splitList(c.skills).length) { head(l.skills); d.text(splitList(c.skills).join(', '), body); }
       if (splitList(c.computer).length) { head(l.computer); d.text(splitList(c.computer).join(', '), body); }
       if (splitList(c.languages).length) { head(l.langs); d.text(splitList(c.languages).join(', '), body); }
-      if (lines(c.extra).length) { head(l.extra); lines(c.extra).forEach(x => { d.text(x, body); d.space(1); }); }
+      if (lines(c.extra).length) { head(l.extra); lines(c.extra).forEach(x => { d.bullet(x, {...body, dotColor: ACCENT2}); d.space(1); }); }
       if (c.refs) { d.space(12); d.text(l.refs, {size: 9.5, color: GREY, dir}); }
       const safe = x => String(x || '').trim().replace(/[^\p{L}\p{N}-]+/gu, '_').replace(/^_|_$/g, '');
       const file = [safe(c.first), safe(c.last)].filter(Boolean).join('_') || 'My';
@@ -152,6 +157,7 @@
       const system = [
         H ? 'You are a senior Israeli career counsellor who writes CVs for discharged IDF soldiers. Write in natural, professional Hebrew.' : 'You are a senior career counsellor who writes CVs for discharged Israeli soldiers. Write in natural, professional English.',
         'HARD RULES: Never invent experience, numbers, ranks, dates, employers, courses, tools or achievements. Use only facts in the input. If a strong bullet needs a number that was not given, do not add one, instead add a short question to "questions".',
+        'ROLE TITLES AND TASKS (brief P1-14): never rename the person\'s role and never add tasks, duties or responsibilities that were not given. Keep the military role as written and, where it helps, add a civilian explanation in parentheses — for example "מש״קית חינוך (הדרכה והנחיית קבוצות)" — instead of replacing it. Every new wording is a suggestion the person approves.',
         'Translate every military term and acronym into plain civilian language an HR recruiter understands. No classified or unit-identifying detail.',
         'Never output unit names or numbers, operation names, locations, weapons or system names, operational numbers, casualties, medical or mental-health information, or anything classified, even if present in the input.',
         'If you see a placeholder like [הוסר], do not try to guess what was removed. Do not claim official equivalence between military and civilian roles or certifications.',
@@ -159,7 +165,7 @@
         'Bullets: one line each, Action + context + result (only real results), 3-6 bullets, most relevant to the target job first.',
         'Summary: 2-3 lines, who I am + strongest proven strengths + what job I want. No clichés like "hard-working team player" without evidence.',
         c.jobAd ? 'Tailor wording to the job ad: reuse its keywords only where the facts truly match; list matching skills first.' : '',
-        'Return ONLY valid JSON: {"headline":"civilian job title","role":"civilian name for the military role","summary":"...","bullets":["..."],"skills":["up to 8, only supported by the input"],"tips":["2-4 concrete improvements"],"questions":["0-3 questions asking for real numbers or facts"]}'
+        'Return ONLY valid JSON: {"headline":"civilian job title","role":"the military role exactly as given, with a short civilian explanation in parentheses","summary":"...","bullets":["..."],"skills":["up to 8, only supported by the input"],"tips":["2-4 concrete improvements"],"questions":["0-3 questions asking for real numbers or facts"]}'
       ].filter(Boolean).join('\n');
       // Redactor (§25.2): strip block/private details on-device before anything is sent to the AI. Guarded.
       const rd = s => { try { return (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available()) ? (window.MomentumMil.redact(String(s == null ? '' : s)).text || '') : (s == null ? '' : String(s)); } catch (_) { return s == null ? '' : String(s); } };
@@ -203,7 +209,7 @@
           sg.bullets.length ? btn(tr('Only the lines', 'רק השורות'), () => apply('b'), 'plus-btn') : null,
           sg.summary ? btn(tr('Only the summary', 'רק התקציר'), () => apply('s'), 'plus-btn') : null,
           btn(tr('Keep mine', 'להשאיר שלי'), () => { suggestion = null; paint(); }, 'plus-link')),
-        h('p', {class: 'plus-muted'}, tr('AI can be wrong. It was told never to invent facts, still, check that every line is true.', 'AI יכול לטעות. הוא הונחה לא להמציא עובדות, ובכל זאת בדוק שכל שורה נכונה.')));
+        h('p', {class: 'plus-muted'}, tr('AI can be wrong. It was told never to invent facts, still, check that every line is true.', 'AI יכול לטעות. הוא הונחה לא להמציא עובדות, ובכל זאת חשוב לבדוק שכל שורה נכונה.')));
     }
     // Prominent, unmissable loading / error state for the AI writer (replaces the old tiny status line).
     const dots = () => [h('span', {class: 'sim-ai-dot'}), h('span', {class: 'sim-ai-dot'}), h('span', {class: 'sim-ai-dot'})];
@@ -301,11 +307,21 @@
       const c = cv();
       const el = multiline ? h('textarea', Object.assign({rows: '4', 'data-cv': key}, attrs || {})) : h('input', Object.assign({type: 'text', 'data-cv': key}, attrs || {}));
       el.value = c[key] || '';
+      if (!el.getAttribute('maxlength')) el.setAttribute('maxlength', multiline ? '2000' : (key === 'email' || key === 'linkedin' ? '120' : '80'));
+      // a gentle check for phone / email (brief P2-3): the value is kept, the person sees why it may not work
+      const why = h('small', {class: 'cv-field-err', 'aria-live': 'polite'});
+      const check = () => {
+        const v = el.value.trim();
+        why.textContent = !v ? '' : key === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? tr('This does not look like an email address.', 'זה לא נראה כמו כתובת אימייל.')
+          : key === 'phone' && !/^[+\d][\d\s\-()]{6,18}$/.test(v) ? tr('This does not look like a phone number.', 'זה לא נראה כמו מספר טלפון.') : '';
+      };
       el.addEventListener('input', () => { cv()[key] = el.value; store(); refreshPreview(); });
-      return h('label', {class: 'cv-field'}, h('span', {}, label), el);
+      if (key === 'email' || key === 'phone') { el.addEventListener('blur', check); check(); }
+      return h('label', {class: 'cv-field'}, h('span', {}, label), el, (key === 'email' || key === 'phone') ? why : null);
     };
     let previewBox = null, root = null;
-    const refreshPreview = () => { if (previewBox) previewBox.replaceChildren(preview()); };
+    let qualityBox = null, doneBox = null;
+    const refreshPreview = () => { if (previewBox) previewBox.replaceChildren(preview()); if (qualityBox && qualityBox.isConnected) qualityBox.replaceChildren(quality()); };
 
     function stepDetails() {
       const c = cv();
@@ -313,7 +329,7 @@
         h('div', {class: 'cv-lang'}, h('span', {}, tr('CV language', 'שפת קורות החיים')),
           h('div', {class: 'plus-wiz-seg'}, ['he', 'en'].map(lg => h('button', {type: 'button', class: c.lang === lg ? 'is-on' : '', onclick: () => { cv().lang = lg; store(); paint(); }}, lg === 'he' ? 'עברית' : 'English')))),
         h('div', {class: 'cv-grid'}, field('first', tr('First name', 'שם פרטי'), {autocomplete: 'given-name'}), field('last', tr('Last name', 'שם משפחה'), {autocomplete: 'family-name'})),
-        field('headline', tr('Job you are aiming for (civilian title)', 'לאיזו משרה אתה מגיש? (שם התפקיד כמו במודעות דרושים)'), {placeholder: tr('e.g. Operations coordinator', 'למשל: רכז תפעול')}),
+        field('headline', tr('Job you are aiming for (civilian title)', 'לאיזו משרה ההגשה? (שם התפקיד כמו במודעות דרושים)'), {placeholder: tr('e.g. Operations coordinator', 'למשל: רכז תפעול')}),
         h('div', {class: 'cv-grid'}, field('phone', tr('Phone', 'טלפון'), {type: 'tel', inputmode: 'tel', dir: 'ltr', autocomplete: 'tel'}), field('email', tr('Email', 'אימייל'), {type: 'email', dir: 'ltr', autocomplete: 'email'})),
         h('div', {class: 'cv-grid'}, field('city', tr('City', 'עיר')), field('linkedin', tr('LinkedIn (optional)', 'לינקדאין (לא חובה)'), {dir: 'ltr'}))];
     }
@@ -341,7 +357,7 @@
           milBox.replaceChildren(window.MomentumMilUI.panel(milFields(), he() ? 'he' : 'en', () => { store(); refreshPreview(); paintBullets(); }));
         } catch (_) { try { milBox.replaceChildren(); } catch (e) {} }
       };
-      const checkJargon = () => { const j = jargonFound([c.milRole, c.results, ...c.bullets].join(' ')); warn.textContent = j.length ? tr('Military words an interviewer may not know: ', 'מילים צבאיות שמראיין אולי לא יבין: ') + j.join(', ') + tr(', press “Translate to civilian lines”.', ', לחץ על "תרגם לשורות אזרחיות".') : ''; renderMil(); };
+      const checkJargon = () => { const j = jargonFound([c.milRole, c.results, ...c.bullets].join(' ')); warn.textContent = j.length ? tr('Military words an interviewer may not know: ', 'מילים צבאיות שמראיין אולי לא יבין: ') + j.join(', ') + tr(', press “Translate to civilian lines”.', ', אפשר ללחוץ על "להפוך לשורות לקורות חיים".') : ''; renderMil(); };
       const bulletsBox = h('div', {class: 'cv-bullets'});
       const paintBullets = () => {
         bulletsBox.replaceChildren(...c.bullets.map((b, i) => {
@@ -352,14 +368,15 @@
           paintTip();
           return h('div', {class: 'cv-bullet'}, h('div', {class: 'cv-bullet-main'}, ta, tip),
             i > 0 ? h('button', {type: 'button', class: 'cv-del cv-up', 'aria-label': tr('Move line ' + (i + 1) + ' up', 'להזיז את שורה ' + (i + 1) + ' למעלה'), onclick: () => { const t = c.bullets[i - 1]; c.bullets[i - 1] = c.bullets[i]; c.bullets[i] = t; store(); paintBullets(); refreshPreview(); }}, '↑') : null,
+            i < c.bullets.length - 1 ? h('button', {type: 'button', class: 'cv-del cv-up', 'aria-label': tr('Move line ' + (i + 1) + ' down', 'להזיז את שורה ' + (i + 1) + ' למטה'), onclick: () => { const t = c.bullets[i + 1]; c.bullets[i + 1] = c.bullets[i]; c.bullets[i] = t; store(); paintBullets(); refreshPreview(); }}, '↓') : null,
             h('button', {type: 'button', class: 'cv-del', 'aria-label': tr('Delete line ' + (i + 1), 'למחוק את שורה ' + (i + 1)), onclick: () => { c.bullets.splice(i, 1); store(); paintBullets(); refreshPreview(); }}, '✕'));
         }), btn(tr('+ Add a line', '+ הוספת שורה'), () => { c.bullets.push(''); store(); paintBullets(); }, 'plus-link'));
       };
       paintBullets(); checkJargon();
       return [h('h2', {class: 'cv-step-title'}, tr('Your service, in civilian words', 'השירות שלך, במילים אזרחיות')),
         field('milRole', tr('What was your role? (plain words)', 'מה היה התפקיד שלך? (במילים פשוטות)'), {placeholder: tr('e.g. Team leader in a field unit', 'למשל: ראש צוות ביחידת שטח')}),
-        h('div', {class: 'cv-grid'}, field('milFrom', tr('From (year)', 'משנה'), {inputmode: 'numeric', placeholder: '2023'}), field('milTo', tr('To (year)', 'עד שנה'), {inputmode: 'numeric', placeholder: '2026'})),
-        field('story', tr('Tell it freely, what did you actually do?', 'מה עשית בפועל בשירות? ספר בחופשיות'), {placeholder: tr('Day to day, responsibilities, moments you are proud of…', 'היום-יום, אחריות, רגעים שאתה גאה בהם…')}, true),
+        h('div', {class: 'cv-grid'}, field('milFrom', tr('From (year)', 'משנת'), {inputmode: 'numeric', placeholder: '2023'}), field('milTo', tr('To (year)', 'עד שנת'), {inputmode: 'numeric', placeholder: '2026'})),
+        field('story', tr('Tell it freely, what did you actually do?', 'מה עשית בפועל בשירות? אפשר לכתוב בחופשיות'), {placeholder: tr('Day to day, responsibilities, moments you are proud of…', 'היום-יום, אחריות, רגעים שאתה גאה בהם…')}, true),
         h('div', {class: 'cv-grid'}, field('people', tr('How many people did you lead? (number, optional)', 'כמה אנשים הובלת? (מספר, לא חובה)'), {inputmode: 'numeric'}), field('systems', tr('Equipment / systems / processes', 'באיזה ציוד, מערכות או תהליכים עבדת? (לא חובה)'))),
         field('results', tr('A result or improvement (only if true)', 'הייתה תוצאה או שיפור שהשגת? (רק אם זה נכון)')),
         h('div', {class: 'plus-row'},
@@ -368,12 +385,16 @@
             let milTitle = null;
             try { if (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available() && c.milRole) { const tx = window.MomentumMil.translate(c.milRole, {lang: he() ? 'he' : 'en'}); if (tx && tx.lines && tx.lines[0]) milTitle = tx.lines[0]; } } catch (_) {}
             if (c.milRole) c.milRole = milTitle || civilian(c.milRole);
-            c.bullets = c.bullets.map(b => pro(civilian(b))); const add = localBullets(c).filter(b => !c.bullets.includes(b)); c.bullets.push(...add); if (!add.length) toast(tr('Add a few details first', 'כדאי להוסיף קודם כמה פרטים')); store(); paintBullets(); refreshPreview(); checkJargon(); }, 'plus-btn primary'),
+            const key = b => String(b || '').replace(/[^\u0590-\u05FFa-z0-9]/gi, '').toLowerCase().slice(0, 28);
+            const merged = c.bullets.map(b => pro(civilian(b))).concat(localBullets(c)).filter(b => String(b || '').trim().length > 3);
+            const seen = new Set(), add = [];
+            c.bullets = merged.filter(b => { const k = key(b); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
+            if (c.bullets.length) add.push(1); if (!add.length) toast(tr('Add a few details first', 'כדאי להוסיף קודם כמה פרטים')); store(); paintBullets(); refreshPreview(); checkJargon(); }, 'plus-btn primary'),
           P.infoOnly ? null : aiBtn(tr('Write it better with AI', 'ה-AI ינסח לי יותר טוב'), 'service', 'plus-btn cv-ai-btn')),
         aiPanel(), suggestionCard(), warn, milBox,
         (() => { const M = window.MomentumProfile; const rdp = b => { try { return (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available()) ? (window.MomentumMil.redact(String(b || '')).text || b) : b; } catch (_) { return b; } }; const sug = M ? M.cvBullets().map(b => pro(civilian(rdp(b)))).filter(b => b && !c.bullets.includes(b)) : [];
           let rated = 0; try { const a = JSON.parse(localStorage.getItem('momentum-business-skills-v1') || 'null'); rated = a && a.answers ? Object.keys(a.answers).length : 0; } catch (_) {}
-          const link = rated ? null : h('a', {class: 'cv-from-profile cv-skills-link', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, h('b', {}, tr('Not sure what to write?', 'לא בטוח מה לכתוב?')), h('small', {}, tr('The 5-minute strengths check turns your service into ready CV lines', 'שאלון החוזקות (5 דקות) הופך את השירות לשורות מוכנות לקורות חיים')));
+          const link = rated ? null : h('a', {class: 'cv-from-profile cv-skills-link', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, h('b', {}, tr('Not sure what to write?', 'לא בטוח/ה מה לכתוב?')), h('small', {}, tr('The 5-minute strengths check turns your service into ready CV lines', 'שאלון החוזקות (5 דקות) הופך את השירות לשורות מוכנות לקורות חיים')));
           if (!sug.length) return link;
           return sug.length ? h('div', {class: 'cv-from-profile'}, h('small', {}, tr('From your strengths profile, your highest-rated activities (tap to add):', 'מפרופיל החוזקות, הפעילויות שדירגת הכי גבוה (לחיצה מוסיפה):')),
             ...sug.map(b => btn('+ ' + b, () => { c.bullets.push(b); store(); paint(); }, 'cv-sug'))) : null; })(),
@@ -409,9 +430,9 @@
         h('details', {class: 'cv-ad', open: c.jobAd ? true : undefined}, h('summary', {}, tr('Applying to a specific job? Paste the ad (optional)', 'מגישים למשרה מסוימת? הדביקו את המודעה (לא חובה)')),
           field('jobAd', tr('Job ad text, the AI will match your real experience to it', 'טקסט המודעה, ה-AI יתאים אליה את הניסיון האמיתי שלך'), {rows: '5'}, true)),
         P.infoOnly ? null : h('div', {class: 'cv-ai-cta'}, illu('pen', 40), h('div', {}, h('strong', {}, tr('Let AI write a professional CV from your details', 'ה-AI יכתוב לך קורות חיים מקצועיים מהפרטים שלך')),
-          h('p', {}, tr('Summary, service lines and skills, like a career counsellor. Uses only what you wrote; you approve every change.', 'תקציר, שורות שירות וכישורים, כמו יועץ קריירה. רק ממה שכתבת; אתה מאשר כל שינוי.'))),
-          aiBtn(tr('Write my CV with AI', 'כתוב לי עם AI'), 'full', 'plus-btn primary')),
-        aiPanel(), suggestionCard(), quality()];
+          h('p', {}, tr('Summary, service lines and skills, like a career counsellor. Uses only what you wrote; you approve every change.', 'תקציר, שורות שירות וכישורים, כמו יועץ קריירה. רק ממה שכתבת, וכל שינוי באישור שלך.'))),
+          aiBtn(tr('Write my CV with AI', 'לכתוב עם AI'), 'full', 'plus-btn primary')),
+        aiPanel(), suggestionCard(), (qualityBox = h('div', {class: 'cv-quality-box', 'aria-live': 'polite'}, quality()))];
     }
     function paint() {
       const steps = [stepDetails, stepService, stepMore];
@@ -422,16 +443,17 @@
       const pgS = document.getElementById('plusPage'), scS = pgS && pgS.classList.contains('plus-sheet') ? pgS : (document.scrollingElement || document.documentElement), yS = scS ? scS.scrollTop : 0;
       requestAnimationFrame(() => { try { if (scS && Math.abs(scS.scrollTop - yS) > 2 && !root.dataset.toTop) scS.scrollTop = yS; delete root.dataset.toTop; } catch (_) {} });
       root.replaceChildren(
-        h('div', {class: 'cv-hero'}, illu('pen', 54, 'cv-hero-ill'), h('div', {}, h('h1', {}, tr('Build my CV', 'בנה קורות חיים')), h('p', {}, tr('Private, on your phone. Download a clean PDF in minutes.', 'פרטי, בטלפון שלך. PDF נקי להורדה תוך דקות.')))),
+        h('div', {class: 'cv-hero'}, illu('pen', 54, 'cv-hero-ill'), h('div', {}, h('h1', {}, tr('Build my CV', 'בניית קורות חיים')), h('p', {}, tr('Private, on your phone. Download a clean PDF in minutes.', 'פרטי, בטלפון שלך. PDF נקי להורדה תוך דקות.')))),
         h('ol', {class: 'cv-steps', 'aria-label': tr('Step ' + (step + 1) + ' of 3', 'שלב ' + (step + 1) + ' מתוך 3')}, titles.map((t, i) => h('li', {class: i === step ? 'on' : i < step ? 'done' : ''}, h('button', {type: 'button', onclick: () => { step = i; paint(); }}, h('b', {}, String(i + 1)), h('span', {}, t))))),
         h('p', {class: 'cv-progress'}, tr('Step ' + (step + 1) + ' of 3', 'שלב ' + (step + 1) + ' מתוך 3')),
         h('div', {class: 'cv-form'}, ...steps[step]()),
         h('div', {class: 'plus-wiz-nav'},
           step > 0 ? btn(tr('Back', 'חזרה'), () => { step--; root.dataset.toTop = '1'; paint(); const pg = document.getElementById('plusPage'); if (pg && pg.classList.contains('plus-sheet')) pg.scrollTo(0, 0); else window.scrollTo(0, 0); }, 'plus-wiz-back') : h('span'),
-          isLast ? btn(tr('Download my CV (PDF)', 'הורד קורות חיים'), download, 'plus-btn primary plus-wiz-next')
+          isLast ? btn(tr('Download my CV (PDF)', 'להוריד קורות חיים'), download, 'plus-btn primary plus-wiz-next')
             : btn(tr('Next', 'הבא'), () => { step++; root.dataset.toTop = '1'; paint(); const pg = document.getElementById('plusPage'); if (pg) pg.scrollTo({top: 0}); }, 'plus-btn primary plus-wiz-next')),
         h('details', {class: 'cv-preview-wrap', open: true}, h('summary', {}, tr('Live preview', 'תצוגה מקדימה חיה')), previewBox),
-        isLast ? h('div', {class: 'plus-row'}, btn(tr('Save to My Journey', 'שמור במסע שלי'), saveJourney, 'plus-btn'), btn(tr('Start over', 'להתחיל מחדש'), () => { if (confirm(tr('Clear this CV?', 'למחוק את קורות החיים האלה?'))) { P.cv = blank(); store(); step = 0; paint(); } }, 'plus-link')) : null,
+        isLast ? (doneBox = h('div', {'aria-live': 'polite'})) : null,
+        isLast ? h('div', {class: 'plus-row'}, btn(tr('Save to My Journey', 'לשמור במסע שלי'), saveJourney, 'plus-btn cv-save-j'), btn(tr('Start over', 'להתחיל מחדש'), () => { if (confirm(tr('Clear this CV?', 'למחוק את קורות החיים האלה?'))) { P.cv = blank(); store(); step = 0; paint(); } }, 'plus-link')) : null,
         h('p', {class: 'plus-muted'}, tr('Nothing leaves your phone unless you press an AI button and approve. The PDF has no logo or watermark.', 'שום דבר לא יוצא מהטלפון אלא אם לחצת על כפתור AI ואישרת. ב-PDF אין לוגו או סימן מים.')));
     }
     async function download() {
@@ -442,7 +464,8 @@
         const allText = [c.milRole, c.headline, c.summary, c.results, c.systems, c.story, ...(c.bullets || [])].filter(Boolean).join('\n');
         if (window.MomentumMilUI && window.MomentumMilUI.available() && !window.MomentumMilUI.guardPdf(allText, he() ? 'he' : 'en')) return;
       } catch (_) {}
-      try { const r = await makePdf(); if (!r) return; r.doc.download(r.file); try { if (window.MomentumStats) window.MomentumStats.track('cv', 'pdf'); } catch (_) {}  toast(r.doc.pageCount > 1 ? tr('Downloaded ✓, tip: try to keep it to one page.', 'ירד ✓, טיפ: עדיף לקצר לעמוד אחד.') : tr('Your CV is downloading ✓', 'קורות החיים יורדים ✓')); saveJourney(true); }
+      try { const r = await makePdf(); if (!r) return; r.doc.download(r.file);
+        try { if (doneBox) doneBox.replaceChildren(h('div', {class: 'plus-card cv-done', role: 'status'}, h('b', {}, tr('Your CV was downloaded ✓', 'קורות החיים ירדו למכשיר ✓')), h('p', {}, tr('File name: ', 'שם הקובץ: ') + r.file + tr(' — look in Downloads / Files.', ' — מחפשים בתיקיית ההורדות / הקבצים.')))); } catch (_) {} try { if (window.MomentumStats) window.MomentumStats.track('cv', 'pdf'); } catch (_) {}  toast(r.doc.pageCount > 1 ? tr('Downloaded ✓, tip: try to keep it to one page.', 'ירד ✓, טיפ: עדיף לקצר לעמוד אחד.') : tr('Your CV is downloading ✓', 'קורות החיים יורדים ✓')); saveJourney(true); }
       catch (e) { toast(tr('Could not create the PDF: ', 'לא הצלחתי ליצור PDF: ') + e.message); }
     }
     function saveJourney(quiet) {
@@ -451,10 +474,10 @@
         const title = (c.lang === 'he' ? 'קורות חיים, ' : 'CV, ') + ([c.first, c.last].filter(Boolean).join(' ') || (c.headline || ''));
         const existing = (J.read().cvs || []).find(x => x.title === title);
         J.upsert('cvs', {...(existing || {}), title, targetRole: c.headline, language: c.lang, summary: c.summary, bullets: c.bullets.filter(Boolean), status: 'ready'});
-        if (quiet !== true) toast(tr('Saved to My Journey ✓', 'נשמר במסע שלך ✓'));
+        if (quiet !== true) { toast(tr('Saved to My Journey ✓', 'נשמר במסע שלך ✓')); try { const b = document.querySelector('.cv-save-j'); if (b) { b.textContent = tr('Saved in My Journey ✓', 'נשמר במסע שלי ✓'); b.classList.add('is-saved'); } } catch (_) {} }
       } catch (e) { if (quiet !== true) toast(e.message); }
     }
     function cvPage() { root = h('div', {class: 'cv-builder'}); paint(); return root; }
-    return {pages: {cv: cvPage}, heads: {cv: {icon: 'briefcase', title: ['Build my CV', 'בנה קורות חיים']}}};
+    return {pages: {cv: cvPage}, heads: {cv: {icon: 'briefcase', title: ['Build my CV', 'בניית קורות חיים']}}};
   };
 })();

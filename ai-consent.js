@@ -1,7 +1,7 @@
 /* All provider-bound requests go through request(). Consent is device/browser local. */
 (function(root){
   'use strict';
-  const KEY='momentum-ai-consent-v2', VERSION='messages-context-v1';
+  const KEY='momentum-ai-consent-v2', VERSION='messages-context-v2';
   let memory=null, volatile=false, pending=null, generation=0;
   const active=new Set();
   const lang=()=>document.documentElement.lang==='he'?'he':'en';
@@ -27,11 +27,11 @@
     const id=identity(destination,provider);if(valid(id))return id;
     if(!interactive||pending)throw canceled();
     const d=dialog(copy('External AI consent','הסכמה לשימוש ב-AI חיצוני',l),l);
-    d.append(node('p',copy('To answer you, your message and the relevant context are sent to an external AI provider: ','כדי לענות, ההודעה שלך וההקשר הרלוונטי נשלחים לספק AI חיצוני: ',l)+provider),node('p',copy('What is sent: your recent chat messages and the app\'s own instructions. Details from your Journey profile are sent only if you turn that on. Nothing is sent before you agree here, and the same applies to any automatic request the app makes in the background.','מה נשלח: ההודעות האחרונות שלך בצ\'אט וההנחיות של האפליקציה עצמה. פרטים מפרופיל המסע נשלחים רק אם מפעילים את זה. שום דבר לא נשלח לפני אישור כאן, וזה חל גם על בקשה אוטומטית שהאפליקציה עושה ברקע.',l)),node('p',copy('Consent stays active in this browser until you withdraw it in Settings. We ask again if the provider or data-sharing scope changes.','ההסכמה נשמרת בדפדפן זה עד לביטולה בהגדרות. נבקש שוב אם הספק או היקף השיתוף ישתנו.',l)));
+    d.append(node('p',copy('To answer you, your message and the relevant context are sent to an external AI provider: ','כדי לענות, ההודעה שלך וההקשר הרלוונטי נשלחים לספק AI חיצוני: ',l)+provider),node('p',copy('What is sent: your recent chat messages, the app\'s own instructions, and basic background from the sign-up questions (how to address you, service type, months served, discharge month and groups you marked) so you are not asked again — never your name or town. Details from your Journey profile are sent only if you turn that on. Nothing is sent before you agree here, and the same applies to any automatic request the app makes in the background.','מה נשלח: ההודעות האחרונות שלך בצ\'אט, ההנחיות של האפליקציה, ופרטי רקע בסיסיים מהשאלון (לשון הפנייה, סוג השירות, חודשי השירות, חודש השחרור והקבוצות שסימנת) כדי לא לשאול שוב – בלי שם ובלי יישוב. פרטים מפרופיל המסע נשלחים רק אם מפעילים את זה. שום דבר לא נשלח לפני אישור כאן, וזה חל גם על בקשה אוטומטית שהאפליקציה עושה ברקע.',l)),node('p',copy('Consent stays active in this browser until you withdraw it in Settings. We ask again if the provider or data-sharing scope changes.','ההסכמה נשמרת בדפדפן זה עד לביטולה בהגדרות. נבקש שוב אם הספק או היקף השיתוף ישתנו.',l)));
     return new Promise((resolve,reject)=>{
       const focus=document.activeElement;let settled=false;
       const finish=ok=>{if(settled)return;settled=true;pending=null;d.close();d.remove();focus?.focus({preventScroll: true});if(ok)resolve(id);else reject(canceled());};
-      const agree=node('button',copy('Agree and continue','מסכים/ה ולהמשיך',l));agree.id='ai-approve';agree.type='button';agree.onclick=()=>{if(identity(destination,provider)!==id){finish(false);return;}try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','granted');}catch(_){}write({status:'granted',identity:id,provider,destination,scope:scope(),count:0,lastMessageId:null,at:new Date().toISOString()});finish(true);};
+      const g=(root.MomentumUserGender&&root.MomentumUserGender())||'';const agree=node('button',copy('Agree and continue',g==='f'?'אני מסכימה – להמשיך':g==='m'?'אני מסכים – להמשיך':'אני מסכים/ה – להמשיך',l));agree.id='ai-approve';agree.type='button';agree.onclick=()=>{if(identity(destination,provider)!==id){finish(false);return;}try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','granted');}catch(_){}write({status:'granted',identity:id,provider,destination,scope:scope(),count:0,lastMessageId:null,at:new Date().toISOString()});finish(true);};
       const cancel=node('button',copy('Cancel','ביטול',l));cancel.id='ai-cancel';cancel.type='button';cancel.onclick=()=>{try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','declined');}catch(_){}write({status:'declined'});finish(false);};
       d.oncancel=e=>{e.preventDefault();cancel.click();};pending={cancel:()=>finish(false)};
       const choices = node('div');
@@ -50,7 +50,8 @@
     const explanation=node('p',copy('Withdrawing consent stops future sharing of messages and context, including background requests. It does not undo previous transfers.','ביטול ההסכמה מפסיק שיתוף עתידי של הודעות והקשר, כולל בקשות ברקע. הוא אינו מבטל העברות שכבר בוצעו.',l));
     const button=node('button',copy('Withdraw consent','ביטול הסכמה',l));button.id='ai-withdraw';button.type='button';button.onclick=()=>{withdraw();status.textContent=copy('Consent withdrawn. Future sharing has stopped.','ההסכמה בוטלה. השיתוף העתידי הופסק.',l);status.setAttribute('role','status');button.disabled=true;};
     const close=node('button',copy('Close','סגירה',l));close.type='button';const focus=document.activeElement;const finish=()=>{d.close();d.remove();focus?.focus({preventScroll: true});};close.onclick=finish;d.oncancel=e=>{e.preventDefault();finish();};
-    d.append(status,explanation,button,close);document.body.append(d);d.showModal();button.focus({preventScroll: true});
+    const x=node('button','✕');x.type='button';x.className='ai-dialog-x';x.setAttribute('aria-label',copy('Close','סגירה',l));x.onclick=finish;
+    d.prepend(x);d.append(status,explanation,button,close);document.body.append(d);d.showModal();button.focus({preventScroll: true});
   }
   function reminder(l){
     document.getElementById('ai-consent-reminder')?.remove();
@@ -66,7 +67,8 @@
     // Check again immediately before dispatch: withdrawal or scope changes while awaiting consent block it.
     if(start!==generation||!valid(id)||id!==identity(destination,provider))throw canceled();
     const controller=new AbortController();active.add(controller);let sent=false;
-    const timer=setTimeout(()=>controller.abort(),45000);
+    // a free Render service can take 30–60 s to wake, and long letters take longer — wait up to 90 s (brief P1-13)
+    const timer=setTimeout(()=>controller.abort(),90000);
     try{
       const result=root.fetch(destination,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});sent=true;
       if(options.userMessageId){const s=read();if(s.lastMessageId!==options.userMessageId){s.lastMessageId=options.userMessageId;s.count=(s.count||0)+1;write(s);if(s.count%100===0)reminder(l);}}

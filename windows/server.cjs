@@ -12,19 +12,19 @@ const STATE = path.join(ROOT, '.local', 'runtime.json');
 const publicFiles = new Set([
   'index.html', 'indexH.html', 'my-journey.html', 'skills-business.html',
   'onboarding.css', 'onboarding.js', 'chat-history.js', 'companion-home.js', 'companion-home.css',
-  'companion-plus.js', 'usage-stats.js', 'tools-plus.js', 'benefits-registry.js', 'vault-crypto.js', 'vault-client.js', 'vault-ui.js', 'safe-dom.js', 'illustrations.js', 'pdf-maker.js', 'cv-builder.js', 'interview-sim.js', 'profile-analyzer.js', 'momentum-sans-regular.ttf', 'momentum-sans-bold.ttf', 'momentum-sans-OFL.txt', 'companion-plus.css', 'knowledge-base.js', 'knowledge-base-data.js', 'knowledge-base-full.json', 'journey-plus.js', 'journey-plus.css',
+  'companion-plus.js', 'usage-stats.js', 'tools-plus.js', 'benefits-registry.js', 'vault-crypto.js', 'vault-client.js', 'vault-ui.js', 'safe-dom.js', 'illustrations.js', 'pdf-maker.js', 'cv-builder.js', 'interview-sim.js', 'profile-analyzer.js', 'fonts.css', 'heebo.woff', 'frank-ruhl-libre.woff', 'fonts-OFL.txt', 'momentum-sans-regular.ttf', 'momentum-sans-bold.ttf', 'momentum-sans-OFL.txt', 'companion-plus.css', 'knowledge-base.js', 'knowledge-base-data.js', 'knowledge-base-full.json', 'journey-plus.js', 'journey-plus.css',
   'momentum-theme.css', 'momentum-ui.css', 'benefits-updates.js', 'benefits-updates.css', 'benefits-updates.json',
-  'ai-consent.js', 'response-schema.js', 'skills-source.js', 'companion-safety.js',
+  'ai-consent.js', 'response-schema.js', 'skills-source.js', 'support-lines.js', 'companion-safety.js',
   'journey-store.js', 'journey-backup.js', 'journey-reminders.js', 'journey-rights.js',
   'journey-sync.js', 'journey-tools-ui.js', 'life-skills-ui.js', 'my-journey.js',
   'profile-store.js', 'onboarding-logic.js', 'onboarding-ui.js', 'onboarding-copy.he.js', 'onboarding-copy.en.js', 'onboarding-signup.css', 'pre-discharge.js',
   'path-store.js', 'path-logic.js', 'path-ui.js', 'path-copy.he.js', 'path-copy.en.js', 'path.css',
   'mil-data.js', 'mil-translate.js', 'mil-ui.js', 'mil-ui.css', 'localities.he.js',
-  'manifest.json', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
+  'manifest.json', 'manifest.he.json', 'og-image.png', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
   'icon-512.png', 'companion-mentor.jpeg',
   'legal.html'
 ]);
-const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.txt':'text/plain', '.png':'image/png', '.jpeg':'image/jpeg', '.webmanifest':'application/manifest+json', '.ttf':'font/ttf'};
+const mime = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json', '.txt':'text/plain', '.png':'image/png', '.jpeg':'image/jpeg', '.webmanifest':'application/manifest+json', '.ttf':'font/ttf', '.woff':'font/woff'};
 const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');

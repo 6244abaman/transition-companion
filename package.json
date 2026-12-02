@@ -8,6 +8,7 @@
     "test:stats": "node --test tests/stats-service.test.js tests/usage-stats.test.js",
     "test:home": "node --test tests/home-pathways.test.js",
     "build:review": "node scripts/build-review.cjs",
+    "check:links": "node scripts/check-links.cjs",
     "test:review": "node --test tests/review-build.test.js",
     "test:legacy": "node tests/flow.test.js && node tests/paths.test.js && node tests/journey.test.js && node voice-check.js",
     "test:flow": "node tests/flow.test.js",
