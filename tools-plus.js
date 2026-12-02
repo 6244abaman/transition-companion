@@ -2279,6 +2279,25 @@
         'study.type': 1, 'study.course': 1.5, 'study.field': 2, 'study.sub': 3, 'study.bagrut': 3.5, 'study.complete': 4, 'hands.physical': 4.2, 'hands.precision': 4.4, 'hands.license': 4.6, 'tech.base': 4.2, 'tech.math': 4.5,
         'study.speed': 5, 'work.where': 5.3, 'study.pay': 5.6, 'study.travel': 6.2, 'study.when': 6, 'study.fund': 7, 'study.english': 7.5, 'study.psy': 8, 'study.psy_prep': 8.5, 'study.reserve': 8.8, 'study.time': 9, 'hands.self': 9.5, 'study.sure': 10, 'study.work': 11, 'practical.field': 4, 'degree.where': 12, 'degree.housing': 13};
       const IDKISH = v => v === 'idk' || v === 'unsure' || v === 'none' || v === 'no' || v === 'what' || v === 'didnt';
+      // personal length (owner, 3 Dec 2026): no fixed number of questions. Each answer opens what follows from it;
+      // a branch stops as soon as its picture is clear, and goes on while the answers are still "don't know".
+      // One person gets 17 questions, another 23 — it depends only on what they answer.
+      const UNCLEAR = v => v === 'idk' || v === 'unsure' || v === 'not_sure' || v === 'what' || v === 'didnt' || v === 'dunno';
+      function branchAnswers(g) { return Object.keys(st.answers || {}).filter(id => (st.qGoal || {})[id] === g); }
+      function lastKids(g, p) {
+        const mine = branchAnswers(g), last = mine[mine.length - 1]; if (!last) return [];
+        let d = {}; try { d = TCProfile.derived() || {}; } catch (_) {}
+        return (kidsOf(last, st.answers[last]) || []).concat(p ? profKids(last, st.answers[last], p, d) : []);
+      }
+      function understood(g) {
+        const mine = branchAnswers(g);
+        const minQ = ONLY && ONLY.includes(g) ? 8 : (g === 'unsure' && unsureMode()) ? 10 : /^life_/.test(g) ? 1 : 3;
+        if (mine.length < minQ) return false;
+        // the last two answers here were clear, and the last one opened nothing new → enough is known about this
+        if (mine.slice(-2).some(id => UNCLEAR(st.answers[id]))) return false;
+        const kids = lastKids(g, prof());
+        return !kids.some(id => !(id in st.answers));
+      }
       function branchBudget(g, a) {
         const BASE = {study: 6, job: 6, fast_money: 3, big_trip: 4, business: 4, driving: 3, own_place: 5, bagrut_psy: 4, marriage: 3, money_order: 4, rest: 3, unsure: 4,
           life_near: 1, life_job: 2, life_money: 2, life_housing: 2, life_rights: 1, life_reserve: 2, life_lone: 2, life_oleh: 2, life_lonely: 2, life_mood: 1};
@@ -2296,6 +2315,8 @@
         if (g === 'life_housing' && (a['lh.now'] === 'none')) b += 1;
         // …and clarity needs fewer
         if (a['study.sure'] === 'sure' || a['job.dir'] === 'yes') b -= 1;
+        // the general life questions support the goals; they never become the main course (owner, 3 Dec 2026: "a bit too long")
+        if (/^life_/.test(g)) b = Math.min(b, unsureMode() ? 6 : 4);
         return Math.max(1, b);
       }
       function lifeQuestions(k, p, a) {
@@ -2529,8 +2550,9 @@
           const by = st.askedBy || {};
           // a branch keeps going while its last answer opened a question: answer → the question it leads to
           if (st.lastGoal && !st.tired && branchKeys().includes(st.lastGoal)) {
-            const g = st.lastGoal, nq = questionsFor(g, p, st.answers).find(qq => fresh(g, qq));
-            if (nq && opened(g, st.answers).includes(nq.id)) return Object.assign({goal: g}, nq);
+            const g = st.lastGoal, kids = lastKids(g, p);
+            const nq = kids.length ? questionsFor(g, p, st.answers).find(qq => kids.includes(qq.id) && fresh(g, qq)) : null;
+            if (nq && (by[g] || 0) < branchBudget(g, st.answers)) return Object.assign({goal: g}, nq);
           }
           let best = null;
           branchKeys().forEach((g, idx) => {
@@ -2539,6 +2561,7 @@
             if (st.tired && !(g === 'unsure' && unsureMode())) return;
             const n = by[g] || 0;
             if (n >= branchBudget(g, st.answers)) return;
+            if (understood(g)) return;
             const nq = questionsFor(g, p, st.answers).find(qq => fresh(g, qq));
             if (!nq) return;
             // who doesn't know yet: the direction questions come first (the first 8), then the rest in turn
