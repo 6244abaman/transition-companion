@@ -201,6 +201,7 @@
     + '#ms-ask h2{margin:0 0 6px;font-size:17px}#ms-ask p{margin:0 0 10px;line-height:1.5;font-size:14px}#ms-ask details{margin:0 0 12px;font-size:13px}#ms-ask summary{cursor:pointer;font-weight:700}'
     + '#ms-ask ul{margin:8px 0 0;padding-inline-start:18px;line-height:1.5}#ms-ask .ms-row{display:flex;gap:8px;flex-wrap:wrap}#ms-ask button{min-height:44px;padding:0 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:1px solid rgba(60,40,30,.2);background:transparent;color:inherit}'
     + '#ms-ask button.ms-yes{background:#2F5A46;color:#fff;border-color:#2F5A46}'
+    + 'html.ms-asking body{padding-bottom:var(--ms-ask-h,0px)}html.ms-asking #plusToast{bottom:calc(var(--ms-ask-h,0px) + 96px + env(safe-area-inset-bottom))}'
     + 'html[data-theme="dark"] #ms-ask{background:#2b2522;border-color:rgba(255,255,255,.14)}'
     + '@keyframes msIn{from{opacity:0;transform:translateY(12px)}}@media (prefers-reduced-motion:reduce){#ms-ask{animation:none}}';
   function el(tag, attrs, ...kids) {
@@ -231,9 +232,13 @@
       el('p', {}, tr('We would like to count, anonymously, which parts of the app are used. Nothing personal is sent, and you can stop anytime in Settings.', 'נשמח לספור, בלי לדעת מי משתמש, באילו חלקים באפליקציה משתמשים. שום דבר אישי לא נשלח, ואפשר להפסיק בכל רגע בהגדרות.')),
       details(),
       el('div', {class: 'ms-row'},
-        el('button', {type: 'button', class: 'ms-yes', onclick: () => { decide('granted'); box.remove(); }}, tr('Yes, count anonymously', 'כן, אפשר לספור')),
-        el('button', {type: 'button', onclick: () => { decide('declined'); box.remove(); }}, tr('No thanks', 'לא, תודה'))));
+        el('button', {type: 'button', class: 'ms-yes', onclick: () => { decide('granted'); done(); }}, tr('Yes, count anonymously', 'כן, אפשר לספור')),
+        el('button', {type: 'button', onclick: () => { decide('declined'); done(); }}, tr('No thanks', 'לא, תודה'))));
+    // P1-9: the page gets room under it, so the question never hides today's card or a message
+    const root = document.documentElement;
+    function done() { box.remove(); root.style.removeProperty('--ms-ask-h'); root.classList.remove('ms-asking'); }
     document.body.append(box);
+    try { root.style.setProperty('--ms-ask-h', (box.offsetHeight + 16) + 'px'); root.classList.add('ms-asking'); } catch (_) {}
   }
   function settings() {
     if (!enabled) return;

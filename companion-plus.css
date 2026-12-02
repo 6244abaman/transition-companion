@@ -718,7 +718,7 @@ html[data-theme="dark"] .bn-gap { background:#4a3b22; color:#f3dcb6; }
 .plus-family-b.on { background:var(--m-green,#2F6B5E);border-color:var(--m-green,#2F6B5E);color:#fff;font-weight:600; }
 .plus-family-b:focus-visible { outline:3px solid #28649b;outline-offset:2px; }
 .mp-term { color:var(--text-3,#6b726d);font-size:.92em; }
-.plus-confirm { width:min(440px,92vw);border:1px solid var(--border-strong,#D9D4C7);border-radius:16px;padding:22px;color:var(--text,#183d39);background:var(--surface,#fff); }
+.plus-confirm { width:min(440px,92vw);max-width:calc(100vw - 32px);margin:auto;inset:0;max-height:calc(100dvh - 32px);overflow:auto; /* bug #10: centred on phones */border:1px solid var(--border-strong,#D9D4C7);border-radius:16px;padding:22px;color:var(--text,#183d39);background:var(--surface,#fff); }
 .plus-confirm::backdrop { background:rgba(20,30,28,.45); }
 .plus-confirm h2 { margin:0 0 8px;font-size:19px; }
 .plus-confirm p { margin:0 0 16px;line-height:1.55; }
@@ -829,3 +829,12 @@ html[data-theme="dark"] .home-next-item { background:#1b2523;border-color:#2c383
 html[data-theme="dark"] .v6-check { color: #f2c66d; background: rgba(240, 180, 40, .12); }
 html[data-theme="dark"] .v6-prof-row { background: var(--card, #1b2420); border-color: rgba(255, 255, 255, .1); }
 @media (prefers-reduced-motion: reduce) { .v6-prof-row:active { transform: none; } }
+/* owner (2 Dec 2026): the icon in "what you have for each goal" was huge — keep it the size of the heading */
+.gd-goal-matches h4 { display: flex; align-items: center; gap: 8px; }
+.gd-goal-matches h4 .gd-about-ico, .gd-goal-matches h4 > svg { flex: none; width: 20px; height: 20px; display: inline-flex; }
+.gd-goal-matches h4 .gd-about-ico svg, .gd-goal-matches h4 > svg { width: 18px; height: 18px; }
+/* bug #18: a long step with no spaces stays inside its card */
+.plus-today-row, .plus-today-row *, .plus-today, .plus-today p, .plus-done, .plus-slim-sub, .plus-slim-row small { overflow-wrap: anywhere; min-width: 0; }
+/* bug #20: with big text the family bar wraps to a second line instead of hiding the last screen */
+.plus-family { flex-wrap:wrap; overflow-x:visible; row-gap:8px; }
+.plus-family-b { max-width:100%;white-space:normal;text-align:center;min-height:44px; }

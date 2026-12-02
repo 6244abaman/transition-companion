@@ -10,7 +10,9 @@
 (function (root) {
   'use strict';
 
-  var ALL = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12'];
+  // owner (2 Dec 2026): the education question (bagrut, psychometric) is asked only in the study branch — after the goals, for whoever wants to study
+  var ALL = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q8', 'q9', 'q10', 'q11', 'q12', 'q7'];
+  var STUDY_GOALS = ['study', 'bagrut_psy'];
   var NATIONAL = ['national', 'civ_mid', 'civ_split'];
   var STILL_SERVING = ['serving', 'national_serving', 'keva_serving'];
   var SHORT_TITLES = { q1: 'שם', q2: 'תאריכי שירות', q3: 'סוג שירות', q4: 'תעודת שחרור', q5: 'מילואים', q6: 'מה עכשיו', q7: 'לימודים', q8: 'כתובת', q9: 'מגורים', q10: 'מצבים מיוחדים', q11: 'מה קשה', q12: 'מטרות' };
@@ -28,6 +30,8 @@
     var type = p && p.service && p.service.type, status = p && p.service && p.service.status;
     if (NATIONAL.indexOf(type) >= 0 || status === 'national_serving') { hide.q4 = 1; hide.q5 = 1; } // no discharge-certificate colour and no reserve duty in national service (brief P1-20)
     if (STILL_SERVING.indexOf(status) >= 0) { hide.q5 = 1; hide.q6 = 1; }
+    var goals = (p && p.goals && p.goals.selected) || [];
+    if (!goals.some(function (g) { return STUDY_GOALS.indexOf(g) >= 0; })) hide.q7 = 1;
     return ALL.filter(function (id) { return !hide[id]; });
   }
   function counterText(p, id) { var v = visibleQuestions(p); return { n: v.indexOf(id) + 1, m: v.length }; }

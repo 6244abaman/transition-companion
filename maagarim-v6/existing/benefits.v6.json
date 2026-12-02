@@ -7797,7 +7797,7 @@
     ]
    },
    "reason": {
-    "he": "כדי שהיתרה תגיע אליך — שמור על פרטי בנק מעודכנים באזור האישי",
+    "he": "כדי שהיתרה תגיע אליך — חשוב לשמור על פרטי בנק מעודכנים באזור האישי",
     "en": "So the balance reaches you — keep your bank details updated in the personal area"
    },
    "fieldsAny": true,
@@ -10735,7 +10735,7 @@
     ]
    },
    "reason": {
-    "he": "אם אתה מכוון לתפקידי תשתיות ואבטחת מידע",
+    "he": "למי שמכוון לתפקידי תשתיות ואבטחת מידע",
     "en": "If you are aiming for infrastructure and infosec roles"
    },
    "amount": {
@@ -10839,7 +10839,7 @@
     ]
    },
    "reason": {
-    "he": "אם אתה כבר עובד כמפתח תוכנה",
+    "he": "למי שכבר עובד כמפתח תוכנה",
     "en": "If you already work as a software developer"
    },
    "amount": {

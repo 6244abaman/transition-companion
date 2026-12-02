@@ -35,6 +35,8 @@ window.MomentumOnboarding = function (ctx) {
     'chevron-down': '<path d="m6 9 6 6 6-6"/>',
     'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     'check': '<path d="M20 6 9 17l-5-5"/>',
+    'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    'compass': '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>',
     'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
     'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
     'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -43,6 +45,7 @@ window.MomentumOnboarding = function (ctx) {
     'route': '<path d="M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/>',
     'map-pin': '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
     'list': '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+    'flag': '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
     'sparkles': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>'
   };
   function lc(name, cls) {
@@ -72,8 +75,10 @@ window.MomentumOnboarding = function (ctx) {
     container.addEventListener('focusin', function (e) { if (isTypingField(e.target)) container.classList.add('ob-typing'); });
     container.addEventListener('focusout', function (e) { if (isTypingField(e.target)) setTimeout(function () { if (!isTypingField(document.activeElement)) container.classList.remove('ob-typing'); }, 150); });
     var st = profile().onboarding.status;
+    var resume = ''; try { resume = sessionStorage.getItem('mp-ob-cur') || ''; } catch (e) {}
     if (st === 'done') curId = '__details__';
     else if (st === 'not_started') curId = '__intro__';
+    else if (resume && (resume.charAt(0) !== 'q' || Logic.visibleQuestions(profile()).indexOf(resume) >= 0)) curId = resume; // same screen after a refresh or a language switch
     else curId = firstUnanswered();
     paint();
     return container;
@@ -138,10 +143,15 @@ window.MomentumOnboarding = function (ctx) {
   function paint() {
     if (!container) return;
     errCode = '';
+    // remember the screen for a refresh / language switch; finished screens are not resumed
+    try { if (curId && /^(q\d+|__about__|__tree__)$/.test(curId) && profile().onboarding.status !== 'done') sessionStorage.setItem('mp-ob-cur', curId); else sessionStorage.removeItem('mp-ob-cur'); } catch (e) {}
+    try { document.title = /^q\d+$/.test(curId || '') ? document.title : (isHe() ? 'מומנטום' : 'Momentum'); } catch (e) {} // P1-8: no "question 12 of 12" title after the questions
     container.replaceChildren();
     if (curId === '__intro__') return container.append(introScreen());
     if (curId === '__details__') return container.append(detailsScreen());
     if (curId === '__tree__') return container.append(treeScreen());
+    if (curId === '__goals__') return container.append(goalsScreen());
+    if (curId === '__about__') return container.append(aboutScreen()); // owner (2 Dec 2026): the sign-up ends with "these are your goals"
     container.append(questionScreen(curId));
     rove(container);
     try { window.MomentumStats && window.MomentumStats.track('signup', curId, { once: true }); } catch (e) {} 
@@ -182,7 +192,13 @@ window.MomentumOnboarding = function (ctx) {
   // language continues at the same question
   function langSwitch() {
     var toEn = isHe();
-    var a = h('a', { class: 'ob-lang', href: toEn ? './index.html?lang=en' : './indexH.html', lang: toEn ? 'en' : 'he', 'aria-label': toEn ? 'English' : 'עברית' }, toEn ? 'EN' : 'עב');
+    var a = h('a', { class: 'ob-lang', href: toEn ? './index.html?lang=en&resume=onboarding' : './indexH.html?resume=onboarding', lang: toEn ? 'en' : 'he', 'aria-label': toEn ? 'English' : 'עברית' }, toEn ? 'EN' : 'עב');
+    // bug #13 (2 Dec 2026): keep what was typed and come back to the same question in the other language
+    a.addEventListener('click', function () {
+      try { var p0 = profile(); p0._today = draft._today || todayISO();
+        if (curId && curId.charAt(0) === 'q') { if (!Logic.validate(curId, draft, p0)) commitSilent(curId); else if (curId === 'q1' && draft.name) Prof.set('me.name', String(draft.name).trim().slice(0, 30)); }
+        if (curId) sessionStorage.setItem('mp-ob-cur', curId); } catch (e) {}
+    });
     return a;
   }
   // ---------- the first screen (owner, Dec 2026): the owner's own picture, copied one to one ----------
@@ -224,7 +240,8 @@ window.MomentumOnboarding = function (ctx) {
   function fill(el) { for (var i = 1; i < arguments.length; i++) { var k = arguments[i]; if (k) el.append(k); } return el; }
   function introScreen() {
     var c = Copy.intro, w = Copy.welcome || {};
-    var startBtn = btn(w.start || c.start, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'start'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); }, 'plus-btn primary ob-primary obw-start');
+    // owner (2 Dec 2026): after "thank you for your service" comes one screen about the site, then the short questionnaire
+    var startBtn = btn(w.start || c.start, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'start'); } catch (e) {} curId = '__about__'; paint(); }, 'plus-btn primary ob-primary obw-start');
     startBtn.append(lc('arrow-left', 'ob-ic-go ob-ic-dir'), h('span', { class: 'obw-shine', 'aria-hidden': 'true' }));
     var later = btn(c.later, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'later'); } catch (e) {} Prof.patch({ 'onboarding.status': 'later' }); try { ctx.P.onboarded = true; ctx.store(); } catch (e) {} goHome(); }, 'plus-link obw-later');
     var bg = h('img', { class: 'obw-bg', src: './welcome-hero.jpeg', alt: '', decoding: 'async', fetchpriority: 'high', draggable: 'false' });
@@ -275,7 +292,7 @@ window.MomentumOnboarding = function (ctx) {
     moneySlot = h('div', { class: 'ob-money-slot' });
     buildQuestion(q, body);
 
-    var isLast = !!q.last;
+    var visL = Logic.visibleQuestions(profile()); var isLast = visL[visL.length - 1] === id && !(id === 'q12' && (draft.selected || []).some(function (g) { return g === 'study' || g === 'bagrut_psy'; })); // q7 may follow q12 (study branch)
     var nextBtn = btn(isLast ? Copy.buttons.finish : Copy.buttons.next, function () { next(id); }, 'plus-btn primary ob-primary');
     nextBtn.append(lc(isLast ? 'check' : 'arrow-left', isLast ? 'ob-ic-go' : 'ob-ic-go ob-ic-dir'));
     var dunno = (id === 'q2' || id === 'q3') ? h('button', { type: 'button', class: 'ob-nav ob-skip ob-dunno', onclick: function () {
@@ -311,14 +328,14 @@ window.MomentumOnboarding = function (ctx) {
       case 'q3': d.type = p.service.type; break;
       case 'q4': d.certificate = p.service.certificate; break;
       case 'q5': d.status = p.reserve.status; d.days = p.reserve.daysSinceOct23; break;
-      case 'q6': d.status = (p.now.status || []).slice(); break;
+      case 'q6': d.selected = (p.now.status || []).slice(); d.status = d.selected; break;
       case 'q7': d.bagrut = p.education.bagrut; d.psychometric = p.education.psychometric; d.prior = p.education.prior;
         d.bagrutAvg = p.education.bagrutAvg == null ? '' : p.education.bagrutAvg; d.bagrutAvgBand = p.education.bagrutAvgBand || ''; d.psyScore = p.education.psyScore == null ? '' : p.education.psyScore; d.psyBand = p.education.psyBand || ''; break;
       case 'q8': d.locality = p.home.locality; d.region = p.home.region; d.livesElsewhere = p.home.livesElsewhere; d.actual = p.home.actualLocality; break;
       case 'q9': d.type = p.living.type; break;
       case 'q10': d.sel = selectedGroups(p); d.loneType = p.groups.loneType || ''; break; // lone-hesder
       case 'q11': d.selected = (p.needs.selected || []).slice(); break;
-      case 'q12': d.selected = (p.goals.selected || []).slice(); d.fields = (p.goals.fields || []).slice(); d.text = p.goals.text; d.first = p.goals.first; d.studyStage = p.goals.studyStage; break;
+      case 'q12': d.selected = (p.goals.selected || []).slice(); d.fields = (p.goals.fields || []).slice(); d.text = p.goals.text; d.first = p.goals.first; d.studyStage = p.goals.studyStage; d.unsureNext = p.goals.unsureNext || ''; break;
     }
     return d;
   }
@@ -344,7 +361,7 @@ window.MomentumOnboarding = function (ctx) {
     var p = profile();
     if (q.id === 'q3' && (p.service.status === 'serving' || p.service.status === 'national_serving' || p.service.status === 'keva_serving')) return q.titleServing || q.title;
     if (q.id === 'q4' && p.service.status === 'serving') return q.titleExpected || q.title;
-    return q.title;
+    return gx(q.title);
   }
 
   function buildName(q, body) {
@@ -363,14 +380,15 @@ window.MomentumOnboarding = function (ctx) {
   }
 
   function buildSingle(q, body) {
-    body.append(cardGroup(q.options, draft.type || draft.certificate || draft.status || '', function (v) {
+    body.append(cardGroup(q.options, (q.id === 'q4' ? draft.certificate : (q.id === 'q3' || q.id === 'q9') ? draft.type : draft.status) || '', function (v) {
       if (q.id === 'q3') { draft.type = v; renderMoney(body, q); }
       else if (q.id === 'q4') draft.certificate = v;
       else if (q.id === 'q9') draft.type = v;
+      else draft.status = v; // q5 (reserve duty) and any other single choice without its own field: bug #1, 2 Dec 2026
     }, singleValue(q)));
     if (q.id === 'q3') renderMoney(body, q);
   }
-  function singleValue(q) { return q.id === 'q3' ? 'type' : q.id === 'q4' ? 'certificate' : q.id === 'q9' ? 'type' : 'type'; }
+  function singleValue(q) { return q.id === 'q3' ? 'type' : q.id === 'q4' ? 'certificate' : q.id === 'q9' ? 'type' : 'status'; }
 
   var moneySlot = null;
   function renderMoney(body, q) {
@@ -591,8 +609,9 @@ window.MomentumOnboarding = function (ctx) {
   function buildGoals(q, body) {
     var sel = draft.selected || (draft.selected = []);
     var grp = h('div', { class: 'ob-cards', role: 'group' });
-    q.options.forEach(function (o) {
-      grp.append(bigCard(o[1], sel.indexOf(o[0]) >= 0, function () { var i = sel.indexOf(o[0]); if (i >= 0) sel.splice(i, 1); else sel.push(o[0]); refreshCardGrp(grp, q.options, sel); renderGoalExtras(q, body); }));
+    var shown = q.options.filter(function (o) { return (q.hidden || []).indexOf(o[0]) < 0 || sel.indexOf(o[0]) >= 0; }); // owner (2 Dec 2026): driving is no longer offered
+    shown.forEach(function (o) {
+      grp.append(bigCard(o[1], sel.indexOf(o[0]) >= 0, function () { var i = sel.indexOf(o[0]); if (i >= 0) sel.splice(i, 1); else sel.push(o[0]); refreshCardGrp(grp, shown, sel); renderGoalExtras(q, body); }));
     });
     body.append(grp);
     renderGoalExtras(q, body);
@@ -606,6 +625,11 @@ window.MomentumOnboarding = function (ctx) {
       ti.addEventListener('input', function () { draft.studyField = ti.value; });
       wrap.append(h('div', { class: 'ob-field' }, h('div', { class: 'ob-inputwrap' }, lc('graduation-cap', 'ob-ic-field'), ti)));
     }
+    // owner (2 Dec 2026): "I don't know yet" offers three easy starts for now — rest, a casual job, travel — or still not knowing
+    if (sel.indexOf('unsure') >= 0 && q.unsureNext) {
+      wrap.append(h('div', { class: 'ob-rowlabel' }, q.unsureLegend));
+      wrap.append(cardGroup(q.unsureNext, draft.unsureNext || '', function (v) { draft.unsureNext = v; }, 'unsureNext', true));
+    }
     if (sel.length >= 2) {
       wrap.append(h('div', { class: 'ob-rowlabel' }, q.firstLegend));
       wrap.append(cardGroup(sel.map(function (v) { return [v, labelOf(q.options, v)]; }), draft.first || '', function (v) { draft.first = v; }, 'first', true));
@@ -615,6 +639,9 @@ window.MomentumOnboarding = function (ctx) {
     free.addEventListener('input', function () { draft.text = free.value; });
     wrap.append(h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, q.textLabel), free));
     if (old) old.replaceWith(wrap); else body.append(wrap);
+    // the main button says "next" when the study questions follow, "done" when this is the end
+    try { var nb = container.querySelector('.ob-primary'), study = sel.some(function (g) { return g === 'study' || g === 'bagrut_psy'; });
+      if (nb && nb.firstChild && nb.firstChild.nodeType === 3) nb.firstChild.nodeValue = study ? Copy.buttons.next : Copy.buttons.finish; } catch (e) {}
     // no scrollIntoView here: tapping a goal used to throw the screen down to this box
   }
   // lone-hesder: a copy value can be { m, f, n } — pick by the chosen form of address
@@ -763,7 +790,7 @@ window.MomentumOnboarding = function (ctx) {
     if (editingOne) { editingOne = false; refreshHome(); curId = '__details__'; paint(); return; }
     try { Prof.set('onboarding.step', id); } catch (e) {}
     var p = profile(), vis = Logic.visibleQuestions(p), i = vis.indexOf(id);
-    if (qById(id).last || i >= vis.length - 1) return finish();
+    if (i >= vis.length - 1) return finish();
     curId = vis[i + 1]; paint();
   }
   try { window.TCOnboardingLeft = function () { try { return leftCount(); } catch (e) { return null; } }; } catch (e) {}
@@ -797,7 +824,7 @@ window.MomentumOnboarding = function (ctx) {
     var box = h('div', { class: 'ob-stop', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'obStopT' },
       tParts ? h('div', { class: 'ob-stop-text' }, h('h2', { id: 'obStopT', class: 'ob-stop-h' }, tParts[1]), h('p', { class: 'ob-stop-d' }, tParts[2])) : h('p', { id: 'obStopT' }, d.title),
       h('div', { class: 'ob-stop-btns' },
-        btn(d.continue, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'stop'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); overlay.remove(); goHome(); refreshHome(); }, 'plus-btn primary'),
+        btn(d.continue, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'stop'); } catch (e) {} try { sessionStorage.removeItem('mp-ob-cur'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); overlay.remove(); goHome(); refreshHome(); }, 'plus-btn primary'),
         btn(d.back, function () { closeOverlay(overlay); }, 'plus-btn')));
     var overlay = h('div', { class: 'ob-overlay' }, box);
     container.append(overlay);
@@ -805,7 +832,8 @@ window.MomentumOnboarding = function (ctx) {
 
   function finish() {
     try { window.MomentumStats && window.MomentumStats.track('signup', 'done'); } catch (e) {} 
-    commit('q12');
+    if (curId === 'q12') commit('q12'); // q7 can come after q12 now; never write another screen's draft into the goals
+    setProvisionalGoal();
     Prof.patch({ 'onboarding.status': 'done', 'onboarding.completedAt': todayISO() });
     try { Prof.set('goals.setAt', todayISO()); } catch (e) {}
     try { sessionStorage.setItem('mp-signup-session', '1'); } catch (e) {}
@@ -821,10 +849,107 @@ window.MomentumOnboarding = function (ctx) {
     // The sign-up goes on as a tree (owner, Dec 2026): after question 12 every goal and situation opens
     // its own branches, each answer opening the next, so Home opens already built for this person.
     if (typeof window.MomentumGuidedEmbed === 'function') { curId = '__tree__'; paint(); return; }
-    goHome();
+    curId = '__goals__'; paint();
+  }
+  /* No goal picked (or only "don't know"): the app reads what was said and suggests one goal for now, already in
+     My Path, changeable any time (owner, 2 Dec 2026). Only from answers on this phone; nothing is sent. */
+  function provisionalFor(p) {
+    var now = (p.now && p.now.status) || [], needs = (p.needs && p.needs.selected) || [];
+    if (p.goals.unsureNext === 'rest') return 'rest';
+    if (now.indexOf('job_seeking') >= 0 || needs.indexOf('job') >= 0) return 'job';
+    if (now.indexOf('studying') >= 0 || now.indexOf('mechina') >= 0) return 'study';
+    if (needs.indexOf('mood') >= 0 || needs.indexOf('lonely') >= 0 || now.indexOf('not_working') >= 0) return 'rest';
+    if (needs.indexOf('housing') >= 0) return 'own_place';
+    return 'money_order'; // understanding the money and what you are owed fits almost everyone right after discharge
+  }
+  function setProvisionalGoal() {
+    try {
+      var p = profile(), real = (p.goals.selected || []).filter(function (x) { return x !== 'unsure'; });
+      if (real.length) { if (p.goals.provisional && real.indexOf(p.goals.provisional) < 0) Prof.set('goals.provisional', ''); return; }
+      var g = provisionalFor(p);
+      Prof.patch({ 'goals.provisional': g, 'goals.selected': (p.goals.selected || []).concat([g]) });
+    } catch (e) {}
+  }
+  function skippedCount(p) { var sk = (p.onboarding && p.onboarding.skipped) || [], vis = Logic.visibleQuestions(p); return sk.filter(function (id) { return vis.indexOf(id) >= 0 && !answered(id, p); }).length; }
+  /* The end of the sign-up (owner, 2 Dec 2026): after all the questions the app says what it understood — the goals it
+     saved — that they can change any time, and where to find them (My Path). With no goal: setting goals really isn't
+     simple, and My Path is always there for it. Everything here is read from this phone. */
+  /* What's here — one calm screen between "thank you" and the first question (owner, 2 Dec 2026). */
+  function aboutScreen() {
+    var he = isHe();
+    var rows = he ? [
+      ['wallet', 'כמה כסף מגיע לך', 'מענק, פיקדון והטבות, מחושבים לפי הפרטים שלך'],
+      ['sparkles', 'מה מגיע לך', 'הטבות ומלגות, מסודרות לפי מה שמתאים לך'],
+      ['compass', 'המסלול שלי', 'המטרות שלך, צעדים קטנים ותזכורות בזמן'],
+      ['graduation-cap', 'לימודים ועבודה', 'מקצועות, קורסים, תארים ומעסיקים שמתאימים לך'],
+      ['users', 'למי לפנות', 'אנשים ומקומות שיכולים לעזור, קרוב אליך']
+    ] : [
+      ['wallet', 'How much money you get', 'Grant, deposit and benefits, worked out from your details'],
+      ['sparkles', 'What you are entitled to', 'Benefits and scholarships, sorted by what fits you'],
+      ['compass', 'My Path', 'Your goals, small steps and timely reminders'],
+      ['graduation-cap', 'Studies and work', 'Professions, courses, degrees and employers that fit you'],
+      ['users', 'Who to contact', 'People and places that can help, near you']
+    ];
+    var list = h('ul', { class: 'ob-goal-list ob-about-list' });
+    rows.forEach(function (r) { list.append(h('li', {}, lc(r[0]), h('span', {}, h('b', {}, r[1]), h('small', { class: 'ob-about-sub' }, r[2])))); });
+    var go = function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'about_next'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); };
+    return h('div', { class: 'ob-screen ob-goals ob-about' },
+      h('div', { class: 'ob-body' },
+        h('p', { class: 'ob-eyebrow' }, he ? 'מה יש לך כאן' : "What's here for you"),
+        h('h1', { class: 'ob-title', tabindex: '-1' }, he ? 'מקום אחד לכל מה שאחרי השחרור' : 'One place for everything after discharge'),
+        list,
+        h('p', { class: 'ob-why' }, lc('info'), h('span', {}, he ? 'הכול נשמר רק אצלך בטלפון, ואפשר לדלג על כל שאלה.' : 'Everything stays on your phone, and you can skip any question.'))),
+      h('div', { class: 'ob-bar ob-goals-actions' },
+        btn(he ? 'נתחיל בשאלון קצר, כדי שנתאים לך אישית את עולם השחרור' : "Let's start a short questionnaire, so we can tailor life after discharge to you", go, 'plus-btn primary ob-primary')));
+  }
+  function goalsScreen() {
+    var p = profile(), he = isHe(), a = p.me.address || 'n';
+    var g3 = function (m, f, n) { return a === 'm' ? m : a === 'f' ? f : n; };
+    var name = (p.me.name || '').trim();
+    var q12 = qById('q12'), prov = p.goals.provisional || '', picked = (p.goals.selected || []).filter(function (x) { return x !== 'unsure' && x !== prov; });
+    var goals = picked.map(function (v) { return labelOf(q12.options, v); });
+    var provLabel = prov ? labelOf(q12.options, prov) : '';
+    var guided = {}; try { var P0 = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); guided = (P0.guided && P0.guided.answers) || {}; } catch (e) {}
+    var HALF = he ? { rest: 'לנוח ולהתאפס', trip: 'לטייל', work: 'לעבוד ולחסוך', study: 'ללמוד או להתחיל ללמוד', settle: 'לסדר דירה וכסף' } : { rest: 'Rest and reset', trip: 'Travel', work: 'Work and save', study: 'Study or start studying', settle: 'Sort out a home and money' };
+    var half = guided['near.half'] === 'other' ? (guided['near.half.text'] || '') : (HALF[guided['near.half']] || '');
+    var small = []; try { var J = JSON.parse(localStorage.getItem('momentum-soldier-journey-v1') || '{}'); (J.actions || []).forEach(function (x) { if (/מההכוונה|from the guidance/.test(String(x.notes || x.details || x.note || '')) && x.status !== 'done') small.push(x); }); } catch (e) {}
+    var day = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '')); return m ? (Number(m[3]) + '.' + Number(m[2])) : ''; };
+    var any = goals.length || half || small.length || provLabel;
+    var hello = he ? ('היי' + (name ? ' ' + name : '')) : ('Hi' + (name ? ' ' + name : ''));
+    var box = h('div', { class: 'ob-screen ob-goals' });
+    var body = h('div', { class: 'ob-body' },
+      h('p', { class: 'ob-eyebrow' }, he ? 'סיימנו את השאלות' : 'That was the last question'),
+      h('h1', { class: 'ob-title', tabindex: '-1' }, hello + (he ? ', אני כאן כדי לעזור לך להגשים את המטרות שלך' : ", I'm here to help you reach your goals")),
+      h('p', { class: 'ob-why' }, lc('info'), h('span', {}, he ? g3('אפשר לשנות מטרות מתי שתרצה, והכול באפליקציה יתאים את עצמו אליהן.', 'אפשר לשנות מטרות מתי שתרצי, והכול באפליקציה יתאים את עצמו אליהן.', 'אפשר לשנות מטרות בכל זמן, והכול באפליקציה יתאים את עצמו אליהן.') : 'You can change your goals any time, and the whole app adjusts to them.')));
+    if (any) {
+      body.append(h('h2', { class: 'ob-rowlabel' }, he ? 'המטרות ששמרתי בשבילך' : 'The goals I saved for you'));
+      var list = h('ul', { class: 'ob-goal-list' });
+      if (half) list.append(h('li', {}, lc('compass'), h('span', {}, (he ? 'חצי השנה הקרובה: ' : 'The next half year: ') + half)));
+      goals.forEach(function (t) { list.append(h('li', {}, lc('check'), h('span', {}, t))); });
+      if (provLabel) list.append(h('li', { class: 'ob-goal-prov' }, lc('flag'), h('span', {}, (he ? 'מטרה בינתיים: ' : 'A goal for now: ') + provLabel)));
+      small.forEach(function (x) { list.append(h('li', { class: 'ob-goal-small' }, lc('sparkles'), h('span', {}, (he ? 'השבוע: ' : 'This week: ') + x.title + (day(x.dueDate || x.due) ? (he ? ' · עד ' : ' · by ') + day(x.dueDate || x.due) : '')))); });
+      body.append(list);
+      if (provLabel) body.append(h('p', { class: 'ob-sub' }, he ? 'את המטרה בינתיים בחרתי לפי מה שסיפרת. היא כבר ב"המסלול שלי", ואפשר להחליף אותה בכל רגע.' : 'I picked the goal for now from what you told me. It is already in "My Path", and you can change it any time.'));
+      body.append(h('p', { class: 'ob-sub' }, he ? 'את כל המטרות, הצעדים והכלים שמתאימים להן אפשר לראות ב"המסלול שלי".' : 'All your goals, steps and the tools that fit them are in "My Path".'));
+    } else {
+      body.append(h('p', { class: 'ob-sub' }, he ? g3('להציב מטרות זה באמת לא דבר פשוט, וזה בסדר גמור. בכל רגע אפשר להציב מטרות ב"המסלול שלי", ואני אעזור לך לבנות אותן צעד אחרי צעד.', 'להציב מטרות זה באמת לא דבר פשוט, וזה בסדר גמור. בכל רגע אפשר להציב מטרות ב"המסלול שלי", ואני אעזור לך לבנות אותן צעד אחרי צעד.', 'להציב מטרות זה באמת לא דבר פשוט, וזה בסדר גמור. בכל רגע אפשר להציב מטרות ב"המסלול שלי", ואעזור לבנות אותן צעד אחרי צעד.') : "Setting goals really isn't simple, and that's completely fine. You can set goals in \"My Path\" any time, and I'll help you build them step by step."));
+    }
+    // many skips: the civilian world can be confusing; going back to fill everything in is always possible (owner, 2 Dec 2026)
+    if (skippedCount(p) >= 3) {
+      body.append(h('div', { class: 'ob-skipnote' },
+        h('p', {}, he ? g3('העולם האזרחי יכול להיות מבלבל, וזה בסדר. ראיתי שדילגת על כמה שאלות. אם תרצה, אפשר לחזור ולמלא הכול, וההתאמה תהיה מדויקת יותר.', 'העולם האזרחי יכול להיות מבלבל, וזה בסדר. ראיתי שדילגת על כמה שאלות. אם תרצי, אפשר לחזור ולמלא הכול, וההתאמה תהיה מדויקת יותר.', 'העולם האזרחי יכול להיות מבלבל, וזה בסדר. היו כמה שאלות שדילגנו עליהן. אפשר לחזור ולמלא הכול, וההתאמה תהיה מדויקת יותר.') : 'The civilian world can be confusing, and that is fine. You skipped a few questions. If you like, you can go back and fill everything in, and the matching gets more precise.'),
+        btn(he ? 'לחזור ולמלא' : 'Go back and fill in', function () { curId = '__details__'; paint(); }, 'plus-btn ob-secondary')));
+    }
+    var toPath = function () { goHome(); setTimeout(function () { try { var b = document.querySelector('[data-nav="journey"]'); if (b) b.click(); else if (window.MomentumPlus) window.MomentumPlus.showPage('journey'); } catch (e) {} }, 60); };
+    // the site tour (armed when the questions ended) runs once Home opens, right after this screen
+    var actions = h('div', { class: 'ob-bar ob-goals-actions' },
+      btn(he ? 'יאללה, נכיר את האתר' : "Let's see around the app", function () { goHome(); setTimeout(function () { try { window.MomentumPlus && window.MomentumPlus.startTour && window.MomentumPlus.startTour(); } catch (e) {} }, 450); }, 'plus-btn primary ob-primary'),
+      btn(he ? 'למסלול שלי' : 'To My Path', toPath, 'plus-btn ob-secondary'));
+    box.append(body, actions);
+    return box;
   }
   function treeScreen() {
-    var close = function () { curId = '__details__'; try { window.MomentumStats && window.MomentumStats.track('signup', 'tree_end'); } catch (e) {} goHome(); refreshHome(); };
+    var close = function () { curId = '__goals__'; try { window.MomentumStats && window.MomentumStats.track('signup', 'tree_end'); } catch (e) {} refreshHome(); paint(); };
     var bar = h('div', { class: 'ob-bar ob-tree-bar' },
       h('div', { class: 'ob-meter' }, h('span', { class: 'ob-count' }, isHe() ? 'עוד כמה שאלות כדי לדייק בשבילך' : 'A few more, to fit everything to you')),
       h('div', { class: 'ob-bar-end' }, h('button', { type: 'button', class: 'ob-x ob-iconbtn', 'aria-label': isHe() ? 'לסיים ולעבור לבית' : 'Finish and go Home', onclick: close }, lc('x'))));
@@ -847,7 +972,7 @@ window.MomentumOnboarding = function (ctx) {
         break;
       case 'q4': patch['service.certificate'] = draft.certificate || ''; if (profile().service.status === 'serving') patch['service.certificateExpected'] = true; break;
       case 'q5': patch['reserve.status'] = draft.status || ''; patch['reserve.daysSinceOct23'] = draft.days || ''; break;
-      case 'q6': patch['now.status'] = draft.status || []; patch['now.updatedAt'] = todayISO(); break;
+      case 'q6': patch['now.status'] = (draft.selected || draft.status || []).slice(); patch['now.updatedAt'] = todayISO(); break; // bug #2: the multi builder writes draft.selected
       case 'q7': patch['education.bagrut'] = draft.bagrut || ''; patch['education.psychometric'] = draft.psychometric || ''; patch['education.prior'] = draft.prior || '';
         // self-reported grades: kept only while the status fits; a status change to none / not yet clears them
         var hasBag = draft.bagrut === 'full' || draft.bagrut === 'partial', hasPsy = draft.psychometric === 'done';
@@ -869,6 +994,10 @@ window.MomentumOnboarding = function (ctx) {
         patch['goals.selected'] = draft.selected || []; patch['goals.fields'] = (draft.fields || []).slice(0, 3);
         patch['goals.studyField'] = (draft.studyField || '').slice(0, 40); patch['goals.studyStage'] = draft.studyStage || '';
         patch['goals.text'] = (draft.text || '').slice(0, 300);
+        // "I don't know yet" + a start for now: rest / casual job / travel become real goals (owner, 2 Dec 2026)
+        patch['goals.unsureNext'] = (draft.selected || []).indexOf('unsure') >= 0 ? (draft.unsureNext || '') : '';
+        (function () { var now = { rest: 'rest', casual: 'job', trip: 'big_trip' }[patch['goals.unsureNext']]; if (!now) return;
+          var list = patch['goals.selected'].filter(function (x) { return x !== 'unsure'; }); if (list.indexOf(now) < 0) list.push(now); patch['goals.selected'] = list; })();
         if (draft.first && (draft.selected || []).indexOf(draft.first) >= 0) patch['goals.first'] = draft.first; else if ((draft.selected || []).length === 1) patch['goals.first'] = draft.selected[0];
         break;
     }
@@ -906,11 +1035,13 @@ window.MomentumOnboarding = function (ctx) {
 
   function createJourneyRecords() {
     try {
-      var p = profile(); var sel = p.goals.selected || [];
-      var raw = localStorage.getItem('momentum-soldier-journey-v1'); var J = raw ? JSON.parse(raw) : {};
-      J.goals = J.goals || [];
-      sel.forEach(function (g) { if (!J.goals.some(function (x) { return x.key === g; })) J.goals.push({ key: g, status: 'exploring', createdAt: todayISO() }); });
-      localStorage.setItem('momentum-soldier-journey-v1', JSON.stringify(J));
+      // bug #3 (2 Dec 2026): through the Journey store, with a title and a stable id, so "My journey" shows them and keeps them
+      var p = profile(); var sel = (p.goals.selected || []).filter(function (g) { return g !== 'unsure'; });
+      var J = window.MomentumJourney; if (!J || !J.upsert) return;
+      var have = (J.read().goals || []).map(function (x) { return x.id; });
+      var q12 = qById('q12'), CAT = { study: 'education', bagrut_psy: 'education', job: 'work', fast_money: 'work', business: 'business' };
+      sel.forEach(function (g) { var gid = 'signup-goal-' + g; if (have.indexOf(gid) >= 0) return;
+        J.upsert('goals', { id: gid, key: g, title: labelOf(q12.options, g), status: 'exploring', category: CAT[g] || 'life', notes: g === p.goals.provisional ? (isHe() ? 'מטרה בינתיים, לפי מה שסיפרת בהרשמה' : 'A goal for now, from what you told us at sign-up') : '' }); });
     } catch (e) {}
   }
 

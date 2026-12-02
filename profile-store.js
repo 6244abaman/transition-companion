@@ -44,7 +44,7 @@
       groups: { lone: false, oleh: false, tashmash: false, minority: false, ethiopian: false, haredi: false, wounded: false, orphan: false, none: false, undisclosed: false, woundedRecognized: '',
         loneType: '' }, // lone-hesder: on what basis lone status was recognised — sensitive like all of q10: on this device only, never sent to the AI
       needs: { selected: [], updatedAt: '' },
-      goals: { selected: [], fields: [], studyField: '', studyStage: '', first: '', text: '', setAt: '' },
+      goals: { selected: [], fields: [], studyField: '', studyStage: '', first: '', text: '', setAt: '', unsureNext: '', provisional: '' }, // owner (2 Dec 2026): a start for now after "don't know", and the goal the app suggested for now
       sharing: { withAI: false, aiFields: [] }
     };
   }
@@ -80,7 +80,9 @@
     'groups.woundedRecognized': ['yes', 'pending', 'no', 'undisclosed'],
     'groups.loneType': ['abroad', 'shlichut', 'no_support', 'orphan_both', 'undisclosed'], // lone-hesder
     'service.track': ['hesder'], 'service.hesderPhase': ['active', 'shalat_final'], // lone-hesder
-    'goals.studyStage': ['accepted', 'applied', 'not_yet', 'later']
+    'goals.studyStage': ['accepted', 'applied', 'not_yet', 'later'],
+    'goals.unsureNext': ['rest', 'casual', 'trip', 'idk'],
+    'goals.provisional': ['study', 'job', 'fast_money', 'big_trip', 'business', 'own_place', 'bagrut_psy', 'marriage', 'money_order', 'rest']
   };
   var ENUM_ARRAY = {
     'now.status': ['work_full', 'work_part', 'work_preferred', 'job_seeking', 'lost_job_reserve', 'studying', 'training', 'mechina', 'not_working'],
