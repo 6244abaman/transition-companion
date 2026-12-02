@@ -157,8 +157,10 @@
     const pt = daysText(entry.processingTime);
     if (pt) row(T('זמן טיפול', 'Processing'), pt, Lh(entry.processingTime.note) ? h('small', {class: 'plus-muted'}, ' · ' + Lh(entry.processingTime.note)) : null);
     const B = W.TCBenefits;
-    const name = id => { const x = B && B.byId ? B.byId(id) : null; return x ? L(x.title) : ''; };
-    const chip = id => { const n = name(id); return n ? h('button', {type: 'button', class: 'plus-chip v6-rel', onclick: () => opts.go && opts.go(id)}, n) : null; };
+    // a related id may live in any database (a scholarship, a course, a contact…): name it and open it where it lives
+    const X = () => W.MomentumXref;
+    const name = id => { const x = B && B.byId ? B.byId(id) : null; if (x) return L(x.title); const y = X() && X().of(id); return y && !y.maybe ? y.title : ''; };
+    const chip = id => { const n = name(id); return n ? h('button', {type: 'button', class: 'plus-chip v6-rel', onclick: () => { if (B && B.byId && B.byId(id)) { if (opts.go) opts.go(id); } else if (X()) X().go(id); }}, n) : null; };
     const withIds = entry.combinable && arr(entry.combinable.with).filter(name);
     if (withIds && withIds.length) row(T('אפשר יחד עם', 'Works together with'), h('div', {class: 'v6-chips'}, withIds.map(chip)));
     const notWith = entry.combinable && arr(entry.combinable.notWith).filter(name);
@@ -325,8 +327,49 @@
       return rows.length ? [h('dl', {class: 'plus-glossary v6-dl v6-values'}, ...rows)] : [];
     };
     const goBenefit = id => { if (W.TCBenefits && W.TCBenefits.byId(id)) { W.__v6Focus = id; showPage('matches'); } };
-    const relChips = r => { const B = W.TCBenefits; const ids = arr(r.relatedIds).filter(id => B && B.byId && B.byId(id)).slice(0, 4);
-      return ids.length ? h('div', {class: 'v6-chips'}, ids.map(id => h('button', {type: 'button', class: 'plus-chip v6-rel', onclick: () => goBenefit(id)}, L(B.byId(id).title)))) : null; };
+    /* Every database links to every other (owner, 2 Dec 2026): a related id opens the record wherever it lives —
+       a benefit, a scholarship, a contact, a course, a profession, an institution, a date, a mentoring or volunteering
+       place, a business programme, a right at work, preferred work, a cost, a trip item or a military recognition. */
+    const XPAGE = [[/^dl_/, 'deadlines', 'calendar'], [/^mentor_/, 'mentoring', 'mentoring'], [/^vol_/, 'volunteering', 'volunteering'], [/^ent_/, 'entrepreneurship', 'entrepreneurship'],
+      [/^wr_/, 'workerrights', 'workerrights'], [/^pw_/, 'prefwork', 'prefwork'], [/^mr_/, 'milrecog', 'milrecog'], [/^col_/, 'costliving', 'costliving'], [/^trip_/, 'bigtrip', 'bigtrip'],
+      [/^inst_/, 'institutions', 'degrees'], [/^(labor|mod)_/, 'courses', 'courses'], [/^emp_/, 'employers', 'employers']];
+    const recsIn = d => d ? (d.records || d.courses || d.programs || d.professions || []) : [];
+    const loaded = name => cache[name] && cache[name].__v;
+    function xref(id) {
+      const B = W.TCBenefits;
+      if (B && B.byId && B.byId(id)) return {page: 'matches', title: L(B.byId(id).title), benefit: true};
+      const S = (W.TC_V6_SCHOLARSHIPS && W.TC_V6_SCHOLARSHIPS.items) || []; const sc = S.find(x => x.id === id); if (sc) return {page: 'scholarships', title: L(sc.name)};
+      const C = (W.TC_V6_CONTACTS && W.TC_V6_CONTACTS.contacts) || []; const ct = C.find(x => x.id === id); if (ct) return {page: 'contacts', title: L(ct.name)};
+      const m = XPAGE.find(([re]) => re.test(id));
+      if (m) { const r = recsIn(loaded(m[1])).find(x => x.id === id); return {page: m[2], file: m[1], title: r ? L(r.title) : ''}; }
+      const pr = recsIn(loaded('professions')).find(x => x.id === id); if (pr) return {page: 'professions', title: L(pr.title), prof: true};
+      return {file: 'professions', page: 'professions', title: '', prof: true, maybe: true};
+    }
+    // open a record on its page, scrolled to and marked
+    function goX(id) {
+      const x = xref(id); if (!x || !x.page) return;
+      if (x.benefit) return goBenefit(id);
+      if (x.prof) { profView = profPending = id; showPage('professions'); try { document.getElementById('plusPage').scrollTop = 0; } catch (_) {} return; }
+      W.__xFocus = id; showPage(x.page);
+      let n = 0; const t = setInterval(() => { n++; const el = document.querySelector('[data-xid="' + (W.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+        if (el) { clearInterval(t); W.__xFocus = ''; let d = el.closest('details'); while (d) { d.open = true; d = d.parentElement && d.parentElement.closest('details'); } if (el.tagName === 'DETAILS') el.open = true;
+          try { el.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (_) {} el.classList.add('v6-focus'); setTimeout(() => el.classList.remove('v6-focus'), 2400); }
+        else if (n > 40) { clearInterval(t); W.__xFocus = ''; } }, 100);
+    }
+    try { W.MomentumXref = {go: goX, of: xref}; } catch (_) {}
+    // chips for related records from any database; a name not loaded yet is filled in when its file arrives
+    function xChips(ids, max) {
+      ids = arr(ids).filter((id, i, a) => id && a.indexOf(id) === i);
+      if (!ids.length) return null;
+      const box = h('div', {class: 'v6-chips'}); let shown = 0;
+      ids.forEach(id => { if (shown >= (max || 6)) return; const x = xref(id); if (!x) return;
+        const b = h('button', {type: 'button', class: 'plus-chip v6-rel', onclick: () => goX(id)}, x.title || '…');
+        if (!x.title && x.file) { load(x.file).then(() => { const y = xref(id); if (y && y.title && !y.maybe) b.textContent = y.title; else b.remove(); }).catch(() => b.remove()); }
+        else if (!x.title) return;
+        box.append(b); shown++; });
+      return shown ? box : null;
+    }
+    const relChips = r => { const c = xChips(r.relatedIds, 6); return c ? h('div', {class: 'v6-rel-wrap'}, h('small', {class: 'plus-muted v6-rel-h'}, tr('Related', 'קשור')), c) : null; };
 
     /* a generic catalog list: fits first, then worth checking, the rest folded at the end */
     function catalogList(records, cfg) {
@@ -336,7 +379,7 @@
       const rest = rated.filter(x => x.st === 'no' || x.st === 'other').sort(by);
       const card = x => {
         const r = x.r, extra = cfg.extra ? cfg.extra(r) : null;
-        return h('article', {class: 'plus-card v6-card v6-' + x.st},
+        return h('article', {class: 'plus-card v6-card v6-' + x.st, 'data-xid': r.id},
           h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, L(r.title)), badge(x.st, r.elig && r.elig.maybe)),
           cfg.catLabel && cfg.catLabel(r) ? h('p', {class: 'bn-cat'}, cfg.catLabel(r)) : null,
           r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null,
@@ -386,7 +429,7 @@
     }
 
     /* ---------------- professions: "what should I study / which job fits me" ---------------- */
-    let profView = '';
+    let profView = '', profPending = '';
     function profScore(p, s) {
       s = s || soft() || {};
       let sc = 0;
@@ -431,7 +474,7 @@
       if (c.salaryAfter && c.salaryAfter.min != null) add(tr('Pay in the profession', 'שכר במקצוע'), num(c.salaryAfter.min) + (c.salaryAfter.max != null && c.salaryAfter.max !== c.salaryAfter.min ? '–' + num(c.salaryAfter.max) : '') + ' ₪ ' + tr('(Avodata ' + (c.salaryAfter.year || '') + ', the profession\'s average — not a result of this course)', '(עבודאטה ' + (c.salaryAfter.year || '') + ', ממוצע במקצוע — לא תוצאה של הקורס)'));
       const ST = {open: tr('Registration open', 'ההרשמה פתוחה'), closed: tr('Registration closed (may reopen)', 'ההרשמה נסגרה (ייתכן שתיפתח שוב)'), dates_passed: tr('Listed dates passed', 'המועדים שפורסמו עברו'),
         listed: tr('Listed by the Ministry of Labor', 'מופיע ברשימת משרד העבודה'), info: tr('Information page', 'עמוד מידע'), old: tr('Old page', 'עמוד ישן')};
-      return h('article', {class: 'plus-card v6-card v6-course v6-' + r.st},
+      return h('article', {class: 'plus-card v6-card v6-course v6-' + r.st, 'data-xid': c.id},
         h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, L(c.title)), badge(r.st)),
         h('p', {class: 'bn-cat'}, [c.status && ST[c.status] ? ST[c.status] : '', c.provider ? L(c.provider) : ''].filter(Boolean).join(' · ')),
         opts.short ? null : h('details', {class: 'plus-sch-more'}, h('summary', {}, tr('What the course is', 'מה הקורס')), h('p', {}, L(c.desc))),
@@ -440,7 +483,8 @@
         srcLine([c.source], c.verified),
         h('div', {class: 'plus-row bn-actions'}, c.source && c.source.url ? ext(tr('Course page', 'לעמוד הקורס'), c.source.url) : null,
           addTask(tr('Check the course: ', 'לבדוק את הקורס: ') + L(c.title), [c.source && c.source.url, c.applyBy ? tr('Apply by ', 'הרשמה עד ') + fmtDate(c.applyBy) : ''].filter(Boolean).join('\n')),
-          opts.toProf && c.professionId ? btn(tr('The profession', 'למקצוע') + (he() ? ' ‹' : ' ›'), () => { profView = c.professionId; showPage('professions'); }, 'plus-link') : null));
+          !opts.inProf && c.professionId ? btn(tr('The profession', 'למקצוע') + (he() ? ' ‹' : ' ›'), () => { profView = profPending = c.professionId; showPage('professions'); }, 'plus-link') : null),
+        opts.inProf ? null : xChips(arr(c.alsoProfessionIds), 3));
     }
     function profDetail(p, all, courses, back) {
       const e = p.earnings || {}, env = p.environment || {}, req = p.requirements || {};
@@ -473,14 +517,31 @@
       if (p.progression) wrap.append(section(tr('How you can grow', 'איך מתקדמים'), h('p', {}, L(p.progression))));
       if (p.firstStep) wrap.append(section(tr('A first step', 'צעד ראשון'), h('p', {}, L(p.firstStep)),
         h('div', {class: 'plus-row'}, p.firstStep.url ? ext(tr('Open', 'לפתוח'), p.firstStep.url) : null, addTask(tr('First step: ', 'צעד ראשון: ') + L(p.title), L(p.firstStep) + (p.firstStep.url ? '\n' + p.firstStep.url : '')))));
-      if (cs.length) wrap.append(h('h2', {class: 'v6-h'}, tr('Ways in · ', 'דרכים להיכנס · ') + cs.length), ...cs.map(x => courseCard(x.c)));
+      if (cs.length) wrap.append(h('h2', {class: 'v6-h'}, tr('Ways in · ', 'דרכים להיכנס · ') + cs.length), ...cs.map(x => courseCard(x.c, {inProf: true})));
       else wrap.append(note(tr('No linked course in the database yet. Employers often train on the job.', 'עוד אין במאגר קורס מקושר. לעיתים קרובות מעסיקים מכשירים תוך כדי עבודה.')));
+      // from a profession to everything around it: degrees in the field, scholarships for it, employers in it
+      (() => {
+        const f = p.field; if (!f) return;
+        const sch = ((W.TC_V6_SCHOLARSHIPS && W.TC_V6_SCHOLARSHIPS.items) || []).filter(x => arr(x.studyFields).indexOf(f) >= 0).map(x => x.id);
+        const box = h('div', {class: 'v6-next'});
+        const row = (label, node) => { if (node) box.append(h('p', {class: 'v6-next-h'}, h('b', {}, label)), node); };
+        box.append(h('div', {class: 'plus-row'},
+          btn(tr('Degrees in ', 'תארים בתחום ') + fieldName(f), () => { W.__xField = f; showPage('degrees'); }, 'plus-btn'),
+          btn(tr('Courses in ', 'קורסים בתחום ') + fieldName(f), () => { W.__xField = f; showPage('courses'); }, 'plus-btn')));
+        row(tr('Scholarships for this field', 'מלגות לתחום הזה'), xChips(sch, 6));
+        const empBox = h('div'); box.append(empBox);
+        load('employers').then(D => { const ids = recsIn(D).filter(r => arr(r.tags && r.tags.fields).indexOf(f) >= 0).map(r => r.id); const c = xChips(ids, 6); if (c) empBox.append(h('p', {class: 'v6-next-h'}, h('b', {}, tr('Employers in this field', 'מעסיקים בתחום הזה'))), c); }).catch(() => {});
+        wrap.append(section(tr('From here', 'ממשיכים מכאן'), box));
+      })();
       const rel = arr(p.relatedIds).map(id => all.find(x => x.id === id)).filter(Boolean);
-      if (rel.length) wrap.append(section(tr('Close professions', 'מקצועות קרובים'), h('div', {class: 'v6-chips'}, rel.map(x => h('button', {type: 'button', class: 'plus-chip', onclick: () => { profView = x.id; showPage('professions'); }}, L(x.title))))));
+      if (rel.length) wrap.append(section(tr('Close professions', 'מקצועות קרובים'), h('div', {class: 'v6-chips'}, rel.map(x => h('button', {type: 'button', class: 'plus-chip', onclick: () => { profView = profPending = x.id; showPage('professions'); }}, L(x.title))))));
       wrap.append(srcLine(p.sources, p.verified), note(tr('Pay figures are averages of employees in the occupation group (Avodata), not an offer. Satisfaction and an official shortage list are not in the data yet.', 'נתוני השכר הם ממוצע של עובדים בקבוצת המקצוע (עבודאטה), לא הצעת שכר. שביעות רצון ורשימת מחסור רשמית עוד לא במאגר.')));
       return wrap;
     }
     function professions() {
+      // a new visit (tab, menu) opens the list; a link to one profession, Back or a refresh keep it
+      if (W.__mpFreshPage) profView = profPending || '';
+      profPending = '';
       const wrap = h('div', {class: 'v6-page'});
       const body = h('div'); wrap.append(body);
       const go = () => {
@@ -528,6 +589,9 @@
         load('courses').then(CD => {
           const all = CD.courses.map(c => Object.assign({c}, rate(c)));
           let st = 'fit', kind = '', field = '', freeOnly = false, openOnly = false, q = '';
+          // opened from another database: a course to show, or a field to filter by
+          const fx = W.__xFocus && all.find(x => x.c.id === W.__xFocus) ? W.__xFocus : ''; if (fx) st = 'all';
+          if (W.__xField) { field = W.__xField; st = 'all'; W.__xField = ''; }
           const KIND = {mod_course: tr('Division (MOD) courses', 'קורסים של האגף'), labor_ministry: tr('Ministry of Labor tracks', 'מגמות משרד העבודה'), college: tr('Colleges', 'מכללות'), private: tr('Other', 'אחר')};
           const search = h('input', {type: 'search', placeholder: tr('Search a course or a city…', 'חיפוש קורס או עיר…'), 'aria-label': tr('Search courses', 'חיפוש קורסים')});
           const chips = h('div', {class: 'plus-row v6-filter'}), chips2 = h('div', {class: 'plus-row v6-filter'}), list = h('div');
@@ -543,7 +607,7 @@
             const shown = all.filter(x => (st === 'all' || x.st === st || (st === 'no' && x.st === 'other')) && (!kind || x.c.kind === kind) && (!freeOnly || x.c.free) && (!openOnly || x.c.status === 'open')
               && (!field || arr(x.c.tags && x.c.tags.fields).indexOf(field) >= 0)
               && (!qq || JSON.stringify([x.c.title, x.c.desc, x.c.locations]).toLowerCase().indexOf(qq) >= 0))
-              .sort((a, b) => ((b.c.status === 'open') - (a.c.status === 'open')) || ((arr(b.c.region).indexOf(rg) >= 0) - (arr(a.c.region).indexOf(rg) >= 0)) || (b.score - a.score));
+              .sort((a, b) => ((b.c.id === fx) - (a.c.id === fx)) || ((b.c.status === 'open') - (a.c.status === 'open')) || ((arr(b.c.region).indexOf(rg) >= 0) - (arr(a.c.region).indexOf(rg) >= 0)) || (b.score - a.score));
             list.replaceChildren(...(shown.length ? shown.slice(0, 60).map(x => courseCard(x.c, {toProf: true})) : [note(tr('No course matches these filters.', 'אין קורס שמתאים לסינון הזה.'))]),
               shown.length > 60 ? note(tr('Showing 60 of ' + shown.length + ' — narrow with the filters or the search.', 'מוצגים 60 מתוך ' + shown.length + ' — אפשר לצמצם בסינון או בחיפוש.')) : null);
           };
@@ -568,7 +632,7 @@
           const insts = ID.records, progs = PRD.programs, s = soft() || {};
           const instById = Object.fromEntries(insts.map(i => [i.id, i]));
           let level = 'ba', inst = '', q = '';
-          let field = arr(s.fields).find(f => progs.some(p => p.l === 'ba' && arr(p.f).indexOf(f) >= 0)) || '';
+          let field = (W.__xField && progs.some(p => arr(p.f).indexOf(W.__xField) >= 0) ? W.__xField : '') || arr(s.fields).find(f => progs.some(p => p.l === 'ba' && arr(p.f).indexOf(f) >= 0)) || ''; W.__xField = '';
           const LEVEL = {ba: tr('Bachelor', 'תואר ראשון'), ma: tr('Master', 'תואר שני'), phd: tr('Doctorate', 'דוקטורט'), cert: tr('Certificate', 'תעודה')};
           const search = h('input', {type: 'search', placeholder: tr('Search a subject or an institution…', 'חיפוש מקצוע לימוד או מוסד…'), 'aria-label': tr('Search programs', 'חיפוש תוכניות')});
           const chips = h('div', {class: 'plus-row v6-filter'}), chips2 = h('div', {class: 'plus-row v6-filter'}), list = h('div');
@@ -584,7 +648,7 @@
             const instIds = Object.keys(byInst).sort((a, b) => byInst[b].length - byInst[a].length);
             list.replaceChildren(...instIds.slice(0, 40).map(id => {
               const I = instById[id] || {}, ps = byInst[id];
-              return h('details', {class: 'plus-card v6-inst'}, h('summary', {}, h('b', {}, L(I.title) || id), h('small', {}, ' · ' + [I.city ? L(I.city) : '', tr(ps.length + ' programs', ps.length + ' תוכניות')].filter(Boolean).join(' · '))),
+              return h('details', {class: 'plus-card v6-inst', 'data-xid': id}, h('summary', {}, h('b', {}, L(I.title) || id), h('small', {}, ' · ' + [I.city ? L(I.city) : '', tr(ps.length + ' programs', ps.length + ' תוכניות')].filter(Boolean).join(' · '))),
                 I.desc ? h('p', {class: 'plus-muted'}, L(I.desc)) : null,
                 h('dl', {class: 'plus-glossary v6-dl'},
                   I.instTypeName ? [h('dt', {}, tr('Type', 'סוג')), h('dd', {}, L(I.instTypeName))] : null,
@@ -640,6 +704,7 @@
                 h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, p.t), h('span', {class: 'bn-badge bn-badge-check'}, tr('Confirm with National Insurance', 'לאשר מול ביטוח לאומי'))),
                 h('p', {class: 'bn-cat'}, [isHe() ? p.c : (p.ce || p.c), secName(p.sr)].filter(Boolean).join(' · ')),
                 p.f ? h('p', {class: 'plus-muted'}, tr('Form: ', 'טופס: ') + p.f) : null,
+                p.sr && !sector ? xChips([p.sr], 1) : null, // the sector this place counts under
                 h('div', {class: 'plus-row bn-actions'}, p.ph ? h('a', {class: 'plus-btn primary plus-call', href: telHref(p.ph)}, h('bdi', {dir: 'ltr'}, p.ph)) : null,
                   addTask(tr('Preferred work: check ', 'עבודה מועדפת: לבדוק את ') + p.t, [p.c, p.ph || ''].filter(Boolean).join('\n'))))),
               shown.length > 50 ? note(tr('Showing 50 of ' + shown.length + ' — search a city or a name.', 'מוצגים 50 מתוך ' + shown.length + ' — אפשר לחפש עיר או שם.')) : null,
@@ -693,6 +758,7 @@
                 list.replaceChildren(...shown.slice(0, 40).map(x => h('div', {class: 'plus-card v6-card v6-place'},
                   h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, isHe() ? x.t : (x.te || x.t)), SECT[x.s] ? h('span', {class: 'sch-kind-tag'}, SECT[x.s]) : null),
                   h('p', {class: 'bn-cat'}, [isHe() ? x.c : (x.ce || x.c), isHe() ? x.a : (x.ae || x.a)].filter(Boolean).join(' · ')),
+                  x.pw ? xChips([x.pw], 1) : null, // the preferred-work sector this plant belongs to
                   addTask(tr('Employer to check: ', 'מעסיק לבדוק: ') + x.t, [x.c, x.a].filter(Boolean).join(' · ')))),
                   shown.length > 40 ? note(tr('Showing 40 of ' + shown.length + ' — search a city or a name.', 'מוצגים 40 מתוך ' + shown.length + ' — אפשר לחפש עיר או שם.')) : null);
               };
@@ -738,21 +804,21 @@
           const valOf = o => { const k = latestKey(o); return k && o[k] && o[k].value != null ? o[k].value : null; };
           const rentRow = r => {
             const tot = valOf(r.totalAvg), rooms = r.byRooms || {}, labels = r.roomGroups || {};
-            return h('div', {class: 'plus-card v6-card' + (mine(r) ? ' v6-fit' : '')},
+            return h('div', {class: 'plus-card v6-card' + (mine(r) ? ' v6-fit' : ''), 'data-xid': r.id},
               h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, L(r.areaName) || L(r.title)), mine(r) ? h('span', {class: 'bn-badge bn-badge-fit'}, tr('Your city', 'העיר שלך')) : null),
               tot != null ? h('p', {class: 'v6-value'}, h('b', {}, num(Math.round(tot)) + ' ₪'), ' ', tr('a month on average, all apartments', 'לחודש בממוצע, כל הדירות'), r.period && r.period.label ? h('small', {class: 'plus-muted'}, ' · ' + L(r.period.label)) : null) : null,
               Object.keys(rooms).length ? h('dl', {class: 'plus-glossary v6-dl'}, ...Object.keys(rooms).flatMap(k => { const v = valOf(rooms[k]); return [h('dt', {}, L(labels[k]) || k), h('dd', {}, v != null ? num(Math.round(v)) + ' ₪' : h('span', {class: 'v6-check'}, tr('no figure', 'אין נתון')))]; })) : null,
-              checkLine(r), srcLine(r.sources, r.verified));
+              checkLine(r), relChips(r), srcLine(r.sources, r.verified));
           };
-          const fareCard = r => h('div', {class: 'plus-card v6-card'}, h('strong', {class: 'bn-title'}, L(r.title)), r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null,
+          const fareCard = r => h('div', {class: 'plus-card v6-card', 'data-xid': r.id}, h('strong', {class: 'bn-title'}, L(r.title)), r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null,
             h('dl', {class: 'plus-glossary v6-dl'}, ...arr(r.fareZones).flatMap(z => [h('dt', {}, L(z.name) + (z.km ? ' · ' + [z.km.min, z.km.max].filter(x => x != null).join('–') + tr(' km', ' ק"מ') : '')),
               h('dd', {}, [z.singleBus != null ? tr('ride ', 'נסיעה ') + num(z.singleBus) + ' ₪' : '', z.dailyBus != null ? tr('day ', 'יומי ') + num(z.dailyBus) + ' ₪' : '', z.monthlyBus != null ? tr('month ', 'חודשי ') + num(z.monthlyBus) + ' ₪' : ''].filter(Boolean).join(' · '))])),
-            checkLine(r), srcLine(r.sources, r.verified));
+            checkLine(r), relChips(r), srcLine(r.sources, r.verified));
           body.replaceChildren(
             h('p', {class: 'plus-pill'}, tr('Average free-market rent from the CBS. An average, not the price of a specific apartment.', 'שכר דירה ממוצע בשוק החופשי לפי הלמ"ס. ממוצע — לא מחיר של דירה מסוימת.')),
             ...sorted.slice(0, 8).map(rentRow),
             sorted.length > 8 ? h('details', {class: 'plus-card'}, h('summary', {}, tr('More areas', 'עוד אזורים') + ' · ' + (sorted.length - 8)), ...sorted.slice(8).map(rentRow)) : null,
-            ...other.map(r => arr(r.fareZones).length ? fareCard(r) : h('div', {class: 'plus-card v6-card'}, h('strong', {class: 'bn-title'}, L(r.title)), r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null, checkLine(r), srcLine(r.sources, r.verified))),
+            ...other.map(r => arr(r.fareZones).length ? fareCard(r) : h('div', {class: 'plus-card v6-card', 'data-xid': r.id}, h('strong', {class: 'bn-title'}, L(r.title)), r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null, checkLine(r), relChips(r), srcLine(r.sources, r.verified))),
             h('div', {class: 'plus-row'}, btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('budgetplan'), 'plus-link'), btn(tr('First apartment', 'דירה ראשונה'), () => showPage('apartment'), 'plus-link')));
         }).catch(() => body.replaceChildren(failed(go)));
       };
@@ -779,7 +845,7 @@
           const items = calendarItems(D).map(x => Object.assign(x, rate(x.r)));
           const live = items.filter(x => !x.past && x.st !== 'no' && x.st !== 'other').sort((a, b) => ((a.d ? a.d.getTime() : 9e15) - (b.d ? b.d.getTime() : 9e15)));
           const rest = items.filter(x => x.past || x.st === 'no' || x.st === 'other');
-          const card = x => h('article', {class: 'plus-card v6-card v6-' + x.st},
+          const card = x => h('article', {class: 'plus-card v6-card v6-' + x.st, 'data-xid': x.r.id},
             h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, L(x.r.title)), badge(x.st)),
             h('p', {class: 'v6-value'}, h('b', {}, x.d ? fmtDate(x.d) : tr('Date not published', 'מועד לא פורסם')), x.rel ? h('small', {class: 'plus-muted'}, ' · ' + tr('by your discharge date', 'לפי תאריך השחרור שלך')) : null,
               x.r.opens ? h('small', {class: 'plus-muted'}, tr(' · opens ', ' · נפתח ') + fmtDate(x.r.opens)) : null),

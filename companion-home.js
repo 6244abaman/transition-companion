@@ -173,7 +173,7 @@
       return (input.checked ? '[x] ' : '[ ] ') + pair[0] + ' / ' + pair[1];
     });
     const report = [
-      'Momentum Companion, voluntary usability feedback', new Date().toISOString().slice(0,10),
+      'Momentum Companion, voluntary usability feedback', localYMD(),
       'Tasks completed (self-reported):', ...rows,
       '', 'Where I got stuck:', $('hubStuck').value.trim(),
       '', 'Most useful:', $('hubValue').value.trim(),
@@ -195,3 +195,6 @@
   window.CompanionHome = {show:showHome, continueChat:openChat};
   refresh();
 })();
+
+/* local calendar date (YYYY-MM-DD). toISOString() gives the UTC date, which in Israel is still "yesterday" between midnight and 2–3 am (scan, 2 Dec 2026) */
+function localYMD(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

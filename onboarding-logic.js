@@ -146,7 +146,7 @@
   function completionTarget() { return 'home'; }
 
   // ---- small date helpers ----
-  function todayISO() { try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; } }
+  function todayISO() { try { return localYMD(); } catch (e) { return ''; } }
   function monthFloor(s) { return (s || '').slice(0, 7); }
   function after(a, b) { return norm(a) > norm(b); }
   function before(a, b) { return norm(a) < norm(b); }
@@ -161,3 +161,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root) root.TCOnboardingLogic = API;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
+
+/* local calendar date (YYYY-MM-DD). toISOString() gives the UTC date, which in Israel is still "yesterday" between midnight and 2–3 am (scan, 2 Dec 2026) */
+function localYMD(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

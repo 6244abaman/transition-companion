@@ -151,8 +151,10 @@ function build() {
   /* ---- large catalogs: fetched only when their page opens ---- */
   const catalog = (files) => {
     const docs = files.map(f => read(path.join(V6, 'new', f)));
-    return {catalog: docs[0].catalog, generated: docs[0].generated, schema: docs[0].schema, summary: docs[0].summary,
-      records: [].concat(...docs.map(d => d.records))};
+    // a related id that names a category ("housing", "transport") rather than a record leads nowhere in the app: dropped (2 Dec 2026)
+    const CATEGORY_WORDS = new Set(['money', 'tax', 'housing', 'transport', 'health', 'study', 'scholarship', 'course', 'work', 'local', 'support', 'consumer']);
+    const recs = [].concat(...docs.map(d => d.records)).map(r => Array.isArray(r.relatedIds) && r.relatedIds.some(x => CATEGORY_WORDS.has(x)) ? Object.assign({}, r, {relatedIds: r.relatedIds.filter(x => !CATEGORY_WORDS.has(x))}) : r);
+    return {catalog: docs[0].catalog, generated: docs[0].generated, schema: docs[0].schema, summary: docs[0].summary, records: recs};
   };
   const parts = (base, n) => Array.from({length: n}, (_, i) => base + '.part' + (i + 1) + '.json');
   const SMALL = {

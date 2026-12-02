@@ -759,7 +759,7 @@ window.MomentumOnboarding = function (ctx) {
   function refreshCardGrp(grp, options, sel, single) { Array.prototype.forEach.call(grp.children, function (b, i) { var on = sel.indexOf(options[i][0]) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); }
   function bigCard(label, on, onclick, radio) { return h('button', { type: 'button', class: 'ob-card' + (on ? ' on' : ''), role: radio ? 'radio' : 'checkbox', 'aria-checked': String(on), 'aria-pressed': String(on), onclick: onclick }, h('span', { class: 'ob-check' + (radio ? '' : ' ob-check-sq'), 'aria-hidden': 'true' }, lc('check')), h('span', { class: 'ob-card-t' }, label)); }
   function chip(label, on, onclick) { return h('button', { type: 'button', class: 'ob-chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: onclick }, h('span', { class: 'ob-chip-mark', 'aria-hidden': 'true' }, lc('plus', 'ob-i-off'), lc('check', 'ob-i-on')), h('span', { class: 'ob-chip-t' }, label)); }
-  function dateField(label, value, onchange) { var i = h('input', { type: value && value.length === 7 ? 'month' : 'date', class: 'ob-input ob-date', dir: 'ltr', lang: isHe() ? 'he-IL' : 'en-GB', min: '1980-01-01', max: (function () { var d = new Date(); d.setFullYear(d.getFullYear() + 4); return d.toISOString().slice(0, 10); })(), value: value || '' }); i.addEventListener('change', function () { onchange(i.value); }); return h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, label), i); }
+  function dateField(label, value, onchange) { var i = h('input', { type: value && value.length === 7 ? 'month' : 'date', class: 'ob-input ob-date', dir: 'ltr', lang: isHe() ? 'he-IL' : 'en-GB', min: '1980-01-01', max: (function () { var d = new Date(); d.setFullYear(d.getFullYear() + 4); return localYMD(d); })(), value: value || '' }); i.addEventListener('change', function () { onchange(i.value); }); return h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, label), i); }
   function monthInput(value, onchange) { var i = h('input', { type: 'month', class: 'ob-input ob-date', dir: 'ltr', value: value || '' }); i.addEventListener('change', function () { onchange(i.value); }); return i; }
 
   function showErr(bodyEl) {
@@ -1087,7 +1087,7 @@ window.MomentumOnboarding = function (ctx) {
   }
 
   // ---------- utils ----------
-  function todayISO() { try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; } }
+  function todayISO() { try { return localYMD(); } catch (e) { return ''; } }
   function fmt(n) { try { return Number(n).toLocaleString('he-IL'); } catch (e) { return String(n); } }
   function bidiNums(s) { return s; }
 
@@ -1097,3 +1097,6 @@ window.MomentumOnboarding = function (ctx) {
     heads: { onboarding: { icon: 'compass', title: ['Getting started', 'הרשמה'] }, predischarge: { icon: 'calendar', title: ['Before discharge', 'לפני השחרור'] } }
   };
 };
+
+/* local calendar date (YYYY-MM-DD). toISOString() gives the UTC date, which in Israel is still "yesterday" between midnight and 2–3 am (scan, 2 Dec 2026) */
+function localYMD(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
