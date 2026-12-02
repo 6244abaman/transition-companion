@@ -2270,6 +2270,63 @@
       setTimeout(function chk() { if (!inner.__mpHoldOn) return; const kids = [...inner.children].reduce((s, k) => s + k.offsetHeight, 0); if (kids >= (parseFloat(inner.style.minHeight) || 0)) done(); else setTimeout(chk, 1500); }, 800);
     } catch (_) {}
   };
+
+  /* Hebrew address on screen follows the person's choice. Much of the content is written in the
+     masculine ("אם אתה לומד") or with slash forms ("לוחם/ת"). When the person chose feminine, the
+     text on screen is adapted ("אם את לומדת", "לוחמת"); masculine drops the slash forms ("לוחם");
+     "doesn't matter" leaves everything as written. What people type (fields) and the chat are not
+     touched — the AI gets its own instruction. Idempotent: adapted text is never adapted again. */
+  const GENDER_VERB_F = {'מחפש': 'מחפשת', 'לומד': 'לומדת', 'חושב': 'חושבת', 'גר': 'גרה', 'שוקל': 'שוקלת', 'עובד': 'עובדת', 'צריך': 'צריכה', 'יודע': 'יודעת', 'מתכנן': 'מתכננת', 'זכאי': 'זכאית', 'משוחרר': 'משוחררת', 'מוכן': 'מוכנה', 'בטוח': 'בטוחה', 'יכול': 'יכולה', 'מעוניין': 'מעוניינת', 'רשום': 'רשומה', 'מגיש': 'מגישה', 'מתחיל': 'מתחילה', 'נמצא': 'נמצאת', 'הולך': 'הולכת', 'מרגיש': 'מרגישה', 'עייף': 'עייפה', 'בודד': 'בודדה', 'מוכר': 'מוכרת', 'משרת': 'משרתת', 'מכיר': 'מכירה', 'שומע': 'שומעת', 'רואה': 'רואה', 'רוצה': 'רוצה', 'נוטה': 'נוטה', 'גאה': 'גאה', 'מסוגל': 'מסוגלת', 'לבד': 'לבד', 'חייל': 'חיילת', 'לוחם': 'לוחמת', 'סטודנט': 'סטודנטית', 'עצמאי': 'עצמאית', 'שכיר': 'שכירה', 'נשוי': 'נשואה', 'חוסך': 'חוסכת', 'בודק': 'בודקת', 'מתלבט': 'מתלבטת'};
+  const GENDER_FUT_F = {'תוכל': 'תוכלי', 'תרצה': 'תרצי', 'תקבל': 'תקבלי', 'תצטרך': 'תצטרכי', 'תלמד': 'תלמדי', 'תעבוד': 'תעבדי', 'תתכונן': 'תתכונני', 'תבחר': 'תבחרי', 'תמצא': 'תמצאי', 'תגיש': 'תגישי', 'תבדוק': 'תבדקי', 'תחסוך': 'תחסכי', 'תתחיל': 'תתחילי', 'תממן': 'תממני', 'תשמור': 'תשמרי', 'תספר': 'תספרי', 'תחשוב': 'תחשבי', 'תגיע': 'תגיעי'};
+  const GENDER_PHRASE_F = [['אם זה אתה', 'אם זו את'], ['זה אתה', 'זו את'], ['היית מוכר', 'היית מוכרת'], ['כחייל בודד', 'כחיילת בודדה'], ['הייתי חייל בודד', 'הייתי חיילת בודדה'], ['לא יודע', 'לא יודעת'], ['לא בטוח', 'לא בטוחה'], ['לא מתכנן', 'לא מתכננת'], ['די בטוח', 'די בטוחה'], ['ממש בטוח', 'ממש בטוחה'], ['עוד בודק', 'עוד בודקת'], ['פשוט עייף', 'פשוט עייפה'], ['כבר עובד', 'כבר עובדת'], ['מוכן לגור', 'מוכנה לגור']];
+  const FINAL_TO_MID = {'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ'};
+  const HEB = '֐-׿';
+  const reSlash = new RegExp('([' + HEB + '"׳״\']+)/(ת|ה|ית|י|ות)(?![' + HEB + '])', 'g');
+  const rePair = new RegExp('(^|[^' + HEB + '])(ו|ש|כש|וש)?(אתה|אני) ([' + HEB + ']+)', 'g');
+  const reFut = new RegExp('(^|[^' + HEB + '])(ו|ש|כש|ה)?(' + Object.keys(GENDER_FUT_F).join('|') + ')(?![' + HEB + '])', 'g');
+  function genderText(t, g) {
+    if (!t || !/[֐-׿]/.test(t)) return t;
+    let s = t;
+    // slash forms: "לוחם/ת" → לוחמת (f) / לוחם (m); "את/ה" → את / אתה
+    s = s.replace(/את\/ה(?![֐-׿])/g, g === 'f' ? 'את' : 'אתה');
+    s = s.replace(reSlash, (m, w, suf) => {
+      if (g === 'm') return w;
+      const base = FINAL_TO_MID[w.slice(-1)] ? w.slice(0, -1) + FINAL_TO_MID[w.slice(-1)] : w;
+      return suf === 'ות' ? base + 'ת' : base + suf;
+    });
+    if (g !== 'f') return s;
+    GENDER_PHRASE_F.forEach(([a, b]) => { if (s.indexOf(a) >= 0) s = s.replace(new RegExp('(^|[^' + HEB + '])' + a + '(?![' + HEB + '])', 'g'), (m, p) => p + b); });
+    s = s.replace(rePair, (m, p, pre, pron, w) => p + (pre || '') + (pron === 'אתה' ? 'את' : 'אני') + ' ' + (GENDER_VERB_F[w] || w));
+    s = s.replace(reFut, (m, p, pre, w) => p + (pre || '') + GENDER_FUT_F[w]);
+    return s;
+  }
+  const genderNow = () => { try { const a = window.TCProfile && window.TCProfile.get().me.address; if (a === 'f' || a === 'm') return a; if (a === 'n') return 'n'; } catch (_) {} return P.gender === 'f' || P.gender === 'm' ? P.gender : 'n'; };
+  const GENDER_SKIP = 'input, textarea, [contenteditable], script, style, #chat, #composer, .cv-paper, .cv-preview, [data-no-gender]';
+  function genderizeTree(root) {
+    const g = genderNow(); if (g === 'n' || !root) return;
+    const walk = node => {
+      if (node.nodeType === 3) { const v = node.nodeValue, nv = genderText(v, g); if (nv !== v) node.nodeValue = nv; return; }
+      if (node.nodeType !== 1 || (node.matches && node.matches(GENDER_SKIP))) return;
+      ['placeholder', 'aria-label', 'title'].forEach(at => { const v = node.getAttribute && node.getAttribute(at); if (v) { const nv = genderText(v, g); if (nv !== v) node.setAttribute(at, nv); } });
+      for (let k = node.firstChild; k; k = k.nextSibling) walk(k);
+    };
+    walk(root);
+  }
+  window.MomentumGenderText = genderText;
+  (function watchGender() {
+    let queued = new Set(), timer = 0;
+    const flush = () => { timer = 0; const list = [...queued]; queued.clear(); list.forEach(n => { if (n.isConnected) genderizeTree(n); }); };
+    const mo = new MutationObserver(muts => {
+      if (genderNow() === 'n') return;
+      muts.forEach(m => {
+        if (m.type === 'characterData') { const el = m.target.parentElement; if (el && !el.closest(GENDER_SKIP)) queued.add(m.target); }
+        else m.addedNodes.forEach(n => { const el = n.nodeType === 1 ? n : n.parentElement; if (el && !el.closest(GENDER_SKIP)) queued.add(n); });
+      });
+      if (queued.size && !timer) timer = requestAnimationFrame(flush);
+    });
+    const start = () => ['plusPage', 'companionHomeHub'].forEach(id => { const el = document.getElementById(id); if (el) { mo.observe(el, {childList: true, subtree: true, characterData: true}); genderizeTree(el); } });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
   /* Tap safety net against "the screen jumps when I tap". Many screens rebuild themselves on a tap
      (a chip, a checkbox, an answer). After the tap, if the same control — or its rebuilt twin on the
      same screen (same question/heading) — moved, scroll back so it stays under the finger. Real screen
