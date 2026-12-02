@@ -590,3 +590,16 @@ html[data-theme="dark"] .ob-goal-list li { background: rgba(255,255,255,.04); bo
 .ob-skipnote p { margin: 0; line-height: 1.55; }
 .ob-skipnote .plus-btn { justify-self: start; min-height: 44px; }
 html[data-theme="dark"] .ob-skipnote { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.1); }
+
+/* "What's here" screen, design pass (2 Dec 2026): type and spacing instead of boxes — no pill label, no cards,
+   no icons, a flat button with a short label; the sentence that explained it sits above it as plain text */
+.ob-about .ob-eyebrow { padding: 0; border: 0; border-radius: 0; background: none; color: var(--ob-muted); font-size: .86rem; font-weight: 600; margin: 0 0 -10px; }
+.ob-about .ob-title { font-size: 1.85rem; line-height: 1.2; letter-spacing: -.015em; max-width: 15ch; }
+.ob-about-rows { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--ob-hair); }
+.ob-about-rows li { display: grid; gap: 3px; padding: 15px 0 16px; border-bottom: 1px solid var(--ob-hair); }
+.ob-about-rows b { font-size: 1.04rem; font-weight: 700; color: var(--ob-text); }
+.ob-about-rows span { font-size: .93rem; line-height: 1.5; color: var(--ob-muted); }
+.ob-about-note { margin: 2px 0 0; font-size: .86rem; line-height: 1.5; color: var(--ob-muted); }
+.ob-about-go { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; position: static; margin: auto 0 0; padding: 6px 0 22px; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ob-about-lead { margin: 0; font-size: .92rem; line-height: 1.45; color: var(--ob-text-2, var(--ob-muted)); text-align: center; }
+.ob-root .ob-about-go .plus-btn.ob-primary { flex: none; background-image: none !important; box-shadow: none !important; font-size: 1.06rem; letter-spacing: .01em; }

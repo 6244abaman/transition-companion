@@ -890,17 +890,19 @@ window.MomentumOnboarding = function (ctx) {
       ['graduation-cap', 'Studies and work', 'Professions, courses, degrees and employers that fit you'],
       ['users', 'Who to contact', 'People and places that can help, near you']
     ];
-    var list = h('ul', { class: 'ob-goal-list ob-about-list' });
-    rows.forEach(function (r) { list.append(h('li', {}, lc(r[0]), h('span', {}, h('b', {}, r[1]), h('small', { class: 'ob-about-sub' }, r[2])))); });
+    // plain rows, no cards and no icons: a heading and one line each, divided by a hairline (design pass, 2 Dec 2026)
+    var list = h('ul', { class: 'ob-about-rows' });
+    rows.forEach(function (r) { list.append(h('li', {}, h('b', {}, r[1]), h('span', {}, r[2]))); });
     var go = function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'about_next'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); };
     return h('div', { class: 'ob-screen ob-goals ob-about' },
       h('div', { class: 'ob-body' },
         h('p', { class: 'ob-eyebrow' }, he ? 'מה יש לך כאן' : "What's here for you"),
         h('h1', { class: 'ob-title', tabindex: '-1' }, he ? 'מקום אחד לכל מה שאחרי השחרור' : 'One place for everything after discharge'),
         list,
-        h('p', { class: 'ob-why' }, lc('info'), h('span', {}, he ? 'הכול נשמר רק אצלך בטלפון, ואפשר לדלג על כל שאלה.' : 'Everything stays on your phone, and you can skip any question.'))),
-      h('div', { class: 'ob-bar ob-goals-actions' },
-        btn(he ? 'נתחיל בשאלון קצר, כדי שנתאים לך אישית את עולם השחרור' : "Let's start a short questionnaire, so we can tailor life after discharge to you", go, 'plus-btn primary ob-primary')));
+        h('p', { class: 'ob-about-note' }, he ? 'הכול נשמר רק אצלך בטלפון, ואפשר לדלג על כל שאלה.' : 'Everything stays on your phone, and you can skip any question.')),
+      h('div', { class: 'ob-bar ob-goals-actions ob-about-go' },
+        h('p', { class: 'ob-about-lead' }, he ? 'שאלון קצר, כדי שנתאים לך אישית את עולם השחרור.' : 'A short questionnaire, so we can tailor life after discharge to you.'),
+        btn(he ? 'מתחילים' : 'Start', go, 'plus-btn primary ob-primary')));
   }
   function goalsScreen() {
     var p = profile(), he = isHe(), a = p.me.address || 'n';
