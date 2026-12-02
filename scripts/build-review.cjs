@@ -5,7 +5,7 @@ const PUBLIC_FILES = [
   'index.html', 'indexH.html', 'my-journey.html', 'skills-business.html',
   'onboarding.css', 'onboarding.js', 'chat-history.js', 'companion-home.js', 'companion-home.css',
   'companion-plus.js', 'usage-stats.js', 'tools-plus.js', 'benefits-registry.js', 'vault-crypto.js', 'vault-client.js', 'vault-ui.js', 'safe-dom.js', 'illustrations.js', 'pdf-maker.js', 'cv-builder.js', 'interview-sim.js', 'profile-analyzer.js', 'mil-translate.js', 'mil-data.js', 'mil-ui.js', 'mil-ui.css', 'profile-store.js', 'localities.he.js', 'onboarding-copy.he.js', 'onboarding-logic.js', 'pre-discharge.js', 'onboarding-ui.js', 'onboarding-signup.css', 'path-store.js', 'path-copy.he.js', 'path-logic.js', 'path-ui.js', 'path.css', 'momentum-sans-regular.ttf', 'momentum-sans-bold.ttf', 'momentum-sans-OFL.txt', 'companion-plus.css', 'knowledge-base.js', 'knowledge-base-data.js', 'knowledge-base-full.json', 'journey-plus.js', 'journey-plus.css',
-  'momentum-theme.css', 'benefits-updates.js', 'benefits-updates.css', 'benefits-updates.json',
+  'momentum-theme.css', 'momentum-ui.css', 'benefits-updates.js', 'benefits-updates.css', 'benefits-updates.json',
   'ai-consent.js', 'response-schema.js', 'skills-source.js', 'companion-safety.js',
   'journey-store.js', 'journey-backup.js', 'journey-reminders.js', 'journey-rights.js',
   'journey-sync.js', 'journey-tools-ui.js', 'life-skills-ui.js', 'my-journey.js',

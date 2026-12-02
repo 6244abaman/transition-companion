@@ -955,13 +955,12 @@ b, strong { font-weight: 600; }
 .ob-body { animation-duration: .24s; }
 .ob-money { animation-duration: .26s; }
 .ob-intro .ob-title { animation-duration: .5s; animation-delay: .24s; }
-.ob-intro .ob-lead  { animation-duration: .5s; animation-delay: .32s; }
+.ob-intro .ob-lead-wrap { animation-duration: .5s; animation-delay: .32s; }
 .ob-intro .ob-small { animation-duration: .5s; animation-delay: .38s; }
 .ob-intro .ob-cta   { animation-duration: .5s; animation-delay: .44s; }
 .ob-intro .ob-cta .ob-primary, html[data-theme="dark"] .ob-intro .ob-cta .ob-primary { animation: none; }  /* one entrance per container */
 .ob-sun { animation-duration: .8s; }
 .ob-sun-glow { animation-delay: .4s; }
-.ob-progress i { animation: none; background: var(--plus-accent, #175c4f); transition: transform 300ms var(--ease-out); }
 
 /* the "stop here?" window and any app dialog: fade + a slight scale from 0.96, centred (modals stay centred) */
 .ob-overlay { transition: opacity 200ms var(--ease-out); }

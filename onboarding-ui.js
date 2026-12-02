@@ -23,6 +23,29 @@ window.MomentumOnboarding = function (ctx) {
   function goHome() { try { if (window.MomentumPlus && window.MomentumPlus.goHome) return window.MomentumPlus.goHome(); } catch (e) {} var b = document.querySelector('[data-nav="home"]'); if (b) b.click(); }
   function refreshHome() { try { if (window.MomentumPlus && window.MomentumPlus.renderHome) window.MomentumPlus.renderHome(); } catch (e) {} }
   function reduceMotion() { try { return document.documentElement.getAttribute('data-motion') === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  // Icons: Lucide (https://lucide.dev, ISC licence) — the shapes copied from lucide/icons, drawn inline (no package needed offline)
+  var LC = {
+    'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+    'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+    'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    'check': '<path d="M20 6 9 17l-5-5"/>',
+    'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+    'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    'wallet': '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+    'graduation-cap': '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    'route': '<path d="M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/>',
+    'map-pin': '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    'list': '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+    'sparkles': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>'
+  };
+  function lc(name, cls) {
+    var s = document.createElement('span');
+    s.className = 'ob-ic' + (cls ? ' ' + cls : ''); s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">' + (LC[name] || '') + '</svg>';
+    return s;
+  }
   function gword(addr) { return addr; } // me.address drives m/f/n elsewhere; labels here are neutral (§5.0)
 
   // ---------- state ----------
@@ -116,13 +139,21 @@ window.MomentumOnboarding = function (ctx) {
 
   function introScreen() {
     var c = Copy.intro;
+    var startBtn = btn(c.start, function () { Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); }, 'plus-btn primary ob-primary');
+    startBtn.append(lc('arrow-left', 'ob-ic-go'));
+    var pointIcons = ['wallet', 'graduation-cap', 'route'];
     return h('div', { class: 'ob-screen ob-intro' },
+      h('div', { class: 'ob-intro-bg', 'aria-hidden': 'true' }),
       heroMark(),
       h('h1', { class: 'ob-title', tabindex: '-1' }, c.title),
-      h('p', { class: 'ob-lead' }, c.line),
-      h('p', { class: 'ob-small' }, c.small),
+      c.points && c.points.length
+        ? h('div', { class: 'ob-lead-wrap' },
+            h('p', { class: 'ob-lead' }, c.lead || c.line),
+            h('ul', { class: 'ob-points' }, c.points.map(function (t, i) { return h('li', {}, h('span', { class: 'ob-point-ic' }, lc(pointIcons[i] || 'check')), h('span', {}, t)); })))
+        : h('p', { class: 'ob-lead' }, c.line),
+      h('p', { class: 'ob-small ob-privacy' }, lc('lock'), h('span', {}, c.small)),
       h('div', { class: 'ob-cta' },
-        btn(c.start, function () { Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); }, 'plus-btn primary ob-primary'),
+        startBtn,
         btn(c.later, function () { Prof.patch({ 'onboarding.status': 'later' }); try { ctx.P.onboarded = true; ctx.store(); } catch (e) {} goHome(); }, 'plus-btn ob-secondary')),
       // switched phones? bring everything back instead of filling it in again
       window.TCVault ? h('p', { class: 'ob-small ob-restore' }, btn('כבר השתמשת באפליקציה בטלפון אחר? שחזור מגיבוי ‹', function () { try { if (ctx.showPage) ctx.showPage('restore'); } catch (e) {} }, 'plus-link')) : null);
@@ -135,20 +166,24 @@ window.MomentumOnboarding = function (ctx) {
     var ct = Logic.counterText(p, id);
     try { document.title = 'שאלה ' + ct.n + ' מתוך ' + ct.m + ': ' + q.short + ' · מומנטום'; } catch (e) {}
 
-    var frac = ct.m ? Math.max(0.06, Math.min(1, ct.n / ct.m)) : 0;
     var bar = h('div', { class: 'ob-bar' },
-      h('button', { type: 'button', class: 'ob-nav ob-back', 'aria-label': Copy.buttons.back, onclick: back }, icon('back')),
-      h('span', { class: 'ob-count', 'aria-live': 'polite' }, 'שאלה ' + ct.n + ' מתוך ' + ct.m),
-      h('button', { type: 'button', class: 'ob-nav ob-skip', onclick: skip }, Copy.buttons.skip),
-      h('button', { type: 'button', class: 'ob-x', 'aria-label': Copy.buttons.stop, onclick: stop }, '✕'),
-      h('div', { class: 'ob-progress', 'aria-hidden': 'true' }, obBar(frac)));
+      h('button', { type: 'button', class: 'ob-nav ob-back ob-iconbtn', 'aria-label': Copy.buttons.back, onclick: back }, lc('chevron-right')),
+      h('div', { class: 'ob-meter' },
+        h('span', { class: 'ob-count', 'aria-live': 'polite' }, h('b', {}, String(ct.n)), ' מתוך ' + ct.m),
+        stepsBar(ct.n, ct.m)),
+      h('button', { type: 'button', class: 'ob-x ob-iconbtn', 'aria-label': Copy.buttons.stop, onclick: stop }, lc('x')));
 
     var body = h('div', { class: 'ob-body' });
+    // the money estimate lives just above "next", where the eye already is — it never pushes the answers around
+    moneySlot = h('div', { class: 'ob-money-slot' });
     buildQuestion(q, body);
 
     var isLast = !!q.last;
     var nextBtn = btn(isLast ? Copy.buttons.finish : Copy.buttons.next, function () { next(id); }, 'plus-btn primary ob-primary');
-    var foot = h('div', { class: 'ob-foot' }, nextBtn);
+    nextBtn.append(lc(isLast ? 'check' : 'arrow-left', 'ob-ic-go'));
+    var foot = h('div', { class: 'ob-foot' }, moneySlot,
+      h('div', { class: 'ob-foot-row' }, nextBtn,
+        h('button', { type: 'button', class: 'ob-nav ob-skip', onclick: skip }, Copy.buttons.skip)));
 
     return h('div', { class: 'ob-screen' }, bar, body, foot);
   }
@@ -185,9 +220,10 @@ window.MomentumOnboarding = function (ctx) {
 
   // ---------- build each question kind ----------
   function buildQuestion(q, body) {
+    if (q.short) body.append(h('p', { class: 'ob-eyebrow' }, q.short));
     body.append(h('h1', { class: 'ob-title', tabindex: '-1' }, title(q)));
     // why we ask — every question says it in one plain sentence
-    if (q.why) body.append(h('p', { class: 'ob-why' }, q.why));
+    if (q.why) body.append(h('p', { class: 'ob-why' }, lc('info'), h('span', {}, q.why)));
     if (q.sub) body.append(h('p', { class: 'ob-sub' }, q.sub));
     var k = q.kind;
     if (k === 'name') return buildName(q, body);
@@ -222,8 +258,10 @@ window.MomentumOnboarding = function (ctx) {
   }
   function singleValue(q) { return q.id === 'q3' ? 'type' : q.id === 'q4' ? 'certificate' : q.id === 'q9' ? 'type' : 'type'; }
 
+  var moneySlot = null;
   function renderMoney(body, q) {
-    var old = body.querySelector('.ob-money');
+    var host = moneySlot || body;
+    var old = host.querySelector('.ob-money');
     var p = profile(); var type = draft.type; if (!type) { if (old) old.remove(); return; }
     var months = p.service.monthsServed;
     if (months == null || !ctx.KB || !ctx.KB.estimate) { if (old) old.remove(); return; }
@@ -232,14 +270,25 @@ window.MomentumOnboarding = function (ctx) {
     var mode = Logic.mode(p) || 'post';
     var card = h('div', { class: 'ob-money', 'aria-live': 'polite' });
     if (e && e.grant != null) {
-      var line = (Copy.money[mode] || Copy.money.post).replace('{X}', fmt(e.grant)).replace('{Y}', fmt(e.deposit));
-      card.append(h('p', { class: 'ob-money-line' }, bidiNums(line)), h('p', { class: 'ob-money-small' }, Copy.money.small));
+      var tmpl = Copy.money[mode] || Copy.money.post;
+      var line = tmpl.replace('{X}', fmt(e.grant)).replace('{Y}', fmt(e.deposit));
+      // "[prefix: ]מענק ≈ {X} ₪ · פיקדון ≈ {Y} ₪" → a heading and two figures; falls back to the plain line
+      var m = /^(?:(.*?):\s*)?([^≈·]+?)\s*≈\s*\{X\}\s*₪\s*·\s*([^≈·]+?)\s*≈\s*\{Y\}\s*₪\s*$/.exec(tmpl);
+      if (m) {
+        card.classList.add('ob-money-rich');
+        var stat = function (label, n) { return h('div', { class: 'ob-stat' }, h('span', { class: 'ob-stat-l' }, label), h('b', { class: 'ob-stat-v' }, h('span', { class: 'ob-approx' }, '≈'), ' ', h('bdi', {}, fmt(n)), ' ₪')); };
+        card.append(
+          m[1] ? h('p', { class: 'ob-money-h' }, m[1]) : null,
+          h('span', { class: 'ob-money-ic' }, lc('wallet')),
+          h('div', { class: 'ob-stats' }, stat(m[2], e.grant), stat(m[3], e.deposit)),
+          h('p', { class: 'ob-money-small' }, Copy.money.small));
+      } else card.append(h('p', { class: 'ob-money-line' }, bidiNums(line)), h('p', { class: 'ob-money-small' }, Copy.money.small));
     } else if (p.service.earlyReason === 'medical') {
       card.append(h('p', { class: 'ob-money-line' }, Copy.money.medical));
     } else {
       card.append(h('p', { class: 'ob-money-line' }, Copy.money.none));
     }
-    if (old && old.parentNode) old.replaceWith(card); else body.append(card);
+    if (old && old.parentNode) { card.classList.add('ob-money-same'); old.replaceWith(card); } else host.append(card);
   }
 
   function buildMulti(q, body) {
@@ -322,8 +371,8 @@ window.MomentumOnboarding = function (ctx) {
       browse.hidden = !browse.hidden; browseBtn.setAttribute('aria-expanded', String(!browse.hidden));
       if (!browse.hidden) { sug.replaceChildren(); input.setAttribute('aria-expanded', 'false'); }
       if (!browse.hidden && !browse.childNodes.length) showLetter(normLoc(input.value).charAt(0) && letters.indexOf(normLoc(input.value).charAt(0)) >= 0 ? normLoc(input.value).charAt(0) : 'א');
-    } }, 'לא בא לך להקליד? בחירה מהרשימה ▾');
-    body.append(h('div', { class: 'ob-field' }, input, sug), browseBtn, browse);
+    } }, lc('list'), h('span', {}, 'לא בא לך להקליד? בחירה מהרשימה'), lc('chevron-down', 'ob-ic-chev'));
+    body.append(h('div', { class: 'ob-field' }, h('div', { class: 'ob-inputwrap' }, lc('map-pin', 'ob-ic-field'), input), sug), browseBtn, browse);
     var elsewhere = chip(q.elsewhereChip, !!draft.livesElsewhere, function () { draft.livesElsewhere = !draft.livesElsewhere; elsewhere.setAttribute('aria-pressed', String(draft.livesElsewhere)); elsewhere.classList.toggle('on', draft.livesElsewhere); });
     body.append(h('div', { class: 'ob-chips' }, elsewhere));
     paintRegion(); body.append(regionBox); paintRegionNeed();
@@ -350,9 +399,9 @@ window.MomentumOnboarding = function (ctx) {
     var wrap = h('div', { class: 'ob-goal-extras' });
     var sel = draft.selected || [];
     if (sel.indexOf('study') >= 0) {
-      var ti = h('input', { type: 'text', class: 'ob-input', maxlength: '40', value: draft.studyField || '', dir: 'auto', placeholder: q.textLabel, 'aria-label': 'מה ללמוד' });
+      var ti = h('input', { type: 'text', class: 'ob-input', maxlength: '40', value: draft.studyField || '', dir: 'auto', placeholder: q.studyPlaceholder || 'מה בא לך ללמוד? (לא חובה)', 'aria-label': 'מה ללמוד' });
       ti.addEventListener('input', function () { draft.studyField = ti.value; });
-      wrap.append(h('div', { class: 'ob-field' }, ti));
+      wrap.append(h('div', { class: 'ob-field' }, h('div', { class: 'ob-inputwrap' }, lc('graduation-cap', 'ob-ic-field'), ti)));
     }
     if (sel.length >= 2) {
       wrap.append(h('div', { class: 'ob-rowlabel' }, q.firstLegend));
@@ -423,10 +472,12 @@ window.MomentumOnboarding = function (ctx) {
 
   // ---------- shared controls ----------
   function radioGroup(legend, options, value, onpick, cls) {
-    var fs = h('fieldset', { class: 'ob-fieldset ' + (cls || '') }, h('legend', { class: 'ob-legend' }, legend));
+    // two or three short choices read best as one segmented control
+    var seg = options.length >= 2 && options.length <= 3 && options.every(function (o) { return String(o[1]).length <= 14; });
+    var fs = h('fieldset', { class: 'ob-fieldset ' + (cls || '') + (seg ? ' ob-seg' : ''), style: seg ? '--ob-n:' + options.length : null }, h('legend', { class: 'ob-legend' }, legend));
     var grp = h('div', { class: 'ob-radios', role: 'radiogroup' });
     options.forEach(function (o) {
-      var b = h('button', { type: 'button', class: 'ob-radio' + (value === o[0] ? ' on' : ''), role: 'radio', 'aria-checked': String(value === o[0]), onclick: function () { value = o[0]; onpick(o[0]); Array.prototype.forEach.call(grp.children, function (x, i) { var on = options[i][0] === o[0]; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); } }, h('span', { class: 'ob-check', 'aria-hidden': 'true' }), h('span', {}, o[1]));
+      var b = h('button', { type: 'button', class: 'ob-radio' + (value === o[0] ? ' on' : ''), role: 'radio', 'aria-checked': String(value === o[0]), onclick: function () { value = o[0]; onpick(o[0]); Array.prototype.forEach.call(grp.children, function (x, i) { var on = options[i][0] === o[0]; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); } }, h('span', { class: 'ob-check', 'aria-hidden': 'true' }, lc('check')), h('span', {}, o[1]));
       grp.append(b);
     });
     fs.append(grp); return fs;
@@ -439,8 +490,8 @@ window.MomentumOnboarding = function (ctx) {
     return grp;
   }
   function refreshCardGrp(grp, options, sel, single) { Array.prototype.forEach.call(grp.children, function (b, i) { var on = sel.indexOf(options[i][0]) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); }
-  function bigCard(label, on, onclick, radio) { return h('button', { type: 'button', class: 'ob-card' + (on ? ' on' : ''), role: radio ? 'radio' : 'checkbox', 'aria-checked': String(on), 'aria-pressed': String(on), onclick: onclick }, h('span', { class: 'ob-check', 'aria-hidden': 'true' }), h('span', { class: 'ob-card-t' }, label)); }
-  function chip(label, on, onclick) { return h('button', { type: 'button', class: 'ob-chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: onclick }, label); }
+  function bigCard(label, on, onclick, radio) { return h('button', { type: 'button', class: 'ob-card' + (on ? ' on' : ''), role: radio ? 'radio' : 'checkbox', 'aria-checked': String(on), 'aria-pressed': String(on), onclick: onclick }, h('span', { class: 'ob-check' + (radio ? '' : ' ob-check-sq'), 'aria-hidden': 'true' }, lc('check')), h('span', { class: 'ob-card-t' }, label)); }
+  function chip(label, on, onclick) { return h('button', { type: 'button', class: 'ob-chip' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: onclick }, h('span', { class: 'ob-chip-mark', 'aria-hidden': 'true' }, lc('plus', 'ob-i-off'), lc('check', 'ob-i-on')), h('span', { class: 'ob-chip-t' }, label)); }
   function dateField(label, value, onchange) { var i = h('input', { type: value && value.length === 7 ? 'month' : 'date', class: 'ob-input ob-date', dir: 'ltr', value: value || '' }); i.addEventListener('change', function () { onchange(i.value); }); return h('label', { class: 'ob-field' }, h('span', { class: 'ob-label' }, label), i); }
   function monthInput(value, onchange) { var i = h('input', { type: 'month', class: 'ob-input ob-date', dir: 'ltr', value: value || '' }); i.addEventListener('change', function () { onchange(i.value); }); return i; }
 
@@ -473,13 +524,10 @@ window.MomentumOnboarding = function (ctx) {
     curId = vis[i + 1]; paint();
   }
   try { window.TCOnboardingLeft = function () { try { return leftCount(); } catch (e) { return null; } }; } catch (e) {}
-  // the progress line grows from where it was on the previous question — it never restarts from zero
-  var lastFrac = null;
-  function obBar(frac) {
-    var bar = h('i', { style: '--ob-p:' + (lastFrac != null ? lastFrac : frac).toFixed(3) });
-    var to = frac; lastFrac = to;
-    requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.setProperty('--ob-p', to.toFixed(3)); }); });
-    return bar;
+  function stepsBar(n, m) {
+    var wrap = h('div', { class: 'ob-steps', 'aria-hidden': 'true', style: '--ob-m:' + (m || 1) });
+    for (var i = 1; i <= (m || 0); i++) wrap.append(h('i', { class: i < n ? 'done' : i === n ? 'now' : '' }));
+    return wrap;
   }
   function closeOverlay(o) {
     var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'reduce'; } catch (e) {}
@@ -500,7 +548,9 @@ window.MomentumOnboarding = function (ctx) {
       goHome(); refreshHome(); return;
     }
     var d = Copy.stop;
-    var box = h('div', { class: 'ob-stop' }, h('p', {}, d.title),
+    var tParts = /^([^?]+\?)\s*(.*)$/.exec(d.title || '');
+    var box = h('div', { class: 'ob-stop', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'obStopT' },
+      tParts ? h('div', { class: 'ob-stop-text' }, h('h2', { id: 'obStopT', class: 'ob-stop-h' }, tParts[1]), h('p', { class: 'ob-stop-d' }, tParts[2])) : h('p', { id: 'obStopT' }, d.title),
       h('div', { class: 'ob-stop-btns' },
         btn(d.continue, function () { Prof.set('onboarding.status', 'in_progress'); overlay.remove(); goHome(); refreshHome(); }, 'plus-btn primary'),
         btn(d.back, function () { closeOverlay(overlay); }, 'plus-btn')));
