@@ -1416,15 +1416,24 @@ function turnNode(m, idx){
     s.appendChild(row); wrap.appendChild(s);
   }
   const isLatestReply = idx == null || idx === S.messages.length - 1 || !S.messages.slice(idx + 1).some(x => x.role === "assistant");
-  if (m.props && m.props.length && isLatestReply){
+  // every suggestion can be kept: as a task with a date, or as a goal — also in older replies (only the latest one sends on tap)
+  if (m.props && m.props.length){
     const p = el("div","props");
     m.props.forEach(pr => {
-      const b = el("button","prop");
-      b.appendChild(el("b",null,pr.title));
-      if (pr.why) b.appendChild(el("small",null,pr.why));
-      b.onclick = () => sendUser(pr.title);
-      p.appendChild(b);
+      if (isLatestReply){
+        const b = el("button","prop");
+        b.appendChild(el("b",null,pr.title));
+        if (pr.why) b.appendChild(el("small",null,pr.why));
+        b.onclick = () => sendUser(pr.title);
+        p.appendChild(b);
+      } else {
+        const card = el("div","prop prop-past");
+        card.appendChild(el("b",null,pr.title));
+        if (pr.why) card.appendChild(el("small",null,pr.why));
+        p.appendChild(card);
+      }
       if(window.MomentumJourney && pr.title){
+        p.appendChild(propTaskControls(pr));
         const saveGoal=el("button","copy",S.lang==="he"?"שמירה כמטרה אפשרית":"Save as possible goal");
         saveGoal.onclick=()=>{
           if(!confirm(S.lang==="he"?"להוסיף את ההצעה למטרות לבדיקה?":"Add this suggestion as a goal to explore?"))return;
@@ -1442,6 +1451,49 @@ function turnNode(m, idx){
     wrap.appendChild(p);
   }
   return wrap;
+}
+// "Add to my tasks" beside a suggestion: a compact date choice (this week / in a month / no date / a date),
+// then one task in My Journey. No prompt(), nothing sent to the AI, and no second copy of the same open task.
+function propTaskControls(pr){
+  const he=S.lang==="he";
+  const g=(()=>{try{const a=window.TCProfile&&window.TCProfile.get().me.address;if(a==="f"||a==="m")return a;}catch(_){}return "n";})();
+  const gw=(m,f,n)=>g==="f"?f:g==="m"?m:n;
+  const title=String(pr.title||"").trim().slice(0,160);
+  const pad=n=>String(n).padStart(2,"0");
+  const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
+  const openSame=()=>{try{return window.MomentumJourney.read().actions.some(a=>(a.status==="todo"||a.status==="doing")&&String(a.title||"").trim().toLowerCase()===title.toLowerCase());}catch(_){return false;}};
+  const box=el("div","prop-task");
+  const btn=el("button","copy prop-task-btn",he?"להוסיף למשימות שלי":"Add to my tasks");btn.type="button";
+  btn.setAttribute("aria-label",(he?"להוסיף למשימות שלי: ":"Add to my tasks: ")+title);btn.setAttribute("aria-expanded","false");
+  const row=el("div","prop-task-row");row.hidden=true;row.setAttribute("role","group");row.setAttribute("aria-label",he?"מתי לעשות את זה?":"When to do it?");
+  const msg=el("p","prop-task-msg");msg.setAttribute("aria-live","polite");
+  const link=()=>{const a=el("a","prop-task-link",he?"לראות במסע שלי":"See it in My Journey");a.href="./my-journey.html?lang="+S.lang+"#actions";return a;};
+  const done=text=>{btn.textContent=text;btn.disabled=true;btn.setAttribute("aria-disabled","true");btn.setAttribute("aria-expanded","false");row.hidden=true;if(!box.querySelector(".prop-task-link"))box.appendChild(link());};
+  if(openSame()){box.appendChild(btn);done(he?"המשימה כבר ברשימה ✓":"Already on your list ✓");return box;}
+  const date=document.createElement("input");date.type="date";date.dir="ltr";date.lang="he-IL";date.min=day(0);date.value=day(7);date.className="prop-task-date";
+  date.setAttribute("aria-label",he?"תאריך יעד":"Due date");
+  let noDate=false;const chips=[];
+  const pick=(btnEl,n)=>{chips.forEach(c=>c.setAttribute("aria-pressed",String(c===btnEl)));if(n==null){noDate=true;date.value="";}else{noDate=false;date.value=day(n);}msg.textContent="";};
+  [["השבוע","This week",7],["בעוד חודש","In a month",30],["בלי תאריך","No date",null]].forEach(([h1,e1,n])=>{const c=el("button","chip prop-task-chip",he?h1:e1);c.type="button";c.setAttribute("aria-pressed",String(n===7));c.onclick=()=>pick(c,n);chips.push(c);row.appendChild(c);});
+  date.addEventListener("input",()=>{noDate=!date.value;chips.forEach(c=>c.setAttribute("aria-pressed","false"));msg.textContent="";});
+  row.appendChild(date);
+  const ok=el("button","copy prop-task-ok",he?gw("הוסף","הוסיפי","אישור"):"Add");ok.type="button";
+  const cancel=el("button","copy prop-task-cancel",he?"ביטול":"Cancel");cancel.type="button";
+  ok.onclick=()=>{
+    const due=noDate?"":String(date.value||"");
+    if(due&&due<day(0)){msg.textContent=he?"אפשר לבחור היום או תאריך בהמשך.":"Pick today or a later date.";date.focus();return;}
+    if(openSame()){done(he?"המשימה כבר ברשימה ✓":"Already on your list ✓");return;}
+    try{
+      window.MomentumJourney.upsert("actions",{title,status:"todo",notes:String(pr.why||"").slice(0,3000),dueDate:due});
+      done(he?"נוסף למשימות שלך ✓":"Added to your tasks ✓");
+      try{if(window.MomentumPlus&&window.MomentumPlus.toast)window.MomentumPlus.toast(he?"נוסף למשימות שלך ✓":"Added to your tasks ✓",{link:{href:"./my-journey.html?lang="+S.lang+"#actions",label:he?"לראות במסע שלי":"See it in My Journey"}});}catch(_){}
+    }catch(e){msg.textContent=(he?"לא ניתן לשמור: ":"Could not save: ")+e.message;}
+  };
+  cancel.onclick=()=>{row.hidden=true;btn.setAttribute("aria-expanded","false");msg.textContent="";btn.focus();};
+  row.appendChild(ok);row.appendChild(cancel);
+  btn.onclick=()=>{row.hidden=!row.hidden;btn.setAttribute("aria-expanded",String(!row.hidden));if(!row.hidden&&chips[0])chips[0].focus();};
+  box.appendChild(btn);box.appendChild(row);box.appendChild(msg);
+  return box;
 }
 function scrollDown(){
   // Wait for the first reply, composer and topic panel to finish laying out.
@@ -1568,7 +1620,7 @@ The latest user request takes priority over earlier topics and unanswered questi
 When a topic is selected, answer that topic directly. Do not repeat the welcome, thank-you paragraph, emotional transition preamble, or restart general intake. Use facts already shared; ask only for missing relevant details. For skills, list confirmed skills with evidence, elicit service type, actual role and rank if missing, then suggest potential skills from service experience and test them with examples. Never treat unit or rank as proof. Lists are appropriate for skills and practical output. Act as a practical assistant, not a therapist.
 
 HOW YOU TALK
-Speak naturally and answer the latest request first. Accept “I’m okay” at face value. Never speculate about hidden feelings or push for disclosure. Ask at most one useful question. Respect skipped background questions. Offer to connect someone seeking mental health support with a qualified professional using the Support control. Use the existing urgent support path for immediate danger. Never diagnose.
+Speak naturally and answer the latest request first. Accept “I’m okay” at face value. Never speculate about hidden feelings or push for disclosure. Ask at most one useful question. Keep a normal reply short: about 4 to 6 sentences, no long preamble. End with one clear next step the person can take now (often an app tool and where to tap). Ask a question only when you truly cannot help without the answer, and even then give the step first: never end a reply with only a question. Respect skipped background questions. Offer to connect someone seeking mental health support with a qualified professional using the Support control. Use the existing urgent support path for immediate danger. Never diagnose.
 PHASES (optional, follow the person's lead)
 1 opening, ask for background only if invited and useful for the immediate request.
 2 foundation, the transition foundation conversation: what their service actually required of them; what it took from them; what it required them to become; how it changed what they can do, what they trust themselves with, what responsibility means to them, and how they see the world. Hold both sides: service is sacrifice AND it built things. Do not resolve that tension prematurely.

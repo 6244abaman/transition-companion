@@ -36,7 +36,7 @@
       },
       reserve: { status: '', daysSinceOct23: '', combat30in2026: '', lastRound: '' },
       now: { status: [], updatedAt: '', employmentService: '', preferredStart: '', preferredFullTime: '', taxForm101: '', studyYear: '' },
-      education: { bagrut: '', psychometric: '', prior: '', psyMonth: '', degreeStatus: '' },
+      education: { bagrut: '', psychometric: '', prior: '', psyMonth: '', degreeStatus: '', bagrutAvg: '', bagrutAvgBand: '', psyScore: '', psyBand: '' },
       home: { locality: '', localityCode: '', region: '', priorityArea: null, registered5of6: '', livesElsewhere: false, actualLocality: '', localitiesFileVersion: '' },
       living: { type: '', leaseOnName: '', sleepSafe: '' },
       groups: { lone: false, oleh: false, tashmash: false, minority: false, ethiopian: false, haredi: false, wounded: false, orphan: false, none: false, undisclosed: false, woundedRecognized: '' },
@@ -68,6 +68,7 @@
     'education.psychometric': ['done', 'planning', 'no'],
     'education.prior': ['none', 'course', 'practical_eng', 'degree_started', 'degree_done'],
     'education.degreeStatus': ['ongoing', 'stopped'],
+    'education.bagrutAvgBand': ['lo', 'mid', 'hi', 'top', 'na'], 'education.psyBand': ['lo', 'mid', 'hi', 'top', 'na'],
     'home.region': ['north', 'haifa', 'center', 'tel_aviv', 'jerusalem', 'south', 'judea_samaria'],
     'home.registered5of6': ['yes', 'no', 'unsure'],
     'living.type': ['parents', 'rent', 'own', 'soldier_home', 'unsettled'],
@@ -90,8 +91,15 @@
   function validValue(path, v) {
     if (ENUM_ARRAY[path]) { if (!Array.isArray(v)) return false; return v.every(function (x) { return ENUM_ARRAY[path].indexOf(x) >= 0; }); }
     if (ENUM[path]) { return v === '' || ENUM[path].indexOf(v) >= 0; }
+    // self-reported grades (Dec 2026): a number in range, or empty — never anything else
+    if (path === 'education.bagrutAvg') return v === '' || (typeof v === 'number' && isFinite(v) && v >= 0 && v <= 130 && Math.abs(Math.round(v * 10) - v * 10) < 1e-9);
+    if (path === 'education.psyScore') return v === '' || (typeof v === 'number' && Number.isInteger(v) && v >= 200 && v <= 800);
     return true; // free text / dates / numbers / booleans validated by callers
   }
+
+  // number → band (self-reported; only for the field quiz and the AI context, never eligibility)
+  function bagrutBand(n) { return n === '' || n == null || !isFinite(n) ? '' : n < 90 ? 'lo' : n < 100 ? 'mid' : n < 110 ? 'hi' : 'top'; }
+  function psyBandOf(n) { return n === '' || n == null || !isFinite(n) ? '' : n < 550 ? 'lo' : n < 620 ? 'mid' : n < 680 ? 'hi' : 'top'; }
 
   // ---- state ----
   var cache = null;
@@ -290,7 +298,7 @@
   function cmp(a, b) { var x = (a || '').slice(0, 7), y = (b || '').slice(0, 7); return x < y ? -1 : x > y ? 1 : 0; }
 
   // ---- public API ----
-  var API = {
+  var API = { bagrutBand: bagrutBand, psyBandOf: psyBandOf,
     get: function () { return clone(ensure()); },
     set: function (path, value) {
       if (!validValue(path, value)) { try { if (root.console) root.console.warn('TCProfile: invalid value for ' + path, value); } catch (e) {} return false; }

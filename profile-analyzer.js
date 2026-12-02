@@ -131,6 +131,8 @@
     if (p.self.learnStyle) L.push('Learns best: ' + label(LEARN, p.self.learnStyle));
     if (p.deep.values.length) L.push('Values: ' + p.deep.values.map(v => label(VALUES, v)).join(', '));
     const a = about(); if (a) L.push('About me (their words): ' + clip(a, 400));
+    const fb = (p.feedback || []).filter(f => f && String(f.text || '').trim()).slice(-3).map(f => '"' + clip(String(f.text).replace(/\s+/g, ' ').trim(), 160) + '" (' + (f.from || 'other') + ')');
+    if (fb.length) L.push('What others said about them (pasted by the soldier as received; not verified facts): ' + fb.join('; '));
     return L.join('\n');
   }
   function noteChat(text) { // a skill the soldier talks about in chat counts as evidence too
@@ -151,7 +153,7 @@
     const {h, btn, tr, he, illu, toast, showPage, aiText, P} = ctx;
     const MP = window.MomentumProfile;
     let part = 0, root = null, mode = 'menu';
-    const PARTS = [['service', 'Your service', 'השירות שלך', 'flag'], ['school', 'High school', 'תיכון', 'book'], ['feedback', 'What others say', 'מה אחרים אומרים', 'users'], ['self', 'How you work', 'איך את/ה עובד/ת', 'compass'], ['deep', 'Deeper (optional)', 'להעמיק (לא חובה)', 'heart']];
+    const PARTS = [['service', 'Your service', 'השירות שלך', 'flag'], ['school', 'High school', 'תיכון', 'book'], ['feedback', 'What others say about me', 'מה אחרים אומרים עליי', 'users'], ['self', 'How you work', 'איך את/ה עובד/ת', 'compass'], ['deep', 'Deeper (optional)', 'להעמיק (לא חובה)', 'heart']];
     const chipSet = (list, selected, onToggle, multi) => h('div', {class: 'pa-chips'}, list.map(([id, en, he_]) => h('button', {type: 'button', class: 'pa-chip' + (selected.includes(id) ? ' on' : ''), 'aria-pressed': String(selected.includes(id)), onclick: () => onToggle(id)}, he() ? he_ : en)));
     const txt = (val, ph, on, rows) => { const el = rows ? h('textarea', {rows: String(rows), placeholder: ph, class: 'pa-in'}) : h('input', {type: 'text', placeholder: ph, class: 'pa-in'}); el.value = val || ''; el.addEventListener('input', () => on(el.value)); return el; };
     const skillChoices = SKILLS.map(s => [s[0], s[1], s[2]]);
@@ -177,13 +179,62 @@
         h('label', {class: 'pa-field'}, h('b', {}, tr('Where did you stand out at school?', 'במה בלטת בבית הספר?')), txt(p.school.stoodOut, tr('A subject, a project, a role in class…', 'מקצוע, פרויקט, תפקיד בכיתה…'), v => { p.school.stoodOut = v; MP.write(p); })),
         h('label', {class: 'pa-field'}, h('b', {}, tr('Activities (youth movement, volunteering, sport…)', 'פעילויות (תנועת נוער, התנדבות, ספורט…)')), txt(p.school.activities, '', v => { p.school.activities = v; MP.write(p); }, 2))];
     }
+    /* "What others say about me" (owner, Dec 2026): short questions to send to someone who knows you
+       (WhatsApp or the phone's share sheet — opened on this device, nothing sent by the app, no phone number kept),
+       then paste the reply and save it as a remark. All optional, all on the device. */
+    const fbGender = () => { try { const a = window.TCProfile && window.TCProfile.get().me.address; if (a === 'f' || a === 'm') return a; } catch (_) {} return P && (P.gender === 'f' || P.gender === 'm') ? P.gender : 'n'; };
+    const gwf = (m, f, n) => { const g = fbGender(); return g === 'f' ? f : g === 'm' ? m : n; };
+    const FROM_CHIPS = () => [['family', 'Parents', 'הורים'], ['commander', 'Commander', gwf('מפקד', 'מפקדת', 'מפקד או מפקדת')], ['friend', 'A friend', gwf('חבר', 'חברה', 'חבר או חברה')],
+      ['teacher', 'Teacher', 'מורה'], ['employer', 'Employer or co-worker', gwf('מעסיק או עמית', 'מעסיקה או עמיתה', 'מעסיק או עמית')], ['other', 'Someone else', 'אחר']];
+    const fbQuestions = () => [
+      tr('In which situations am I at my best?', gwf('באילו מצבים אני במיטבי?', 'באילו מצבים אני במיטבה?', 'באילו מצבים אני הכי במיטבי?')),
+      tr('Which strength of mine do I not notice?', gwf('איזו חוזקה שלי אני לא מבחין בה?', 'איזו חוזקה שלי אני לא מבחינה בה?', 'איזו חוזקה שלי קל לא לשים לב אליה?')),
+      tr('What would you trust me with?', gwf('במה היית סומך עליי?', 'במה היית סומכת עליי?', 'במה אפשר לסמוך עליי?')),
+      tr('What should I not give up on?', 'על מה לא כדאי לי לוותר?')];
+    function fbMessage(to) {
+      let name = ''; try { name = (window.TCProfile && window.TCProfile.get().me.name) || (P && P.name) || ''; } catch (_) {}
+      name = String(name || '').trim().split(/\s+/)[0] || '';
+      const qs = fbQuestions().map((q, i) => (i + 1) + '. ' + q).join('\n');
+      const formal = to === 'commander' || to === 'teacher' || to === 'employer', friendly = to === 'friend' || to === 'other';
+      const open = to === 'family' ? tr('Hi, I am filling in a personal profile after my discharge and would love to hear from you briefly:', gwf('היי, אני ממלא פרופיל אישי אחרי השחרור, ואשמח לשמוע ממך בקצרה:', 'היי, אני ממלאה פרופיל אישי אחרי השחרור, ואשמח לשמוע ממך בקצרה:', 'היי, אשמח לשמוע ממך בקצרה לסיכום קטן אחרי השחרור:'))
+        : formal ? tr('Hello, after my discharge I am putting my strengths into words and would appreciate a few words from you:', gwf('שלום, אחרי השחרור אני מסכם לעצמי את החוזקות שלי, ואשמח לכמה מילים ממך:', 'שלום, אחרי השחרור אני מסכמת לעצמי את החוזקות שלי, ואשמח לכמה מילים ממך:', 'שלום, אחרי השחרור אני אוסף כמה מילים על החוזקות שלי, ואשמח לשמוע ממך:'))
+        : tr('Hi, could you give me two minutes?', 'היי, אשמח לשתי דקות ממך:');
+      const close = to === 'family' ? tr('You can simply reply here. Thanks!', 'אפשר פשוט להשיב כאן. תודה!') : formal ? tr('Thank you very much.', 'תודה רבה.') : tr('Thanks!', 'תודה!');
+      void friendly;
+      return open + '\n' + qs + '\n' + close + (name ? '\n' + name : '');
+    }
+    function fbShare(text) {
+      if (navigator.share) { navigator.share({text}).catch(() => {}); return; }   // cancelled = nothing breaks
+      const w = window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      if (!w) location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
+    }
+    let fbTo = 'family';
     function feedbackForm(p) {
       const list = h('div', {class: 'pa-acts'});
       const paintFb = () => list.replaceChildren(...p.feedback.map((f, i) => h('div', {class: 'pa-act'},
-        h('div', {class: 'pa-act-top'}, chipSet([['friend', 'Friend', 'חבר'], ['family', 'Family', 'משפחה'], ['commander', 'Commander', 'מפקד'], ['other', 'Other', 'אחר']], [f.from], id => { f.from = id; MP.write(p); paintFb(); }), h('button', {type: 'button', class: 'pa-del', 'aria-label': tr('Remove this feedback', 'להסיר את המשוב'), onclick: () => { p.feedback.splice(i, 1); MP.write(p); paintFb(); }}, '✕')),
+        h('div', {class: 'pa-act-top'}, chipSet(FROM_CHIPS(), [f.from], id => { f.from = id; MP.write(p); paintFb(); }), h('button', {type: 'button', class: 'pa-del', 'aria-label': tr('Remove this feedback', 'להסיר את המשוב'), onclick: () => { p.feedback.splice(i, 1); MP.write(p); paintFb(); }}, '✕')),
         txt(f.text, tr('What did they say about you? (their words if you remember)', 'מה הם אמרו עליך? (במילים שלהם, אם זוכרים)'), v => { f.text = v; MP.write(p); }, 2))));
       paintFb();
-      return [h('p', {class: 'plus-muted'}, tr('Optional. Often others see strengths we take for granted.', 'לא חובה. לפעמים אחרים רואים חוזקות שאנחנו לוקחים כמובנות מאליהן.')), list,
+      // ask someone: who → the four questions → send (share / WhatsApp) → paste the reply → save
+      const who = h('div');
+      const paintWho = () => who.replaceChildren(chipSet(FROM_CHIPS(), [fbTo], id => { fbTo = id; paintWho(); }));
+      paintWho();
+      const reply = h('textarea', {rows: '4', class: 'pa-in pa-fb-reply', maxlength: '1200', 'aria-label': tr('Paste the reply you got here', gwf('הדבק כאן את התשובה שקיבלת', 'הדביקי כאן את התשובה שקיבלת', 'הדביקו כאן את התשובה שהתקבלה')), placeholder: tr('Paste the reply you got here', gwf('הדבק כאן את התשובה שקיבלת', 'הדביקי כאן את התשובה שקיבלת', 'הדביקו כאן את התשובה שהתקבלה'))});
+      const saved = h('p', {class: 'pa-fb-saved', 'aria-live': 'polite'});
+      const sendLabel = navigator.share ? tr('Share the questions', 'לשתף את השאלות') : tr('Send on WhatsApp', gwf('שלח בוואטסאפ', 'שלחי בוואטסאפ', 'לשלוח בוואטסאפ'));
+      const ask = h('section', {class: 'pa-fb-ask'},
+        h('b', {class: 'pa-h'}, tr('Who to send to?', 'למי לשלוח?')), who,
+        h('ol', {class: 'pa-fb-qs'}, fbQuestions().map(q => h('li', {}, q))),
+        btn(sendLabel, () => fbShare(fbMessage(fbTo)), 'plus-btn primary pa-fb-send'),
+        h('label', {class: 'pa-field'}, h('b', {}, tr('Paste the reply you got here', gwf('הדבק כאן את התשובה שקיבלת', 'הדביקי כאן את התשובה שקיבלת', 'הדביקו כאן את התשובה שהתקבלה'))), reply),
+        btn(tr('Save to my profile', 'לשמור בפרופיל'), () => {
+          const v = String(reply.value || '').trim().slice(0, 1200);
+          if (!v) { reply.focus(); return; }
+          p.feedback.push({from: fbTo, text: v}); MP.write(p); reply.value = ''; paintFb();
+          saved.textContent = tr('Saved to your profile ✓', 'נשמר בפרופיל ✓'); try { toast(tr('Saved to your profile ✓', 'נשמר בפרופיל ✓')); } catch (_) {}
+        }, 'plus-btn'), saved);
+      return [h('p', {class: 'plus-muted'}, tr('Optional. You can send a few short questions to someone who knows you, then paste their reply here. It stays on this device.', 'לא חובה. אפשר לשלוח שאלות קצרות למישהו שמכיר אותך, ואז להדביק כאן את התשובה. זה נשאר במכשיר.')), ask,
+        h('b', {class: 'pa-h'}, tr('Remarks you saved', 'המשפטים ששמרת')), list,
         btn(tr('+ Add a remark', '+ להוסיף משפט'), () => { p.feedback.push({from: 'friend', text: ''}); MP.write(p); paintFb(); }, 'plus-btn')];
     }
     function selfForm(p) {
@@ -233,7 +284,7 @@
           ...p.military.activities.filter(a => a.name || a.what).map((a, i) => row((a.name || tr('Activity', 'פעילות')) + (a.rating ? ', ' + a.rating + '/7' : ''), a.what, () => { const q = MP.read(); q.military.activities.splice(i, 1); MP.write(q); paint(); })),
           p.school.liked.length ? row(tr('Liked at school', 'אהבת בתיכון'), p.school.liked.map(s => label(SUBJECTS, s)).join(', '), () => { const q = MP.read(); q.school.liked = []; MP.write(q); paint(); }) : null,
           p.school.stoodOut ? row(tr('Stood out in', 'בלטת ב'), p.school.stoodOut, () => { const q = MP.read(); q.school.stoodOut = ''; MP.write(q); paint(); }) : null,
-          ...p.feedback.filter(f => f.text).map((f, i) => row(tr('Remark', 'משפט') + ', ' + label([['friend', 'Friend', 'חבר'], ['family', 'Family', 'משפחה'], ['commander', 'Commander', 'מפקד'], ['other', 'Other', 'אחר']], f.from), f.text, () => { const q = MP.read(); q.feedback.splice(i, 1); MP.write(q); paint(); })),
+          ...p.feedback.filter(f => f.text).map((f, i) => row(tr('Remark', 'משפט') + ', ' + label(FROM_CHIPS(), f.from), f.text, () => { const q = MP.read(); q.feedback.splice(i, 1); MP.write(q); paint(); })),
           p.deep.values.length ? row(tr('Values', 'ערכים'), p.deep.values.map(v => label(VALUES, v)).join(', '), () => { const q = MP.read(); q.deep.values = []; MP.write(q); paint(); }) : null,
           p.quiz && p.quiz.tags ? row(tr('"Which field fits me?" result', 'תוצאת "איזה תחום מתאים לי?"'), p.quiz.tags.map(quizLabel).join(', ') + (p.quiz.date ? ', ' + p.quiz.date : ''), () => { const q = MP.read(); delete q.quiz; MP.write(q); paint(); }) : null,
           Object.keys(p.chat).length ? row(tr('Skills noticed in chat', 'כישורים שזוהו בצ\'אט'), Object.keys(p.chat).map(skillName).join(', '), () => { const q = MP.read(); q.chat = {}; MP.write(q); paint(); }) : null),

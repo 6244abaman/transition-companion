@@ -141,6 +141,7 @@ window.MomentumOnboarding = function (ctx) {
     container.replaceChildren();
     if (curId === '__intro__') return container.append(introScreen());
     if (curId === '__details__') return container.append(detailsScreen());
+    if (curId === '__tree__') return container.append(treeScreen());
     container.append(questionScreen(curId));
     rove(container);
     try { window.MomentumStats && window.MomentumStats.track('signup', curId, { once: true }); } catch (e) {} 
@@ -232,8 +233,11 @@ window.MomentumOnboarding = function (ctx) {
     var isLast = !!q.last;
     var nextBtn = btn(isLast ? Copy.buttons.finish : Copy.buttons.next, function () { next(id); }, 'plus-btn primary ob-primary');
     nextBtn.append(lc(isLast ? 'check' : 'arrow-left', isLast ? 'ob-ic-go' : 'ob-ic-go ob-ic-dir'));
+    var dunno = (id === 'q2' || id === 'q3') ? h('button', { type: 'button', class: 'ob-nav ob-skip ob-dunno', onclick: function () {
+      try { if (ctx.toast) ctx.toast(isHe() ? 'בסדר גמור. בינתיים נחשב לפי שירות מלא, ואפשר לעדכן מתי שרוצים.' : 'No problem. For now we estimate by a full service, and you can update it any time.'); } catch (e) {}
+      skip(); } }, isHe() ? 'לא יודע/ת' : 'I don\'t know') : null;
     var foot = h('div', { class: 'ob-foot' }, moneySlot,
-      h('div', { class: 'ob-foot-row' }, nextBtn,
+      h('div', { class: 'ob-foot-row' }, nextBtn, dunno,
         h('button', { type: 'button', class: 'ob-nav ob-skip', onclick: skip }, Copy.buttons.skip)));
 
     return h('div', { class: 'ob-screen' }, bar, body, foot);
@@ -258,7 +262,8 @@ window.MomentumOnboarding = function (ctx) {
       case 'q4': d.certificate = p.service.certificate; break;
       case 'q5': d.status = p.reserve.status; d.days = p.reserve.daysSinceOct23; break;
       case 'q6': d.status = (p.now.status || []).slice(); break;
-      case 'q7': d.bagrut = p.education.bagrut; d.psychometric = p.education.psychometric; d.prior = p.education.prior; break;
+      case 'q7': d.bagrut = p.education.bagrut; d.psychometric = p.education.psychometric; d.prior = p.education.prior;
+        d.bagrutAvg = p.education.bagrutAvg == null ? '' : p.education.bagrutAvg; d.bagrutAvgBand = p.education.bagrutAvgBand || ''; d.psyScore = p.education.psyScore == null ? '' : p.education.psyScore; d.psyBand = p.education.psyBand || ''; break;
       case 'q8': d.locality = p.home.locality; d.region = p.home.region; d.livesElsewhere = p.home.livesElsewhere; d.actual = p.home.actualLocality; break;
       case 'q9': d.type = p.living.type; break;
       case 'q10': d.sel = selectedGroups(p); break;
@@ -384,10 +389,52 @@ window.MomentumOnboarding = function (ctx) {
   function refreshChips(grp, opts, sel) { Array.prototype.forEach.call(grp.children, function (b, i) { var on = sel.indexOf(opts[i][0]) >= 0; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); }); }
 
   function buildChipRows(q, body) {
+    var scoresBox = q.scores ? h('div', { class: 'ob-scores', 'aria-live': 'polite' }) : null;
     q.rows.forEach(function (row) {
       body.append(h('div', { class: 'ob-rowlabel' }, row.label));
-      body.append(cardGroup(row.options, draft[row.key] || '', function (v) { draft[row.key] = v; }, row.key, true));
+      body.append(cardGroup(row.options, draft[row.key] || '', function (v) {
+        draft[row.key] = v;
+        // a status that rules the grade out clears it (none / no 12th grade; psychometric not taken)
+        if (row.key === 'bagrut' && (v === 'none' || v === 'no12')) { draft.bagrutAvg = ''; draft.bagrutAvgBand = ''; }
+        if (row.key === 'psychometric' && v !== 'done') { draft.psyScore = ''; draft.psyBand = ''; }
+        if (scoresBox) paintScores(q, scoresBox);
+      }, row.key, true));
     });
+    if (scoresBox) { body.append(scoresBox); paintScores(q, scoresBox); }
+  }
+  // optional self-reported grades under q7 (Dec 2026): a number or a band, never required, checked for range
+  function paintScores(q, box) {
+    var c = q.scores, g = (function () { try { var a = profile().me.address; return a === 'f' || a === 'm' ? a : 'n'; } catch (e) { return 'n'; } })();
+    var word = function (w) { return Array.isArray(w) ? (g === 'f' ? w[1] : g === 'm' ? w[0] : w[2]) : w; };
+    var block = function (kind) {
+      var isB = kind === 'b', numKey = isB ? 'bagrutAvg' : 'psyScore', bandKey = isB ? 'bagrutAvgBand' : 'psyBand';
+      var min = isB ? 0 : 200, max = isB ? 130 : 800, toBand = isB ? Prof.bagrutBand : Prof.psyBandOf;
+      var err = h('p', { class: 'ob-err-inline', role: 'alert' });
+      var input = h('input', { type: 'number', inputmode: isB ? 'decimal' : 'numeric', class: 'ob-input ob-score-in', dir: 'ltr', min: String(min), max: String(max), step: isB ? '0.1' : '1',
+        value: draft[numKey] === '' || draft[numKey] == null ? '' : String(draft[numKey]), placeholder: isB ? c.bagrutPh : c.psyPh, 'aria-label': isB ? c.bagrutLabel : c.psyLabel });
+      var bands = isB ? c.bagrutBands : c.psyBands;
+      var chips = h('div', { class: 'ob-score-bands', role: 'radiogroup', 'aria-label': isB ? c.bagrutLabel : c.psyLabel });
+      var paintChips = function () { chips.replaceChildren.apply(chips, bands.map(function (b) { var on = draft[bandKey] === b[0];
+        return h('button', { type: 'button', class: 'ob-chip ob-score-chip' + (on ? ' on' : ''), role: 'radio', 'aria-checked': String(on), onclick: function () {
+          draft[bandKey] = on ? '' : b[0];                                    // tap again = leave it empty
+          if (draft[numKey] !== '' && draft[numKey] != null && toBand && toBand(Number(draft[numKey])) !== draft[bandKey]) { draft[numKey] = ''; input.value = ''; }
+          err.textContent = ''; paintChips(); } }, word(b[1])); })); };
+      input.addEventListener('input', function () {
+        var raw = String(input.value || '').trim();
+        if (!raw) { draft[numKey] = ''; err.textContent = ''; return; }
+        var n = Number(raw);
+        var ok = isFinite(n) && n >= min && n <= max && (isB ? Math.abs(Math.round(n * 10) - n * 10) < 1e-9 : Number.isInteger(n));
+        if (!ok) { draft[numKey] = ''; err.textContent = isB ? c.errBagrut : c.errPsy; return; }
+        err.textContent = ''; draft[numKey] = n; if (toBand) draft[bandKey] = toBand(n); paintChips();
+      });
+      paintChips();
+      return h('div', { class: 'ob-score' }, h('div', { class: 'ob-rowlabel' }, isB ? c.bagrutLabel : c.psyLabel),
+        h('p', { class: 'ob-small' }, (isB ? c.bagrutHint : c.psyHint) + ' ' + c.optional), input, err, chips);
+    };
+    var kids = [];
+    if (draft.bagrut === 'full' || draft.bagrut === 'partial') kids.push(block('b'));
+    if (draft.psychometric === 'done') kids.push(block('p'));
+    box.replaceChildren.apply(box, kids);
   }
 
   function buildLocality(q, body) {
@@ -663,7 +710,20 @@ window.MomentumOnboarding = function (ctx) {
     // Land on Home (brief P1-1): a "your plan is ready" card there opens My tasks, and the
     // deeper personal guidance stays one tap away for whoever wants it.
     try { sessionStorage.setItem('mp-plan-ready', '1'); } catch (e) {}
+    // The sign-up goes on as a tree (owner, Dec 2026): after question 12 every goal and situation opens
+    // its own branches, each answer opening the next, so Home opens already built for this person.
+    if (typeof window.MomentumGuidedEmbed === 'function') { curId = '__tree__'; paint(); return; }
     goHome();
+  }
+  function treeScreen() {
+    var close = function () { curId = '__details__'; try { window.MomentumStats && window.MomentumStats.track('signup', 'tree_end'); } catch (e) {} goHome(); refreshHome(); };
+    var bar = h('div', { class: 'ob-bar ob-tree-bar' },
+      h('div', { class: 'ob-meter' }, h('span', { class: 'ob-count' }, isHe() ? 'עוד כמה שאלות כדי לדייק בשבילך' : 'A few more, to fit everything to you')),
+      h('div', { class: 'ob-bar-end' }, h('button', { type: 'button', class: 'ob-x ob-iconbtn', 'aria-label': isHe() ? 'לסיים ולעבור לבית' : 'Finish and go Home', onclick: close }, lc('x'))));
+    var tree = null;
+    try { tree = window.MomentumGuidedEmbed({ signup: true, onDone: close }); } catch (e) { tree = null; }
+    if (!tree) { setTimeout(close, 0); return h('div'); }
+    return h('div', { class: 'ob-screen ob-tree' }, bar, h('div', { class: 'ob-body' }, tree));
   }
 
   // ---------- commit draft → profile ----------
@@ -680,7 +740,13 @@ window.MomentumOnboarding = function (ctx) {
       case 'q4': patch['service.certificate'] = draft.certificate || ''; if (profile().service.status === 'serving') patch['service.certificateExpected'] = true; break;
       case 'q5': patch['reserve.status'] = draft.status || ''; patch['reserve.daysSinceOct23'] = draft.days || ''; break;
       case 'q6': patch['now.status'] = draft.status || []; patch['now.updatedAt'] = todayISO(); break;
-      case 'q7': patch['education.bagrut'] = draft.bagrut || ''; patch['education.psychometric'] = draft.psychometric || ''; patch['education.prior'] = draft.prior || ''; break;
+      case 'q7': patch['education.bagrut'] = draft.bagrut || ''; patch['education.psychometric'] = draft.psychometric || ''; patch['education.prior'] = draft.prior || '';
+        // self-reported grades: kept only while the status fits; a status change to none / not yet clears them
+        var hasBag = draft.bagrut === 'full' || draft.bagrut === 'partial', hasPsy = draft.psychometric === 'done';
+        patch['education.bagrutAvg'] = hasBag && draft.bagrutAvg !== '' && draft.bagrutAvg != null ? draft.bagrutAvg : '';
+        patch['education.bagrutAvgBand'] = hasBag ? (draft.bagrutAvgBand || '') : '';
+        patch['education.psyScore'] = hasPsy && draft.psyScore !== '' && draft.psyScore != null ? draft.psyScore : '';
+        patch['education.psyBand'] = hasPsy ? (draft.psyBand || '') : ''; break;
       case 'q8':
         patch['home.locality'] = draft.noFixed ? '' : (draft.locality || '').trim();
         patch['home.livesElsewhere'] = !!draft.livesElsewhere; patch['home.actualLocality'] = draft.actual || '';
@@ -753,7 +819,8 @@ window.MomentumOnboarding = function (ctx) {
     wrap.append(h('div', { class: 'ob-details-foot' },
       btn((isHe() ? 'סיום – חזרה לבית' : 'Done – back to Home'), function () { goHome(); refreshHome(); }, 'plus-btn primary ob-details-home'),
       btn(U('restart'), function () { if (confirm(U('restartConfirm'))) { editingOne = false; curId = 'q1'; paint(); } }, 'plus-btn'),
-      btn(U('wipe'), function () { if (confirm(U('wipeConfirm'))) { Prof.clearAll(); try { location.reload(); } catch (e) {} } }, 'plus-btn ob-danger')));
+      h('p', { class: 'ob-small' }, isHe() ? 'מחיקת כל המידע נמצאת בהגדרות.' : 'Deleting everything is in Settings.', ' ',
+        btn(isHe() ? 'להגדרות' : 'Open Settings', function () { try { if (ctx.showPage) ctx.showPage('help'); } catch (e) {} }, 'plus-link'))));
     return wrap;
   }
   function detailValue(id, p) {

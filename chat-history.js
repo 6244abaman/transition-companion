@@ -221,7 +221,7 @@ if (typeof document !== 'undefined') {
         // one door for every backup file (brief P1-15): a full encrypted backup or a My Journey file goes to the right place
         const showHint = (msg, go) => { const p = add('p', msg); p.setAttribute('role','status'); if (go) { const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish'; b.textContent = label('Open it', 'לפתוח'); b.onclick = go; p.append(' ', b); } };
         if (data && data.format === 'tc-vault-file-v1') {
-          showHint(label('This is the full encrypted backup. Restore it in Me → Encrypted backup → "I already have a backup".', 'זה קובץ הגיבוי המוצפן המלא. משחזרים אותו ב"אישי" ← "גיבוי מוצפן" ← "יש לי כבר גיבוי".'), () => { try { window.MomentumPlus && window.MomentumPlus.showPage('backup'); } catch (_) {} });
+          showHint(label('This is the full encrypted backup. Restore it in Settings → Encrypted backup → "I already have a backup".', 'זה קובץ הגיבוי המוצפן המלא. משחזרים אותו ב"הגדרות" ← "גיבוי מוצפן" ← "יש לי כבר גיבוי".'), () => { try { window.MomentumPlus && window.MomentumPlus.showPage('backup'); } catch (_) {} });
           file.value = ''; return;
         }
         if (/\.journey$/i.test(selected.name) || (data && (data.journeyBackup || data.iterations || data.salt) && !data.chats)) {

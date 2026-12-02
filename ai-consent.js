@@ -85,10 +85,14 @@
   }
   function mount(){
     const bar=document.querySelector('.bar');if(!bar)return;
-    const button=node('button');button.type='button';button.id='btnAIConsentSettings';button.className='chip';button.onclick=()=>settings();bar.append(button);
+    const button=node('button');button.type='button';button.id='btnAIConsentSettings';button.className='chip';button.onclick=()=>{try{if(root.MomentumPlus&&root.MomentumPlus.showPage){root.MomentumPlus.showPage('help');return;}}catch(_){}settings();};bar.append(button);
     const update=()=>{button.textContent=copy('Settings','הגדרות');};update();
     new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   }
-  root.MomentumAIConsent={request,withdraw,settings,read,scope};
+  // ask before the first question (testers, Dec 2026): the same dialog, shown when the chat opens, not mid-question
+  const DEFAULT_PROVIDER='Anthropic (Claude)';
+  function ask(destination,l=lang(),provider=DEFAULT_PROVIDER){return ensure(destination,provider,l,true);}
+  function isGranted(destination,provider=DEFAULT_PROVIDER){return valid(identity(destination,provider));}
+  root.MomentumAIConsent={request,withdraw,settings,read,scope,ask,isGranted};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })(window);

@@ -84,6 +84,13 @@
       {
         id: 'q7', why: 'This shows which study tracks are open to you and what you can still complete.', short: 'Education', kind: 'chips-rows',
         title: 'What have you studied so far?',
+        scores: {
+          bagrutLabel: 'Roughly, what is your bagrut average?', bagrutHint: 'Including the bonus for advanced (5-unit) subjects. An estimate is fine.', bagrutPh: 'e.g. 95',
+          bagrutBands: [ ['lo', 'Under 90'], ['mid', '90–100'], ['hi', '100–110'], ['top', '110 and up'], ['na', 'Not sure'] ],
+          psyLabel: 'Roughly, what is your psychometric score?', psyHint: 'Out of 800. An estimate is fine.', psyPh: 'e.g. 620',
+          psyBands: [ ['lo', 'Under 550'], ['mid', '550–620'], ['hi', '620–680'], ['top', '680 and up'], ['na', 'Don\'t remember'] ],
+          errBagrut: 'A bagrut average is between 0 and 130', errPsy: 'A psychometric score is between 200 and 800', optional: 'Optional. You can leave it empty.'
+        },
         rows: [
           { key: 'bagrut', label: 'Do you have a matriculation (bagrut) certificate?', options: [ ['full', 'Full bagrut'], ['partial', 'Partial bagrut — I\'m missing subjects'], ['none', 'I finished 12th grade without a bagrut'], ['no12', 'I didn\'t finish 12th grade'], ['abroad', 'I studied abroad'], ['unknown', 'Not sure'] ] },
           { key: 'psychometric', label: 'Have you taken the psychometric exam?', options: [ ['done', 'Yes, I took it'], ['planning', 'Not yet, but I want to'], ['no', 'I\'m not planning to'] ] },
