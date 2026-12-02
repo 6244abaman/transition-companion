@@ -145,7 +145,7 @@
             h('div', {class: 'plus-row'},
               past ? null : btn(tr('To calendar', 'ליומן'), () => download('momentum-' + i.id + '.ics', 'text/calendar', ics([i])), 'plus-link'),
               past ? btn((P.dlDone || []).includes(i.id) ? tr('Done ✓', 'בוצע ✓') : tr('Mark as done', 'לסמן כבוצע'), () => { P.dlDone = Array.isArray(P.dlDone) ? P.dlDone : []; const k = P.dlDone.indexOf(i.id); if (k >= 0) P.dlDone.splice(k, 1); else P.dlDone.push(i.id); store(); paint(); }, 'plus-link' + ((P.dlDone || []).includes(i.id) ? ' is-saved' : '')) : null,
-              btn(tr('Save as a step', 'לשמור כצעד'), () => saveAction(i.title, i.text, past ? '' : i.date.toISOString().slice(0, 10)), 'plus-link'),
+              btn(tr('Save as a step', 'לשמור כצעד'), () => saveAction(i.title, i.text, past ? '' : localYMD(i.date)), 'plus-link'),
               i.url ? ext(tr('Official info', 'מידע רשמי'), i.url) : null)));
         });
         out.append(ol);
@@ -609,10 +609,10 @@
     const EV = rec => { try { return window.TCBenefits && window.TCBenefits.evaluate ? window.TCBenefits.evaluate(rec) : null; } catch (_) { return null; } };
     // why something fits, in plain words (owner, Dec 2026: "לפי: חלון מורחב" was not understandable)
     const NOTE_LABEL = {serviceType: tr('Your type of service qualifies for it', 'סוג השירות שלך מזכה בזה'), certificate: tr('Your discharge certificate qualifies for it', 'תעודת השחרור שלך מזכה בזה'),
-      groups: tr('It is meant for a situation you marked (like lone soldier or new immigrant)', 'זה מיועד למצב שסימנת (כמו בודד/ה או עולה)'), periphery: tr('Your town is in a national-priority area', 'היישוב שלך באזור עדיפות לאומית'),
+      groups: tr('It is meant for a situation you marked (like lone soldier or new immigrant)', 'זה מיועד למצב שסימנת (כמו חיילים בודדים או עולים)'), periphery: tr('Your town is in a national-priority area', 'היישוב שלך באזור עדיפות לאומית'),
       reservist: tr('You serve in the reserves', 'את/ה משרת/ת במילואים'), window: tr('You are still within the time it can be used', 'עוד לא עבר הזמן שבו אפשר לממש את זה'),
       window_extended: tr('It can be used up to 10 years after discharge', 'אפשר לממש את זה עד 10 שנים אחרי השחרור'), living: tr('It fits where you live now', 'זה מתאים למצב המגורים שלך'),
-      region: tr('It fits the area you live in', 'זה מתאים לאזור שבו את/ה גר/ה'), locality: tr('It fits your town', 'זה מתאים ליישוב שלך'), maybe: tr('From what you told us, it may fit', 'לפי מה שסיפרת, ייתכן שזה מתאים'),
+      region: tr('It fits the area you live in', 'זה מתאים לאזור המגורים שלך'), locality: tr('It fits your town', 'זה מתאים ליישוב שלך'), maybe: tr('From what you told us, it may fit', 'לפי מה שסיפרת, ייתכן שזה מתאים'),
       anyOf: tr('One of its conditions fits you', 'אחד התנאים מתקיים אצלך'), after_discharge: tr('It is relevant after discharge', 'זה רלוונטי אחרי השחרור')};
     const noteText = notes => (notes || []).map(n => NOTE_LABEL[n]).filter(Boolean);
     // "worth checking" because of a detail the app does not have (catalog v5 §ב.5, check_<reason>)
@@ -708,7 +708,7 @@
           lone && !oleh ? ['ct_yated', 'ct_yated_army_society'] : [], lone && ds != null && ds >= 31 && ds <= 60 ? ['ct_mofet_grant_whatsapp'] : [], hes ? ['ct_hesder_association', 'ct_shaar_laatid'] : []); } catch (_) { return []; } })();
       const lhRank = c => { const i = LH_ORDER.indexOf(c.id); return i < 0 ? 0 : 100 - i; };
       const conScore = c => lhRank(c) * 10 + (c.needs || []).filter(n => myNeeds.includes(n)).length;
-      const conRow = c => h('li', {},
+      const conRow = c => h('li', {'data-xid': c.id},
         h('div', {}, h('strong', {}, c.name), c.note ? h('small', {}, c.note) : null, c.address ? h('small', {}, c.address + (c.city && c.address.indexOf(c.city) < 0 ? ', ' + c.city : '')) : null),
         h('div', {class: 'plus-row'},
           c.tel ? h('a', Object.assign({class: 'plus-btn primary plus-call', href: (window.TCSupport ? window.TCSupport.href(c.tel) : 'tel:' + c.tel.replace(/[^\d*#+]/g, ''))}, c.group === 'support' ? {'data-no-track': ''} : {}), icon('phone', 'plus-inline-ico'), ' ', h('bdi', {dir: 'ltr'}, c.tel)) : null,
@@ -797,7 +797,7 @@
       const wrap = h('div');
       const q = h('input', {type: 'search', placeholder: tr('Search a scholarship…', 'חיפוש מלגה…'), 'aria-label': tr('Search scholarships', 'חיפוש מלגות')});
       const list = h('div');
-      const fmt = d => new Date(d).toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'numeric', year: 'numeric'});
+      const fmt = d => new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(d)) ? d + 'T12:00:00' : d).toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'numeric', year: 'numeric'});
       // catalog v5 §ט.2: the engine decides (TCBenefits.evaluate on the row's elig). The old regex on the "who" line is only a
       // fallback for when the engine did not load, and no longer matches on the word "reserves" (build spec E8).
       const schEv = s => s.elig ? EV(s) : null;
@@ -817,7 +817,7 @@
       const isSaved = s => Array.isArray(P.schSaved) && P.schSaved.includes(s.name);
       const toggleSaved = s => { P.schSaved = Array.isArray(P.schSaved) ? P.schSaved : []; const k = P.schSaved.indexOf(s.name); if (k >= 0) P.schSaved.splice(k, 1); else { P.schSaved.push(s.name); try { saveAction(tr('Check scholarship: ', 'לבדוק מלגה: ') + s.name, [s.desc, s.when, s.url].filter(Boolean).join('\n')); } catch (_) {} } store(); steady(paint, '.plus-sch-group:not(.sch-saved) [data-sch="' + String(s.name).replace(/["\\]/g, '') + '"]'); };
       const star = s => h('button', {type: 'button', class: 'sch-star' + (isSaved(s) ? ' on' : ''), 'aria-pressed': String(isSaved(s)), 'aria-label': isSaved(s) ? tr('Remove from my list', 'להסיר מהרשימה שלי') : tr('Save to my list', 'לשמור ברשימה שלי'), onclick: () => toggleSaved(s)}, isSaved(s) ? '★' : '☆');
-      const card = s => { const st0 = schStatus(s); return h('article', {class: 'plus-sch' + (st0 === 'fit' ? ' plus-sch-match' : '') + (st0 === 'no' ? ' plus-sch-no' : ''), 'data-sch': String(s.name).replace(/["\\]/g, '')},
+      const card = s => { const st0 = schStatus(s); return h('article', {class: 'plus-sch' + (st0 === 'fit' ? ' plus-sch-match' : '') + (st0 === 'no' ? ' plus-sch-no' : ''), 'data-sch': String(s.name).replace(/["\\]/g, ''), 'data-xid': s.id},
         st0 === 'fit' ? h('p', {class: 'plus-sch-why'}, tr('Fits your details: ', 'מתאים לפי הפרטים שלך: ') + why(s).join(', ')) : null,
         h('div', {class: 'plus-sch-top'}, star(s), h('strong', {}, s.name), s.url ? h('span', {class: 'plus-badge-ok'}, tr('Official link', 'קישור רשמי')) : ((s.group === 'institution' || s.group === 'city') ? null : h('span', {class: 'plus-badge-check'}, tr('To check', 'לבדיקה')))),
         // every card says where it stands for this person, and what kind of source it is (catalog v5 §ב.6)
@@ -1339,7 +1339,7 @@
             if (!sp.education.psychometric && st.psy === 'done') T.set('education.psychometric', 'done');
           }
         } catch (_) {}
-        try { const M = window.MomentumProfile; if (M) { const pr = M.read(); pr.quiz = {tags: [res.tag], score: st.interest, date: new Date().toISOString().slice(0, 10)}; M.write(pr); } } catch (_) {}
+        try { const M = window.MomentumProfile; if (M) { const pr = M.read(); pr.quiz = {tags: [res.tag], score: st.interest, date: localYMD()}; M.write(pr); } } catch (_) {}
         const psyNote = st.psy === 'no';
         box.append(section(tr('Directions that fit you', 'כיוונים שמתאימים לך'),
           h('p', {class: 'plus-sch-why'}, tr('Based on your interest (', 'לפי התחום שמשך אותך (') + FIELDS[res.tag][0] + tr(') and your academic profile.', ') והפרופיל הלימודי שלך.')),
@@ -1638,7 +1638,7 @@
         'dk.torn': {id: 'dk.torn', q: tr('What will decide it for you in the end?', 'מה בסוף יכריע אצלך?'), opts: [[tr('The money', 'הכסף'), 'money'], [tr('What interests me', 'מה שמעניין אותי'), 'interest'], [tr('Close to home', 'שיהיה קרוב לבית'), 'near'], [tr('What opens doors later', 'מה שיפתח דלתות בהמשך'), 'future']]},
         'dk.others': {id: 'dk.others', q: tr('How much does what they think matter to you?', 'עד כמה חשוב לך מה שהם חושבים?'), opts: [[tr('A lot', 'מאוד'), 'high'], [tr('A little', 'קצת'), 'some'], [tr('In the end I decide', 'בסוף אני מחליט/ה'), 'low']]},
         'dk.fear': {id: 'dk.fear', q: tr('What worries you most?', 'ממה הכי חושש/ת?'), opts: [[tr('Wasting time', 'לבזבז זמן'), 'time'], [tr('Wasting money', 'לבזבז כסף'), 'money'], [tr('That I won\'t make it', 'שלא אצליח'), 'fail'], [tr('Getting stuck with it', 'שאתקע עם זה'), 'stuck']]},
-        'dk.family': {id: 'dk.family', q: tr('Something you would like to talk about with someone?', 'זה משהו שתרצה/י לדבר עליו עם מישהו?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not now', 'לא עכשיו'), 'no']]},
+        'dk.family': {id: 'dk.family', q: tr('Something you would like to talk about with someone?', 'זה משהו שהיית רוצה לדבר עליו עם מישהו?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Not now', 'לא עכשיו'), 'no']]},
         'dk.out': {id: 'dk.out', q: tr('Outdoors: what draws you most?', 'בשטח: מה הכי מושך?'), opts: [[tr('Nature and farming', 'טבע וחקלאות'), 'nature'], [tr('Security', 'ביטחון ושמירה'), 'security'], [tr('Building and infrastructure', 'בנייה ותשתיות'), 'build'], [tr('Guiding and tourism', 'הדרכה ותיירות'), 'guide']]},
         'dk.lead': {id: 'dk.lead', q: tr('What kind of leading did you enjoy?', 'איזה סוג הובלה אהבת?'), opts: [[tr('Teaching and training', 'לחנך ולהדריך'), 'teach'], [tr('Running a team and tasks', 'לנהל צוות ומשימות'), 'manage'], [tr('Organising and planning', 'לארגן ולתכנן'), 'plan']]},
         'dk.talk': {id: 'dk.talk', q: tr('Who would you rather talk to?', 'עם מי הכי נוח לך לדבר?'), opts: [[tr('An advisor at a youth centre', 'יועץ במרכז צעירים'), 'youth'], [tr('A mentor from the field', 'מנטור שעבד בתחום'), 'mentor'], [tr('A friend who already works', 'חבר שכבר עובד'), 'friend']]},
@@ -1658,7 +1658,7 @@
         'near.personal': {id: 'near.personal', q: tr('What would help most with it?', 'מה הכי היה עוזר בזה?'), opts: [[tr('Time for myself', 'זמן לעצמי'), 'time'], [tr('Someone to talk to', 'מישהו לדבר איתו'), 'talk'], [tr('Order and routine', 'סדר ושגרה'), 'routine']]},
         'near.importance': {id: 'near.importance', q: tr('How important is it to you, 1 to 5?', 'כמה זה חשוב לך, מ-1 עד 5?'), opts: [[tr('1', '1'), '1'], [tr('2', '2'), '2'], [tr('3', '3'), '3'], [tr('4', '4'), '4'], [tr('5', '5'), '5']]},
         'near.raise': {id: 'near.raise', q: tr('What would make it a bit more important?', 'מה יגרום לזה להיות קצת יותר חשוב?'), opts: [[tr('Money', 'כסף'), 'money'], [tr('Someone doing it with me', 'מישהו שיעשה את זה איתי'), 'company'], [tr('Seeing progress', 'לראות התקדמות'), 'progress'], [tr('Not yet, and that\'s OK', 'עוד לא, וזה בסדר'), 'not']]},
-        'near.confidence': {id: 'near.confidence', q: tr('And how sure are you that you will manage, 1 to 5?', 'וכמה את/ה בטוח/ה שתצליח/י, מ-1 עד 5?'), opts: [[tr('1', '1'), '1'], [tr('2', '2'), '2'], [tr('3', '3'), '3'], [tr('4', '4'), '4'], [tr('5', '5'), '5']]},
+        'near.confidence': {id: 'near.confidence', q: tr('And how sure are you that you will manage, 1 to 5?', 'ועד כמה יש לך ביטחון שזה יצליח, מ-1 עד 5?'), opts: [[tr('1', '1'), '1'], [tr('2', '2'), '2'], [tr('3', '3'), '3'], [tr('4', '4'), '4'], [tr('5', '5'), '5']]},
         'near.block': {id: 'near.block', q: tr('What could stop you most?', 'מה הכי יכול לעצור אותך?'), opts: [[tr('Time', 'זמן'), 'time'], [tr('Money', 'כסף'), 'money'], [tr('Motivation', 'מוטיבציה'), 'motivation'], [tr('Don\'t know where to start', 'לא יודע/ת מאיפה להתחיל'), 'start']]},
         'rest.day': {id: 'rest.day', q: tr('What does a good day of rest look like?', 'איך נראה יום טוב של מנוחה?'), opts: [[tr('Sport', 'ספורט'), 'sport'], [tr('Friends', 'חברים'), 'friends'], [tr('Nature', 'טבע'), 'nature'], [tr('Quiet on my own', 'שקט לבד'), 'alone']]},
         'rest.signal': {id: 'rest.signal', q: tr('What will tell you you\'ve rested enough?', 'מה יגיד לך שנחת מספיק?'), opts: [[tr('When I get bored', 'כשיתחיל לשעמם'), 'bored'], [tr('When money starts to run low', 'כשהכסף יתחיל להיגמר'), 'money'], [tr('After a certain event', 'אחרי אירוע מסוים'), 'event']]},
@@ -1682,10 +1682,10 @@
         'oleh.ulpan': {id: 'oleh.ulpan', q: tr('Want to improve your Hebrew soon?', 'רוצה לשפר את העברית בתקופה הקרובה?'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('No', 'לא'), 'no']]},
         'rest.over': {id: 'rest.over', q: tr('It\'s OK and understandable that it all feels like a lot. What feels heaviest right now?', 'זה בסדר ומובן שהכול מציף. מה הכי מציף עכשיו?'), opts: [[tr('Too many decisions', 'יותר מדי החלטות'), 'decisions'], [tr('Money', 'כסף'), 'money'], [tr('Family or home', 'משפחה או בית'), 'family'], [tr('All of it together', 'הכול ביחד'), 'all']]},
         'rest.must': {id: 'rest.must', q: tr('A few things are important not to miss right now. See them now, briefly?', 'יש כמה דברים שחשוב לא לפספס בתקופה הזאת. לראות אותם עכשיו, בקצרה?'), opts: [[tr('Yes, show me', 'כן, תראו לי'), 'yes'], [tr('Later', 'אחר כך'), 'later']]},
-        'rest.one': {id: 'rest.one', q: tr('Let\'s pick one small goal for the coming week. What fits?', 'בוא/י נבחר מטרה אחת קטנה לשבוע הקרוב. מה מתאים?'), opts: [[tr('Sleep and eat well', 'לישון ולאכול טוב'), 'sleep'], [tr('Get out and move every day', 'לצאת לזוז כל יום'), 'move'], [tr('Sort one thing that bothers me', 'לסדר דבר אחד שמציק'), 'one'], [tr('Meet someone I feel good with', 'לפגוש מישהו שטוב לי איתו'), 'friend'], [tr('Check the grant came in', 'לבדוק שהמענק נכנס'), 'grant']]},
-        'near.when': {id: 'near.when', q: tr('When will you do it?', 'מתי תעשה/י את זה?'), opts: [[tr('Today', 'היום'), 'today'], [tr('Tomorrow', 'מחר'), 'tomorrow'], [tr('By the end of the week', 'עד סוף השבוע'), 'week']]},
+        'rest.one': {id: 'rest.one', q: tr('Let\'s pick one small goal for the coming week. What fits?', 'נבחר יחד מטרה אחת קטנה לשבוע הקרוב. מה מתאים?'), opts: [[tr('Sleep and eat well', 'לישון ולאכול טוב'), 'sleep'], [tr('Get out and move every day', 'לצאת לזוז כל יום'), 'move'], [tr('Sort one thing that bothers me', 'לסדר דבר אחד שמציק'), 'one'], [tr('Meet someone I feel good with', 'לפגוש מישהו שטוב לי איתו'), 'friend'], [tr('Check the grant came in', 'לבדוק שהמענק נכנס'), 'grant']]},
+        'near.when': {id: 'near.when', q: tr('When will you do it?', 'מתי זה יקרה?'), opts: [[tr('Today', 'היום'), 'today'], [tr('Tomorrow', 'מחר'), 'tomorrow'], [tr('By the end of the week', 'עד סוף השבוע'), 'week']]},
         'lmo.help': {id: 'lmo.help', q: tr('What usually helps you when your mood is lower?', 'מה בדרך כלל עוזר לך כשמצב הרוח פחות טוב?'), opts: [[tr('Getting out and moving', 'לצאת לזוז'), 'move'], [tr('Friends', 'חברים'), 'friends'], [tr('A steady routine', 'שגרה קבועה'), 'routine'], [tr('Talking to someone', 'לדבר עם מישהו'), 'talk']]},
-        'near.stepWhen': {id: 'near.stepWhen', q: tr('And when will you take that step?', 'ומתי תעשה/י את הצעד הזה?'), opts: [[tr('Today', 'היום'), 'today'], [tr('Tomorrow', 'מחר'), 'tomorrow'], [tr('By the end of the week', 'עד סוף השבוע'), 'week']]}
+        'near.stepWhen': {id: 'near.stepWhen', q: tr('And when will you take that step?', 'ומתי הצעד הזה יקרה?'), opts: [[tr('Today', 'היום'), 'today'], [tr('Tomorrow', 'מחר'), 'tomorrow'], [tr('By the end of the week', 'עד סוף השבוע'), 'week']]}
       };
       const FOLLOW = {
         'study.type': {'degree': ['deg.kind', 'study.trial'], 'practical': ['practical.field', 'study.trial'], 'course': ['study.course', 'study.trial'], 'unsure': ['study.why', 'study.trial']},
@@ -1904,7 +1904,7 @@
       const whyQ = pid => { const A = WHY_AREA[whyArea(pid)]; if (!A) return whyGeneric(pid); return {id: 'why.' + pid, q: A.q, opts: A.opts.map(o => [o.l, o.v])}; };
       const whyNext = (pid, v) => { const A = WHY_AREA[whyArea(pid)]; if (A) { const o = A.opts.find(x => x.v === v); if (o) return o.next; } return WHY_NEXT[v] || null; };
       const STEP_OPTS = {'rest': [[tr('Rest properly for one week', 'לנוח כמו שצריך שבוע אחד'), 'rest'], [tr('Check what not to miss', 'לבדוק מה חשוב לא לפספס'), 'deadlines']], 'trip': [[tr('Build a trip budget', 'לבנות תקציב לטיול'), 'budget'], [tr('Look into travel insurance', 'לבדוק ביטוח נסיעות'), 'insurance'], [tr('Pick a month to fly', 'לקבוע חודש לטיסה'), 'date']], 'work': [[tr('Build a CV', 'לבנות קורות חיים'), 'cv'], [tr('Send 3 CVs', 'לשלוח 3 קורות חיים'), 'apply'], [tr('Do the fit quiz', 'למלא את שאלון ההתאמה'), 'quiz'], [tr('Talk to a youth-centre advisor', 'לדבר עם יועץ במרכז צעירים'), 'advisor']], 'study': [[tr('Check admission requirements', 'לבדוק תנאי קבלה'), 'admit'], [tr('Check scholarships', 'לבדוק מלגות'), 'sch'], [tr('Pick 2 paths to compare', 'לבחור 2 מסלולים להשוואה'), 'paths'], [tr('Book an advice call', 'לקבוע שיחת ייעוץ'), 'advisor']], 'settle': [[tr('Check what I am entitled to', 'לבדוק מה מגיע לי'), 'rights'], [tr('Build a monthly budget', 'לבנות תקציב חודשי'), 'budget'], [tr('See what rent costs', 'לבדוק כמה עולה שכר דירה'), 'rent']], 'other': [[tr('Write down what I want', 'לכתוב לעצמי מה אני רוצה'), 'write'], [tr('Talk to someone close', 'לדבר עם מישהו קרוב'), 'talk'], [tr('Pick one small thing and do it', 'לבחור דבר אחד קטן ולעשות אותו'), 'small']]};
-      const stepQ = a => ({id: 'near.step', q: tr('What is one small step you will take this week?', 'מה צעד אחד קטן שתעשה/י השבוע?'), opts: STEP_OPTS[a['near.half']] || STEP_OPTS.other});
+      const stepQ = a => ({id: 'near.step', q: tr('What is one small step you will take this week?', 'מה צעד אחד קטן לשבוע הזה?'), opts: STEP_OPTS[a['near.half']] || STEP_OPTS.other});
       /* the same answer opens a different question for a different person: who they are (service, time since discharge,
          groups, home, reserve duty) picks the next question too (owner: "not everyone gets the same questions"). */
       const PQ = (id, en, he_, o) => ({id, q: tr(en, he_), opts: o.map(([e, hh, v]) => [tr(e, hh), v])});
@@ -2141,7 +2141,7 @@
         if (work && f === 'business') add(q3('biz.kind', 'In business, what draws you?', 'בעולם העסקים, מה מושך אותך?', '', '', [['Numbers and money', 'מספרים וכסף', 'numbers'], ['Selling and people', 'מכירות ואנשים', 'sales'], ['Organising and managing', 'לארגן ולנהל', 'manage'], ['Marketing and online', 'שיווק ודיגיטל', 'marketing']]));
         if (work && f && f !== 'unsure' && f !== 'safety') {
           add(q3('work.where', 'Where would you like to work most of the day?', 'איפה בא לך לעבוד רוב היום?', 'It separates jobs on site, in an office, in a workshop or with people.', 'זה מבדיל בין עבודה בשטח, במשרד, בסדנה או מול אנשים.', [['On site / outdoors', 'בשטח או בחוץ', 'site'], ['In an office', 'במשרד', 'office'], ['In a workshop or lab', 'בסדנה או במעבדה', 'lab'], ['With people / customers', 'מול אנשים ולקוחות', 'people'], ['From home', 'מהבית', 'home']]));
-          add(q3('study.travel', 'How far are you willing to travel to a course or work?', 'כמה רחוק מוכן/ה לנסוע לקורס או לעבודה?', 'Courses run in specific cities; this keeps the list close to you.', 'קורסים נפתחים בערים מסוימות; ככה הרשימה תישאר קרוב אליך.', [['Up to 30 minutes', 'עד חצי שעה', '30'], ['Up to an hour', 'עד שעה', '60'], ['Doesn\'t matter / can move', 'לא משנה, אפשר גם לעבור', 'any']]));
+          add(q3('study.travel', 'How far are you willing to travel to a course or work?', 'כמה רחוק אפשר לנסוע לקורס או לעבודה?', 'Courses run in specific cities; this keeps the list close to you.', 'קורסים נפתחים בערים מסוימות; ככה הרשימה תישאר קרוב אליך.', [['Up to 30 minutes', 'עד חצי שעה', '30'], ['Up to an hour', 'עד שעה', '60'], ['Doesn\'t matter / can move', 'לא משנה, אפשר גם לעבור', 'any']]));
           add(q3('study.pay', 'How much are you willing to put into training?', 'כמה מוכן/ה להשקיע בהכשרה?', 'Many courses are funded for discharged soldiers, some with a small self-payment.', 'הרבה קורסים ממומנים למשוחררים, חלקם עם השתתפות עצמית קטנה.', [['Only free / fully funded', 'רק בחינם או במימון מלא', 'free'], ['A small self-payment is fine', 'השתתפות עצמית קטנה זה בסדר', 'small'], ['I can invest in it', 'אפשר להשקיע בזה', 'invest']]));
         }
         if (g === 'study') {
@@ -2150,7 +2150,7 @@
           if (a['study.type'] === 'degree') {
             add(q3('study.english', 'How is your English?', 'איך האנגלית שלך?', 'Degrees need an English level (Amirnet or the psychometric). There are funded preparation courses.', 'לתואר צריך רמת אנגלית (אמירנט או פסיכומטרי). יש קורסי הכנה במימון.', [['Good', 'טובה', 'good'], ['Medium', 'בינונית', 'mid'], ['Weak', 'חלשה', 'weak']]));
             add(q3('degree.where', 'Where would you like to study?', 'איפה בא לך ללמוד?', '', '', [['A university', 'אוניברסיטה', 'uni'], ['A college', 'מכללה', 'college'], ['Close to home', 'קרוב לבית', 'near'], ['Not sure', 'עוד לא יודע/ת', 'unsure']]));
-            add(q3('degree.housing', 'Will you need housing near your studies?', 'תצטרך/י מגורים ליד הלימודים?', 'Some scholarships include housing or help with rent.', 'יש מלגות שכוללות מגורים או עזרה בשכר דירה.', [['Yes', 'כן', 'yes'], ['No', 'לא', 'no']]));
+            add(q3('degree.housing', 'Will you need housing near your studies?', 'יש צורך במגורים ליד הלימודים?', 'Some scholarships include housing or help with rent.', 'יש מלגות שכוללות מגורים או עזרה בשכר דירה.', [['Yes', 'כן', 'yes'], ['No', 'לא', 'no']]));
           }
           if (a['study.type'] === 'practical') add(q3('practical.field', 'Practical engineering — which area?', 'הנדסאי — באיזה תחום?', '', '', [['Electricity / electronics', 'חשמל / אלקטרוניקה', 'elec'], ['Mechanics', 'מכונות', 'mech'], ['Software', 'תוכנה', 'soft'], ['Architecture / construction', 'אדריכלות / בניין', 'arch'], ['Not sure', 'עוד לא יודע/ת', 'unsure']]));
         }
@@ -2164,7 +2164,7 @@
         }
         if (g === 'fast_money') {
           add(q3('fm.far', 'Would you work far from home for it?', 'מוכן/ה לעבוד רחוק מהבית בשביל זה?', 'Grant-earning work is in specific sectors and places, sometimes far away.', 'עבודה שמזכה במענק היא בענפים ובמקומות מסוימים, לפעמים רחוק.', [['Yes', 'כן', 'yes'], ['Only near home', 'רק קרוב לבית', 'near']]));
-          add(q3('fm.check', 'Before starting, will you check the job is approved?', 'לפני שמתחילים, תבדוק/י שהעבודה מאושרת?', 'The grant is paid only for work in a sector and place approved as preferred work, so check first.', 'המענק מגיע רק על עבודה בענף ובמקום שמאושרים כעבודה מועדפת, אז כדאי לבדוק לפני.', [['I\'ll check', 'אבדוק', 'yes'], ['Already checked', 'כבר בדקתי', 'done']]));
+          add(q3('fm.check', 'Before starting, will you check the job is approved?', 'לפני שמתחילים: מה עם הבדיקה שהעבודה מאושרת?', 'The grant is paid only for work in a sector and place approved as preferred work, so check first.', 'המענק מגיע רק על עבודה בענף ובמקום שמאושרים כעבודה מועדפת, אז כדאי לבדוק לפני.', [['I\'ll check', 'אבדוק', 'yes'], ['Already checked', 'כבר בדקתי', 'done']]));
         }
         if (g === 'big_trip') {
           add(q3('trip.where', 'Where to, roughly?', 'לאן בערך?', '', '', [['Asia', 'אסיה', 'asia'], ['South / Central America', 'דרום / מרכז אמריקה', 'latam'], ['Europe', 'אירופה', 'europe'], ['Not decided', 'עוד לא החלטתי', 'unsure']]));
@@ -2219,7 +2219,7 @@
       }
       const branchKeys = () => st.goals.concat(lifeKeys());
       // the order inside a branch: most telling first, so a small budget still asks the questions that matter
-      const QPRI = {'pref.do': 2.2, 'pref.place': 4.6, 'pref.physical': 7.4, 'pref.schedule': 11.4, 'job.dir': 1, 'job.field': 2, 'job.explore': 2.5, 'job.sub': 3, 'job.cv': 4, 'work.where': 4.5, 'job.need': 5, 'study.travel': 6.8, 'job.search': 6, 'job.reserve': 6.5, 'job.exp': 7, 'job.interview': 8, 'job.101': 9, 'job.train': 10, 'job.hours': 11, 'job.salary': 12,
+      const QPRI = {'pref.do': 2.2, 'pref.place': 4.6, 'pref.physical': 7.4, 'pref.schedule': 11.4, 'job.dir': 1, 'job.field': 2, 'job.explore': 2.5, 'job.sub': 3, 'job.cv': 4, 'job.need': 5, 'job.search': 6, 'job.reserve': 6.5, 'job.exp': 7, 'job.interview': 8, 'job.101': 9, 'job.train': 10, 'job.hours': 11, 'job.salary': 12,
         'study.type': 1, 'study.course': 1.5, 'study.field': 2, 'study.sub': 3, 'study.bagrut': 3.5, 'study.complete': 4, 'hands.physical': 4.2, 'hands.precision': 4.4, 'hands.license': 4.6, 'tech.base': 4.2, 'tech.math': 4.5,
         'study.speed': 5, 'work.where': 5.3, 'study.pay': 5.6, 'study.travel': 6.2, 'study.when': 6, 'study.fund': 7, 'study.english': 7.5, 'study.psy': 8, 'study.psy_prep': 8.5, 'study.reserve': 8.8, 'study.time': 9, 'hands.self': 9.5, 'study.sure': 10, 'study.work': 11, 'practical.field': 4, 'degree.where': 12, 'degree.housing': 13};
       const IDKISH = v => v === 'idk' || v === 'unsure' || v === 'none' || v === 'no' || v === 'what' || v === 'didnt';
@@ -2255,7 +2255,7 @@
           if (a['lm.what'] === 'debt' || a['lm.what'] === 'bank') add(q3('lm.help', 'Want to see where to get free financial guidance?', 'רוצה לראות איפה מקבלים ליווי כלכלי בחינם?', '', '', [['Yes', 'כן', 'yes'], ['Not now', 'לא עכשיו', 'no']]));
         }
         if (k === 'life_housing' || k === 'life_lone') {
-          if (!living) add(q3('lh.now', 'Where do you live right now?', 'איפה את/ה גר/ה עכשיו?', '', '', [['With my parents', 'אצל ההורים', 'parents'], ['Renting', 'בשכירות', 'rent'], ['A soldiers\' home', 'בבית חיילים', 'home'], ['No stable place', 'אין לי מקום קבוע', 'none']]));
+          if (!living) add(q3('lh.now', 'Where do you live right now?', 'איפה המגורים שלך עכשיו?', '', '', [['With my parents', 'אצל ההורים', 'parents'], ['Renting', 'בשכירות', 'rent'], ['A soldiers\' home', 'בבית חיילים', 'home'], ['No stable place', 'אין לי מקום קבוע', 'none']]));
           if (a['lh.now'] === 'none' || living === 'unsettled') add(q3('lh.sleep', 'Do you have somewhere to sleep this week?', 'יש לך איפה לישון בשבוע הקרוב?', 'If not, there are people who help with this today. The plan puts them first.', 'אם לא, יש מי שעוזר בזה כבר היום. התוכנית תשים אותם ראשונים.', [['Yes', 'כן', 'yes'], ['Not sure', 'לא בטוח/ה', 'unsure']]));
           if (k === 'life_housing') add(q3('lh.next', 'What is the next step for housing?', 'מה הצעד הבא בדיור?', '', '', [['Renting on my own', 'לשכור לבד', 'rent'], ['Renting with roommates', 'לשכור עם שותפים', 'room'], ['Staying where I am for now', 'להישאר איפה שאני בינתיים', 'stay'], ['Not sure', 'עוד לא יודע/ת', 'unsure']]));
         }
@@ -2530,7 +2530,7 @@
           const label = q.id === 'near.when' ? pick('rest.one', FOLLOW_DEF['rest.one'].opts) : pick('near.step', stepQ(st.answers).opts);
           st.goalsSaved = st.goalsSaved || [];
           if (label && st.goalsSaved.indexOf(label) < 0) { st.goalsSaved.push(label); const d = new Date(); d.setDate(d.getDate() + (v === 'today' ? 0 : v === 'tomorrow' ? 1 : Math.max(1, 6 - d.getDay())));
-            saveAction(label, tr('Your small goal for this week, from the guidance', 'המטרה הקטנה שלך לשבוע הזה, מההכוונה'), d.toISOString().slice(0, 10)); }
+            saveAction(label, tr('Your small goal for this week, from the guidance', 'המטרה הקטנה שלך לשבוע הזה, מההכוונה'), localYMD(d)); }
         } catch (_) {} }
         // three "don't know" in a row: enough for now — no point pressing on (adaptive stop rule)
         st.idkRun = v === 'idk' ? (st.idkRun || 0) + 1 : 0;
@@ -2564,7 +2564,7 @@
           if (st.periphery === 'yes') set('home.priorityArea', true);
           else if (st.periphery === 'no') set('home.priorityArea', false);
           if (st.lone === 'yes') set('groups.lone', true);
-          set('goals.setAt', new Date().toISOString().slice(0, 10));
+          set('goals.setAt', localYMD());
         } catch (_) {}
       }
 
@@ -2721,7 +2721,7 @@
          from TCBenefits (fit first, by relevance), narrowed by the field and the deeper answers. Nothing invented. */
       const GOAL_HEAD = {study: ['For your studies', 'בשביל הלימודים'], bagrut_psy: ['For bagrut and the psychometric', 'בשביל הבגרות והפסיכומטרי'], job: ['For work', 'בשביל העבודה'],
         fast_money: ['For grant-earning work', 'בשביל עבודה שמזכה במענק'], life_job: ['For finding work', 'בשביל למצוא עבודה'], life_money: ['For money pressure', 'בשביל הלחץ בכסף'], life_housing: ['For housing', 'בשביל הדיור'],
-        life_rights: ['For your rights', 'בשביל הזכויות'], life_reserve: ['For reserve duty', 'בשביל המילואים'], life_lone: ['For lone soldiers', 'בשביל חיילים בודדים'], life_oleh: ['For settling in', 'בשביל ההתאקלמות'], life_lonely: ['So you are not alone', 'כדי שלא תהיה/י לבד'], life_mood: ['For how you feel', 'בשביל ההרגשה'], big_trip: ['For the trip', 'בשביל הטיול'], business: ['For the business', 'בשביל העסק'], driving: ['For the licence', 'בשביל הרישיון'],
+        life_rights: ['For your rights', 'בשביל הזכויות'], life_reserve: ['For reserve duty', 'בשביל המילואים'], life_lone: ['For lone soldiers', 'בשביל חיילים בודדים'], life_oleh: ['For settling in', 'בשביל ההתאקלמות'], life_lonely: ['So you are not alone', 'כדי לא להיות לבד'], life_mood: ['For how you feel', 'בשביל ההרגשה'], big_trip: ['For the trip', 'בשביל הטיול'], business: ['For the business', 'בשביל העסק'], driving: ['For the licence', 'בשביל הרישיון'],
         own_place: ['For a place of your own', 'בשביל דירה משלך'], marriage: ['For the wedding and home', 'בשביל החתונה והבית'], money_order: ['For your money', 'בשביל הכסף'], rest: ['For a calm start', 'בשביל התחלה רגועה'], unsure: ['To find a direction', 'בשביל למצוא כיוון']};
       function goalMatches(g, a) {
         const B = window.TCBenefits; if (!B || !B.match) return null;
@@ -2853,7 +2853,7 @@
           if (svc) who.push(svc);
           const region = p && {north: tr('from the north', 'מהצפון'), south: tr('from the south', 'מהדרום'), haifa: tr('from the Haifa area', 'מאזור חיפה'), jerusalem: tr('from the Jerusalem area', 'מאזור ירושלים'), center: tr('from the center', 'מהמרכז'), tel_aviv: tr('from the Tel Aviv area', 'מאזור תל אביב'), judea_samaria: tr('from Judea & Samaria', 'מיו"ש')}[p.home.region];
           if (region) who.push(region);
-          if (st.lone === 'yes') who.push(tr('a lone soldier', gword('חייל בודד', 'חיילת בודדה', 'שירות כבודד/ה')));
+          if (st.lone === 'yes') who.push(tr('a lone soldier', gword('חייל בודד', 'חיילת בודדה', 'שירות כחייל בודד')));
           let s = (firstName ? firstName + ', ' : '') + tr('here is what I understood', 'הנה מה שהבנתי');
           if (who.length) s += ' — ' + who.join(', ');
           s += '. ';
@@ -2956,7 +2956,7 @@
         if (svc) facts.push(svc);
         const region = {north: tr('the north', 'הצפון'), south: tr('the south', 'הדרום'), haifa: tr('the Haifa area', 'אזור חיפה'), jerusalem: tr('the Jerusalem area', 'אזור ירושלים'), center: tr('the center', 'המרכז'), tel_aviv: tr('the Tel Aviv area', 'אזור תל אביב'), judea_samaria: tr('Judea & Samaria', 'יו"ש')}[p.home.region];
         if (region) facts.push(tr('from ', 'מ') + region);
-        if (p.groups.lone) facts.push(tr('a lone soldier', gword('חייל בודד', 'חיילת בודדה', 'שירות כבודד/ה')));
+        if (p.groups.lone) facts.push(tr('a lone soldier', gword('חייל בודד', 'חיילת בודדה', 'שירות כחייל בודד')));
         if (!facts.length) return tr('About 2 minutes: a few quick questions and I\'ll point you to exactly what fits you. On-device only.', 'בערך 2 דקות: כמה שאלות קצרות ואני אכוון אותך בדיוק למה שמתאים לך. הכול במכשיר בלבד.');
         return (firstName ? firstName + ', ' : '') + tr('I already know you\'re ', gword('אני כבר יודע שאתה ', 'אני כבר יודע שאת ', 'כבר ידוע לי: ')) + facts.join(', ') + tr('. A few more and I\'ll tailor everything to you.', '. עוד כמה שאלות ואתאים לך הכול אישית.');
       }
@@ -3119,7 +3119,7 @@
       const taxMax = e.taxMonthly ? e.taxMonthly[1] * ((r.tax_credit_points || {}).duration_months || 36) : 0;
       const pw = (r.preferred_work_grant || {}).amount_2026_number || 0;
       // Preferred-work must be completed within 24 months of discharge; don't present it as available once the window has closed.
-      const Dp = P.dischargeDate ? new Date(P.dischargeDate) : (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null);
+      const Dp = P.dischargeDate ? new Date(String(P.dischargeDate).slice(0, 10) + 'T12:00:00') : (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null);
       const prefClosed = Dp ? (new Date() > addMonths(Dp, 24)) : false;
       const rows = [
         [tr('Discharge grant', 'מענק שחרור'), e.grant, tr('Automatic', 'אוטומטי')],
@@ -3160,7 +3160,7 @@
     function psychometric() {
       const wrap = h('div');
       const today0 = new Date(), maxD = new Date(); maxD.setFullYear(maxD.getFullYear() + 2);
-      const input = h('input', {type: 'date', id: 'plusPsyDate', value: P.psyDate || '', min: today0.toISOString().slice(0, 10), max: maxD.toISOString().slice(0, 10), 'aria-label': tr('Test date', 'תאריך המבחן')});
+      const input = h('input', {type: 'date', id: 'plusPsyDate', value: P.psyDate || '', min: localYMD(today0), max: localYMD(maxD), 'aria-label': tr('Test date', 'תאריך המבחן')});
       const out = h('div', {'aria-live': 'polite'});
       const paint = () => {
         out.replaceChildren();
@@ -3457,3 +3457,6 @@
     };
   };
 })();
+
+/* local calendar date (YYYY-MM-DD). toISOString() gives the UTC date, which in Israel is still "yesterday" between midnight and 2–3 am (scan, 2 Dec 2026) */
+function localYMD(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

@@ -840,3 +840,9 @@ html[data-theme="dark"] .v6-prof-row { background: var(--card, #1b2420); border-
 .plus-family-b { max-width:100%;white-space:normal;text-align:center;min-height:44px; }
 /* scan (2 Dec 2026): phone numbers in the degree cards are real tap targets */
 .v6-tel { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+/* cross-links between the databases (2 Dec 2026): the record you came to is marked for a moment */
+.v6-focus { outline: 3px solid var(--plus-accent, #2f6b5e); outline-offset: 3px; transition: outline-color .6s ease; }
+.v6-rel-wrap { display: grid; gap: 4px; margin: 6px 0; }
+.v6-rel-h { font-weight: 600; }
+.v6-next { display: grid; gap: 8px; }
+.v6-next-h { margin: 6px 0 0; }

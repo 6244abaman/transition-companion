@@ -313,7 +313,7 @@
     m.hesderPreferredWork = p.service.track === 'hesder' ? null : false; // lone-hesder
     return m;
   }
-  function todayISO() { try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; } }
+  function todayISO() { try { return localYMD(); } catch (e) { return ''; } }
   function firstOfMonth(s) { var p = parseDate(s); if (!p) return null; return p.y + '-' + pad(p.m) + '-' + (p.d != null ? pad(p.d) : '01'); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function daysBetween(a, b) { if (!a || !b) return null; var da = Date.parse(a + 'T00:00:00Z'), db = Date.parse((b || '').length === 7 ? b + '-01T00:00:00Z' : b + 'T00:00:00Z'); if (isNaN(da) || isNaN(db)) return null; return Math.round((db - da) / 86400000); }
@@ -351,3 +351,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root) root.TCProfile = API;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
+
+/* local calendar date (YYYY-MM-DD). toISOString() gives the UTC date, which in Israel is still "yesterday" between midnight and 2–3 am (scan, 2 Dec 2026) */
+function localYMD(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

@@ -334,6 +334,13 @@
         h('a', {href: (he() ? './indexH.html?page=cv' : './index.html?lang=en&page=cv'), class: 'button primary'}, tr('Build my CV', 'בנה קורות חיים'))) : null);
   }
 
+  // the print fallback when a PDF cannot be made: the summary as plain text, printed (scan, 2 Dec 2026: it was called but never defined)
+  function printSummary(text) {
+    printArea.replaceChildren(...String(text || '').split('\n').map(line => h('p', {}, line)));
+    printArea.setAttribute('aria-hidden', 'false');
+    try { window.print(); } catch (_) {}
+    setTimeout(() => printArea.setAttribute('aria-hidden', 'true'), 1000);
+  }
   function summaryText(p, parts) {
     const L = [];
     L.push(tr('My Journey, summary', 'המסע שלי, סיכום') + ' (' + new Date().toLocaleDateString(he() ? 'he-IL' : 'en-GB') + ')', '');
@@ -394,7 +401,7 @@
     d.text(tr('Personal document, you choose who sees it. Not an official record.', 'מסמך אישי, את/ה בוחר/ת מי רואה אותו. זה לא מסמך רשמי.'), {size: 9, color: GREY, dir});
     return d;
   }
-  const pdfName = () => tr('My_Journey_', 'המסע_שלי_') + new Date().toISOString().slice(0, 10) + '.pdf';
+  const pdfName = () => tr('My_Journey_', 'המסע_שלי_') + localYMD() + '.pdf';
 
   function paintTools(p) {
     const box = (id, label, checked, n) => h('label', {class: 'switch-row jp-part'}, h('input', {type: 'checkbox', id, checked: checked || undefined}), h('span', {}, label), n != null ? h('small', {class: 'jp-count'}, String(n)) : null);
@@ -408,7 +415,7 @@
         if (mode === 'share') {
           const file = new File([doc.build()], pdfName(), {type: 'application/pdf'});
           if (navigator.canShare && navigator.canShare({files: [file]})) {
-            if (!confirm(tr('You will choose the app and the person. Only the parts you ticked are inside. Continue?', 'את/ה בוחר/ת את האפליקציה ואת האדם. בקובץ יש רק את החלקים שסימנת. להמשיך?'))) { status.textContent = ''; return; }
+            if (!confirm(tr('You will choose the app and the person. Only the parts you ticked are inside. Continue?', 'בוחרים את האפליקציה ואת האדם. בקובץ יש רק את החלקים שסימנת. להמשיך?'))) { status.textContent = ''; return; }
             await navigator.share({files: [file], title: tr('My Journey', 'המסע שלי')}); status.textContent = tr('Shared ✓', 'שותף ✓'); return;
           }
           doc.download(pdfName()); status.textContent = tr('This device cannot share files directly, the PDF was downloaded. Attach it to an email or WhatsApp to your counselor.', 'המכשיר לא משתף קבצים ישירות, ה-PDF ירד. אפשר לצרף אותו למייל או לוואטסאפ לגורם המלווה.'); return;
@@ -444,3 +451,6 @@
   window.addEventListener('storage', queue);
   paintAll();
 })();
+
+/* local calendar date (YYYY-MM-DD). toISOString() gives the UTC date, which in Israel is still "yesterday" between midnight and 2–3 am (scan, 2 Dec 2026) */
+function localYMD(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

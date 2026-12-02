@@ -424,7 +424,7 @@
       const best = done.slice().sort((a, b) => val(b) - val(a))[0];
       const rep = h('div', {'aria-live': 'polite'}); if (st.ai) setTimeout(() => aiReport(rep));
       try { if (window.MomentumStats) window.MomentumStats.track('sim', 'done'); } catch (_) {} 
-      P.simHistory = [...(P.simHistory || []), {d: new Date().toISOString().slice(0, 10), track: st.track, avg, n: done.length}].slice(-20); store();
+      P.simHistory = [...(P.simHistory || []), {d: localYMD(), track: st.track, avg, n: done.length}].slice(-20); store();
       // progress over time on the same track (only sessions that have a score)
       const same = (P.simHistory || []).filter(x => x.track === st.track && x.avg != null);
       const prev = same.length >= 2 ? same[same.length - 2] : null;
@@ -456,3 +456,6 @@
     return {pages: {interviewsim: page}, heads: {interviewsim: {icon: 'talk', title: ['Interview simulator', 'סימולטור ראיון']}}};
   };
 })();
+
+/* local calendar date (YYYY-MM-DD). toISOString() gives the UTC date, which in Israel is still "yesterday" between midnight and 2–3 am (scan, 2 Dec 2026) */
+function localYMD(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

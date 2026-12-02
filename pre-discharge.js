@@ -39,7 +39,7 @@
     return null; // post / unknown → the existing stageLine() continues
   };
   function months(n) { n = Number(n); if (en()) { if (!isFinite(n) || n <= 1) return 'a month'; return n + ' months'; } if (!isFinite(n) || n <= 0) return 'חודש'; if (n === 1) return 'חודש אחד'; if (n === 2) return 'חודשיים'; return n + ' חודשים'; }
-  function todayISO() { try { return new Date().toISOString().slice(0, 10); } catch (e) { return ''; } }
+  function todayISO() { try { return localYMD(); } catch (e) { return ''; } }
 
   // ---- E5: Home cards for pre/keva ----
   root.TCHomeCards = function (ctx) {
@@ -95,3 +95,6 @@
     return wrap;
   };
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
+
+/* local calendar date (YYYY-MM-DD). toISOString() gives the UTC date, which in Israel is still "yesterday" between midnight and 2–3 am (scan, 2 Dec 2026) */
+function localYMD(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

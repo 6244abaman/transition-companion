@@ -310,6 +310,7 @@
       icon(meta.icon || 'compass', 'plus-head-ico'),
       h('h1', {class: 'plus-head-title'}, meta.title ? tr(meta.title[0], meta.title[1]) : ''),
       h('button', {type: 'button', class: 'plus-back', 'aria-label': tr('Back', 'חזרה'), onclick: goBack}, icon('back')));
+    try { window.__mpFreshPage = !sameRefresh && push; } catch (_) {} // pages that keep an inner view (a profession) open it fresh on a new visit
     const body = render();
     try { const fam = familyBar(id); if (fam && body && body.prepend) body.prepend(fam); } catch (_) {}
     // one title per screen (brief P2-2): a first heading that repeats the bar title is dropped
@@ -1013,7 +1014,7 @@
     if (goalsSet && (p.goals.selected || []).includes('job') && PAGES.cv) { let hasCv = false; try { const j = window.MomentumJourney && window.MomentumJourney.read(); hasCv = j && j.cvs && j.cvs.length > 0; } catch (_) {} if (!hasCv) add('cv', dayHi + tr('you want work but haven\'t started a CV yet — let\'s build one.', 'רצית עבודה אבל עדיין לא התחלת קורות חיים — נבנה יחד.'), 'cv'); }
     if (!cands.length) return null;
     // most relevant first; skip one dismissed today
-    const today = todayStr ? todayStr() : new Date().toISOString().slice(0, 10);
+    const today = todayStr ? todayStr() : localYMD();
     const dism = (P.tipDismissed && P.tipDismissed.date === today) ? (P.tipDismissed.ids || []) : [];
     const pick = cands.find(c => !dism.includes(c.id));
     if (!pick) return null;
@@ -1118,7 +1119,7 @@
      discharge date — honest, time-sensitive, routes to My Dates. */
   function nextDeadlineChip() {
     let D = null;
-    if (/^\d{4}-\d{2}-\d{2}/.test(P.dischargeDate || '')) D = new Date(P.dischargeDate);
+    if (/^\d{4}-\d{2}-\d{2}/.test(P.dischargeDate || '')) D = new Date(P.dischargeDate.slice(0, 10) + 'T12:00:00'); // local day, not UTC midnight
     else if (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '')) { const [y, m] = P.dischargeMonth.split('-').map(Number); D = new Date(y, m - 1, 1); }
     if (!D || !window.MomentumDeadlineItems) return null;
     let items; try { items = window.MomentumDeadlineItems(D); } catch (_) { return null; }
@@ -1680,9 +1681,9 @@
          he: ['שבוע 1 — הבסיס הדחוף', 'השבוע הראשון: לסדר את הבסיס האזרחי שבלעדיו קשה להתקדם.'],
          en: ['Week 1 — Urgent basics', 'First week: set up the civilian basics everything else depends on.'],
          tasks: [
-          {id: 'w1a', he: ['חשבון הבנק שלך', 'אל תסגור/י את חשבון הבנק שאליו נכנסה משכורת השירות — לשם מועברים המענק והפיקדון. כדאי להשאיר אותו פעיל. אם צריך לעדכן פרטי חשבון, עושים זאת באזור האישי.'], en: ['Your bank account', 'Do not close the bank account your service salary went to — that is where the grant and deposit are sent. Keep it active. If account details need updating, do it in the personal area.']},
+          {id: 'w1a', he: ['חשבון הבנק שלך', 'לא לסגור את חשבון הבנק שאליו נכנסה משכורת השירות — לשם מועברים המענק והפיקדון. כדאי להשאיר אותו פעיל. אם צריך לעדכן פרטי חשבון, עושים זאת באזור האישי.'], en: ['Your bank account', 'Do not close the bank account your service salary went to — that is where the grant and deposit are sent. Keep it active. If account details need updating, do it in the personal area.']},
           {id: 'w1b', he: ['להוציא תעודת שחרור דיגיטלית', 'אפשר להוריד את תעודת השחרור מהארנק הדיגיטלי של צה"ל / האזור האישי, ולשמור עותק בטלפון ובענן. היא תידרש הרבה פעמים השנה.'], en: ['Save your discharge certificate', 'Download it from the IDF digital wallet / your personal area, and keep a copy on your phone and in the cloud. You\'ll need it many times this year.']},
-          {id: 'w1c', he: ['תעודת זהות ביומטרית', 'אם יש לך רק ת"ז ישנה, הזמן/י ביומטרית דרך אתר רשות האוכלוסין או בסניף. חובה לרוב הפעולות הרשמיות.'], en: ['Biometric ID', 'If you only have an old ID, order a biometric one via the Population Authority site or a branch. Required for most official procedures.']},
+          {id: 'w1c', he: ['תעודת זהות ביומטרית', 'אם יש לך רק ת"ז ישנה, אפשר להזמין ביומטרית דרך אתר רשות האוכלוסין או בסניף. חובה לרוב הפעולות הרשמיות.'], en: ['Biometric ID', 'If you only have an old ID, order a biometric one via the Population Authority site or a branch. Required for most official procedures.']},
           {id: 'w1d', he: ['קופת חולים', 'ברוב המקרים חוזרים אוטומטית לקופה שהיית בה לפני הצבא, אין צורך לעשות כלום. אם משהו נראה לא מעודכן, אפשר לבדוק באתר ביטוח לאומי.'], en: ['Health fund', 'In most cases you return automatically to the fund you were in before the army — nothing to do. If something looks off, you can check on the Bituach Leumi site.'], ext: 'bituach_leumi'},
           {id: 'w1e', he: ['לקחת נשימה', 'השבוע הראשון מבלבל. זה נורמלי להרגיש ריק או בלי כיוון. אין צורך לפתור הכול ביום אחד.'], en: ['Take a breath', 'The first week is disorienting. Feeling empty or without direction is normal. Don\'t pressure yourself to solve everything at once.']}
         ]},
@@ -1690,9 +1691,9 @@
          he: ['שבוע 2 — הכסף נכנס לתמונה', 'עכשיו מתחברים למערכות ורואים מה מגיע ומה כבר נכנס.'],
          en: ['Week 2 — Money comes in', 'Connect to the systems and see what\'s due and what already arrived.'],
          tasks: [
-          {id: 'w2a', he: ['להיכנס/י לאזור האישי באתר האגף לחיילים משוחררים ומילואים', 'זה המקום הרשמי לכל הזכויות הכספיות: מענק, פיקדון, מימושים. הזדהה באזור האישי — הכול מתנהל משם.'], en: ['Log in to your personal area on the Division for Discharged Soldiers site', 'The official hub for all financial rights: grant, deposit, redemptions. Sign in to your personal area — everything runs from there.'], link: 'rights', ext: 'personal_area'},
+          {id: 'w2a', he: ['להיכנס לאזור האישי באתר האגף לחיילים משוחררים ומילואים', 'זה המקום הרשמי לכל הזכויות הכספיות: מענק, פיקדון, מימושים. הזדהה באזור האישי — הכול מתנהל משם.'], en: ['Log in to your personal area on the Division for Discharged Soldiers site', 'The official hub for all financial rights: grant, deposit, redemptions. Sign in to your personal area — everything runs from there.'], link: 'rights', ext: 'personal_area'},
           {id: 'w2b', he: ['לבדוק שהמענק נכנס', 'מענק השחרור מועבר אוטומטית לחשבון, בדרך כלל עד 60 יום מהשחרור (לבודדים – מקדמה תוך 14 עד 30 ימים). כדאי לבדוק שהוא הגיע ושהסכום תואם את מה שמופיע באזור האישי.'], en: ['Check the grant arrived', 'The discharge grant transfers automatically, usually within 60 days of discharge (a lone soldier can get an advance sooner). Verify it arrived and matches the site.'], link: 'rights', ext: 'agaf_keren'},
-          {id: 'w2c', he: ['לבדוק את יתרת הפיקדון', 'הפיקדון הוא כסף נפרד שנצבר לך. היכנס/י ובדוק כמה יש. אל תמהר/י לממש — יש כללים מה מותר לשלם מהפיקדון.'], en: ['Check your deposit balance', 'The deposit is separate saved money. Log in and see the balance. Don\'t rush to use it — there are rules on what it can pay for.'], link: 'deposit', ext: 'agaf_keren'},
+          {id: 'w2c', he: ['לבדוק את יתרת הפיקדון', 'הפיקדון הוא כסף נפרד שנצבר לך. אפשר להיכנס ולבדוק כמה יש. כדאי לא למהר לממש — יש כללים מה מותר לשלם מהפיקדון.'], en: ['Check your deposit balance', 'The deposit is separate saved money. Log in and see the balance. Don\'t rush to use it — there are rules on what it can pay for.'], link: 'deposit', ext: 'agaf_keren'},
           {id: 'w2d', he: ['להבין מענק מול פיקדון', 'שני דברים שונים: המענק הוא כסף חופשי (מגיע בדרך כלל עד 60 יום) ואפשר להשתמש בו לכל מטרה, כולל טיול. הפיקדון מיועד רק למטרות מאושרות — לימודים, דיור, עסק, נהיגה, נישואין — ולא לטיול. חשוב לא להתבלבל.'], en: ['Grant vs. deposit', 'Two different things: the grant is free money (usually within 60 days), usable for anything, including travel. The deposit is only for approved purposes — studies, housing, business, driving, marriage — not travel. Don\'t confuse them.'], link: 'money'}
         ]},
         {id: 'w3', illu: 'wallet',
@@ -1701,14 +1702,14 @@
          tasks: [
           {id: 'w3a', he: ['נקודות זיכוי במס הכנסה', 'משוחררים מקבלים נקודות זיכוי נוספות ל-36 חודשים אחרי השחרור. כשמתחילים לעבוד – ממלאים טופס 101 ומבקשים אותן.'], en: ['Tax credit points', 'Discharged soldiers get extra tax credit points for a period after discharge. If you start working, fill form 101 and claim them.'], link: 'money', ext: 'taxes'},
           {id: 'w3b', he: ['פטור ארנונה ונסיעות חינם', 'משוחררים זכאים לפטור מארנונה (עד 4 חודשים מהשחרור, על דירה בבעלותך או בשכירות) ולנסיעות חינם בתחבורה הציבורית למשך 12 חודשים. את התנאים בודקים ברשות המקומית ובאגף.'], en: ['Arnona exemption & free transport', 'Discharged soldiers get an arnona exemption (up to ~4 months from discharge, on an apartment you own or rent) and free public transport for 12 months. Check terms with your municipality and the department.'], link: 'rights', ext: 'transport'},
-          {id: 'w3c', he: ['זכויות חייל בודד (אם רלוונטי)', 'אם היית חייל בודד, יש זכויות מורחבות גם אחרי השחרור — דיור, מימון, ליווי. אל תוותר/י עליהן.'], en: ['Lone-soldier rights (if relevant)', 'If you were a lone soldier, there are extended post-discharge rights — housing, funding, support. Don\'t miss them.'], link: 'rights'},
+          {id: 'w3c', he: ['זכויות חייל בודד (אם רלוונטי)', 'אם היית חייל בודד, יש זכויות מורחבות גם אחרי השחרור — דיור, מימון, ליווי. כדאי לא לוותר עליהן.'], en: ['Lone-soldier rights (if relevant)', 'If you were a lone soldier, there are extended post-discharge rights — housing, funding, support. Don\'t miss them.'], link: 'rights'},
           {id: 'w3d', he: ['לרכז את כל המסמכים', 'תעודת שחרור, אישורי מענק, פרטי פיקדון — שים הכול בתיקייה אחת בטלפון/ענן. יחסוך לך כאב ראש בהמשך.'], en: ['Gather all documents', 'Discharge certificate, grant confirmations, deposit details — keep them in one folder on your phone/cloud. Saves headaches later.']}
         ]},
         {id: 'w4', illu: 'signpost',
          he: ['שבוע 4 — צעד ראשון לכיוון', 'בלי לחץ לבחור הכול עכשיו — רק להתחיל להבין מה מתאים לך.'],
          en: ['Week 4 — First step toward direction', 'No pressure to decide everything — just start understanding what fits you.'],
          tasks: [
-          {id: 'w4a', he: ['שאלון הכישורים', 'מלא/י את שאלון 12 הכישורים באפליקציה. הוא מתרגם מה שעשית בצבא לשפה אזרחית ומראה לאן זה יכול להוביל.'], en: ['Skills questionnaire', 'Fill the 12-skills questionnaire. It translates your army experience to civilian terms and shows where it can lead.'], link: 'practical'},
+          {id: 'w4a', he: ['שאלון הכישורים', 'למלא את שאלון 12 הכישורים באפליקציה. הוא מתרגם מה שעשית בצבא לשפה אזרחית ומראה לאן זה יכול להוביל.'], en: ['Skills questionnaire', 'Fill the 12-skills questionnaire. It translates your army experience to civilian terms and shows where it can lead.'], link: 'practical'},
           {id: 'w4b', he: ['לחשוב: עבודה, לימודים, או טיול', 'אין תשובה נכונה אחת. יש כאלה שעובדים קודם, לומדים, או טסים. מספיק להתחיל לחשוב מה מושך אותך.'], en: ['Consider: work, studies, or travel', 'No single right answer. Some work first, study, or travel. Just start thinking about what pulls you.'], link: 'practical'},
           {id: 'w4c', he: ['לדבר עם מישהו שעבר את זה', 'חבר שהשתחרר לפניך, בן משפחה, או מדריך. לשמוע מניסיון אמיתי שווה הרבה יותר מלחפש לבד.'], en: ['Talk to someone who\'s been there', 'A friend discharged before you, family, or a mentor. Real experience beats searching alone.']}
         ]},
@@ -1735,7 +1736,7 @@
          en: ['Six months — Follow up', 'Make sure everything happened right, and update your direction.'],
          tasks: [
           {id: 'm6a', he: ['לוודא שהמענק הגיע במלואו', 'לבדוק שהסכום בחשבון תואם את מה שמגיע לך. אם חסר או לא ברור — לפנות לאגף, לא מתביישים לשאול.'], en: ['Verify the full grant', 'Check the account matches what you\'re owed. If something\'s off — contact the department, no shame in asking.'], link: 'rights'},
-          {id: 'm6b', he: ['להחליט מה עושים עם הפיקדון', 'זו אחת ההחלטות הכספיות הכי גדולות שלך: לממש ללימודים/דיור, או לחכות ולקבל מזומן בהמשך. אל תחליט/י בפזיזות.'], en: ['Decide on the deposit', 'One of your biggest financial decisions: use it for studies/housing, or wait for cash later. Don\'t decide rashly.'], link: 'deposit', ext: 'agaf_keren'},
+          {id: 'm6b', he: ['להחליט מה עושים עם הפיקדון', 'זו אחת ההחלטות הכספיות הכי גדולות שלך: לממש ללימודים/דיור, או לחכות ולקבל מזומן בהמשך. כדאי לקחת זמן ולא להחליט בפזיזות.'], en: ['Decide on the deposit', 'One of your biggest financial decisions: use it for studies/housing, or wait for cash later. Don\'t decide rashly.'], link: 'deposit', ext: 'agaf_keren'},
           {id: 'm6c', he: ['יחסים ומשפחה', 'חצי שנה אחרי — הרבה מרגישים שהקשרים השתנו, עם ההורים, עם חברים מהצבא, עם בן/בת זוג. זה נורמלי. אפשר לדבר על זה.'], en: ['Relationships & family', 'Six months in — many feel relationships shifted: with parents, army friends, a partner. It\'s normal. You can talk about it.'], link: 'family'},
           {id: 'm6d', he: ['לעדכן את הכיוון', 'התוכניות מחודש 3 — עדיין מתאימות? זה לגמרי בסדר לשנות. עדכן את עצמך לפי מה שאתה יודע עכשיו.'], en: ['Update your direction', 'Plans from month 3 — still fit? Totally fine to change. Update based on what you know now.']}
         ]},
@@ -1746,7 +1747,7 @@
           {id: 'y1a', he: ['רישיון נהיגה בהנחה', 'משוחררים יכולים לממן שיעורי נהיגה מהפיקדון. כדאי לבדוק את התנאים ולממש לפני שהזכאות נגמרת.'], en: ['Discounted driver\'s license', 'Discharged soldiers get a discount on lessons and license. Check terms and use it before eligibility ends.']},
           {id: 'y1b', he: ['קורסים מקצועיים', 'יש קורסים בחינם או בהנחה למשוחררים: הייטק, מקצועות טכניים, שיווק דיגיטלי ועוד. כדאי לבדוק באגף ובעמותות.'], en: ['Professional courses', 'Free or discounted courses for discharged soldiers: tech, trades, digital marketing. Check the department and NGOs.'], ext: 'agaf_keren'},
           {id: 'y1c', he: ['לממש הטבות מוגבלות-בזמן', 'נסיעות חינם בתחבורה הציבורית תקפות ל-12 חודשים מהשחרור, ופטור הארנונה הוא רק לחודשים הראשונים. יש גם הנחות באירועי תרבות. וַדא שאתה מנצל אותן בזמן.'], en: ['Use time-limited benefits', 'Free public transport is valid for 12 months from discharge, and the arnona exemption only for the first months. There are also cultural-event discounts. Use them in time.'], link: 'rights', ext: 'transport'},
-          {id: 'y1d', he: ['זכויות מילואים', 'אם את/ה משרת/ת מילואים: תגמול מילואים (שכר יומי + 40%), הגנה מפיטורים וּועדת תעסוקה, נקודות זיכוי ללוחמי מילואים (עד 4 בשנה) והטבות לימודים. שאל/י את הצ\'אט "זכויות מילואים" לפרטים ולקישורים הרשמיים.'], en: ['Reserve duty rights', 'If you serve in reserves: reserve pay (daily wage + 40%), protection from dismissal and the employment committee, tax credit points for combat reservists (up to 4 a year) and study benefits. Ask the chat "reserve rights" for the details and official links.'], link: 'rights', ext: 'bituach_leumi'},
+          {id: 'y1d', he: ['זכויות מילואים', 'אם את/ה משרת/ת מילואים: תגמול מילואים (שכר יומי + 40%), הגנה מפיטורים וּועדת תעסוקה, נקודות זיכוי ללוחמי מילואים (עד 4 בשנה) והטבות לימודים. אפשר לשאול את הצ\'אט "זכויות מילואים" לפרטים ולקישורים הרשמיים.'], en: ['Reserve duty rights', 'If you serve in reserves: reserve pay (daily wage + 40%), protection from dismissal and the employment committee, tax credit points for combat reservists (up to 4 a year) and study benefits. Ask the chat "reserve rights" for the details and official links.'], link: 'rights', ext: 'bituach_leumi'},
           {id: 'y1e', he: ['לסכם ולהסתכל קדימה', 'שנה עברה. מה סגרת, מה עוד פתוח, ולאן ממשיכים מכאן. המסע לא נגמר — הוא רק משנה צורה.'], en: ['Summarize and look ahead', 'A year passed. What\'s done, what\'s open, where next. The journey doesn\'t end — it just changes shape.']}
         ]}
       ];
@@ -2934,12 +2935,14 @@
     ['סטודנט/ית במילואים שעוד לא ביקש/ה', 'סטודנטים במילואים שעוד לא ביקשו'], ['אם את/ה משרת/ת מילואים', 'למי שמשרת במילואים'], ['את/ה משרת/ת במילואים', 'יש שירות מילואים'],
     ['כבר לומד/ת ומשרת/ת', 'כבר בלימודים ובמילואים'], ['אני מרגיש/ה תקוע/ה', 'יש תחושה של תקיעות'], ['את/ה כאן', 'כאן עכשיו'], ['תושב/ת', 'תושב'], ['סטודנט/ית', 'סטודנט'], ['אני לא מרגיש/ה בסדר', 'לא טוב לי עכשיו'], ['מרגיש/ה טוב, אני מסתדר/ת', 'הכול טוב, מסתדרים'], ['עדיין לא יודע/ת', 'עדיין לא ידוע לי'], ['עוד לא יודע/ת', 'עוד לא ידוע לי'],
     ['לא יודע/ת', 'לא ידוע לי'], ['לא בטוח/ה', 'לא בטוח לי'], ['ספר/י לי', 'אפשר לספר לי'], ['ספר/י על', 'אפשר לספר על'], ['לתושב/ת', 'לתושבי ישראל'], ['תומך/ת לחימה', 'תומך לחימה'],
-    ['לוחם/ת', 'שירות קרבי'], ['חייל/ת בודד/ה', 'חייל בודד'], ['משרת/ת מילואים', 'שירות מילואים']];
+    ['לוחם/ת', 'שירות קרבי'], ['חייל/ת בודד/ה', 'חייל בודד'], ['משרת/ת מילואים', 'שירות מילואים'],
+    ['איך את/ה מרגיש/ה', 'איך ההרגשה'], ['ואיך את/ה עובד/ת', 'וסגנון העבודה שלך'], ['איך את/ה עובד/ת', 'סגנון העבודה שלך'], ['כבודד/ה', 'כחייל בודד'],
+    ['לרכז/ת', 'לרכזות או לרכזי'], ['ספר/י', 'אפשר לספר']];
   const GENDER_NEUTRAL_START = [['סטודנט/ית', 'לימודים (סטודנט)'], ['עובד/ת ', 'עבודה '], ['מחפש/ת ', 'חיפוש '], ['לא עובד/ת כרגע', 'לא בעבודה כרגע']]; // labels only: at the start of a line
   function genderText(t, g) {
     if (!t || !/[֐-׿]/.test(t)) return t;
     let s = t;
-    if (g === 'n') { if (s.indexOf('/') < 0) return s; GENDER_NEUTRAL_START.forEach(([a, b]) => { if (s.trim().indexOf(a) === 0) s = s.replace(a, b); }); GENDER_NEUTRAL.forEach(([a, b]) => { if (s.indexOf(a) >= 0) s = s.split(a).join(b); }); return s; }
+    if (g === 'n') { if (s.indexOf('/') < 0) return s; GENDER_NEUTRAL.forEach(([a, b]) => { if (s.indexOf(a) >= 0) s = s.split(a).join(b); }); if (s.trim().length <= 40) GENDER_NEUTRAL_START.forEach(([a, b]) => { if (s.trim().indexOf(a) === 0) s = s.replace(a, b); }); return s; }
     // slash forms: "לוחם/ת" → לוחמת (f) / לוחם (m); "את/ה" → את / אתה
     s = s.replace(/את\/ה(?![֐-׿])/g, g === 'f' ? 'את' : 'אתה');
     s = s.replace(reSlash, (m, w, suf) => {
@@ -3074,3 +3077,6 @@
   else if (!P.onboarded && !S.started && !wantsChat) { if (window.CompanionHome) window.CompanionHome.show(); showPage('onboarding'); }
   else if (!wantsChat && window.CompanionHome && !(typeof sendingUserMessage !== 'undefined' && sendingUserMessage)) { window.CompanionHome.show(); renderHome(); }
 })();
+
+/* local calendar date (YYYY-MM-DD). toISOString() gives the UTC date, which in Israel is still "yesterday" between midnight and 2–3 am (scan, 2 Dec 2026) */
+function localYMD(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }

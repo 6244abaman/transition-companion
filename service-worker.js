@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v255-scan-fixes"; // lone-hesder
+const CACHE = "tc-v256-data-links"; // lone-hesder
 const APP_FILES = [
   "./",
   "./index.html",
