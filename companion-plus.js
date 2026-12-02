@@ -2558,6 +2558,8 @@
           if (ed.psyScore !== '' && ed.psyScore != null) facts.push('self-reported psychometric score: ' + ed.psyScore + ' (estimate)');
           else if (PB[ed.psyBand]) facts.push('self-reported psychometric score: ' + PB[ed.psyBand] + ' (estimate)');
           if (BB[ed.bagrutAvgBand] || PB[ed.psyBand] || ed.bagrutAvg || ed.psyScore) facts.push('the grades are self-reported estimates: do not confirm admission or eligibility from them and do not state admission thresholds');
+          // v6: the professions from the database that fit what they told us (public data; only when that page was opened)
+          try { const pc = window.MomentumV6 && window.MomentumV6.aiContext ? window.MomentumV6.aiContext() : ''; if (pc) facts.push(pc); } catch (_) {}
         }
       } catch (_) {}
       if (facts.length) parts.push('SOLDIER-PROVIDED BACKGROUND (opted in; self-reported; do not infer eligibility from it): ' + facts.join('; ') + '.');

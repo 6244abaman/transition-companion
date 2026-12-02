@@ -819,6 +819,14 @@
         s.when ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('When: ', 'מתי: ')), s.when, schClock(s.when, s.closes)) : null,
         (() => { const d = h('details', {class: 'plus-sch-more'}, h('summary', {}, tr('Details: what it is and who it is for', 'פרטים: מה זה ולמי'))); d.addEventListener('toggle', () => { if (d.open && d.children.length < 2) d.append(
           h('p', {}, s.desc), s.who ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Who: ', 'למי: ')), s.who) : '',
+          (() => { const V = window.MomentumV6; const a = V && s.amount ? V.amountText(s.amount) : '';
+            return a ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Amount: ', 'סכום: ')), a, s.amount.note ? ' · ' + V.L(s.amount.note) : '') : (s.amount && s.amount.needsCheck ? h('p', {class: 'plus-sch-meta v6-check'}, tr('Amount: not published — worth checking', 'סכום: לא פורסם — כדאי לבדוק')) : ''); })(),
+          s.volunteerHours ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Volunteering: ', 'התנדבות: ')), tr(s.volunteerHours + ' hours', s.volunteerHours + ' שעות')) : (s.volunteerRequired === true ? h('p', {class: 'plus-sch-meta'}, tr('Includes volunteering', 'כולל התנדבות')) : ''),
+          s.servicePeriod && s.servicePeriod.from ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Service period: ', 'תקופת שירות: ')), window.MomentumV6.fmtDate(s.servicePeriod.from) + (s.servicePeriod.to ? '–' + window.MomentumV6.fmtDate(s.servicePeriod.to) : '')) : '',
+          s.opens ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Opens: ', 'נפתח: ')), window.MomentumV6.fmtDate(s.opens) + (s.renewsYearly ? tr(' · every year', ' · כל שנה') : '')) : '',
+          s.instName ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Institution: ', 'מוסד: ')), s.instName) : '',
+          s.residency && s.residency.note ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Residence: ', 'מגורים: ')), window.MomentumV6.L(s.residency.note) + (s.residency.localities && s.residency.localities.length ? ' (' + s.residency.localities.join(', ') + ')' : '')) : '',
+          s.documents.length ? h('p', {class: 'plus-sch-meta'}, h('b', {}, tr('Documents: ', 'מסמכים: ')), s.documents.join(' · ')) : '',
           h('p', {class: 'plus-sch-meta plus-muted'}, tr('Checked: ', 'נבדק: ') + fmt(s.checked || CHECKED) + (s.src ? ', ' + tr('Source: ', 'מקור: ') + s.src : ''))); }); return d; })(),
         h('div', {class: 'plus-row'}, s.url ? ext(tr('To the official page', 'לעמוד הרשמי'), s.url) : null)); };
       // long groups show their first few and a "show all" (the open ones are remembered while on the page)
@@ -1762,7 +1770,7 @@
       }
       const branchKeys = () => st.goals.concat(lifeKeys());
       // the order inside a branch: most telling first, so a small budget still asks the questions that matter
-      const QPRI = {'job.dir': 1, 'job.field': 2, 'job.explore': 2.5, 'job.sub': 3, 'job.cv': 4, 'work.where': 4.5, 'job.need': 5, 'study.travel': 6.8, 'job.search': 6, 'job.reserve': 6.5, 'job.exp': 7, 'job.interview': 8, 'job.101': 9, 'job.train': 10, 'job.hours': 11, 'job.salary': 12,
+      const QPRI = {'pref.do': 2.2, 'pref.place': 4.6, 'pref.physical': 7.4, 'pref.schedule': 11.4, 'job.dir': 1, 'job.field': 2, 'job.explore': 2.5, 'job.sub': 3, 'job.cv': 4, 'work.where': 4.5, 'job.need': 5, 'study.travel': 6.8, 'job.search': 6, 'job.reserve': 6.5, 'job.exp': 7, 'job.interview': 8, 'job.101': 9, 'job.train': 10, 'job.hours': 11, 'job.salary': 12,
         'study.type': 1, 'study.course': 1.5, 'study.field': 2, 'study.sub': 3, 'study.bagrut': 3.5, 'study.complete': 4, 'hands.physical': 4.2, 'hands.precision': 4.4, 'hands.license': 4.6, 'tech.base': 4.2, 'tech.math': 4.5,
         'study.speed': 5, 'work.where': 5.3, 'study.pay': 5.6, 'study.travel': 6.2, 'study.when': 6, 'study.fund': 7, 'study.english': 7.5, 'study.psy': 8, 'study.psy_prep': 8.5, 'study.reserve': 8.8, 'study.time': 9, 'hands.self': 9.5, 'study.sure': 10, 'study.work': 11, 'practical.field': 4, 'degree.where': 12, 'degree.housing': 13};
       const IDKISH = v => v === 'idk' || v === 'unsure' || v === 'none' || v === 'no' || v === 'what' || v === 'didnt';
@@ -1875,6 +1883,19 @@
           opts: [[tr('Yes', 'כן'), 'yes'], [tr('Roughly', 'בערך'), 'rough'], [tr('No idea', 'אין לי מושג'), 'no']]});
         if (g === 'rest') add({id: 'rest.len', q: tr('How long do you want to give yourself?', 'כמה זמן לתת לעצמך?'), hint: tr('There\'s no wrong answer — the plan stays light and fits it.', 'אין תשובה לא נכונה — התוכנית תהיה קלה ותתאים לזה.'),
           opts: [[tr('A few weeks', 'כמה שבועות'), 'weeks'], [tr('A month or two', 'חודש-חודשיים'), 'months'], [tr('Not sure', 'לא יודע/ת'), 'unsure']]});
+        // v6 (Dec 2026): what the person enjoys, where, how physical and when — the same tags every profession, course,
+        // employer and volunteering place carries, so those pages sort by the person's own answers
+        if (g === 'job' || g === 'study' || g === 'unsure' || g === 'business' || g === 'fast_money') {
+          add({id: 'pref.do', q: tr('What kind of work do you enjoy most?', 'איזה סוג עבודה הכי כיף לך?'), hint: tr('Professions, courses and employers will be sorted by it.', 'לפי זה נסדר בשבילך מקצועות, קורסים ומעסיקים.'),
+            opts: [[tr('With my hands', 'עבודה עם הידיים'), 'hands'], [tr('Computers and technology', 'מחשבים וטכנולוגיה'), 'tech'], [tr('With people', 'עם אנשים'), 'people'], [tr('Creating and designing', 'ליצור ולעצב'), 'creative'],
+              [tr('Business and sales', 'עסקים ומכירות'), 'business'], [tr('Security and safety', 'ביטחון ואבטחה'), 'safety'], [tr('Outdoors', 'בחוץ, בשטח'), 'outdoors'], [tr('Precise, detailed work', 'עבודה מדויקת ומפורטת'), 'precision'], [tr('Not sure yet', 'עוד לא יודע/ת'), 'idk']]});
+          add({id: 'pref.place', q: tr('Where would you rather work?', 'איפה הכי נוח לך לעבוד?'), hint: tr('A building site, an office, a lab or workshop, with people, or from home.', 'אתר עבודה, משרד, מעבדה או סדנה, מול אנשים, או מהבית.'),
+            opts: [[tr('On site / in the field', 'באתר עבודה או בשטח'), 'site'], [tr('In an office', 'במשרד'), 'office'], [tr('Lab or workshop', 'מעבדה או סדנה'), 'lab'], [tr('With people (shop, clinic, class)', 'מול אנשים (חנות, מרפאה, כיתה)'), 'people'], [tr('From home', 'מהבית'), 'home'], [tr('Doesn\'t matter', 'לא משנה לי'), 'any']]});
+          add({id: 'pref.physical', q: tr('How physical can the work be?', 'כמה פיזית העבודה יכולה להיות?'), hint: tr('So we don\'t suggest something your body won\'t enjoy.', 'כדי לא להציע משהו שהגוף לא ייהנה ממנו.'),
+            opts: [[tr('Not physical', 'לא פיזית'), 'low'], [tr('A bit', 'קצת'), 'medium'], [tr('Very physical is fine', 'גם פיזית מאוד זה בסדר'), 'high']]});
+          add({id: 'pref.schedule', q: tr('When can you study or work?', 'מתי נוח לך ללמוד או לעבוד?'), hint: tr('Courses run in the day, in the evening or online.', 'יש קורסים בבוקר, בערב או אונליין.'),
+            opts: [[tr('Daytime', 'בבוקר'), 'day'], [tr('Evenings', 'בערב'), 'evening'], [tr('Online', 'אונליין'), 'online'], [tr('Flexible', 'גמיש'), 'flexible']]});
+        }
         if (g === 'unsure') add({id: 'unsure.likes', q: tr('What did you enjoy most — in service or before?', 'ממה הכי נהנית — בשירות או לפני?'), hint: tr('A first hint for a direction — we\'ll use it in the field quiz.', 'זה רמז ראשון לכיוון — נשתמש בו בשאלון התחומים.'),
           opts: [[tr('Working with people', 'לעבוד עם אנשים'), 'people'], [tr('Working with my hands', 'לעבוד עם הידיים'), 'hands'], [tr('Thinking and solving problems', 'לחשוב ולפתור בעיות'), 'think'], [tr('Being in the field, on the move', 'להיות בשטח ובתנועה'), 'out'], [tr('Creating and designing', 'ליצור ולעצב'), 'create']]});
       }

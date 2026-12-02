@@ -225,8 +225,10 @@
       studyStage: arr(p.goals && p.goals.studyStage), needs: arr(p.needs && p.needs.selected),
       nowStatus: arr(p.now && p.now.status), audience: audienceOf(p, d),
       region: p.home && p.home.region ? [p.home.region] : [],
-      likes: arr(root && root.MomentumLikes ? (function () { try { return root.MomentumLikes(); } catch (e) { return []; } })() : [])
+      likes: arr(root && root.MomentumLikes ? (function () { try { return root.MomentumLikes(); } catch (e) { return []; } })() : []),
+      workplace: pref('workplace'), physical: pref('physical'), schedule: pref('schedule')
     };
+    function pref(k) { try { var o = root && root.MomentumPrefs ? root.MomentumPrefs() : null; return o ? arr(o[k]) : []; } catch (e) { return []; } }
   }
   // score = 3×goals + 2×fields + 2×needs + 2×nowStatus + 1×studyStage + 1 if the category serves a chosen goal
   function relevance(e, p, d) {
@@ -236,7 +238,8 @@
     // v6 tags: a specific audience the person belongs to, their region, what they like doing
     sc += 2 * overlap(arr(t.audience).filter(function (x) { return x !== 'everyone'; }), s.audience);
     if (s.region.length && arr(t.region).length && arr(t.region).indexOf('all') < 0 && overlap(t.region, s.region)) sc += 1;
-    sc += overlap(t.likes, s.likes);
+    sc += overlap(t.likes, s.likes) + overlap(t.workplace, s.workplace) + overlap(t.schedule, s.schedule);
+    if (s.physical.length && arr(t.physical).length) { if (overlap(t.physical, s.physical)) sc += 1; else if (s.physical[0] === 'low' && arr(t.physical).indexOf('high') >= 0) sc -= 2; }
     var cats = {}; s.goals.forEach(function (g) { (GOAL_CATS[g] || []).forEach(function (c) { cats[c] = true; }); });
     if (e.cat && cats[e.cat]) sc += 1;
     return sc;

@@ -44,7 +44,7 @@
   /* ---------- lazy data ---------- */
   const cache = {};
   function load(name) {
-    if (!cache[name]) cache[name] = fetch('./data/' + name + '.v6.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    if (!cache[name]) cache[name] = fetch('./data/' + name + '.v6.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => { cache[name].__v = d; return d; })
       .catch(e => { delete cache[name]; throw e; });
     return cache[name];
   }
@@ -249,7 +249,15 @@
     return u && (u[1] === '₪' || u[1] === '%' || u[1] === '$') && !u[0] ? u[1] : (u && u[0] ? (/^ILS|₪/.test(u[1]) ? '₪' : u[1] === '%' ? '%' : '') : unit.replace(/^ILS/, '₪'));
   }
 
-  W.MomentumV6 = {L, neutral, num, fmtDate, load, amountText, deadlineText, relText, personalDate, benefitFacts, contactsFor, updatesFor, loadFeed, rate, badgeText, myPlace};
+  // a short line for the chat context: the professions that fit the person best (only when that file was opened)
+  function aiContext() {
+    try {
+      const pd = cache.professions && cache.professions.__v; if (!pd) return '';
+      const s = soft() || {}, top = pd.professions.map(p => ({p, sc: (arr(s.fields).indexOf(p.field) >= 0 ? 4 : 0) + 2 * overlap(p.likes, s.likes)})).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, 5);
+      return top.length ? 'Professions from the app database that fit the stated field (pay = Avodata average, not an offer): ' + top.map(x => x.p.title.en + (x.p.earnings && x.p.earnings.averageMonthly ? ' (~' + x.p.earnings.averageMonthly + ' ILS/month)' : '')).join('; ') + '.' : '';
+    } catch (_) { return ''; }
+  }
+  W.MomentumV6 = {aiContext, L, neutral, num, fmtDate, load, amountText, deadlineText, relText, personalDate, benefitFacts, contactsFor, updatesFor, loadFeed, rate, badgeText, myPlace};
 
   /* =============================== pages =============================== */
   W.MomentumCatalogs = function (ctx) {
@@ -265,6 +273,7 @@
       const a = (P.guided && P.guided.answers) || {}, out = new Set();
       const map = {people: ['people'], hands: ['hands'], think: ['tech', 'precision'], out: ['outdoors'], create: ['creative']};
       (map[a['unsure.likes']] || []).forEach(x => out.add(x));
+      if (a['pref.do'] && a['pref.do'] !== 'idk') out.add(a['pref.do']);
       Object.keys(a).forEach(k => {
         if (/^hands\./.test(k)) out.add('hands'); if (/^tech\./.test(k)) out.add('tech'); if (/^people\./.test(k)) out.add('people');
         if (/^creative\./.test(k)) out.add('creative'); if (/^safety\./.test(k)) out.add('safety');
@@ -272,6 +281,12 @@
       return [...out];
     };
 
+    // where / how physical / when — from the same guided answers (v6 tags workplace, physical, schedule)
+    W.MomentumPrefs = function () {
+      const a = (P.guided && P.guided.answers) || {};
+      const sched = a['pref.schedule'] === 'flexible' ? ['flexible', 'day', 'evening', 'online'] : (a['pref.schedule'] ? [a['pref.schedule']] : []);
+      return {workplace: a['pref.place'] && a['pref.place'] !== 'any' ? [a['pref.place']] : [], physical: a['pref.physical'] ? [a['pref.physical']] : [], schedule: sched};
+    };
     const loading = () => h('p', {class: 'plus-muted v6-loading', 'aria-live': 'polite'}, tr('Loading…', 'טוען…'));
     const failed = retry => h('div', {class: 'plus-card'}, note(tr('Could not load the list. Check the connection and try again.', 'לא הצלחנו לטעון את הרשימה. כדאי לבדוק את החיבור ולנסות שוב.')), btn(tr('Try again', 'לנסות שוב'), retry, 'plus-btn'));
     const srcLine = (sources, verified) => {
@@ -369,7 +384,7 @@
       s = s || soft() || {};
       let sc = 0;
       if (arr(s.fields).indexOf(p.field) >= 0) sc += 4;
-      sc += 2 * overlap(p.likes, s.likes);
+      sc += 2 * overlap(p.likes, s.likes) + overlap(p.workplace, s.workplace) + (s.physical && s.physical.length ? (p.physical === s.physical[0] ? 1 : (s.physical[0] === 'low' && p.physical === 'high' ? -2 : 0)) : 0);
       sc += overlap(p.tags && p.tags.goals, s.goals) + overlap(p.tags && p.tags.nowStatus, s.nowStatus) + overlap(p.tags && p.tags.needs, s.needs);
       return sc;
     }
@@ -400,6 +415,8 @@
         c.applyBy ? tr('apply by ', 'הרשמה עד ') + fmtDate(c.applyBy) : ''].filter(Boolean).join(' · '));
       const where = arr(c.locations).map(l => isHe() ? l.city : (l.cityEn || l.city)).filter(Boolean);
       add(tr('Where', 'איפה'), where.slice(0, 5).join(', ') + (where.length > 5 ? tr(' and ' + (where.length - 5) + ' more', ' ועוד ' + (where.length - 5)) : ''));
+      if (arr(c.schools).length) { const sc = arr(c.schools), me = myPlace(); const near = sc.filter(x => me.name && x.city === me.name);
+        add(tr('Schools', 'בתי ספר'), (near.length ? near : sc).slice(0, 4).map(x => x.name + (x.city ? ' (' + x.city + ')' : '')).join(' · ') + (sc.length > 4 && !near.length ? tr(' and ' + (sc.length - 4) + ' more', ' ועוד ' + (sc.length - 4)) : '')); }
       const pre = c.prerequisites || {};
       add(tr('Entry', 'תנאי קבלה'), [pre.bagrut ? L(pre.bagrut) : '', pre.age ? L(pre.age) : '', pre.english ? L(pre.english) : '', pre.other ? L(pre.other) : ''].filter(Boolean).join(' · '));
       if (c.credential) add(tr('Certificate', 'תעודה'), L(c.credential) || [c.credential.he, c.credential.en].filter(Boolean)[0]);
@@ -437,7 +454,8 @@
       add(tr('Entry', 'תנאים'), [req.age ? L(req.age) : '', req.education ? L(req.education) : '', req.english ? L(req.english) : ''].filter(Boolean).join(' · '));
       if (req.license) add(tr('Licence', 'רישיון'), L(req.license) + (req.license.issuer ? ' · ' + req.license.issuer : ''));
       else if (p.licenseNeedsCheck) add(tr('Licence', 'רישיון'), h('span', {class: 'v6-check'}, tr('Not checked — worth asking', 'לא נבדק — כדאי לברר')));
-      if (p.demand && p.demand.outlook) add(tr('Demand', 'ביקוש'), L(p.demand.outlook));
+      if (p.demand && p.demand.outlook) add(tr('Demand', 'ביקוש'), L(p.demand.outlook), p.demand.salaryCompare ? h('small', {class: 'plus-muted'}, ' · ' + L(p.demand.salaryCompare)) : null);
+      if (p.requirements && arr(p.requirements.fromCourses).length) add(tr('In the courses', 'בקורסים'), arr(p.requirements.fromCourses).map(L).join(' · '));
       const wrap = h('div', {class: 'v6-page v6-prof'},
         btn((he() ? '› ' : '‹ ') + tr('All professions', 'כל המקצועות'), back, 'plus-link v6-back'),
         h('h2', {class: 'v6-prof-title'}, L(p.title)), h('p', {class: 'bn-cat'}, fieldName(p.field)),
@@ -566,7 +584,10 @@
                   I.address ? [h('dt', {}, tr('Address', 'כתובת')), h('dd', {}, I.address)] : null,
                   I.phone ? [h('dt', {}, tr('Phone', 'טלפון')), h('dd', {}, h('a', {href: telHref(I.phone)}, h('bdi', {dir: 'ltr'}, I.phone)))] : null,
                   I.dischargedAdmission ? [h('dt', {}, tr('For discharged soldiers', 'למשוחררים')), h('dd', {}, L(I.dischargedAdmission))] : null,
-                  I.dorms ? [h('dt', {}, tr('Dorms', 'מעונות')), h('dd', {}, L(I.dorms))] : null),
+                  I.dorms ? [h('dt', {}, tr('Dorms', 'מעונות')), h('dd', {}, L(I.dorms))] : null,
+                  I.tuitionReference && I.tuitionReference.value != null ? [h('dt', {}, tr('Tuition (reference)', 'שכר לימוד (ייחוס)')), h('dd', {}, num(I.tuitionReference.value) + ' ₪ ' + tr('a year', 'לשנה') + (I.tuitionReference.year ? ' · ' + I.tuitionReference.year : ''), I.tuitionReference.note ? h('small', {class: 'plus-muted'}, ' · ' + L(I.tuitionReference.note)) : null)] : null,
+                  I.recognizedSince ? [h('dt', {}, tr('Recognised since', 'מוכר מאז')), h('dd', {}, fmtDate(I.recognizedSince))] : null),
+                relChips(I),
                 h('ul', {class: 'v6-list'}, ps.slice(0, 80).map(p => h('li', {}, L(p.t), p.dt ? h('small', {class: 'plus-muted'}, ' · ' + p.dt) : null, p.cs && p.cs.he && !/הסמכה|Accredited/.test(L(p.cs)) ? h('small', {class: 'v6-check'}, ' · ' + L(p.cs)) : null))),
                 checkLine(I),
                 h('div', {class: 'plus-row'}, I.website ? ext(tr('Institution site', 'לאתר המוסד'), I.website) : null, addTask(tr('Check studies at ', 'לבדוק לימודים ב') + L(I.title), [I.website, I.phone].filter(Boolean).join('\n'))));
@@ -820,7 +841,14 @@
       workerrights: pageOf({file: 'workerrights', intro: tr('Your rights at work — minimum wage, notice, holidays, sick days. Figures with the date they apply from.', 'הזכויות שלך בעבודה — שכר מינימום, הודעה מוקדמת, חופשה, מחלה. מספרים עם התאריך שממנו הם חלים.'), extra: extraRights}),
       bigtrip: pageOf({file: 'bigtrip', intro: tr('Before the big trip: money, documents, health and safety — only from official sources.', 'לפני הטיול הגדול: כסף, מסמכים, בריאות ובטיחות — רק ממקורות רשמיים.'),
         cats: {trip_money: tr('Money', 'כסף'), trip_docs: tr('Documents', 'מסמכים'), trip_health: tr('Health', 'בריאות'), trip_safety: tr('Safety', 'בטיחות')}}),
-      milrecog: pageOf({file: 'milrecog', intro: tr('Which military training is officially recognised in civilian life — only recognitions that were published.', 'אילו הכשרות צבאיות מוכרות רשמית באזרחות — רק הכרות שפורסמו.'),
+      milrecog: pageOf({file: 'milrecog', top: () => { const D = W.MOMENTUM_MIL_DICT || {}, R = D.courseRecognition || {}, IND = arr(D.industries), CVE = arr(D.cvEnglish);
+          return h('div', {}, R.summary ? section(tr('Civil recognition of military training', 'הכרה אזרחית בהכשרות צבאיות'), h('p', {}, L(R.summary)),
+              arr(R.facts).length ? h('ul', {class: 'v6-list'}, arr(R.facts).map(f => h('li', {}, L(f)))) : null, R.lawUrl ? ext(tr('The law', 'החוק'), R.lawUrl) : null) : null,
+            IND.length ? h('details', {class: 'plus-card'}, h('summary', {}, tr('How to write your service for each industry', 'איך לכתוב את השירות לפי תחום')),
+              ...IND.map(x => h('div', {class: 'v6-card'}, h('b', {}, String(x.industry || '').replace(/\*/g, '')), h('p', {class: 'plus-muted'}, tr('Stress: ', 'להדגיש: ') + (x.emphasis || '')), x.example ? h('p', {}, x.example) : null))) : null,
+            CVE.length ? h('details', {class: 'plus-card'}, h('summary', {}, tr('Your role in English for a CV', 'התפקיד באנגלית לקורות חיים')),
+              h('dl', {class: 'plus-glossary v6-dl'}, ...CVE.flatMap(x => [h('dt', {}, x.mil), h('dd', {}, x.civil, x.defense ? h('small', {class: 'plus-muted'}, tr(' · defense industry: ', ' · בתעשייה ביטחונית: ') + x.defense) : null)]))) : null,
+            h('div', {class: 'plus-row'}, btn(tr('Build my CV', 'לבנות קורות חיים'), () => showPage('cv'), 'plus-link'))); }, intro: tr('Which military training is officially recognised in civilian life — only recognitions that were published.', 'אילו הכשרות צבאיות מוכרות רשמית באזרחות — רק הכרות שפורסמו.'),
         cats: {mil_recognition_driving: tr('Driving licences', 'רישיונות נהיגה'), mil_recognition_license: tr('Licences', 'רישיונות'), mil_recognition_health: tr('Health', 'בריאות'), mil_recognition_academic: tr('Academic', 'אקדמי'), mil_recognition_general: tr('General', 'כללי')}, extra: extraMil})
     };
     const heads = {
