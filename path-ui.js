@@ -7,6 +7,106 @@
   'use strict';
   if (typeof window === 'undefined') return;
 
+  /* One set of goals everywhere (owner, 2 Dec 2026: "the goals from the sign-up should be in My Path, all synced").
+   * goals.selected in the profile is the one list: the sign-up (q12), the guidance tree and My Path all read and write it.
+   * - every goal has its path in My Path, built at once from what the sign-up already knows (bagrut, psychometric,
+   *   fields, what worries the person) — no second questionnaire needed; the questions in My Path only refine it;
+   * - a path removed in My Path removes its goal; a path added there adds the goal;
+   * - a goal removed anywhere removes its path, unless the person already started it (a step marked done):
+   *   then the path stays and keeps its goal;
+   * - "My journey" keeps one goal record per goal (added and removed the same way, while still untouched).
+   * Everything stays on this phone. */
+  var REVERSE = { degree: 'study', job: 'job', travel: 'big_trip', business: 'business', marriage: 'marriage', money: 'money_order', license: 'driving', home: 'own_place', rest: 'rest' };
+  function goalCopy() { var en = false; try { en = document.documentElement.lang === 'en'; } catch (e) {} return (en && window.TCPathCopyEn) ? window.TCPathCopyEn : window.TCPathCopy; }
+  function syncToday() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function pathAnswers(type, p) {
+    var a = {}; if (!p) return a;
+    var e = p.education || {}, g = p.goals || {}, fields = (g.fields || []).filter(function (f) { return f && f !== 'unsure'; });
+    if (type === 'degree') {
+      if (e.bagrut === 'full') a.bagrut = 'yes'; else if (e.bagrut === 'partial') a.bagrut = 'partial'; else if (e.bagrut === 'none' || e.bagrut === 'no12') a.bagrut = 'no';
+      if (e.psychometric === 'done') a.psychometric = 'yes'; else if (e.psychometric === 'planning' || e.psychometric === 'no') a.psychometric = 'no';
+      if (g.studyField || fields.length) a.direction = 'some';
+    }
+    if (type === 'job') {
+      if (fields.length) a.direction = 'some';
+      if (((p.now && p.now.status) || []).indexOf('training') >= 0) a.training = 'yes';
+    }
+    return a;
+  }
+  function pathObstacle(p) {
+    var n = (p && p.needs && p.needs.selected) || [];
+    if (n.indexOf('money') >= 0) return 'money';
+    if (n.indexOf('direction') >= 0 || n.indexOf('rights') >= 0 || n.indexOf('job') >= 0) return 'know';
+    if (n.indexOf('mood') >= 0 || n.indexOf('lonely') >= 0) return 'motiv';
+    return 'other';
+  }
+  function wantedTypes(goals, C) {
+    var map = (C && C.onboardingGoalMap) || {}, known = ((C && C.types) || []).map(function (t) { return t.id; }), out = [];
+    (goals || []).forEach(function (g) { var t = map[g]; if (t && known.indexOf(t) >= 0 && out.indexOf(t) < 0) out.push(t); });
+    return out;
+  }
+  function startedPath(x) { return (x.milestones || []).some(function (m) { return m.done; }); }
+  var syncing = false, lastSig = '';
+  function syncGoals(force) {
+    var Prof = window.TCProfile, Store = window.TCPath, L = window.TCPathLogic, C = goalCopy();
+    if (syncing || !Prof || !Store || !L || !C) return;
+    var p; try { p = Prof.get(); } catch (e) { return; }
+    if (!p || !p.onboarding || p.onboarding.status !== 'done') return; // nothing is built in the middle of the sign-up
+    var goals = (p.goals.selected || []).slice();
+    var sig = goals.join() + '|' + [(p.education || {}).bagrut, (p.education || {}).psychometric, (p.goals.fields || []).join(), p.goals.studyField, ((p.now || {}).status || []).join(), ((p.needs || {}).selected || []).join()].join('|');
+    if (!force && sig === lastSig) return;
+    syncing = true;
+    try {
+      var want = wantedTypes(goals, C), paths = Store.list(), today = syncToday(), addGoals = [];
+      // each goal has its path; a path the sync built and nobody touched follows the latest answers
+      want.forEach(function (t) {
+        var have = paths.filter(function (x) { return x.type === t; })[0], answers = pathAnswers(t, p);
+        if (!have) {
+          var built = L.buildPath({ type: t, today: today, answers: answers, obstacle: pathObstacle(p), pace: 'normal' }, C);
+          Store.create(Object.assign(built, { source: 'goals' }));
+        } else if (have.source === 'goals' && !startedPath(have) && JSON.stringify(have.answers || {}) !== JSON.stringify(answers)) {
+          var re = L.buildPath({ type: t, today: today, answers: answers, obstacle: have.obstacle || pathObstacle(p), pace: have.pace || 'normal' }, C);
+          Store.update(have.id, { answers: re.answers, milestones: re.milestones, targetDate: re.targetDate, totalWeeks: re.totalWeeks, recommendedWeeks: re.recommendedWeeks, warning: re.warning });
+        }
+      });
+      // a goal that was removed: its untouched path goes too; a path someone is working on keeps (and restores) its goal
+      paths.forEach(function (x) {
+        if (want.indexOf(x.type) >= 0) return;
+        if (!startedPath(x)) Store.remove(x.id);
+        else if (REVERSE[x.type]) addGoals.push(REVERSE[x.type]);
+      });
+      if (addGoals.length) { goals = goals.filter(function (g) { return g !== 'unsure'; }).concat(addGoals.filter(function (g) { return goals.indexOf(g) < 0; })); Prof.set('goals.selected', goals); }
+      syncJourney(goals);
+      try { p = Prof.get(); } catch (e) {}
+      lastSig = (p.goals.selected || []).join() + '|' + [(p.education || {}).bagrut, (p.education || {}).psychometric, (p.goals.fields || []).join(), p.goals.studyField, ((p.now || {}).status || []).join(), ((p.needs || {}).selected || []).join()].join('|');
+    } catch (e) {} finally { syncing = false; }
+  }
+  // "My journey" has one record per goal, with the sign-up's words
+  function syncJourney(goals) {
+    var J = window.MomentumJourney; if (!J || !J.read || !J.upsert) return;
+    try {
+      var en = document.documentElement.lang === 'en', OC = (en && window.TCOnboardingCopyEn) || window.TCOnboardingCopy;
+      var q12 = ((OC && OC.questions) || []).filter(function (q) { return q.id === 'q12'; })[0], opts = (q12 && q12.options) || [];
+      var label = function (g) { for (var i = 0; i < opts.length; i++) if (opts[i][0] === g) return opts[i][1]; var t = ((goalCopy().types) || []).filter(function (x) { return REVERSE[x.id] === g; })[0]; return t ? t.label : g; };
+      var CAT = { study: 'education', bagrut_psy: 'education', job: 'work', fast_money: 'work', business: 'business' };
+      var rec = (J.read().goals || []), live = goals.filter(function (g) { return g !== 'unsure'; });
+      live.forEach(function (g) { if (!rec.some(function (x) { return x.id === 'signup-goal-' + g; })) J.upsert('goals', { id: 'signup-goal-' + g, key: g, title: label(g), status: 'exploring', category: CAT[g] || 'life' }); });
+      rec.forEach(function (x) { var k = /^signup-goal-(.+)$/.exec(String(x.id || '')); if (k && live.indexOf(k[1]) < 0 && (x.status || 'exploring') === 'exploring' && J.remove) J.remove('goals', x.id); });
+    } catch (e) {}
+  }
+  // a path added or removed in My Path changes the goal list the same way
+  function goalForType(type, on) {
+    var Prof = window.TCProfile; if (!Prof || !REVERSE[type]) return;
+    try {
+      var p = Prof.get(), goals = (p.goals.selected || []).slice(), map = (goalCopy().onboardingGoalMap) || {};
+      if (on) { if (!goals.some(function (g) { return map[g] === type; })) goals = goals.filter(function (g) { return g !== 'unsure'; }).concat([REVERSE[type]]); }
+      else goals = goals.filter(function (g) { return map[g] !== type; });
+      Prof.set('goals.selected', goals);
+    } catch (e) {}
+  }
+  window.MomentumGoalSync = { sync: syncGoals, goalForType: goalForType };
+  try { window.addEventListener('tc-profile-changed', function () { setTimeout(function () { syncGoals(false); }, 0); }); } catch (e) {}
+
   window.MomentumPath = function (ctx) {
     var h = ctx.h, btn = ctx.btn, icon = ctx.icon, illu = ctx.illu, toast = ctx.toast, showPage = ctx.showPage;
     var L = window.TCPathLogic, Store = window.TCPath;
@@ -47,11 +147,7 @@
       } catch (e) {}
       return out;
     }
-    function prefillAnswers(type) {
-      var a = {}, p = profile();
-      if (type === 'degree' && p && p.education) { a.bagrut = p.education.bagrut ? 'yes' : ''; a.psychometric = p.education.psychometric ? 'yes' : ''; }
-      return a;
-    }
+    function prefillAnswers(type) { return pathAnswers(type, profile()); }
     function openTool(go) { if (!go) return; try { showPage(go); } catch (e) {} }
     function isOverdue(m) { return !m.done && m.date && m.date < todayISO(); }
     // adaptive re-planning: if the user fell behind, slide the remaining steps so
@@ -98,6 +194,7 @@
       pickCopy();
       root = h('div', { class: 'tcp-root', dir: isHe() ? 'rtl' : 'ltr', lang: isHe() ? 'he' : 'en' });
       view = 'home'; openId = null; draft = null; picked = [];
+      syncGoals(true); // the goals from the sign-up and the guidance are already here as paths
       paint();
       return root;
     }
@@ -333,7 +430,7 @@
       var today = todayISO(), made = 0;
       draft.types.forEach(function (t) {
         var p = L.buildPath({ type: t, today: today, answers: prefillAnswers(t), obstacle: draft.obstacle, pace: draft.pace }, Copy);
-        Store.create(p); made++;
+        Store.create(p); made++; goalForType(t, true);
       });
       if (toast) toast(made + U.pathsReady);
       try { window.MomentumStats && window.MomentumStats.track('path', 'create_multi_' + made); } catch (e) {}
@@ -448,7 +545,7 @@
     }
     function buildIt() {
       var path = preview();
-      var rec = Store.create(path);
+      var rec = Store.create(path); goalForType(path.type, true);
       if (toast) toast(U.created);
       try { window.MomentumStats && window.MomentumStats.track('path', 'create_' + draft.type); } catch (e) {}
       openId = rec.id; view = 'road'; paint();
@@ -479,7 +576,7 @@
       body.append(h('div', { class: 'tcp-road-actions' },
         btn('' + U.allToCal, function () { downloadICS('my-path.ics', p.milestones); }, 'plus-btn tcp-cal-all'),
         btn(U.editTarget, function () { retune(p); }, 'plus-btn tcp-mini'),
-        btn(U.deletePath, function () { if (confirm(U.deleteConfirm)) { Store.remove(p.id); view = 'home'; openId = null; paint(); } }, 'plus-btn tcp-mini tcp-danger')));
+        btn(U.deletePath, function () { if (confirm(U.deleteConfirm)) { Store.remove(p.id); if (!Store.list().some(function (x) { return x.type === p.type; })) goalForType(p.type, false); view = 'home'; openId = null; paint(); } }, 'plus-btn tcp-mini tcp-danger')));
 
       var tl = h('ol', { class: 'tcp-tl' });
       p.milestones.forEach(function (m, i) { tl.append(milestoneItem(p, m, i, next && m.key === next.key)); });

@@ -1529,8 +1529,8 @@
       // the answers are kept on the phone: leaving the page (or the app) and coming back continues
       // where you were — or straight to your plan if you finished. Nothing is asked twice.
       try { if (P.guided && typeof P.guided === 'object') Object.assign(st, JSON.parse(JSON.stringify(P.guided))); } catch (_) {}
-      const saveSt = () => { try { P.guided = {status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone, askedBy: st.askedBy || {}, qGoal: st.qGoal || {}, tired: !!st.tired, skipToPlan: !!st.skipToPlan, savedId: st.savedId || ''}; store(); } catch (_) {} };
-      const resetSt = () => { Object.assign(st, {status: '', goals: [], answers: {}, periphery: '', lone: '', editingGoals: false, note: '', maxPct: 0, askedBy: {}, qGoal: {}, tired: false, idkRun: 0, skipToPlan: false, viewPlans: false, savedId: '', trail: [], base: null}); try { delete P.guided; store(); } catch (_) {} };
+      const saveSt = () => { try { P.guided = {status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone, askedBy: st.askedBy || {}, qGoal: st.qGoal || {}, tired: !!st.tired, skipToPlan: !!st.skipToPlan, savedId: st.savedId || '', r1: st.r1 != null ? st.r1 : null, deep: !!st.deep}; store(); } catch (_) {} };
+      const resetSt = () => { Object.assign(st, {status: '', goals: [], answers: {}, periphery: '', lone: '', editingGoals: false, note: '', maxPct: 0, askedBy: {}, qGoal: {}, tired: false, idkRun: 0, skipToPlan: false, viewPlans: false, savedId: '', trail: [], base: null, r1: 0, deep: false}); try { delete P.guided; store(); } catch (_) {} };
       const plans = () => { P.guidedPlans = Array.isArray(P.guidedPlans) ? P.guidedPlans : []; return P.guidedPlans; };
       const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
       const fmtDate = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'long', year: 'numeric'}); } catch (_) { return d; } };
@@ -1541,7 +1541,10 @@
         const p = prof(); if (!p) return;
         const sm = {serving: 'pre', national_serving: 'pre', keva_serving: 'reserve', discharged: 'recent', national_done: 'recent'};
         if (!st.status && sm[p.service.status]) st.status = sm[p.service.status];
-        if (!st.goals.length && (p.goals.selected || []).length) st.goals = p.goals.selected.slice();
+        // one list of goals everywhere (owner, 2 Dec 2026): the sign-up, this tree and My Path share goals.selected,
+        // so a goal added or removed elsewhere is what the tree works on too
+        if ((p.goals.selected || []).length && p.goals.selected.join() !== st.goals.join()) st.goals = p.goals.selected.slice();
+        if (st.r1 == null) st.r1 = Object.keys(st.answers || {}).length;
         if (!st.periphery && p.home.priorityArea === true) st.periphery = 'yes';
         if (!st.periphery && p.home.priorityArea === false) st.periphery = 'no';
         if (!st.lone && p.groups.lone) st.lone = 'yes';
@@ -1569,9 +1572,9 @@
         big_trip: ['the trip', 'הטיול'], business: ['the business', 'העסק'], driving: ['the driving licence', 'רישיון הנהיגה'], own_place: ['your own place', 'הדירה'], marriage: ['the wedding', 'החתונה'],
         money_order: ['money', 'הכסף'], rest: ['rest', 'המנוחה'], unsure: ['finding a direction', 'מציאת כיוון']};
       const GOAL_ICON = {study: 'cap', bagrut_psy: 'book', job: 'briefcase', fast_money: 'banknote', big_trip: 'map', business: 'award', driving: 'bus', own_place: 'home', marriage: 'heart', money_order: 'wallet', rest: 'lifebuoy', unsure: 'compass'};
-      Object.assign(GOAL_TOPIC, {life_job: ['work', 'העבודה'], life_money: ['money', 'הכסף'], life_housing: ['housing', 'הדיור'], life_rights: ['your rights', 'הזכויות'], life_reserve: ['reserve duty', 'המילואים'],
+      Object.assign(GOAL_TOPIC, {life_near: ['the next half year', 'חצי השנה הקרובה'], life_job: ['work', 'העבודה'], life_money: ['money', 'הכסף'], life_housing: ['housing', 'הדיור'], life_rights: ['your rights', 'הזכויות'], life_reserve: ['reserve duty', 'המילואים'],
         life_lone: ['life as a lone soldier', 'החיים כבודד/ה'], life_oleh: ['settling in', 'ההתאקלמות'], life_lonely: ['feeling alone', 'הבדידות'], life_mood: ['how you feel', 'ההרגשה']});
-      Object.assign(GOAL_ICON, {life_job: 'briefcase', life_money: 'banknote', life_housing: 'home', life_rights: 'bag', life_reserve: 'flag', life_lone: 'person', life_oleh: 'map', life_lonely: 'heart', life_mood: 'heart'});
+      Object.assign(GOAL_ICON, {life_near: 'compass', life_job: 'briefcase', life_money: 'banknote', life_housing: 'home', life_rights: 'bag', life_reserve: 'flag', life_lone: 'person', life_oleh: 'map', life_lonely: 'heart', life_mood: 'heart'});
       const goalTopic = k => { const t = GOAL_TOPIC[k]; return t ? tr('About ' + t[0], 'על ' + t[1]) : goalLabel(k); };
 
       /* shared broad-field options, reused by study/job/business follow-ups. */
@@ -2441,6 +2444,10 @@
         if (c.opts && Array.isArray(q.opts)) out.opts = q.opts.map(([label, v]) => c.opts[v] ? [tr(c.opts[v][0], c.opts[v][1]), v] : [label, v]);
         return out;
       };
+      // the start is short (owner, 2 Dec 2026: "the questions at the start are too long"): a first round of
+      // FIRST_ROUND questions leads to the plan; the rest of the big tree is one tap away ("refine my plan")
+      const FIRST_ROUND = 10;
+      const capNow = () => st.deep ? GD_CAP : Math.min(GD_CAP, (st.r1 || 0) + FIRST_ROUND);
       const GD_CAP = 44;   // a big tree (owner, Dec 2026) — only relevant branches open, and "enough" ends it any time   // deeper than before; the person can stop any time with "show me the plan"
       function nextQ() {
         const p = prof();
@@ -2449,7 +2456,7 @@
         // keep it tailored but never overwhelming: cap the goal-deepening questions
         // (onboarding already asked 12). The most relevant branches, for the chosen
         // goals in order, come first; after the cap we move to the plan.
-        const DEEP_CAP = GD_CAP;
+        const DEEP_CAP = capNow();
         if (!st.skipToPlan && Object.keys(st.answers).length < DEEP_CAP) {
           // fair rotation: the goal asked least so far goes next (ties → the order the person picked),
           // so with several goals each one gets its most important questions within the budget.
@@ -2595,6 +2602,13 @@
         if (g === 'own_place') goPage(2.4, 'house', 'costliving', tr('What rent costs', 'כמה עולה שכר דירה'), tr('Average rent where you live (CBS)', 'שכר דירה ממוצע אצלך (למ"ס)'), O);
         if (g === 'unsure' || g === 'rest' || g === 'life_lonely') goPage(2.5, 'users', 'mentoring', tr('Someone to walk it with', 'מישהו שילווה אותך'), tr('Youth centres, mentors, volunteering', 'מרכזי צעירים, מנטורים, התנדבות'), O);
         // —— tree branches (2 Dec 2026): what a branch answer opens in the plan ——
+        // every answer leads somewhere (owner, 2 Dec 2026: "I mark things that aren't relevant to anything")
+        if (a['fm.check'] === 'yes') goPage(1.6, 'signpost', 'prefwork', tr('Check the place is approved', 'לבדוק שהמקום מאושר'), tr('Approved places and sectors from National Insurance', 'מקומות וענפים מאושרים מביטוח לאומי'), O);
+        if (a['near.partner'] === 'yes' || a['near.partner'] === 'onway') goPage(2.6, 'letter', 'bigtrip', tr('Planning the trip together', 'לתכנן את הטיול יחד'), tr('Budget, documents and dates to agree on', 'תקציב, מסמכים ותאריכים לתאם'), O);
+        if (a['near.partner'] === 'solo') goPage(2.6, 'letter', 'bigtrip', tr('Travelling alone, safely', 'לטייל לבד, בבטחה'), tr('Insurance, documents and who to call abroad', 'ביטוח, מסמכים ולמי פונים בחו"ל'), O);
+        if (a['p.minority'] === 'near') goPage(2.2, 'users', 'employers', tr('Employers near home', 'מעסיקים קרוב לבית'), tr('Sorted by your area', 'לפי האזור שלך'), O);
+        if (a['rest.length'] === 'months' || a['rest.length'] === 'unsure') goPage(2.4, 'signpost', 'deadlines', tr('What not to miss while you rest', 'מה לא לפספס בזמן המנוחה'), tr('Deadlines that keep running', 'מועדים שממשיכים לרוץ'), O);
+        if (a['rest.lines'] === 'yes') goPage(1.5, 'users', 'distress', tr('Support lines, within reach', 'קווי תמיכה בהישג יד'), tr('Free and discreet', 'חינמיים ודיסקרטיים'), O);
         if (a['psy.no'] === 'yes' || a['comp.pref']) goPage(2.1, 'signpost', 'studypaths', tr('Study paths that fit you', 'מסלולי לימוד שמתאימים לך'), tr('Including paths without the psychometric', 'כולל מסלולים בלי פסיכומטרי'), O);
         if (a['cv.help'] === 'yes') goPage(1.4, 'pen', 'cv', tr('Your CV, now', 'קורות החיים, עכשיו'), tr('Built from your service', 'נבנים מהשירות שלך'), O);
         if (a['search.start'] === 'employers' || a['need.stable'] === 'big') goPage(2.0, 'users', 'employers', tr('Employers hiring now', 'מעסיקים שמגייסים'), tr('From the app database', 'מהמאגר באפליקציה'), O);
@@ -2835,6 +2849,13 @@
         cards.sort((x, y) => x.prio - y.prio);
         return cards;
       }
+      // after the first round: are there more questions in the big tree for these goals?
+      function moreToAsk() {
+        if (st.deep) return false;
+        const keep = {deep: st.deep, skip: st.skipToPlan};
+        let q = null; try { st.deep = true; st.skipToPlan = false; q = nextQ(); } catch (_) {} finally { st.deep = keep.deep; st.skipToPlan = keep.skip; }
+        return !!(q && ['status', 'goals', 'timeline', 'periphery', 'lone'].indexOf(q.id) < 0);
+      }
       function finish() {
         persist();
         const p = prof(), a = st.answers, bits = headerBits();
@@ -2906,6 +2927,7 @@
             }, 'plus-btn primary'),
             shareBtn(tr('My personal plan', 'התוכנית האישית שלי'), () => [narrative, '', ...cards.slice(0, 6).map(c => '• ' + c.title + (c.desc ? ' — ' + c.desc : '')), ...(urgent.length ? ['', '' + urgent.join(' · ')] : [])].join('\n'))),
           h('div', {class: 'plus-row'},
+            moreToAsk() ? btn(tr('Refine my plan — a few more questions', 'לדייק את התוכנית — עוד כמה שאלות'), () => { st.deep = true; st.skipToPlan = false; st.animNext = true; paint(); }, 'plus-btn') : null,
             btn(tr('Change my goals', 'לשנות מטרות'), () => { st.editingGoals = true; st.maxPct = 0; paint(); }, 'plus-link'),
             btn(tr('Start over', 'להתחיל מחדש'), () => { if (!confirm(tr('Start the guidance over? Your answers here will be cleared.', 'להתחיל את ההכוונה מחדש? התשובות כאן יימחקו.'))) return; resetSt(); paint(); }, 'plus-link'),
             P.infoOnly ? null : btn(tr('Talk it through with the companion', 'לדבר על זה עם המלווה'), () => openTopic(companionTopic, companionSeed), 'plus-btn'))));
@@ -2936,7 +2958,7 @@
           grid.append(b);
         });
         const countEl = h('span', {class: 'gd-count'}, chosen.length ? tr(chosen.length + ' selected', 'נבחרו ' + chosen.length) : '');
-        const cont = btn(tr('Continue', 'להמשיך'), () => { st.goals = chosen.slice(); st.editingGoals = false; st.animNext = true; paint(); }, 'plus-btn primary gd-cont');
+        const cont = btn(tr('Continue', 'להמשיך'), () => { st.goals = chosen.slice(); st.editingGoals = false; st.animNext = true; try { if (window.TCProfile) window.TCProfile.set('goals.selected', st.goals.slice()); } catch (_) {} paint(); }, 'plus-btn primary gd-cont');
         cont.disabled = !chosen.length;
         const enterM = !!st.animNext; st.animNext = false;
         box.replaceChildren(h('section', {class: 'plus-card gd-card' + (enterM ? ' gd-enter' : '')},
@@ -2964,13 +2986,13 @@
         saveSt();
         if (st.viewPlans) return plansView();
         const q = clarify(nextQ());
-        if (!q) return signup ? endSignup() : finish();
+        if (!q) { try { if (!opts.headless && !P.guidedDone) { P.guidedDone = true; store(); } } catch (_) {} return signup ? endSignup() : finish(); }
         if (q.multi) return paintMulti(q);
         const answered = (st.status ? 1 : 0) + Object.keys(st.answers).length + (st.periphery ? 1 : 0) + (st.lone ? 1 : 0);
         // honest progress: answered vs. answered + what's still ahead + the current one.
         let remaining = 0; const pp = prof();
         if (!st.tired) branchKeys().forEach(g => { const left = Math.max(0, branchBudget(g, st.answers) - ((st.askedBy || {})[g] || 0)); remaining += Math.min(left, questionsFor(g, pp, st.answers).filter(qq => !(qq.id in st.answers)).length); });
-        remaining = st.skipToPlan ? 0 : Math.min(remaining, Math.max(0, GD_CAP - Object.keys(st.answers).length)); // same budget as nextQ's DEEP_CAP
+        remaining = st.skipToPlan ? 0 : Math.min(remaining, Math.max(0, capNow() - Object.keys(st.answers).length)); // same budget as nextQ's DEEP_CAP
         if (!('timeline' in st.answers)) remaining++;
         if (!st.periphery) remaining++;
         if (!st.lone) remaining++;

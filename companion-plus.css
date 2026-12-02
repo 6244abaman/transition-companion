@@ -846,3 +846,7 @@ html[data-theme="dark"] .v6-prof-row { background: var(--card, #1b2420); border-
 .v6-rel-h { font-weight: 600; }
 .v6-next { display: grid; gap: 8px; }
 .v6-next-h { margin: 6px 0 0; }
+
+/* "finish fitting the app to you" under the name on Home (owner, 2 Dec 2026) */
+.plus-finish-fit { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 14px; min-height: 44px; padding: 0 16px; font-weight: 600; }
+.plus-finish-fit-ico { width: 18px; height: 18px; flex: none; }
