@@ -274,10 +274,10 @@
     tipsTitle: 'Key facts about the grant and the deposit',
     tips: [
       'Tax credit points for the 36 months after discharge: 2 points if you served 23 months or more (22 for women), one point for 12–23 months. They are not automatic: you ask for them on Form 101 with your employer.',
-      'The discharge grant is free money. It goes into your bank account and can be used for anything.',
-      'In the first 5 years the deposit is only for the purposes set in law: studies and the psychometric exam, courses and vocational training, a business, driving lessons, marriage, and a home. Only within Israel.',
-      'After 5 years the balance moves automatically to your bank account and can be used for anything.',
-      'The deposit is used only through the personal area on the Division\'s site, at no cost.'
+      'The discharge grant and the deposit are separate tracks: the grant is paid to your bank account, and the deposit is for approved purposes.',
+      'In the first 5 years the deposit is for approved purposes, such as studies, vocational training, a business, driving lessons, marriage and housing.',
+      'After 5 years the deposit balance is transferred to your updated bank account, so keep your bank details current.',
+      'You request money from the deposit through the personal area on the Division\'s site.'
     ],
     openDeposit: 'Deposit planner',
     openBudget: 'Budget planner',
