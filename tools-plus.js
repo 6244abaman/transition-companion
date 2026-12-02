@@ -1236,6 +1236,12 @@
         [tr('I really don\'t know yet', 'עדיין לא יודע'), 'unsure']
       ];
       const goalLabel = k => { const o = GOAL_OPTS.find(x => x[1] === k); return o ? o[0] : k; };
+      // the topic of a question, in plain words ("על הלימודים"), instead of the goal's long label
+      const GOAL_TOPIC = {study: ['your studies', 'הלימודים'], bagrut_psy: ['bagrut and the psychometric', 'הבגרות והפסיכומטרי'], job: ['work', 'העבודה'], fast_money: ['preferred work', 'העבודה המועדפת'],
+        big_trip: ['the trip', 'הטיול'], business: ['the business', 'העסק'], driving: ['the driving licence', 'רישיון הנהיגה'], own_place: ['your own place', 'הדירה'], marriage: ['the wedding', 'החתונה'],
+        money_order: ['money', 'הכסף'], rest: ['rest', 'המנוחה'], unsure: ['finding a direction', 'מציאת כיוון']};
+      const GOAL_ICON = {study: 'cap', bagrut_psy: 'book', job: 'briefcase', fast_money: 'banknote', big_trip: 'map', business: 'award', driving: 'bus', own_place: 'home', marriage: 'heart', money_order: 'wallet', rest: 'lifebuoy', unsure: 'compass'};
+      const goalTopic = k => { const t = GOAL_TOPIC[k]; return t ? tr('About ' + t[0], 'על ' + t[1]) : goalLabel(k); };
 
       /* shared broad-field options, reused by study/job/business follow-ups. */
       const FIELD_OPTS = [[tr('Tech / computers', 'הייטק / מחשבים'), 'tech'], [tr('Hands-on / building / field', 'עבודת כפיים / בנייה / שטח'), 'hands'], [tr('Business / sales / finance', 'עסקים / מכירות / כספים'), 'business'], [tr('People / care / education', 'אנשים / טיפול / חינוך'), 'people'], [tr('Design / media / creative', 'עיצוב / מדיה / יצירה'), 'creative'], [tr('Health / rescue / security', 'בריאות / הצלה / ביטחון'), 'safety'], [tr('Not sure', 'עוד לא יודע'), 'unsure']];
@@ -1458,6 +1464,8 @@
         const c = q && CLARIFY[q.id]; if (!c) return q;
         const out = Object.assign({}, q);
         if (c.q) out.q = tr(c.q[0], c.q[1]);
+        // the topic line above the question already says "על הדירה" — don't repeat it inside the question
+        if (q.goal && typeof out.q === 'string') out.q = out.q.replace(/^(?:על|לגבי) [^:?]{2,40}:\s*/, '').replace(/^About [^:?]{2,50}:\s*/i, '').replace(/^[a-z]/, ch => ch.toUpperCase());
         if (c.hint) out.hint = tr(c.hint[0], c.hint[1]);
         if (c.opts && Array.isArray(q.opts)) out.opts = q.opts.map(([label, v]) => c.opts[v] ? [tr(c.opts[v][0], c.opts[v][1]), v] : [label, v]);
         return out;
@@ -1785,20 +1793,25 @@
       }
       function paintMulti(q) {
         const chosen = st.goals.slice();
-        const grid = h('div', {class: 'plus-choices gd-multi'});
+        const grid = h('div', {class: 'gd-tiles'});
         q.opts.forEach(([label, v]) => {
-          const b = btn(label, () => { const i = chosen.indexOf(v); if (i >= 0) chosen.splice(i, 1); else chosen.push(v); const nowOn = chosen.includes(v); b.classList.toggle('on', nowOn); b.setAttribute('aria-pressed', String(nowOn)); cont.disabled = !chosen.length; }, 'plus-chip' + (chosen.includes(v) ? ' on' : ''));
-          b.setAttribute('aria-pressed', String(chosen.includes(v)));
+          const b = h('button', {type: 'button', class: 'gd-tile' + (chosen.includes(v) ? ' on' : ''), 'aria-pressed': String(chosen.includes(v)), onclick: () => {
+            const k = chosen.indexOf(v); if (k >= 0) chosen.splice(k, 1); else chosen.push(v);
+            const nowOn = chosen.includes(v); b.classList.toggle('on', nowOn); b.setAttribute('aria-pressed', String(nowOn));
+            cont.disabled = !chosen.length; countEl.textContent = chosen.length ? tr(chosen.length + ' selected', 'נבחרו ' + chosen.length) : '';
+          }}, h('span', {class: 'gd-tile-check', 'aria-hidden': 'true'}, icon('check')), h('span', {class: 'gd-tile-t'}, label));
           grid.append(b);
         });
-        const cont = btn(tr('Continue', 'המשך'), () => { st.goals = chosen.slice(); st.editingGoals = false; paint(); }, 'plus-btn primary');
+        const countEl = h('span', {class: 'gd-count'}, chosen.length ? tr(chosen.length + ' selected', 'נבחרו ' + chosen.length) : '');
+        const cont = btn(tr('Continue', 'המשך'), () => { st.goals = chosen.slice(); st.editingGoals = false; paint(); }, 'plus-btn primary gd-cont');
         cont.disabled = !chosen.length;
-        box.replaceChildren(section(tr('Personal guidance', 'הכוונה אישית'),
-          h('p', {}, h('strong', {}, q.q)),
-          h('p', {class: 'plus-muted'}, tr('Pick everything on your mind — the plan adapts to all of them.', 'סמן כל מה שעל הדעת — התוכנית תתאים לכולם.')),
+        box.replaceChildren(h('section', {class: 'plus-card gd-card'},
+          st.goals.length || st.status ? null : h('p', {class: 'gd-opener'}, opener()),
+          h('h2', {class: 'gd-q'}, q.q),
+          h('p', {class: 'gd-hint'}, q.hint || tr('Pick everything on your mind — the plan adapts to all of them.', 'אפשר לסמן כמה — התוכנית תתאים לכולם.')),
           grid,
-          h('div', {class: 'plus-row'}, cont,
-            st.goals.length ? btn(tr('Cancel', 'ביטול'), () => { st.editingGoals = false; paint(); }, 'plus-link') : null)));
+          h('div', {class: 'gd-foot gd-foot-multi'}, cont, countEl,
+            st.goals.length && st.editingGoals ? btn(tr('Cancel', 'ביטול'), () => { st.editingGoals = false; paint(); }, 'plus-link') : null)));
       }
 
       /* a personal opener built only from what the profile already knows. */
@@ -1831,20 +1844,22 @@
         // the bar only moves forward, even when a new branch opens and the estimate grows
         const pct = st.maxPct = Math.max(st.maxPct || 0, totalQ > 0 ? Math.round(answered / totalQ * 100) : 0);
         const goalsLine = st.goals.map(goalLabel).join(' · ');
-        box.replaceChildren(section(tr('Personal guidance', 'הכוונה אישית'),
-          answered === 0 ? h('p', {class: 'plus-muted'}, opener()) : null,
-          st.goals.length ? h('div', {class: 'gd-prog', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.max(6, pct) + '%'})) : null,
-          st.goals.length ? h('p', {class: 'gd-step'}, tr('Question ', 'שאלה ') + (answered + 1) + (remaining <= 2 ? tr(' · almost done', ' · כמעט סיימנו') : '')) : null,
-          st.note ? h('p', {class: 'plus-pill gd-reflect'}, st.note) : null,
-          (st.goals.length && q.id !== 'goals') ? h('p', {class: 'plus-muted gd-goals'}, tr('Goals: ', 'מטרות: ') + goalsLine) : null,
-          q.goal ? h('p', {class: 'gd-about'}, tr('About: ', 'בנושא: ') + goalLabel(q.goal)) : null,
-          h('p', {class: 'gd-q'}, h('strong', {}, q.q)),
+        // one calm card: progress, the topic in plain words, the question, why we ask, the answers as a list
+        box.replaceChildren(h('section', {class: 'plus-card gd-card'},
+          st.goals.length ? h('div', {class: 'gd-top'},
+            h('span', {class: 'gd-step'}, tr('Question ', 'שאלה ') + (answered + 1) + (remaining <= 2 ? tr(' · almost done', ' · כמעט סיימנו') : '')),
+            h('div', {class: 'gd-prog', 'aria-hidden': 'true'}, h('span', {style: 'width:' + Math.max(6, pct) + '%'}))) : null,
+          answered === 0 ? h('p', {class: 'gd-opener'}, opener()) : null,
+          st.note ? h('p', {class: 'gd-reflect'}, icon('check', 'gd-reflect-ico'), h('span', {}, st.note)) : null,
+          q.goal ? h('p', {class: 'gd-about'}, icon(GOAL_ICON[q.goal] || 'compass', 'gd-about-ico'), h('span', {}, goalTopic(q.goal))) : null,
+          h('h2', {class: 'gd-q'}, q.q),
           q.hint ? h('p', {class: 'gd-hint'}, q.hint) : null,
-          h('div', {class: 'plus-choices'}, q.opts.map(([label, v]) => btn(label, () => answer(q, v), 'plus-chip'))),
-          answered > 0 || st.goals.length ? h('div', {class: 'plus-row'},
-            Object.keys(st.answers).length >= 4 ? btn(tr('Enough questions — show me the plan', 'מספיק שאלות — תראה לי את התוכנית'), () => { st.skipToPlan = true; paint(); }, 'plus-btn') : null,
-            plans().length ? btn(tr('My saved plans (', 'התוכניות השמורות שלי (') + plans().length + ')', () => { st.viewPlans = true; paint(); }, 'plus-link') : null,
+          h('div', {class: 'gd-opts'}, q.opts.map(([label, v]) => h('button', {type: 'button', class: 'gd-opt', onclick: () => answer(q, v)},
+            h('span', {class: 'gd-opt-dot', 'aria-hidden': 'true'}), h('span', {class: 'gd-opt-t'}, label)))),
+          answered > 0 || st.goals.length ? h('div', {class: 'gd-foot'},
+            Object.keys(st.answers).length >= 4 ? btn(tr('Enough questions — show me my plan', 'מספיק שאלות — תראה לי את התוכנית'), () => { st.skipToPlan = true; paint(); }, 'plus-btn gd-enough') : null,
             st.goals.length ? btn(tr('Change goals', 'לשנות מטרות'), () => { st.editingGoals = true; st.maxPct = 0; paint(); }, 'plus-link') : null,
+            plans().length ? btn(tr('My saved plans (', 'התוכניות השמורות שלי (') + plans().length + ')', () => { st.viewPlans = true; paint(); }, 'plus-link') : null,
             btn(tr('Start over', 'להתחיל מחדש'), () => { resetSt(); paint(); }, 'plus-link')) : null));
       };
       paint(); wrap.append(box); return wrap;
