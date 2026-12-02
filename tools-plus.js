@@ -639,11 +639,11 @@
     const GAP = {
       status: [tr('Service status', 'מצב השירות'), (p, d) => !d.mode],
       service: [tr('Type of service', 'סוג השירות'), p => !p.service.type],
-      certificate: [tr('Discharge certificate', 'תעודת השחרור'), p => !p.service.certificate || p.service.certificate === 'unknown'],
+      certificate: [tr('Discharge certificate', 'תעודת השחרור'), p => !p.service.certificate],
       date: [tr('Discharge date', 'תאריך השחרור'), (p, d) => d.mode !== 'pre' && d.monthsSinceDischarge == null],
       groups: [tr('Groups (lone soldier, oleh…)', 'קבוצות (בודד, עולה…)'), p => !Object.keys(p.groups || {}).some(k => k !== 'woundedRecognized' && p.groups[k] === true)],
-      home: [tr('Locality (from the list)', 'יישוב מגורים (מהרשימה)'), p => p.home.priorityArea == null || !p.home.region],
-      reserve: [tr('Reserve duty', 'מילואים'), p => !p.reserve.status || (/^yes/.test(p.reserve.status) && (!p.reserve.daysSinceOct23 || p.reserve.daysSinceOct23 === 'unknown'))],
+      home: [tr('Locality (from the list)', 'יישוב מגורים (מהרשימה)'), p => p.home.priorityArea == null && !p.home.locality && !p.home.region],
+      reserve: [tr('Reserve duty', 'מילואים'), p => !p.reserve.status || (/^yes/.test(p.reserve.status) && !p.reserve.daysSinceOct23)],
       living: [tr('Housing', 'מגורים'), p => !p.living.type]
     };
     const ELIG_GAP = {mode: 'status', serviceType: 'service', certificate: 'certificate', withinYears: 'date', groups: 'groups', periphery: 'home', region: 'home', localities: 'home', reservist: 'reserve', living: 'living'};
@@ -652,8 +652,12 @@
     function profileGaps(rows) {
       let p = null, d = {}; try { p = window.TCProfile && window.TCProfile.get(); d = (window.TCProfile && window.TCProfile.derived()) || {}; } catch (_) {}
       if (!p) return [];
+      // a detail counts as missing only while its sign-up question was never answered: an answer of
+      // "don't know", "prefer not to say" or a skipped field is the person's choice and is never asked again (owner, 3 Dec 2026)
+      const Q4 = {status: 'q2', date: 'q2', service: 'q3', certificate: 'q4', reserve: 'q5', home: 'q8', living: 'q9', groups: 'q10'};
+      const asked = id => { try { return !!(window.TCOnboardingAnswered && window.TCOnboardingAnswered(id, p)); } catch (_) { return false; } };
       const n = {};
-      rows.forEach((e, i) => eligGaps(e.elig, new Set()).forEach(g => { if (GAP[g] && GAP[g][1](p, d)) (n[g] = n[g] || new Set()).add(i); }));
+      rows.forEach((e, i) => eligGaps(e.elig, new Set()).forEach(g => { if (GAP[g] && !asked(Q4[g]) && GAP[g][1](p, d)) (n[g] = n[g] || new Set()).add(i); }));
       return Object.keys(n).map(g => [g, GAP[g][0], n[g].size, n[g]]).sort((a, b) => b[2] - a[2]);
     }
     function gapsCard(rows, what) {
@@ -663,7 +667,13 @@
         h('h2', {}, tr('Make your match sharper', 'לדייק את ההתאמה')),
         h('p', {class: 'plus-muted'}, tr('Some ' + what + ' are still marked "worth checking" because a detail about you is missing. To find out if they fit, answer these questions:', 'חלק מה' + what + ' עדיין מסומנות "כדאי לבדוק", כי חסר לנו פרט עליך. כדי לדעת אם הן מתאימות לך, אפשר לענות על השאלות האלה:')),
         h('div', {class: 'bn-gap-list'}, ...g.map(x => h('span', {class: 'bn-gap'}, x[1] + ' · ' + x[2]))),
-        btn(tr('Complete my details', 'להשלים את הפרטים'), () => showPage('onboarding'), 'plus-btn primary'),
+        // opens exactly the missing questions, one after another, and comes back here (owner, 3 Dec 2026)
+        btn(tr('Answer these questions', 'לענות על השאלות האלה'), () => {
+          const Q = {status: 'q2', date: 'q2', service: 'q3', certificate: 'q4', reserve: 'q5', home: 'q8', living: 'q9', groups: 'q10'};
+          const back = /מלג|cholarship/.test(what) ? 'scholarships' : 'matches';
+          const ids = profileGaps(rows).map(x => Q[x[0]]).filter(Boolean);
+          if (!(window.TCOnboardingAsk && window.TCOnboardingAsk(ids, back))) showPage('onboarding');
+        }, 'plus-btn primary'),
         h('p', {class: 'plus-muted bn-gap-note'}, tr('Up to ' + total + ' of them will get a clear answer: fits or does not fit. Your answers stay on your phone.', 'עד ' + total + ' מהן יקבלו תשובה ברורה, מתאים או לא מתאים. התשובות נשארות בטלפון שלך.')));
     }
     const checkText = notes => { const r = (notes || []).filter(n => /^check_/.test(n)).map(n => CHECK_LABEL[n.slice(6)]).filter(Boolean); return r.length ? tr('Depends on a detail we don\'t have: ', 'תלוי בפרט שאין לנו: ') + r.join(', ') : ''; };
@@ -852,7 +862,9 @@
           h('p', {class: 'plus-sch-meta plus-muted'}, tr('Checked: ', 'נבדק: ') + fmt(s.checked || CHECKED) + (s.src ? ', ' + tr('Source: ', 'מקור: ') + s.src : ''))); }); return d; })(),
         h('div', {class: 'plus-row'}, s.url ? ext(tr('To the official page', 'לעמוד הרשמי'), s.url) : null)); };
       // long groups show their first few and a "show all" (the open ones are remembered while on the page)
-      const SCH_SHOW = 4, schOpenGroups = new Set();
+      const SCH_SHOW = 4, schOpenGroups = new Set(); let schDetOpen = false;
+      // opens on what fits this person; "All" stays one tap away (owner, 3 Dec 2026: too much at once)
+      try { if (P.schFilter == null && SCH().some(s => schStatus(s) === 'fit')) P.schFilter = 'mine'; } catch (_) {}
       const capList = (key, arr) => { if (arr.length <= SCH_SHOW || schOpenGroups.has(key)) return arr.map(card);
         const more = btn(tr('Show all ' + arr.length, 'להציג את כל ה-' + arr.length), () => { schOpenGroups.add(key); paint(); }, 'plus-link plus-sch-showall');
         return arr.slice(0, SCH_SHOW).map(card).concat([more]); };
@@ -864,12 +876,15 @@
         const t = q.value.trim().toLowerCase();
         const matches = SCH().filter(s => schStatus(s) === 'fit');
         const schGaps = (() => { try { return gapsCard(SCH().filter(s => s.elig && schStatus(s) === 'check'), tr('scholarships', 'מלגות')); } catch (_) { return null; } })();
-        mine.replaceChildren(schGaps || '', h('section', {class: 'plus-card plus-sch-mine'},
-          h('strong', {}, tr('Your details', 'הפרטים שלך')),
+        // the count first; the details it is based on (already filled in the sign-up) folded, only to correct (owner, 3 Dec 2026)
+        const det = h('details', {class: 'plus-sch-details'}, h('summary', {}, tr('Matched by your details · change', 'מותאם לפי הפרטים שלך · לשינוי')),
           h('p', {class: 'plus-muted'}, P.service ? tr('Service type: ', 'סוג שירות: ') + (KB && KB.SERVICE_LABEL ? (KB.SERVICE_LABEL[P.service] || P.service) : P.service) : tr('Service type not set, set it in "What am I entitled to".', 'סוג השירות לא הוגדר, אפשר להגדיר ב"מה מגיע לי".')),
-          h('div', {class: 'plus-sch-tgs'}, toggle('lone', tr('Lone soldier', 'חייל/ת בודד/ה')), toggle('periphery', tr('I live in the periphery', 'מגורים בפריפריה / אזור סיוע')), toggle('minority', tr('Arab / Druze / Bedouin / Circassian', 'בני מיעוטים (ערבים, דרוזים, בדואים, צ\'רקסים)')), toggle('reservist', tr('Reservist', 'משרת/ת מילואים'))),
-          matches.length ? h('p', {class: 'plus-sch-count'}, tr(matches.length + ' scholarships match your details (marked in green below).', matches.length + ' מלגות מתאימות לפרטים שלך (מסומנות בירוק למטה).'))
-            : h('p', {class: 'plus-muted'}, tr('No scholarship is specifically for your details, the general ones below are open to many.', 'אין מלגה שמיועדת במיוחד לפרטים שלך, הכלליות למטה פתוחות לרבים.'))));
+          h('div', {class: 'plus-sch-tgs'}, toggle('lone', tr('Lone soldier', 'חייל/ת בודד/ה')), toggle('periphery', tr('I live in the periphery', 'מגורים בפריפריה / אזור סיוע')), toggle('minority', tr('Arab / Druze / Bedouin / Circassian', 'בני מיעוטים (ערבים, דרוזים, בדואים, צ\'רקסים)')), toggle('reservist', tr('Reservist', 'משרת/ת מילואים'))));
+        if (schDetOpen) det.open = true; det.addEventListener('toggle', () => { schDetOpen = det.open; });
+        mine.replaceChildren(schGaps || '', h('section', {class: 'plus-card plus-sch-mine'},
+          matches.length ? h('p', {class: 'plus-sch-count'}, tr(matches.length + ' scholarships fit your details. They are shown first.', matches.length + ' מלגות מתאימות לפרטים שלך. הן מוצגות כאן ראשונות.'))
+            : h('p', {class: 'plus-muted'}, tr('No scholarship is specifically for your details, the general ones below are open to many.', 'אין מלגה שמיועדת במיוחד לפרטים שלך, הכלליות למטה פתוחות לרבים.')),
+          det));
         const passK = s => !P.schKind || s.kind === P.schKind;
         const passF = s => { if (!passK(s)) return false; const f = P.schFilter || ''; if (f === 'mine') return schStatus(s) === 'fit'; if (f === 'check' || f === 'no') return schStatus(s) === f; if (f === 'saved') return isSaved(s); if (f === 'soon') { const e = schEnd(s.when, s.closes); const d = e ? Math.ceil((e - new Date()) / 864e5) : -1; return d >= 0 && d <= 45; } return true; };
         const srch = s => (!t || (s.name + ' ' + s.desc + ' ' + s.who).toLowerCase().includes(t)) && passF(s);
@@ -1466,10 +1481,12 @@
       put(wrap, h('p', { class: 'plus-pill' }, tr('The list follows what you filled in, and it stays on your phone. Before you apply, confirm eligibility with the official body.', 'הרשימה מותאמת לפי מה שמילאת, והמידע נשאר בטלפון שלך. לפני שמגישים בקשה, כדאי לוודא את הזכאות מול הגוף הרשמי.')));
       // before discharge almost everything is "worth checking" — one banner says why (catalog v5 §ב.6)
       if (dd && dd.mode === 'pre') put(wrap, h('p', { class: 'plus-pill bn-pre' }, tr('Most benefits start on the day of discharge.', 'רוב ההטבות מתחילות ביום השחרור.')));
+      const T0 = B.tiers(r);
       put(wrap, h('div', { class: 'bn-summary' },
-        h('div', { class: 'bn-stat bn-stat-fit' }, h('strong', {}, String(r.fits.length)), h('small', {}, tr('fit you', 'מתאימים לך'))),
-        h('div', { class: 'bn-stat bn-stat-check' }, h('strong', {}, String(r.check.length)), h('small', {}, tr('worth checking', 'כדאי לבדוק'))),
-        h('div', { class: 'bn-stat' }, h('strong', {}, String(r.total)), h('small', {}, tr('in the registry', 'במאגר')))));
+        h('div', { class: 'bn-stat bn-stat-fit' }, h('strong', {}, String(T0.top.length)), h('small', {}, tr('fit you most', 'הכי מתאימות לך'))),
+        h('div', { class: 'bn-stat' }, h('strong', {}, String(T0.more.length)), h('small', {}, tr('more for your goals', 'עוד למטרות שלך'))),
+        h('div', { class: 'bn-stat bn-stat-check' }, h('strong', {}, String(T0.general.length)), h('small', {}, tr('every discharged soldier gets', 'מגיעות לכל משוחרר'))),
+        null));
       // what would sharpen the match for THIS person (only real gaps), and scholarships that fit and close soon
       try { const gc = gapsCard(r.check.map(x => x.item), tr('benefits', 'הטבות')); if (gc) put(wrap, gc); } catch (_) {}
       try {
@@ -1508,7 +1525,7 @@
       };
       const paintList = function () {
         const m = cur(), L = [];
-        const fitsIds = r.fits.map(function (x) { return x.item.id; });
+        const T = B.tiers(m), fitsIds = T.top.concat(T.more).map(function (x) { return x.item.id; });
         const handled = fitsIds.filter(bnDone).length;
         if (fitsIds.length) L.push(h('div', { class: 'bn-progress' },
           h('div', { class: 'gd-prog', 'aria-hidden': 'true' }, h('span', { style: '--p:' + ((Math.max(4, Math.round(handled / fitsIds.length * 100))) / 100) })),
@@ -1517,14 +1534,16 @@
         const forGoal = x => ((x.item.tags && x.item.tags.goals) || []).some(g => myG.indexOf(g) >= 0);
         const card = function (x, kind) { return benefitCard(x.item, x.reason, kind, kind === 'fit' ? noteText(x.notes) : [], kind !== 'no' && forGoal(x), function () { steady(paintList); }, kind === 'check' ? checkText(x.notes) : ''); };
         const show = k => !st || st === k;
-        // "most relevant for you": up to 5 that fit with a relevance score of 3 or more (catalog v5 §ט.5)
-        const top = show('fit') ? m.fits.filter(function (x) { return x.score >= 3; }).slice(0, 5) : [];
-        const topIds = top.map(function (x) { return x.item.id; });
-        if (top.length) { L.push(h('h2', { class: 'plus-group-title plus-goal-title' }, tr('Most relevant for you', 'הכי רלוונטי לך'))); sinkDone(top).forEach(function (x) { L.push(card(x, 'fit', true)); }); }
-        const restFits = show('fit') ? sinkDone(m.fits.filter(function (x) { return topIds.indexOf(x.item.id) < 0; })) : [];
-        if (restFits.length) { L.push(h('h2', { class: 'plus-group-title' }, tr(top.length ? 'Also fits you' : 'Fits you', top.length ? 'עוד מתאים לך' : 'מתאים לך'))); restFits.forEach(function (x) { L.push(card(x, 'fit', false)); }); }
+        // what fits THIS person (owner, 3 Dec 2026): the few that match several of their answers first,
+        // then the rest for their goals, then what everyone gets — folded, so the screen is not flooded
+        const top = show('fit') ? T.top : [];
+        if (top.length) { L.push(h('h2', { class: 'plus-group-title plus-goal-title' }, tr('Fits you most', 'הכי מתאים לך') + ' · ' + top.length),
+          h('p', { class: 'plus-muted bn-top-why' }, tr('These match several things you told us: your goals, field, situation and where you live.', 'אלה מתאימות לכמה דברים שסיפרת: המטרות, התחום, המצב שלך ואזור המגורים.'))); sinkDone(top).forEach(function (x) { L.push(card(x, 'fit', true)); }); }
+        const fold = (cls, label, rows, open) => { if (!rows.length) return; const det = h('details', { class: 'bn-nogroup ' + cls }, h('summary', {}, label + ' · ' + rows.length)); det.addEventListener('toggle', () => { if (det.open && det.children.length === 1) sinkDone(rows).forEach(function (x) { det.append(card(x, 'fit', false)); }); }); if (open) det.open = true; L.push(det); };
+        if (show('fit')) fold('bn-more', tr('More for your goals', 'עוד שקשורות למטרות שלך'), T.more, !top.length && T.more.length > 0);
+        if (show('fit')) fold('bn-general', tr('Also yours — what every discharged soldier gets', 'מגיע לך גם — מה שמגיע לכל משוחרר'), T.general, !top.length && !T.more.length);
         const checks = show('check') ? sinkDone(m.check) : [];
-        if (checks.length) { L.push(h('h2', { class: 'plus-group-title' }, tr('Worth checking', 'כדאי לבדוק'))); checks.forEach(function (x) { L.push(card(x, 'check', false)); }); }
+        if (checks.length) { const det = h('details', { class: 'bn-nogroup bn-checkgroup' }, h('summary', {}, tr('Worth checking — depends on a detail', 'כדאי לבדוק — תלוי בפרט נוסף') + ' · ' + checks.length)); checks.forEach(function (x) { det.append(card(x, 'check', false)); }); if (st === 'check') det.open = true; L.push(det); }
         // "not eligible by your details" is never hidden completely — folded at the bottom, the profile may be wrong
         const nos = show('no') ? m.no : [];
         if (nos.length) {
@@ -1538,7 +1557,10 @@
         listBox.replaceChildren.apply(listBox, L);
       };
       paintChips(); paintList();
-      put(wrap, statusBox, chipBox, listBox);
+      // the filters are there for whoever looks for something specific — folded, so the list comes first
+      const filterBox = h('details', { class: 'bn-filterbox' }, h('summary', {}, tr('Filter by topic or status', 'סינון לפי נושא או מצב')), statusBox, chipBox);
+      if (st || sel) filterBox.open = true;
+      put(wrap, filterBox, listBox);
       if (!r.fits.length && !r.check.length) put(wrap, note(tr('Fill in your details in the app so I can match benefits to you.', 'מלא את הפרטים שלך באפליקציה כדי שאוכל להתאים לך זכויות.')));
       put(wrap, h('p', { class: 'plus-muted' }, tr('Registry checked ', 'המאגר נבדק ') + (B.checkedDate || '') + tr('. Amounts and dates change — confirm on the official site.', '. סכומים ומועדים משתנים — לאמת באתר הרשמי.')));
       put(wrap, h('div', { class: 'plus-row' }, btn(tr('Everything I may get', 'כל מה שמגיע לי'), function () { showPage('total'); }, 'plus-link'),
@@ -1571,7 +1593,11 @@
       // where you were — or straight to your plan if you finished. Nothing is asked twice.
       try { if (P.guided && typeof P.guided === 'object') Object.assign(st, JSON.parse(JSON.stringify(P.guided))); } catch (_) {}
       if (opts.only) st.skipToPlan = false;   // a category tree always asks its questions, even after "show me the plan" elsewhere
-      const saveSt = () => { try { P.guided = {status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone, askedBy: st.askedBy || {}, qGoal: st.qGoal || {}, tired: !!st.tired, skipToPlan: !!st.skipToPlan, savedId: st.savedId || '', r1: st.r1 != null ? st.r1 : null, deep: !!st.deep, qText: st.qText || {}}; store(); } catch (_) {} };
+      const saveSt = () => { try { P.guided = {status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone, askedBy: st.askedBy || {}, qGoal: st.qGoal || {}, tired: !!st.tired, skipToPlan: !!st.skipToPlan, savedId: st.savedId || '', r1: st.r1 != null ? st.r1 : null, deep: !!st.deep, qText: st.qText || {}};
+          // the exact work / studies picked in the tree, in words: the CV, the interview practice and the chat use them (owner, 3 Dec 2026)
+          try { const a = st.answers || {}, ok = v => v && v !== 'unsure'; P.guided.jobTarget = ok(a['job.sub']) ? subLabel(a['job.field'] || a['study.field'], a['job.sub']) : '';
+            P.guided.studyTarget = ok(a['study.sub']) ? subLabel(a['study.field'], a['study.sub']) : ''; } catch (_) {}
+          store(); } catch (_) {}  try { clearTimeout(window.__gdSyncT); window.__gdSyncT = setTimeout(() => { try { if (window.MomentumGoalSync) window.MomentumGoalSync.sync(); } catch (_) {} }, 120); } catch (_) {} };
       const resetSt = () => { Object.assign(st, {status: '', goals: [], answers: {}, periphery: '', lone: '', editingGoals: false, note: '', maxPct: 0, askedBy: {}, qGoal: {}, tired: false, idkRun: 0, skipToPlan: false, viewPlans: false, savedId: '', trail: [], base: null, r1: 0, deep: false, qText: {}}); try { delete P.guided; store(); } catch (_) {} };
       const plans = () => { P.guidedPlans = Array.isArray(P.guidedPlans) ? P.guidedPlans : []; return P.guidedPlans; };
       const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -2756,7 +2782,8 @@
         if (g === 'life_lonely') { if (a['rest.someone'] === 'no' || a['ly.want'] === 'pro') page(1.1, 'heart', 'distress', tr('Someone to talk to', 'מישהו לדבר איתו'), tr('Free, confidential lines', 'קווים חינמיים ודיסקרטיים'), O); }
         if (g === 'life_mood' && a['lmo.help'] === 'talk') page(2.2, 'users', 'mentoring', tr('Someone to talk to', 'מישהו לדבר איתו'), tr('Youth centres and mentors', 'מרכזי צעירים ומנטורים'), O);
         if (g === 'study' || g === 'bagrut_psy') {
-          page(2, 'compass', 'fieldquiz', tr('Which field fits me', 'איזה תחום מתאים לי'), (a['study.bagrut'] === 'none' || a['study.bagrut'] === 'partial') ? tr('Includes mechina / completion routes', 'כולל מכינה והשלמות') : tr('Degree directions from your strengths', 'כיווני תואר לפי החוזקות שלך'), tr('Start', 'להתחיל'));
+          // the field is already known from the answers: no second questionnaire about it (owner, 3 Dec 2026)
+          if (!(a['study.field'] && !/^(idk|unsure|none|not_sure)$/.test(a['study.field']))) page(2, 'compass', 'fieldquiz', tr('Which field fits me', 'איזה תחום מתאים לי'), (a['study.bagrut'] === 'none' || a['study.bagrut'] === 'partial') ? tr('Includes mechina / completion routes', 'כולל מכינה והשלמות') : tr('Degree directions from your strengths', 'כיווני תואר לפי החוזקות שלך'), tr('Start', 'להתחיל'));
           page(3, 'signpost', 'studypaths', tr('Study paths & funding', 'מסלולי לימוד ומימון'), tr('Degree / practical / course + scholarships', 'תואר / הנדסאי / קורס + מלגות'), tr('Compare', 'השווה'));
           if (((a['study.psy'] || (p && p.education && p.education.psychometric)) === 'planning' || (a['study.psy'] === 'no' && !['practical', 'course'].includes(a['study.type'])) || g === 'bagrut_psy')) page(4, 'pencil', 'psychometric', tr('Plan the psychometric', 'לתכנן פסיכומטרי'), a['study.psy_prep'] === 'course' ? tr('A course — fundable from the deposit', 'קורס — ניתן לממן מהפיקדון') : tr('Prep can be funded from the deposit', 'אפשר לממן הכנה מהפיקדון'), tr('Plan', 'תכנן'));
           if (a['study.complete'] === 'mechina' || a['study.complete'] === 'bagrut') page(2.5, 'book', 'studypaths', a['study.complete'] === 'mechina' ? tr('Pre-academic mechina', 'מכינה קדם-אקדמית') : tr('Completing bagrut', 'השלמת בגרות'), tr('Routes and funding to qualify', 'מסלולים ומימון כדי להתקבל'), tr('See', 'ראה'));
@@ -2860,8 +2887,10 @@
         const L = x => x ? (he() ? x.he : x.en) : '';
         const rows = fits.slice(0, 4).map(x => {
           const why = noteText(x.notes);
-          return h('button', {type: 'button', class: 'gd-match', onclick: () => { if (x.item.tool && PAGES[x.item.tool]) showPage(x.item.tool); else showPage('matches'); }},
-            h('b', {}, L(x.item.title)), h('small', {}, L(x.reason || x.item.reason) || (why.length ? why[0] + '.' : L(x.item.desc).slice(0, 90))));
+          const sub = L(x.reason || x.item.reason) || (why.length ? why[0] + '.' : L(x.item.desc));
+          return h('button', {type: 'button', class: 'gd-match', 'data-id': x.item.id, onclick: () => { if (x.item.tool && PAGES[x.item.tool]) showPage(x.item.tool); else { window.__v6Focus = x.item.id; showPage('matches'); } }},
+            h('span', {class: 'gd-match-txt'}, h('b', {}, L(x.item.title)), sub ? h('small', {}, sub.length > 110 ? sub.slice(0, 108).replace(/\s+\S*$/, '') + '…' : sub) : null),
+            h('span', {class: 'gd-match-go', 'aria-hidden': 'true'}, he() ? '‹' : '›'));
         });
         // scholarships for study goals; free, confidential lines for "rest" when the person said it's heavy
         const extra = [];
@@ -2869,19 +2898,20 @@
           const sf = SCH().filter(s => s.elig).map(s => ({s, ev: EV(s)})).filter(x => x.ev && x.ev.status === 'fit')
             .filter(x => !field || field === 'unsure' || !(x.s.tags && x.s.tags.fields && x.s.tags.fields.length) || x.s.tags.fields.includes(field)).sort((x, y) => y.ev.score - x.ev.score);
           if (sf.length) extra.push(h('button', {type: 'button', class: 'gd-match gd-match-sch', onclick: () => showPage('scholarships')},
-            h('b', {}, tr(sf.length + ' scholarships fit you', sf.length + ' מלגות מתאימות לך')), h('small', {}, sf.slice(0, 2).map(x => x.s.name).join(' · '))));
+            h('span', {class: 'gd-match-txt'}, h('b', {}, tr(sf.length + ' scholarships fit you', sf.length + ' מלגות מתאימות לך')), h('small', {}, sf.slice(0, 2).map(x => x.s.name).join(' · '))),
+            h('span', {class: 'gd-match-go', 'aria-hidden': 'true'}, he() ? '‹' : '›')));
         }
         // owner (2 Dec 2026): resting or feeling overwhelmed is not a crisis — no hotlines here; people to talk to instead
         if (g === 'rest' && a['rest.someone'] === 'no') {
           const lines = CONTACTS.filter(c => c.group !== 'emergency' && c.tel && (c.needs || []).includes('lonely') && !(c.needs || []).includes('crisis')).slice(0, 2);
-          lines.forEach(c => extra.push(h('a', {class: 'gd-match', href: window.TCSupport ? window.TCSupport.href(c.tel) : 'tel:' + c.tel, 'data-no-track': ''}, h('b', {}, c.name), h('small', {}, h('bdi', {dir: 'ltr'}, c.tel), c.note ? ' · ' + c.note : ''))));
+          lines.forEach(c => extra.push(h('a', {class: 'gd-match', href: window.TCSupport ? window.TCSupport.href(c.tel) : 'tel:' + c.tel, 'data-no-track': ''}, h('span', {class: 'gd-match-txt'}, h('b', {}, c.name), h('small', {}, h('bdi', {dir: 'ltr'}, c.tel), c.note ? ' · ' + c.note : '')), h('span', {class: 'gd-match-go', 'aria-hidden': 'true'}, '☎'))));
         }
         if (!rows.length && !extra.length) return null;
         const more = m.fits.length + m.check.length - rows.length;
         return h('section', {class: 'gd-goal-matches'},
           h('h4', {}, icon(GOAL_ICON[g] || 'compass', 'gd-about-ico'), tr((GOAL_HEAD[g] || ['For this goal'])[0], (GOAL_HEAD[g] || ['', 'בשביל המטרה הזאת'])[1])),
-          ...extra.concat(rows),
-          more > 0 && PAGES.matches ? btn(tr('More for this goal · ' + more, 'עוד בשביל המטרה הזאת · ' + more), () => { P.bnCat = 'goal:' + g; store(); showPage('matches'); }, 'plus-link') : null);
+          h('div', {class: 'gd-match-list'}, ...extra.concat(rows)),
+          more > 0 && PAGES.matches ? btn(tr('All ' + (rows.length + more) + ' for this goal', 'לכל ה-' + (rows.length + more) + ' בשביל המטרה הזאת') + (he() ? ' ‹' : ' ›'), () => { P.bnCat = 'goal:' + g; store(); showPage('matches'); }, 'plus-btn gd-match-more') : null);
       }
 
       function headerBits() {
@@ -3011,7 +3041,10 @@
           (() => { const wave = !!st.animNext; st.animNext = false; const grid = h('div', {class: 'plus-kits' + (wave ? ' gd-wave' : '')}); cards.slice(0, 4).forEach(c => grid.append(planCard(c))); return grid; })(),
           cards.length > 4 ? h('details', {class: 'plus-details gd-more-steps'}, h('summary', {}, tr('More steps in your plan (', 'עוד צעדים בתוכנית (') + (cards.length - 4) + ')'),
             (() => { const grid = h('div', {class: 'plus-kits'}); cards.slice(4).forEach(c => grid.append(planCard(c))); return grid; })()) : null,
-          (() => { const secs = st.goals.concat(lifeKeys()).slice(0, 7).map(g => goalMatches(g, a)).filter(Boolean); return secs.length ? h('div', {class: 'gd-matches'}, h('h3', {class: 'gd-steps-h'}, tr('What you have for each goal', 'מה יש לך בשביל כל מטרה')), ...secs) : null; })(),
+          (() => { const shownIds = new Set(); const secs = st.goals.concat(lifeKeys()).filter(g => GOAL_HEAD[g]).slice(0, 6).map(g => {
+              const sec = goalMatches(g, a); if (!sec) return null;
+              sec.querySelectorAll('.gd-match[data-id]').forEach(r => { if (shownIds.has(r.dataset.id)) r.remove(); else shownIds.add(r.dataset.id); });
+              return sec.querySelector('.gd-match') ? sec : null; }).filter(Boolean); return secs.length ? h('div', {class: 'gd-matches'}, h('h3', {class: 'gd-steps-h'}, tr('What you have for each goal', 'מה יש לך בשביל כל מטרה')), ...secs) : null; })(),
           insights.length ? section(tr('How your goals connect', 'איך המטרות שלך מתחברות'), h('ul', {class: 'plus-list gd-insights'}, insights.map(x => h('li', {}, x)))) : null,
           finishRow(cards, 'bottom'),
           // keep the plan: as steps in My Journey, or shared as text

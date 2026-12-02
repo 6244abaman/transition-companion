@@ -50,7 +50,7 @@
     (goals || []).forEach(function (g) { var t = map[g]; if (t && known.indexOf(t) >= 0 && out.indexOf(t) < 0) out.push(t); });
     return out;
   }
-  function startedPath(x) { return (x.milestones || []).some(function (m) { return m.done; }); }
+  function startedPath(x) { return (x.milestones || []).some(function (m) { return m.done || (m.note && String(m.note).trim()); }); }   // a note counts as work started: it is never rebuilt away
   var syncing = false, lastSig = '';
   function sigOf(p) { return (p.goals.selected || []).join() + '|' + JSON.stringify(pathAnswers('degree', p)) + JSON.stringify(pathAnswers('job', p)) + '|' + ((p.needs || {}).selected || []).join(); }
   function syncGoals(force) {
@@ -201,6 +201,9 @@
       root = h('div', { class: 'tcp-root', dir: isHe() ? 'rtl' : 'ltr', lang: isHe() ? 'he' : 'en' });
       view = 'home'; openId = null; draft = null; picked = [];
       syncGoals(true); // the goals from the sign-up and the guidance are already here as paths
+      try { var want = window.__tcpOpen; window.__tcpOpen = ''; if (want && Store.get(want)) { openId = want; view = 'road'; } } catch (e) {}
+      // the back arrow inside a goal (or the combined view, or adding a goal) returns to My Path, not Home
+      try { window.__mpBackHooks = window.__mpBackHooks || {}; window.__mpBackHooks.path = function () { if (view && view !== 'home') { view = 'home'; openId = null; draft = null; paint(); return true; } return false; }; } catch (e) {}
       paint();
       return root;
     }
@@ -341,7 +344,7 @@
         h('span', {}, h('b', {}, U.combinedCta), h('small', {}, U.combinedSub)), h('span', { class: 'tcp-combined-arr' }, isHe() ? '‹' : '›')));
       paths.forEach(function (p) { wrap.append(pathCard(p)); });
       // the plan from the personal guidance stays one tap away from the goals it was built for (it doesn't vanish after the questions)
-      var guidedDone = false; try { var P1 = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); guidedDone = !!(P1.guidedDone || (P1.guided && (P1.guided.skipToPlan || Object.keys(P1.guided.answers || {}).length >= 8))); } catch (e) {}
+      var guidedDone = false; try { if (typeof window.__mpGuidanceDone === 'function') guidedDone = !!window.__mpGuidanceDone(); else { var P1 = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); guidedDone = !!(P1.guidedDone || (P1.guided && (P1.guided.skipToPlan || Object.keys(P1.guided.answers || {}).length >= 8))); } } catch (e) {}
       wrap.append(h('div', { class: 'tcp-road-actions' }, btn(guidedDone ? (isHe() ? 'התוכנית מההכוונה האישית' : 'My plan from the personal guidance') : (isHe() ? 'להשלים את ההתאמה האישית (כ-2 דקות)' : 'Finish fitting the app to you (about 2 min)'), function () { openTool('guided'); }, 'plus-btn tcp-mini')));
       // every step of every goal (and the personal dates) into the phone calendar, in one file
       if (window.MomentumCalendarAll) wrap.append(h('div', { class: 'tcp-road-actions' }, btn(isHe() ? 'הכול ליומן בטלפון' : 'Everything to my phone calendar', function () { try { window.MomentumCalendarAll(); } catch (e) {} }, 'plus-btn tcp-cal-all')));
@@ -596,6 +599,25 @@
 
       return h('div', { class: 'tcp-screen tcp-road' }, topbar(meta.label || '', function () { view = 'home'; openId = null; paint(); }), body);
     }
+    // owner, 3 Dec 2026: "the steps are shallow" — each step says how to do it, opens the Companion on it, and keeps what you decided
+    function stepHow(type, m, pathId, open) {
+      var H = window.TCPathHow && window.TCPathHow.get(type, m.key); if (!H) return null;
+      var he = isHe(), list = (he ? H.he : H.en) || [];
+      var body = h('div', { class: 'tcp-how-body' }, h('ul', { class: 'tcp-how-list' }, list.map(function (x) { return h('li', {}, x); })));
+      var acts = h('div', { class: 'tcp-how-acts' });
+      if (H.ask && ctx.openTopic) acts.append(btn(he ? 'לפרק את זה עם המלווה ‹' : 'Work it out with the Companion ›', function () {
+        try { sessionStorage.setItem('mp-from-path', JSON.stringify({ pathId: pathId, key: m.key, title: m.title })); } catch (e) {}
+        ctx.openTopic('', H.ask[he ? 0 : 1]);
+      }, 'plus-btn tcp-ask'));
+      if (H.go && H.go !== m.go) acts.append(btn((he ? 'לפתוח את הכלי' : 'Open the tool') + (he ? ' ‹' : ' ›'), function () { openTool(H.go); }, 'plus-btn tcp-how-go'));
+      var note = h('textarea', { class: 'tcp-note', rows: '2', maxlength: '600', placeholder: he ? 'מה החלטתי או עשיתי (נשמר כאן)' : 'What I decided or did (kept here)', 'aria-label': he ? 'הערה לצעד: ' + m.title : 'Note for this step: ' + m.title });
+      note.value = m.note || '';
+      var tmr = 0;
+      note.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { try { var pp = Store.get(pathId); if (!pp) return; Store.update(pathId, { milestones: pp.milestones.map(function (x) { return x.key === m.key ? Object.assign({}, x, { note: note.value.slice(0, 600) }) : x; }) }); } catch (e) {} }, 300); });
+      body.append(acts, note);
+      var d = h('details', { class: 'tcp-how', open: open || !!m.note || undefined }, h('summary', {}, he ? 'איך עושים את זה' : 'How to do it'), body);
+      return d;
+    }
     function milestoneItem(p, m, i, isNext) {
       var over = isOverdue(m);
       var li = h('li', { class: 'tcp-step domain-' + (m.domain || 'life') + (m.done ? ' tcp-done' : '') + (isNext ? ' tcp-next' : '') + (over ? ' tcp-overdue' : '') + (i === p.milestones.length - 1 ? ' tcp-goal' : '') });
@@ -609,7 +631,7 @@
       var card = h('div', { class: 'tcp-step-card' },
         h('div', { class: 'tcp-step-top' }, h('span', { class: 'tcp-step-date' }, fmtMonth(m.date)),
           over ? h('span', { class: 'tcp-step-late' }, U.late) : (isNext ? h('span', { class: 'tcp-step-badge' }, U.nextAction) : null)),
-        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), row);
+        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), stepHow(p.type, m, p.id, isNext), row);
       li.append(node, card);
       return li;
     }
@@ -666,7 +688,7 @@
       var card = h('div', { class: 'tcp-step-card' },
         h('div', { class: 'tcp-step-top' }, h('span', { class: 'tcp-tag ' + goalTag(m.goalType) }, meta.label || m.goalType),
           over ? h('span', { class: 'tcp-step-late' }, U.late) : h('span', { class: 'tcp-step-date' }, fmtMonth(m.date))),
-        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), row);
+        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), stepHow(m.goalType, m, m.pathId, isNext), row);
       li.append(node, card);
       return li;
     }

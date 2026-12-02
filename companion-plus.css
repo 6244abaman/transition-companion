@@ -861,3 +861,37 @@ html[data-theme="dark"] .v6-prof-row { background: var(--card, #1b2420); border-
 /* the explanation of the app, right above "Talk with the Companion" (owner, 3 Dec 2026) */
 .plus-explain-above-chat { display:flex;width:100%;justify-content:center;margin:12px 0 0; }
 .plus-explain-above-chat + .plus-chat-entry { margin-top:8px; }
+
+/* the plan: "what you have for each goal" as clear, tappable rows (owner, 3 Dec 2026) */
+.gd-matches { margin-top:18px; }
+.gd-goal-matches { margin:14px 0 6px;padding:14px;border:1px solid var(--line);border-radius:var(--mr-m,14px);background:var(--paper); }
+.gd-goal-matches > h4 { display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:16px;color:var(--ink); }
+.gd-match-list { display:grid;gap:8px; }
+.gd-match { display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:10px 12px;text-align:start;border:1px solid var(--line);border-radius:12px;background:var(--plus-accent-soft,#eaf5ef);color:var(--ink);font:inherit;cursor:pointer;text-decoration:none; }
+.gd-match:hover { border-color:var(--plus-accent); }
+.gd-match:focus-visible { outline:3px solid #28649b;outline-offset:2px; }
+.gd-match-txt { display:flex;flex-direction:column;gap:3px;min-width:0; }
+.gd-match-txt b { font-size:15px;line-height:1.35;color:var(--plus-accent); }
+.gd-match-txt small { font-size:13px;line-height:1.45;color:var(--ink-2); }
+.gd-match-go { flex:0 0 auto;font-size:20px;line-height:1;color:var(--plus-accent);font-weight:700; }
+.gd-match-more { margin-top:10px; }
+html[data-theme="dark"] .gd-match { background:rgba(255,255,255,.04); }
+/* My Path: how to do each step, the Companion, and what I decided (owner, 3 Dec 2026) */
+.tcp-how { margin:8px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--paper); }
+.tcp-how > summary { cursor:pointer;padding:10px 12px;font-weight:600;color:var(--plus-accent);list-style:none; }
+.tcp-how > summary::-webkit-details-marker { display:none; }
+.tcp-how > summary::after { content:' ›';font-weight:700; }
+html[dir="rtl"] .tcp-how > summary::after { content:' ‹'; }
+.tcp-how-body { padding:0 12px 12px; }
+.tcp-how-list { margin:0 0 10px;padding-inline-start:20px;display:grid;gap:6px;font-size:14px;line-height:1.5; }
+.tcp-how-acts { display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px; }
+.tcp-note { width:100%;box-sizing:border-box;min-height:56px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:var(--surface,#fff);color:var(--ink); }
+/* What fits me: the filters fold away under the personal list (owner, 3 Dec 2026) */
+.bn-filterbox { margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper); }
+.bn-filterbox > summary { cursor:pointer;padding:10px 12px;font-weight:600;color:var(--plus-accent); }
+.bn-filterbox[open] { padding-bottom:8px; }
+.bn-filterbox .plus-chips { padding:0 10px; }
+.bn-top-why { margin:-4px 0 10px; }
+.plus-sch-details > summary { cursor:pointer;color:var(--plus-accent);font-weight:600;padding:4px 0; }
+.cv-ideas { display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 12px; }
+.cv-ideas small { color:var(--muted);width:100%; }

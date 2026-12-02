@@ -302,6 +302,17 @@
     out.total = ITEMS.length;
     return out;
   }
+  // what fits THIS person, in tiers (owner, 3 Dec 2026: "98 matches is too general"):
+  // top = the few that match several things they told us (goal + field / need / status / group / area), most relevant first;
+  // more = the rest tied to their goals; general = what every discharged soldier gets.
+  function tiers(r) {
+    r = r || match();
+    var strong = r.fits.filter(function (x) { return x.score >= 6; }), goal = r.fits.filter(function (x) { return x.score >= 3 && x.score < 6; });
+    var top, more;
+    if (strong.length >= 3) { top = strong.slice(0, 10); more = strong.slice(10).concat(goal); }
+    else { var pool = strong.concat(goal); top = pool.slice(0, 8); more = pool.slice(8); }
+    return { top: top, more: more, general: r.fits.filter(function (x) { return x.score < 3; }), check: r.check, no: r.no };
+  }
   function passFilter(e, f) {
     var t = e.tags || {};
     if (f.cat && e.cat !== f.cat) return false;
@@ -339,6 +350,7 @@
     items: function () { return ITEMS.slice(); },
     categories: CATS,
     match: match,
+    tiers: tiers,
     matchOne: matchOne,
     evaluate: evaluate,
     relevance: relevance,
