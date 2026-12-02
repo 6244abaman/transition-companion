@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const PUBLIC_FILES = [
   'index.html', 'indexH.html', 'my-journey.html', 'skills-business.html',
   'onboarding.css', 'onboarding.js', 'chat-history.js', 'companion-home.js', 'companion-home.css',
@@ -44,14 +45,19 @@ function buildReview(root = path.resolve(__dirname, '..')) {
       .replace('k.startsWith("tc-")', directory === 'app'
         ? '(k.startsWith("tc-review-app-") || /^tc-v[0-9]/.test(k))'
         : 'k.startsWith("tc-companion-v2-")');
-    fs.writeFileSync(workerPath, worker);
+    // every script and stylesheet keeps its address until its own content changes, so after an update the phone
+    // downloads only the files that changed (the build version alone would make every file look new)
+    const hashOf = file => { try { return crypto.createHash('sha1').update(fs.readFileSync(path.join(dir, file))).digest('hex').slice(0, 10); } catch (_) { return ''; } };
+    const pins = {};
+    for (const file of PUBLIC_FILES) if (/\.(js|css)$/.test(file) && file !== 'service-worker.js') { const h = hashOf(file); if (h) pins['./' + file] = h; }
+    fs.writeFileSync(workerPath, worker.replace('const PINNED = {};', 'const PINNED = ' + JSON.stringify(pins) + ';'));
     for (const [file, label] of [['index.html', 'Version'], ['indexH.html', 'גרסה']]) {
       const entry = path.join(dir, file);
       const html = fs.readFileSync(entry, 'utf8');
       const footer = `<footer data-build="${version}" class="dev-only" style="text-align:center;padding:4px;font-size:.8rem">${label} <bdi>${version}</bdi></footer>`;
       // mp-build lets the boot screen tell, before anything is shown, whether this page is the live version
       // every script and stylesheet of this page is asked for at this exact version, so a new page never runs with old files
-      const pinned = html.replace(/(\s(?:src|href)=")\.\/([^"?#]+\.(?:js|css))"/g, (m, attr, file) => attr + './' + file + '?v=' + version + '"');
+      const pinned = html.replace(/(\s(?:src|href)=")\.\/([^"?#]+\.(?:js|css))"/g, (m, attr, file) => attr + './' + file + '?v=' + (pins['./' + file] || version) + '"');
       fs.writeFileSync(entry, pinned.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="mp-build" content="' + version + '">').replaceAll('</main>', footer + '</main>'));
     }
   }
