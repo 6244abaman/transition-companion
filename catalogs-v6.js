@@ -276,6 +276,7 @@
       const map = {people: ['people'], hands: ['hands'], think: ['tech', 'precision'], out: ['outdoors'], create: ['creative']};
       (map[a['unsure.likes']] || []).forEach(x => out.add(x));
       if (a['pref.do'] && a['pref.do'] !== 'idk') out.add(a['pref.do']);
+      ['study.field', 'job.field'].forEach(k => { if (['hands', 'tech', 'people', 'creative', 'business', 'safety'].includes(a[k])) out.add(a[k]); }); // the field answer stands for "what you enjoy" when that question is skipped as a twin
       Object.keys(a).forEach(k => {
         if (/^hands\./.test(k)) out.add('hands'); if (/^tech\./.test(k)) out.add('tech'); if (/^people\./.test(k)) out.add('people');
         if (/^creative\./.test(k)) out.add('creative'); if (/^safety\./.test(k)) out.add('safety');

@@ -92,18 +92,18 @@
         options: [
           ['work_full', 'Working full time'],
           ['work_part', 'Working part time'],
-          ['work_preferred', 'Working in "preferred work" (farming, construction, industry and more)'],
+          ['work_preferred', 'In preferred work'],
           ['job_seeking', 'Looking for work'],
-          ['studying', 'Studying for a degree, at college or a practical-engineering course'],
-          ['training', 'On a course or vocational training'],
+          ['studying', 'Student'],
+          ['training', 'On a vocational course'],
           ['mechina', 'At a pre-academic programme or completing matriculation'],
-          ['not_working', 'Not working right now (travelling, taking a break)']
+          ['not_working', 'Not working right now']
         ],
         exclusive: ['not_working']
       },
       {
         id: 'q7', why: 'This shows which study tracks are open to you and what you can still complete.', short: 'Education', kind: 'chips-rows',
-        title: 'What have you studied so far?',
+        title: 'To build your study path: what have you studied so far?',
         scores: {
           bagrutLabel: 'Roughly, what is your bagrut average?', bagrutHint: 'Including the bonus for advanced (5-unit) subjects. An estimate is fine.', bagrutPh: 'e.g. 95',
           bagrutBands: [ ['lo', 'Under 90'], ['mid', '90–100'], ['hi', '100–110'], ['top', '110 and up'], ['na', 'Not sure'] ],
@@ -136,39 +136,39 @@
         options: [
           ['lone', 'During my service I was recognised as a lone soldier'],
           ['oleh', 'I immigrated to Israel, and during my service I was listed as a new immigrant'],
-          ['tashmash', 'During my service my parents got monthly money from the army because they were struggling (tashmash)'],
+          ['tashmash', 'My parents got tashmash during my service'],
           ['minority', 'I\'m from the Arab, Bedouin, Druze or Circassian community'],
           ['ethiopian', 'My family immigrated from Ethiopia'],
           ['haredi', 'I grew up in the Haredi community'],
           ['wounded', 'I was wounded in service'],
           ['orphan', 'My father or mother was killed in the security services before I turned 21']
         ],
-        closers: [ ['none', 'None of these'], ['undisclosed', 'I\'d rather not say'] ],
+        closers: [ ['none', 'None of these'] ],
         // lone-hesder: branch 10.2, only when "lone" is picked. Kept on this device only, never sent to the AI.
         loneTypeLegend: 'On what basis were you recognised as a lone soldier?',
         loneTypes: [ ['abroad', 'My parents live abroad'], ['shlichut', 'My parents are on an official mission abroad'], ['no_support', 'I have no contact with my parents, or cannot live with them'], ['orphan_both', 'Both my parents have passed away'], ['undisclosed', 'I prefer not to answer'] ]
       },
       {
-        id: 'q11', why: 'So the app starts from what matters most to you right now. Your answer stays on your phone only.', short: 'What\'s hard', kind: 'multi', max: 3,
-        title: 'What\'s hardest for you right now? Pick up to 3',
+        id: 'q11', why: 'So the app starts from what matters most to you right now. Your answer stays on your phone only.', short: 'Civilian life', kind: 'multi', max: 3,
+        title: 'How do you feel about civilian life? Pick up to 3',
         options: [
-          ['money', 'Money: it\'s hard to get by, and my parents can\'t help'],
-          ['direction', 'Deciding what to study or what work to do'],
-          ['job', 'Finding a job'],
-          ['rights', 'Understanding what I\'m owed and how to claim it'],
-          ['housing', 'Housing'],
-          ['mood', 'Mood, stress or sleep'],
-          ['lonely', 'Loneliness, it\'s hard without the army\'s framework']
+          ['money', 'Worried about money'],
+          ['direction', 'Not sure what to study or what work to do'],
+          ['job', 'Finding a job is hard'],
+          ['rights', 'Confused by what I\'m owed and the paperwork'],
+          ['housing', 'Not settled with housing yet'],
+          ['mood', 'Tired or stressed'],
+          ['lonely', 'I miss the people and the framework of the army']
         ],
-        closers: [ ['none', 'Nothing special, I\'m fine'], ['undisclosed', 'I\'d rather not say'] ]
+        closers: [ ['none', 'I feel fine, I\'m managing'] ]
       },
       {
         id: 'q12', why: 'Your personal plan will be built around these goals — you can always change them.', short: 'Goals', kind: 'goals', last: true,
-        title: 'What are your goals? What matters most to you?', sub: 'You can pick several',
+        title: 'What are your goals right now?', sub: 'You can pick several',
         options: [
           ['study', 'Study (a degree, practical engineering or a vocational course)'],
           ['job', 'Find a good job'],
-          ['fast_money', 'Earn fast in work that earns a state grant (farming, hotels, construction and more)'],
+          ['fast_money', 'Preferred work with a state grant'],
           ['big_trip', 'A big trip abroad'],
           ['business', 'Start a business'],
           ['driving', 'Get a driving licence'],
@@ -179,6 +179,9 @@
           ['rest', 'Rest and reset first'],
           ['unsure', 'I don\'t know yet']
         ],
+        hidden: ['driving'],
+        unsureLegend: 'Maybe for now?',
+        unsureNext: [ ['rest', 'Rest'], ['casual', 'A casual job'], ['trip', 'Travel'], ['idk', 'Don\'t know'] ],
         textLabel: 'Want to say it in your own words?',
         textPlaceholder: 'For example: save for a trip to South America and then study economics',
         studyPlaceholder: 'What would you like to study? (optional)',

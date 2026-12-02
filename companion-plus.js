@@ -108,7 +108,11 @@
     while (set.has(todayStr(d))) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
+  // bug #19: one wording for a closing date, everywhere — today / tomorrow / in N days
+  function closesIn(days, verbHe) { const v = verbHe || 'נסגרת'; return days <= 0 ? tr('closes today', v + ' היום') : days === 1 ? tr('closes tomorrow', v + ' מחר') : tr('closes in ' + days + ' days', v + ' בעוד ' + days + ' ימים'); }
+  // bug #17 (2 Dec 2026): one count everywhere (Settings, Home, the AI, the guide) — the profile's own, in whole months by the day
   function monthsSinceDischarge() {
+    try { const d = window.TCProfile && window.TCProfile.derived && window.TCProfile.derived(); if (d && d.monthsSinceDischarge != null) return Math.max(0, d.monthsSinceDischarge); } catch (_) {}
     if (!/^\d{4}-\d{2}$/.test(P.dischargeMonth || '')) return null;
     const [y, m] = P.dischargeMonth.split('-').map(Number), now = new Date();
     return Math.max(0, (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m));
@@ -267,6 +271,7 @@
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.plus-today-check, .plus-mood button, [data-haptic], .plus-check input, .plus-wiz-next')) haptic(10); }, true);
   const ST = (e, k, o) => { try { if (window.MomentumStats) window.MomentumStats.track(e, k, o); } catch (_) {} };
   function showPage(id, push = true) {
+    if (id !== 'onboarding') { try { sessionStorage.removeItem('mp-ob-cur'); } catch (_) {} } // only an open sign-up screen is resumed
     const sameNow = !push && pageStack[pageStack.length - 1] === id && !page.hidden;
     if (sameNow) { showPageNow(id, push); return; }
     withTransition(() => showPageNow(id, push), false);
@@ -324,20 +329,31 @@
     else { page.scrollTop = 0; try { document.scrollingElement.scrollTop = keepY; } catch (_) {} }
     if (!sameRefresh) page.focus({preventScroll: true});
     // the tab that owns this page stays highlighted (brief P2-11: "My path" no longer lights up Home)
-    setNav(id === 'help' ? 'help' : (id === 'path' || id === 'moneysplit') ? 'journey' : (id === 'tools' || (currentNav === 'tools' && id !== 'onboarding')) ? 'tools' : 'home');
+    setNav(navFor(id));
     // the phone's Back button walks back through screens instead of leaving the app (brief P1-10)
     // editing "My details" after sign-up is a normal screen: the phone's Back returns Home from it
     const onbDone = (() => { try { return window.TCProfile && window.TCProfile.get().onboarding.status === 'done'; } catch (_) { return false; } })();
-    if (!navFromPop && push && !sameRefresh && (id !== 'onboarding' || onbDone)) { try { history.pushState({mp: 1, id}, '', urlForPage(id)); } catch (_) {} }
+    if (!navFromPop && push && !sameRefresh && (id !== 'onboarding' || onbDone)) { try { history[famSwitch ? 'replaceState' : 'pushState']({mp: 1, id}, '', urlForPage(id)); } catch (_) {} }
+    famSwitch = false;
   }
-  let navFromPop = false;
+  // bug #11 (2 Dec 2026): the tab that owns a page, the same from a tap, a deep link or the phone's Back
+  const TOOL_PAGES = new Set(['tools', 'apartment', 'bigtrip', 'budgetplan', 'contacts', 'costliving', 'cv', 'deadlines', 'deposit', 'employers', 'entrepreneurship', 'fieldquiz', 'grantplan', 'interviewsim', 'interviewprep', 'lost', 'mentoring', 'milrecog', 'professions', 'psychometric', 'scholarships', 'studypaths', 'total', 'payslip', 'taxcalc', 'calendar', 'summary', 'courses', 'degrees', 'prefwork', 'workerrights', 'volunteering', 'mygroup', 'matches', 'profile', 'letters', 'explainer', 'glossary', 'guide']);
+  function navFor(id) {
+    if (id === 'help') return 'help';
+    if (id === 'path' || id === 'moneysplit' || id === 'mytasks') return 'journey';
+    if (id === 'onboarding') return currentNav;
+    if (TOOL_PAGES.has(id) || FAMILIES.some(f => f.some(x => x[0] === id))) return 'tools';
+    return currentNav === 'tools' ? 'tools' : 'home';
+  }
+  let navFromPop = false, famSwitch = false;
   function urlForPage(id) { const u = new URL(location.href); if (id) u.searchParams.set('page', id); else u.searchParams.delete('page'); u.hash = ''; return u.pathname + u.search; }
   window.addEventListener('popstate', e => {
     navFromPop = true;
     try {
       const id = e.state && e.state.mp && e.state.id;
       if (id && PAGES[id]) { const k = pageStack.lastIndexOf(id); if (k >= 0) pageStack = pageStack.slice(0, k); showPageNow(id); }
-      else if (!page.hidden) closeSheetThen(goHomeNow);
+      else if (!page.hidden) closeSheetThen(() => { goHomeNow(); setNav('home'); });
+      else setNav('home');
     } finally { navFromPop = false; }
   });
   // Long information pages: every titled card becomes a tidy fold (icon + title, opens on tap).
@@ -467,7 +483,7 @@
       if (pid === id) return;
       if (pid === '@skills') { location.href = './skills-business.html?lang=' + S.lang; return; }
       if (pageStack[pageStack.length - 1] === id) pageStack.pop();
-      showPage(pid);
+      famSwitch = true; showPage(pid); // bug #11: switching inside a family replaces the Back step instead of adding one
     }}, tr(en, he_))));
   }
 
@@ -483,7 +499,7 @@
     [/(^|[^א-ת])([ובלהמש]{0,2}תשמ["״]ש)(?![א-ת])/, /\bTashmash\b/i, 'family payments: monthly help for soldiers\' families in financial hardship', 'תשלומי משפחה: סיוע חודשי למשפחות של חיילים במצב כלכלי קשה', 'tashmash'],
   ];
   const NO_WORDS = 'input,textarea,select,option,script,style,[contenteditable],.mp-term,.cv-paper,.cv-preview,.no-words';
-  const NO_TERMS = 'button,a,summary,h1,h2,h3,h4,label,nav,.plus-head,.plus-chip,.gd-opt,.ob-bar,.plus-family,.bn-badge,.plus-toast,#plusToast,.ob-about,.ob-goals'; // the about and goals screens stay short (owner, 2 Dec 2026)
+  const NO_TERMS = 'button,a,summary,h1,h2,h3,h4,h5,h6,b,strong,dt,th,caption,legend,label,nav,[class*="title"],[class*="-head"],[class*="-name"],.plus-head,.plus-chip,.gd-opt,.ob-bar,.plus-family,.bn-badge,.plus-toast,#plusToast,.ob-about,.ob-goals'; // the about and goals screens stay short (owner, 2 Dec 2026)
   let termsShown = new Set();
   // a screen that is about the term already explains it (testers: "points (a discount on tax; … extra points)" read twice)
   const TERM_HOME = {deposit: ['deposit'], grantplan: ['deposit'], taxcalc: ['points', 'f101', 'f106'], payslip: ['points', 'f101', 'f106'], letters: ['f106'], total: ['points', 'f101', 'preferred'], rights: ['deposit']};
@@ -502,10 +518,17 @@
         const m = hebrew ? reHe.exec(t.data) : reEn.exec(t.data); if (!m) continue;
         const before = t.data.slice(0, m.index), after = t.data.slice(m.index + m[0].length);
         if ((before.split('(').length > before.split(')').length) || /^\s*\(/.test(after)) continue;   // never inside parentheses
+        // bug #9: never break a sentence — the note goes at the end of the sentence, and is skipped when it repeats the next word
+        const termEnd = hebrew ? m.index + m[1].length + m[2].length : m.index + m[0].length;
+        const tail = t.data.slice(termEnd), nextWord = (/^\s*([^\s.,;:!?()]+)/.exec(tail) || [])[1] || '';
+        const note = hebrew ? he_ : en;
+        if (nextWord && nextWord.length > 2 && note.indexOf(nextWord.replace(/^[ובלהמש]/, '')) >= 0) continue;
+        const stop = tail.search(/[.!?;:](\s|$)/);
+        if (stop < 0 && tail.trim().length > 40) continue; // a long line with no sentence end: leave it clean
         termsShown.add(key);
-        const end = hebrew ? m.index + m[1].length + m[2].length : m.index + m[0].length;
+        const end = stop >= 0 ? termEnd + stop : t.data.replace(/\s+$/, '').length;
         const rest = t.splitText(end);
-        rest.parentNode.insertBefore(h('span', {class: 'mp-term'}, ' (' + (hebrew ? he_ : en) + ')'), rest);
+        rest.parentNode.insertBefore(h('span', {class: 'mp-term'}, ' (' + note + ')'), rest);
         try { el.dataset.mpt = '1'; } catch (_) {}
         break;
       }
@@ -637,7 +660,7 @@
     {id: 'rights', icon: 'wallet', illu: 'wallet', topic: 'money', he: ['מה מגיע לי', '(מענק, פיקדון, נקודות זיכוי)', 'מענק, פיקדון, נקודות זיכוי ועוד, בשפה פשוטה.'], en: ['What I am entitled to', '(grant, deposit, tax points)', 'Grant, deposit, tax points and more, in plain words.']},
     {id: 'practical', icon: 'briefcase', illu: 'briefcase', topic: 'study', he: ['עבודה / לימודים / כסף', '', 'קורות חיים, לימודים, תקציב, טיול ומשפחה.'], en: ['Work / studies / money', '', 'CV, studies, budget, travel and family.']},
     {id: 'guide', icon: 'book', illu: 'book', topic: 'guide', he: ['מדריך שחרור', '', 'צעד אחרי צעד: מה לעשות אחרי השחרור.'], en: ['Discharge guide', '', 'Step by step: what to do after discharge.']},
-    {id: 'journey', icon: 'map', illu: 'map', topic: 'journey', he: ['המסלול שלי', '', 'בנה מסלול אישי מדורג עד המטרה: תואר, עבודה, טיול ועוד.'], en: ['My Path', '', 'Build a step-by-step personal route to your goal.']}
+    {id: 'journey', icon: 'map', illu: 'map', topic: 'journey', he: ['המסלול שלי', '', 'לבנות מסלול אישי מדורג עד המטרה: תואר, עבודה, טיול ועוד.'], en: ['My Path', '', 'Build a step-by-step personal route to your goal.']}
   ];
   function homeAction(id) {
     if (id === 'journey') { if (window.MomentumPath && (PAGES.path)) { showPage('path'); setNav('journey'); return; } location.href = journeyUrl('overview'); return; }
@@ -691,10 +714,10 @@
       title = lowRun ? tr('A few hard days in a row. Maybe one small thing that usually helps you?', 'כמה ימים קשים ברצף. אולי דבר אחד קטן שבדרך כלל עוזר לך?') : tr('Thanks for being honest. A hard day is allowed.', gword('תודה שאתה כן. מותר שיהיה יום קשה.', 'תודה שאת כנה. מותר שיהיה יום קשה.', 'תודה על הכנות. מותר שיהיה יום קשה.'));
       acts = [action('heart', tr('One minute of breathing', 'דקה של נשימה'), tr('In 4, hold 4, out 6', 'שאיפה 4, עצירה 4, נשיפה 6'), e => breathe(e.currentTarget)),
         P.infoOnly ? null : action('talk', tr('Write it to the Companion', 'לכתוב למלווה'), tr('Not a person, but it listens', 'לא אדם, אבל מקשיב'), () => openTopic('support')),
-        action('footsteps', tr('One small step', 'צעד קטן אחד'), tr('5–10 minutes is enough', '5–10 דקות זה מספיק'), () => { const el = document.querySelector('.plus-today-row'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); })];
+        action('footsteps', tr('One small step', 'צעד קטן אחד'), tr('10 minutes is enough', '10 דקות זה מספיק'), () => { const el = document.querySelector('.plus-today-row'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); })];
     } else if (v === 3) {
       title = tr('An ordinary day, good for one small step.', 'יום רגיל, מתאים לצעד קטן אחד.');
-      acts = [action('footsteps', tr('Pick one small step', 'לבחור צעד קטן אחד'), tr('5–10 minutes is enough', '5–10 דקות זה מספיק'), () => { const el = document.querySelector('.plus-today-row'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); else showPage('rights'); }),
+      acts = [action('footsteps', tr('Pick one small step', 'לבחור צעד קטן אחד'), tr('10 minutes is enough', '10 דקות זה מספיק'), () => { const el = document.querySelector('.plus-today-row'); if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'}); else showPage('rights'); }),
         action('wallet', tr('Check what I am entitled to', 'לבדוק מה מגיע לי'), null, () => showPage('rights')),
         action('heart', tr('One minute of breathing', 'דקה של נשימה'), null, e => breathe(e.currentTarget))];
     } else {
@@ -766,8 +789,10 @@
   // no months yet ("I don't know" at sign-up): an estimate by a full service — honest range, labelled as such
   function fullServiceRange() {
     if (!KB || !KB.estimate) return null;
-    const types = P.service ? [P.service] : ['other', 'combat'];
-    const gs = P.gender === 'f' ? [['f', 24]] : P.gender === 'm' ? [['m', 32]] : [['f', 24], ['m', 32]];
+    const types = P.service ? [P.service] : ['other', 'support', 'combat'];
+    // bug #16: when the months are known and only the service type is missing, the range is by those months, across the types
+    const known = Number(P.monthsServed) > 0 ? Number(P.monthsServed) : 0;
+    const gs = P.gender === 'f' ? [['f', known || 24]] : P.gender === 'm' ? [['m', known || 32]] : [['f', known || 24], ['m', known || 32]];
     let lo = Infinity, hi = 0;
     types.forEach(t => gs.forEach(([g, m]) => { try { const e = KB.estimate(t, m, g); if (e && e.grant != null) { const v = (e.grant || 0) + (e.deposit || 0); lo = Math.min(lo, v); hi = Math.max(hi, v); } } catch (_) {} }));
     return hi ? {lo, hi} : null;
@@ -776,7 +801,9 @@
     if (!KB) return null;
     if (!P.service || !P.monthsServed) {
       const r = fullServiceRange();
-      return slimRow('piggy', tr('How much might I get?', 'כמה אולי מגיע לי?'), r ? tr('About ' + money(r.lo) + (r.hi !== r.lo ? '–' + money(r.hi) : '') + ' grant + deposit, by a full service · make it exact', 'בערך ' + money(r.lo) + (r.hi !== r.lo ? '–' + money(r.hi) : '') + ' מענק ופיקדון יחד, לפי שירות מלא · לדייק') : tr('Enter your months of service', 'מכניסים כמה חודשים שירתת'), () => showPage('rights'), 'plus-est-row');
+      const mKnown = Number(P.monthsServed) > 0 ? Number(P.monthsServed) : 0;
+      const basis = mKnown ? tr('by ' + mKnown + ' months, service type unknown', 'לפי ' + mKnown + ' חודשים, סוג השירות לא ידוע') : tr('by a full service', 'לפי שירות מלא');
+      return slimRow('piggy', tr('How much might I get?', 'כמה אולי מגיע לי?'), r ? tr('About ' + money(r.lo) + (r.hi !== r.lo ? '–' + money(r.hi) : '') + ' grant + deposit, ' + basis + ' · make it exact', 'בערך ' + money(r.lo) + (r.hi !== r.lo ? '–' + money(r.hi) : '') + ' מענק ופיקדון יחד, ' + basis + ' · לדייק') : tr('Enter your months of service', 'מכניסים כמה חודשים שירתת'), () => showPage('rights'), 'plus-est-row');
     }
     if (false) return rowCard('plus-sage', 'bag', tr('How much might I get?', 'כמה אולי מגיע לי?'), tr('Enter your months of service', 'הכנס כמה חודשים שירתת'), () => showPage('rights'));
     const e = KB.estimate(P.service, P.monthsServed, P.gender);
@@ -963,11 +990,11 @@
       if (dd >= 0 && dd <= 60) add('psy-date', dd === 0 ? tr('Psychometric exam today — good luck', 'המבחן הפסיכומטרי היום — בהצלחה') : tr('Your psychometric exam is in ' + dd + ' days — see this week\'s stage.', 'המבחן הפסיכומטרי שלך בעוד ' + dd + ' ימים — לראות את השלב של השבוע.'), 'psychometric');
     }
     if (Array.isArray(P.schSaved) && P.schSaved.length && PAGES.scholarships && window.MomentumSchClosing) {
-      try { const mine = window.MomentumSchClosing(30).filter(x => P.schSaved.includes(x.name)); if (mine.length) add('sch-saved', tr('The scholarship you saved, ' + mine[0].name + ', closes in ' + mine[0].days + ' days.', 'המלגה ששמרת, ' + mine[0].name + ', נסגרת בעוד ' + mine[0].days + ' ימים.'), 'scholarships'); } catch (_) {}
+      try { const mine = window.MomentumSchClosing(30).filter(x => P.schSaved.includes(x.name)); if (mine.length) add('sch-saved', tr('The scholarship you saved, ', 'המלגה ששמרת, ') + mine[0].name + ', ' + closesIn(mine[0].days) + '.', 'scholarships'); } catch (_) {}
     }
     if ((G.includes('study') || G.includes('bagrut_psy')) && PAGES.scholarships && window.MomentumSchClosing) {
       try { const cl = window.MomentumSchClosing(30); if (cl.length) add('sch-closing', cl.length === 1
-        ? tr(cl[0].name + ' closes in ' + cl[0].days + ' days — check if it fits you.', cl[0].name + ' נסגרת בעוד ' + cl[0].days + ' ימים — כדאי לבדוק אם מתאים לך.')
+        ? cl[0].name + ' ' + closesIn(cl[0].days) + tr(' — check if it fits you.', ' — כדאי לבדוק אם מתאים לך.')
         : tr(cl.length + ' scholarships close within a month — the first ' + (cl[0].days === 0 ? 'today' : cl[0].days === 1 ? 'tomorrow' : 'in ' + cl[0].days + ' days') + '.', cl.length + ' מלגות נסגרות בחודש הקרוב — הראשונה ' + (cl[0].days === 0 ? 'היום' : cl[0].days === 1 ? 'מחר' : 'בעוד ' + cl[0].days + ' ימים') + '.'), 'scholarships'); } catch (_) {}
     }
     if (G.includes('own_place') && PAGES.apartment) add('g-home', tr('Toward your own place: see the housing help that fits you and how much rent you can afford.', 'לכיוון דירה משלך: לראות איזה סיוע בדיור מתאים לך וכמה שכירות אפשר להרשות.'), 'apartment');
@@ -1015,7 +1042,7 @@
     try { const B = window.TCBenefits; if (B && B.match && PAGES.matches) { const m = B.match(), n = m.fits.length;
       if (n) add('matches', 'piggy', tr('What fits you · ' + n, 'מה שמתאים לך · ' + n), m.fits.slice(0, 2).map(x => he() ? x.item.title.he : x.item.title.en).join(' · '), () => showPage('matches')); } } catch (_) {}
     try { const fit = window.MomentumSchFit ? window.MomentumSchFit(30) : [], soon = fit.filter(x => x.soon).sort((a, b) => a.days - b.days)[0];
-      if (soon && PAGES.scholarships) add('scholarships', 'cap', soon.name + tr(soon.days === 0 ? ' closes today' : soon.days === 1 ? ' closes tomorrow' : ' closes in ' + soon.days + ' days', soon.days === 0 ? ' נסגרת היום' : soon.days === 1 ? ' נסגרת מחר' : ' נסגרת בעוד ' + soon.days + ' ימים'), tr(fit.length + ' scholarships fit you', fit.length + ' מלגות מתאימות לך'), () => showPage('scholarships'));
+      if (soon && PAGES.scholarships) add('scholarships', 'cap', soon.name + ' ' + closesIn(soon.days), tr(fit.length + ' scholarships fit you', fit.length + ' מלגות מתאימות לך'), () => showPage('scholarships'));
       else if (fit.length && PAGES.scholarships && (G.includes('study') || G.includes('bagrut_psy'))) add('scholarships', 'cap', tr('Scholarships that fit you · ' + fit.length, 'מלגות שמתאימות לך · ' + fit.length), tr('Matched to your details', 'לפי הפרטים שלך'), () => showPage('scholarships')); } catch (_) {}
     // 3. the tools of their goals
     const T = {cv: ['pen', tr('Build my CV', 'לבנות קורות חיים'), tr('Guided, with a clean PDF', 'מודרך, עם PDF נקי')],
@@ -1082,7 +1109,7 @@
         h('b', {}, L(x.item.title)), h('small', {}, why(x)))),
       soon.length ? h('div', {class: 'foryou-soon'}, h('p', {class: 'foryou-soon-h'}, tr('Fits you and closes soon', 'מתאים לך ונסגר בקרוב')),
         ...soon.map(s => h('button', {type: 'button', class: 'foryou-soon-row', onclick: () => showPage('scholarships')},
-          h('span', {}, s.name), h('b', {}, s.days <= 1 ? tr('last day', 'יום אחרון') : tr(s.days + ' days', s.days + ' ימים'))))) : null,
+          h('span', {}, s.name), h('b', {}, closesIn(s.days))))) : null,
       h('div', {class: 'plus-row foryou-more'},
         PAGES.matches ? btn(tr('Everything that fits you · ' + r.fits.length, 'כל מה שמתאים לך · ' + r.fits.length), () => showPage('matches'), 'plus-link') : null,
         sch.length && PAGES.scholarships ? btn(tr('Scholarships that fit · ' + sch.length, 'מלגות שמתאימות · ' + sch.length), () => showPage('scholarships'), 'plus-link') : null));
@@ -1263,7 +1290,7 @@
       // encrypted backup: offer it once there is something worth keeping
       (() => { try { const V = window.TCVault; if (!V || !PAGES.backup || V.status().on) return null; const p = window.TCProfile && window.TCProfile.get(); const has = p && ((p.goals.selected || []).length || p.me.name || p.service.status); if (!has) return null;
         return slim('checklist', tr('Back up your information', 'לגבות את המידע שלך'), tr('Encrypted with your password — a new phone gets it all back', 'מוצפן בסיסמה שלך — טלפון חדש מקבל הכול בחזרה'), () => showPage('backup'), 'plus-backup-row'); } catch (_) { return null; } })(),
-      PAGES.tools ? slim('checklist', tr('My tools', 'הכלים שלי'), tr('Dates, deposit, phone numbers, scholarships', 'מועדים, פיקדון, טלפונים, מלגות'), () => showPage('tools'), 'plus-tools-row') : null);
+      PAGES.tools ? slim('checklist', tr('Tools', 'כלים'), tr('Dates, deposit, phone numbers, scholarships', 'מועדים, פיקדון, טלפונים, מלגות'), () => showPage('tools'), 'plus-tools-row') : null);
     plusHome.append(shortcuts);
     const faq = quickChips();
     if (faq) plusHome.append(h('details', {class: 'plus-home-more', open: homeFaqOpen || undefined, ontoggle: e => { homeFaqOpen = e.currentTarget.open; }}, h('summary', {}, h('span', {}, tr('Common questions', 'שאלות נפוצות')), h('span', {class: 'plus-right-chev', 'aria-hidden': 'true'})), faq));
@@ -1312,13 +1339,16 @@
         btn(tr('Change', 'להחליף'), () => { P.todayStep = null; store(); renderHome(); }, 'plus-link'));
     } else {
       const input = h('input', {type: 'text', maxlength: '160', id: 'plusTodayInput', placeholder: tr('e.g. check my grant in the personal area', 'למשל: לבדוק את המענק באזור האישי'), 'aria-label': tr('Small step for today', 'צעד קטן להיום')});
-      card.append(h('p', {class: 'plus-muted'}, tr('Something you can do in 15 minutes. Skipping is fine too.', 'משהו שאפשר לעשות ב-15 דקות. גם לדלג זה בסדר.')), input,
+      card.append(h('p', {class: 'plus-muted'}, tr('Something you can do in 10 minutes. Skipping is fine too.', 'משהו שאפשר לעשות ב-10 דקות. גם לדלג זה בסדר.')), input,
         h('div', {class: 'plus-choices'}, stepIdeas().slice(0, 4).map(idea => btn('+ ' + idea, () => { const rec = saveAction(idea, tr('Small step for today', 'צעד קטן להיום'), t); if (rec) { P.todayStep = {date: t, id: rec.id}; store(); toast(tr('Your step for today is set ✓', 'הצעד להיום נקבע ✓')); renderHome(); } }, 'plus-chip'))),
-        h('div', {class: 'plus-row'}, btn(tr('Save step', 'שמירת הצעד'), () => {
-          const v = input.value.trim(); if (!v) { input.focus({preventScroll: true}); return; }
-          const rec = saveAction(v, tr('Small step for today', 'צעד קטן להיום'), t);
-          if (rec) { P.todayStep = {date: t, id: rec.id}; store(); renderHome(); }
-        }, 'plus-btn primary'), suggestStepButton(input)));
+        h('div', {class: 'plus-row'}, btn(tr('Save step', 'שמירת הצעד'), saveTyped, 'plus-btn primary'), suggestStepButton(input)));
+      // bug #18: Enter saves the step too
+      function saveTyped() {
+        const v = input.value.trim(); if (!v) { input.focus({preventScroll: true}); return; }
+        const rec = saveAction(v, tr('Small step for today', 'צעד קטן להיום'), t);
+        if (rec) { P.todayStep = {date: t, id: rec.id}; store(); renderHome(); }
+      }
+      input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveTyped(); } });
     }
     if (actions.length) {
       const done = actions.filter(a => a.status === 'done').length;
@@ -1334,7 +1364,7 @@
     const J = journey(), titles = new Set(J ? J.actions.map(a => a.title) : []);
     if (!P.dischargeMonth && !P.notDischarged) add('Add my discharge month to get my personal dates', 'להוסיף את חודש השחרור כדי לקבל מועדים אישיים');
     // The grant can take up to 60 days, so only suggest checking it arrived once that window has passed.
-    if (m !== null && m >= 2) add('Check the grant reached my account', 'לבדוק שהמענק הגיע לחשבון');
+    if (m !== null && m >= 2 && m <= 6) add('Check the grant reached my account', 'לבדוק שהמענק הגיע לחשבון');
     if (P.pressing === 'work') add('If you start working, give form 101 for tax points', 'אם מתחילים לעבוד — למסור טופס 101 לנקודות זיכוי');
     if (P.lone) add('Check the extra benefits for lone soldiers', 'לבדוק את ההטבות הנוספות לחייל בודד');
     if (P.pressing === 'studies') add('Check Mimadim eligibility in the personal area', 'לבדוק זכאות לממדים באזור האישי');
@@ -1747,7 +1777,7 @@
           h('div', {style: 'height:100%;border-radius:4px;background:var(--plus-accent,#3FB37F);width:' + pct + '%;transition:width .3s'})));
       const whereNow = sinceDays === null ? h('p', {class: 'plus-muted'}, tr('Add your discharge date in "My dates" and the guide will show what is relevant now.', 'אפשר להוסיף את תאריך השחרור ב"המועדים שלי", והמדריך יראה מה רלוונטי עכשיו.'))
         : sinceDays < 0 ? h('p', {class: 'plus-soft plus-pill'}, tr('Before discharge — this is what comes next.', 'לפני השחרור — זה מה שמחכה בהמשך.'))
-        : h('p', {class: 'plus-soft plus-pill'}, tr(sinceDays + ' days since discharge. ', 'עברו ' + sinceDays + ' ימים מהשחרור. ') + (nowStep ? tr('Relevant now: ', 'רלוונטי עכשיו: ') + (he() ? nowStep.he[0] : nowStep.en[0]) : tr('The first year is behind you — the open items are still worth closing.', 'השנה הראשונה מאחוריך — כדאי עדיין לסגור את מה שפתוח.')));
+        : h('p', {class: 'plus-soft plus-pill'}, (sinceDays > 60 && monthsSinceDischarge() != null ? tr(monthsSinceDischarge() + ' months since discharge. ', 'עברו ' + monthsSinceDischarge() + ' חודשים מהשחרור. ') : tr(sinceDays + ' days since discharge. ', 'עברו ' + sinceDays + ' ימים מהשחרור. ')) + (nowStep ? tr('Relevant now: ', 'רלוונטי עכשיו: ') + (he() ? nowStep.he[0] : nowStep.en[0]) : tr('The first year is behind you — the open items are still worth closing.', 'השנה הראשונה מאחוריך — כדאי עדיין לסגור את מה שפתוח.')));
       put(wrap, h('h1', {class: 'plus-title'}, tr('Discharge guide', 'מדריך שחרור')), whereNow,
         h('p', {class: 'plus-soft plus-pill'}, tr('Everything you need after discharge: your personal list with dates first, then the guide step by step. Tick what you have done.', 'כל מה שצריך אחרי השחרור: קודם הרשימה האישית שלך עם המועדים, ואחר כך המדריך צעד אחרי צעד. אפשר לסמן וי על מה שכבר עשית.')));
       // the personal after-discharge list (with each item's own date) lives here, at the top — one place, not two (testers, Dec 2026)
@@ -1832,7 +1862,7 @@
     /* ----- Work / studies / money hub ----- */
     practical() {
       const tiles = [
-        ['tools', 'checklist', tr('My tools', 'הכלים שלי'), tr('Dates, planners, numbers', 'מועדים, מתכננים, טלפונים')],
+        ['tools', 'checklist', tr('Tools', 'כלים'), tr('Dates, planners, numbers', 'מועדים, מתכננים, טלפונים')],
         ['money', 'coins', tr('Money', 'כסף'), tr('Grant, deposit, tax points, budget', 'מענק, פיקדון, נקודות זיכוי, תקציב')],
         ['work', 'briefcase', tr('Work & CV', 'עבודה וקורות חיים'), tr('Preferred work, CV, interviews', 'עבודה מועדפת, קורות חיים, ראיונות')],
         ['studies', 'cap', tr('Studies', 'לימודים'), tr('Mimadim, mechina, bagrut, scholarships', 'ממדים, מכינה, בגרויות, מלגות')],
@@ -2261,7 +2291,7 @@
       const cancel = h('button', {type: 'button', class: 'plus-btn', onclick: () => close(false)}, cancelLabel || tr('Cancel', 'ביטול'));
       const ok = h('button', {type: 'button', class: 'plus-btn ' + (danger ? 'danger' : 'primary'), onclick: () => close(true)}, okLabel);
       const d = h('dialog', {class: 'plus-confirm', dir: he() ? 'rtl' : 'ltr', 'aria-labelledby': 'plusConfirmT'},
-        h('h2', {id: 'plusConfirmT'}, title), text ? h('p', {}, text) : null, h('div', {class: 'plus-confirm-btns'}, cancel, ok));
+        h('h2', {id: 'plusConfirmT'}, title), text ? h('p', {}, ...ltrNames(text)) : null, h('div', {class: 'plus-confirm-btns'}, cancel, ok));
       d.addEventListener('cancel', e => { e.preventDefault(); close(false); });
       document.body.append(d);
       try { d.showModal(); } catch (_) { d.setAttribute('open', ''); }
@@ -2270,6 +2300,11 @@
   }
   // A wipe that really wipes (brief P1-25 / P1-16): from the moment it is confirmed nothing in this tab
   // (or another open tab of the app) can write the old data back; caches go too; then a clean start.
+  // bug #10: file names read left-to-right inside Hebrew text ("momentum-backup-*.json" was shown scrambled)
+  function ltrNames(text) {
+    if (typeof text !== 'string') return [text];
+    return text.split(/((?:\u200e)?[*A-Za-z0-9._-]*\*?[A-Za-z0-9_-]*\.(?:txt|json|journey|ics|pdf)\b|\(PDF\))/).filter(x => x !== '').map(x => /\.(txt|json|journey|ics|pdf)$|^\(PDF\)$/.test(x) ? h('bdi', {dir: 'ltr'}, x.replace(/\u200e/g, '')) : x);
+  }
   async function eraseEverything() {
     const files = tr('Files you downloaded earlier stay on the device: CV PDFs, momentum-recovery-code.txt, backups (momentum-backup-*.json, *.journey), my-steps.ics. Delete them from Downloads yourself.',
       'קבצים שכבר הורדו נשארים במכשיר: קורות חיים (PDF), momentum-recovery-code.txt, גיבויים (momentum-backup-*.json, ‎*.journey), my-steps.ics. כדאי למחוק אותם בעצמך מתיקיית ההורדות.');
@@ -2375,7 +2410,7 @@
     const iconFn = window.MomentumPlusIcon;
     nav.replaceChildren(...NAV.filter(([id]) => id !== 'tools' || PAGES.tools).map(([id, icon, fn]) => {
       const label = {home: tr('Home', 'בית'), chat: P.infoOnly ? tr('Info', 'מידע') : tr('Chat', "צ'אט"), journey: tr('My Path', 'המסלול שלי'), tools: tr('Tools', 'כלים'), help: tr('Settings', 'הגדרות')}[id];
-      return h('button', {type: 'button', 'data-nav': id, onclick: fn}, iconFn(id === 'chat' && P.infoOnly ? 'info' : icon, 'plus-nav-ico'), h('span', {}, label));
+      return h('button', {type: 'button', 'data-nav': id, onclick: () => { try { sessionStorage.removeItem('mp-ob-cur'); } catch (_) {} fn(); }}, iconFn(id === 'chat' && P.infoOnly ? 'info' : icon, 'plus-nav-ico'), h('span', {}, label));
     }));
     setNav(currentNav);
   }
@@ -2560,9 +2595,10 @@
       if (/phone|number|טלפון|מספר|contact|מוקד|ערעור|לפנות|ליצור קשר|למי פונים/.test(txt)) { try { const cc = toolsAPI.aiContacts(); if (cc) parts.push('OFFICIAL CONTACTS (give the exact number from here; never invent a phone number):\n' + cc); } catch (_) {} }
     }
     if (window.MomentumProfile) { try { window.MomentumProfile.noteChat(lastUserText); const ps = window.MomentumProfile.aiSummary(); if (ps) parts.push(ps); } catch (_) {} }
-    if (PAGES.tools) parts.push(tr(
-      'APP TOOLS the soldier can open from Home > My tools: My dates (personal deadlines from the discharge date, add to phone calendar), Deposit planner, Grant planner, After-discharge checklist, Phone numbers & places (tap to call, Waze), Scholarships, Payslip guide, Glossary. Mention the relevant one by its English name when it helps.',
-      'כלים באפליקציה שאפשר לפתוח מהבית > הכלים שלי (הזכר אותם בשמם העברי המדויק הזה): "המועדים שלי" (מועדים אישיים לפי חודש השחרור, עם הוספה ליומן), "מתכנן פיקדון", "מתכנן מענק", "הרשימה אחרי השחרור", "טלפונים ומקומות" (הקשה לחיוג ו-Waze), "מלגות", "מדריך תלוש", "מילון מונחים". הזכר את הכלי הרלוונטי בשמו כשזה עוזר.'));
+    if (PAGES.tools) { // bug #5: built from the Tools tab itself, so the AI never names a tool that is not there
+      let list = []; try { list = (window.MomentumToolList ? window.MomentumToolList() : []).slice(0, 40); } catch (_) {}
+      if (list.length) parts.push(tr('APP TOOLS — in the bottom tab "Tools" (name them exactly like this, and say "in the Tools tab"): ', 'כלים באפליקציה — בלשונית התחתונה "כלים" (הזכר אותם בדיוק בשם הזה, ותגיד "בלשונית כלים"): ') + list.map(t => '"' + t.name + '"' + (t.why ? ' (' + t.why + ')' : '')).join('; ') + '.');
+    }
     if (P.chatMode === 'talk' && !S.activeTopic) parts.push('CONVERSATION MODE: the soldier chose "I just want to talk". Listen first, reflect briefly, normalize the feelings, and do not push tasks or lists unless they ask.');
     if (P.chatMode === 'practical' && !S.activeTopic) parts.push('CONVERSATION MODE: the soldier chose "I want to do something practical". Be concrete and end with one small next step.');
     const j = journey();
@@ -2885,13 +2921,14 @@
      text on screen is adapted ("אם את לומדת", "לוחמת"); masculine drops the slash forms ("לוחם");
      "doesn't matter" leaves everything as written. What people type (fields) and the chat are not
      touched — the AI gets its own instruction. Idempotent: adapted text is never adapted again. */
-  const GENDER_VERB_F = {'מחפש': 'מחפשת', 'לומד': 'לומדת', 'חושב': 'חושבת', 'גר': 'גרה', 'שוקל': 'שוקלת', 'עובד': 'עובדת', 'צריך': 'צריכה', 'יודע': 'יודעת', 'מתכנן': 'מתכננת', 'זכאי': 'זכאית', 'משוחרר': 'משוחררת', 'מוכן': 'מוכנה', 'בטוח': 'בטוחה', 'יכול': 'יכולה', 'מעוניין': 'מעוניינת', 'רשום': 'רשומה', 'מגיש': 'מגישה', 'מתחיל': 'מתחילה', 'נמצא': 'נמצאת', 'הולך': 'הולכת', 'מרגיש': 'מרגישה', 'עייף': 'עייפה', 'בודד': 'בודדה', 'מוכר': 'מוכרת', 'משרת': 'משרתת', 'מכיר': 'מכירה', 'שומע': 'שומעת', 'רואה': 'רואה', 'רוצה': 'רוצה', 'נוטה': 'נוטה', 'גאה': 'גאה', 'מסוגל': 'מסוגלת', 'לבד': 'לבד', 'חייל': 'חיילת', 'לוחם': 'לוחמת', 'סטודנט': 'סטודנטית', 'עצמאי': 'עצמאית', 'שכיר': 'שכירה', 'נשוי': 'נשואה', 'חוסך': 'חוסכת', 'בודק': 'בודקת', 'מתלבט': 'מתלבטת'};
+  const GENDER_VERB_F = {'מחפש': 'מחפשת', 'לומד': 'לומדת', 'חושב': 'חושבת', 'גר': 'גרה', 'שוקל': 'שוקלת', 'עובד': 'עובדת', 'צריך': 'צריכה', 'יודע': 'יודעת', 'מתכנן': 'מתכננת', 'זכאי': 'זכאית', 'משוחרר': 'משוחררת', 'מוכן': 'מוכנה', 'בטוח': 'בטוחה', 'יכול': 'יכולה', 'מעוניין': 'מעוניינת', 'רשום': 'רשומה', 'מגיש': 'מגישה', 'מתחיל': 'מתחילה', 'נמצא': 'נמצאת', 'הולך': 'הולכת', 'מרגיש': 'מרגישה', 'עייף': 'עייפה', 'בודד': 'בודדה', 'מוכר': 'מוכרת', 'משרת': 'משרתת', 'מכיר': 'מכירה', 'שומע': 'שומעת', 'רואה': 'רואה', 'רוצה': 'רוצה', 'נוטה': 'נוטה', 'גאה': 'גאה', 'מסוגל': 'מסוגלת', 'לבד': 'לבד', 'חייל': 'חיילת', 'לוחם': 'לוחמת', 'סטודנט': 'סטודנטית', 'עצמאי': 'עצמאית', 'שכיר': 'שכירה', 'נשוי': 'נשואה', 'חוסך': 'חוסכת', 'בודק': 'בודקת', 'מתלבט': 'מתלבטת', 'מכוון': 'מכוונת', 'מעדיף': 'מעדיפה', 'מקבל': 'מקבלת', 'מסיים': 'מסיימת'};
   const GENDER_FUT_F = {'תוכל': 'תוכלי', 'תרצה': 'תרצי', 'תקבל': 'תקבלי', 'תצטרך': 'תצטרכי', 'תלמד': 'תלמדי', 'תעבוד': 'תעבדי', 'תתכונן': 'תתכונני', 'תבחר': 'תבחרי', 'תמצא': 'תמצאי', 'תגיש': 'תגישי', 'תבדוק': 'תבדקי', 'תחסוך': 'תחסכי', 'תתחיל': 'תתחילי', 'תממן': 'תממני', 'תשמור': 'תשמרי', 'תספר': 'תספרי', 'תחשוב': 'תחשבי', 'תגיע': 'תגיעי'};
   const GENDER_PHRASE_F = [['אם זה אתה', 'אם זו את'], ['זה אתה', 'זו את'], ['היית מוכר', 'היית מוכרת'], ['כחייל בודד', 'כחיילת בודדה'], ['הייתי חייל בודד', 'הייתי חיילת בודדה'], ['לא יודע', 'לא יודעת'], ['לא בטוח', 'לא בטוחה'], ['לא מתכנן', 'לא מתכננת'], ['די בטוח', 'די בטוחה'], ['ממש בטוח', 'ממש בטוחה'], ['עוד בודק', 'עוד בודקת'], ['פשוט עייף', 'פשוט עייפה'], ['כבר עובד', 'כבר עובדת'], ['מוכן לגור', 'מוכנה לגור']];
   const FINAL_TO_MID = {'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ'};
   const HEB = '֐-׿';
   const reSlash = new RegExp('([' + HEB + '"׳״\']+)/(ת|ה|ית|י|ות)(?![' + HEB + '])', 'g');
-  const rePair = new RegExp('(^|[^' + HEB + '])(ו|ש|כש|וש)?(אתה|אני) ([' + HEB + ']+)', 'g');
+  // bug #7: one optional word between the pronoun and the verb ("אתה כבר עובד", "אני עדיין לומד")
+  const rePair = new RegExp('(^|[^' + HEB + '])(ו|ש|כש|וש)?(אתה|אני) (?:(כבר|לא|עדיין|גם|עוד) )?([' + HEB + ']+)', 'g');
   function genderText(t, g) {
     if (!t || !/[֐-׿]/.test(t)) return t;
     let s = t;
@@ -2903,11 +2940,12 @@
       return suf === 'ות' ? base + 'ת' : base + suf;
     });
     if (g !== 'f') return s;
+    // pronoun + verb pairs first (bug #7): a phrase pass that ran first changed only the verb and left "אתה … עובדת"
+    s = s.replace(rePair, (m, p, pre, pron, mid, w) => GENDER_VERB_F[w] ? p + (pre || '') + (pron === 'אתה' ? 'את' : 'אני') + ' ' + (mid ? mid + ' ' : '') + GENDER_VERB_F[w] : m);
     GENDER_PHRASE_F.forEach(([a, b]) => { if (s.indexOf(a) >= 0) s = s.replace(new RegExp('(^|[^' + HEB + '])' + a + '(?![' + HEB + '])', 'g'), (m, p) => p + b); });
     // "אתה X" / "אני X" → feminine only when the whole pair is known; an unknown verb is left as written,
     // so the screen never shows a mixed form like "את מחליט" (brief P0-5). Texts are written gender-aware at
     // the source (gword / neutral wording); this pass only completes known pairs and the slash forms.
-    s = s.replace(rePair, (m, p, pre, pron, w) => GENDER_VERB_F[w] ? p + (pre || '') + (pron === 'אתה' ? 'את' : 'אני') + ' ' + GENDER_VERB_F[w] : m);
     return s;
   }
   const genderNow = () => { try { const a = window.TCProfile && window.TCProfile.get().me.address; if (a === 'f' || a === 'm') return a; if (a === 'n') return 'n'; } catch (_) {} return P.gender === 'f' || P.gender === 'm' ? P.gender : 'n'; };
@@ -3006,7 +3044,8 @@
   paintAll();
   decorateTurns();
   const params = new URLSearchParams(location.search);
-  const PAGE_ALIAS = {study: 'studies', education: 'studies', support: 'distress', emotional: 'distress', apply: 'work', benefits: 'rights', updates: 'rights', skills: 'profile', tasks: 'mytasks'};
+  const PAGE_ALIAS = {study: 'studies', education: 'studies', support: 'distress', emotional: 'distress', apply: 'work', benefits: 'rights', updates: 'rights', skills: 'profile', tasks: 'mytasks',
+    settings: 'help', setting: 'help', journey: 'path', mypath: 'path', 'my-path': 'path'}; // bug #11: the tab ids people see in links
   let draft = '';
   try { draft = sessionStorage.getItem('momentum-plus-draft') || ''; sessionStorage.removeItem('momentum-plus-draft'); } catch (_) {}
   if (draft) { openTopic('cv', draft); return; }
@@ -3014,10 +3053,15 @@
   if (params.get('view') === 'chat' && !P.infoOnly) goChat();
   // ?page= / ?page=home (and similar) simply mean Home — no "not found" message (bug report, Dec 2026)
   const HOME_IDS = ['', 'home', 'main', 'index', 'start', 'בית'];
-  const pageParam = (params.get('page') || '').trim();
+  const pageParam = (params.get('page') || '').trim().toLowerCase(); // bug #11: ?page=Tools / TOOLS
   const cleanPageParam = () => { try { const u = new URL(location.href); u.searchParams.delete('page'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (_) {} };
   if (params.has('page') && HOME_IDS.includes(pageParam.toLowerCase())) cleanPageParam();
-  if (params.get('view') === 'chat' && !P.infoOnly) { /* handled above */ }
+  // bug #13 / P1-10: back to the same sign-up question after a language switch or a refresh
+  let resumeOnb = ''; try { resumeOnb = sessionStorage.getItem('mp-ob-cur') || ''; } catch (_) {}
+  const onbOpen = (() => { try { return window.TCProfile && window.TCProfile.get().onboarding.status === 'in_progress'; } catch (_) { return false; } })();
+  if (pageParam === 'chat' && !P.infoOnly) { cleanPageParam(); goChat(); }
+  else if ((params.get('resume') === 'onboarding' || resumeOnb) && onbOpen && PAGES.onboarding && !pageParam && !wantsChat) { if (window.CompanionHome) window.CompanionHome.show(); showPage('onboarding'); }
+  else if (params.get('view') === 'chat' && !P.infoOnly) { /* handled above */ }
   else if (pageParam && !HOME_IDS.includes(pageParam.toLowerCase()) && PAGES[PAGE_ALIAS[pageParam] || pageParam]) showPage(PAGE_ALIAS[pageParam] || pageParam);
   else if (pageParam && !HOME_IDS.includes(pageParam.toLowerCase()) && P.onboarded) { cleanPageParam(); if (window.CompanionHome) window.CompanionHome.show(); renderHome(); toast(tr('That page was not found, so here is Home.', 'הדף לא נמצא, אז חזרנו לבית.'), {clearOnNav: true}); }
   else if (!P.onboarded && !S.started && !wantsChat) { if (window.CompanionHome) window.CompanionHome.show(); showPage('onboarding'); }

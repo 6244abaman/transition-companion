@@ -104,7 +104,7 @@
     const goal = p.goals.find(g => g.status === 'active') || p.goals.find(g => g.status !== 'achieved');
     const goalCard = h('div', {class: 'jp-goal'},
       ico('target', 'jp-goal-ico'),
-      h('div', {class: 'jp-goal-text'}, h('strong', {}, tr('My goal', 'המטרה שלי')), h('span', {}, goal ? goal.title : tr('Set a goal, anything that matters to you', 'הגדירו מטרה, כל דבר שחשוב לכם'))),
+      h('div', {class: 'jp-goal-text'}, h('strong', {}, tr('My goal', 'המטרה שלי')), h('span', {}, goal ? goal.title : tr('Set a goal, anything that matters to you', 'להגדיר מטרה, כל דבר שחשוב לך'))),
       h('button', {type: 'button', class: 'jp-goal-edit', 'aria-label': goal ? tr('Edit goals', 'עריכת המטרות') : tr('Add a goal', 'הוספת מטרה'), onclick: () => { if (goal) clickTab('goals'); else { const add = document.querySelector('[data-add="goals"]'); if (add) add.click(); } }}, ico('pencil')));
     const open = p.actions.filter(a => a.status !== 'done');
     const steps = [...open, ...p.actions.filter(a => a.status === 'done')].slice(0, 3);
@@ -120,8 +120,8 @@
     const days = h('div', {class: 'jp-week'});
     const names = he() ? ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
     const detail = h('div', {class: 'jp-week-detail', 'aria-live': 'polite'});
-    for (let i = 0; i < 5; i++) {
-      const d = new Date(); d.setDate(d.getDate() + i - 2); const k = todayKey(d); // today in the middle, like the reference
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(); d.setDate(d.getDate() - d.getDay() + i); const k = todayKey(d); // the whole week, Sunday to Saturday (P3-11)
       const items = p.actions.filter(a => a.dueDate === k);
       const b = h('button', {type: 'button', class: 'jp-wday' + (k === selectedDay ? ' jp-wday-on' : ''), 'aria-pressed': String(k === selectedDay), onclick: () => { selectedDay = k; paintAll(); }},
         h('span', {}, names[d.getDay()] + (he() ? '׳' : '')), h('strong', {}, String(d.getDate())), h('i', {class: items.length ? 'jp-wdot' : 'jp-wdot jp-wdot-empty'}));
@@ -144,10 +144,10 @@
     const cvCount = (p.cvs || []).length, eduCount = (p.education || []).length, linkCount = (p.links || []).length;
     const more = h('div', {class: 'jp-rows'},
       go(tr('My CV', 'קורות החיים שלי'), cvCount ? tr(cvCount + ' saved', cvCount + ' שמורים') : tr('Build one in a few minutes', 'בונים תוך כמה דקות'), null, companionBase() + (he() ? '?page=cv' : '?lang=en&page=cv')),
-      (() => { let n = 0; try { n = ((JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}').afterChecks) || []).length; } catch (_) {}
-        return go(tr('After-discharge checklist', 'הרשימה אחרי השחרור'), tr(n + ' of 12 done', n + ' מתוך 12 בוצעו'), null, companionBase() + (he() ? '?page=afterlist' : '?lang=en&page=afterlist')); })(),
+      // bug #15: the checklist became the Discharge guide
+      go(tr('Discharge guide', 'מדריך השחרור'), tr('What to do, step by step', 'מה עושים, צעד אחרי צעד'), null, companionBase() + (he() ? '?page=guide' : '?lang=en&page=guide')),
       go(tr('Goals and study plans', 'מטרות ותוכניות לימוד'), tr(p.goals.length + ' goals, ' + eduCount + ' study plans', p.goals.length + ' מטרות, ' + eduCount + ' תוכניות לימוד'), () => clickTab('goals')),
-      fold('jpFoldShare', tr('Download PDF or send to a counselor', 'הורדת PDF או שליחה ליועץ/ת'), tr('You choose what goes in', 'הבחירה מה נכנס – שלך'), tools),
+      fold('jpFoldShare', tr('Download PDF or send to a counselor', 'הורדת PDF או שליחה לגורם מלווה'), tr('You choose what goes in', 'הבחירה מה נכנס – שלך'), tools),
       fold('jpFoldLinks', tr('Saved links', 'קישורים שמורים'), linkCount ? tr(linkCount + ' saved', linkCount + ' שמורים') : tr('Forms and pages to come back to', 'טפסים ועמודים לחזור אליהם'), links),
       go(tr('Backup and privacy', 'גיבוי ופרטיות'), tr('Move to a new phone, delete data', 'מעבר לטלפון חדש, מחיקת מידע'), () => clickTab('privacy')));
     top.replaceChildren(
@@ -167,8 +167,9 @@
     bottomNav.replaceChildren(
       h('a', {href: companionBase() + '#home'}, ico('home'), h('span', {}, tr('Home', 'בית'))),
       h('a', {href: companionBase() + '?view=chat'}, ico('chat'), h('span', {}, tr('Chat', "צ'אט"))),
-      h('a', {href: '#', 'aria-current': 'page', onclick: e => { e.preventDefault(); window.scrollTo({top: 0, behavior: 'smooth'}); }}, ico('calendar'), h('span', {}, tr('My Journey', 'המסע שלי'))),
-      h('a', {href: companionBase() + '?page=help'}, ico('person'), h('span', {}, tr('Me', 'אישי'))));
+      h('a', {href: companionBase() + '?page=path'}, ico('calendar'), h('span', {}, tr('My Path', 'המסלול שלי'))), // bug #15: the same tabs as the app
+      h('a', {href: companionBase() + '?page=tools'}, ico('leaf'), h('span', {}, tr('Tools', 'כלים'))),
+      h('a', {href: companionBase() + '?page=help'}, ico('person'), h('span', {}, tr('Settings', 'הגדרות'))));
   }
   document.body.append(printArea);
 
@@ -410,7 +411,7 @@
             if (!confirm(tr('You will choose the app and the person. Only the parts you ticked are inside. Continue?', 'את/ה בוחר/ת את האפליקציה ואת האדם. בקובץ יש רק את החלקים שסימנת. להמשיך?'))) { status.textContent = ''; return; }
             await navigator.share({files: [file], title: tr('My Journey', 'המסע שלי')}); status.textContent = tr('Shared ✓', 'שותף ✓'); return;
           }
-          doc.download(pdfName()); status.textContent = tr('This device cannot share files directly, the PDF was downloaded. Attach it to an email or WhatsApp to your counselor.', 'המכשיר לא משתף קבצים ישירות, ה-PDF ירד. אפשר לצרף אותו למייל או לוואטסאפ ליועץ/ת.'); return;
+          doc.download(pdfName()); status.textContent = tr('This device cannot share files directly, the PDF was downloaded. Attach it to an email or WhatsApp to your counselor.', 'המכשיר לא משתף קבצים ישירות, ה-PDF ירד. אפשר לצרף אותו למייל או לוואטסאפ לגורם המלווה.'); return;
         }
         doc.download(pdfName()); status.textContent = tr('Your PDF is downloading ✓', 'ה-PDF יורד ✓');
       } catch (e) { if (e && e.name === 'AbortError') { status.textContent = ''; return; } status.textContent = tr('Could not create the PDF, opening print instead.', 'לא הצלחתי ליצור PDF, פותח הדפסה במקום.'); printSummary(summaryText(read(), parts())); }
@@ -423,12 +424,12 @@
         box('jpN', tr('Personal notes', 'הערות אישיות'), false)),
       h('div', {class: 'actions'},
         h('button', {type: 'button', class: 'primary', onclick: () => run('download')}, tr('Download PDF', 'הורדת PDF')),
-        h('button', {type: 'button', onclick: () => run('share')}, tr('Send to a counselor', 'שליחה ליועץ/ת'))),
+        h('button', {type: 'button', onclick: () => run('share')}, tr('Send to a counselor', 'שליחה לגורם מלווה'))),
       status,
-      h('details', {class: 'jp-how'}, h('summary', {}, tr('How does sharing with a counselor work?', 'איך עובד שיתוף עם יועץ/ת?')),
+      h('details', {class: 'jp-how'}, h('summary', {}, tr('How does sharing with a counselor work?', 'איך עובד שיתוף עם גורם מלווה?')),
         h('ol', {}, h('li', {}, tr('Tick only what you want them to see (personal notes are off by default).', 'מסמנים רק מה שרוצים שיראו (הערות אישיות כבויות כברירת מחדל).')),
-          h('li', {}, tr('Press "Send to a counselor" and pick WhatsApp, email or another app.', 'לוחצים "שליחה ליועץ/ת" ובוחרים וואטסאפ, מייל או אפליקציה אחרת.')),
-          h('li', {}, tr('The counselor gets a PDF copy, not access to your app. Your data stays on your phone.', 'היועץ/ת מקבל/ת עותק PDF, לא גישה לאפליקציה. המידע נשאר בטלפון שלך.')),
+          h('li', {}, tr('Press "Send to a counselor" and pick WhatsApp, email or another app.', 'לוחצים "שליחה לגורם מלווה" ובוחרים וואטסאפ, מייל או אפליקציה אחרת.')),
+          h('li', {}, tr('The counselor gets a PDF copy, not access to your app. Your data stays on your phone.', 'הגורם המלווה מקבל עותק PDF, לא גישה לאפליקציה. המידע נשאר בטלפון שלך.')),
           h('li', {}, tr('To move everything to a new phone, use "Backup" below, that file is for you, not for sharing.', 'כדי להעביר הכול לטלפון חדש משתמשים ב"גיבוי" למטה, הקובץ הזה בשבילך, לא לשיתוף.')))));
   }
   function paintAll() {

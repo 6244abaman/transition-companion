@@ -36,7 +36,7 @@
     return new Promise((resolve,reject)=>{
       const focus=document.activeElement;let settled=false;
       const finish=ok=>{if(settled)return;settled=true;pending=null;d.close();d.remove();focus?.focus({preventScroll: true});if(ok)resolve(id);else reject(canceled());};
-      const g=(root.MomentumUserGender&&root.MomentumUserGender())||'';const agree=node('button',copy('Agree and continue',g==='f'?'אני מסכימה – להמשיך':g==='m'?'אני מסכים – להמשיך':'אני מסכים/ה – להמשיך',l));agree.id='ai-approve';agree.type='button';agree.onclick=()=>{if(identity(destination,provider)!==id){finish(false);return;}try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','granted');}catch(_){}write({status:'granted',identity:id,provider,destination,scope:scope(),count:0,lastMessageId:null,at:new Date().toISOString()});finish(true);};
+      const g=(root.MomentumUserGender&&root.MomentumUserGender())||'';const agree=node('button',copy('Agree and continue',g==='f'?'אני מסכימה – להמשיך':g==='m'?'אני מסכים – להמשיך':'אישור – להמשיך',l));agree.id='ai-approve';agree.type='button';agree.onclick=()=>{if(identity(destination,provider)!==id){finish(false);return;}try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','granted');}catch(_){}write({status:'granted',identity:id,provider,destination,scope:scope(),count:0,lastMessageId:null,at:new Date().toISOString()});finish(true);};
       const cancel=node('button',copy('Cancel','ביטול',l));cancel.id='ai-cancel';cancel.type='button';cancel.onclick=()=>{try{if(root.MomentumStats)root.MomentumStats.track('ai_consent','declined');}catch(_){}write({status:'declined'});finish(false);};
       d.oncancel=e=>{e.preventDefault();cancel.click();};pending={cancel:()=>finish(false)};
       const choices = node('div');

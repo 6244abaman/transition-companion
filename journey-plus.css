@@ -71,7 +71,7 @@ main { padding:0 12px 30px;max-width:640px; }
 .jp-chips { display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start; }
 .jp-chip { display:inline-flex;align-items:center;min-height:36px;padding:6px 16px;border-radius:var(--mr-pill);background:#EEF1EA;color:#2A302B;font-size:14px;text-decoration:none; }
 .jp-chip-add { color:#2F5A46;font-weight:700; }
-.jp-week { display:grid;grid-template-columns:repeat(5,1fr);gap:8px; }
+.jp-week { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px; }
 .jp-wday { display:flex;flex-direction:column;align-items:center;gap:2px;min-height:70px;padding:8px 2px;border:0;border-radius:var(--mr-m);background:#fff;box-shadow:var(--msh-1);font:inherit;color:#1F2A24;cursor:pointer; }
 .jp-wday span { font-size:13px;font-weight:600; }
 .jp-wday strong { font-size:17px;font-weight:800; }

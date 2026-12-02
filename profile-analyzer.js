@@ -113,7 +113,9 @@
     const ENV_P = {office: ['in an office', 'במשרד'], field: ['outdoors', 'בשטח'], people: ['with people', 'מול אנשים'], quiet: ['in a quiet place', 'בסביבה שקטה'], dynamic: ['in a fast-paced place', 'בסביבה דינמית']};
     const WS_P = {alone: ['on my own', 'לבד'], team: ['in a team', 'בצוות'], mixed: ['both alone and in a team', 'גם לבד וגם בצוות']};
     const env = p.self.environment.map(e => ENV_P[e] && ENV_P[e][H ? 1 : 0]).filter(Boolean), ws = WS_P[p.self.workStyle] ? WS_P[p.self.workStyle][H ? 1 : 0] : '';
-    if (ws || env.length) parts.push((H ? 'אני עובד הכי טוב ' : 'I work best ') + [ws, env.join(H ? ' ו' : ' and ')].filter(Boolean).join(H ? ', ' : ', ') + '.');
+    // bug #6 (2 Dec 2026): first person by the chosen form of address — the genderizer never touches the about box or the CV
+    let addr = 'n'; try { addr = (window.TCProfile && window.TCProfile.get().me.address) || 'n'; } catch (_) {}
+    if (ws || env.length) parts.push((H ? (addr === 'f' ? 'אני עובדת הכי טוב ' : addr === 'm' ? 'אני עובד הכי טוב ' : 'הכי טוב לי לעבוד ') : 'I work best ') + [ws, env.join(H ? ' ו' : ' and ')].filter(Boolean).join(H ? ', ' : ', ') + '.');
     const vals = p.deep.values.map(v => label(VALUES, v)).filter(Boolean);
     if (vals.length) parts.push(H ? 'חשוב לי: ' + vals.join(', ') + '.' : 'What matters to me: ' + vals.join(', ').toLowerCase() + '.');
     return parts.join(' ');
@@ -271,7 +273,7 @@
       const row = (title, sub, onDel) => h('div', {class: 'pa-know'}, h('div', {}, h('b', {}, title), sub ? h('small', {}, sub) : null), onDel ? btn(tr('Delete', 'מחיקה'), onDel, 'pa-x') : null);
       const toggle = (labelTxt, key) => { const c = h('input', {type: 'checkbox'}); c.checked = !!p[key]; c.addEventListener('change', () => { const q = MP.read(); q[key] = c.checked; MP.write(q); paint(); }); return h('label', {class: 'pa-toggle'}, c, h('span', {}, labelTxt)); };
       return [h('div', {class: 'pa-card'}, toggle(tr('Use my profile to personalise the app', 'להשתמש בפרופיל כדי להתאים את האפליקציה'), 'enabled'),
-          toggle(tr('Include it when I talk to the AI (chat, interview, CV)', 'לכלול אותו כשאני מדבר עם ה-AI (צ\'אט, ראיון, קורות חיים)'), 'shareWithAI'),
+          toggle(tr('Include it when I talk to the AI (chat, interview, CV)', 'לכלול אותו בשיחה עם ה-AI (צ\'אט, ראיון, קורות חיים)'), 'shareWithAI'),
           h('p', {class: 'plus-muted'}, tr('Everything stays on this phone. The entries here come from what you wrote, chose, or said in the chat — each one shows its source.', 'הכול נשאר בטלפון הזה. מה שמופיע כאן מגיע ממה שכתבת, בחרת או אמרת בצ\'אט — ליד כל פריט מצוין המקור.'))),
         h('h3', {class: 'pa-h3'}, tr('Skills the app sees', 'כישורים שהאפליקציה רואה')),
         sk.length ? h('div', {class: 'pa-card'}, ...sk.map(s => row(s.name + (s.strong ? ' ★' : ''), tr('from: ', 'מקור: ') + s.sources.map(x => srcL[x] || x).join(' + ') + (s.strong ? tr(', seen in more than one place', ', מופיע ביותר ממקום אחד') : ''),

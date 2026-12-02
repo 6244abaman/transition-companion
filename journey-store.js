@@ -45,14 +45,30 @@
     return { id: Number(v.id), en: str(v.en, 120), he: str(v.he, 120),
       rating, evidence, confirmed: v.confirmed === true && !!evidence }; // strict, same rule as next/business-skills.js
   }
+  // Goals picked at sign-up (older builds wrote {key,status,createdAt} with no title): give them their name back
+  // instead of dropping them (bug #3, 2 Dec 2026).
+  const SIGNUP_GOAL = {
+    study: ["Study", "ללמוד"], job: ["Find a good job", "למצוא עבודה טובה"], fast_money: ["Preferred work with a state grant", "לעבוד בעבודה מועדפת ולקבל מענק"],
+    big_trip: ["A big trip abroad", "טיול גדול בחו\"ל"], business: ["Start a business", "לפתוח עסק"], driving: ["Get a driving licence", "להוציא רישיון נהיגה"],
+    own_place: ["Move into my own place", "לעבור לדירה משלי"], bagrut_psy: ["Complete matriculation or the psychometric exam", "להשלים בגרויות או פסיכומטרי"],
+    marriage: ["Wedding / building a home", "חתונה / לבנות בית"], money_order: ["Sort out my money and what I'm owed", "לסדר את הכסף ולהבין מה מגיע לי"],
+    rest: ["Rest and reset first", "לנוח ולהתאפס קודם"]
+  };
+  const SIGNUP_CAT = { study: "education", bagrut_psy: "education", job: "work", fast_money: "work", business: "business" };
+  function signupTitle(key) {
+    const t = SIGNUP_GOAL[key]; if (!t) return "";
+    let he = true; try { he = !root.document || (root.document.documentElement.lang || "he").slice(0, 2) !== "en"; } catch (_) {}
+    return he ? t[1] : t[0];
+  }
   function cleanItem(type, v) {
     if (!v || typeof v !== "object") return null;
+    if (type === "goals" && !str(v.title, 160) && typeof v.key === "string" && SIGNUP_GOAL[v.key]) v = { ...v, title: signupTitle(v.key), id: v.id || "signup-goal-" + v.key, category: v.category || SIGNUP_CAT[v.key] || "life" };
     const common = { id: str(v.id, 90) || id(), title: str(v.title, 160),
       status: STATUS[type].includes(v.status) ? v.status : STATUS[type][0],
       notes: str(v.notes, 3000),
       createdAt: str(v.createdAt, 40) || iso(), updatedAt: str(v.updatedAt, 40) || iso() };
     if (!common.title) return null;
-    if (type === "goals") return { ...common, category: ["work", "education", "business", "life", "other"].includes(v.category) ? v.category : "other", targetDate: date(v.targetDate) };
+    if (type === "goals") return { ...common, category: ["work", "education", "business", "life", "other"].includes(v.category) ? v.category : "other", targetDate: date(v.targetDate), ...(str(v.key, 40) ? { key: str(v.key, 40) } : {}) };
     if (type === "actions") return { ...common, goalId: str(v.goalId, 90), dueDate: date(v.dueDate),
       completedAt: common.status === "done" ? str(v.completedAt, 40) || iso() : "" };
     if (type === "education") return { ...common, goalId: str(v.goalId, 90), field: str(v.field, 180), institution: str(v.institution, 180),
@@ -83,6 +99,8 @@
     return { id: str(v.id, 90) || id(), name, evidence: str(v.evidence, 1500), createdAt: str(v.createdAt, 40) || iso() };
   }
   function normalize(raw) {
+    // a store written by an older sign-up build ({goals:[{key,...}]} with no schema) is adopted, not rejected
+    if (raw && typeof raw === "object" && !raw.schema && !raw.version && (Array.isArray(raw.goals) || Array.isArray(raw.actions))) raw = { ...raw, schema: SCHEMA, version: VERSION };
     if (!raw || raw.schema !== SCHEMA || raw.version !== VERSION) throw new Error("Unsupported Journey profile format");
     const result = blank();
     result.createdAt = str(raw.createdAt, 40) || result.createdAt;

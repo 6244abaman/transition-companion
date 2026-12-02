@@ -18,10 +18,12 @@ eq(L.monthsBetween('2022-11-01', '2023-05-01'), 6, 'B9 kevaMonths 6');
 eq(L.mode({ service: { status: 'serving' } }), 'pre', 'mode serving=pre');
 eq(L.mode({ service: { status: 'keva_serving' } }), 'keva', 'mode keva');
 eq(L.mode({ service: { status: 'discharged' } }), 'post', 'mode post');
-eq(L.visibleQuestions({ service: { status: 'discharged', type: 'combat' } }).length, 12, '12 for discharged');
-eq(L.visibleQuestions({ service: { status: 'serving', type: 'combat' } }), ['q1', 'q2', 'q3', 'q4', 'q7', 'q8', 'q9', 'q10', 'q11', 'q12'], 'B4 serving hides q5,q6 → 10');
-eq(L.visibleQuestions({ service: { status: 'national_serving', type: 'national' } }).length, 9, 'B6 national serving → 9');
-eq(L.counterText({ service: { status: 'serving', type: 'combat' } }, 'q3'), { n: 3, m: 10 }, 'B4 counter 3 of 10');
+eq(L.visibleQuestions({ service: { status: 'discharged', type: 'combat' } }).length, 11, '11 for discharged without a study goal');
+eq(L.visibleQuestions({ service: { status: 'discharged', type: 'combat' }, goals: { selected: ['study'] } }).length, 12, '12 with a study goal (q7 in the study branch)');
+eq(L.visibleQuestions({ service: { status: 'discharged', type: 'combat' }, goals: { selected: ['job', 'bagrut_psy'] } }).slice(-2), ['q12', 'q7'], 'q7 comes after the goals');
+eq(L.visibleQuestions({ service: { status: 'serving', type: 'combat' } }), ['q1', 'q2', 'q3', 'q4', 'q8', 'q9', 'q10', 'q11', 'q12'], 'B4 serving hides q5,q6 → 9');
+eq(L.visibleQuestions({ service: { status: 'national_serving', type: 'national' } }).length, 8, 'B6 national serving → 8');
+eq(L.counterText({ service: { status: 'serving', type: 'combat' } }, 'q3'), { n: 3, m: 9 }, 'B4 counter 3 of 9');
 
 // ---- branches (B3, B5, B7, B10-B15, B22, B29) ----
 ok(L.visibleBranches('q2', { notYet: true }).indexOf('2.1') >= 0, 'B3 notYet opens 2.1');

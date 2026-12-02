@@ -66,14 +66,14 @@ html[data-theme="dark"] .ob-root {
 /* ---------- top bar: back · progress · close ---------- */
 .ob-bar {
   position: sticky; top: 0; z-index: 3;
-  display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 14px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; /* bug #4: the end holds EN + ✕ */
   margin-inline: -12px; padding: 10px 12px 11px;
   background: var(--ob-glass);
   -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 1px solid var(--ob-hair);
 }
 .ob-iconbtn {
-  width: 40px; height: 40px; min-width: 40px; min-height: 40px; padding: 0;
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
   display: inline-grid; place-items: center; border-radius: 12px;
   background: var(--ob-card); color: var(--ob-text); border: 1px solid var(--ob-hair);
   box-shadow: var(--ob-shadow-sm); cursor: pointer; font: inherit;
@@ -411,7 +411,7 @@ html[data-theme="dark"] .ob-points li:first-child .ob-point-ic { color: var(--ob
 /* language switch on every sign-up screen (brief P1-11) */
 .ob-intro-top { display: flex; justify-content: flex-end; position: relative; z-index: 1; }
 .ob-bar-end { display: flex; align-items: center; gap: 6px; }
-.ob-lang { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--ob-border, rgba(0,0,0,.12)); color: inherit; text-decoration: none; font-weight: 700; font-size: .85rem; letter-spacing: .02em; background: transparent; }
+.ob-lang { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--ob-border, rgba(0,0,0,.12)); color: inherit; text-decoration: none; font-weight: 700; font-size: .85rem; letter-spacing: .02em; background: transparent; }
 .ob-lang:focus-visible { outline: 2px solid var(--ob-acc, #2E4A40); outline-offset: 2px; }
 
 /* Q11: once 3 are chosen the rest dim (still tappable — it explains how to swap) — brief P1-6 */
@@ -480,7 +480,7 @@ html[data-theme="dark"] .ob-points li:first-child .ob-point-ic { color: var(--ob
   animation: obw-from-top .9s var(--obw-ease) .2s both; }
 .obw-lang-opt { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 1.3cqw; position: relative; height: 100%; border-radius: 999px;
   font-size: 2.95cqw; font-weight: 600; color: #fff; text-decoration: none; transition: background-color .2s ease, transform .15s ease; }
-.obw-lang-opt::after { content: ''; position: absolute; inset: -8px -2px; }
+.obw-lang-opt::after { content: ''; position: absolute; inset: -11px -2px; /* tap area ≥ 44px tall (still-open item, 2 Dec 2026) */ }
 .obw-lang-opt.on { flex-grow: 1.25; background: #fff; color: #0f2350; box-shadow: 0 .3cqw 1.2cqw rgba(8, 22, 52, .22); }
 .obw-lang-opt:not(.on):hover { background: rgba(255, 255, 255, .14); }
 .obw-lang-opt:active { transform: scale(.97); }
@@ -584,3 +584,9 @@ html[data-theme="dark"] .ob-goal-list li { background: rgba(255,255,255,.04); bo
 .ob-about-list li span { display: grid; gap: 2px; }
 .ob-about-list li b { font-weight: 700; }
 .ob-about-sub { font-weight: 400; opacity: .78; font-size: .92em; }
+/* the goal for now, and the "many skips" note (owner, 2 Dec 2026) */
+.ob-goal-list .ob-goal-prov { border-style: dashed; border-color: color-mix(in srgb, var(--accent, #2b6cb0) 45%, transparent); }
+.ob-skipnote { margin: 4px 0 16px; padding: 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent, #2b6cb0) 6%, var(--card, #fff)); border: 1px solid var(--line, rgba(0,0,0,.08)); display: grid; gap: 10px; }
+.ob-skipnote p { margin: 0; line-height: 1.55; }
+.ob-skipnote .plus-btn { justify-self: start; min-height: 44px; }
+html[data-theme="dark"] .ob-skipnote { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.1); }
