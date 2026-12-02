@@ -1743,16 +1743,16 @@
         'rest.someone': {'yes': ['rest.after'], 'no': ['ly.want']},
         'rest.after': {'work': ['job.dir'], 'study': ['study.type'], 'trip': ['trip.when']},
         'ly.want': {'meet': ['ly.meet'], 'mentor': ['dk.talk'], 'pro': ['dk.talk']},
-        'study.course': {'hands': ['hands.license'], 'tech': ['tech.base'], 'lang': ['course.lang'], 'unsure': ['dk.self']},
+        'study.course': {'hands': ['hands.license'], 'tech': ['tech.base'], 'lang': ['course.lang'], 'unsure': ['why.study.course']},
         'study.speed': {'short': ['study.course'], 'year': ['practical.field'], 'long': ['deg.kind']},
         'study.work': {'yes': ['job.hours'], 'maybe': ['study.time'], 'no': ['study.fund']},
         'study.when': {'now': ['study.bagrut'], 'later': ['study.until']},
         'study.until': {'work': ['job.need'], 'trip': ['trip.when'], 'prep': ['study.psy'], 'rest': ['rest.len']},
-        'deg.kind': {'ba': ['study.field'], 'long': ['study.psy'], 'open': ['deg.open'], 'unsure': ['dk.info']},
-        'degree.where': {'uni': ['study.psy'], 'college': ['study.travel'], 'near': ['study.travel'], 'unsure': ['dk.info']},
+        'deg.kind': {'ba': ['study.field'], 'long': ['study.psy'], 'open': ['deg.open'], 'unsure': ['why.deg.kind']},
+        'degree.where': {'uni': ['study.psy'], 'college': ['study.travel'], 'near': ['study.travel'], 'unsure': ['why.degree.where']},
         'degree.housing': {'yes': ['place.mode']},
         'practical.field': {'elec': ['hands.license'], 'mech': ['hands.precision'], 'soft': ['tech.math'], 'arch': ['creative.portfolio']},
-        'study.psy_prep': {'course': ['study.pay'], 'self': ['study.time'], 'unsure': ['dk.info']},
+        'study.psy_prep': {'course': ['study.pay'], 'self': ['study.time'], 'unsure': ['why.study.psy_prep']},
         'study.reserve': {'both': ['lres.know'], 'starting': ['lres.know']},
         'study.english': {'weak': ['course.lang']},
         'study.sure': {'sure': ['study.when'], 'lean': ['dk.info'], 'checking': ['dk.short']},
@@ -1777,7 +1777,7 @@
         'hands.self': {'own': ['biz.stage']},
         'tech.base': {'none': ['tech.math']},
         'tech.math': {'hard': ['study.course']},
-        'safety.track': {'keva': ['keva.why'], 'unsure': ['dk.info']},
+        'safety.track': {'keva': ['keva.why'], 'unsure': ['why.safety.track']},
         'biz.kind': {'numbers': ['study.course'], 'sales': ['job.need'], 'manage': ['dk.lead'], 'marketing': ['creative.portfolio']},
         'creative.portfolio': {'no': ['study.course'], 'some': ['study.course']},
         'people.who': {'youth': ['dk.lead'], 'care': ['study.speed']},
@@ -1835,7 +1835,72 @@
         'lmo.help': {'move': ['rest.one'], 'friends': ['ly.meet'], 'routine': ['rest.one'], 'talk': ['dk.talk']}
       };
       const WHY_NEXT = {'later': ['dk.now'], 'self': ['dk.self'], 'options': ['dk.info'], 'torn': ['dk.torn'], 'others': ['dk.others'], 'fear': ['dk.fear']};
-      const whyQ = pid => ({id: 'why.' + pid, q: tr('What fits that "don\'t know" best?', 'מה הכי נכון לגבי ה"לא יודע" הזה?'), opts: [[tr('I haven\'t got to thinking about it', 'עוד לא הגעתי לחשוב על זה'), 'later'], [tr('I\'m not sure what suits me', 'לא בטוח/ה מה מתאים לי'), 'self'], [tr('I don\'t know the options well', 'לא מכיר/ה מספיק את האפשרויות'), 'options'], [tr('There are a few ways and I\'m torn', 'יש כמה כיוונים ואני מתלבט/ת'), 'torn'], [tr('Others want something else for me', 'אחרים רוצים בשבילי משהו אחר'), 'others'], [tr('I\'m afraid to choose wrong', 'מפחד/ת לבחור לא נכון'), 'fear']]});
+      const whyGeneric = pid => ({id: 'why.' + pid, q: tr('What fits that "don\'t know" best?', 'מה הכי נכון לגבי ה"לא יודע" הזה?'), opts: [[tr('I haven\'t got to thinking about it', 'עוד לא הגעתי לחשוב על זה'), 'later'], [tr('I\'m not sure what suits me', 'לא בטוח/ה מה מתאים לי'), 'self'], [tr('I don\'t know the options well', 'לא מכיר/ה מספיק את האפשרויות'), 'options'], [tr('There are a few ways and I\'m torn', 'יש כמה כיוונים ואני מתלבט/ת'), 'torn'], [tr('Others want something else for me', 'אחרים רוצים בשבילי משהו אחר'), 'others'], [tr('I\'m afraid to choose wrong', 'מפחד/ת לבחור לא נכון'), 'fear']]});
+      /* owner (2 Dec 2026): "don't know" is different in every tree — a degree's "don't know" asks about degrees, a trip's about
+         the trip. Each area has its own question and answers, and each answer opens that area's next question. */
+      const W = (en, he_, opts) => ({q: tr(en, he_), opts: opts.map(([e, hh, v, next]) => ({l: tr(e, hh), v, next}))});
+      const WHY_AREA = {
+        degree: W('What would help you choose the kind of degree?', 'מה יעזור לך לבחור סוג תואר?', [
+          ['I don\'t know the difference between them', 'לא מכיר/ה את ההבדל בין סוגי התארים', 'info', ['dk.info']], ['I don\'t know yet what to study', 'עוד לא יודע/ת מה ללמוד', 'what', ['study.field']],
+          ['It depends on admission', 'תלוי בתנאי הקבלה', 'admit', ['study.bagrut', 'study.psy']], ['It depends on time and money', 'תלוי כמה זמן וכסף זה ייקח', 'cost', ['study.fund', 'study.time']]]),
+        study: W('What makes it hardest to decide about studying?', 'מה הכי מקשה להחליט לגבי הלימודים?', [
+          ['I don\'t know the kinds of studies', 'לא מכיר/ה את סוגי הלימודים וההבדלים', 'info', ['dk.info']], ['I don\'t know what interests me', 'לא יודע/ת מה מעניין אותי', 'interest', ['unsure.energy']],
+          ['Not sure I\'d get in', 'לא בטוח/ה שאתקבל', 'admit', ['study.bagrut', 'study.psy']], ['Paying for it', 'דואג/ת מהמימון', 'money', ['study.fund']],
+          ['Not sure it\'s the time', 'לא בטוח/ה שזה הזמן ללמוד', 'timing', ['study.when']], ['Torn between a few paths', 'מתלבט/ת בין כמה כיוונים', 'torn', ['dk.torn']]]),
+        field: W('What makes it hardest to choose a field?', 'מה הכי מקשה לבחור תחום?', [
+          ['I don\'t know what I\'m good at', 'לא יודע/ת במה אני טוב/ה', 'self', ['dk.self']], ['I don\'t know enough professions', 'לא מכיר/ה מספיק מקצועות', 'options', ['dk.info']],
+          ['Many things interest me', 'הרבה דברים מעניינים אותי', 'torn', ['dk.torn']], ['I want to try before deciding', 'רוצה לנסות לפני שמחליטים', 'try', ['exp.try']],
+          ['Others expect something of me', 'אחרים מצפים ממני למשהו', 'others', ['dk.others']]]),
+        job: W('What is least clear about work?', 'מה הכי לא ברור לך לגבי העבודה?', [
+          ['Which work suits me', 'איזו עבודה מתאימה לי', 'fit', ['dk.self']], ['How much I can earn', 'כמה אפשר להרוויח', 'pay', ['job.salary']],
+          ['How to look and apply', 'איך מחפשים ומגישים', 'search', ['search.start']], ['Which hours suit me', 'אילו שעות מתאימות לי', 'hours', ['job.hours']],
+          ['Afraid they won\'t take me', 'חושש/ת שלא יקבלו אותי', 'fear', ['dk.fear']]]),
+        money: W('What is least clear about money?', 'מה הכי לא ברור לך בכסף?', [
+          ['How much comes in and goes out', 'כמה נכנס וכמה יוצא', 'track', ['money.track']], ['What the state gives me', 'מה מגיע לי מהמדינה', 'rights', ['lm.grant']],
+          ['How the deposit works', 'איך עובד הפיקדון', 'deposit', ['fund.deposit']], ['How to start saving', 'איך מתחילים לחסוך', 'save', ['money.save']],
+          ['Debt or overdraft', 'חובות או מינוס', 'debt', ['money.debt']]]),
+        housing: W('What is least clear about where to live?', 'מה הכי לא ברור לך לגבי המגורים?', [
+          ['Whether to move at all', 'אם לעבור בכלל', 'move', ['place.mode']], ['What it will cost', 'כמה זה יעלה', 'cost', ['rent.budget']],
+          ['Who to live with', 'עם מי לגור', 'who', ['place.who']], ['Where to live', 'איפה לגור', 'area', ['rent.area']], ['When to move', 'מתי לעבור', 'when', ['place.when']]]),
+        trip: W('What is least clear about the trip?', 'מה הכי לא ברור לך לגבי הטיול?', [
+          ['Where to go', 'לאן לטוס', 'where', ['trip.where']], ['What it will cost', 'כמה זה יעלה', 'cost', ['trip.budget']],
+          ['When and for how long', 'מתי ולכמה זמן', 'when', ['trip.when', 'trip.len']], ['Insurance and National Insurance', 'ביטוח וביטוח לאומי', 'ins', ['trip.ins', 'trip.ni']],
+          ['What comes after it', 'מה אחרי הטיול', 'after', ['trip.after']]]),
+        business: W('What is least clear about the business?', 'מה הכי לא ברור לך לגבי העסק?', [
+          ['Which business', 'איזה עסק', 'kind', ['biz.field']], ['How to fund it', 'איך מממנים', 'fund', ['biz.fund']],
+          ['How to open it officially', 'איך פותחים אותו רשמית', 'reg', ['biz.reg']], ['Whether people will buy', 'אם יהיה מי שיקנה', 'market', ['biz.market']],
+          ['Alone or with a partner', 'לבד או עם שותף', 'partner', ['biz.partner']]]),
+        rest: W('What is truest about this right now?', 'מה הכי נכון לגבי זה עכשיו?', [
+          ['No energy to think about it now', 'אין לי כוח לחשוב על זה עכשיו', 'tired', ['rest.one']], ['Everything feels like a lot', 'הכול מרגיש הרבה', 'over', ['rest.over']],
+          ['I don\'t know what helps me', 'לא יודע/ת מה עוזר לי', 'help', ['lmo.help']], ['I\'d like someone to talk to', 'רוצה מישהו לדבר איתו', 'talk', ['rest.someone']]]),
+        people: W('What is truest about this?', 'מה הכי נכון לגבי זה?', [
+          ['I don\'t know where to meet people', 'לא יודע/ת איפה פוגשים אנשים', 'where', ['ly.meet']], ['It\'s hard for me to reach out', 'קשה לי ליזום', 'start', ['ly.want']],
+          ['I miss a routine', 'חסרה לי מסגרת', 'routine', ['rest.day']], ['I\'d like someone to walk with me', 'רוצה ליווי', 'support', ['dk.support']]]),
+        driving: W('What is least clear about the licence?', 'מה הכי לא ברור לך לגבי הרישיון?', [
+          ['Where to start', 'מאיפה מתחילים', 'start', ['drive.stage']], ['What it costs and how to pay', 'כמה זה עולה ואיך מממנים', 'cost', ['drive.deposit']],
+          ['The theory test', 'התאוריה', 'theory', ['drive.theory']], ['Which licence', 'איזה רישיון', 'type', ['drive.type']]]),
+        marriage: W('What is least clear about the wedding?', 'מה הכי לא ברור לך לגבי החתונה?', [
+          ['When', 'מתי', 'when', ['marry.when']], ['The budget', 'התקציב', 'budget', ['marry.budget']], ['Where we\'ll live', 'איפה נגור', 'home', ['marry.home']], ['How to save for it', 'איך חוסכים', 'save', ['marry.save']]]),
+        preferred: W('What is least clear about preferred work?', 'מה הכי לא ברור לך בעבודה מועדפת?', [
+          ['Which jobs count', 'אילו עבודות נחשבות', 'which', ['fm.where']], ['How the grant works', 'איך עובד המענק', 'grant', ['fm.claim']],
+          ['How many months', 'כמה חודשים', 'months', ['fm.months']], ['Working far from home', 'לעבוד רחוק מהבית', 'far', ['fm.far']]]),
+        reserve: W('What is least clear about reserve duty?', 'מה הכי לא ברור לך לגבי המילואים?', [
+          ['How much it will affect me', 'כמה זה ישפיע עליי', 'affect', ['lres.affect']], ['What I\'m entitled to', 'מה מגיע לי', 'rights', ['lres.know']]]),
+        psy: W('What is least clear about the psychometric exam?', 'מה הכי לא ברור לך לגבי הפסיכומטרי?', [
+          ['Whether I need it at all', 'אם צריך אותו בכלל', 'need', ['psy.no']], ['How to prepare', 'איך מתכוננים', 'prep', ['study.psy_prep']],
+          ['When to take it', 'מתי לגשת', 'when', ['study.when']], ['What score I need', 'איזה ציון צריך', 'score', ['psy.score']]]),
+        half: W('What stops you picturing the next half year?', 'מה עוצר אותך מלדמיין את חצי השנה הקרובה?', [
+          ['I haven\'t got to it yet', 'עוד לא הגעתי לחשוב על זה', 'later', ['dk.now']], ['I\'m not sure what suits me', 'לא בטוח/ה מה מתאים לי', 'self', ['dk.self']],
+          ['I don\'t know the options', 'לא מכיר/ה את האפשרויות', 'options', ['dk.info']], ['Torn between a few things', 'מתלבט/ת בין כמה דברים', 'torn', ['dk.torn']],
+          ['Others want something else for me', 'אחרים רוצים בשבילי משהו אחר', 'others', ['dk.others']], ['Afraid to choose wrong', 'מפחד/ת לבחור לא נכון', 'fear', ['dk.fear']]])
+      };
+      const WHY_PID = {'deg.kind': 'degree', 'degree.where': 'degree', 'study.psy_prep': 'psy', 'study.psy': 'psy', 'study.course': 'field', 'study.type': 'study', 'study.field': 'field', 'job.field': 'field', 'job.dir': 'field', 'practical.field': 'field', 'pref.do': 'field', 'unsure.lean': 'field', 'near.half': 'half', 'rest.after': 'half'};
+      const WHY_PREFIX = [[/^(study|deg|degree|psy|bag|mech|course|comp|lean|fund)\./, 'study'], [/^(job|search|cv|int|j101|need)\./, 'job'], [/^(hands|tech|people|creative|safety|pref|unsure|exp|ws|p)\./, 'field'],
+        [/^(money|lm|grant|bp)\./, 'money'], [/^(place|rent|buy|feel\.housing)/, 'housing'], [/^(trip|lj)\./, 'trip'], [/^biz\./, 'business'], [/^(rest|lmo|lh|feel\.mood)/, 'rest'],
+        [/^(ly|llone|oleh|feel\.lonely)/, 'people'], [/^drive\./, 'driving'], [/^marry\./, 'marriage'], [/^fm\./, 'preferred'], [/^lres\./, 'reserve'], [/^near\./, 'half']];
+      const whyArea = pid => WHY_PID[pid] || ((WHY_PREFIX.find(([re]) => re.test(pid)) || [])[1]) || '';
+      const whyQ = pid => { const A = WHY_AREA[whyArea(pid)]; if (!A) return whyGeneric(pid); return {id: 'why.' + pid, q: A.q, opts: A.opts.map(o => [o.l, o.v])}; };
+      const whyNext = (pid, v) => { const A = WHY_AREA[whyArea(pid)]; if (A) { const o = A.opts.find(x => x.v === v); if (o) return o.next; } return WHY_NEXT[v] || null; };
       const STEP_OPTS = {'rest': [[tr('Rest properly for one week', 'לנוח כמו שצריך שבוע אחד'), 'rest'], [tr('Check what not to miss', 'לבדוק מה חשוב לא לפספס'), 'deadlines']], 'trip': [[tr('Build a trip budget', 'לבנות תקציב לטיול'), 'budget'], [tr('Look into travel insurance', 'לבדוק ביטוח נסיעות'), 'insurance'], [tr('Pick a month to fly', 'לקבוע חודש לטיסה'), 'date']], 'work': [[tr('Build a CV', 'לבנות קורות חיים'), 'cv'], [tr('Send 3 CVs', 'לשלוח 3 קורות חיים'), 'apply'], [tr('Do the fit quiz', 'למלא את שאלון ההתאמה'), 'quiz'], [tr('Talk to a youth-centre advisor', 'לדבר עם יועץ במרכז צעירים'), 'advisor']], 'study': [[tr('Check admission requirements', 'לבדוק תנאי קבלה'), 'admit'], [tr('Check scholarships', 'לבדוק מלגות'), 'sch'], [tr('Pick 2 paths to compare', 'לבחור 2 מסלולים להשוואה'), 'paths'], [tr('Book an advice call', 'לקבוע שיחת ייעוץ'), 'advisor']], 'settle': [[tr('Check what I am entitled to', 'לבדוק מה מגיע לי'), 'rights'], [tr('Build a monthly budget', 'לבנות תקציב חודשי'), 'budget'], [tr('See what rent costs', 'לבדוק כמה עולה שכר דירה'), 'rent']], 'other': [[tr('Write down what I want', 'לכתוב לעצמי מה אני רוצה'), 'write'], [tr('Talk to someone close', 'לדבר עם מישהו קרוב'), 'talk'], [tr('Pick one small thing and do it', 'לבחור דבר אחד קטן ולעשות אותו'), 'small']]};
       const stepQ = a => ({id: 'near.step', q: tr('What is one small step you will take this week?', 'מה צעד אחד קטן שתעשה/י השבוע?'), opts: STEP_OPTS[a['near.half']] || STEP_OPTS.other});
       /* the same answer opens a different question for a different person: who they are (service, time since discharge,
@@ -1909,7 +1974,7 @@
       // the questions one answer opens: its own branch, '*' for any answer, and "don't know" → why (once per question)
       const kidsOf = (id, v) => { if (v == null) return null; const F0 = FOLLOW[id];
         if (F0 && (F0[v] || F0['*'])) return F0[v] || F0['*'];
-        if (/^why\./.test(id)) return WHY_NEXT[v] || null;
+        if (/^why\./.test(id)) return whyNext(id.slice(4), v);
         if (IDK_SET.includes(v) && !/^(why|dk)\./.test(id)) return ['why.' + id];
         return null; };
       const rawFor = (g, p, a) => /^life_/.test(g) ? lifeQuestions(g, p, a) : questionsForRaw(g, p, a);
@@ -1933,6 +1998,8 @@
             kids.forEach((id, j) => {
               // "don't know" asks why at most twice in a branch, so it never feels like a cross-examination
               if (/^why\./.test(id) && !(id in a) && out.filter(x => /^why\./.test(x.id)).length >= 2) return;
+              // one "don't know" question per area: the same area's question is not asked twice (owner, 2 Dec 2026)
+              if (/^why\./.test(id) && !(id in a)) { const ar = whyArea(id.slice(4)); if (ar && (out.some(x => /^why\./.test(x.id) && x.id !== id && whyArea(x.id.slice(4)) === ar) || Object.keys(a).some(k => /^why\./.test(k) && k !== id && whyArea(k.slice(4)) === ar))) return; }
               const k = find(id); if (!k) return;
               if (!out.some(x => x.id === id)) { out.push(k); changed = true; }
               const want = pri[q.id] + 0.001 * (j + 1);
