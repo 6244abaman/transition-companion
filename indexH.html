@@ -60,8 +60,8 @@ const CONFIG = {
   // Your Render proxy. Change the path if your proxy uses a different route.
   API_URL: "https://momentum-proxy.onrender.com/api",
 
-  // Encrypted backup service (vault-service/). Empty = backup works as an encrypted file only.
-  VAULT_URL: "",
+  // Encrypted backup (vault-service/, running inside the stats service under /vault). Empty = encrypted file only.
+  VAULT_URL: "https://transition-companion.onrender.com/vault",
 
   // Model your proxy forwards to.
   MODEL: "claude-sonnet-4-6",
