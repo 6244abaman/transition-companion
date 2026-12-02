@@ -62,6 +62,7 @@ window.MomentumOnboarding = function (ctx) {
   function profile() { return Prof.get(); }
 
   // ---------- entry ----------
+  var editingOne = false;   // true while one answer is being changed from "My details"
   function render() {
     pickCopy();
     container = h('div', { class: 'ob-root', dir: isHe() ? 'rtl' : 'ltr', lang: isHe() ? 'he' : 'en' });
@@ -599,10 +600,12 @@ window.MomentumOnboarding = function (ctx) {
   function back() {
     var p = profile(), vis = Logic.visibleQuestions(p), i = vis.indexOf(curId);
     commitSilent(curId);
+    if (editingOne) { editingOne = false; curId = '__details__'; paint(); return; }
     if (i <= 0) { curId = '__intro__'; paint(); return; }
     curId = vis[i - 1]; paint();
   }
   function advance(id) {
+    if (editingOne) { editingOne = false; refreshHome(); curId = '__details__'; paint(); return; }
     try { Prof.set('onboarding.step', id); } catch (e) {}
     var p = profile(), vis = Logic.visibleQuestions(p), i = vis.indexOf(id);
     if (qById(id).last || i >= vis.length - 1) return finish();
@@ -732,15 +735,23 @@ window.MomentumOnboarding = function (ctx) {
   // ---------- "my details" (status = done) ----------
   function detailsScreen() {
     var p = profile(), vis = Logic.visibleQuestions(p);
-    var wrap = h('div', { class: 'ob-screen ob-details' }, h('h1', { class: 'ob-title', tabindex: '-1' }, U('details')));
+    editingOne = false;
+    try { document.title = U('details') + ' · ' + U('appName'); } catch (e) {}
+    // a clear way back to Home from "My details" (the top bar and the bottom navigation are hidden here)
+    var bar = h('div', { class: 'ob-bar ob-details-bar' },
+      h('button', { type: 'button', class: 'ob-nav ob-back ob-iconbtn', 'aria-label': isHe() ? 'חזרה לבית' : 'Back to Home', onclick: function () { goHome(); refreshHome(); } }, lc('chevron-right', 'ob-ic-dir')),
+      h('span', { class: 'ob-details-bar-t' }, isHe() ? 'חזרה לבית' : 'Back to Home'),
+      h('div', { class: 'ob-bar-end' }, langSwitch()));
+    var wrap = h('div', { class: 'ob-screen ob-details' }, bar, h('h1', { class: 'ob-title', tabindex: '-1' }, U('details')));
     vis.forEach(function (id) {
       var q = qById(id);
       wrap.append(h('div', { class: 'ob-detail-card' },
-        h('div', { class: 'ob-detail-h' }, h('b', {}, q.short), btn(U('change'), function () { curId = id; paint(); }, 'plus-btn ob-edit')),
+        h('div', { class: 'ob-detail-h' }, h('b', {}, q.short), btn(U('change'), function () { editingOne = true; curId = id; paint(); }, 'plus-btn ob-edit')),
         h('p', { class: 'ob-detail-v' }, detailValue(id, p) || U('notYet'))));
     });
     wrap.append(h('div', { class: 'ob-details-foot' },
-      btn(U('restart'), function () { if (confirm(U('restartConfirm'))) { curId = 'q1'; paint(); } }, 'plus-btn'),
+      btn((isHe() ? 'סיום – חזרה לבית' : 'Done – back to Home'), function () { goHome(); refreshHome(); }, 'plus-btn primary ob-details-home'),
+      btn(U('restart'), function () { if (confirm(U('restartConfirm'))) { editingOne = false; curId = 'q1'; paint(); } }, 'plus-btn'),
       btn(U('wipe'), function () { if (confirm(U('wipeConfirm'))) { Prof.clearAll(); try { location.reload(); } catch (e) {} } }, 'plus-btn ob-danger')));
     return wrap;
   }

@@ -417,3 +417,7 @@ html[data-theme="dark"] .ob-points li:first-child .ob-point-ic { color: var(--ob
 .ob-root .ob-screen:not(.ob-intro) { padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px)) !important; }
 .ob-root .ob-actual { margin-top: 10px; }
 .ob-name-note { display: block; min-height: 1.2em; margin-top: 4px; color: var(--text-3, #5b6670); font-size: 13px; }
+/* "My details": a visible way back to Home */
+.ob-details-bar { align-items: center; }
+.ob-details-bar-t { flex: 1; font-weight: 700; font-size: 15px; color: var(--text-2, #3a4652); padding-inline-start: 4px; }
+.ob-details-foot .ob-details-home { width: 100%; justify-content: center; }

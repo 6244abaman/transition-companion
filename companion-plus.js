@@ -312,7 +312,9 @@
     // the tab that owns this page stays highlighted (brief P2-11: "My path" no longer lights up Home)
     setNav(id === 'help' ? 'help' : (id === 'path' || id === 'moneysplit') ? 'journey' : 'home');
     // the phone's Back button walks back through screens instead of leaving the app (brief P1-10)
-    if (!navFromPop && push && !sameRefresh && id !== 'onboarding') { try { history.pushState({mp: 1, id}, '', urlForPage(id)); } catch (_) {} }
+    // editing "My details" after sign-up is a normal screen: the phone's Back returns Home from it
+    const onbDone = (() => { try { return window.TCProfile && window.TCProfile.get().onboarding.status === 'done'; } catch (_) { return false; } })();
+    if (!navFromPop && push && !sameRefresh && (id !== 'onboarding' || onbDone)) { try { history.pushState({mp: 1, id}, '', urlForPage(id)); } catch (_) {} }
   }
   let navFromPop = false;
   function urlForPage(id) { const u = new URL(location.href); if (id) u.searchParams.set('page', id); else u.searchParams.delete('page'); u.hash = ''; return u.pathname + u.search; }
