@@ -954,6 +954,42 @@
   /* "For you now" — right on Home, from the moment the sign-up questions are answered (even partly): the most
      relevant benefits that fit THIS person (with why), the scholarships that fit and close soon, and one tap to the
      full lists. Same engine as every other screen (TCBenefits); nothing here is invented. */
+  /* Home rows that follow the person (owner, Dec 2026): the Home design stays as it is — greeting, mood, buttons,
+     the same row cards — but WHICH rows show, and in what order, comes from the person: the next steps the sign-up
+     tree built, what fits them, a scholarship closing soon, and the tools of their goals (CV and interview for work…). */
+  function personalRows() {
+    const rows = [], seen = new Set();
+    const names = (window.MomentumIllu && window.MomentumIllu.names) || [];
+    const ILL = n => names.includes(n) ? n : ({bag: 'piggy', home: 'house', person: 'users', bookmark: 'shield', send: 'letter', star: 'award', help: 'lifebuoy', info: 'book', bulb: 'footsteps', listcheck: 'checklist', check: 'checklist', gift: 'banknote', file: 'pen', linkic: 'link'}[n] || 'checklist');
+    const add = (key, ill, title, sub, fn, cls) => { if (!key || seen.has(key) || rows.length >= 7) return; seen.add(key); rows.push(slimRow(ILL(ill), title, sub, fn, cls)); };
+    let G = []; try { G = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
+    // 1. the next steps from the person's own answers (most important first)
+    let plan = []; try { plan = typeof window.MomentumPlanCards === 'function' ? window.MomentumPlanCards() : []; } catch (_) {}
+    plan.filter(c => c && c.title && c.page !== 'matches').slice(0, 3).forEach(c =>
+      add(String(c.page || c.href || c.title).split(':')[0] === c.page ? c.page : (c.page || c.href || c.title), c.ill, c.title, c.desc, () => { if (c.action) c.action(); else if (c.href) location.href = c.href; else showPage(c.page); }));
+    // 2. what fits them, and a fitting scholarship that closes soon
+    try { const B = window.TCBenefits; if (B && B.match && PAGES.matches) { const m = B.match(), n = m.fits.length;
+      if (n) add('matches', 'piggy', tr('What fits you · ' + n, 'מה שמתאים לך · ' + n), m.fits.slice(0, 2).map(x => he() ? x.item.title.he : x.item.title.en).join(' · '), () => showPage('matches')); } } catch (_) {}
+    try { const fit = window.MomentumSchFit ? window.MomentumSchFit(30) : [], soon = fit.filter(x => x.soon).sort((a, b) => a.days - b.days)[0];
+      if (soon && PAGES.scholarships) add('scholarships', 'cap', soon.name + tr(soon.days === 0 ? ' closes today' : soon.days === 1 ? ' closes tomorrow' : ' closes in ' + soon.days + ' days', soon.days === 0 ? ' נסגרת היום' : soon.days === 1 ? ' נסגרת מחר' : ' נסגרת בעוד ' + soon.days + ' ימים'), tr(fit.length + ' scholarships fit you', fit.length + ' מלגות מתאימות לך'), () => showPage('scholarships'));
+      else if (fit.length && PAGES.scholarships && (G.includes('study') || G.includes('bagrut_psy'))) add('scholarships', 'cap', tr('Scholarships that fit you · ' + fit.length, 'מלגות שמתאימות לך · ' + fit.length), tr('Matched to your details', 'לפי הפרטים שלך'), () => showPage('scholarships')); } catch (_) {}
+    // 3. the tools of their goals
+    const T = {cv: ['pen', tr('Build my CV', 'לבנות קורות חיים'), tr('Guided, with a clean PDF', 'מודרך, עם PDF נקי')],
+      interviewsim: ['talk', tr('Interview simulator', 'סימולטור ראיון עבודה'), tr('Practice out loud, get feedback right away', 'מתרגלים בקול, מקבלים משוב מיד')],
+      fieldquiz: ['compass', tr('Which field fits me', 'איזה תחום מתאים לי'), tr('A few short questions', 'כמה שאלות קצרות')],
+      studypaths: ['signpost', tr('Compare study paths', 'השוואת מסלולי לימוד'), tr('Degree, practical engineering, course', 'תואר, הנדסאי, קורס')],
+      psychometric: ['pencil', tr('Psychometric planner', 'מתכנן פסיכומטרי'), tr('Countdown and a weekly plan', 'ספירה לאחור ותוכנית שבועית')],
+      grantplan: ['banknote', tr('Plan the grant', 'לתכנן את המענק'), tr('See how it splits', 'לראות איך הוא מתחלק')],
+      budgetplan: ['calc', tr('Monthly budget', 'תקציב חודשי'), tr('Does the month balance?', 'האם החודש מתאזן?')],
+      deposit: ['piggy', tr('Deposit planner', 'מתכנן הפיקדון'), tr('What to prepare for each use', 'מה להכין לכל מטרה')],
+      apartment: ['house', tr('First apartment', 'דירה ראשונה'), tr('Contract, guarantees, moving in', 'חוזה, ערבויות, כניסה')]};
+    const GT = {job: ['cv', 'interviewsim'], fast_money: ['cv'], study: ['fieldquiz', 'studypaths'], bagrut_psy: ['psychometric'], money_order: ['budgetplan'], big_trip: ['grantplan'],
+      own_place: ['apartment'], marriage: ['deposit'], business: ['deposit'], driving: ['deposit'], unsure: ['fieldquiz']};
+    G.forEach(g => (GT[g] || []).forEach(id => { const t = T[id]; if (t && PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); }));
+    // nothing known yet: the classic rows
+    if (!rows.length) ['cv', 'interviewsim'].forEach(id => { const t = T[id]; if (PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); });
+    return rows;
+  }
   // "Your next steps" (Dec 2026): the top steps of the plan the sign-up tree built from the person's own answers
   function nextStepsCard() {
     if (P.hidden.includes('home:nextsteps') || typeof window.MomentumPlanCards !== 'function') return null;
@@ -984,7 +1020,7 @@
     let sch = []; try { sch = window.MomentumSchFit ? window.MomentumSchFit(30) : []; } catch (_) {}
     const soon = sch.filter(x => x.soon).sort((a, b) => a.days - b.days).slice(0, 2);
     if (!top.length && !soon.length) return null;
-    const why = x => { const n = window.MomentumNoteText ? window.MomentumNoteText(x.notes) : []; return n.length ? tr('By: ', 'לפי: ') + n.join(' · ') : L(x.reason || x.item.reason) || ''; };
+    const why = x => { const r = L(x.reason || x.item.reason); if (r) return r; const n = window.MomentumNoteText ? window.MomentumNoteText(x.notes) : []; return n.length ? n[0] + '.' : ''; };
     const open = e => { if (e.tool && PAGES[e.tool]) showPage(e.tool); else showPage('matches'); };
     return h('section', {class: 'plus-card bn-personal home-foryou', 'aria-labelledby': 'homeForYouH'},
       h('h2', {class: 'bn-personal-h', id: 'homeForYouH'}, tr('For you now', 'בשבילך עכשיו')),
@@ -1127,8 +1163,6 @@
         PAGES.onboarding ? h('button', {type: 'button', class: 'plus-link plus-edit-details', onclick: () => showPage('onboarding')}, tr('Edit my details', 'עריכת הפרטים')) : null),
       // the time-sensitive tip comes first (brief P2-15), then the rest of the day
       personalTip(),
-      forYouCard(),
-      nextStepsCard(),
       planReadyCard(),
       goalNudge(),
       nextDeadlineChip(),
@@ -1159,6 +1193,7 @@
       myTasksRow(),
       est ? est : null,
       /* the after-discharge list lives in the dashboard tile above — no second row */
+      ...personalRows(),
       strengthsRow(),
       /* CV and interview practice live in Tools and in "For you now" — not twice on Home (testers, Dec 2026) */
       // encrypted backup: offer it once there is something worth keeping
@@ -2708,7 +2743,7 @@
     // five steps at most (testers, Dec 2026): what is personal, today, the Companion, Tools, Settings
     function fiveSteps() {
       return build([
-        {hi: '.home-foryou', he: gword('"בשבילך עכשיו": ההטבות, המלגות והקורסים שמתאימים לך, לפי מה שסיפרת. מתעדכן כשאתה מעדכן פרטים.', '"בשבילך עכשיו": ההטבות, המלגות והקורסים שמתאימים לך, לפי מה שסיפרת. מתעדכן כשאת מעדכנת פרטים.', '"בשבילך עכשיו": ההטבות, המלגות והקורסים שמתאימים לך, לפי מה שסיפרת. מתעדכן כשמעדכנים פרטים.'), en: '"For you now": the benefits, scholarships and courses that fit you, from what you told us. It updates when your details change.'},
+        {hi: '.plus-slim-list', he: 'השורות כאן מתחלפות לפי מה שסיפרת: הצעדים הבאים שלך, מה שמתאים לך, מלגות שנסגרות בקרוב והכלים של המטרות שלך.', en: 'These rows follow what you told us: your next steps, what fits you, scholarships closing soon and the tools for your goals.'},
         {hi: '.plus-today-row', he: 'צעד קטן אחד להיום. 10 דקות זה מספיק, וגם לדלג זה בסדר.', en: 'One small step for today. Ten minutes is plenty, and skipping is fine too.'},
         {hi: '.plus-chat-entry', he: 'כאן מדברים עם המלווה. לפני השיחה הראשונה נבקש את האישור שלך לשימוש ב-AI.', en: 'Talk with the Companion here. Before the first conversation we ask for your OK to use AI.'},
         {hi: '[data-nav="tools"]', he: 'כל הכלים במקום אחד: כסף ומועדים, סידורים, עבודה ולימודים.', en: 'All the tools in one place: money and dates, arrangements, work and studies.'},

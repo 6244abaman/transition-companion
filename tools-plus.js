@@ -607,12 +607,13 @@
 
     // round-3: one engine for every catalog (benefits-registry.js → TCBenefits.evaluate)
     const EV = rec => { try { return window.TCBenefits && window.TCBenefits.evaluate ? window.TCBenefits.evaluate(rec) : null; } catch (_) { return null; } };
-    const NOTE_LABEL = {serviceType: tr('your service type', 'סוג השירות שלך'), certificate: tr('your discharge certificate', 'תעודת השחרור שלך'),
-      groups: tr('a group you marked', 'הקבוצה שסימנת'), periphery: tr('national-priority locality', 'יישוב בעדיפות לאומית'),
-      reservist: tr('active reservist', 'מילואים פעיל'), window: tr('within the time window', 'בתוך חלון הזמן'),
-      window_extended: tr('extended 10-year window', 'חלון מורחב של 10 שנים'), living: tr('your housing situation', 'סוג המגורים שלך'),
-      region: tr('your region', 'האזור שלך'), locality: tr('your locality', 'היישוב שלך'), maybe: tr('by your details', 'לפי הפרטים שלך'),
-      anyOf: tr('one of the conditions is met', 'אחד התנאים מתקיים'), after_discharge: tr('relevant after discharge', 'רלוונטי אחרי השחרור')};
+    // why something fits, in plain words (owner, Dec 2026: "לפי: חלון מורחב" was not understandable)
+    const NOTE_LABEL = {serviceType: tr('Your type of service qualifies for it', 'סוג השירות שלך מזכה בזה'), certificate: tr('Your discharge certificate qualifies for it', 'תעודת השחרור שלך מזכה בזה'),
+      groups: tr('It is meant for a situation you marked (like lone soldier or new immigrant)', 'זה מיועד למצב שסימנת (כמו בודד/ה או עולה)'), periphery: tr('Your town is in a national-priority area', 'היישוב שלך באזור עדיפות לאומית'),
+      reservist: tr('You serve in the reserves', 'את/ה משרת/ת במילואים'), window: tr('You are still within the time it can be used', 'עוד לא עבר הזמן שבו אפשר לממש את זה'),
+      window_extended: tr('It can be used up to 10 years after discharge', 'אפשר לממש את זה עד 10 שנים אחרי השחרור'), living: tr('It fits where you live now', 'זה מתאים למצב המגורים שלך'),
+      region: tr('It fits the area you live in', 'זה מתאים לאזור שבו את/ה גר/ה'), locality: tr('It fits your town', 'זה מתאים ליישוב שלך'), maybe: tr('From what you told us, it may fit', 'לפי מה שסיפרת, ייתכן שזה מתאים'),
+      anyOf: tr('One of its conditions fits you', 'אחד התנאים מתקיים אצלך'), after_discharge: tr('It is relevant after discharge', 'זה רלוונטי אחרי השחרור')};
     const noteText = notes => (notes || []).map(n => NOTE_LABEL[n]).filter(Boolean);
     // "worth checking" because of a detail the app does not have (catalog v5 §ב.5, check_<reason>)
     const CHECK_LABEL = {unit: tr('unit', 'יחידה'), firstgen: tr('first generation', 'דור ראשון'), bereaved: tr('bereaved family', 'משפחה שכולה'),
@@ -1577,7 +1578,7 @@
           goalRelevant ? h('span', { class: 'bn-badge bn-badge-goal' }, tr('For your goal', 'למטרה שלך')) : null,
           h('span', { class: 'bn-badge bn-badge-' + kind }, kind === 'fit' ? (maybe ? tr('May fit you · check', 'ייתכן שמתאים לך · לבדוק') : tr('Fits you', 'מתאים לך')) : kind === 'no' ? tr('Not eligible', 'לא זכאי') : tr('Worth checking', 'כדאי לבדוק'))),
         catName(entry.cat) ? h('p', { class: 'bn-cat' }, catName(entry.cat)) : null,
-        labels && labels.length ? h('p', { class: 'bn-you' }, tr('By: ', 'לפי: ') + labels.join(' · ')) : null,
+        labels && labels.length ? h('p', { class: 'bn-you' }, labels.join('. ') + '.') : null,
         checkLine ? h('p', { class: 'plus-muted bn-checkwhy' }, checkLine) : null,
         reason ? h('p', { class: 'bn-why' }, bnL(reason)) : null,
         h('p', { class: 'bn-desc' }, bnL(entry.desc)),
@@ -2415,7 +2416,7 @@
         const rows = fits.slice(0, 4).map(x => {
           const why = noteText(x.notes);
           return h('button', {type: 'button', class: 'gd-match', onclick: () => { if (x.item.tool && PAGES[x.item.tool]) showPage(x.item.tool); else showPage('matches'); }},
-            h('b', {}, L(x.item.title)), h('small', {}, why.length ? tr('By: ', 'לפי: ') + why.join(' · ') : L(x.reason || x.item.reason) || L(x.item.desc).slice(0, 90)));
+            h('b', {}, L(x.item.title)), h('small', {}, L(x.reason || x.item.reason) || (why.length ? why[0] + '.' : L(x.item.desc).slice(0, 90))));
         });
         // scholarships for study goals; free, confidential lines for "rest" when the person said it's heavy
         const extra = [];
