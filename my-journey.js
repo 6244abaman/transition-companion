@@ -1,4 +1,4 @@
-/* My plan — bilingual local-first dashboard. No API calls. */
+/* My Journey — bilingual local-first dashboard. No API calls. */
 (function () {
   "use strict";
   const Store = window.MomentumJourney;
@@ -14,7 +14,7 @@
   let lang = initialLang === "en" ? "en" : "he", activeTab = "overview", editType = "", editItem = null, pendingFile = null;
   const TEXT = {
     en: {
-      back: "← Back to Companion", assess: "Skill assessment", language: "עברית", title: "My plan",
+      back: "← Back to Companion", assess: "Skill assessment", language: "עברית", title: "My Journey",
       subtitle: "Thank you for your service. Keep your goals, strengths and next steps together, and choose what happens to your information.",
       local: "Your information stays in this browser on this device. It is not encrypted here or automatically synced to another phone. You control export, deletion and AI sharing.",
       overview: "Overview", skills: "Skills", goals: "Goals", cvs: "CVs",
@@ -52,7 +52,7 @@
       importButton: "Import selected file", legacyHeading: "Suggestions from earlier Companion conversations",
       legacyHelp: "Earlier conversation directions are suggestions, not confirmed goals. Review before choosing to bring them into your Journey.",
       deleteHeading: "Erase local information",
-      deleteHelp: "You can delete only My plan, or also delete your saved skills assessment and Companion conversations. Export first if you need a copy.",
+      deleteHelp: "You can delete only My Journey, or also delete your saved skills assessment and Companion conversations. Export first if you need a copy.",
       deleteAllText: "Also erase saved skills and both Companion conversation histories",
       deleteButton: "Delete local data",
       legal: "Privacy Policy · Terms · Accessibility",
@@ -104,7 +104,7 @@
       noAttachment: "The file could not be read."
     },
     he: {
-      back: "חזרה למומנטום", assess: "הערכת מיומנויות", language: "English", title: "התוכנית שלי",
+      back: "חזרה למומנטום", assess: "הערכת מיומנויות", language: "English", title: "המסע שלי",
       subtitle: "תודה על השירות שלך. כאן אפשר לשמור מטרות, חוזקות וצעדים להמשך, ואתם מחליטים מה יקרה למידע.",
       local: "המידע נשמר בדפדפן במכשיר הזה בלבד. הוא אינו מוצפן כאן ואינו מסתנכרן אוטומטית לטלפון אחר. השליטה שלך בייצוא, במחיקה ובשיתוף עם AI.",
       overview: "תמונת מצב", skills: "מיומנויות", goals: "מטרות", cvs: "קורות חיים",
@@ -126,7 +126,7 @@
       addAction: "הוספת פעולה", privacyTitle: "פרטיות, שיתוף וגיבוי",
       privacyIntro: "הפרופיל נשמר בדפדפן, ללא הצפנה. אנשים אחרים המשתמשים באותו פרופיל דפדפן עלולים לראות אותו. שליחת הודעות לשירות ה-AI היא פעולה נפרדת.",
       shareHeading: "אישור הקשר מהפרופיל בשיחות AI",
-      shareWithAIText: 'אישור לשלוח פרטים נבחרים מהתוכנית שלי לשירות AI כשאבקש עזרה (כבוי כברירת מחדל). אפשר לבטל בכל עת.',
+      shareWithAIText: 'אישור לשלוח פרטים נבחרים מהמסע שלי לשירות AI כשאבקש עזרה (כבוי כברירת מחדל). אפשר לבטל בכל עת.',
       shareSkillsText: "מיומנויות ודוגמאות שאישרתי", shareGoalsText: "שמות המטרות ומצבן",
       shareEducationText: "שמות תוכניות לימודים ומצבן", shareActionsText: "שמות פעולות פתוחות ותאריכים",
       shareCVsText: "תקצירים וסעיפים מתוך קורות חיים (מידע אישי יותר; כבוי כברירת מחדל)",
@@ -140,7 +140,7 @@
       legacyHeading: "הצעות משיחות קודמות עם העוזר",
       legacyHelp: "כיוונים שעלו בשיחות קודמות הם הצעות, לא מטרות מאושרות. לבדוק כל הצעה לפני הוספתה.",
       deleteHeading: "מחיקת מידע מקומי",
-      deleteHelp: "אפשר למחוק רק את 'התוכנית שלי', או גם את ההערכה והשיחות השמורות בדפדפן. מומלץ לייצא תחילה.",
+      deleteHelp: "אפשר למחוק רק את 'המסע שלי', או גם את ההערכה והשיחות השמורות בדפדפן. מומלץ לייצא תחילה.",
       deleteAllText: "למחוק גם את הערכת המיומנויות ואת היסטוריות השיחה בשתי השפות",
       deleteButton: "מחיקת המידע המקומי",
       legal: "מדיניות פרטיות · תנאי שימוש · נגישות",
@@ -682,7 +682,7 @@
     });
   }
   function wire(){
-    if(!Store){$("storageNotice").textContent="My plan could not load. Please refresh.";return;}
+    if(!Store){$("storageNotice").textContent="My Journey could not load. Please refresh.";return;}
     $("language").onclick=()=>{lang=lang==="he"?"en":"he";updateLanguage();render();
       try{const u=new URL(location.href);u.searchParams.set("lang",lang);history.replaceState(null,"",u)}catch(_){}};
     document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>view(b.dataset.tab));

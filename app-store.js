@@ -391,7 +391,21 @@
   function expireBackup() {
     try { var b = JSON.parse(rget(BACKUP_KEY) || 'null'); if (b && b.at && (Date.now() - Date.parse(b.at)) > BACKUP_DAYS * 864e5) rdel(BACKUP_KEY); } catch (e) {}
   }
-  var lastMigration = absorb(); expireBackup();
+  // undo (owner, 3 Dec 2026: the new structure was rolled back): the app reads its older keys again, so whatever
+  // was saved in the one store is written back to them exactly once, and the one store is removed. Nothing is lost.
+  function unmigrate() {
+    if (rget(KEY) == null) return {restored: []};
+    var D = readDoc(), out = [];
+    Object.keys(VIEWS).forEach(function (k) {
+      if (k === 'tc-profile' || k === 'momentum-soldier-journey') return;
+      var v = null; try { v = VIEWS[k].read(D); } catch (e) { v = null; }
+      if (v != null && rset(k, JSON.stringify(v))) out.push(k);
+    });
+    rdel(KEY); lastRaw = null; cacheDoc = null;
+    return {restored: out};
+  }
+  var lastMigration = root.__TC_STORE_UNDO ? unmigrate() : absorb();
+  if (!root.__TC_STORE_UNDO) expireBackup();
 
   /* ---------- the small API ---------- */
   function get(path) { var D = readDoc(); return clone(path ? getPath(D, String(path).split('.')) : D); }
@@ -426,7 +440,7 @@
   }
   function exportAll() { var D = clone(readDoc()); return D; }
   var api = {KEY: KEY, BACKUP_KEY: BACKUP_KEY, LEGACY: LEGACY.slice(), ls: ls, replaceAll: replaceAll, exportAll: exportAll, get: get, set: set, update: update, subscribe: subscribe,
-    commit: function () { return true; }, setDone: setDoneAPI, isDone: isDone, select: select, absorb: absorb, migration: function () { return lastMigration; },
+    commit: function () { return true; }, unmigrate: unmigrate, setDone: setDoneAPI, isDone: isDone, select: select, absorb: absorb, migration: function () { return lastMigration; },
     views: function () { return Object.keys(VIEWS); },
     _reset: function () { mem = {}; lastRaw = null; cacheDoc = null; snapshots = {}; subs = []; lastMigration = absorb(); }};
   root.TCStore = api;
