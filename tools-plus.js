@@ -1323,6 +1323,15 @@
           after: [h('div', {class: 'plus-row'}, ctx.askButton ? ctx.askButton('study', tr('Which scholarships might fit me?', 'אילו מלגות אולי מתאימות לי?')) : null)]
         }));
       };
+      // your answer first (owner, 3 Dec 2026): how many fit you, how many close within a month, and your own list
+      try {
+        const F = window.MomentumSchFit ? window.MomentumSchFit(30) : [], soon = F.filter(x => x.soon).sort((x, y) => x.days - y.days), mine = Array.isArray(P.schSaved) ? P.schSaved.length : 0;
+        if (F.length) put(wrap, txHero({icon: 'cap', label: tr('Scholarships for you', 'מלגות בשבילך'), tone: soon.length ? 'warn' : '',
+          big: String(F.length), unit: tr('fit your details', 'מתאימות לפרטים שלך'),
+          sub: soon.length ? tr('Closing first: ' + soon[0].name + (soon[0].days === 0 ? ', today' : ', in ' + soon[0].days + ' days') + '.', 'הראשונה שנסגרת: ' + soon[0].name + (soon[0].days === 0 ? ', היום' : ', בעוד ' + soon[0].days + ' ימים') + '.') : tr('None of them closes within a month.', 'אף אחת מהן לא נסגרת בחודש הקרוב.'),
+          stats: [[tr('Close within a month', 'נסגרות בחודש'), String(soon.length)], [tr('On my list', 'ברשימה שלי'), String(mine)]],
+          actions: soon.length && webUrl(soon[0].url) ? [h('a', {class: 'plus-btn', href: webUrl(soon[0].url), target: '_blank', rel: 'noopener'}, tr('To the application', 'להגשה') + ' ↗')] : null}));
+      } catch (_) {}
       put(wrap, section(tr('Scholarships for discharged soldiers', 'מלגות לחיילים משוחררים'),
         note(tr('Dates and amounts change every year. A scholarship marked "To check" has no official page we could find yet, so ask the college or a youth centre about it.', 'המועדים והסכומים משתנים כל שנה. מלגה בלי עמוד רשמי עוד לא נמצאה במקור רשמי, ולכן כדאי לברר עליה במוסד הלימודים או במרכז הצעירים.'))), body);
       paint();
@@ -4221,6 +4230,34 @@
         h('div', {class: 'psy2-top-h'}, illu('calendar', 46), h('div', {}, h('h2', {}, tr('Psychometric planner', 'מתכנן פסיכומטרי')), h('p', {}, tr('Your test date, and a calm plan back from it.', 'תאריך המבחן שלך, ותוכנית רגועה שנבנית ממנו אחורה.')))),
         h('label', {class: 'psy2-date-wrap'}, h('span', {}, tr('Test date', 'תאריך המבחן')), input),
         ext(tr('Test dates and registration (NITE)', 'מועדים והרשמה (מאל"ו)'), 'https://www.nite.org.il/')), out);
+      // my practice tests (owner, 3 Dec 2026: "upgrade the tools themselves"): each simulation's score, kept on this phone,
+      // on a small chart with the change since the first one — the scale is the test's own, 200 to 800
+      const simsBox = h('div');
+      const paintSims = () => {
+        P.psySims = Array.isArray(P.psySims) ? P.psySims.filter(x => x && x.s >= 200 && x.s <= 800).slice(-20) : [];
+        const S0 = P.psySims, inp = h('input', {type: 'number', class: 'tx-input psy-sim-in', min: '200', max: '800', step: '1', inputmode: 'numeric', placeholder: '560', 'aria-label': tr('Score in a practice test (200 to 800)', 'ציון בסימולציה (200 עד 800)')});
+        const add = () => { const v = Math.round(Number(inp.value)); if (!(v >= 200 && v <= 800)) { toast(tr('A score is between 200 and 800.', 'ציון הוא בין 200 ל-800.')); inp.focus(); return; } P.psySims.push({d: localYMD(new Date()), s: v}); store(); paintSims(); };
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+        let chart = null;
+        if (S0.length >= 2) {
+          const W = 320, H = 120, pad = 14, lo = Math.max(200, Math.min(...S0.map(x => x.s)) - 30), hi = Math.min(800, Math.max(...S0.map(x => x.s)) + 30);
+          const X = i => pad + i * (W - 2 * pad) / (S0.length - 1), Y = v => H - pad - (v - lo) / Math.max(1, hi - lo) * (H - 2 * pad);
+          const pts = S0.map((x, i) => X(i).toFixed(1) + ',' + Y(x.s).toFixed(1)).join(' ');
+          chart = h('div', {class: 'psy-sim-chart', role: 'img', 'aria-label': tr('Practice scores: ', 'ציוני הסימולציות: ') + S0.map(x => x.s).join(', ')});
+          chart.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+            S0.map((x, i) => '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x.s).toFixed(1) + '" r="4.5" vector-effect="non-scaling-stroke"/>').join('') + '</svg>';
+        }
+        const first = S0[0], last = S0[S0.length - 1], diff = S0.length >= 2 ? last.s - first.s : 0;
+        simsBox.replaceChildren(txCard(tr('My practice tests', 'הסימולציות שלי'), 'listcheck',
+          S0.length ? h('div', {class: 'psy-sim-top'}, h('p', {class: 'psy-sim-last'}, h('b', {}, String(last.s)), h('span', {}, tr('last score', 'הציון האחרון'))),
+            S0.length >= 2 ? h('p', {class: 'psy-sim-diff' + (diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : '')}, (diff > 0 ? '+' : '') + diff + tr(' since the first', ' מאז הראשונה')) : null) : h('p', {class: 'tx-lead'}, tr('After each full practice test, write the score here and see how you move.', 'אחרי כל סימולציה מלאה כותבים כאן את הציון, ורואים איך מתקדמים.')),
+          chart,
+          h('div', {class: 'psy-sim-add'}, inp, btn(tr('Add the score', 'להוסיף ציון'), add, 'plus-btn primary')),
+          S0.length ? h('details', {class: 'psy-sim-all'}, h('summary', {}, tr('All scores (' + S0.length + ')', 'כל הציונים (' + S0.length + ')')),
+            h('ul', {}, S0.map((x, i) => h('li', {}, h('span', {}, fmtD(new Date(x.d + 'T12:00:00'))), h('b', {}, String(x.s)), h('button', {type: 'button', class: 'psy-sim-del', 'aria-label': tr('Delete the score ', 'למחוק את הציון ') + x.s, onclick: () => { P.psySims.splice(i, 1); store(); paintSims(); }}, '×'))))) : null));
+      };
+      paintSims();
+      put(wrap, simsBox);
       paint();
       return wrap;
     }
