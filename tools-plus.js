@@ -4609,6 +4609,13 @@
       try { const fs = ((window.TCProfile && window.TCProfile.get().goals.fields) || []).filter(f => f !== 'unsure'), FL = (window.TCBenefits && window.TCBenefits.tagLabels && window.TCBenefits.tagLabels.fields) || {};
         if (fs.length && FL[fs[0]]) { const nm = tr(FL[fs[0]][1], FL[fs[0]][0]); live.professions = {text: nm, sub: tr('professions in your field first', 'קודם מקצועות בתחום שלך')}; } } catch (_) {}
       try { const R = P.rentCheck || {}, inc = Number(R.inc) || 0, rent = Number(R.rent) || 0; if (inc && rent) live.apartment = {n: Math.abs(inc - rent), pre: inc - rent >= 0 ? '' : '−', money: true, tone: inc - rent >= 0 ? '' : 'warn', unit: '', sub: tr('left after rent each month', 'נשאר אחרי שכירות בכל חודש')}; } catch (_) {}
+      // what the upgraded tools now keep (3 Dec 2026): applications, saved professions, practice scores, handled dates
+      try { const A = Array.isArray(P.apps) ? P.apps : []; if (A.length) { const iv = A.filter(x => x.st === 'interview').length, of0 = A.filter(x => x.st === 'offer').length;
+        live.employers = {n: A.length, unit: tr('applications', 'מועמדויות'), tone: iv || of0 ? 'ok' : '', sub: of0 ? tr(of0 + ' with an offer', of0 + ' עם הצעה') : iv ? tr(iv + ' at the interview stage', iv + ' בשלב הראיון') : tr('in my applications', 'במעקב המועמדויות')}; } } catch (_) {}
+      try { const S0 = Array.isArray(P.profSaved) ? P.profSaved : []; if (S0.length >= 2) live.professions = {n: S0.length, unit: tr('saved', 'שמורים'), sub: tr('ready to compare side by side', 'מוכנים להשוואה זה לצד זה')}; } catch (_) {}
+      try { const PS = Array.isArray(P.psySims) ? P.psySims : []; if (PS.length && !live.psychometric) { const l = PS[PS.length - 1].s, d0 = PS.length > 1 ? l - PS[0].s : 0;
+        live.psychometric = {n: l, unit: tr('last practice score', 'בסימולציה האחרונה'), sub: d0 ? tr((d0 > 0 ? '+' : '') + d0 + ' since the first', (d0 > 0 ? '+' : '') + d0 + ' מאז הראשונה') : tr('your practice tests', 'הסימולציות שלך')}; } } catch (_) {}
+      try { const C0 = P.slipCheck || {}; if (!live.payslip && (C0.pts !== '' && C0.pts != null)) live.payslip = {text: tr('Checked', 'נבדק'), sub: tr('your payslip check', 'בדיקת התלוש שלך')}; } catch (_) {}
       try { const M = window.MomentumProfile; if (M && M.completion) { const c = M.completion(); if (c.done) live.profile = {n: c.done, unit: tr('of ' + c.of + ' parts', 'מתוך ' + c.of + ' חלקים'), sub: tr('your strengths profile', 'פרופיל החוזקות שלך'), bar: c.done / c.of}; } } catch (_) {}
       // ---- the tiles ----
       const fmtN = (v, L0) => (L0.pre || '') + (L0.money ? money(v) : Number(v).toLocaleString(he() ? 'he-IL' : 'en-US'));
