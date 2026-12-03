@@ -1,3 +1,4 @@
+Copyright 2020 The Karantina Project Authors (https://github.com/ronykoch/Karantina), by Rony Koch. Used for the onboarding headings (karantina-bold.woff, karantina-regular.woff), subset to Hebrew, Latin and digits.
 Copyright 2014 The Heebo Project Authors (https://github.com/OdedEzer/heebo)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
