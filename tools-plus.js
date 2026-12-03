@@ -1328,20 +1328,33 @@
 
     /* First apartment */
     // a checklist you can tick during a real viewing / move (saved on device per list)
-    function checkSteps(key, items) {
+    function checkSteps(key, items, onChange) {
       P.aptChecks = P.aptChecks && typeof P.aptChecks === 'object' ? P.aptChecks : {};
       const done = () => P.aptChecks[key] || [];
       const ul = h('ul', {class: 'plus-check-list'});
       const paint = () => ul.replaceChildren(...items.map((t, n) => {
         const cb = h('input', {type: 'checkbox', checked: done().includes(n) || undefined, 'aria-label': t});
-        cb.addEventListener('change', () => { const d = done().filter(x => x !== n); if (cb.checked) d.push(n); P.aptChecks[key] = d; store(); paint(); });
+        cb.addEventListener('change', () => { const d = done().filter(x => x !== n); if (cb.checked) d.push(n); P.aptChecks[key] = d; store(); paint(); if (onChange) try { onChange(); } catch (_) {} });
         return h('li', {class: done().includes(n) ? 'is-done' : ''}, h('label', {}, cb, h('span', {}, t)));
       }), h('li', {class: 'plus-muted'}, tr(done().length + ' of ' + items.length + ' done', done().length + ' מתוך ' + items.length + ' בוצעו')));
       paint();
       return ul;
     }
     function apartment() {
-      const wrap = h('div');
+      const wrap = h('div', {class: 'apt2'});
+      /* the move in three stops (3 Dec 2026): can I pay it, before signing, moving-in day — each with how much is done.
+         Tapping a stop goes to it. */
+      const stopsBox = h('nav', {class: 'apt-stops', 'aria-label': tr('The move, step by step', 'המעבר, שלב אחרי שלב')});
+      const STOPS = [['afford', 'calc', tr('Can I pay it?', 'אפשר לעמוד בזה?')], ['sign', 'file', tr('Before signing', 'לפני שחותמים')], ['movein', 'home', tr('Moving-in day', 'יום הכניסה')]];
+      const stopDone = k => { if (k === 'afford') { const RC0 = P.rentCheck || {}; return [Number(RC0.inc) > 0 && Number(RC0.rent) > 0 ? 1 : 0, 1]; } return [((P.aptChecks || {})[k] || []).length, 4]; };
+      const ringSvg = (a, b) => { const R0 = 13, C = 2 * Math.PI * R0, pct = b ? Math.min(1, a / b) : 0;
+        return '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="' + R0 + '" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="3"/><circle cx="16" cy="16" r="' + R0 + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 16 16)" class="apt-arc"/></svg>'; };
+      const paintStops = () => stopsBox.replaceChildren(...STOPS.map(([k, ico, label], i) => { const [a, b] = stopDone(k), full = b && a >= b;
+        const ring = h('span', {class: 'apt-ring'}); ring.innerHTML = ringSvg(a, b); ring.append(h('span', {class: 'apt-ring-ico'}, full ? icon('check') : icon(ico)));
+        return h('button', {type: 'button', class: 'apt-stop' + (full ? ' is-done' : ''), onclick: () => { const el = document.getElementById('apt-' + k); if (el) try { el.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch (_) {} }},
+          ring, h('span', {class: 'apt-stop-t'}, label), h('span', {class: 'apt-stop-n'}, k === 'afford' ? (full ? tr('Checked', 'נבדק') : tr('Not yet', 'עוד לא')) : a + '/' + b)); }));
+      paintStops();
+      wrap.append(stopsBox);
       // 1) housing help that fits THIS person, straight from the registry (fits first, then worth checking)
       try {
         const M = window.TCBenefits ? window.TCBenefits.match() : null;
@@ -1361,16 +1374,19 @@
         const num = label => h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: '₪', 'aria-label': label});
         const inc = num(tr('Monthly net income', 'הכנסה חודשית נטו')), rent = num(tr('Monthly rent', 'שכירות חודשית'));
         const out = h('p', {class: 'plus-soft', 'aria-live': 'polite'});
-        const rentBar = h('div', {class: 'apt-bar', hidden: true, 'aria-hidden': 'true'}, h('i', {}), h('small', {}));
+        const rentBar = h('div', {class: 'apt-split', hidden: true, 'aria-hidden': 'true'}, h('i', {class: 'apt-split-rent'}), h('i', {class: 'apt-split-left'}));
+        const rentKey = h('div', {class: 'apt-key', hidden: true}, h('span', {class: 'is-rent'}), h('span', {class: 'is-left'}));
         const paint = () => {
           const v = Math.round(Number(inc.value) || 0), r = Math.round(Number(rent.value) || 0);
-          if (!v || !r) { try { rentBar.hidden = true; } catch (_) {} }
+          if (!v || !r) { try { rentBar.hidden = true; rentKey.hidden = true; } catch (_) {} }
           if ((inc.value !== '' && v < 0) || (rent.value !== '' && r < 0)) { out.textContent = tr('Amounts cannot be negative.', 'סכום לא יכול להיות שלילי.'); return; }
           if (v > 200000 || r > 200000) { out.textContent = tr('Please type an amount up to 200,000 ₪ a month.', 'אפשר להקליד סכום עד 200,000 ₪ בחודש.'); return; }
           if (!v || !r) { out.textContent = tr('Type your monthly take-home pay and the rent, and see what is left for everything else.', 'כותבים כמה נכנס בחודש נטו וכמה השכירות, ורואים כמה נשאר לכל השאר.'); return; }
           const left = v - r, pct = Math.round(r / v * 100);
           // the rent's share of the income on a bar (owner, 3 Dec 2026: graphs)
-          try { rentBar.hidden = false; rentBar.firstChild.style.width = Math.min(100, pct) + '%'; /* plain arithmetic, no rule of thumb (owner, 2 Dec 2026) */ rentBar.lastChild.textContent = tr('Rent ' + pct + '% · left ' + Math.max(0, 100 - pct) + '%', 'שכירות ' + pct + '%, נשאר ' + Math.max(0, 100 - pct) + '%'); } catch (_) {}
+          // plain arithmetic, no rule of thumb (owner, 2 Dec 2026): the rent's part and what is left, on one bar
+          try { rentBar.hidden = false; rentKey.hidden = false; rentBar.firstChild.style.flexBasis = Math.min(100, pct) + '%'; rentBar.lastChild.style.flexBasis = Math.max(0, 100 - pct) + '%';
+            rentKey.firstChild.textContent = tr('Rent ', 'שכירות ') + money(r) + ' (' + pct + '%)'; rentKey.lastChild.textContent = left >= 0 ? tr('Left ', 'נשאר ') + money(left) : tr('Short by ', 'חסר ') + money(-left); rentKey.lastChild.classList.toggle('is-short', left < 0); } catch (_) {}
           out.textContent = left >= 0
             ? tr('Rent is ' + pct + '% of your income. ' + money(left) + ' a month is left for bills, food and everything else.', 'השכירות היא ' + pct + '% מההכנסה. נשארים ' + money(left) + ' בחודש לחשבונות, אוכל וכל השאר.')
             : tr('The rent is ' + money(-left) + ' more than your monthly income.', 'השכירות גבוהה ב-' + money(-left) + ' מההכנסה החודשית.');
@@ -1385,25 +1401,26 @@
           if (rent.value !== '' && Number(rent.value) >= 0) P.budgetPlan.rent = Number(rent.value);
           try { store(); } catch (_) {}
         };
-        inc.addEventListener('input', () => { keep(); paint(); }); rent.addEventListener('input', () => { keep(); paint(); }); paint();
-        wrap.append(section(tr('What is left after rent?', 'כמה נשאר אחרי השכירות?'),
-          h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly net income', 'הכנסה חודשית נטו')), inc),
-          h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly rent', 'שכירות חודשית')), rent), rentBar, out));
+        inc.addEventListener('input', () => { keep(); paint(); paintStops(); }); rent.addEventListener('input', () => { keep(); paint(); paintStops(); }); paint();
+        const sec = section(tr('What is left after rent?', 'כמה נשאר אחרי השכירות?'),
+          h('div', {class: 'apt-ins'}, h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly net income', 'הכנסה חודשית נטו')), inc),
+            h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly rent', 'שכירות חודשית')), rent)), rentBar, rentKey, out);
+        sec.id = 'apt-afford'; wrap.append(sec);
       })();
       wrap.append(
         note(tr('Paying rent: the personal deposit cannot pay rent — but the discharge grant (free money) can.', 'לתשלום שכירות: אי אפשר לשלם שכירות מהפיקדון האישי — אבל כן אפשר ממענק השחרור (כסף חופשי).')),
-        section(tr('Before you sign', 'לפני שחותמים'), checkSteps('sign', [
+        (sec2 => { sec2.id = 'apt-sign'; return sec2; })(section(tr('Before you sign', 'לפני שחותמים'), checkSteps('sign', [
           tr('Read the whole contract. Check rent, dates, who fixes what, and the exit/notice terms.', 'לקרוא את כל החוזה. לבדוק שכירות, תאריכים, מי מתקן מה, ותנאי יציאה והודעה מוקדמת.'),
           tr('Ask what guarantee is required: guarantors, bank guarantee, promissory note or cash deposit. Know the risk of each.', 'לשאול איזו ערבות נדרשת: ערבים, ערבות בנקאית, שטר חוב או פיקדון כספי. להבין את הסיכון בכל אחת.'),
           tr('The Fair Rent Law limits some demands (for example, the size of guarantees). Check on Kol Zchut.', 'חוק השכירות ההוגנת מגביל חלק מהדרישות (למשל גובה הערבויות). לבדוק ב"כל זכות".'),
           tr('Visit at different hours. Check water pressure, mould, noise, phone signal.', 'לבקר בשעות שונות. לבדוק לחץ מים, עובש, רעש, קליטה.')
-        ]), ext(tr('Renting rights (Kol Zchut)', 'זכויות בשכירות (כל זכות)'), 'https://www.kolzchut.org.il/he/שכירות_דירה')),
-        section(tr('Moving-in day', 'יום הכניסה'), checkSteps('movein', [
+        ], paintStops), ext(tr('Renting rights (Kol Zchut)', 'זכויות בשכירות (כל זכות)'), 'https://www.kolzchut.org.il/he/שכירות_דירה'))),
+        (sec3 => { sec3.id = 'apt-movein'; return sec3; })(section(tr('Moving-in day', 'יום הכניסה'), checkSteps('movein', [
           tr('Photograph every room and existing damage; send the photos to the landlord.', 'לצלם כל חדר וכל נזק קיים, ולשלוח את התמונות לבעל הדירה.'),
           tr('Write down the electricity, water and gas meter readings.', 'לרשום את מוני החשמל, המים והגז.'),
           tr('Transfer arnona, electricity, water and gas to your name.', 'להעביר על שמך ארנונה, חשמל, מים וגז.'),
           tr('Ask the local authority for the arnona exemption if you are within 4 months of discharge.', 'לבקש ברשות המקומית פטור מארנונה, אם עוד לא עברו 4 חודשים מהשחרור.')
-        ]), h('div', {class: 'plus-row'}, btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-link'), btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('budgetplan'), 'plus-link'))),
+        ], paintStops), h('div', {class: 'plus-row'}, btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-link'), btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('budgetplan'), 'plus-link')))),
         verify());
       return wrap;
     }

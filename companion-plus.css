@@ -1796,3 +1796,33 @@ html[data-theme="dark"] .mg-n { color:#0e2420; }
 .mg-foot { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px; }
 .mg-src { font-size:12px;color:var(--dust); }
 @media (prefers-reduced-motion: reduce) { .mg-more { transition:none; } }
+
+/* First apartment, 3 Dec 2026: the move in three stops with progress rings, and the rent on a two-part bar */
+.apt-stops { position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px; }
+.apt-stop { display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 9px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s ease, transform .12s ease; }
+.apt-stop:active { transform:scale(.97); }
+.apt-stop:focus-visible { outline:2px solid var(--focus, var(--plus-accent));outline-offset:2px; }
+.apt-stop.is-done { border-color:color-mix(in srgb, var(--plus-accent) 45%, var(--line)); }
+.apt-ring { position:relative;width:42px;height:42px;color:var(--plus-accent); }
+.apt-ring svg { width:100%;height:100%; }
+.apt-arc { transition:stroke-dasharray .5s cubic-bezier(.2,.7,.2,1); }
+.apt-ring-ico { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-2); }
+.apt-stop.is-done .apt-ring-ico { color:var(--plus-accent); }
+.apt-ring-ico .plus-ico { width:17px;height:17px; }
+.apt-stop-t { font-size:12.5px;font-weight:700;line-height:1.3;text-align:center; }
+.apt-stop-n { font-size:11.5px;font-weight:600;color:var(--dust);font-variant-numeric:tabular-nums; }
+.apt-ins { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.apt-ins .plus-field { display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0; }
+.apt-ins .plus-field span { font-size:13px;font-weight:700;color:var(--ink-2); }
+.apt-ins .plus-field input { width:100%;box-sizing:border-box;min-height:48px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums; }
+.apt-split { display:flex;gap:3px;height:14px;margin:12px 0 6px;border-radius:999px;overflow:hidden; }
+.apt-split i { flex:0 0 0;min-width:0;transition:flex-basis .55s cubic-bezier(.2,.7,.2,1); }
+.apt-split-rent { background:#c9824a; }
+.apt-split-left { background:var(--plus-accent); }
+html[data-theme="dark"] .apt-split-rent { background:#e0a06a; }
+.apt-key { display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700; }
+.apt-key .is-rent { color:#9a5a24; }
+.apt-key .is-left { color:var(--plus-accent); }
+.apt-key .is-left.is-short { color:#b5482f; }
+html[data-theme="dark"] .apt-key .is-rent { color:#e8b07a; }
+@media (prefers-reduced-motion: reduce) { .apt-arc, .apt-split i, .apt-stop { transition:none; } }
