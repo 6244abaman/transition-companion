@@ -132,6 +132,18 @@
         const daysTo = x => Math.round((x - now) / 864e5);
         const soon = items.filter(i => i.date >= now && daysTo(i.date) <= 30);
         if (soon.length) out.append(h('p', {class: 'plus-card gd-urgent dl-soon'}, '' + tr('In the next 30 days: ' + soon.map(i => i.title + ' (' + daysTo(i.date) + 'd)').join(' · '), 'ב-30 הימים הקרובים: ' + soon.map(i => i.title + ' (בעוד ' + daysTo(i.date) + ' ימים)').join(' · '))));
+        // the five years after discharge on one line: where you are today, and every date on it (owner, 3 Dec 2026: graphs)
+        try {
+          const SPAN = 60, mOf = x => (x.getFullYear() - D.getFullYear()) * 12 + (x.getMonth() - D.getMonth()) + (x.getDate() - D.getDate()) / 30;
+          const pos = x => Math.max(0, Math.min(100, mOf(x) / SPAN * 100)), nowPos = pos(now);
+          const dots = items.filter(i => mOf(i.date) >= 0 && mOf(i.date) <= SPAN).map(i => h('i', {class: 'dl-axis-dot' + (i.date < now ? ' is-past' : '') + (i === next ? ' is-next' : ''), style: 'inset-inline-start:' + pos(i.date).toFixed(1) + '%', title: i.title}));
+          const fill = h('i', {class: 'dl-axis-fill'});
+          out.append(h('section', {class: 'dl-axis', 'aria-label': tr('The five years after discharge', 'חמש השנים אחרי השחרור')},
+            h('div', {class: 'dl-axis-head'}, h('b', {}, tr('Five years after discharge', 'חמש השנים אחרי השחרור')), next ? h('small', {}, tr('Next: ', 'הבא: ') + next.title + ', ' + (daysTo(next.date) === 0 ? tr('today', 'היום') : tr('in ' + daysTo(next.date) + ' days', 'בעוד ' + daysTo(next.date) + ' ימים'))) : null),
+            h('div', {class: 'dl-axis-line'}, fill, ...dots, h('span', {class: 'dl-axis-now', style: 'inset-inline-start:' + nowPos.toFixed(1) + '%'}, h('em', {}, tr('Today', 'היום')))),
+            h('div', {class: 'dl-axis-ticks', 'aria-hidden': 'true'}, ...[[0, tr('Discharge', 'שחרור')], [12, tr('1 yr', 'שנה')], [24, tr('2 yrs', 'שנתיים')], [36, tr('3 yrs', '3 שנים')], [60, tr('5 yrs', '5 שנים')]].map(([m0, l]) => h('span', {style: 'inset-inline-start:' + (m0 / SPAN * 100) + '%'}, l)))));
+          requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = nowPos.toFixed(1) + '%'; }));
+        } catch (_) {}
         const ol = h('ol', {class: 'plus-timeline'});
         const olPast = h('ol', {class: 'plus-timeline'});
         const PAST_HELP = {
@@ -3363,20 +3375,33 @@
         [tr('Preferred-work grant', 'מענק עבודה מועדפת'), prefClosed ? 0 : pw, prefClosed ? tr('The 24-month window has passed', 'החלון של 24 החודשים עבר') : tr('Only if you work in an approved sector, within 24 months of discharge', 'רק אם עובדים בענף מאושר, בתוך 24 חודשים מהשחרור')]
       ];
       const sure = (e.grant || 0) + (e.deposit || 0), maybe = taxMax + (prefClosed ? 0 : pw);
-      wrap.append(section(tr('Everything together (estimate)', 'הכול ביחד (הערכה)'),
-        h('ul', {class: 'plus-contacts'}, rows.map(([n, v, c]) => h('li', {}, h('div', {}, h('strong', {}, n), h('small', {}, c)), h('strong', {}, v ? '≈ ' + money(v) : '—')))),
-        h('div', {class: 'plus-stats'}, h('div', {}, h('strong', {}, money(sure)), h('small', {}, tr('grant + deposit', 'מענק + פיקדון'))), h('div', {}, h('strong', {}, money(maybe)), h('small', {}, tr('possible if you work', 'אפשרי אם עובדים'))), h('div', {}, h('strong', {}, money(sure + maybe)), h('small', {}, tr('with preferred work + tax points, at most', 'כולל עבודה מועדפת ונקודות זיכוי, לכל היותר')))),
+      // a money map (owner, 3 Dec 2026: graphs, not lists): one bar split by source — the sure money, then what working can add
+      const COL = ['#2c6e56', '#4f9a7d', '#2d587f', '#b0782a'];
+      const tot = rows.reduce((a0, [, v]) => a0 + (v || 0), 0) || 1;
+      const segs = rows.map(([n, v], i) => h('i', {class: 'tot2-seg' + (i >= 2 ? ' is-maybe' : ''), style: '--w:' + ((v || 0) / tot * 100).toFixed(2) + '%;--c:' + COL[i], title: n}));
+      const bar = h('div', {class: 'tot2-bar', role: 'img', 'aria-label': rows.map(([n, v]) => n + ' ' + (v ? money(v) : '—')).join(', ')}, ...segs);
+      requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.add('is-in')));
+      wrap.append(h('section', {class: 'tot2'},
+        h('div', {class: 'tot2-top'},
+          h('div', {}, h('small', {}, tr('Sure, by the estimate', 'בטוח, לפי ההערכה')), h('strong', {class: 'tot2-sure'}, '≈ ' + money(sure))),
+          h('div', {}, h('small', {}, tr('More if you work', 'עוד אם עובדים')), h('strong', {class: 'tot2-maybe'}, '+ ' + money(maybe)))),
+        bar,
+        h('ul', {class: 'tot2-legend'}, rows.map(([n, v, c], i) => h('li', {class: i >= 2 ? 'is-maybe' : ''}, h('span', {class: 'tot2-dot', style: '--c:' + COL[i], 'aria-hidden': 'true'}),
+          h('span', {class: 'tot2-name'}, h('b', {}, n), h('small', {}, c)), h('strong', {}, v ? '≈ ' + money(v) : '—'))))));
+      wrap.append(section(tr('Good to know about these sums', 'חשוב לדעת על הסכומים'),
+        h('div', {class: 'plus-stats tot-old-stats', hidden: true}, h('div', {}, h('strong', {}, money(sure)), h('small', {}, tr('grant + deposit', 'מענק + פיקדון'))), h('div', {}, h('strong', {}, money(maybe)), h('small', {}, tr('possible if you work', 'אפשרי אם עובדים'))), h('div', {}, h('strong', {}, money(sure + maybe)), h('small', {}, tr('with preferred work + tax points, at most', 'כולל עבודה מועדפת ונקודות זיכוי, לכל היותר')))),
         note(tr('Plus free public transport for 12 months and an arnona exemption for 4 months. This is an estimate, not a promise — the combined total is a theoretical ceiling that few receive in full, and the "possible if you work" part depends on actually working and meeting the conditions. Exact amounts are in your personal area.', 'ובנוסף נסיעות חינם 12 חודשים ופטור מארנונה ל-4 חודשים. זו הערכה ולא הבטחה — הסכום הכולל הוא תקרה תיאורטית שרק מעטים מקבלים במלואה, והחלק "אפשרי אם עובדים" מותנה בעבודה בפועל ובעמידה בתנאים. הסכומים המדויקים באזור האישי.'))));
       // tie the money totals to the rest of the person's matched help (registry), so nothing stays hidden
       try {
         const M = window.TCBenefits ? window.TCBenefits.match() : null;
         const skip = {discharge_grant: 1, personal_deposit: 1, tax_credit_points: 1, preferred_work: 1};
-        const more = M ? M.fits.filter(x => !skip[x.item.id]) : [];
-        const goalMore = more.filter(x => x.boost > 0);
+        const T2 = M && window.TCBenefits.tiers ? window.TCBenefits.tiers(M) : null;
+        const more = T2 ? T2.top.filter(x => !skip[x.item.id]) : [];
+        const goalMore = T2 ? T2.top.filter(x => !skip[x.item.id]) : [];
         if (more.length) {
           const names = (goalMore.length ? goalMore : more).slice(0, 3).map(x => bnL(x.item.title));
           wrap.append(h('section', {class: 'plus-card tot-more'},
-            h('h3', {}, tr('Beyond the money: ' + more.length + ' more benefits fit you', 'מעבר לכסף: עוד ' + more.length + ' הטבות מתאימות לך')),
+            h('h3', {}, tr('Beyond the money: ' + more.length + ' more benefits fit you most', 'מעבר לכסף: עוד ' + more.length + ' הטבות שהכי מתאימות לך')),
             h('p', {class: 'plus-soft'}, (goalMore.length ? tr('For your goals: ', 'למטרות שלך: ') : tr('For example: ', 'למשל: ')) + names.join(' · ')),
             PAGES.matches ? btn(tr('See all of them', 'לראות את כולן'), () => showPage('matches'), 'plus-btn primary') : null));
         }
