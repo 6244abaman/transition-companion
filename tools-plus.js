@@ -3977,24 +3977,54 @@
       return wrap;
     }
 
-    /* Interview practice */
+    /* Interview practice, 3 Dec 2026: five cards, each with a way to build the answer and a speaking-time meter
+       (words → about how long it takes to say, against the usual length for that question). Answers stay on this phone. */
     function interview() {
       const Qs = [tr('Tell me about yourself.', 'ספר/י לי על עצמך.'), tr('What did you do in the army, and what did you learn?', 'מה עשית בצבא ומה למדת?'), tr('Tell me about a difficult situation and how you handled it.', 'ספר/י על מצב קשה ואיך התמודדת.'),
         tr('Why this job?', 'למה העבודה הזאת?'), tr('Where do you see yourself in a year?', gword('איפה אתה רואה את עצמך בעוד שנה?', 'איפה את רואה את עצמך בעוד שנה?', 'איפה היית רוצה להיות בעוד שנה?'))];
-      let i = 0;
-      const q = h('p', {class: 'plus-interview-q'});
-      const ta = h('textarea', {class: 'plus-letter', rows: '5', 'aria-label': tr('Your answer', 'התשובה שלך')});
-      // the answers stay with their questions (audit, 2 Dec 2026), on this phone only
+      // how to build each answer, and the usual length in seconds (an answer of a minute or two is the common advice)
+      const HOW = [
+        [[tr('Now', 'עכשיו'), tr('Before', 'לפני'), tr('Next', 'הלאה')], tr('What you do now, one thing from before (service), and why this job is the next step.', 'במה עוסקים היום, דבר אחד מקודם (השירות), ולמה העבודה הזאת היא הצעד הבא.'), [60, 120]],
+        [[tr('Role', 'תפקיד'), tr('Skill', 'כישור'), tr('Example', 'דוגמה')], tr('The role in plain words, the civilian skill it built, and one short example.', 'התפקיד במילים פשוטות, הכישור האזרחי שהוא בנה, ודוגמה אחת קצרה.'), [45, 90]],
+        [[tr('Situation', 'מצב'), tr('Task', 'משימה'), tr('Action', 'פעולה'), tr('Result', 'תוצאה')], tr('The STAR way: what happened, what was on you, what you did, and how it ended.', 'שיטת STAR: מה קרה, מה היה עליך, מה עשית, ואיך זה נגמר.'), [60, 120]],
+        [[tr('What draws me', 'מה מושך אותי'), tr('What they need', 'מה הם צריכים'), tr('The match', 'החיבור')], tr('What draws you to this work, what the employer needs, and where the two meet.', 'מה מושך אותך בעבודה, מה המעסיק צריך, ואיפה שני הדברים נפגשים.'), [30, 60]],
+        [[tr('Learn', 'ללמוד'), tr('Grow', 'להתקדם'), tr('Here', 'כאן')], tr('Something realistic you want to learn, how you want to grow, and that you see it happening here.', 'משהו מציאותי שרוצים ללמוד, איך רוצים להתקדם, ושרואים את זה קורה כאן.'), [30, 60]]];
+      const WPM = 120; // words a minute, about the pace of calm speech
       P.practiceAnswers = Array.isArray(P.practiceAnswers) ? P.practiceAnswers : [];
-      const paint = () => { q.textContent = (i + 1) + '/' + Qs.length + ', ' + Qs[i]; ta.value = P.practiceAnswers[i] || ''; };
-      ta.addEventListener('input', () => { P.practiceAnswers[i] = ta.value; try { store(); } catch (_) {} });
+      let i = Math.min(Qs.length - 1, Math.max(0, Number(P.practiceAt) || 0)), dir = 0;
+      const box = h('div', {class: 'iv-box'});
+      const paint = () => {
+        const [steps, how, [lo, hi]] = HOW[i], ans = P.practiceAnswers[i] || '';
+        const ta = h('textarea', {class: 'plus-letter iv-ta', rows: '6', 'aria-label': tr('Your answer', 'התשובה שלך'), placeholder: steps.join(tr(' → ', ' ← '))}); ta.value = ans;
+        const meterFill = h('i', {class: 'iv-fill'}), zone = h('b', {class: 'iv-zone'}), meterT = h('span', {class: 'iv-meter-t'});
+        const MAXS = hi * 1.6; zone.style.insetInlineStart = (lo / MAXS * 100) + '%'; zone.style.width = ((hi - lo) / MAXS * 100) + '%';
+        const meter = h('div', {class: 'iv-meter'}, h('div', {class: 'iv-track', 'aria-hidden': 'true'}, zone, meterFill), meterT);
+        const paintMeter = () => { const words = (ta.value.trim().match(/\S+/g) || []).length, sec = Math.round(words / WPM * 60);
+          meterFill.style.width = Math.min(100, sec / MAXS * 100) + '%'; meter.classList.toggle('is-in', sec >= lo && sec <= hi); meter.classList.toggle('is-long', sec > hi);
+          meterT.textContent = !words ? tr('Usual length: about ' + lo + '–' + hi + ' seconds', 'אורך מקובל: בערך ' + lo + '–' + hi + ' שניות')
+            : tr('About ' + sec + ' seconds out loud (' + words + ' words)', 'בערך ' + sec + ' שניות בדיבור (' + words + ' מילים)') + (sec > hi ? tr(', a bit long', ', קצת ארוך') : sec >= lo ? tr(', a good length', ', אורך טוב') : ''); };
+        ta.addEventListener('input', () => { P.practiceAnswers[i] = ta.value; try { store(); } catch (_) {} paintMeter(); paintDots(); });
+        paintMeter();
+        const dots = h('div', {class: 'iv-dots', role: 'group', 'aria-label': tr('Questions', 'שאלות')});
+        const paintDots = () => dots.replaceChildren(...Qs.map((_, k) => h('button', {type: 'button', class: 'iv-dot' + (k === i ? ' on' : '') + ((P.practiceAnswers[k] || '').trim() ? ' is-done' : ''), 'aria-label': tr('Question ' + (k + 1), 'שאלה ' + (k + 1)), 'aria-current': k === i ? 'step' : null, onclick: () => go(k)}, String(k + 1))));
+        paintDots();
+        box.replaceChildren(h('section', {class: 'iv-card' + (dir > 0 ? ' in-next' : dir < 0 ? ' in-back' : '')},
+          h('div', {class: 'iv-top'}, dots, h('span', {class: 'iv-n'}, tr('Question ' + (i + 1) + ' of ' + Qs.length, 'שאלה ' + (i + 1) + ' מתוך ' + Qs.length))),
+          h('h3', {class: 'iv-q'}, Qs[i]),
+          h('div', {class: 'iv-how'}, h('div', {class: 'iv-steps', 'aria-label': tr('A way to build the answer', 'דרך לבנות את התשובה')}, ...steps.map((st, k) => h('span', {class: 'iv-step'}, h('b', {}, String(k + 1)), st))), h('p', {}, how)),
+          ta, meter,
+          h('div', {class: 'iv-acts'},
+            P.infoOnly ? null : h('button', {type: 'button', class: 'plus-btn primary', onclick: () => { const a = ta.value.trim(); if (!a) { ta.focus({preventScroll: true}); return; }
+              openTopic('applications', tr('Job interview practice. Question: "', 'תרגול ראיון עבודה. השאלה: "') + Qs[i] + tr('". My answer: "', '". התשובה שלי: "') + a + tr('". Give short, kind feedback and one improved version.', '". תן משוב קצר ועדין וגרסה משופרת אחת.')); }}, tr('Get feedback', 'לקבל משוב')),
+            i > 0 ? h('button', {type: 'button', class: 'mp-act', onclick: () => go(i - 1)}, tr('Previous', 'הקודמת')) : null,
+            h('button', {type: 'button', class: 'mp-act is-main', onclick: () => go((i + 1) % Qs.length)}, i < Qs.length - 1 ? tr('Next question', 'השאלה הבאה') : tr('Back to the first', 'חזרה לראשונה')))));
+        dir = 0;
+      };
+      const go = k => { dir = k > i ? 1 : k < i ? -1 : 0; i = k; P.practiceAt = i; try { store(); } catch (_) {} paint(); };
       paint();
-      return h('div', {}, section(tr('Practice an interview', 'תרגול ראיון עבודה'),
-        note(tr('Answer in writing or out loud. Then the Companion can give feedback (sent only after your approval).', 'עונים בכתב או בקול. אחר כך המלווה יכול לתת משוב (נשלח רק אחרי אישור).')),
-        q, ta, h('div', {class: 'plus-row'},
-          P.infoOnly ? null : btn(tr('Get feedback', 'לקבל משוב'), () => { const a = ta.value.trim(); if (!a) { ta.focus({preventScroll: true}); return; } openTopic('applications', tr('Job interview practice. Question: "', 'תרגול ראיון עבודה. השאלה: "') + Qs[i] + tr('". My answer: "', '". התשובה שלי: "') + a + tr('". Give short, kind feedback and one improved version.', '". תן משוב קצר ועדין וגרסה משופרת אחת.')); }, 'plus-btn primary'),
-          btn(tr('Next question', 'שאלה הבאה'), () => { i = (i + 1) % Qs.length; paint(); }, 'plus-btn'),
-          btn(tr('Tips', 'טיפים'), () => showPage('interview'), 'plus-link'))));
+      return h('div', {class: 'iv'},
+        h('p', {class: 'iv-lead'}, tr('Answer in writing or out loud. The meter shows about how long the answer takes to say. Feedback from the Companion is sent only after your approval.', 'עונים בכתב או בקול. המד מראה בערך כמה זמן לוקח להגיד את התשובה. משוב מהמלווה נשלח רק אחרי אישור.')),
+        box, h('div', {class: 'iv-foot'}, btn(tr('Interview tips', 'טיפים לראיון'), () => showPage('interview'), 'plus-link'), PAGES.interviewsim ? btn(tr('Full interview simulator', 'סימולטור ראיון מלא'), () => showPage('interviewsim'), 'plus-link') : null));
     }
 
     /* Everything with a date, in one calendar file for the phone (owner, 2 Dec 2026: "a calendar I can connect to my phone"):

@@ -929,34 +929,67 @@
           const rents = D.records.filter(r => r.cat === 'rent_average'), other = D.records.filter(r => r.cat !== 'rent_average');
           const nm = x => String(x || '').replace(/[-־\s"'׳״]/g, '');
           const mine = r => me.name && r.areaName && nm(r.areaName.he) === nm(me.name);
-          const rank = r => r.areaType === 'country' ? 2 : r.areaType === 'district' ? 1 : 0;
-          const sorted = rents.slice().sort((a, b) => (mine(b) - mine(a)) || (rank(b) - rank(a)) || String(L(a.areaName)).localeCompare(String(L(b.areaName)), he() ? 'he' : 'en'));
           // the latest quarter in the record (keys like 2026_q3, then the annual figure)
           const latestKey = o => Object.keys(o || {}).sort((a, b) => (a.replace('annual', 'q0') < b.replace('annual', 'q0') ? 1 : -1))[0];
           const valOf = o => { const k = latestKey(o); return k && o[k] && o[k].value != null ? o[k].value : null; };
-          const rentRow = r => {
-            const tot = valOf(r.totalAvg), rooms = r.byRooms || {}, labels = r.roomGroups || {};
-            return h('div', {class: 'plus-card v6-card' + (mine(r) ? ' v6-fit' : ''), 'data-xid': r.id},
-              h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, L(r.areaName) || L(r.title)), mine(r) ? h('span', {class: 'bn-badge bn-badge-fit'}, tr('Your city', 'העיר שלך')) : null),
-              tot != null ? h('p', {class: 'v6-value'}, h('b', {}, num(Math.round(tot)) + ' ₪'), ' ', tr('a month on average, all apartments', 'לחודש בממוצע, כל הדירות'), r.period && r.period.label ? h('small', {class: 'plus-muted'}, ' · ' + L(r.period.label)) : null) : null,
-              Object.keys(rooms).length ? h('dl', {class: 'plus-glossary v6-dl'}, ...Object.keys(rooms).flatMap(k => { const v = valOf(rooms[k]); return [h('dt', {}, L(labels[k]) || k), h('dd', {}, v != null ? num(Math.round(v)) + ' ₪' : h('span', {class: 'v6-check'}, tr('no figure', 'אין נתון')))]; })) : null,
-              checkLine(r), relChips(r), srcLine(r.sources, r.verified));
-          };
-          const fareCard = r => h('div', {class: 'plus-card v6-card', 'data-xid': r.id}, h('strong', {class: 'bn-title'}, L(r.title)), r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null,
-            h('dl', {class: 'plus-glossary v6-dl'}, ...arr(r.fareZones).flatMap(z => [h('dt', {}, L(z.name) + (z.km ? ' · ' + [z.km.min, z.km.max].filter(x => x != null).join('–') + tr(' km', ' ק"מ') : '')),
-              h('dd', {}, [z.singleBus != null ? tr('ride ', 'נסיעה ') + num(z.singleBus) + ' ₪' : '', z.dailyBus != null ? tr('day ', 'יומי ') + num(z.dailyBus) + ' ₪' : '', z.monthlyBus != null ? tr('month ', 'חודשי ') + num(z.monthlyBus) + ' ₪' : ''].filter(Boolean).join(' · '))])),
+          // the fare zones as a small table: each zone in its own colour (the zones are named by colour), ride, day and month (3 Dec 2026)
+          const ZONE_C = {'צהוב': '#e3b52f', 'ירוק': '#3f9a4f', 'תכלת': '#5fb8de', 'כחול': '#2f6fb5', 'סגול': '#8458b0', 'אפור': '#9a9a9a', yellow: '#e3b52f', green: '#3f9a4f', 'light blue': '#5fb8de', blue: '#2f6fb5', purple: '#8458b0', grey: '#9a9a9a', gray: '#9a9a9a'};
+          const zoneColor = z => { const nm0 = String((z.name && (z.name.he || z.name.en)) || L(z.name) || '').trim().toLowerCase(); const k = Object.keys(ZONE_C).find(c => nm0.indexOf(c.toLowerCase()) === 0); return k ? ZONE_C[k] : 'var(--dust)'; };
+          const fareCard = r => h('div', {class: 'plus-card v6-card cl-fares', 'data-xid': r.id}, h('strong', {class: 'bn-title'}, L(r.title)), r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null,
+            h('table', {class: 'cl-fare'}, h('thead', {}, h('tr', {}, h('th', {scope: 'col'}, tr('Zone', 'אזור')), h('th', {scope: 'col'}, tr('Ride', 'נסיעה')), h('th', {scope: 'col'}, tr('Day', 'יומי')), h('th', {scope: 'col'}, tr('Month', 'חודשי')))),
+              h('tbody', {}, ...arr(r.fareZones).map(z => h('tr', {},
+                h('th', {scope: 'row'}, h('span', {class: 'cl-zone'}, h('i', {style: 'background:' + zoneColor(z)}), h('span', {}, L(z.name), z.km ? h('small', {}, [z.km.min, z.km.max].filter(x => x != null).join('–') + tr(' km', ' ק"מ')) : null))),
+                h('td', {}, z.singleBus != null ? num(z.singleBus) + ' ₪' : '—'), h('td', {}, z.dailyBus != null ? num(z.dailyBus) + ' ₪' : '—'), h('td', {}, z.monthlyBus != null ? num(z.monthlyBus) + ' ₪' : '—'))))),
             checkLine(r), relChips(r), srcLine(r.sources, r.verified));
+          /* 3 Dec 2026: the averages as a chart — every city (or district) on one bar, yours marked, the national
+             average as a line; tapping a bar shows that place: by rooms and how it moved this year. CBS figures only. */
+          const national = rents.find(r => r.areaType === 'national' || r.areaType === 'country');
+          const natV = national ? valOf(national.totalAvg) : null;
+          const S = {kind: 'city', sel: (rents.find(mine) || national || rents[0] || {}).id};
+          const fx = W.__xFocus && rents.find(r => r.id === W.__xFocus); // opened from a link elsewhere: that place is shown
+          if (fx) { S.sel = fx.id; if (fx.areaType === 'district') S.kind = 'district'; }
+          const chartBox = h('div', {class: 'cl-chart'}), placeBox = h('div', {class: 'cl-place', 'aria-live': 'polite'});
+          const seg = h('div', {class: 'xp-seg cl-seg', role: 'group', 'aria-label': tr('Show', 'להציג')});
+          const QK = ['2025_annual', '2026_q1', '2026_q2', '2026_q3'], QL = {'2025_annual': tr('2025', '2025'), '2026_q1': tr('Q1', 'רבעון 1'), '2026_q2': tr('Q2', 'רבעון 2'), '2026_q3': tr('Q3', 'רבעון 3')};
+          const paintPlace = () => {
+            const r = rents.find(x => x.id === S.sel); if (!r) { placeBox.replaceChildren(); return; }
+            const tot = valOf(r.totalAvg), rooms = r.byRooms || {}, labels = r.roomGroups || {};
+            const rv = Object.keys(rooms).map(k => [k, valOf(rooms[k])]).filter(x => x[1] != null), rmax = Math.max(1, ...rv.map(x => x[1]));
+            const pts = QK.map(k => (r.totalAvg || {})[k] && r.totalAvg[k].value != null ? [k, r.totalAvg[k].value] : null).filter(Boolean);
+            let trend = null;
+            if (pts.length >= 2) { const lo = Math.min(...pts.map(x => x[1])), hi = Math.max(...pts.map(x => x[1])), span = hi - lo || 1, W0 = 240, H0 = 56;
+              // time runs the way the page reads: right to left in Hebrew
+              const xy = pts.map((p0, i) => { const x0 = 12 + i * (W0 - 24) / (pts.length - 1); return [isHe() ? W0 - x0 : x0, 8 + (H0 - 16) * (1 - (p0[1] - lo) / span)]; });
+              const ch = Math.round((pts[pts.length - 1][1] / pts[0][1] - 1) * 1000) / 10;
+              const svg = '<svg viewBox="0 0 ' + W0 + ' ' + H0 + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + xy.map(p0 => p0.map(v => v.toFixed(1)).join(',')).join(' ') + '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="cl-line"/>' + xy.map(p0 => '<circle cx="' + p0[0].toFixed(1) + '" cy="' + p0[1].toFixed(1) + '" r="3.5" fill="currentColor"/>').join('') + '</svg>';
+              const sp = h('div', {class: 'cl-spark', dir: 'ltr'}); sp.innerHTML = svg;
+              trend = h('div', {class: 'cl-trend', role: 'img', 'aria-label': tr('Change since 2025: ', 'שינוי מאז 2025: ') + (ch > 0 ? '+' : '') + ch + '%'},
+                h('div', {class: 'cl-trend-h'}, h('span', {}, tr('Since 2025', 'מאז 2025')), h('b', {class: ch > 0 ? 'is-up' : 'is-down'}, h('bdi', {dir: 'ltr'}, (ch > 0 ? '+' : '') + ch + '%'))), sp,
+                h('div', {class: 'cl-trend-x', 'aria-hidden': 'true'}, ...pts.map(p0 => h('span', {}, QL[p0[0]] || p0[0])))); }
+            placeBox.replaceChildren(h('section', {class: 'cl-card' + (mine(r) ? ' is-mine' : ''), 'data-xid': r.id},
+              h('div', {class: 'cl-card-h'}, h('div', {}, h('small', {}, mine(r) ? tr('Your city', 'העיר שלך') : r.areaType === 'district' ? tr('District', 'מחוז') : r.areaType === 'city' ? tr('City', 'עיר') : tr('Whole country', 'כל הארץ')), h('h3', {}, L(r.areaName) || L(r.title))),
+                tot != null ? h('div', {class: 'cl-big'}, h('b', {}, num(Math.round(tot)) + ' ₪'), h('small', {}, tr('a month, all apartments', 'לחודש, כל הדירות'))) : null),
+              natV && tot != null && r !== national ? h('p', {class: 'cl-vs'}, (() => { const d0 = Math.round((tot / natV - 1) * 100); return d0 === 0 ? tr('About the national average.', 'בערך כמו הממוצע הארצי.') : d0 > 0 ? tr(d0 + '% above the national average.', d0 + '% מעל הממוצע הארצי.') : tr(-d0 + '% below the national average.', (-d0) + '% מתחת לממוצע הארצי.'); })()) : null,
+              rv.length ? h('div', {class: 'cl-rooms'}, ...rv.map(([k, v], i) => { const bar = h('i', {}); bar.style.setProperty('--w', (v / rmax * 100).toFixed(1) + '%'); bar.style.setProperty('--i', String(i));
+                return h('div', {class: 'cl-room'}, h('span', {class: 'cl-room-l'}, L(labels[k]) || k), h('span', {class: 'cl-room-t'}, bar), h('span', {class: 'cl-room-v'}, num(Math.round(v)) + ' ₪')); })) : null,
+              trend, r.period && r.period.label ? h('p', {class: 'cl-period'}, L(r.period.label)) : null, checkLine(r), srcLine(r.sources, r.verified))); };
+          const paintChart = () => {
+            seg.replaceChildren(...[['city', tr('Cities', 'ערים')], ['district', tr('Districts', 'מחוזות')]].map(([k, label]) => h('button', {type: 'button', class: 'xp-segbtn' + (S.kind === k ? ' on' : ''), 'aria-pressed': String(S.kind === k), onclick: () => { S.kind = k; paintChart(); }}, h('span', {}, label))));
+            const rows = rents.filter(r => r.areaType === S.kind).map(r => [r, valOf(r.totalAvg)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
+            const max = Math.max(1, natV || 0, ...rows.map(x => x[1]));
+            const natPos = natV ? (natV / max * 100) : null;
+            chartBox.replaceChildren(...rows.map(([r, v], i) => { const bar = h('i', {}); bar.style.setProperty('--w', (v / max * 100).toFixed(1) + '%'); bar.style.setProperty('--i', String(Math.min(i, 20)));
+              return h('button', {type: 'button', class: 'cl-bar' + (mine(r) ? ' is-mine' : '') + (S.sel === r.id ? ' on' : ''), 'aria-pressed': String(S.sel === r.id), 'aria-label': (L(r.areaName) || L(r.title)) + ', ' + num(Math.round(v)) + ' ₪',
+                onclick: () => { S.sel = r.id; paintChart(); paintPlace(); try { placeBox.scrollIntoView({block: 'nearest', behavior: 'smooth'}); } catch (_) {} }},
+                h('span', {class: 'cl-bar-l'}, L(r.areaName) || L(r.title)), h('span', {class: 'cl-bar-t'}, bar, natPos != null ? h('b', {class: 'cl-nat', style: 'inset-inline-start:' + natPos.toFixed(1) + '%'}) : null), h('span', {class: 'cl-bar-v'}, num(Math.round(v)))); }));
+          };
+          paintChart(); paintPlace();
           body.replaceChildren(
-            h('p', {class: 'plus-pill'}, tr('Average free-market rent from the CBS. An average, not the price of a specific apartment.', 'שכר דירה ממוצע בשוק החופשי לפי הלמ"ס. ממוצע — לא מחיר של דירה מסוימת.')),
-            // the rent averages on the explorer: your city first, any city by search, rooms and sources when opened
-            explorer({
-              items: sorted, id: r => r.id, title: r => L(r.areaName) || L(r.title),
-              status: r => mine(r) ? 'fit' : 'all', statuses: ['fit', 'all'], statusLabels: {fit: tr('Your city', 'העיר שלך')}, fitCap: 0,
-              meta: r => { const tot = valOf(r.totalAvg); return tot != null ? tr('About ' + num(Math.round(tot)) + ' ₪ a month on average', 'כ-' + num(Math.round(tot)) + ' ₪ לחודש בממוצע') : ''; },
-              side: () => null, hay: r => [L(r.areaName), L(r.title), r.areaName && r.areaName.he].join(' '),
-              detail: r => rentRow(r), defaultStatus: 'all',
-              placeholder: tr('Search a city…', 'חיפוש עיר…'), searchLabel: tr('Search cities', 'חיפוש ערים'), pageSize: 10
-            }),
+            h('p', {class: 'cl-lead'}, tr('Average free-market rent from the CBS. An average, not the price of a specific apartment.', 'שכר דירה ממוצע בשוק החופשי לפי הלמ"ס. ממוצע, לא מחיר של דירה מסוימת.')),
+            h('section', {class: 'cl-chart-card'}, h('div', {class: 'cl-chart-h'}, h('h3', {}, tr('Average rent, ₪ a month', 'שכר דירה ממוצע, ₪ לחודש')), seg),
+              natV ? h('p', {class: 'cl-legend'}, h('b', {class: 'cl-nat-key', 'aria-hidden': 'true'}), tr('National average ' + num(Math.round(natV)) + ' ₪', 'ממוצע ארצי ' + num(Math.round(natV)) + ' ₪'), h('span', {class: 'cl-mine-key', 'aria-hidden': 'true'}), tr('Your city', 'העיר שלך')) : null,
+              chartBox, h('p', {class: 'cl-tap'}, tr('Tap a bar to see that place by rooms and over the year.', 'נוגעים בעמודה כדי לראות את המקום לפי חדרים ולאורך השנה.'))),
+            placeBox,
             ...other.map(r => arr(r.fareZones).length ? fareCard(r) : h('div', {class: 'plus-card v6-card', 'data-xid': r.id}, h('strong', {class: 'bn-title'}, L(r.title)), r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null, checkLine(r), relChips(r), srcLine(r.sources, r.verified))),
             h('div', {class: 'plus-row'}, btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('budgetplan'), 'plus-link'), btn(tr('First apartment', 'דירה ראשונה'), () => showPage('apartment'), 'plus-link')));
         }).catch(() => body.replaceChildren(failed(go)));
@@ -1037,6 +1070,69 @@
       return wrap;
     }
 
+    /* ---------------- the big trip, 3 Dec 2026: a ticket with the month you fly and how ready you are,
+       then the four kinds of things to sort out (money, documents, health, safety) as a checklist that opens in place.
+       Official sources only; the month and the ticks stay on this phone. ---------------- */
+    function bigtripPage() {
+      const wrap = h('div', {class: 'v6-page bt'});
+      const body = h('div'); wrap.append(body);
+      const CATS = [['trip_money', 'wallet', tr('Money', 'כסף')], ['trip_docs', 'file', tr('Documents', 'מסמכים')], ['trip_health', 'heart', tr('Health', 'בריאות')], ['trip_safety', 'shield', tr('Safety', 'בטיחות')]];
+      const ICO = {wallet: '<path d="M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path d="M3 7l12-4v4"/><circle cx="16.5" cy="13.5" r="1.3"/>', file: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>', heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'};
+      const svgIco = k => { const sp = h('span', {class: 'bt-ico', 'aria-hidden': 'true'}); sp.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICO[k] || '') + '</svg>'; return sp; };
+      P.tripDone = Array.isArray(P.tripDone) ? P.tripDone : [];
+      const go = () => {
+        body.replaceChildren(loading());
+        load('bigtrip').then(doc => {
+          const recs = arr(doc.records), total = recs.length;
+          const ticket = h('section', {class: 'bt-ticket'}), sections = h('div', {class: 'bt-secs'});
+          const doneN = () => recs.filter(r => P.tripDone.indexOf(r.id) >= 0).length;
+          const paintTicket = () => {
+            const month = h('input', {type: 'month', class: 'bt-month', 'aria-label': tr('The month you fly', 'החודש שטסים'), value: /^\d{4}-\d{2}$/.test(P.tripMonth || '') ? P.tripMonth : ''});
+            month.addEventListener('change', () => { P.tripMonth = month.value; try { store(); } catch (_) {} paintTicket(); });
+            let when = tr('Pick the month to see how long is left', 'בוחרים חודש ורואים כמה זמן נשאר');
+            if (/^\d{4}-\d{2}$/.test(P.tripMonth || '')) { const [y, m] = P.tripMonth.split('-').map(Number), now = new Date(), months = (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth());
+              when = months > 1 ? tr('In about ' + months + ' months', 'בעוד כ-' + months + ' חודשים') : months === 1 ? tr('Next month', 'בחודש הבא') : months === 0 ? tr('This month', 'החודש') : tr('That month has passed', 'החודש הזה כבר עבר'); }
+            const n = doneN(), R0 = 22, C = 2 * Math.PI * R0, ring = h('span', {class: 'bt-ring'});
+            ring.innerHTML = '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="' + R0 + '" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="5"/><circle cx="26" cy="26" r="' + R0 + '" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + (C * (total ? n / total : 0)).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 26 26)" class="bt-arc"/></svg>';
+            if (total && n >= total) ring.append(h('b', {}, '✓'));
+            ticket.replaceChildren(
+              h('div', {class: 'bt-half'}, h('small', {}, tr('Departure', 'יציאה')), month, h('span', {class: 'bt-when'}, when)),
+              h('div', {class: 'bt-cut', 'aria-hidden': 'true'}),
+              h('div', {class: 'bt-half bt-ready'}, ring, h('div', {}, h('small', {}, tr('Ready', 'מוכנות')), h('b', {class: 'bt-n'}, n + '/' + total))));
+          };
+          const row = r => {
+            const id = r.id, done = () => P.tripDone.indexOf(id) >= 0;
+            const pad = h('div', {class: 'cal-pad bt-pad'}), more = h('div', {class: 'cal-more', inert: ''}, h('div', {class: 'cal-more-in'}, pad));
+            const cb = h('input', {type: 'checkbox', class: 'bt-cb', checked: done() || undefined, 'aria-label': L(r.title)});
+            const head = h('button', {type: 'button', class: 'cal-head bt-head', 'aria-expanded': 'false'}, h('span', {class: 'cal-t'}, h('span', {class: 'cal-title'}, L(r.title))), h('span', {class: 'ph-chev', 'aria-hidden': 'true'}));
+            const li = h('li', {class: 'cal-row bt-row' + (done() ? ' is-done' : ''), 'data-xid': id}, h('div', {class: 'bt-line'}, h('label', {class: 'bt-check'}, cb), head), more);
+            cb.addEventListener('change', () => { P.tripDone = P.tripDone.filter(x => x !== id); if (cb.checked) P.tripDone.push(id); try { store(); } catch (_) {} li.classList.toggle('is-done', cb.checked); paintTicket(); paintCounts(); });
+            const fill = () => { if (pad.firstChild) return;
+              pad.append(...[r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null, checkLine(r), relChips(r), srcLine(r.sources, r.verified),
+                h('div', {class: 'plus-row bn-actions'}, r.url ? ext(tr('Official page', 'לעמוד הרשמי'), r.url) : null,
+                  !P.infoOnly && typeof openTopic === 'function' ? h('button', {type: 'button', class: 'mp-act is-main', onclick: () => openTopic('money', tr('Before my big trip, about "' + L(r.title) + '": what exactly do I need to do?', 'לפני הטיול הגדול, לגבי "' + L(r.title) + '": מה בדיוק צריך לעשות?'))}, tr('Ask the Companion about this', 'לשאול את המלווה על זה')) : null)].filter(Boolean)); };
+            const setOpen = o => { if (o) fill(); li.classList.toggle('is-open', o); head.setAttribute('aria-expanded', String(o)); if (o) more.removeAttribute('inert'); else more.setAttribute('inert', ''); };
+            head.addEventListener('click', () => setOpen(!li.classList.contains('is-open')));
+            if (W.__xFocus === id) setOpen(true);
+            return li; };
+          const counts = {};
+          const paintCounts = () => Object.keys(counts).forEach(k => { const rs = recs.filter(r => r.cat === k); counts[k].textContent = rs.filter(r => P.tripDone.indexOf(r.id) >= 0).length + '/' + rs.length; });
+          CATS.forEach(([k, ico, label]) => { const rs = recs.filter(r => r.cat === k); if (!rs.length) return;
+            counts[k] = h('span', {class: 'bt-count'});
+            sections.append(h('section', {class: 'bt-sec'}, h('div', {class: 'bt-sec-h'}, svgIco(ico), h('h3', {}, label), counts[k]), h('ol', {class: 'cal-list'}, rs.map(row)))); });
+          const others = recs.filter(r => !CATS.some(c => c[0] === r.cat));
+          if (others.length) sections.append(h('section', {class: 'bt-sec'}, h('div', {class: 'bt-sec-h'}, h('h3', {}, tr('More', 'עוד'))), h('ol', {class: 'cal-list'}, others.map(row))));
+          paintTicket(); paintCounts();
+          body.replaceChildren(h('p', {class: 'cal-lead'}, tr('Before the big trip: money, documents, health and safety, only from official sources. Tick what is done; it stays on this phone.', 'לפני הטיול הגדול: כסף, מסמכים, בריאות ובטיחות, רק ממקורות רשמיים. מסמנים מה כבר טופל, וזה נשאר בטלפון הזה.')),
+            ticket, sections,
+            doc.summary && doc.summary.missingSources ? note(String(L(doc.summary.missingSources)).replace(/\s*needsCheck\b/g, isHe() ? ' "כדאי לבדוק"' : ' "worth checking"')) : null,
+            h('div', {class: 'plus-row'}, btn(tr('Trip budget', 'תקציב לטיול'), () => showPage('budgetplan'), 'plus-link'), btn(tr('Travel insurance', 'ביטוח נסיעות'), () => showPage('insurance'), 'plus-link')));
+        }).catch(() => body.replaceChildren(failed(go)));
+      };
+      go();
+      return wrap;
+    }
+
     /* ---------------- the simpler catalogs: one generic page each ---------------- */
     const pageOf = cfg => () => catalogPage(cfg);
     const moneyOf = c => c && typeof c === 'object' && c.value != null ? (c.value === 0 ? tr('Free', 'בחינם') : num(c.value) + ' ' + unitWord(c.unit || 'ILS')) : '';
@@ -1086,8 +1182,7 @@
       entrepreneurship: pageOf({file: 'entrepreneurship', intro: tr('Opening a business: courses, accelerators, loans, licences and support centres.', 'לפתוח עסק: קורסים, מאיצים, הלוואות, רישוי ומרכזי תמיכה.'),
         cats: {course: tr('Courses', 'קורסים'), accelerator: tr('Accelerators', 'מאיצים'), loan: tr('Loans', 'הלוואות'), licensing: tr('Licensing', 'רישוי'), support_center: tr('Support centres', 'מרכזי תמיכה'), deposit_use: tr('The deposit', 'הפיקדון'), guide: tr('Guides', 'מדריכים'), tool: tr('Tools', 'כלים')}, extra: extraEnt}),
       workerrights: pageOf({file: 'workerrights', intro: tr('Your rights at work — minimum wage, notice, holidays, sick days. Figures with the date they apply from.', 'הזכויות שלך בעבודה — שכר מינימום, הודעה מוקדמת, חופשה, מחלה. מספרים עם התאריך שממנו הם חלים.'), extra: extraRights}),
-      bigtrip: pageOf({file: 'bigtrip', intro: tr('Before the big trip: money, documents, health and safety — only from official sources.', 'לפני הטיול הגדול: כסף, מסמכים, בריאות ובטיחות — רק ממקורות רשמיים.'),
-        cats: {trip_money: tr('Money', 'כסף'), trip_docs: tr('Documents', 'מסמכים'), trip_health: tr('Health', 'בריאות'), trip_safety: tr('Safety', 'בטיחות')}}),
+      bigtrip: () => bigtripPage(),
       milrecog: pageOf({file: 'milrecog', top: () => { const D = W.MOMENTUM_MIL_DICT || {}, R = D.courseRecognition || {}, IND = arr(D.industries), CVE = arr(D.cvEnglish);
           return h('div', {}, R.summary ? section(tr('Civil recognition of military training', 'הכרה אזרחית בהכשרות צבאיות'), h('p', {}, L(R.summary)),
               arr(R.facts).length ? h('ul', {class: 'v6-list'}, arr(R.facts).map(f => h('li', {}, L(f)))) : null, R.lawUrl ? ext(tr('The law', 'החוק'), R.lawUrl) : null) : null,
