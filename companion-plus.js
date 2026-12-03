@@ -564,11 +564,13 @@
     try {
       const C = window.MomentumAIConsent; if (!C || P.infoOnly || typeof CONFIG === 'undefined' || !C.ask || !C.isGranted) return;
       if (hasUserMessages()) return;                       // already talking: consent comes with the next message, as before
+      try { if (Guide.isActive()) return; } catch (_) {}   // the tour only shows the chat view; consent is asked when the person comes to talk
       if (C.isGranted(CONFIG.API_URL)) { warmProxy(); return; }
       const st = C.read && C.read();
       if (st && (st.status === 'declined' || st.status === 'withdrawn')) return;   // they chose; it comes back only when they send
       setTimeout(() => {
         if (hasUserMessages() || document.getElementById('ai-approve') || (typeof sendingUserMessage !== 'undefined' && sendingUserMessage)) return;
+        try { if (Guide.isActive()) return; } catch (_) {}
         const s2 = C.read && C.read(); if (s2 && s2.status && s2.status !== 'granted') return;
         C.ask(CONFIG.API_URL, S.lang).then(() => { warmProxy(); try { $('input') && $('input').focus({preventScroll: true}); } catch (_) {} }, () => {});
       }, 300);
@@ -2811,120 +2813,239 @@
      • Honours "reduce animations" (site setting and OS preference).
      ================================================================ */
   const Guide = (function () {
-    let active = null; // {steps, i, onEnd, cleanup, t}
+    /* The tour (owner, 3 Dec 2026: "when it opens the pages it highlights nothing, and it is not smooth").
+       One rounded light over an even dim, drawn as a single SVG path so the dim and its outline can never part.
+       On the same screen the light glides to the next element while the view scrolls with it, frame by frame.
+       Into another screen: the light closes where it is, the screen changes under the dim, the view is set before
+       it is first painted, and the light opens on the one thing that screen is about. */
+    let active = null; // {steps, i, onEnd, cleanup, seq, raf, hole, clip}
     const anim = () => !reduceMotion();
     function el(sel) { try { return document.querySelector(sel); } catch (_) { return null; } }
+    const shown = n => { if (!n || !n.isConnected) return false; const r = n.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
     // ---- which screen are we on, and how to get to the one a step needs ----
     function onChat() { return page.hidden && hub && hub.hidden; }      // chat view: both the plus-page and the home hub are hidden
     function onHome() { return hub && !hub.hidden && page.hidden; }
     function ensureHome() { if (!onHome()) goHome(); }
     function ensurePage(id) { if (page.hidden || pageStack[pageStack.length - 1] !== id) showPage(id); }
-    function ensureChat() { if (P.infoOnly) { ensurePage('rights'); return; } if (!onChat()) goChat(); } // goChat only shows the view; nothing is sent, no consent
-    // A def may be a home highlight {hi:'<selector>'}, an "enter" step {nav:fn} shown as a centred card inside that screen,
-    // or a plain centred card {center:true}. `avail` decides inclusion so the "X of Y" count stays right.
+    function ensureChat() {
+      if (P.infoOnly) { ensurePage('rights'); return; }
+      if (!onChat()) goChat(); // only shows the view: nothing is sent, and consent waits until the person comes to talk
+      try { const a = document.activeElement; if (a && a.id === 'input') a.blur(); } catch (_) {} // no keyboard popping up mid-tour
+    }
+    const screenKey = () => onHome() ? 'home' : onChat() ? 'chat' : (!page.hidden ? 'page:' + (pageStack[pageStack.length - 1] || '') : '');
+    // A def lights an element: {hi: selector, or a list where the first one on screen wins}, on Home unless it says
+    // {nav: fn, key: 'page:<id>' | 'chat'}. {center:true}, or nothing to light, is a card over an even dim.
+    // `avail` decides inclusion so the "X of Y" count stays right.
     function build(defs) {
       const out = [];
       defs.forEach(d => {
-        const ok = d.avail ? !!d.avail() : (d.hi ? !!el(d.hi) : true);
+        const find = d.hi ? [].concat(d.hi) : [];
+        const ok = d.avail ? !!d.avail() : (find.length ? find.some(s => shown(el(s))) : true);
         if (!ok) return;
-        out.push({
-          screen: d.screen || (d.nav ? d.nav : ensureHome),
-          find: d.hi || null,
-          center: !!d.center || !!d.nav || !d.hi,
-          settle: d.settle,
-          he: d.he, en: d.en
-        });
+        out.push({screen: d.screen || (d.nav ? d.nav : ensureHome), key: d.key || (d.nav || d.screen ? '' : 'home'), find, center: !!d.center || !find.length, he: d.he, en: d.en});
       });
       return out;
     }
+    function target(step) { if (!step || step.center) return null; for (const s of step.find) { const n = el(s); if (shown(n)) return n; } return null; }
     function root() {
       let r = $('mgRoot');
       if (!r) {
         r = h('div', {id: 'mgRoot', class: 'mg-root' + (anim() ? ' mg-anim' : ''), 'aria-hidden': 'false'});
-        // Four constant-grey strips frame a clear "hole"; moving the hole glides, so the dim never flashes.
-        // A transparent catcher over everything keeps the spotlit element non-interactive. A soft ring outlines the hole.
-        r.innerHTML =
-          '<div id="mgDimT" class="mg-dim"></div><div id="mgDimB" class="mg-dim"></div>' +
-          '<div id="mgDimL" class="mg-dim"></div><div id="mgDimR" class="mg-dim"></div>' +
-          '<div id="mgRing" class="mg-ring" aria-hidden="true"></div>' +
+        // the dim with its hole, and the hole's outline, are one drawing; a transparent catcher keeps the lit element untouchable
+        r.innerHTML = '<svg id="mgSvg" class="mg-svg" aria-hidden="true" focusable="false"><path id="mgShade" class="mg-shade" fill-rule="evenodd" d=""></path><path id="mgRingLine" class="mg-ring-line" d=""></path></svg>' +
           '<div id="mgCatch" class="mg-catch"></div>';
         document.body.appendChild(r);
         if (anim()) { r.style.opacity = '0'; requestAnimationFrame(() => { r.style.opacity = '1'; }); }
       }
       return r;
     }
-    // target is {node:Element} for a spotlight, or {center:true} for a middle-of-screen card (hole collapses, whole screen dims).
-    function place(target) {
-      const T = $('mgDimT'), B = $('mgDimB'), L = $('mgDimL'), R = $('mgDimR'), ring = $('mgRing'), pop = $('mgPop');
-      if (!T || !pop) return;
-      const vw = window.innerWidth, vh = window.innerHeight, pad = 8, gap = 12, margin = 12;
-      let hx, hy, hw, hh, haveNode = target.node && !target.center;
-      if (haveNode) {
-        const rect = target.node.getBoundingClientRect();
-        hx = Math.max(0, rect.left - pad); hy = Math.max(0, rect.top - pad);
-        hw = Math.min(vw - hx, rect.width + pad * 2); hh = Math.min(vh - hy, rect.height + pad * 2);
-        if (hw <= 1 || hh <= 1 || rect.bottom < 0 || rect.top > vh) haveNode = false; // off-screen / collapsed → treat as centre
-      }
-      if (!haveNode) { hx = vw / 2; hy = vh / 2; hw = 0; hh = 0; } // collapsed hole = full dim
-      const setBox = (elm, t, l, w, hgt) => { elm.style.top = '0px'; elm.style.left = '0px'; elm.style.transform = 'translate(' + l + 'px, ' + t + 'px)'; elm.style.width = Math.max(0, w) + 'px'; elm.style.height = Math.max(0, hgt) + 'px'; };
-      setBox(T, 0, 0, vw, hy);
-      setBox(B, hy + hh, 0, vw, vh - (hy + hh));
-      setBox(L, hy, 0, hx, hh);
-      setBox(R, hy, hx + hw, vw - (hx + hw), hh);
-      if (ring) { setBox(ring, hy, hx, hw, hh); ring.style.opacity = haveNode ? '1' : '0'; }
-      // Position the card: under the element if it fits, else above, else centred; always kept on-screen.
-      pop.style.maxWidth = Math.min(haveNode ? 340 : 360, vw - 24) + 'px';
-      const pr = pop.getBoundingClientRect();
-      if (!haveNode) {
-        pop.style.top = Math.max(margin, (vh - pr.height) / 2) + 'px';
-        pop.style.left = Math.max(margin, (vw - pr.width) / 2) + 'px';
-        return;
-      }
-      const below = hy + hh + gap, above = hy - gap - pr.height;
-      let top = (below + pr.height + margin <= vh) ? below : (above >= margin ? above : Math.max(margin, Math.min(vh - pr.height - margin, below)));
-      let left = Math.max(margin, Math.min(hx + hw / 2 - pr.width / 2, vw - pr.width - margin));
-      pop.style.top = top + 'px'; pop.style.left = left + 'px';
+    // ---- drawing the light ----
+    const f1 = v => Math.round(v * 10) / 10;
+    function rr(b) {
+      const x = f1(b.x), y = f1(b.y), w = f1(b.w), hh = f1(b.h), r = f1(Math.max(0, Math.min(b.r, b.w / 2, b.h / 2)));
+      return 'M' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + w) + ' ' + (y + r) + 'V' + (y + hh - r) +
+        'A' + r + ' ' + r + ' 0 0 1 ' + (x + w - r) + ' ' + (y + hh) + 'H' + (x + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + x + ' ' + (y + hh - r) +
+        'V' + (y + r) + 'A' + r + ' ' + r + ' 0 0 1 ' + (x + r) + ' ' + y + 'Z';
     }
+    function draw(b) {
+      if (!active) return;
+      const open = !!(b && b.w > 1 && b.h > 1); active.hole = open ? b : null;
+      const shade = $('mgShade'), ring = $('mgRingLine'); if (!shade) return;
+      const W = window.innerWidth + 40, H = window.innerHeight + 40, hole = open ? rr(b) : '';
+      shade.setAttribute('d', 'M-20 -20H' + W + 'V' + H + 'H-20Z' + hole);
+      ring.setAttribute('d', hole);
+      ring.style.opacity = open ? String(Math.min(1, Math.min(b.w, b.h) / 28)) : '0';
+    }
+    // the box the light takes around an element: a little air, its own corner shape, kept on screen; tall ones show their top
+    function litRect(n) {
+      const r = n.getBoundingClientRect(), pad = 7, vw = window.innerWidth, vh = window.innerHeight;
+      const hgt = active && active.clip ? Math.min(r.height, active.clip) : r.height;
+      let rad = 14; try { rad = Math.max(10, Math.min(22, (parseFloat(getComputedStyle(n).borderTopLeftRadius) || 8) + pad)); } catch (_) {}
+      const x = Math.max(3, r.left - pad), y = Math.max(3, r.top - pad);
+      return {x, y, w: Math.max(0, Math.min(vw - 3, r.right + pad) - x), h: Math.max(0, Math.min(vh - 3, r.top + hgt + pad) - y), r: rad};
+    }
+    const lerp = (a, b, k) => a + (b - a) * k;
+    const mix = (a, b, k) => ({x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k), r: lerp(a.r, b.r, k)});
+    const shut = b => ({x: b.x + b.w / 2, y: b.y + b.h / 2, w: 0, h: 0, r: 0});
+    const grow = (b, k) => ({x: b.x + b.w * (1 - k) / 2, y: b.y + b.h * (1 - k) / 2, w: b.w * k, h: b.h * k, r: b.r * k});
+    const EASE = {glide: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, open: k => 1 - Math.pow(1 - k, 4), close: k => k * k};
+    function stop() { if (active && active.raf) { cancelAnimationFrame(active.raf); active.raf = 0; } }
+    function tween(ms, frame, done) {
+      stop();
+      if (!anim() || ms <= 0) { frame(1); if (done) done(); return; }
+      const t0 = performance.now();
+      const tick = now => {
+        if (!active) return;
+        const k = Math.min(1, (now - t0) / ms); frame(k);
+        if (k < 1) active.raf = requestAnimationFrame(tick); else { active.raf = 0; if (done) done(); }
+      };
+      active.raf = requestAnimationFrame(tick);
+    }
+    // ---- where the view should be so the lit element and its card both sit in the visible band ----
+    function scrollerOf(n) {
+      for (let e = n; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+        const cs = getComputedStyle(e);
+        if (e !== n && /(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 1) return e;
+        if (cs.position === 'fixed') return null; // in a fixed bar (the menu at the bottom, the chat box): always on screen
+      }
+      const se = document.scrollingElement || document.documentElement;
+      return se.scrollHeight > window.innerHeight + 1 ? se : null;
+    }
+    // Measured where the screen will rest, not mid-animation: a sheet still sliding up reports its final place by offsetTop.
+    function plan(n, cardH) {
+      const vh = window.innerHeight, gap = 14, sc = scrollerOf(n);
+      const win = !sc || sc === document.scrollingElement || sc === document.documentElement;
+      const sr = win ? {top: 0} : sc.getBoundingClientRect();
+      const scTop = win ? 0 : (getComputedStyle(sc).position === 'fixed' ? sc.offsetTop : sr.top);
+      const head = win ? null : sc.querySelector(':scope > .plus-head');
+      const top = scTop + (head ? head.offsetHeight : 0) + 10;
+      let bottom = (win ? vh : Math.min(vh, scTop + sc.clientHeight)) - 10;
+      const nav = $('plusNav'); if (nav && !nav.hidden && nav.offsetHeight && nav.offsetHeight < vh / 3) bottom = Math.min(bottom, vh - nav.offsetHeight - 10);
+      const room = bottom - top, tr = n.getBoundingClientRect();
+      const clip = tr.height > room - cardH - gap * 2 ? Math.max(84, room - cardH - gap * 2) : 0; // a tall element: light its top part
+      const hgt = clip ? Math.min(tr.height, clip) : tr.height;
+      if (!sc) return {sc: null, clip};
+      const y = tr.top - sr.top + scTop; // where it will be, measured from the top of the screen
+      const cardFits = vh - (y + hgt) - gap - 12 >= cardH || y - gap - 12 >= cardH;
+      if (y >= top && y + hgt <= bottom && cardFits) return {sc: null, clip}; // already well placed: do not move the view
+      const block = hgt + gap + cardH, want = block <= room ? top + (room - block) / 2 : top + 4;
+      const to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, sc.scrollTop + (y - want)));
+      return Math.abs(to - sc.scrollTop) < 2 ? {sc: null, clip} : {sc, from: sc.scrollTop, to, clip};
+    }
+    // ---- the card ----
+    // while the card is out of sight between steps, a second tap on where "Next" was does not skip a step
+    const moving = () => { const r = $('mgRoot'); return !!(r && r.classList.contains('mg-busy')); };
+    const words = step => { const v = he() ? step.he : step.en; try { return typeof v === 'function' ? v() : v; } catch (_) { return ''; } };
+    function fillCard(box, step, i, total) {
+      const last = i >= total - 1, old = box.querySelector('.mg-prog i');
+      const bar = h('i', {}); bar.style.width = old ? old.style.width : '0%';
+      box.replaceChildren(
+        h('div', {class: 'mg-top'},
+          h('p', {class: 'mg-count'}, tr((i + 1) + ' of ' + total, (i + 1) + ' מתוך ' + total)),
+          h('span', {class: 'mg-prog', 'aria-hidden': 'true'}, bar)),
+        h('p', {class: 'mg-text'}, words(step)),
+        h('div', {class: 'mg-btns'},
+          btn(tr('Skip the tour', 'לדלג על הסיור'), () => end('skip'), 'mg-skip'),
+          h('div', {class: 'mg-btns-main'},
+            i > 0 ? btn(tr('Back', 'הקודם'), () => { if (!moving()) go(-1); }, 'mg-back') : null,
+            btn(last ? tr('Done', 'סיום') : tr('Next', 'הבא'), () => { if (moving()) return; if (last) end('done'); else go(1); }, 'mg-next'))));
+      box.dataset.pct = Math.round((i + 1) / total * 100) + '%';
+    }
+    function cardHeight(step) {
+      const m = h('div', {class: 'mg-pop mg-measure', 'aria-hidden': 'true'}); m.dir = he() ? 'rtl' : 'ltr';
+      fillCard(m, step, active.i, active.steps.length); root().appendChild(m);
+      const hgt = m.getBoundingClientRect().height; m.remove(); return hgt || 170;
+    }
+    function placeCard(b) {
+      const pop = $('mgPop'); if (!pop) return;
+      const vw = window.innerWidth, vh = window.innerHeight, gap = 14, m = 12, lit = !!(b && b.w > 1);
+      pop.style.maxWidth = Math.min(lit ? 340 : 360, vw - 24) + 'px';
+      const pr = pop.getBoundingClientRect();
+      let top = (vh - pr.height) / 2, left = (vw - pr.width) / 2, side = 'center';
+      if (lit) {
+        const below = b.y + b.h + gap, above = b.y - gap - pr.height;
+        if (below + pr.height + m <= vh) { top = below; side = 'below'; }
+        else if (above >= m) { top = above; side = 'above'; }
+        else if (vh - (b.y + b.h) >= b.y) { top = vh - pr.height - m; side = 'below'; } // no room either side: the roomier edge
+        else { top = m; side = 'above'; }
+        left = b.x + b.w / 2 - pr.width / 2;
+      }
+      pop.style.top = Math.round(Math.max(m, Math.min(vh - pr.height - m, top))) + 'px';
+      pop.style.left = Math.round(Math.max(m, Math.min(vw - pr.width - m, left))) + 'px';
+      pop.dataset.side = side; // the card rises from the side it sits on
+    }
+    // ---- one step ----
     function render() {
       if (!active) return;
+      stop();
+      const seq = ++active.seq, stale = () => !active || active.seq !== seq;
       const step = active.steps[active.i], total = active.steps.length;
       const r = root();
       let pop = $('mgPop');
       if (!pop) { pop = h('div', {id: 'mgPop', class: 'mg-pop', role: 'dialog', 'aria-modal': 'true', 'aria-live': 'polite'}); r.appendChild(pop); }
-      pop.dir = he() ? 'rtl' : 'ltr';
-      const last = active.i >= total - 1;
-      pop.replaceChildren(
-        h('p', {class: 'mg-count'}, tr((active.i + 1) + ' of ' + total, (active.i + 1) + ' מתוך ' + total)),
-        h('p', {class: 'mg-text'}, he() ? step.he : step.en),
-        h('div', {class: 'mg-btns'},
-          btn(tr('Skip the tour', 'לדלג על הסיור'), () => end('skip'), 'mg-skip'),
-          h('div', {class: 'mg-btns-main'},
-            active.i > 0 ? btn(tr('Back', 'הקודם'), () => go(-1), 'mg-back') : null,
-            btn(last ? tr('Done', 'סיום') : tr('Next', 'הבא'), () => last ? end('done') : go(1), 'mg-next')))
-      );
-      // Cross-fade the card: fade out, move the spotlight + card while hidden, fade back in. No snapping.
-      r.classList.add('mg-busy');
-      // Take the step to the screen it belongs on (home / a page / the chat view).
-      if (step.screen) { try { step.screen(); } catch (_) {} }
-      if (step.center) place({center: true}); // collapse the hole right away so the screen swap happens under a full, steady dim
-      const wait = step.settle != null ? step.settle : (anim() ? (step.center ? 380 : 230) : (step.center ? 120 : 80));
-      clearTimeout(active.t);
-      active.t = setTimeout(() => {
-        if (!active) return;
-        const node = step.center ? null : (step.find ? el(step.find) : null);
-        if (node) { try { node.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'auto'}); } catch (_) {} }
-        place(node ? {node} : {center: true}); // spotlight glides to the target
-        requestAnimationFrame(() => { if (active) r.classList.remove('mg-busy'); }); // card fades in at its new spot
-      }, wait);
+      r.classList.add('mg-busy'); // the card steps out first; its new words go in once it is out of sight
+      const reveal = b => {
+        if (stale()) return;
+        pop.dir = he() ? 'rtl' : 'ltr'; fillCard(pop, step, active.i, total); placeCard(b);
+        requestAnimationFrame(() => {
+          if (stale()) return;
+          r.classList.remove('mg-busy');
+          const bar = pop.querySelector('.mg-prog i'); if (bar) bar.style.width = pop.dataset.pct || '0%';
+          try { const nx = pop.querySelector('.mg-next'); if (nx) nx.focus({preventScroll: true}); } catch (_) {}
+        });
+      };
+      const setScroll = (sc, v) => { try { sc.scrollTop = v; } catch (_) {} };
+      const here = screenKey(), from = active.hole;
+      if (from && step.key && step.key === here) {
+        // same screen: the light glides to the next element while the view scrolls with it, in the same rhythm
+        const n = target(step);
+        if (!n) { tween(220, k => draw(mix(from, shut(from), EASE.close(k))), () => reveal(null)); return; }
+        const pl = plan(n, cardHeight(step)); active.clip = pl.clip;
+        tween(440, k => {
+          const e = EASE.glide(k);
+          if (pl.sc) setScroll(pl.sc, pl.from + (pl.to - pl.from) * e);
+          draw(mix(from, litRect(n), e));
+        }, () => { draw(litRect(n)); reveal(litRect(n)); });
+        return;
+      }
+      // another screen (or the first step): close the light, change the screen under an even dim, then open on the target
+      const afterClose = () => {
+        if (stale()) return;
+        draw(null);
+        try { if (step.screen) step.screen(); } catch (_) {}
+        if (step.center) { reveal(null); return; }
+        const t0 = performance.now(); let n = null, last = '', still = 0, placed = false;
+        const poll = () => {
+          if (stale()) return;
+          const now = performance.now(), ready = !step.key || screenKey() === step.key;
+          n = ready ? target(step) : null;
+          if (n && !placed) { // set the view before the new screen is first painted, so it simply appears in place
+            placed = true; const pl = plan(n, cardHeight(step)); active.clip = pl.clip; if (pl.sc) setScroll(pl.sc, pl.to);
+          }
+          if (n) {
+            const q = n.getBoundingClientRect(), k = Math.round(q.top) + ',' + Math.round(q.left) + ',' + Math.round(q.width) + ',' + Math.round(q.height);
+            still = k === last ? still + 1 : 0; last = k;
+            if (still >= 2 || now - t0 > 1400) { // it stopped moving (a sheet finished sliding up): open the light on it
+              tween(340, k2 => draw(grow(litRect(n), EASE.open(k2))), () => { draw(litRect(n)); reveal(litRect(n)); });
+              return;
+            }
+          } else if (now - t0 > 1800) { reveal(null); return; } // nothing to point at: a calm card in the middle
+          active.raf = requestAnimationFrame(poll);
+        };
+        poll();
+      };
+      if (from) tween(180, k => draw(mix(from, shut(from), EASE.close(k))), afterClose);
+      else afterClose();
     }
-    function go(delta) { if (!active) return; clearTimeout(active.t); active.i = Math.max(0, Math.min(active.steps.length - 1, active.i + delta)); render(); }
+    function go(delta) { if (!active) return; const i = Math.max(0, Math.min(active.steps.length - 1, active.i + delta)); if (i === active.i) return; active.i = i; render(); }
     function end(reason) {
       if (!active) return;
-      clearTimeout(active.t);
+      stop();
       const done = active.onEnd; active.cleanup(); active = null;
       const r = $('mgRoot');
       if (r) {
-        if (anim()) { r.style.opacity = '0'; setTimeout(() => { if ($('mgRoot') === r) r.remove(); }, 200); } // fade out, then go
+        r.id = 'mgRootGone'; // a new tour started right away builds its own layer
+        if (anim()) { r.style.opacity = '0'; setTimeout(() => r.remove(), 220); } // fade out, then go
         else r.remove();
       }
       try { if (done) done(reason); } catch (_) {}
@@ -2932,12 +3053,22 @@
     function start(steps, onEnd) {
       if (active || !steps.length) { if (onEnd && !steps.length) { try { onEnd('empty'); } catch (_) {} } return false; }
       const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); end('skip'); } };
-      const onMove = () => { if (!active) return; const s = active.steps[active.i]; const node = s.center ? null : (s.find ? el(s.find) : null); place(node ? {node} : {center: true}); };
+      // the screen moved under the tour (a resize, the phone's bars): the light and the card follow, without animation
+      const onMove = () => {
+        if (!active || active.raf) return;
+        const n = target(active.steps[active.i]), b = n ? litRect(n) : null;
+        draw(b); placeCard(b);
+      };
       document.addEventListener('keydown', onKey, true);
       window.addEventListener('resize', onMove, true);
-      active = {steps, i: 0, onEnd, cleanup() { document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onMove, true); }};
+      window.addEventListener('scroll', onMove, {capture: true, passive: true});
+      active = {steps, i: 0, onEnd, seq: 0, raf: 0, hole: null, clip: 0, cleanup() {
+        document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onMove, true);
+        window.removeEventListener('scroll', onMove, {capture: true, passive: true});
+      }};
       // A tap outside the bubble ends the tour (it must never trap the screen) — brief P1-9
       root().querySelector('#mgCatch').addEventListener('click', e => { e.stopPropagation(); end('skip'); });
+      draw(null);
       render();
       return true;
     }
@@ -2983,25 +3114,31 @@
     // ---- the fuller, on-demand walk-through: every main area, stepping into the key pages ----
     // the fuller walk (owner, 2 Dec 2026: "the explanation of the site a bit longer"): every main area of Home and the menu
     function fullDefs() {
-      return build([
+      // Home's rows, top to bottom whatever order this person's Home has, so the view only ever moves one way
+      const rows = build([
         {hi: '.plus-finish-fit', he: 'כאן משלימים את ההתאמה האישית: כמה שאלות קצרות על המטרות שלך, ואז הבית, המסלול והכלים מותאמים בדיוק אליך.', en: 'Finish fitting the app to you here: a few short questions about your goals, and Home, your path and the tools fit you exactly.'},
         {hi: '.plus-home-grid', he: 'הכפתורים הגדולים הם הדרך המהירה לעיקר: הזכויות שמגיעות לך, הכסף, עבודה ולימודים. כל אחד נפתח לפי הפרטים שלך.', en: 'The big buttons are the quick way to what matters: your rights, money, work and studies. Each opens according to your details.'},
-        {hi: '.plus-slim-list', he: 'השורות כאן מתחלפות לפי מה שסיפרת: הצעדים הבאים שלך, מה שמתאים לך, מלגות שנסגרות בקרוב והכלים של המטרות שלך.', en: 'These rows follow what you told us: your next steps, what fits you, scholarships closing soon and the tools for your goals.'},
-        {hi: '.plus-today-row', he: 'צעד קטן אחד להיום. 10 דקות זה מספיק, וגם לדלג זה בסדר.', en: 'One small step for today. Ten minutes is plenty, and skipping is fine too.'},
-        {hi: '[data-nav="journey"]', he: 'המסלול שלי: המטרות שבחרת בהרשמה כבר שם, כל אחת עם צעדים ותאריכים. מסמנים צעד כשעשית אותו, ואפשר להוסיף או להוריד מטרות.', en: 'My Path: the goals you picked at sign-up are already there, each with steps and dates. Tick a step when it is done, and add or remove goals any time.'},
         {hi: '.plus-chat-entry', he: 'כאן מדברים עם המלווה, על כל שאלה. לפני השיחה הראשונה נבקש את האישור שלך לשימוש ב-AI.', en: 'Talk with the Companion here, about anything. Before the first conversation we ask for your OK to use AI.'},
+        {hi: '.plus-today-row', he: 'צעד קטן אחד להיום. 10 דקות זה מספיק, וגם לדלג זה בסדר.', en: 'One small step for today. Ten minutes is plenty, and skipping is fine too.'},
+        {hi: '.plus-slim-list', he: 'השורות כאן מתחלפות לפי מה שסיפרת: הצעדים הבאים שלך, מה שמתאים לך, מלגות שנסגרות בקרוב והכלים של המטרות שלך.', en: 'These rows follow what you told us: your next steps, what fits you, scholarships closing soon and the tools for your goals.'}
+      ]).sort((x, y) => { const A = target(x), B = target(y); return A && B && A !== B ? (A.compareDocumentPosition(B) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) : 0; });
+      return rows.concat(build([
+        // the menu at the bottom
+        {hi: '[data-nav="journey"]', he: 'המסלול שלי: המטרות שבחרת בהרשמה כבר שם, כל אחת עם צעדים ותאריכים. מסמנים צעד כשעשית אותו, ואפשר להוסיף או להוריד מטרות.', en: 'My Path: the goals you picked at sign-up are already there, each with steps and dates. Tick a step when it is done, and add or remove goals any time.'},
         {hi: '[data-nav="tools"]', he: 'כל הכלים במקום אחד: כסף ומועדים, סידורים, עבודה ולימודים, מאגרי המלגות, הקורסים והמעסיקים.', en: 'All the tools in one place: money and dates, arrangements, work and studies, and the scholarship, course and employer databases.'},
         {hi: '[data-nav="help"]', he: 'הגדרות: הפרטים שלך, תצוגה, פרטיות, גיבוי, ומחיקת המידע. הכול נשמר רק בטלפון שלך.', en: 'Settings: your details, display, privacy, backup and deleting your information. Everything stays on your phone.'},
-        // into the screens themselves (owner, 2 Dec 2026: "a longer tour, don't be shy about moving between pages")
-        {nav: () => ensurePage('path'), avail: () => !!PAGES.path, he: 'זה "המסלול שלי" מבפנים: כל מטרה עם הצעדים והתאריכים שלה, מה הכי דחוף עכשיו, וכפתור שמכניס את כל הצעדים ליומן בטלפון.', en: 'This is My Path from the inside: each goal with its steps and dates, what is most urgent now, and a button that puts every step into your phone calendar.'},
-        {nav: () => ensurePage('matches'), avail: () => !!PAGES.matches, he: 'מה מגיע לך: ההטבות והזכויות לפי הפרטים שלך. למעלה מסננים "מתאים לך", "כדאי לבדוק" או הכול.', en: 'What you are entitled to: benefits and rights by your details. At the top, filter "Fits you", "Worth checking" or everything.'},
-        {nav: () => ensurePage('scholarships'), avail: () => !!PAGES.scholarships, he: 'מלגות: רואים קודם את מה שמתאים לך ואת מה שנסגר בקרוב, ולכל מלגה יש קישור רשמי ותאריך.', en: 'Scholarships: what fits you and what closes soon come first, each with its official link and date.'},
-        {nav: () => ensurePage('professions'), avail: () => !!PAGES.professions, he: 'מקצועות, קורסים ותארים מחוברים: נוגעים במקצוע ורואים שכר, איך נראית העבודה, ואילו קורסים ותארים מובילים אליו.', en: 'Professions, courses and degrees are connected: tap a profession to see pay, what the work is like, and the courses and degrees that lead to it.'},
-        {nav: () => ensurePage('deadlines'), avail: () => !!PAGES.deadlines, he: 'המועדים שלי: כל התאריכים החשובים אחרי השחרור, לפי התאריך שלך, עם תזכורת ביומן בטלפון.', en: 'My dates: every important date after discharge, from your own date, with a reminder in your phone calendar.'},
-        {nav: () => ensurePage('cv'), avail: () => !!PAGES.cv, he: 'קורות חיים: נבנים מהשירות שלך בשפה אזרחית, ומשם אפשר לעבור לתרגול ראיון.', en: 'CV: built from your service in civilian words, and from there you can practise an interview.'},
-        {nav: () => ensureChat(), avail: () => !P.infoOnly, he: 'בצ\'אט: כשמבקשים משהו (למשל קורות חיים או מלגה), מתחת לתשובה מופיע כפתור שפותח את הכלי עצמו באפליקציה.', en: 'In the chat: when you ask for something (say a CV or a scholarship), a button under the reply opens that tool in the app.'},
+        // into the screens themselves (owner, 2-3 Dec 2026): each one opens with the thing it is about lit up
+        {nav: () => ensurePage('path'), key: 'page:path', hi: ['.tcp-hero', '.tcp-card', '.tcp-momentum-card', '.tcp-cta'], avail: () => !!PAGES.path,
+          he: () => el('.tcp-empty') ? 'זה "המסלול שלי". בוחרים כאן מטרה ראשונה, והיא מקבלת צעדים ותאריכים. אפשר לנהל כמה מטרות במקביל.' : 'זה "המסלול שלי" מבפנים: כל מטרה עם הצעדים והתאריכים שלה, ומה הכי דחוף עכשיו. בסוף יש כפתור שמכניס את כל הצעדים ליומן בטלפון.',
+          en: () => el('.tcp-empty') ? 'This is My Path. Pick a first goal here and it gets steps and dates. You can run several goals side by side.' : 'This is My Path from the inside: each goal with its steps and dates, and what is most urgent now. At the end, a button puts every step into your phone calendar.'},
+        {nav: () => ensurePage('matches'), key: 'page:matches', hi: ['.xp-seg', '.xp-list .xp-item'], avail: () => !!PAGES.matches, he: 'מה מגיע לך: ההטבות והזכויות לפי הפרטים שלך. כאן בוחרים אם לראות את מה שהכי מתאים לך, או את כל השאר שמגיע לך.', en: 'What you are entitled to: benefits and rights by your details. Here you choose to see what fits you best, or everything else you are entitled to.'},
+        {nav: () => ensurePage('scholarships'), key: 'page:scholarships', hi: ['.xp-list .xp-item', '.xp-seg'], avail: () => !!PAGES.scholarships, he: 'מלגות: מה שמתאים לך ומה שנסגר בקרוב מופיעים ראשונים. נגיעה במלגה פותחת את הפרטים שלה ואת הקישור הרשמי.', en: 'Scholarships: what fits you and what closes soon come first. Tap a scholarship to open its details and the official link.'},
+        {nav: () => ensurePage('professions'), key: 'page:professions', hi: ['.xp-list .xp-item', '.xp-seg'], avail: () => !!PAGES.professions, he: 'מקצועות, קורסים ותארים מחוברים: נוגעים במקצוע ורואים שכר, איך נראית העבודה, ואילו קורסים ותארים מובילים אליו.', en: 'Professions, courses and degrees are connected: tap a profession to see pay, what the work is like, and the courses and degrees that lead to it.'},
+        {nav: () => ensurePage('deadlines'), key: 'page:deadlines', hi: ['.plus-tl-item.is-next', '.dl-axis', '.plus-tl-item'], avail: () => !!PAGES.deadlines, he: 'המועדים שלי: כל התאריכים החשובים אחרי השחרור, לפי התאריך שלך. המועד הבא מסומן, ואפשר להכניס כל מועד ליומן בטלפון.', en: 'My dates: every important date after discharge, from your own date. The next one is marked, and any date can go into your phone calendar.'},
+        {nav: () => ensurePage('cv'), key: 'page:cv', hi: ['.cv-steps', '.cv-form'], avail: () => !!PAGES.cv, he: 'קורות חיים, שלב אחרי שלב: השירות שלך נכתב במילים אזרחיות, ובסוף יוצא PDF נקי. משם אפשר לעבור לתרגול ראיון.', en: 'Your CV, step by step: your service in civilian words, and a clean PDF at the end. From there you can practise an interview.'},
+        {nav: () => ensureChat(), key: 'chat', hi: ['#composer', '#input'], avail: () => !P.infoOnly, he: 'כאן כותבים למלווה. כשמבקשים משהו (למשל קורות חיים או מלגה), מתחת לתשובה מופיע כפתור שפותח את הכלי עצמו באפליקציה.', en: 'Write to the Companion here. When you ask for something (say a CV or a scholarship), a button under the reply opens that tool in the app.'},
         {hi: '.plus-explain-home', he: 'אפשר להפעיל את ההסבר הזה שוב מתי שרוצים, מכאן.', en: 'You can run this tour again any time, from here.'}
-      ]);
+      ]));
     }
     function startFull() {
       if (blocked()) return;

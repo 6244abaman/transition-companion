@@ -39,6 +39,15 @@ html[data-theme="dark"] .mil-btn-primary { color:#0e2420; }
 .mil-gate-how { margin:0 0 6px; font-size:13.5px; }
 .mil-gate-soft { margin:0 0 12px; font-size:13px; color:var(--ink-2,#5b6560); }
 .mil-gate-fix { width:100%; min-height:46px; font-size:15px; }
+/* the gate can fix in place: remove now / fix myself / close, then download now / check first */
+.mil-gate-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.mil-gate-btns .mil-btn-primary { flex:1 1 100%; min-height:46px; font-size:15px; }
+.mil-gate-btns .mil-btn:not(.mil-btn-primary) { flex:1 1 0; min-height:44px; }
+.mil-gate-done { display:flex; align-items:center; gap:10px; }
+.mil-gate-done::before { content:""; flex:0 0 auto; width:24px; height:24px; border-radius:50%;
+  background:var(--plus-accent,#175c4f) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/15px no-repeat; }
+html[data-theme="dark"] .mil-gate-done::before { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e2420' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E"); }
+.mil-gate-gone s { color:var(--ink-2,#5b6560); text-decoration-thickness:1.5px; }
 
 /* chat pre-send bar */
 .mil-chatbar { margin:0 10px 8px; padding:10px 12px; border:1px solid #e0c48a; background:#fdf5e3;

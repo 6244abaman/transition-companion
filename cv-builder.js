@@ -70,8 +70,8 @@
     // Israeli CV convention: action nouns, not "I did" (הובלת צוות… rather than הובלתי צוות…); English: start with a verb, no "I".
     const FP_HE = [['הובלתי', 'הובלת'], ['ניהלתי', 'ניהול'], ['הדרכתי', 'הדרכת'], ['עבדתי', 'עבודה'], ['תכננתי', 'תכנון'], ['טיפלתי', 'טיפול'], ['ביצעתי', 'ביצוע'], ['תיאמתי', 'תיאום'],
       ['אחראי על', 'אחריות על'], ['אחראית על', 'אחריות על'], ['הייתי אחראי', 'אחריות'], ['הייתי אחראית', 'אחריות'], ['ארגנתי', 'ארגון'], ['שיפרתי', 'שיפור'], ['בניתי', 'בניית'], ['פיתחתי', 'פיתוח'],
-      ['לימדתי', 'הוראה'], ['ליוויתי', 'ליווי'], ['פיקדתי על', 'הובלת'], ['פיקדתי', 'הובלה'], ['הכשרתי', 'הכשרת'], ['קידמתי', 'קידום'], ['השתתפתי', 'השתתפות'], ['נתתי', 'מתן'], ['כתבתי', 'כתיבת'], ['הכנתי', 'הכנת'], ['דאגתי', 'הקפדה'], ['סידרתי', 'סידור'], ['אחראי', 'אחריות'], ['אחראית', 'אחריות']];
-    const pro = t => { let x = String(t || '').trim().replace(/^(?:הייתי|היית|הייתה)\s+(?=[\u0590-\u05FF])/, '').replace(/^[ו]?הייתי\s+/, ''); if (/[֐-׿]/.test(x)) FP_HE.forEach(([a, b]) => { x = x.replace(new RegExp('(^|[\\s,(])' + a + '(?=[\\s,.]|$)', 'g'), '$1' + b); }); else x = x.replace(/^I\s+/i, '').replace(/^./, m => m.toUpperCase()); return x; };
+      ['לימדתי', 'הוראה'], ['ליוויתי', 'ליווי'], ['פיקדתי על', 'הובלת'], ['פיקדתי', 'הובלה'], ['הכשרתי', 'הכשרת'], ['קידמתי', 'קידום'], ['השתתפתי', 'השתתפות'], ['נתתי', 'מתן'], ['כתבתי', 'כתיבת'], ['הכנתי', 'הכנת'], ['דאגתי', 'הקפדה'], ['סידרתי', 'סידור'], ['עשיתי', 'ביצוע'], ['אחראי', 'אחריות'], ['אחראית', 'אחריות']];
+    const pro = t => { let x = String(t || '').trim().replace(/^(?:הייתי|היית|הייתה)\s+(?=[\u0590-\u05FF])/, '').replace(/^[ו]?הייתי\s+/, ''); if (/[֐-׿]/.test(x)) FP_HE.forEach(([a, b]) => { x = x.replace(new RegExp('(^|[\\s,(])(ו?)' + a + '\\s+את\\s+(?=[\\u0590-\\u05FF])', 'g'), '$1$2' + b + ' ').replace(new RegExp('(^|[\\s,(])(ו?)' + a + '(?=[\\s,.]|$)', 'g'), '$1$2' + b); }); else x = x.replace(/^I\s+/i, '').replace(/^./, m => m.toUpperCase()); return x; };
     function localBullets(c) {
       const H = c.lang === 'he', out = [];
       if (/^\d{1,5}$/.test(String(c.people || '').trim())) out.push(H ? 'הובלת צוות של ' + String(c.people).trim() + ' אנשים, תכנון משימות, חלוקת עבודה וליווי אישי.' : 'Led a team of ' + c.people + ' people, planning tasks, dividing work and supporting each person.');
@@ -258,7 +258,34 @@
     // jump from a strength-check item straight to the step and field that fixes it
     function jumpTo(go, key) {
       step = go; paint();
-      setTimeout(() => { try { const el = root && root.querySelector('[data-cv="' + key + '"]'); if (el) { el.scrollIntoView({block: 'center'}); el.focus({preventScroll: true}); } } catch (_) {} }, 30);
+      setTimeout(() => { try {
+        const m = /^bullet(\d+)$/.exec(key || ''), el = root && (m ? root.querySelectorAll('.cv-bullet textarea')[+m[1]] : root.querySelector('[data-cv="' + key + '"]'));
+        if (el) { el.scrollIntoView({block: 'center'}); el.focus({preventScroll: true}); }
+      } catch (_) {} }, 30);
+    }
+    // The strength check fixes by itself what it can (owner, 3 Dec 2026: "I pressed fix and it fixed nothing"):
+    // military words → the civilian words already used by "Translate", "I did…" → the professional form.
+    // Whatever it cannot reword is opened in its place, to finish in the person's own words.
+    const STYLE_HE = /(^|\s)(הובלתי|ניהלתי|עבדתי|הדרכתי|טיפלתי|הייתי|היית|הייתה|אחראי היית|עשיתי)(\s|$)/, STYLE_EN = /(^|\.\s*)I\s/;
+    const lineFields = c => [['milRole', () => c.milRole, v => { c.milRole = v; }], ['results', () => c.results, v => { c.results = v; }]]
+      .concat((c.bullets || []).map((_, i) => ['bullet' + i, () => c.bullets[i], v => { c.bullets[i] = v; }]));
+    const styleLeft = (c, v) => c.lang === 'he' ? STYLE_HE.test(v) : STYLE_EN.test(v);
+    function autoFix(kind) {
+      const c = cv(); let n = 0;
+      lineFields(c).forEach(([, get, set]) => {
+        const v = get(); if (!v) return;
+        const t = kind === 'jargon' ? civilian(v) : (styleLeft(c, v) ? pro(v) : v);
+        if (t && t.trim() !== v.trim()) { set(t); n++; }
+      });
+      store();
+      const left = lineFields(c).find(([, get]) => { const v = get() || ''; return kind === 'jargon' ? jargonFound(v).length : styleLeft(c, v); });
+      if (left) {
+        toast(n ? tr('Fixed ' + n + '. One more to reword in your own words.', 'תוקנו ' + n + '. נשאר עוד אחד לנסח במילים שלך.') : tr('This one needs your own words.', 'את זה צריך לנסח במילים שלך.'));
+        jumpTo(1, left[0]);
+      } else {
+        paint();
+        toast(kind === 'jargon' ? tr('Military words replaced with civilian ones ✓', 'המילים הצבאיות הוחלפו במילים אזרחיות ✓') : tr('Rewritten in a professional style ✓', 'נוסח מחדש בסגנון מקצועי ✓'));
+      }
     }
     // tap-to-add skill suggestions: the person's own strengths first (skills questionnaire / profile), then common ones
     function skillChips() {
@@ -296,16 +323,16 @@
         [c.summary.length >= 60 && c.summary.length <= 420, tr('Summary of 2–3 lines', 'תקציר של 2–3 שורות'), 2, 'summary'],
         [bl.length >= 3 && bl.length <= 7, tr('3–6 clear service lines', '3–6 שורות שירות ברורות'), 1, 'story'],
         [/\d/.test(all), tr('At least one real number (people, hours, results)', 'לפחות מספר אמיתי אחד (אנשים, שעות, תוצאות)'), 1, 'people'],
-        [!jargonFound(all).length, tr('No military jargon', 'בלי ז׳רגון צבאי'), 1, 'milRole'],
-        [H ? !/(^|\s)(הובלתי|ניהלתי|עבדתי|הדרכתי|טיפלתי|הייתי|היית|הייתה|אחראי היית|עשיתי)(\s|$)/.test(all) : !/(^|\.\s*)I\s/.test(all), tr('Professional style (no "I did")', 'סגנון מקצועי (בלי "עשיתי")'), 1, 'story'],
+        [!jargonFound(all).length, tr('No military jargon', 'בלי ז׳רגון צבאי'), 1, 'milRole', 'jargon'],
+        [H ? !STYLE_HE.test(all) : !STYLE_EN.test(all), tr('Professional style (no "I did")', 'סגנון מקצועי (בלי "עשיתי")'), 1, 'milRole', 'style'],
         [splitList(c.skills).length >= 3, tr('At least 3 skills', 'לפחות 3 כישורים'), 2, 'skills']
       ];
       const ok = items.filter(x => x[0]).length;
       return h('div', {class: 'cv-quality'},
         h('div', {class: 'cv-q-top'}, h('strong', {}, tr('CV strength', 'חוזק קורות החיים')), h('span', {class: 'cv-q-score'}, ok + '/' + items.length)),
         h('div', {class: 'cv-q-bar'}, h('i', {style: '--p:' + ((Math.round(ok / items.length * 100)) / 100)})),
-        h('ul', {}, items.map(([v, t, go, key]) => h('li', {class: v ? 'ok' : ''}, h('span', {'aria-hidden': 'true'}, v ? '✓' : '○'), ' ',
-          v ? t : h('button', {type: 'button', class: 'cv-q-fix', onclick: () => jumpTo(go, key)}, t, h('b', {}, tr(' — fix ›', ' — לתקן ‹')))))));
+        h('ul', {}, items.map(([v, t, go, key, fix]) => h('li', {class: v ? 'ok' : ''}, h('span', {'aria-hidden': 'true'}, v ? '✓' : '○'), ' ',
+          v ? t : h('button', {type: 'button', class: 'cv-q-fix', onclick: () => fix ? autoFix(fix) : jumpTo(go, key)}, t, h('b', {}, tr(' — fix ›', ' — לתקן ‹')))))));
     }
 
     /* ---------- UI ---------- */
@@ -321,12 +348,22 @@
         why.textContent = !v ? '' : key === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? tr('This does not look like an email address.', 'זה לא נראה כמו כתובת אימייל.')
           : key === 'phone' && !/^[+\d][\d\s\-()]{6,18}$/.test(v) ? tr('This does not look like a phone number.', 'זה לא נראה כמו מספר טלפון.') : '';
       };
-      el.addEventListener('input', () => { cv()[key] = el.value; store(); refreshPreview(); });
+      el.addEventListener('input', () => { cv()[key] = el.value; store(); refreshPreview(); try { if (fieldHook) fieldHook(key); } catch (_) {} });
       if (key === 'email' || key === 'phone') { el.addEventListener('blur', check); check(); }
       return h('label', {class: 'cv-field'}, h('span', {}, label), el, (key === 'email' || key === 'phone') ? why : null);
     };
     let previewBox = null, root = null;
     let qualityBox = null, doneBox = null;
+    let fieldHook = null; // the service step listens to its own fields (the translator panel follows the typing)
+    // every CV text the civilian translator checks, as {key, get, set}
+    const milFieldsOf = c => {
+      const fs = ['milRole', 'story', 'systems', 'results', 'summary', 'headline'].map(k => ({key: k, get: () => c[k] || '', set: v => { c[k] = v; }}));
+      (c.bullets || []).forEach((_, i) => fs.push({key: 'bullet' + i, get: () => c.bullets[i] || '', set: v => { c.bullets[i] = v; }}));
+      return fs;
+    };
+    // after a fix changes the text, the boxes on screen show it too (owner, 3 Dec 2026: "I pressed fix and nothing changed" —
+    // the stored text was fixed but the box kept the old words, and the next keystroke wrote them back)
+    const syncFields = () => { try { const c = cv(); (root ? root.querySelectorAll('[data-cv]') : []).forEach(el => { const k = el.getAttribute('data-cv'), v = c[k]; if (typeof v === 'string' && el.value !== v) el.value = v; }); } catch (_) {} };
     const refreshPreview = () => { if (previewBox) previewBox.replaceChildren(preview()); if (qualityBox && qualityBox.isConnected) qualityBox.replaceChildren(quality()); };
 
     // what the person already told the app about the work they want: one tap fills the job title (owner, 3 Dec 2026)
@@ -358,25 +395,16 @@
       // Military→civilian sensitive-info panel (mil-ui.js). Guarded: if the module
       // isn't loaded, this is a no-op and the CV builder behaves exactly as before.
       const milBox = h('div', {class: 'cv-mil'});
-      const milFields = () => {
-        const fs = [
-          {key: 'milRole', get: () => c.milRole || '', set: v => { c.milRole = v; }},
-          {key: 'story', get: () => c.story || '', set: v => { c.story = v; }},
-          {key: 'systems', get: () => c.systems || '', set: v => { c.systems = v; }},
-          {key: 'results', get: () => c.results || '', set: v => { c.results = v; }},
-          {key: 'summary', get: () => c.summary || '', set: v => { c.summary = v; }},
-          {key: 'headline', get: () => c.headline || '', set: v => { c.headline = v; }}
-        ];
-        c.bullets.forEach((_, i) => fs.push({key: 'bullet' + i, get: () => c.bullets[i] || '', set: v => { c.bullets[i] = v; }}));
-        return fs;
-      };
       const renderMil = () => {
         try {
           if (!(window.MomentumMilUI && window.MomentumMilUI.available())) { milBox.replaceChildren(); return; }
-          milBox.replaceChildren(window.MomentumMilUI.panel(milFields(), he() ? 'he' : 'en', () => { store(); refreshPreview(); paintBullets(); }));
+          milBox.replaceChildren(window.MomentumMilUI.panel(milFieldsOf(c), he() ? 'he' : 'en', () => { store(); syncFields(); refreshPreview(); paintBullets(); paintWarn(); }));
         } catch (_) { try { milBox.replaceChildren(); } catch (e) {} }
       };
-      const checkJargon = () => { const j = jargonFound([c.milRole, c.results, ...c.bullets].join(' ')); warn.textContent = j.length ? tr('Military words an interviewer may not know: ', 'מילים צבאיות שמראיין אולי לא יבין: ') + j.join(', ') + tr(', press “Translate to civilian lines”.', ', אפשר ללחוץ על "להפוך לשורות לקורות חיים".') : ''; renderMil(); };
+      const paintWarn = () => { const j = jargonFound([c.milRole, c.results, ...c.bullets].join(' ')); warn.textContent = j.length ? tr('Military words an interviewer may not know: ', 'מילים צבאיות שמראיין אולי לא יבין: ') + j.join(', ') + tr(', press “Translate to civilian lines”.', ', אפשר ללחוץ על "להפוך לשורות לקורות חיים".') : ''; };
+      const checkJargon = () => { paintWarn(); renderMil(); };
+      let liveT = 0; const liveCheck = () => { clearTimeout(liveT); liveT = setTimeout(() => { if (milBox.isConnected) checkJargon(); }, 450); };
+      fieldHook = k => { if (k === 'milRole' || k === 'story' || k === 'systems' || k === 'results') liveCheck(); };
       const bulletsBox = h('div', {class: 'cv-bullets'});
       const paintBullets = () => {
         bulletsBox.replaceChildren(...c.bullets.map((b, i) => {
@@ -408,7 +436,7 @@
             const merged = c.bullets.map(b => pro(civilian(b))).concat(localBullets(c)).filter(b => String(b || '').trim().length > 3);
             const seen = new Set(), add = [];
             c.bullets = merged.filter(b => { const k = key(b); if (!k || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 8);
-            if (c.bullets.length) add.push(1); if (!add.length) toast(tr('Add a few details first', 'כדאי להוסיף קודם כמה פרטים')); store(); paintBullets(); refreshPreview(); checkJargon(); }, 'plus-btn primary'),
+            if (c.bullets.length) add.push(1); if (!add.length) toast(tr('Add a few details first', 'כדאי להוסיף קודם כמה פרטים')); store(); syncFields(); paintBullets(); refreshPreview(); checkJargon(); }, 'plus-btn primary'),
           P.infoOnly ? null : aiBtn(tr('Write it better with AI', 'ה-AI ינסח לי יותר טוב'), 'service', 'plus-btn cv-ai-btn')),
         aiPanel(), suggestionCard(), warn, milBox,
         (() => { const M = window.MomentumProfile; const rdp = b => { try { return (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available()) ? (window.MomentumMil.redact(String(b || '')).text || b) : b; } catch (_) { return b; } }; const sug = M ? M.cvBullets().map(b => pro(civilian(rdp(b)))).filter(b => b && !c.bullets.includes(b)) : [];
@@ -483,7 +511,14 @@
       try {
         const c = cv();
         const allText = [c.milRole, c.headline, c.summary, c.results, c.systems, c.story, ...(c.bullets || [])].filter(Boolean).join('\n');
-        if (window.MomentumMilUI && window.MomentumMilUI.available() && !window.MomentumMilUI.guardPdf(allText, he() ? 'he' : 'en')) return;
+        if (window.MomentumMilUI && window.MomentumMilUI.available() && !window.MomentumMilUI.guardPdf(allText, he() ? 'he' : 'en', {
+          fix: () => { const gone = window.MomentumMilUI.fixBlocking(milFieldsOf(cv())); store(); if (gone.length) paint(); return gone; },
+          after: () => { download(); },
+          show: () => { step = 1; paint(); setTimeout(() => { try { // the cards, just under the sheet's header (not behind it)
+            const m = root && root.querySelector('.cv-mil'), pg = document.getElementById('plusPage'); if (!m) return;
+            const sc = pg && pg.classList.contains('plus-sheet') ? pg : (document.scrollingElement || document.documentElement), head = pg && pg.querySelector('.plus-head'), hb = head ? head.getBoundingClientRect().bottom : 0;
+            sc.scrollTo({top: Math.max(0, sc.scrollTop + m.getBoundingClientRect().top - hb - 12), behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth'}); } catch (_) {} }, 60); }
+        })) return;
       } catch (_) {}
       try { const r = await makePdf(); if (!r) return; r.doc.download(r.file);
         try { if (doneBox) doneBox.replaceChildren(h('div', {class: 'plus-card cv-done', role: 'status'}, h('b', {}, tr('Your CV was downloaded ✓', 'קורות החיים ירדו למכשיר ✓')), h('p', {}, tr('File name: ', 'שם הקובץ: ') + r.file + tr(' — look in Downloads / Files.', ' — מחפשים בתיקיית ההורדות / הקבצים.')))); } catch (_) {} try { if (window.MomentumStats) window.MomentumStats.track('cv', 'pdf'); } catch (_) {}  toast(r.doc.pageCount > 1 ? tr('Downloaded ✓, tip: try to keep it to one page.', 'ירד ✓, טיפ: עדיף לקצר לעמוד אחד.') : tr('Your CV is downloading ✓', 'קורות החיים יורדים ✓')); saveJourney(true); }
