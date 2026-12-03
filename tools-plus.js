@@ -4064,7 +4064,7 @@
       const order = G.map((g, i) => [g, i]).sort((a, b) => ((b[0][2].some(x => goals.includes(x)) ? 1 : 0) - (a[0][2].some(x => goals.includes(x)) ? 1 : 0)) || (a[1] - b[1])).map(x => x[0]);
       // everything searchable: the groups above and every official link of the knowledge base
       const LBL = {money: tr('Money', 'כסף'), tax: tr('Tax', 'מסים'), transport: tr('Transport', 'תחבורה'), health: tr('Health', 'בריאות'), work: tr('Work', 'עבודה'), support: tr('Support', 'תמיכה'),
-        study: tr('Studies', 'לימודים'), scholarship: tr('Scholarships', 'מלגות'), course: tr('Courses', 'קורסים'), housing: tr('Housing', 'דיור'), local: tr('Local', 'מקומי'), consumer: tr('Consumer', 'צרכנות'), reserve: tr('Reserves', 'מילואים')};
+        study: tr('Studies', 'לימודים'), scholarship: tr('Scholarships', 'מלגות'), course: tr('Courses', 'קורסים'), housing: tr('Housing', 'דיור'), local: tr('Local', 'מקומי'), consumer: tr('Consumer', 'צרכנות'), reserve: tr('Reserves', 'מילואים'), contacts: tr('Phone and contact', 'טלפונים ויצירת קשר')};
       const keys = Object.keys(OL6).filter(k => (OL6[k] || []).length && webUrl((OL6[k][0] || {}).url));
       const findIt = (text, q) => { try { if (window.MomentumSearch && window.MomentumSearch.match) return window.MomentumSearch.match(text, q); } catch (_) {} return String(text).toLowerCase().indexOf(String(q).toLowerCase()) >= 0; };
       const S = {q: '', topic: keys.find(k => (goals.includes('study') && k === 'study') || (goals.includes('job') && k === 'work')) || keys[0] || ''};

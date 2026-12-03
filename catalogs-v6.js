@@ -541,7 +541,7 @@
         load(cfg.file).then(doc => {
           const recs = cfg.records ? cfg.records(doc) : doc.records;
           body.replaceChildren(...(cfg.top ? [cfg.top(doc)] : []), catalogList(recs, cfg),
-            doc.summary && doc.summary.missingSources ? note(L(doc.summary.missingSources)) : null);
+            doc.summary && doc.summary.missingSources ? note(String(L(doc.summary.missingSources)).replace(/\s*needsCheck\b/g, isHe() ? ' "כדאי לבדוק"' : ' "worth checking"')) : null); // a data key never shows as text (deep scan, 3 Dec 2026)
         }).catch(() => body.replaceChildren(failed(go)));
       };
       go();
@@ -731,7 +731,7 @@
           // why it is high on the list for this person, in a few words
           const why = x => { const c = x.c, t = c.tags || {}, out = [];
             arr(t.fields).filter(f => sf.indexOf(f) >= 0).slice(0, 1).forEach(f => out.push(fieldName(f)));
-            if (town && cities(c).indexOf(town) >= 0) out.push(tr('In ' + town, 'ב' + town)); else if (c.schedule === 'online') out.push(tr('Online', 'אונליין')); else if (rg && arr(c.region).indexOf(rg) >= 0) out.push(tr('In your area', 'באזור שלך'));
+            if (town && cities(c).indexOf(town) >= 0) out.push(tr('In ' + (W.TC_LOCALITY_EN ? W.TC_LOCALITY_EN(town) : town), 'ב' + town)); else if (c.schedule === 'online') out.push(tr('Online', 'אונליין')); else if (rg && arr(c.region).indexOf(rg) >= 0) out.push(tr('In your area', 'באזור שלך'));
             if (c.status === 'open') out.push(tr('Registration open', 'ההרשמה פתוחה'));
             if (c.free) out.push(tr('Free', 'בחינם'));
             return out; };
@@ -833,7 +833,7 @@
           // approved places on the explorer: your town first, a sector filter, and the details (form, phone) in place
           const placesX = explorer({
             items: places, id: p => 'pl-' + p.t + '-' + p.c, title: p => p.t,
-            status: p => mine(p) ? 'fit' : 'all', statuses: ['fit', 'all'], statusLabels: {fit: me.name ? tr('In ' + me.name, 'ב' + me.name) : tr('Near you', 'קרוב למקום המגורים')},
+            status: p => mine(p) ? 'fit' : 'all', statuses: ['fit', 'all'], statusLabels: {fit: me.name ? tr('In ' + (W.TC_LOCALITY_EN ? W.TC_LOCALITY_EN(me.name) : me.name), 'ב' + me.name) : tr('Near you', 'קרוב למקום המגורים')},
             meta: p => [isHe() ? p.c : (p.ce || p.c), secName(p.sr)].filter(Boolean).join(' · '),
             side: () => h('span', {class: 'xp-st xp-st-check'}, tr('Confirm with NI', 'לאשר מול ביטוח לאומי')),
             hay: p => p.t + ' ' + p.c + ' ' + (p.ce || '') + ' ' + secName(p.sr),
@@ -1132,7 +1132,7 @@
         const id = t.id, more = h('div', {class: 'mg-more', inert: ''}), pad = h('div', {class: 'mg-pad'}); more.append(h('div', {class: 'mg-more-in'}, pad));
         const head = h('button', {type: 'button', class: 'mg-head', 'aria-expanded': 'false'},
           n ? h('span', {class: 'mg-n', 'aria-hidden': 'true'}, String(n)) : null,
-          h('span', {class: 'mg-t'}, h('span', {class: 'mg-title'}, t.title || t.id), arr(t.items)[0] ? h('span', {class: 'mg-first'}, String(arr(t.items)[0])) : null),
+          h('span', {class: 'mg-t'}, h('span', {class: 'mg-title'}, t.title || t.id), t.hebrewOnly && !isHe() ? h('span', {class: 'mg-first'}, 'Details in Hebrew') : arr(t.items)[0] ? h('span', {class: 'mg-first'}, String(arr(t.items)[0])) : null),
           opt && opt.mine ? h('span', {class: 'mg-mine'}, tr('For you', 'בשבילך')) : null, h('span', {class: 'ph-chev', 'aria-hidden': 'true'}));
         const el = h('li', {class: 'mg-topic' + (n ? ' is-step' : ''), id: 'gt-' + id.replace(/\W/g, '-')}, head, more);
         const fill = () => { if (pad.firstChild) return;
