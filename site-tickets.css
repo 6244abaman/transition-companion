@@ -954,3 +954,15 @@ html[data-motion="reduce"] :is(.fit-panel, .fit-arc, .tag-item) { animation: non
 /* the page canvas below the hills is paper too (html paints past the body's box) */
 html:has(#companionHomeHub:not([hidden])) { background: #123527 !important; }
 .fit-head :is(b, small) { color: #2A1F00 !important; } .tag-plate b { color: #1C2622 !important; }
+/* the questionnaire panel, more compact: a smaller head, finished ones on one line */
+.fit-head { padding: 12px 14px 11px !important; gap: 10px !important; }
+.fit-head b { font-size: 26px !important; }
+.fit-head .fit-why { font-size: 12.5px !important; }
+.fit-ring svg { width: 50px; height: 50px; }
+.fit-rows { padding: 6px 6px 2px !important; gap: 2px !important; }
+.fit-row { padding: 8px 10px !important; gap: 10px !important; }
+.fit-mark { width: 30px !important; height: 30px !important; }
+.fit-done { display: flex; align-items: center; gap: 8px; margin: 2px 10px 4px; font-size: 12.5px; font-weight: 700; color: #1F7A4D; }
+.fit-done .plus-ico { width: 18px; height: 18px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: #2FAE72; color: #FFFFFF; padding: 3px; box-sizing: border-box; }
+html[data-theme="dark"] .fit-done { color: #7FD7A6; }
+.fit-go { min-height: 46px !important; margin: 4px 12px 12px !important; width: calc(100% - 24px) !important; font-size: 15px !important; }
