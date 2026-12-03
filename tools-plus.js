@@ -1127,6 +1127,36 @@
       if (sos.length) wrap.append(h('div', {class: 'ph-sos', role: 'group', 'aria-label': tr('Emergency', 'חירום')},
         h('span', {class: 'ph-sos-h'}, icon('lifebuoy'), tr('Emergency', 'חירום')),
         ...sos.map(c => h('a', {class: 'ph-sos-a', href: telHref(c.tel), 'aria-label': tr('Call ', 'להתקשר: ') + c.name + ', ' + c.tel}, h('bdi', {dir: 'ltr'}, c.tel), h('span', {}, c.name)))));
+      // "what do you need right now?" (owner, 3 Dec 2026: "upgrade the tools themselves"): pick the problem, get the
+      // right lines for it (from what each line handles), open now or not, and what to have ready before calling
+      const PROBS = [
+        ['grant', tr('Grant or deposit', 'המענק או הפיקדון'), {ids: ['discharge_grant', 'personal_deposit', 'deposit_after_5y', 'hesder_grant_deposit']}, [tr('ID number', 'מספר תעודת זהות'), tr('Your personal (army) number', 'המספר האישי מהצבא'), tr('Access to the personal area on the Division site', 'גישה לאזור האישי באתר האגף')]],
+        ['btl', tr('National Insurance, unemployment', 'ביטוח לאומי ודמי אבטלה'), {ids: ['unemployment', 'bituach_leumi_exemption', 'income_support_discharged', 'work_injury_btl']}, [tr('ID number', 'מספר תעודת זהות'), tr('Your discharge date', 'תאריך השחרור'), tr('A letter or confirmation from the employer, if there is one', 'מכתב או אישור מהמעסיק, אם יש')]],
+        ['pref', tr('Preferred work', 'עבודה מועדפת'), {ids: ['preferred_work']}, [tr('The employer and the dates you worked', 'שם המעסיק ותאריכי העבודה'), tr('Your payslips', 'תלושי השכר')]],
+        ['tax', tr('Tax and credit points', 'מס ונקודות זיכוי'), {ids: ['tax_credit_points']}, [tr('Your latest payslip', 'התלוש האחרון'), tr('The discharge certificate', 'תעודת השחרור')]],
+        ['job', tr('Finding work', 'למצוא עבודה'), {needs: ['job']}, [tr('A CV (you can build one in the app)', 'קורות חיים (אפשר לבנות באפליקציה)')]],
+        ['dir', tr('Studies and direction', 'לימודים וכיוון'), {needs: ['direction']}, [tr('What interests you (the "find a direction" tool helps)', 'מה מעניין אותך (הכלי "למצוא כיוון" עוזר)')]],
+        ['home', tr('Housing', 'דיור'), {needs: ['housing'], ids: ['lone_rent', 'lone_yated_apartments', 'lone_soldier_lodging']}, [tr('The rental contract, if there is one', 'חוזה השכירות, אם יש')]],
+        ['talk', tr('It is hard, I want to talk', 'קשה לי, רוצה לדבר'), {needs: ['mood', 'lonely']}, []]
+      ];
+      const forProb = pr => { const q = pr[2];
+        return CONTACTS.filter(c => c.group !== 'emergency' && fitOk(c) && (shownHere(c) || nearMe.includes(c)) && (((q.ids || []).some(id => (c.handlesIds || []).indexOf(id) >= 0)) || ((q.needs || []).some(n => (c.needs || []).indexOf(n) >= 0))))
+          .map((c, i) => [c, i]).sort((a, b) => (conScore(b[0]) - conScore(a[0])) || (a[1] - b[1])).map(x => x[0]).filter((c, i, arr) => arr.findIndex(d => d.tel === c.tel) === i).slice(0, 3); };
+      const probs = PROBS.filter(pr => forProb(pr).length);
+      if (probs.length && !focus) {
+        const res = h('div', {class: 'ph-prob-res', 'aria-live': 'polite'});
+        const pick = h('div', {class: 'ph-prob-chips', role: 'group', 'aria-label': tr('What do you need?', 'במה צריך עזרה?')});
+        const show = key => {
+          [...pick.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === key)));
+          const pr = probs.find(x => x[0] === key); if (!pr) { res.replaceChildren(); return; }
+          const rows = forProb(pr);
+          res.replaceChildren(h('div', {class: 'ph-dials'}, rows.map(tile)),
+            pr[3].length ? h('div', {class: 'ph-prep'}, h('b', {}, tr('Have this ready before you call:', 'כדאי שיהיה מוכן לפני השיחה:')), h('ul', {}, pr[3].map(x => h('li', {}, x))))
+              : h('p', {class: 'ph-prep'}, tr('Nothing to prepare. You can simply call.', 'לא צריך להכין כלום. אפשר פשוט להתקשר.')));
+        };
+        probs.forEach(pr => pick.append(h('button', {type: 'button', class: 'ph-prob', 'data-k': pr[0], 'aria-pressed': 'false', onclick: e => { const on = e.currentTarget.getAttribute('aria-pressed') === 'true'; show(on ? '' : pr[0]); }}, pr[1])));
+        wrap.append(txCard(tr('What do you need help with?', 'במה צריך עזרה עכשיו?'), 'help', h('p', {class: 'tx-lead'}, tr('Pick the subject, and see who handles it, whether they are open now, and what to have ready.', 'בוחרים נושא, ורואים מי מטפל בזה, אם פתוח עכשיו ומה להכין.')), pick, res));
+      }
       if (dial.length && !focus) wrap.append(h('section', {class: 'ph-sec ph-dialsec'}, h('h3', {class: 'ph-h'}, dialPersonal ? tr('Most relevant to you', 'הכי רלוונטיים לך') : tr('The most useful numbers', 'המספרים הכי שימושיים')),
         h('div', {class: 'ph-dials'}, ...dial.map(tile))));
       wrap.append(h('div', {class: 'ph-tools'}, input, chips), listBox);
@@ -1450,6 +1480,20 @@
           P.infoOnly ? null : btn(tr('Ask the Companion about "' + q.value.trim() + '"', 'לשאול את המלווה על "' + q.value.trim() + '"'), () => openTopic('rights', tr('What does "' + q.value.trim() + '" mean for a discharged soldier?', 'מה זה "' + q.value.trim() + '" ומה זה אומר לחייל משוחרר?')), 'plus-btn'));
       };
       q.addEventListener('input', paintG);
+      // the words of YOUR stage first (owner, 3 Dec 2026: "every tool personal"): five words you will meet now, in plain language
+      try {
+        let stK = ''; try { const dv = window.TCProfile && window.TCProfile.derived(); stK = (dv && dv.stage && dv.stage.key) || ''; } catch (_) {}
+        const EN = {'מענק': 'Grant', 'פיקדון': 'Deposit', 'אזור אישי': 'Personal area', 'נקודות זיכוי': 'Tax credit points', 'עבודה מועדפת': 'Preferred work', 'פטור מביטוח לאומי': 'National Insurance exemption',
+          'טופס 101': 'Form 101', 'דמי אבטלה': 'Unemployment', 'פטור מארנונה': 'Arnona', 'תיאום מס': 'Tax coordination', 'ממדים ללימודים': 'Mimadim', 'זכאות': 'Eligibility'};
+        const SET = /^pre/.test(stK) ? ['מענק', 'פיקדון', 'אזור אישי', 'נקודות זיכוי', 'עבודה מועדפת']
+          : (stK === 'first_month' || stK === 'early') ? ['פטור מביטוח לאומי', 'טופס 101', 'דמי אבטלה', 'פטור מארנונה', 'מענק']
+          : stK ? ['תיאום מס', 'נקודות זיכוי', 'ממדים ללימודים', 'דמי אבטלה', 'זכאות'] : [];
+        const picked = SET.map(k => ALLWORDS.find(([t, , syn]) => String(t).indexOf(k) >= 0 || String(t).indexOf(EN[k]) === 0 || String(syn || '').indexOf(k) >= 0)).filter((x, i, arr) => x && arr.indexOf(x) === i);
+        const stName = window.TCStageText && window.TCStageText.name ? window.TCStageText.name(stK) : '';
+        if (picked.length) wrap.append(txCard(tr('The words of your stage', 'המילים של השלב שלך'), 'book',
+          stName ? h('p', {class: 'tx-lead'}, tr('What you are likely to meet now', 'מה שסביר שתפגשו עכשיו') + ' · ' + stName) : null,
+          h('dl', {class: 'gl-stage'}, ...picked.flatMap(([t, d, , go, url]) => [h('dt', {}, t), h('dd', {}, d, wordLinks(go, url))]))));
+      } catch (_) {}
       const guides = (KB && KB.data && KB.data.guides_v6) || [];
       // words and questions on the explorer: one search, short rows that open in place (owner, 3 Dec 2026: "not a library")
       const X = window.MomentumExplorer;
