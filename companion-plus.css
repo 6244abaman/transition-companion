@@ -1862,3 +1862,40 @@ html[data-theme="dark"] .cal-st.is-check { background:#33291b;color:#e8c27a; }
 .cal-row.v6-focus { padding:0;margin:0;border:0;border-radius:0;outline:3px solid var(--plus-accent);outline-offset:-3px; }
 @media (max-width:380px) { .cal-pad { padding-inline-start:14px; } }
 @media (prefers-reduced-motion: reduce) { .cal-more { transition:none; } }
+
+/* Interview practice, 3 Dec 2026: question cards with a way to build the answer and a speaking-time meter */
+.iv { display:flex;flex-direction:column;gap:12px; }
+.iv-lead { margin:0 2px;font-size:13.5px;line-height:1.55;color:var(--ink-2); }
+.iv-card { padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--paper); }
+.iv-card.in-next { animation:fq-next .26s cubic-bezier(.2,.7,.2,1) both; }
+.iv-card.in-back { animation:fq-back .26s cubic-bezier(.2,.7,.2,1) both; }
+[dir="ltr"] .iv-card.in-next { animation-name:fq-back; }
+[dir="ltr"] .iv-card.in-back { animation-name:fq-next; }
+.iv-top { display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap; }
+.iv-dots { display:flex;gap:6px; }
+.iv-dot { width:30px;height:30px;border:1.5px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer; }
+.iv-dot.is-done { border-color:color-mix(in srgb, var(--plus-accent) 55%, var(--line));background:var(--plus-accent-soft);color:var(--plus-accent); }
+.iv-dot.on { border-color:var(--ink);background:var(--ink);color:var(--paper); }
+.iv-dot:focus-visible { outline:2px solid var(--focus, var(--plus-accent));outline-offset:2px; }
+.iv-n { font-size:12.5px;font-weight:700;color:var(--dust); }
+.iv-q { margin:14px 0 10px;font-size:18px;line-height:1.4;color:var(--ink); }
+.iv-how { padding:10px 12px;border-radius:14px;background:color-mix(in srgb, var(--ink) 4%, transparent); }
+.iv-steps { display:flex;flex-wrap:wrap;gap:6px; }
+.iv-step { display:inline-flex;align-items:center;gap:6px;padding:4px 10px;padding-inline-start:5px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:13px;font-weight:600;color:var(--ink); }
+.iv-step b { display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--plus-accent);color:#fff;font-size:11px; }
+html[data-theme="dark"] .iv-step b { color:#0e2420; }
+.iv-how p { margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink-2); }
+.iv-ta { width:100%;box-sizing:border-box;margin-top:12px; }
+.iv-meter { margin:8px 0 12px; }
+.iv-track { position:relative;height:8px;border-radius:999px;background:color-mix(in srgb, var(--ink) 9%, transparent);overflow:hidden; }
+.iv-zone { position:absolute;inset-block:0;background:color-mix(in srgb, var(--plus-accent) 22%, transparent); }
+.iv-fill { position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:999px;background:var(--dust);transition:width .25s ease, background-color .2s ease; }
+.iv-meter.is-in .iv-fill { background:var(--plus-accent); }
+.iv-meter.is-long .iv-fill { background:#c26a12; }
+.iv-meter-t { display:block;margin-top:6px;font-size:12.5px;color:var(--dust); }
+.iv-meter.is-in .iv-meter-t { color:var(--plus-accent);font-weight:700; }
+.iv-meter.is-long .iv-meter-t { color:#a0521c;font-weight:700; }
+html[data-theme="dark"] .iv-meter.is-long .iv-meter-t { color:#e8a275; }
+.iv-acts { display:flex;flex-wrap:wrap;align-items:center;gap:8px; }
+.iv-foot { display:flex;flex-wrap:wrap;gap:16px;margin:0 2px; }
+@media (prefers-reduced-motion: reduce) { .iv-card.in-next, .iv-card.in-back { animation:none; } .iv-fill { transition:none; } }
