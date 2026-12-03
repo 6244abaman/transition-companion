@@ -646,3 +646,49 @@ html[data-theme="dark"] .tcp-jr-step.is-late .tcp-jr-step-txt small { color: #f0
 @media (prefers-reduced-motion: reduce) { .tcp-jr *, .tcp-jr *::before, .tcp-jr *::after { animation: none !important; transition: none !important; } .tcp-lm-map .lm-line { stroke-dasharray: none !important; } }
 html[data-motion="reduce"] .tcp-jr *, html[data-motion="reduce"] .tcp-jr *::before, html[data-motion="reduce"] .tcp-jr *::after { animation: none !important; transition: none !important; }
 html[data-motion="reduce"] .tcp-lm-map .lm-line { stroke-dasharray: none !important; }
+
+/* ---------- the step workshop: my ideas, the Companion's tip on each, and a short talk, kept with the step ---------- */
+.tcp-ws { display: grid; gap: 12px; margin-top: 4px; padding: 16px; border-radius: 20px; background: color-mix(in srgb, var(--plus-accent) 6%, var(--tcp-surface)); border: 1px solid color-mix(in srgb, var(--plus-accent) 18%, var(--tcp-line)); }
+.tcp-jr-step-body .tcp-ws { padding: 14px; }
+.tcp-ws-head { display: flex; align-items: flex-start; gap: 12px; }
+.tcp-ws-ico { flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: var(--lm-night); color: var(--lm-now); }
+.tcp-ws-ico svg { width: 18px; height: 18px; }
+.tcp-ws-head h4 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--ink, #17201B); }
+.tcp-ws-head p { margin: 2px 0 0; font-size: .88rem; line-height: 1.5; color: var(--ink-2, #5b6560); }
+.tcp-ws-ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tcp-ws-idea { display: grid; gap: 8px; padding: 12px 12px 12px 14px; border-radius: 16px; background: var(--tcp-surface); border: 1px solid var(--tcp-line); animation: tcp-fade .25s ease both; }
+.tcp-ws-idea-row { display: flex; align-items: flex-start; gap: 10px; }
+.tcp-ws-idea-row p { flex: 1; margin: 0; font-weight: 600; line-height: 1.45; color: var(--ink, #17201B); overflow-wrap: anywhere; }
+.tcp-ws-n { flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px; background: var(--tcp-soft); color: var(--ink-2, #5b6560); font-size: .78rem; font-weight: 800; }
+.tcp-ws-del { flex: 0 0 auto; width: 32px; height: 32px; margin: -4px -4px 0 0; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--ink-2, #5b6560); font-size: 1.25rem; line-height: 1; cursor: pointer; }
+.tcp-root[dir="rtl"] .tcp-ws-del { margin: -4px 0 0 -4px; }
+.tcp-ws-del:hover { background: var(--tcp-soft); }
+.tcp-ws-tip { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--lm-now) 16%, var(--tcp-surface)); border-inline-start: 3px solid var(--lm-now); font-size: .9rem; line-height: 1.55; color: var(--ink, #17201B); animation: tcp-jr-in .35s var(--tcp-ease) both; }
+.tcp-ws-tip b { font-weight: 800; }
+.tcp-ws-add { display: flex; gap: 8px; align-items: flex-end; }
+.tcp-ws-input { flex: 1; min-height: 48px; max-height: 160px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--tcp-line); background: var(--tcp-surface); color: var(--ink, #17201B); font: inherit; font-size: 16px; line-height: 1.45; resize: vertical; }
+.tcp-ws-input:focus, .tcp-ws-q:focus { outline: none; border-color: var(--plus-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--plus-accent) 18%, transparent); }
+.tcp-ws-addb { flex: 0 0 auto; min-height: 48px; }
+.tcp-ws-tips { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.tcp-ws-tips.is-busy { opacity: .85; pointer-events: none; }
+.tcp-ws-tips.is-busy::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: tcp-ws-spin .8s linear infinite; }
+@keyframes tcp-ws-spin { to { transform: rotate(360deg); } }
+.tcp-ws-talk { display: grid; gap: 8px; }
+.tcp-ws-msg { max-width: 88%; margin: 0; padding: 10px 14px; border-radius: 18px; font-size: .92rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; animation: tcp-fade .25s ease both; }
+.tcp-ws-msg.is-me { justify-self: end; background: var(--plus-accent); color: var(--tcp-on-accent); border-end-end-radius: 6px; }
+.tcp-ws-msg.is-ai { justify-self: start; background: var(--tcp-surface); border: 1px solid var(--tcp-line); color: var(--ink, #17201B); border-end-start-radius: 6px; }
+.tcp-ws-msg.is-typing { display: inline-flex; gap: 4px; padding: 14px 16px; }
+.tcp-ws-msg.is-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-2, #5b6560); animation: tcp-ws-dot 1.2s ease-in-out infinite; }
+.tcp-ws-msg.is-typing i:nth-child(2) { animation-delay: .15s; } .tcp-ws-msg.is-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes tcp-ws-dot { 0%, 60%, 100% { opacity: .3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+.tcp-ws-askrow { display: flex; gap: 8px; align-items: center; }
+.tcp-ws-q { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--tcp-line); background: var(--tcp-surface); color: var(--ink, #17201B); font: inherit; font-size: 16px; }
+.tcp-ws-send { flex: 0 0 auto; width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--lm-night); color: var(--lm-now); cursor: pointer; transition: transform .15s ease; }
+.tcp-ws-send:active { transform: scale(.94); }
+.tcp-ws-send:disabled { opacity: .5; cursor: default; }
+.tcp-ws-send:focus-visible, .tcp-ws-del:focus-visible { outline: 2px solid var(--plus-accent); outline-offset: 2px; }
+.tcp-ws-err { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--danger-bg, #FBE9E5); color: var(--danger-text, #7E2A1C); font-size: .9rem; line-height: 1.5; }
+.tcp-ws-priv { margin: 0; font-size: .78rem; line-height: 1.45; color: var(--ink-2, #5b6560); }
+html[data-theme="dark"] .tcp-ws-tip { background: color-mix(in srgb, var(--lm-now) 12%, var(--tcp-surface)); }
+@media (prefers-reduced-motion: reduce) { .tcp-ws *, .tcp-ws *::before { animation: none !important; } }
+html[data-motion="reduce"] .tcp-ws *, html[data-motion="reduce"] .tcp-ws *::before { animation: none !important; }

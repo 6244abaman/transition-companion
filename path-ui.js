@@ -50,7 +50,7 @@
     (goals || []).forEach(function (g) { var t = map[g]; if (t && known.indexOf(t) >= 0 && out.indexOf(t) < 0) out.push(t); });
     return out;
   }
-  function startedPath(x) { return (x.milestones || []).some(function (m) { return m.done || (m.note && String(m.note).trim()); }); }   // a note counts as work started: it is never rebuilt away
+  function startedPath(x) { return (x.milestones || []).some(function (m) { return m.done || (m.note && String(m.note).trim()) || (m.work && (((m.work.ideas || []).length) || ((m.work.talk || []).length))); }); }   // a note, an idea or a talk with the Companion counts as work started: it is never rebuilt away
   var syncing = false, lastSig = '';
   function sigOf(p) { return (p.goals.selected || []).join() + '|' + JSON.stringify(pathAnswers('degree', p)) + JSON.stringify(pathAnswers('job', p)) + '|' + ((p.needs || {}).selected || []).join(); }
   function syncGoals(force, fromQuestionnaire) {
@@ -604,6 +604,117 @@
     // this week's list: the step's own "how to" points, ticked off here (kept on this phone)
     function weekTicks() { try { return JSON.parse(localStorage.getItem('tcp-week-ticks') || '{}'); } catch (e) { return {}; } }
     function setTick(k, i, on) { var t = weekTicks(), a = t[k] || []; a = a.filter(function (x) { return x !== i; }); if (on) a.push(i); t[k] = a; try { localStorage.setItem('tcp-week-ticks', JSON.stringify(t)); } catch (e) {} }
+    /* ---------- the step workshop (owner, 3 Dec 2026: "the tasks ask me to write and to think — let me talk them
+       through with the Companion, keep everything, and let it give tips on each of my ideas, personal, not general") ----
+       Each step keeps its own ideas and its own talk with the Companion, saved with the step on this phone.
+       The AI sees the step, the person's own ideas and what was said before, and answers about those, nothing generic.
+       It goes through the app's AI consent (aiText), and military details are redacted on the phone first, like the CV. */
+    var wsBusy = {}, wsErr = {}, wsFocus = '';
+    function stepWork(m) {
+      var p = Store.get(m.pathId), x = p && (p.milestones || []).filter(function (y) { return y.key === m.key; })[0];
+      var w = (x && x.work) || {}; return { ideas: (w.ideas || []).slice(), talk: (w.talk || []).slice() };
+    }
+    function saveWork(m, w) {
+      var p = Store.get(m.pathId); if (!p) return;
+      Store.update(p.id, { milestones: p.milestones.map(function (y) { return y.key === m.key ? Object.assign({}, y, { work: { ideas: w.ideas.slice(0, 20), talk: w.talk.slice(-30) } }) : y; }) });
+    }
+    function canAI() { try { return typeof ctx.aiText === 'function' && !(ctx.P && ctx.P.infoOnly); } catch (e) { return false; } }
+    function redact(s) { try { return (window.MomentumMil && window.MomentumMilUI && window.MomentumMilUI.available()) ? (window.MomentumMil.redact(String(s == null ? '' : s)).text || '') : String(s == null ? '' : s); } catch (e) { return String(s == null ? '' : s); } }
+    function howOf(m) { var H = window.TCPathHow && window.TCPathHow.get(m.goalType, m.key); return { H: H, list: H ? ((isHe() ? H.he : H.en) || []) : [] }; }
+    function stepBrief(m) {
+      var t = howOf(m).list, p = '';
+      try { p = (window.MomentumProfile && window.MomentumProfile.aiSummary && window.MomentumProfile.aiSummary()) || ''; } catch (e) {}
+      return ['Their goal: ' + (m.goalLabel || (typeMeta(m.goalType) || {}).label || ''), 'The step they are on: ' + m.title, 'What the step means: ' + (m.detail || ''),
+        t.length ? 'What the step asks this week: ' + t.join(' | ') : '', 'Planned to finish by: ' + fmtMonth(m.date), p ? 'About them (from the app): ' + redact(p) : ''].filter(Boolean).join('\n');
+    }
+    function coachRules(he) {
+      return ['You are "the Companion" (המלווה), a warm and sharp career and life coach for Israeli discharged IDF soldiers. The person is working on ONE step of their personal plan in the app, and you help with exactly that step.',
+        'Be specific to what they wrote: quote or name their own ideas. No generic advice, no lists of platitudes, no motivational filler.',
+        'Never invent facts: no salaries, dates, deadlines, eligibility, prices, phone numbers, or names of programmes, courses or companies you are not sure exist. To point somewhere, use the app\'s own tools by name (מקצועות, איזה תחום מתאים לי, השוואת מסלולי לימוד, מלגות, מעסיקים, בניית קורות חיים, סימולטור ראיון, לתכנן את הכסף) or say "the official site" in general.',
+        'Never ask for unit names, classified, medical or mental-health details. If something was removed as [הוסר], do not guess it.',
+        he ? 'Write in natural, everyday Hebrew, short sentences, addressing them directly.' : 'Write in plain, everyday English, short sentences, addressing them directly.'].join('\n');
+    }
+    function talkText(w) { return w.talk.slice(-8).map(function (t) { return (t.role === 'me' ? 'Them: ' : 'You (the Companion): ') + redact(t.text); }).join('\n'); }
+    function aiFail(k, e) { var he = isHe(); wsBusy[k] = ''; wsErr[k] = e && e.canceled ? (he ? 'לא נשלח כלום, ביטלת.' : 'Nothing was sent, you canceled.') : ((he ? 'לא הצלחתי להגיע למלווה. ' : 'Could not reach the Companion. ') + ((e && e.message) || '')); paint(); }
+    function getTips(m) {
+      var k = stepKey(m), he = isHe(), w = stepWork(m);
+      if (wsBusy[k] || !w.ideas.length || !canAI()) return;
+      wsBusy[k] = 'tips'; wsErr[k] = ''; paint();
+      var sys = coachRules(he) + '\nFor EACH idea, one tip of at most two sentences: what is strong in it, and one concrete way to check or sharpen it this week.' +
+        '\nThen one concrete next action for this week that builds on their ideas, and one short question back that would help them choose.' +
+        '\nReturn ONLY valid JSON: {"tips":[{"i":0,"tip":"..."}],"next":"...","question":"..."}';
+      var prompt = stepBrief(m) + '\n\nTheir ideas for this step:\n' + w.ideas.map(function (x, i) { return i + '. ' + redact(x.text); }).join('\n') + (w.talk.length ? '\n\nWhat was said about this step before:\n' + talkText(w) : '');
+      ctx.aiText(sys, prompt, 1100).then(function (raw) {
+        var mm = String(raw || '').match(/\{[\s\S]*\}/); if (!mm) throw new Error(he ? 'התשובה לא הגיעה בפורמט הצפוי.' : 'The reply was not in the expected format.');
+        var j = JSON.parse(mm[0]), w2 = stepWork(m);
+        (Array.isArray(j.tips) ? j.tips : []).forEach(function (t) { var i = Number(t && t.i); if (w2.ideas[i] && t.tip) w2.ideas[i] = Object.assign({}, w2.ideas[i], { tip: String(t.tip).trim().slice(0, 600) }); });
+        var say = [j.next ? (he ? 'הצעד הבא השבוע: ' : 'Next, this week: ') + String(j.next).trim() : '', j.question ? String(j.question).trim() : ''].filter(Boolean).join('\n');
+        if (say) w2.talk.push({ role: 'ai', text: say.slice(0, 900), at: Date.now() });
+        saveWork(m, w2); wsBusy[k] = ''; paint();
+      }).catch(function (e) { aiFail(k, e); });
+    }
+    function askStep(m, q) {
+      var k = stepKey(m), he = isHe(), w = stepWork(m);
+      if (wsBusy[k] || !q || !canAI()) return;
+      w.talk.push({ role: 'me', text: q.slice(0, 600), at: Date.now() }); saveWork(m, w);
+      wsBusy[k] = 'ask'; wsErr[k] = ''; paint();
+      var sys = coachRules(he) + '\nAnswer their message about this step in at most five short sentences. Build on their ideas and on what was said before. End with one small thing to do next, when it helps. Plain text, no headings, no markdown.';
+      var prompt = stepBrief(m) + (w.ideas.length ? '\n\nTheir ideas for this step:\n' + w.ideas.map(function (x, i) { return (i + 1) + '. ' + redact(x.text) + (x.tip ? ' (your earlier tip: ' + x.tip + ')' : ''); }).join('\n') : '') +
+        '\n\nThe talk so far:\n' + talkText(w);
+      ctx.aiText(sys, prompt, 700).then(function (raw) {
+        var t = String(raw || '').replace(/\*\*/g, '').replace(/^#+\s*/gm, '').trim(); if (!t) throw new Error(he ? 'לא התקבלה תשובה.' : 'No reply.');
+        var w2 = stepWork(m); w2.talk.push({ role: 'ai', text: t.slice(0, 1500), at: Date.now() }); saveWork(m, w2); wsBusy[k] = ''; paint();
+      }).catch(function (e) { aiFail(k, e); });
+    }
+    var SPARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.94 14.06 12 21l2.06-6.94L21 12l-6.94-2.06L12 3l-2.06 6.94L3 12z"/></svg>';
+    function workshop(m) {
+      var he = isHe(), k = stepKey(m), w = stepWork(m), busy = wsBusy[k], ai = canAI();
+      var how = howOf(m).list, ask0 = how.filter(function (t) { return /^(לכתוב|לרשום|לנסח|לבחור|לסמן|להכין|Write|List|Draft|Pick|Mark|Prepare)/i.test(t); })[0] || '';
+      var box = h('section', { class: 'tcp-ws', 'data-k': k, 'aria-label': he ? 'הרעיונות שלי לצעד, עם המלווה' : 'My ideas for this step, with the Companion' });
+      var ico = h('span', { class: 'tcp-ws-ico', 'aria-hidden': 'true' }); ico.innerHTML = SPARK;
+      box.append(h('div', { class: 'tcp-ws-head' }, ico, h('div', {},
+        h('h4', {}, he ? 'הרעיונות שלי, עם המלווה' : 'My ideas, with the Companion'),
+        h('p', {}, ask0 ? (he ? 'הצעד מבקש: ' : 'The step asks: ') + ask0 : (he ? 'כותבים כאן מחשבות ורעיונות, והמלווה עונה על כל אחד.' : 'Write your thoughts and ideas here; the Companion answers each one.')))));
+      if (w.ideas.length) box.append(h('ol', { class: 'tcp-ws-ideas' }, w.ideas.map(function (it, i) {
+        return h('li', { class: 'tcp-ws-idea' + (it.tip ? ' has-tip' : '') },
+          h('div', { class: 'tcp-ws-idea-row' }, h('span', { class: 'tcp-ws-n', 'aria-hidden': 'true' }, String(i + 1)), h('p', {}, it.text),
+            h('button', { type: 'button', class: 'tcp-ws-del', 'aria-label': (he ? 'למחוק את הרעיון: ' : 'Delete the idea: ') + it.text, onclick: function () { var w2 = stepWork(m); w2.ideas.splice(i, 1); saveWork(m, w2); paint(); } }, '×')),
+          it.tip ? h('p', { class: 'tcp-ws-tip' }, h('b', {}, he ? 'המלווה: ' : 'Companion: '), it.tip) : null);
+      })));
+      var ta = h('textarea', { class: 'tcp-ws-input', rows: '2', maxlength: '400', 'aria-label': he ? 'רעיון חדש לצעד' : 'A new idea for this step',
+        placeholder: w.ideas.length ? (he ? 'עוד רעיון? (Enter מוסיף)' : 'Another idea? (Enter adds it)') : (he ? 'רעיון אחד בכל שורה. Enter מוסיף' : 'One idea per line. Enter adds it') });
+      var add = function () {
+        var v = ta.value.trim(); if (!v) return;
+        var w2 = stepWork(m); v.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8).forEach(function (s) { w2.ideas.push({ text: s.slice(0, 400), at: Date.now() }); });
+        saveWork(m, w2);
+        // writing the ideas the step asked for ticks that line of this week's list
+        var ix = ask0 ? how.indexOf(ask0) : -1; if (ix >= 0 && ix < 5 && w2.ideas.length >= 2) setTick(k, ix, true);
+        wsFocus = k; paint();
+      };
+      ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); add(); } });
+      if (wsFocus === k) { wsFocus = ''; requestAnimationFrame(function () { try { ta.focus({ preventScroll: true }); } catch (e) {} }); }
+      box.append(h('div', { class: 'tcp-ws-add' }, ta, btn(he ? 'להוסיף' : 'Add', add, 'plus-btn tcp-ws-addb')));
+      if (ai && w.ideas.length) {
+        var has = w.ideas.some(function (x) { return x.tip; }), tb = btn(busy === 'tips' ? (he ? 'המלווה קורא את הרעיונות…' : 'The Companion is reading your ideas…') : has ? (he ? 'טיפים מעודכנים על הרעיונות' : 'Updated tips on my ideas') : (he ? 'לקבל טיפ מהמלווה על כל רעיון' : 'Get a tip on each idea'), function () { getTips(m); }, 'plus-btn primary tcp-ws-tips' + (busy === 'tips' ? ' is-busy' : ''));
+        if (busy) tb.setAttribute('aria-busy', 'true');
+        box.append(tb);
+      }
+      if (w.talk.length || busy === 'ask') box.append(h('div', { class: 'tcp-ws-talk', 'aria-live': 'polite' },
+        w.talk.slice(-8).map(function (t) { return h('p', { class: 'tcp-ws-msg is-' + t.role }, t.text); }),
+        busy === 'ask' ? h('p', { class: 'tcp-ws-msg is-ai is-typing', 'aria-label': he ? 'המלווה כותב' : 'The Companion is writing' }, h('i', {}), h('i', {}), h('i', {})) : null));
+      if (ai) {
+        var q = h('input', { type: 'text', class: 'tcp-ws-q', maxlength: '300', enterkeyhint: 'send', placeholder: he ? 'לשאול את המלווה על הצעד הזה' : 'Ask the Companion about this step', 'aria-label': he ? 'שאלה למלווה על הצעד' : 'A question to the Companion about this step' });
+        var send = function () { var v = q.value.trim(); if (v) askStep(m, v); };
+        q.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(); } });
+        var sb = h('button', { type: 'button', class: 'tcp-ws-send', 'aria-label': he ? 'לשלוח למלווה' : 'Send to the Companion', disabled: !!busy || undefined, onclick: send });
+        sb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>';
+        box.append(h('div', { class: 'tcp-ws-askrow' }, q, sb));
+      }
+      if (wsErr[k]) box.append(h('p', { class: 'tcp-ws-err', role: 'alert' }, wsErr[k]));
+      box.append(h('p', { class: 'tcp-ws-priv' }, ai ? (he ? 'נשמר רק בטלפון הזה, יחד עם הצעד. למלווה נשלח רק מה שכתבת כאן, אחרי אישור.' : 'Saved only on this phone, with the step. Only what you wrote here goes to the Companion, after you agree.')
+        : (he ? 'נשמר רק בטלפון הזה, יחד עם הצעד.' : 'Saved only on this phone, with the step.')));
+      return box;
+    }
     var CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>';
     function weekCard(focus, all) {
       var he = isHe(), ws = weekStart(todayISO()), today = todayISO();
@@ -661,16 +772,18 @@
         list ? h('div', { class: 'tcp-wk-list-h' }, h('span', {}, he ? 'מה עושים השבוע' : 'This week'), h('span', { class: 'tcp-wk-meterbox' }, h('span', { class: 'tcp-wk-bar', 'aria-hidden': 'true' }, fill), meter)) : null,
         list, list ? hint : null,
         list ? null : stepHow(m.goalType, m, m.pathId, false),
+        workshop(m),
         h('div', { class: 'tcp-jr-acts' },
           btn(he ? 'סיימתי את הצעד' : 'Step done', function () { completeStep(m, card); }, 'plus-btn primary tcp-jr-done'),
           m.go ? btn(m.actionLabel || U.openTool, function () { openTool(m.go); }, 'plus-btn tcp-jr-go') : null,
           m.url ? h('a', { class: 'plus-btn tcp-jr-go', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official) : null),
         after ? h('p', { class: 'tcp-wk-after' }, h('span', {}, he ? 'התחנה הבאה: ' : 'Next stop: '), h('b', {}, after.title)) : null,
         h('div', { class: 'tcp-wk-links' },
-          H && H.ask && ctx.openTopic ? h('button', { type: 'button', class: 'tcp-wk-ask', onclick: function () {
+          H && H.ask && ctx.openTopic && canAI() ? h('button', { type: 'button', class: 'tcp-wk-ask', onclick: function () {
             try { sessionStorage.setItem('mp-from-path', JSON.stringify({ pathId: m.pathId, key: m.key, title: m.title })); } catch (e) {}
-            ctx.openTopic('', H.ask[he ? 0 : 1]);
-          } }, he ? 'תקוע? לפרק את זה עם המלווה' : 'Stuck? Work it out with the Companion') : null,
+            var w0 = stepWork(m), mine = w0.ideas.map(function (x) { return x.text; }).join('; ');
+            ctx.openTopic('', H.ask[he ? 0 : 1] + (mine ? (he ? ' הרעיונות שלי עד עכשיו: ' : ' My ideas so far: ') + mine : ''));
+          } }, he ? 'לשיחה מלאה עם המלווה' : 'A full chat with the Companion') : null,
           list ? h('button', { type: 'button', class: 'tcp-jr-moreb', 'aria-expanded': 'false', onclick: function (e) { more.hidden = !more.hidden; e.currentTarget.setAttribute('aria-expanded', String(!more.hidden)); } }, he ? 'הערות לצעד' : 'Notes for this step') : null),
         list ? more : null);
       return panel;
@@ -687,6 +800,7 @@
       if (open) li.append(h('div', { class: 'tcp-jr-step-body' },
         m.detail ? h('p', {}, m.detail) : null,
         stepHow(m.goalType, m, m.pathId, false),
+        workshop(m),
         h('div', { class: 'tcp-jr-acts' },
           m.done ? btn(he ? 'להחזיר לפתוח' : 'Mark as not done', function () { Store.setMilestoneDone(m.pathId, m.key, false); paint(); }, 'plus-btn tcp-jr-go')
             : btn(he ? 'סיימתי את הצעד' : 'Step done', function () { completeStep(m, null); }, 'plus-btn primary tcp-jr-done tcp-jr-done-sm'),
