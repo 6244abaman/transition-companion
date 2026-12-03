@@ -60,6 +60,23 @@
     const verify = () => note(tr('General information, checked November 2026. Always confirm in your personal area or on the official site.',
       'מידע כללי, נבדק בנובמבר 2026. תמיד לאמת באזור האישי או באתר הרשמי.'));
 
+    /* ---------- the premium tool kit (owner, 3 Dec 2026: "every tool at the highest level, the tool itself and its design") ----------
+       One language for every tool: your own answer first, on the night panel that My Path uses, then calm white cards;
+       facts drawn only from your own numbers; the Companion and "save as a step" one tap away. */
+    const txHero = o => h('section', {class: 'tx-hero' + (o.tone ? ' is-' + o.tone : ''), 'aria-live': o.live ? 'polite' : null},
+      h('div', {class: 'tx-hero-top'}, o.icon ? h('span', {class: 'tx-hero-ico', 'aria-hidden': 'true'}, icon(o.icon)) : null, h('p', {class: 'tx-hero-label'}, o.label), o.corner || null),
+      o.big != null ? h('p', {class: 'tx-hero-big'}, h('strong', {}, o.big), o.unit ? h('span', {}, o.unit) : null) : null,
+      o.title ? h('h2', {class: 'tx-hero-title'}, o.title) : null,
+      o.sub ? h('p', {class: 'tx-hero-sub'}, o.sub) : null,
+      o.bar != null ? h('div', {class: 'tx-hero-bar', role: 'img', 'aria-label': o.barLabel || ''}, h('i', {style: 'width:' + Math.round(Math.max(0, Math.min(1, o.bar)) * 100) + '%'})) : null,
+      o.stats && o.stats.length ? h('div', {class: 'tx-hero-stats'}, o.stats.map(([l, v]) => h('span', {}, h('small', {}, l), h('b', {}, v)))) : null,
+      o.actions && o.actions.length ? h('div', {class: 'tx-hero-acts'}, ...o.actions) : null);
+    const txCard = (title, ico, ...kids) => h('section', {class: 'tx-card'}, h('header', {class: 'tx-card-h'}, ico ? h('span', {class: 'tx-card-ico', 'aria-hidden': 'true'}, icon(ico)) : null, h('h3', {}, title)), ...kids);
+    const txAsk = (topic, q, label) => P.infoOnly ? null : h('button', {type: 'button', class: 'tx-ask', onclick: () => openTopic(topic, q)}, icon('talk', 'tx-ask-ico'), h('span', {}, label || tr('Ask the Companion about this', 'לשאול את המלווה על זה')));
+    const txField = (label, input, hint) => h('label', {class: 'tx-field'}, h('span', {class: 'tx-field-l'}, label), input, hint ? h('small', {}, hint) : null);
+    const txNum = (value, label, opts) => h('input', Object.assign({type: 'number', inputmode: 'decimal', min: '0', class: 'tx-input', value: value == null ? '' : value, 'aria-label': label}, opts || {}));
+    const txVerdict = (tone, title, ...kids) => h('div', {class: 'tx-verdict is-' + tone, role: tone === 'warn' ? 'alert' : null}, h('span', {class: 'tx-verdict-ico', 'aria-hidden': 'true'}, icon(tone === 'warn' ? 'warn' : tone === 'ok' ? 'check' : 'info')), h('div', {}, h('b', {}, title), ...kids));
+
     /* ---------- share (WhatsApp / phone share sheet) ---------- */
     function share(title, text) {
       if (navigator.share) { navigator.share({title, text}).catch(() => {}); return; }
@@ -148,7 +165,20 @@
 
         const daysTo = x => Math.round((x - now) / 864e5);
         const soon = items.filter(i => i.date >= now && daysTo(i.date) <= 30);
-        if (soon.length) out.append(h('p', {class: 'plus-card gd-urgent dl-soon'}, '' + tr('In the next 30 days: ' + soon.map(i => i.title + ' (' + daysTo(i.date) + 'd)').join(' · '), 'ב-30 הימים הקרובים: ' + soon.map(i => i.title + ' (בעוד ' + daysTo(i.date) + ' ימים)').join(' · '))));
+        // the next date, large: how many days are left, what it is, and one tap to the calendar or to "handled"
+        // (owner, 3 Dec 2026: "every tool at the highest level"); every date can now be marked handled, not only the passed ones
+        const DONE = Array.isArray(P.dlDone) ? P.dlDone : [];
+        const isDone = i => DONE.includes(i.id);
+        const toggleDone = i => { P.dlDone = Array.isArray(P.dlDone) ? P.dlDone : []; const k = P.dlDone.indexOf(i.id); if (k >= 0) P.dlDone.splice(k, 1); else P.dlDone.push(i.id); store(); paint(); };
+        const open = items.filter(i => i.date >= now && !isDone(i)), nx = open[0] || null, handled = items.filter(isDone).length;
+        if (nx) {
+          const dn = daysTo(nx.date);
+          out.append(txHero({icon: 'calendar', label: tr('Your next date', 'המועד הבא שלך'), tone: dn <= 30 ? 'warn' : '',
+            big: dn === 0 ? tr('Today', 'היום') : String(dn), unit: dn === 0 ? '' : dn === 1 ? tr('day left', 'יום נשאר') : tr('days left', 'ימים נשארו'),
+            title: nx.title, sub: fmtDate(nx.date) + (nx.text ? ' · ' + nx.text : ''),
+            stats: [[tr('Handled', 'טיפלת'), handled + tr(' of ', ' מתוך ') + items.length], [tr('In 30 days', 'ב-30 יום'), String(soon.filter(i => !isDone(i)).length)], [tr('Still open', 'עוד פתוחים'), String(open.length)]],
+            actions: [btn(tr('To my calendar', 'ליומן שלי'), () => download('momentum-' + nx.id + '.ics', 'text/calendar', ics([nx])), 'plus-btn'), btn(tr('Handled ✓', 'טיפלתי ✓'), () => toggleDone(nx), 'plus-btn')]}));
+        } else if (items.length) out.append(txHero({icon: 'calendar', label: tr('Your dates', 'המועדים שלך'), title: tr('Nothing open ahead', 'אין מועד פתוח'), sub: tr('Every date ahead is handled. Well done.', 'כל המועדים הבאים טופלו. כל הכבוד.'), stats: [[tr('Handled', 'טיפלת'), handled + tr(' of ', ' מתוך ') + items.length]]}));
         // the five years after discharge on one line: where you are today, and every date on it (owner, 3 Dec 2026: graphs)
         try {
           const SPAN = 60, mOf = x => (x.getFullYear() - D.getFullYear()) * 12 + (x.getMonth() - D.getMonth()) + (x.getDate() - D.getDate()) / 30;
@@ -171,14 +201,14 @@
         items.forEach(i => {
           const past = i.date < now, dd = daysTo(i.date);
           const when = past ? tr(', passed', ', עבר') : dd === 0 ? tr(', today', ', היום') : tr(', in ' + dd + ' days', ', בעוד ' + dd + ' ימים');
-          (past ? olPast : ol).append(h('li', {class: 'plus-tl-item' + (past ? ' is-past' : '') + (i === next ? ' is-next' : '') + (!past && dd <= 30 ? ' is-soon' : '')},
-            h('span', {class: 'plus-tl-date'}, fmtDate(i.date) + when + (i === next ? tr(' · next', ' · הבא') : '')),
+          (past ? olPast : ol).append(h('li', {class: 'plus-tl-item' + (past ? ' is-past' : '') + (i === next ? ' is-next' : '') + (!past && dd <= 30 ? ' is-soon' : '') + (isDone(i) ? ' is-handled' : '')},
+            h('span', {class: 'plus-tl-date'}, fmtDate(i.date) + when + (i === next ? tr(' · next', ' · הבא') : '') + (isDone(i) ? tr(' · handled ✓', ' · טופל ✓') : '')),
             h('strong', {}, i.title), h('p', {}, i.text),
             // a passed date still has a next move (brief P3-22): mark it done, keep it as a step, and what to do if it didn't happen
             past && PAST_HELP[i.id] ? h('p', {class: 'plus-guide-late'}, h('b', {}, tr('Didn\'t happen? ', 'לא קרה? ')), tr(PAST_HELP[i.id][0], PAST_HELP[i.id][1])) : null,
             h('div', {class: 'plus-row'},
               past ? null : btn(tr('To calendar', 'ליומן'), () => download('momentum-' + i.id + '.ics', 'text/calendar', ics([i])), 'plus-link'),
-              past ? btn((P.dlDone || []).includes(i.id) ? tr('Done ✓', 'בוצע ✓') : tr('Mark as done', 'לסמן כבוצע'), () => { P.dlDone = Array.isArray(P.dlDone) ? P.dlDone : []; const k = P.dlDone.indexOf(i.id); if (k >= 0) P.dlDone.splice(k, 1); else P.dlDone.push(i.id); store(); paint(); }, 'plus-link' + ((P.dlDone || []).includes(i.id) ? ' is-saved' : '')) : null,
+              btn(isDone(i) ? tr('Handled ✓', 'טופל ✓') : tr('Mark as handled', 'לסמן שטיפלתי'), () => toggleDone(i), 'plus-link' + (isDone(i) ? ' is-saved' : '')),
               btn(tr('Save as a step', 'לשמור כצעד'), () => saveAction(i.title, i.text, past ? '' : localYMD(i.date)), 'plus-link'),
               i.url ? ext(tr('Official info', 'מידע רשמי'), i.url) : null)));
         });
@@ -247,24 +277,24 @@
       const plan = P.depositPlan;
       Object.keys(plan).forEach(k => { const v = Number(plan[k]); if (!isFinite(v) || v < 0 || v > 1000000) delete plan[k]; }); // P2-3: an amount from before the limit never breaks the sums
 
-      // 2. my deposit + 5-year window
+      // 2. my deposit + 5-year window, on the night panel like every tool's own answer (owner, 3 Dec 2026)
       const D = /^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null;
-      let windowBox = null;
+      let used = null, leftTxt = '', endTxt = '';
       if (D) {
         const end = new Date(D); end.setFullYear(end.getFullYear() + 5);
-        const now = new Date(), used = Math.min(1, Math.max(0, (now - D) / (end - D)));
+        const now = new Date(); used = Math.min(1, Math.max(0, (now - D) / (end - D)));
         const monthsLeft = Math.max(0, (end.getFullYear() - now.getFullYear()) * 12 + end.getMonth() - now.getMonth());
-        windowBox = h('div', {class: 'dp-window'},
-          h('div', {class: 'dp-window-top'}, h('span', {}, tr('Time left to use it for approved goals', 'זמן שנשאר לשימוש למטרות מאושרות')), h('b', {}, monthsLeft >= 12 ? tr(Math.floor(monthsLeft / 12) + ' yrs ' + (monthsLeft % 12) + ' mo', Math.floor(monthsLeft / 12) + ' שנים ו-' + (monthsLeft % 12) + ' חודשים') : tr(monthsLeft + ' months', monthsLeft + ' חודשים'))),
-          h('div', {class: 'dp-bar', role: 'img', 'aria-label': Math.round(used * 100) + '%'}, h('i', {style: 'width:' + Math.round(used * 100) + '%'})),
-          h('div', {class: 'dp-window-ends'}, h('small', {}, tr('Discharge', 'שחרור')), h('small', {}, tr('5 years: balance goes to your bank', '5 שנים: היתרה עוברת לבנק'))));
+        leftTxt = monthsLeft >= 12 ? tr(Math.floor(monthsLeft / 12) + ' yrs ' + (monthsLeft % 12 ? (monthsLeft % 12) + ' mo' : ''), Math.floor(monthsLeft / 12) + ' שנים' + (monthsLeft % 12 ? ' ו-' + (monthsLeft % 12) + ' חודשים' : '')) : tr(monthsLeft + ' months', monthsLeft + ' חודשים');
+        endTxt = end.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'});
       }
-      put(wrap, h('section', {class: 'plus-card dp-mine'},
-        h('div', {class: 'dp-mine-head'}, illu('piggy', 52), h('div', {},
-          h('small', {}, tr('My estimated deposit', 'הפיקדון המשוער שלי')),
-          total ? h('strong', {class: 'dp-amount'}, '≈ ' + money(total)) : btn(tr('Calculate it (1 minute)', 'לחשב (דקה אחת)'), () => showPage('rights'), 'plus-link'),
-          total ? h('small', {class: 'plus-muted'}, tr('Estimate by the October 2026 rates. The exact sum is in your personal area.', 'הערכה לפי תעריפי אוקטובר 2026. הסכום המדויק באזור האישי.')) : null)),
-        windowBox || btn(tr('Add my discharge month to see the 5-year window', 'להוסיף חודש שחרור כדי לראות את חלון 5 השנים'), () => showPage('deadlines'), 'plus-link'),
+      put(wrap, txHero({icon: 'piggy', label: tr('Your personal deposit', 'הפיקדון האישי שלך'),
+        big: total ? '≈ ' + money(total) : null,
+        title: total ? null : tr('Work out your deposit in a minute', 'מחשבים את הפיקדון בדקה'),
+        sub: total ? tr('Estimate by the October 2026 rates. The exact sum is in your personal area.', 'הערכה לפי תעריפי אוקטובר 2026. הסכום המדויק באזור האישי.') : tr('With your months of service it shows here, with the time left to use it.', 'עם חודשי השירות שלך הוא יופיע כאן, עם הזמן שנשאר לשימוש בו.'),
+        bar: used, barLabel: used != null ? tr(Math.round(used * 100) + '% of the five years have passed', 'עברו ' + Math.round(used * 100) + '% מחמש השנים') : '',
+        stats: D ? [[tr('Time left for approved uses', 'זמן לשימוש במטרות מאושרות'), leftTxt], [tr('Then the balance goes to your bank', 'ואז היתרה עוברת לבנק'), endTxt]] : null,
+        actions: !total ? [btn(tr('Calculate it', 'לחשב'), () => showPage('rights'), 'plus-btn')] : (!D ? [btn(tr('Add my discharge month', 'להוסיף חודש שחרור'), () => showPage('deadlines'), 'plus-btn')] : null)}));
+      put(wrap, txCard(tr('Good to know', 'כדאי לדעת'), 'info',
         h('ul', {class: 'dp-facts'},
           h('li', {}, pd.timing || tr('Usable from about day 14 after discharge.', 'אפשר לממש בערך מהיום ה-14 אחרי השחרור.')),
           h('li', {}, tr('Only inside Israel, only for the 6 uses below.', 'רק בתוך ישראל, ורק ל-6 המטרות למטה.')),
@@ -1282,33 +1312,82 @@
       [tr('Gross and net', 'ברוטו ונטו'), tr('Gross = before deductions; net = what reaches your account.', 'ברוטו = לפני ניכויים; נטו = מה שנכנס לחשבון.')]
     ];
     function payslip() {
-      const wrap = h('div');
-      // personal check: how many credit points should show on THIS person's payslip
-      (function expectedPoints() {
-        const e = profileEstimate();
-        const D = /^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null;
-        const within = D ? new Date() < addMonths(D, 36) : null;
-        const base = P.gender === 'f' ? 2.75 : P.gender === 'm' ? 2.25 : null; // resident points (+0.5 for women)
-        const extra = e && e.points && within ? Math.max(e.points[0], e.points[1]) : 0;
-        if (base == null && !extra) return;
-        const fmt = n => String(Math.round(n * 100) / 100);
-        const line = base != null
-          ? tr('On your payslip look for about ' + fmt(base + extra) + ' credit points', gword('בתלוש שלך חפש בערך ', 'בתלוש שלך חפשי בערך ', 'בתלוש שלך כדאי לחפש בערך ') + fmt(base + extra) + ' נקודות זיכוי')
-          : tr('Your discharge adds ' + extra + ' credit point(s) to the regular ones', 'השחרור מוסיף לך ' + extra + ' נקודות זיכוי על הרגילות');
-        wrap.append(h('section', {class: 'plus-card slip-mine'},
-          h('h3', {}, line),
-          h('p', {class: 'plus-soft'}, (base != null ? tr('Regular resident points: ' + fmt(base) + '. ', 'נקודות רגילות לתושב/ת: ' + fmt(base) + '. ') : '') +
-            (extra ? tr('Discharge points: ' + extra + ' (for 36 months from discharge, only if you asked on form 101).', 'נקודות שחרור: ' + extra + ' (ל-36 חודשים מהשחרור, רק אם ביקשת בטופס 101).') : '') +
-            tr(' Fewer on the slip? Ask payroll — missed months come back as a tax refund.', ' פחות בתלוש? לפנות למחלקת השכר — חודשים שפוספסו חוזרים בהחזר מס.')),
-          PAGES.taxcalc ? btn(tr('See what it\'s worth in shekels', 'לראות כמה זה שווה בשקלים'), () => showPage('taxcalc'), 'plus-link') : null));
-      })();
+      // a new tool inside the page (owner, 3 Dec 2026: "upgrade the tools themselves, not only their look"):
+      // check YOUR payslip — the credit points it shows against the ones you should have, and the income tax it took
+      // against the 2026 brackets. Income tax only, from the same verified 2026 numbers as the tax estimator.
+      const wrap = h('div', {class: 'tx'});
+      const e = profileEstimate();
+      const D = /^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null;
+      const within = D ? new Date() < addMonths(D, 36) : true;
+      const base = P.gender === 'f' ? 2.75 : P.gender === 'm' ? 2.25 : null; // resident points (+0.5 for women)
+      const extra = e && e.points && within ? Math.max(e.points[0], e.points[1]) : 0;
+      const expected = base != null ? base + extra : null;
+      const fmtP = n => String(Math.round(n * 100) / 100);
+      const until = D && extra ? addMonths(D, 36).toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'}) : '';
+      put(wrap, txHero({icon: 'percent', label: tr('Your payslip', 'התלוש שלך'),
+        big: expected != null ? fmtP(expected) : (extra ? '+' + extra : '?'), unit: tr('credit points', 'נקודות זיכוי'),
+        sub: expected != null ? tr('About what should appear on your payslip' + (until ? ', with the discharge points until ' + until : '') + '.', 'בערך זה מה שצריך להופיע בתלוש שלך' + (until ? ', עם נקודות השחרור עד ' + until : '') + '.')
+          : tr('Your discharge adds ' + extra + ' point(s) to the regular ones. Add your gender in My details to see the full number.', 'השחרור מוסיף ' + extra + ' נקודות על הרגילות. מוסיפים מגדר ב"הפרטים שלי" כדי לראות את המספר המלא.'),
+        stats: [[tr('Resident', gword('תושב', 'תושבת', 'תושב/ת')), base != null ? fmtP(base) : '—'], [tr('Discharge points', 'נקודות שחרור'), String(extra || 0)], [tr('One point, a month', 'נקודה אחת בחודש'), money(POINT_VALUE_2026)]]}));
+      // the check
+      P.slipCheck = P.slipCheck && typeof P.slipCheck === 'object' ? P.slipCheck : {};
+      const C = P.slipCheck;
+      if (C.gross == null && P.taxGross) C.gross = P.taxGross;
+      const gIn = txNum(C.gross, tr('Gross pay on the slip', 'ברוטו בתלוש'), {step: '100', placeholder: '8500'});
+      const pIn = txNum(C.pts, tr('Credit points on the slip', 'נקודות זיכוי בתלוש'), {step: '0.25', placeholder: expected != null ? fmtP(expected) : '2.25'});
+      const tIn = txNum(C.tax, tr('Income tax on the slip', 'מס הכנסה בתלוש'), {step: '10', placeholder: '310'});
+      const out = h('div', {class: 'tx-out', 'aria-live': 'polite'});
+      const read = (el, max) => { if (el.value === '') return null; const v = Number(el.value); return isFinite(v) && v >= 0 && v <= max ? v : NaN; };
+      function check() {
+        const g = read(gIn, 1000000), pts = read(pIn, 20), tax = read(tIn, 1000000);
+        C.gross = gIn.value === '' ? '' : g; C.pts = pIn.value === '' ? '' : pts; C.tax = tIn.value === '' ? '' : tax; store();
+        const bits = [];
+        if ([g, pts, tax].some(Number.isNaN)) { out.replaceChildren(note(tr('Use numbers as they appear on the slip.', 'כותבים את המספרים כמו שהם מופיעים בתלוש.'))); return; }
+        if (g == null && pts == null && tax == null) { out.replaceChildren(note(tr('Fill in what you see on your slip, and the check runs as you type.', 'ממלאים את מה שרואים בתלוש, והבדיקה רצה תוך כדי הקלדה.'))); return; }
+        // points
+        let missing = 0;
+        if (pts != null && expected != null) {
+          const diff = expected - pts;
+          if (diff > 0.24) { missing = diff;
+            bits.push(txVerdict('warn', tr('Missing about ' + fmtP(diff) + ' credit points', 'חסרות בערך ' + fmtP(diff) + ' נקודות זיכוי'),
+              h('p', {}, tr('The slip shows ' + fmtP(pts) + ' and you should have about ' + fmtP(expected) + '. That is worth about ' + money(Math.round(diff * POINT_VALUE_2026)) + ' a month.', 'בתלוש מופיעות ' + fmtP(pts) + ' ומגיעות לך בערך ' + fmtP(expected) + '. זה שווה בערך ' + money(Math.round(diff * POINT_VALUE_2026)) + ' בחודש.')),
+              h('p', {}, tr('Ask payroll to update them on form 101 (with the discharge certificate). Months that were missed come back as a tax refund.', 'מבקשים ממחלקת השכר לעדכן בטופס 101 (עם תעודת השחרור). חודשים שפוספסו חוזרים בהחזר מס.'))));
+          } else if (diff < -0.24) bits.push(txVerdict('info', tr('More points than expected', 'יותר נקודות מהצפוי'), h('p', {}, tr('You may have other points too (for example a degree or children). That is fine.', 'ייתכן שמגיעות לך נקודות נוספות (למשל על תואר או ילדים). זה בסדר.'))));
+          else bits.push(txVerdict('ok', tr('The points match', 'הנקודות תואמות'), h('p', {}, tr(fmtP(pts) + ' points, as expected.', fmtP(pts) + ' נקודות, כמו שצריך.'))));
+        } else if (pts != null && expected == null) bits.push(txVerdict('info', tr('Add your gender in My details', 'מוסיפים מגדר ב"הפרטים שלי"'), h('p', {}, tr('Then the check can compare the points.', 'ואז הבדיקה יכולה להשוות את הנקודות.'))));
+        // income tax
+        if (g != null && g > 0) {
+          const usePts = expected != null ? expected : (pts != null ? pts : 2.25);
+          const est = Math.max(0, Math.round(incomeTax2026(g) - usePts * POINT_VALUE_2026));
+          if (tax != null) {
+            const d = tax - est, gap = Math.max(80, est * 0.08);
+            if (d > gap) bits.push(txVerdict('warn', tr('About ' + money(Math.round(d)) + ' more income tax than expected', 'נוכה בערך ' + money(Math.round(d)) + ' יותר מס הכנסה מהצפוי'),
+              h('p', {}, tr('With ' + fmtP(usePts) + ' points, the tax on ' + money(g) + ' should be about ' + money(est) + ' a month.', 'עם ' + fmtP(usePts) + ' נקודות, המס על ' + money(g) + ' צריך להיות בערך ' + money(est) + ' בחודש.')),
+              h('p', {}, missing ? tr('The missing points explain most of it.', 'הנקודות החסרות מסבירות את רוב ההפרש.') : tr('Check the points on form 101, and if you have a second job, ask about tax coordination.', 'כדאי לבדוק את הנקודות בטופס 101, ואם יש עבודה נוספת, לשאול על תיאום מס.'))));
+            else if (d < -gap) bits.push(txVerdict('info', tr('Less income tax than expected', 'נוכה פחות מס הכנסה מהצפוי'), h('p', {}, tr('The estimate is ' + money(est) + '. The slip may include other credits, or pay that is taxed differently.', 'ההערכה היא ' + money(est) + '. ייתכן שבתלוש יש זיכויים נוספים, או רכיבי שכר שממוסים אחרת.'))));
+            else bits.push(txVerdict('ok', tr('The income tax looks right', 'מס ההכנסה נראה תקין'), h('p', {}, tr('Expected about ' + money(est) + ', the slip shows ' + money(tax) + '.', 'הצפוי בערך ' + money(est) + ', ובתלוש ' + money(tax) + '.'))));
+          } else bits.push(txVerdict('info', tr('Expected income tax: about ' + money(est) + ' a month', 'מס הכנסה צפוי: בערך ' + money(est) + ' בחודש'), h('p', {}, tr('Add the income tax from the slip to compare.', 'מוסיפים את מס ההכנסה מהתלוש כדי להשוות.'))));
+        }
+        const warn = bits.some(b => b.classList.contains('is-warn'));
+        out.replaceChildren(...bits,
+          h('p', {class: 'tx-fine'}, tr('Income tax only, by the 2026 monthly brackets; not National Insurance, health tax or pension. A check, not tax advice.', 'מס הכנסה בלבד, לפי מדרגות 2026 החודשיות; בלי ביטוח לאומי, מס בריאות ופנסיה. בדיקה, לא ייעוץ מס.')),
+          warn ? h('div', {class: 'tx-row'},
+            btn(tr('Save as a step', 'לשמור כצעד'), () => { saveAction(tr('Ask payroll to fix my credit points (form 101)', 'לבקש ממחלקת השכר לתקן את נקודות הזיכוי (טופס 101)'), tr('From the payslip check', 'מבדיקת התלוש')); toast(tr('Saved as a step ✓', 'נשמר כצעד ✓')); }, 'plus-btn'),
+            txAsk('money', tr('My payslip shows ' + (pts != null ? fmtP(pts) + ' credit points' : '') + (tax != null ? ' and ' + tax + ' ₪ income tax on ' + g + ' ₪ gross' : '') + '. Help me understand what to ask payroll.', 'בתלוש שלי מופיעות ' + (pts != null ? fmtP(pts) + ' נקודות זיכוי' : '') + (tax != null ? ' ומס הכנסה של ' + tax + ' ₪ על ברוטו של ' + g + ' ₪' : '') + '. תעזור לי להבין מה לבקש ממחלקת השכר.'), tr('Go over it with the Companion', 'לעבור על זה עם המלווה'))) : null);
+      }
+      [gIn, pIn, tIn].forEach(el => el.addEventListener('input', check));
+      put(wrap, txCard(tr('Check my payslip', 'בדיקת התלוש שלי'), 'check',
+        h('p', {class: 'tx-lead'}, tr('Three numbers from your slip, and you see at once whether the points and the income tax are right.', 'שלושה מספרים מהתלוש, ורואים מיד אם הנקודות ומס ההכנסה נכונים.')),
+        h('div', {class: 'tx-fields'}, txField(tr('Gross (₪)', 'ברוטו (₪)'), gIn), txField(tr('Credit points', 'נקודות זיכוי'), pIn), txField(tr('Income tax (₪)', 'מס הכנסה (₪)'), tIn)),
+        out));
+      check();
       // the payslip as it looks: payments, deductions, balances and the bottom line; a tap on a line explains it (owner, 3 Dec 2026)
       const slipRow = i => { const [t, d] = SLIP[i]; const exp = h('p', {class: 'slip2-exp', hidden: true}, d);
         const b0 = h('button', {type: 'button', class: 'slip2-row', 'aria-expanded': 'false'}, h('span', {class: 'slip2-l'}, t), h('span', {class: 'slip2-dots', 'aria-hidden': 'true'}), h('span', {class: 'slip2-q', 'aria-hidden': 'true'}, '?'));
         b0.addEventListener('click', () => { const o = exp.hidden; exp.hidden = !o; b0.setAttribute('aria-expanded', String(o)); b0.classList.toggle('is-open', o); });
         return [b0, exp]; };
       const slipGroup = (title, idx, cls) => h('div', {class: 'slip2-group ' + cls}, h('p', {class: 'slip2-gh'}, title), ...idx.flatMap(slipRow));
-      wrap.append(section(tr('Your first payslip, line by line', 'התלוש הראשון, שורה אחרי שורה'),
+      put(wrap, txCard(tr('Your payslip, line by line', 'התלוש, שורה אחרי שורה'), 'file',
         h('div', {class: 'slip2-paper'},
           h('div', {class: 'slip2-head'}, h('b', {}, tr('Payslip', 'תלוש שכר')), h('small', {}, tr('How it is built. Tap a line to understand it.', 'כך הוא בנוי. נוגעים בשורה כדי להבין אותה.'))),
           slipGroup(tr('Payments', 'תשלומים'), [0, 1, 2], 'is-pay'),
@@ -1317,8 +1396,8 @@
           slipGroup(tr('The bottom line', 'השורה התחתונה'), [8], 'is-net')),
         h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + ((R().tax_credit_points || {}).not_automatic || tr('Tax points are not automatic, ask on form 101.', 'נקודות הזיכוי לא אוטומטיות, מבקשים בטופס 101.'))),
         h('div', {class: 'plus-row'}, ext(tr('Workers\' rights (Kol Zchut)', 'זכויות עובדים (כל זכות)'), 'https://www.kolzchut.org.il/'), ext(tr('Tax Authority', 'רשות המסים'), (R().tax_credit_points || {}).official_url || 'https://www.gov.il/'))));
-      if (!P.infoOnly) wrap.append(h('div', {class: 'plus-row'}, btn(tr('Something looks wrong, ask the Companion', 'משהו נראה לא תקין, לשאול את המלווה'), () => openTopic('money', tr('Help me check my payslip. ', 'תעזור לי לבדוק את התלוש שלי. ')), 'plus-btn')));
-      wrap.append(verify());
+      if (!P.infoOnly) put(wrap, txAsk('money', tr('Help me check my payslip. ', 'תעזור לי לבדוק את התלוש שלי. '), tr('Something looks wrong? Ask the Companion', 'משהו נראה לא תקין? לשאול את המלווה')));
+      put(wrap, verify());
       return wrap;
     }
 
@@ -2080,7 +2159,7 @@
     function matches() {
       const B = window.TCBenefits;
       const nm = (P.name || '').trim().split(/\s+/)[0] || '';
-      const wrap = h('div', {}, h('h1', { class: 'plus-title' }, nm ? tr('What fits ', 'מה מתאים ל') + nm : tr('What fits me', 'מה מתאים לי')));
+      const wrap = h('div', {class: 'tx'});
       if (!B || !B.match) { put(wrap, note(tr('Not available right now.', 'לא זמין כרגע.'))); return wrap; }
       const r = B.match();
       var pp = null, dd = null; try { if (window.TCProfile) { pp = window.TCProfile.get(); dd = window.TCProfile.derived(); } } catch (_) {}
@@ -2105,6 +2184,17 @@
       };
       const monthsW = n => (window.TCStageText && window.TCStageText.months) ? window.TCStageText.months(n) : String(n);
       const T0 = B.tiers(r);
+      // your answer first (owner, 3 Dec 2026: "every tool at the highest level"): how many fit you most, how many close
+      // within a year (from the verified withinYears rule only), how many are worth checking, and how many you handled
+      const heroHandled = h('span', {});
+      const closingSoon = T0.top.concat(T0.more).filter(x => { const l = leftOf(x.item); return l != null && l <= 12; }).length;
+      const heroBar = h('i', {});
+      const hero = txHero({icon: 'bag', label: nm ? tr('What fits ' + nm, 'מה מתאים ל' + nm) : tr('What fits you', 'מה מתאים לך'),
+        big: String(T0.top.length), unit: tr('fit you most', 'הכי מתאימות לך'),
+        sub: (T0.more.length ? tr(T0.more.length + ' more for your goals', 'ועוד ' + T0.more.length + ' למטרות שלך') : '') + (r.check.length ? (T0.more.length ? tr(', and ', ', ו-') : '') + tr(r.check.length + ' worth checking', r.check.length + ' שווה לבדוק') : '') + '.',
+        stats: [[tr('Handled', 'טיפלת'), heroHandled], [tr('Close within a year', 'נסגרות תוך שנה'), String(closingSoon)], [tr('Worth checking', 'שווה לבדוק'), String(r.check.length)]]});
+      hero.insertBefore(h('div', {class: 'tx-hero-bar', role: 'img', 'aria-label': tr('Handled out of what fits you', 'מה שטיפלת בו מתוך מה שמתאים לך')}, heroBar), hero.querySelector('.tx-hero-stats'));
+      wrap.prepend(hero);
 
       // what would sharpen the match for THIS person (only real gaps), and scholarships that fit and close soon
       try { const gc = gapsCard(r.check.map(x => x.item), tr('benefits', 'הטבות')); if (gc) put(wrap, gc); } catch (_) {}
@@ -2130,6 +2220,7 @@
       const rows = soonFirst(T0.top).concat(soonFirst(T0.more), soonFirst(T0.general)).map(x => Object.assign({k: 'fit'}, x)).concat(r.check.map(x => Object.assign({k: 'check'}, x)), r.no.map(x => Object.assign({k: 'no'}, x)));
       const handledLine = h('p', {class: 'plus-muted bn-handled'});
       const paintHandled = () => { const ids = T0.top.concat(T0.more).map(x => x.item.id), n = ids.filter(bnDone).length;
+        heroHandled.textContent = n + tr(' of ', ' מתוך ') + ids.length; heroBar.style.width = (ids.length ? Math.round(n / ids.length * 100) : 0) + '%';
         handledLine.textContent = n ? tr('You handled ' + n + ' of the ' + ids.length + ' that fit you.', 'טיפלת ב-' + n + ' מתוך ' + ids.length + ' שמתאימים לך.') : tr('Open one, and once you have dealt with it, mark "I handled this".', 'פותחים הטבה, ואחרי שטיפלת בה מסמנים "טיפלתי בזה".'); };
       paintHandled();
       const cats = (B.categories || []).filter(c => rows.some(x => x.item.cat === c.id));
