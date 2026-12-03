@@ -156,7 +156,107 @@
       return out;
     }
     function prefillAnswers(type) { return pathAnswers(type, profile()); }
-    function openTool(go) { if (!go) return; try { showPage(go); } catch (e) {} }
+    /* A step the app can help with offers its tool, and the tool offers the way back (owner, 3 Dec 2026:
+     * "every task the site can help with should offer to open the tool, and then a back button to My Path").
+     * ref = { pathId, key, title }: the step the tool was opened from. Kept for this visit only (sessionStorage). */
+    function openTool(go, ref) {
+      if (!go) return;
+      if (ref && ref.pathId && ref.key) rememberReturn(go, ref);
+      try { showPage(go); } catch (e) {}
+    }
+    function hasPage(id) { try { return id !== 'path' && !!(ctx.PAGES && ctx.PAGES[id]); } catch (e) { return false; } }
+    function toolName(go) { var t = ''; try { t = ctx.pageTitle ? ctx.pageTitle(go) : ''; } catch (e) {} return String(t || go).replace(/[?？]\s*$/, ''); }
+    // the tools for one step: the step's own tool first, then the one its "how to" points to
+    function stepTools(type, m) {
+      var out = [], add = function (go) { if (go && hasPage(go) && !out.some(function (x) { return x.go === go; })) out.push({ go: go, name: toolName(go) }); };
+      var tplOf = function (C) { return (((C && C.templates) || {})[type] || []).filter(function (x) { return x.key === m.key; })[0] || {}; };
+      add(m.go || tplOf(Copy).go || tplOf(window.TCPathCopy).go);
+      var H = window.TCPathHow && window.TCPathHow.get(type, m.key); if (H) add(H.go);
+      return out;
+    }
+    function toolOffer(type, m, pathId) {
+      var tools = stepTools(type, m); if (!tools.length) return null;
+      var he = isHe(), main = tools[0], ref = { pathId: pathId, key: m.key, title: m.title };
+      var box = h('div', { class: 'tcp-tool-offer' + (m.done ? ' is-done' : '') },
+        h('span', { class: 'tcp-to-eyebrow' }, he ? 'יש לזה כלי באפליקציה' : 'There is a tool for this in the app'),
+        h('button', { type: 'button', class: 'tcp-to-main', onclick: function () { openTool(main.go, ref); } },
+          h('span', { class: 'tcp-to-txt' }, h('b', {}, (he ? 'לפתוח את ' : 'Open ') + '"' + main.name + '"'),
+            h('small', {}, he ? 'בסיום יש כפתור שמחזיר לכאן' : 'A button brings you back here when you are done')),
+          h('span', { class: 'tcp-to-arr', 'aria-hidden': 'true' }, he ? '‹' : '›')));
+      if (tools.length > 1) box.append(h('div', { class: 'tcp-to-more' }, h('span', {}, he ? 'עוד כלי שעוזר:' : 'Also helps:'),
+        tools.slice(1).map(function (t) { return h('button', { type: 'button', class: 'tcp-to-alt', onclick: function () { openTool(t.go, ref); } }, t.name); })));
+      return box;
+    }
+    // ---------- the way back: a "Back to My Path" ticket on the tool's screen ----------
+    var backBar = null, backObs = null, RETURN_KEY = 'tcp-return';
+    function readReturn() {
+      var r = null; try { r = JSON.parse(sessionStorage.getItem(RETURN_KEY) || 'null'); } catch (e) {}
+      return r && r.pathId && r.key && Date.now() - (r.t || 0) < 6 * 36e5 ? r : null;
+    }
+    function rememberReturn(go, ref) {
+      var r = { pathId: ref.pathId, key: ref.key, title: ref.title || '', tool: go, toolName: toolName(go), view: view, openId: openId, t: Date.now() };
+      try { sessionStorage.setItem(RETURN_KEY, JSON.stringify(r)); } catch (e) {}
+      watchPage();
+    }
+    function forgetReturn() { try { sessionStorage.removeItem(RETURN_KEY); } catch (e) {} hideBackBar(); }
+    function hideBackBar() { try { document.documentElement.classList.remove('tcp-has-back'); } catch (e) {} if (!backBar) return; backBar.classList.remove('is-in'); backBar.hidden = true; }
+    function showBackBar(r) {
+      var he = isHe();
+      if (!backBar) { backBar = h('div', { class: 'tcp-backbar', hidden: true }); document.body.append(backBar); }
+      backBar.dir = he ? 'rtl' : 'ltr'; backBar.lang = he ? 'he' : 'en';
+      backBar.replaceChildren(
+        h('button', { type: 'button', class: 'tcp-backbar-go', onclick: function () { try { showPage('path'); } catch (e) {} } },
+          icon ? icon('back', 'tcp-backbar-ico') : h('span', { 'aria-hidden': 'true' }, he ? '›' : '‹'),
+          h('span', { class: 'tcp-backbar-txt' }, h('b', {}, he ? 'חזרה למסלול שלי' : 'Back to My Path'),
+            r.title ? h('small', {}, (he ? 'לצעד: ' : 'Step: ') + r.title) : null)),
+        h('button', { type: 'button', class: 'tcp-backbar-x', 'aria-label': he ? 'להסתיר את הכפתור' : 'Hide this button', onclick: forgetReturn }, '×'));
+      try { document.documentElement.classList.add('tcp-has-back'); } catch (e) {}
+      if (!backBar.hidden) return;
+      backBar.hidden = false;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (backBar && !backBar.hidden) backBar.classList.add('is-in'); }); });
+    }
+    function syncBackBar() {
+      var pg = document.getElementById('plusPage'), r = readReturn();
+      if (!pg || !r) { hideBackBar(); return; }
+      if (pg.hidden) { forgetReturn(); return; }                          // home or the chat: the trip to the tool is over
+      if (pg.dataset.page === 'path' || pg.dataset.page === 'onboarding') { hideBackBar(); return; }
+      showBackBar(r);                                                     // any tool, also a second tool opened from the first
+    }
+    function watchPage() {
+      var pg = document.getElementById('plusPage');
+      if (pg && !backObs) { try { backObs = new MutationObserver(syncBackBar); backObs.observe(pg, { attributes: true, attributeFilter: ['hidden', 'data-page'] }); } catch (e) {} }
+      setTimeout(syncBackBar, 0);
+    }
+    try { if (readReturn()) setTimeout(watchPage, 0); } catch (e) {}
+    try { document.documentElement && new MutationObserver(function () { if (backBar && !backBar.hidden) { var r = readReturn(); if (r) { backBar.hidden = true; showBackBar(r); } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); } catch (e) {}
+    // back on My Path: the same screen and the same step, open, with "done?" on it
+    function stepEl(k) { try { return root && root.querySelector('[data-k="' + String(k).replace(/"/g, '') + '"]'); } catch (e) { return null; } }
+    function welcomeBack(r) {
+      var k = r.pathId + ':' + r.key;
+      setTimeout(function () {
+        var el = stepEl(k); if (!el) return;
+        var p = Store.get(r.pathId), m = p && (p.milestones || []).filter(function (x) { return x.key === r.key; })[0];
+        var he = isHe(), target = el;
+        if (m && !m.done) {
+          var offer = el.querySelector('.tcp-tool-offer'), host = el.querySelector('.tcp-step-card, .tcp-jr-step-body') || el;
+          var note = h('div', { class: 'tcp-cameback', role: 'status' },
+            h('span', { class: 'tcp-cameback-t' }, he ? 'חזרת מ"' + (r.toolName || '') + '". הצעד הזה כבר מאחוריך?' : 'Back from "' + (r.toolName || '') + '". Is this step behind you?'),
+            h('span', { class: 'tcp-cameback-acts' },
+              btn(he ? 'כן, לסמן כבוצע' : 'Yes, mark it done', function () {
+                try { window.MomentumStats && window.MomentumStats.track('path', 'step_done'); } catch (e) {}
+                Store.setMilestoneDone(r.pathId, r.key, true); jr.just = k; jr.enter = true; jr.open = ''; jr.tab = ''; paint();
+                if (toast) toast(he ? 'סומן כבוצע ✓' : 'Marked done ✓');
+              }, 'plus-btn tcp-cameback-yes'),
+              btn(he ? 'עוד לא' : 'Not yet', function () { note.remove(); }, 'plus-btn tcp-cameback-no')));
+          // right where the tool was offered, so the question is the first thing in view
+          if (offer && offer.parentNode) offer.parentNode.insertBefore(note, offer); else host.insertBefore(note, host.firstChild);
+          target = note;
+        }
+        el.classList.add('tcp-flash');
+        setTimeout(function () { el.classList.remove('tcp-flash'); }, 1600);
+        try { target.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (e) { try { target.scrollIntoView(); } catch (e2) {} }
+      }, 90);
+    }
     function isOverdue(m) { return !m.done && m.date && m.date < todayISO(); }
     // adaptive re-planning: if the user fell behind, slide the remaining steps so
     // the next one starts today, keeping what's already done.
@@ -204,9 +304,19 @@
       view = 'home'; openId = null; draft = null; picked = [];
       syncGoals(true); // the goals from the sign-up and the guidance are already here as paths
       try { var want = window.__tcpOpen; window.__tcpOpen = ''; if (want && Store.get(want)) { openId = want; view = 'road'; } } catch (e) {}
+      var back = readReturn();
+      if (back) {
+        forgetReturn();
+        if (back.view === 'road' && back.openId && Store.get(back.openId)) { view = 'road'; openId = back.openId; }
+        else if (back.view === 'combined' || back.view === 'goals') view = back.view;
+        var bk = back.pathId + ':' + back.key, bp = Store.get(back.pathId), bm = bp && (bp.milestones || []).filter(function (x) { return x.key === back.key; })[0];
+        jr.open = bk; jr.tab = bk; jr.goal = ''; if (bm && bm.done) jr.past = true;
+        if (!bm) back = null;
+      }
       // the back arrow inside a goal (or the combined view, or adding a goal) returns to My Path, not Home
       try { window.__mpBackHooks = window.__mpBackHooks || {}; window.__mpBackHooks.path = function () { if (view && view !== 'home') { view = 'home'; openId = null; draft = null; paint(); return true; } return false; }; } catch (e) {}
       paint();
+      if (back) welcomeBack(back);
       return root;
     }
     var lastPathView = '', keepPathY = 0;
@@ -908,13 +1018,14 @@
       // what "done" leads to
       var after = all.filter(function (x) { return x.goalType === m.goalType && !x.done && x !== m; })[0];
       var more = h('div', { class: 'tcp-jr-more', hidden: true }, stepHow(m.goalType, m, m.pathId, true));
-      var panel = h('div', { class: 'tcp-wk-step g-' + m.goalType + (jr.enter && !reduceMotion() ? ' tcp-jr-enter' : '') },
+      var panel = h('div', { class: 'tcp-wk-step g-' + m.goalType + (jr.enter && !reduceMotion() ? ' tcp-jr-enter' : ''), 'data-k': stepKey(m) },
         h('div', { class: 'tcp-st-top' },
           h('span', { class: 'tcp-tag ' + goalTag(m.goalType) }, m.goalLabel || (typeMeta(m.goalType) || {}).label || ''),
           (function () { var st = stationOf(m, all); return st ? h('span', { class: 'tcp-st-n' }, (he ? 'תחנה ' : 'Stop ') + st.n + (he ? ' מתוך ' : ' of ') + st.of) : null; })()),
         h('h3', { class: 'tcp-jr-next-t' }, m.title),
         m.detail ? h('p', { class: 'tcp-jr-next-d' }, m.detail) : null,
         youBox(m),
+        toolOffer(m.goalType, m, m.pathId),
         h('p', { class: 'tcp-jr-when' + (over ? ' is-late' : '') }, over ? U.late : (he ? 'הצעד כולו עד ' : 'The whole step by ') + fmtMonth(m.date)),
         list ? h('div', { class: 'tcp-wk-list-h' }, h('span', {}, he ? 'מה עושים השבוע' : 'This week'), h('span', { class: 'tcp-wk-meterbox' }, h('span', { class: 'tcp-wk-bar', 'aria-hidden': 'true' }, fill), meter)) : null,
         list, list ? hint : null,
@@ -922,7 +1033,6 @@
         workshop(m),
         h('div', { class: 'tcp-jr-acts' },
           btn(he ? 'סיימתי את הצעד' : 'Step done', function () { completeStep(m, card); }, 'plus-btn primary tcp-jr-done'),
-          m.go ? btn(m.actionLabel || U.openTool, function () { openTool(m.go); }, 'plus-btn tcp-jr-go') : null,
           m.url ? h('a', { class: 'plus-btn tcp-jr-go', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official) : null),
         after ? h('p', { class: 'tcp-wk-after' }, h('span', {}, he ? 'התחנה הבאה: ' : 'Next stop: '), h('b', {}, after.title)) : null,
         h('div', { class: 'tcp-wk-links' },
@@ -947,12 +1057,12 @@
       if (open) li.append(h('div', { class: 'tcp-jr-step-body' },
         m.detail ? h('p', {}, m.detail) : null,
         youBox(m),
+        toolOffer(m.goalType, m, m.pathId),
         stepHow(m.goalType, m, m.pathId, false),
         workshop(m),
         h('div', { class: 'tcp-jr-acts' },
           m.done ? btn(he ? 'להחזיר לפתוח' : 'Mark as not done', function () { Store.setMilestoneDone(m.pathId, m.key, false); paint(); }, 'plus-btn tcp-jr-go')
-            : btn(he ? 'סיימתי את הצעד' : 'Step done', function () { completeStep(m, null); }, 'plus-btn primary tcp-jr-done tcp-jr-done-sm'),
-          m.go ? btn(m.actionLabel || U.openTool, function () { openTool(m.go); }, 'plus-btn tcp-jr-go') : null)));
+            : btn(he ? 'סיימתי את הצעד' : 'Step done', function () { completeStep(m, null); }, 'plus-btn primary tcp-jr-done tcp-jr-done-sm'))));
       return li;
     }
     function moneyCard() {
@@ -968,8 +1078,9 @@
       var pos = '';
       try { var ms = p.milestones || [], idx = ms.findIndex(function (x) { return x.key === m.key; }); if (idx >= 0) pos = (U.stepOf || 'Step {n} of {t}').replace('{n}', idx + 1).replace('{t}', ms.length); } catch (e) {}
       var actions = h('div', { class: 'tcp-hero-row' });
-      if (m.go) {
-        actions.append(btn((m.actionLabel || U.openTool), function () { openTool(m.go); }, 'plus-btn primary tcp-hero-go'));
+      var heroTool = stepTools(p.type, m)[0];
+      if (heroTool) {
+        actions.append(btn((isHe() ? 'לפתוח את ' : 'Open ') + heroTool.name, function () { openTool(heroTool.go, { pathId: p.id, key: m.key, title: m.title }); }, 'plus-btn primary tcp-hero-go'));
         actions.append(h('button', { type: 'button', class: 'tcp-hero-see', onclick: openRoad }, U.seeFullPath + (isHe() ? ' ‹' : ' ›')));
       } else {
         actions.append(btn(U.openNext, openRoad, 'plus-btn primary tcp-hero-go'));
@@ -1248,7 +1359,6 @@
         try { sessionStorage.setItem('mp-from-path', JSON.stringify({ pathId: pathId, key: m.key, title: m.title })); } catch (e) {}
         ctx.openTopic('', H.ask[he ? 0 : 1]);
       }, 'plus-btn tcp-ask'));
-      if (H.go && H.go !== m.go) acts.append(btn((he ? 'לפתוח את הכלי' : 'Open the tool') + (he ? ' ‹' : ' ›'), function () { openTool(H.go); }, 'plus-btn tcp-how-go'));
       var note = h('textarea', { class: 'tcp-note', rows: '2', maxlength: '600', placeholder: he ? 'מה החלטתי או עשיתי (נשמר כאן)' : 'What I decided or did (kept here)', 'aria-label': he ? 'הערה לצעד: ' + m.title : 'Note for this step: ' + m.title });
       note.value = m.note || '';
       var tmr = 0;
@@ -1259,18 +1369,17 @@
     }
     function milestoneItem(p, m, i, isNext) {
       var over = isOverdue(m);
-      var li = h('li', { class: 'tcp-step domain-' + (m.domain || 'life') + (m.done ? ' tcp-done' : '') + (isNext ? ' tcp-next' : '') + (over ? ' tcp-overdue' : '') + (i === p.milestones.length - 1 ? ' tcp-goal' : '') });
+      var li = h('li', { class: 'tcp-step domain-' + (m.domain || 'life') + (m.done ? ' tcp-done' : '') + (isNext ? ' tcp-next' : '') + (over ? ' tcp-overdue' : '') + (i === p.milestones.length - 1 ? ' tcp-goal' : ''), 'data-k': p.id + ':' + m.key });
       var node = h('button', { type: 'button', class: 'tcp-node', 'aria-pressed': String(!!m.done), 'aria-label': m.done ? U.undo : U.markDone,
         onclick: function () { if (!m.done) { try { window.MomentumStats && window.MomentumStats.track('path', 'step_done'); } catch (e) {} } Store.setMilestoneDone(p.id, m.key, !m.done); paint(); } }, m.done ? '✓' : String(i + 1));
       var row = h('div', { class: 'tcp-step-row' });
-      if (m.go) row.append(btn((m.actionLabel || U.openTool) + (isHe() ? ' ‹' : ' ›'), function () { openTool(m.go); }, 'plus-btn tcp-step-go'));
       if (m.url) row.append(h('a', { class: 'plus-btn tcp-step-link', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official));
       row.append(btn(U.toCal, function () { downloadICS('step-' + m.key + '.ics', [m]); }, 'plus-btn tcp-step-cal'));
       row.append(btn(m.done ? U.done + ' ✓' : U.markDone, function () { if (!m.done) { try { window.MomentumStats && window.MomentumStats.track('path', 'step_done'); } catch (e) {} } Store.setMilestoneDone(p.id, m.key, !m.done); paint(); }, 'plus-btn tcp-step-do' + (m.done ? ' tcp-on' : '')));
       var card = h('div', { class: 'tcp-step-card' },
         h('div', { class: 'tcp-step-top' }, h('span', { class: 'tcp-step-date' }, fmtMonth(m.date)),
           over ? h('span', { class: 'tcp-step-late' }, U.late) : (isNext ? h('span', { class: 'tcp-step-badge' }, U.nextAction) : null)),
-        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), stepHow(p.type, m, p.id, isNext), row);
+        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), toolOffer(p.type, m, p.id), stepHow(p.type, m, p.id, isNext), row);
       li.append(node, card);
       return li;
     }
@@ -1317,17 +1426,16 @@
     }
     function combinedItem(cj, m, i, isNext) {
       var meta = typeMeta(m.goalType) || {}, over = isOverdue(m);
-      var li = h('li', { class: 'tcp-step domain-' + (m.domain || 'life') + (m.done ? ' tcp-done' : '') + (isNext ? ' tcp-next' : '') + (over ? ' tcp-overdue' : '') });
+      var li = h('li', { class: 'tcp-step domain-' + (m.domain || 'life') + (m.done ? ' tcp-done' : '') + (isNext ? ' tcp-next' : '') + (over ? ' tcp-overdue' : ''), 'data-k': m.pathId + ':' + m.key });
       var node = h('button', { type: 'button', class: 'tcp-node', 'aria-label': m.done ? U.undo : U.markDone,
         onclick: function () { if (!m.done) { try { window.MomentumStats && window.MomentumStats.track('path', 'step_done'); } catch (e) {} } Store.setMilestoneDone(m.pathId, m.key, !m.done); paint(); } }, m.done ? '✓' : String(i + 1));
       var row = h('div', { class: 'tcp-step-row' });
-      if (m.go) row.append(btn((m.actionLabel || U.openTool) + (isHe() ? ' ‹' : ' ›'), function () { openTool(m.go); }, 'plus-btn tcp-step-go'));
       if (m.url) row.append(h('a', { class: 'plus-btn tcp-step-link', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official));
       row.append(btn(m.done ? U.done + ' ✓' : U.markDone, function () { if (!m.done) { try { window.MomentumStats && window.MomentumStats.track('path', 'step_done'); } catch (e) {} } Store.setMilestoneDone(m.pathId, m.key, !m.done); paint(); }, 'plus-btn tcp-step-do' + (m.done ? ' tcp-on' : '')));
       var card = h('div', { class: 'tcp-step-card' },
         h('div', { class: 'tcp-step-top' }, h('span', { class: 'tcp-tag ' + goalTag(m.goalType) }, meta.label || m.goalType),
           over ? h('span', { class: 'tcp-step-late' }, U.late) : h('span', { class: 'tcp-step-date' }, fmtMonth(m.date))),
-        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), stepHow(m.goalType, m, m.pathId, isNext), row);
+        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), toolOffer(m.goalType, m, m.pathId), stepHow(m.goalType, m, m.pathId, isNext), row);
       li.append(node, card);
       return li;
     }
