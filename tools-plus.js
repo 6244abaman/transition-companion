@@ -1769,7 +1769,7 @@
       let resumed = false;
       try { const sv = JSON.parse(sessionStorage.getItem(SAVE_KEY) || 'null'); if (sv && typeof sv === 'object' && sv.i1) { Object.assign(st, sv); resumed = true; } } catch (_) {}
       const keep = () => { try { sessionStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (_) {} };
-      const reset = () => { Object.assign(st, {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: ''}); try { sessionStorage.removeItem(SAVE_KEY); } catch (_) {} resumed = false; paint(); };
+      const reset = () => { Object.assign(st, {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: '', hist: []}); try { sessionStorage.removeItem(SAVE_KEY); } catch (_) {} resumed = false; paint(); };
       // build the next question from current answers (conditional branches)
       function nextQ() {
         if (!st.i1) return {id: 'i1', q: tr('What drew you most in service?', 'מה הכי משך אותך בשירות?'), opts: [[tr('Leading people', 'להוביל אנשים'), 'people'], [tr('Fixing / building things', 'לתקן ולבנות דברים'), 'tech'], [tr('Analysing information', 'לנתח מידע'), 'data'], [tr('Helping people', 'לעזור לאנשים'), 'care'], [tr('Action and outdoors', 'אקשן ושטח'), 'field']]};
@@ -1836,17 +1836,30 @@
         };
         const q0 = nextQ(), f = q0 && FQ[q0.id];
         const q = !f ? q0 : Object.assign({}, q0, {q: tr(f[0][0], f[0][1]), hint: f[1] ? tr(f[1][0], f[1][1]) : '', opts: q0.opts.map(([l, v]) => f[2] && f[2][v] ? [tr(f[2][v][0], f[2][v][1]), v] : [l, v])});
+        st.hist = Array.isArray(st.hist) ? st.hist : [];
+        // one step back: the last answer given here is cleared and asked again (owner, 3 Dec 2026)
+        const goBack = () => { const id = st.hist.pop(); if (!id) return; if ((id === 'i1' || id === 'i2') && st[id] && st.interest[st[id]]) { st.interest[st[id]]--; if (st.interest[st[id]] <= 0) delete st.interest[st[id]]; }
+          st[id] = ''; if (id === 'bagrut') st.bagrutAvg = ''; if (id === 'psy') st.psyBand = ''; keep(); S_DIR = -1; paint(); };
+        const FQ_ICO = {people: 'users', tech: 'briefcase', data: 'calc', care: 'heart', field: 'compass'};
         if (q) {
           const asked = countAsked();
           const pos = Math.max(0, SLOTS.indexOf(q.id)) + 1;
-          box.append(section(tr('Question ' + pos + ' of ' + SLOTS.length, 'שאלה ' + pos + ' מתוך ' + SLOTS.length),
-            resumed && asked > 0 ? h('p', {class: 'plus-muted'}, tr('Picking up where you stopped.', 'ממשיכים מאיפה שעצרת.')) : null,
-            h('p', {class: 'gd-q'}, h('strong', {}, q.q)), q.hint ? h('p', {class: 'gd-hint'}, q.hint) : null,
-            h('div', {class: 'plus-choices'}, q.opts.map(([label, v]) => btn(label, () => {
+          const bar = h('div', {class: 'fq-prog', 'aria-hidden': 'true'}, ...SLOTS.map((k, i) => h('i', {class: i < pos - 1 ? 'on' : i === pos - 1 ? 'now' : ''})));
+          const card = h('section', {class: 'fq-q' + (S_DIR > 0 ? ' in-next' : S_DIR < 0 ? ' in-back' : '')},
+            h('div', {class: 'fq-q-top'}, h('span', {class: 'fq-count'}, tr('Question ' + pos + ' of ' + SLOTS.length, 'שאלה ' + pos + ' מתוך ' + SLOTS.length)),
+              st.hist.length ? h('button', {type: 'button', class: 'plus-link fq-back', onclick: goBack}, tr('Previous question', 'לשאלה הקודמת')) : null),
+            bar,
+            resumed && asked > 0 ? h('p', {class: 'fq-resume'}, tr('Picking up where you stopped.', 'ממשיכים מאיפה שעצרת.')) : null,
+            h('h3', {class: 'fq-title'}, q.q), q.hint ? h('p', {class: 'fq-hint'}, q.hint) : null,
+            h('div', {class: 'fq-opts', role: 'group', 'aria-label': q.q}, q.opts.map(([label, v]) => h('button', {type: 'button', class: 'fq-opt', onclick: e => {
+              const b0 = e.currentTarget; b0.classList.add('is-picked');
               if (q.id === 'i1' || q.id === 'i2') { st.interest[v] = (st.interest[v] || 0) + 1; }
-              st[q.id] = v; writeBack(q.id, v); keep(); paint();
-            }, 'plus-chip'))),
-            asked > 0 ? h('div', {class: 'plus-row'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link')) : null));
+              st[q.id] = v; st.hist.push(q.id); writeBack(q.id, v); keep(); S_DIR = 1;
+              setTimeout(paint, document.documentElement.getAttribute('data-motion') === 'reduce' ? 0 : 160);
+            }}, (q.id === 'i1' || q.id === 'i2') && FQ_ICO[v] ? h('span', {class: 'fq-opt-ico', 'aria-hidden': 'true'}, icon(FQ_ICO[v])) : null, h('span', {class: 'fq-opt-t'}, label), h('span', {class: 'fq-opt-dot', 'aria-hidden': 'true'})))),
+            asked > 0 ? h('div', {class: 'fq-foot'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link')) : null);
+          box.append(card);
+          S_DIR = 0;
           return;
         }
         const res = pick();
@@ -1862,23 +1875,39 @@
         } catch (_) {}
         try { const M = window.MomentumProfile; if (M) { const pr = M.read(); pr.quiz = {tags: [res.tag], score: st.interest, date: localYMD()}; M.write(pr); } } catch (_) {}
         const psyNote = st.psy === 'no';
-        box.append(section(tr('Directions that fit you', 'כיוונים שמתאימים לך'),
-          h('p', {class: 'plus-sch-why'}, tr('Based on your interest (', 'לפי התחום שמשך אותך (') + FIELDS[res.tag][0] + tr(') and your academic profile.', ') והפרופיל הלימודי שלך.')),
-          h('div', {class: 'plus-pill'}, readiness()),
-          ...res.items.map(([name, route, why]) => h('div', {class: 'plus-card plus-soft'},
-            h('div', {class: 'fq-rec-top'}, h('strong', {}, name), h('span', {class: 'fq-route'}, ROUTE_LABEL[route] || '')),
-            /degree/.test(route) && (st.bagrut === 'none' || st.bagrut === 'partial') ? h('p', {class: 'plus-pill'}, tr('After a mechina / completing your bagrut', 'אחרי מכינה / השלמת בגרות')) : null,
-            h('p', {}, why),
-            btn(tr('Save as a direction to check', 'לשמור ככיוון לבדיקה'), () => { saveAction(tr('Check a direction: ', 'לבדוק כיוון: ') + name, [ROUTE_LABEL[route] || '', why].filter(Boolean).join(' — ')); }, 'plus-link'))),
-          h('div', {class: 'plus-row'},
-            btn(tr('Compare study paths', 'השוואת מסלולי לימוד'), () => showPage('studypaths'), 'plus-btn primary'),
-            psyNote && PAGES.psychometric ? btn(tr('Plan the psychometric', 'לתכנן פסיכומטרי'), () => showPage('psychometric'), 'plus-btn') : null,
-            btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-btn'),
-            h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, tr('Strengths questionnaire', 'שאלון הכישורים'))),
+        // each direction: how long it takes (a bar) and how competitive entry usually is, from the same table as before
+        const TIER_OF = name => { const r = REC[res.tag]; return ['reach', 'solid', 'easy'].find(k => r[k].some(x => x[0] === name)) || 'solid'; };
+        const TIER_LABEL = {reach: tr('Competitive entry', 'קבלה תחרותית'), solid: tr('Reasonable entry', 'קבלה סבירה'), easy: tr('Easy to get in', 'כניסה נגישה')};
+        const LEN = {course: [16, tr('Months', 'חודשים')], mechina: [26, tr('Months to a year', 'חודשים עד שנה')], handsai: [50, tr('About 2 years', 'כשנתיים')], degree: [92, tr('3–4 years', '3–4 שנים')], open: [60, tr('Flexible', 'גמיש')]};
+        const answers = [st.bagrut && {full: tr('Full bagrut', 'בגרות מלאה'), partial: tr('Partial bagrut', 'בגרות חלקית'), none: tr('No bagrut', 'בלי בגרות')}[st.bagrut],
+          st.psy && {done: tr('Psychometric done', 'פסיכומטרי: עשיתי'), no: tr('Psychometric: not yet', 'פסיכומטרי: עוד לא'), exempt: tr('Psychometric: exempt', 'פסיכומטרי: פטור')}[st.psy],
+          st.length && {short: tr('A few months', 'כמה חודשים'), mid: tr('About 2 years', 'כשנתיים'), long: tr('3–4 years', '3–4 שנים'), any: tr('Flexible on time', 'גמיש בזמן')}[st.length],
+          st.style && {academic: tr('Theory', 'עיוני'), hands: tr('Hands-on', 'מעשי'), mix: tr('A mix', 'משולב')}[st.style]].filter(Boolean);
+        box.append(h('section', {class: 'fq-res'},
+          h('div', {class: 'fq-res-h'}, h('span', {class: 'fq-res-ico', 'aria-hidden': 'true'}, icon(FQ_ICO[res.tag] || 'compass')),
+            h('div', {}, h('small', {}, tr('What drew you', 'מה שמשך אותך')), h('strong', {}, FIELDS[res.tag][0]), h('span', {class: 'fq-res-sub'}, FIELDS[res.tag][1]))),
+          answers.length ? h('div', {class: 'fq-ans'}, ...answers.map(a => h('span', {}, a))) : null,
+          h('p', {class: 'fq-ready'}, readiness()),
+          h('h3', {class: 'fq-h'}, tr('Directions that fit you', 'כיוונים שמתאימים לך')),
+          h('div', {class: 'fq-dirs'}, ...res.items.map(([name, route, why], i) => { const len = LEN[route] || [50, ''], tierK = TIER_OF(name);
+            const fillBar = h('i', {}); fillBar.style.setProperty('--w', len[0] + '%'); fillBar.style.setProperty('--i', String(i));
+            return h('article', {class: 'fq-dir'},
+              h('div', {class: 'fq-dir-top'}, h('strong', {}, name), h('span', {class: 'fq-route'}, ROUTE_LABEL[route] || '')),
+              h('div', {class: 'fq-len' + (route === 'open' ? ' is-flex' : ''), role: 'img', 'aria-label': tr('Length: ', 'משך: ') + len[1]}, h('span', {class: 'fq-len-track'}, fillBar), h('span', {class: 'fq-len-t'}, len[1])),
+              h('span', {class: 'fq-tier is-' + tierK}, TIER_LABEL[tierK]),
+              /degree/.test(route) && (st.bagrut === 'none' || st.bagrut === 'partial') ? h('p', {class: 'fq-pre'}, tr('After a mechina / completing your bagrut', 'אחרי מכינה / השלמת בגרות')) : null,
+              h('p', {class: 'fq-why'}, why),
+              h('button', {type: 'button', class: 'mp-act', onclick: () => { saveAction(tr('Check a direction: ', 'לבדוק כיוון: ') + name, [ROUTE_LABEL[route] || '', why].filter(Boolean).join(' — ')); }}, icon('bookmark'), tr('Save as a direction to check', 'לשמור ככיוון לבדיקה'))); })),
+          h('div', {class: 'mp-actions'},
+            h('button', {type: 'button', class: 'mp-act is-main', onclick: () => showPage('studypaths')}, tr('Compare study paths', 'השוואת מסלולי לימוד')),
+            psyNote && PAGES.psychometric ? h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('psychometric')}, tr('Plan the psychometric', 'לתכנן פסיכומטרי')) : null,
+            h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('scholarships')}, tr('Scholarships', 'מלגות')),
+            h('a', {class: 'mp-act', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, tr('Strengths questionnaire', 'שאלון הכישורים')),
+            P.infoOnly ? null : h('button', {type: 'button', class: 'mp-act', onclick: () => openTopic('career', tr('A quiz suggested studying: ', 'שאלון הציע לי ללמוד: ') + res.items.map(x => x[0]).join(', ') + tr('. Help me think it through.', '. תעזור לי לחשוב על זה.'))}, icon('chat'), tr('Talk it through', 'לדבר על זה עם המלווה'))),
           note(tr('A starting point, not a verdict — exact entry requirements change by institution and year, so check each track directly. A youth-centre adviser can go deeper.', 'נקודת התחלה, לא קביעה — תנאי הקבלה המדויקים משתנים לפי מוסד ושנה, ולכן כדאי לבדוק כל מסלול ישירות. יועץ במרכז צעירים יכול להעמיק.')),
-          h('div', {class: 'plus-row'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link'),
-            P.infoOnly ? null : btn(tr('Talk it through', 'לדבר על זה עם המלווה'), () => openTopic('career', tr('A quiz suggested studying: ', 'שאלון הציע לי ללמוד: ') + res.items.map(x => x[0]).join(', ') + tr('. Help me think it through.', '. תעזור לי לחשוב על זה.')), 'plus-btn'))));
+          h('div', {class: 'fq-foot'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link'), st.hist.length ? btn(tr('Change the last answer', 'לשנות את התשובה האחרונה'), goBack, 'plus-link') : null)));
       };
+      let S_DIR = 0;
       paint(); wrap.append(box); return wrap;
     }
 
