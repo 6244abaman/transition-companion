@@ -1959,3 +1959,41 @@ html[data-theme="dark"] .cl-trend-h b.is-up { color:#e8a275; }
 .cl-zone { display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink); }
 .cl-zone i { flex-shrink:0;width:12px;height:12px;border-radius:50%; }
 .cl-zone small { display:block;font-size:11.5px;font-weight:500;color:var(--dust); }
+
+/* The big trip, 3 Dec 2026: a ticket (the month you fly, how ready you are) and a checklist in four kinds */
+.bt-ticket { display:grid;grid-template-columns:58fr 0 42fr;margin:4px 0 6px;border:1px solid var(--line);border-radius:18px;background:var(--paper);
+  -webkit-mask:radial-gradient(circle at 42% 0, #0000 10px, #000 10.5px) top / 100% 51% no-repeat, radial-gradient(circle at 42% 100%, #0000 10px, #000 10.5px) bottom / 100% 51% no-repeat;
+  mask:radial-gradient(circle at 42% 0, #0000 10px, #000 10.5px) top / 100% 51% no-repeat, radial-gradient(circle at 42% 100%, #0000 10px, #000 10.5px) bottom / 100% 51% no-repeat; }
+[dir="ltr"] .bt-ticket { -webkit-mask:radial-gradient(circle at 58% 0, #0000 10px, #000 10.5px) top / 100% 51% no-repeat, radial-gradient(circle at 58% 100%, #0000 10px, #000 10.5px) bottom / 100% 51% no-repeat;
+  mask:radial-gradient(circle at 58% 0, #0000 10px, #000 10.5px) top / 100% 51% no-repeat, radial-gradient(circle at 58% 100%, #0000 10px, #000 10.5px) bottom / 100% 51% no-repeat; }
+.bt-cut { border-inline-start:2px dashed var(--line);margin:14px 0; }
+.bt-half { display:flex;flex-direction:column;gap:5px;min-width:0;padding:14px 16px; }
+.bt-half small { font-size:12px;font-weight:700;color:var(--dust); }
+.bt-month { width:100%;box-sizing:border-box;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-size:15px;font-weight:700; }
+.bt-month:focus { outline:none;border-color:var(--plus-accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--plus-accent) 20%, transparent); }
+.bt-when { font-size:12.5px;font-weight:700;color:var(--plus-accent); }
+.bt-ready { flex-direction:row;align-items:center;justify-content:center;gap:10px; }
+.bt-ring { position:relative;flex-shrink:0;width:52px;height:52px;color:var(--plus-accent); }
+.bt-ring svg { width:100%;height:100%; }
+.bt-ring b { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--ink); }
+.bt-arc { transition:stroke-dasharray .5s cubic-bezier(.2,.7,.2,1); }
+.bt-n { display:block;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink); }
+.bt-sec { margin-top:14px; }
+.bt-sec-h { display:flex;align-items:center;gap:8px;margin:0 4px 8px; }
+.bt-sec-h h3 { margin:0;font-size:15.5px; }
+.bt-count { margin-inline-start:auto;font-size:12.5px;font-weight:700;color:var(--dust);font-variant-numeric:tabular-nums; }
+.bt-ico { display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;background:var(--plus-accent-soft);color:var(--plus-accent); }
+.bt-ico svg { width:16px;height:16px; }
+.bt-line { display:flex;align-items:center; }
+.bt-check { display:flex;align-items:center;padding-inline-start:12px;cursor:pointer; }
+.bt-cb { -webkit-appearance:none;appearance:none;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0;border:2px solid color-mix(in srgb, var(--ink) 30%, transparent);border-radius:7px;background:var(--paper);cursor:pointer;transition:background-color .15s ease, border-color .15s ease, transform .12s ease; }
+.bt-cb::before { content:"";width:12px;height:12px;transform:scale(0);transition:transform .15s ease;background:#fff;clip-path:polygon(14% 52%, 0 66%, 38% 100%, 100% 24%, 86% 10%, 38% 72%); }
+.bt-cb:checked { background:var(--plus-accent);border-color:var(--plus-accent); }
+.bt-cb:checked::before { transform:scale(1); }
+.bt-cb:active { transform:scale(.92); }
+.bt-cb:focus-visible { outline:2px solid var(--focus, var(--plus-accent));outline-offset:2px; }
+html[data-theme="dark"] .bt-cb::before { background:#0e2420; }
+.bt-head { flex:1;min-width:0; }
+.bt-row.is-done .cal-title { color:var(--dust);text-decoration:line-through;text-decoration-color:color-mix(in srgb, var(--dust) 60%, transparent); }
+.bt-pad { padding-inline-start:48px; }
+@media (prefers-reduced-motion: reduce) { .bt-arc, .bt-cb, .bt-cb::before { transition:none; } }
