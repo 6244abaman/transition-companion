@@ -329,6 +329,7 @@
     clearNavToast();
     try { if (typeof closeDrawer === 'function') closeDrawer(); } catch (_) {}
     if (typeof sendingUserMessage !== 'undefined' && sendingUserMessage) { toast(tr('Please wait for the reply.', 'נא להמתין לסיום התשובה.')); return; }
+    hideTopButton();
     if (typeof stopSpeaking === 'function') stopSpeaking();
     const render = PAGES[id]; if (!render) return;
     const sameRefresh = !push && pageStack[pageStack.length - 1] === id && !page.hidden;
@@ -487,7 +488,9 @@
     page.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; const id = pageStack[pageStack.length - 1]; b.hidden = page.hidden || !SHORT_PAGES.includes(id) || page.scrollTop < page.clientHeight * 2; }); }, {passive: true});
   }
   function reduceSheet() { try { return window.innerWidth > 900; } catch (_) { return false; } }
-  function hidePage() { page.hidden = true; pageStack = []; page.classList.remove('plus-sheet'); page.style.transform = ''; if (hub) hub.inert = false; document.documentElement.classList.remove('mp-onb', 'mp-sheet-open'); }
+  // the back-to-top button belongs to the page that was scrolled: any change of screen puts it away (owner, 3 Dec 2026)
+  function hideTopButton() { try { const t = $('pgTop'); if (t) t.hidden = true; } catch (_) {} }
+  function hidePage() { hideTopButton(); page.hidden = true; pageStack = []; page.classList.remove('plus-sheet'); page.style.transform = ''; if (hub) hub.inert = false; document.documentElement.classList.remove('mp-onb', 'mp-sheet-open'); }
   // a screen with its own inner views (My Path: a goal's road, the combined view…) goes back inside itself first (owner, 3 Dec 2026)
   window.__mpBackHooks = window.__mpBackHooks || {};
   const innerBack = () => { try { const id = pageStack[pageStack.length - 1], f = id && window.__mpBackHooks[id]; return !page.hidden && typeof f === 'function' && f() === true; } catch (_) { return false; } };
@@ -508,6 +511,7 @@
   function goHomeNow() {
     clearNavToast();
     closeLayers();
+    hideTopButton();
     setTabTitle('');
     try { if (new URL(location.href).searchParams.has('page')) history.replaceState(null, '', urlForPage(null)); } catch (_) {}
     hidePage();
