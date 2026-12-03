@@ -291,6 +291,17 @@
   // the after-discharge list and the discharge guide are one screen now (testers, Dec 2026)
   const PAGE_REDIRECT = {afterlist: 'guide'};
   let guideListFirst = false;
+  // the four home areas and their pages: money (orange), work and studies (blue), the guide and dates (green), the path (red);
+  // the pages about feelings get a softer paper of their own
+  const PAGE_CAT = {
+    rights: 'money', money: 'money', deposit: 'money', grantplan: 'money', budgetplan: 'money', total: 'money', taxcalc: 'money', payslip: 'money', matches: 'money', moneysplit: 'money',
+    practical: 'work', work: 'work', studies: 'work', interview: 'work', interviewprep: 'work', scholarships: 'work', studypaths: 'work', psychometric: 'work', fieldquiz: 'work',
+    guidedstudy: 'work', guidedwork: 'work', letters: 'work', travel: 'work', apartment: 'work', profile: 'work', cv: 'work',
+    guide: 'guide', afterlist: 'guide', deadlines: 'guide', summary: 'guide', mytasks: 'guide', contacts: 'guide', links: 'guide', glossary: 'guide', explain: 'guide',
+    insurance: 'guide', install: 'guide', help: 'guide', settings: 'guide', tools: 'guide',
+    path: 'path', guided: 'path',
+    feel: 'soft', distress: 'soft', lost: 'soft', family: 'soft'
+  };
   function showPageNow(id, push = true) {
     if (PAGE_REDIRECT[id] && PAGES[PAGE_REDIRECT[id]]) { const from = id; id = PAGE_REDIRECT[id]; if (from === 'afterlist') guideListFirst = true; }
     clearNavToast();
@@ -308,6 +319,8 @@
     if (asSheet) { ['welcome', 'chat', 'composer'].forEach(k => { if ($(k)) $(k).hidden = true; }); hub.inert = true; }
     else { hideScreens(); hub.inert = false; }
     page.classList.toggle('plus-sheet', asSheet);
+    // each page belongs to one of the four home areas, so it carries that area's colour line (owner, 3 Dec 2026)
+    page.dataset.page = id; page.dataset.cat = PAGE_CAT[id] || '';
     document.documentElement.classList.toggle('mp-sheet-open', asSheet);
     document.documentElement.classList.toggle('mp-onb', id === 'onboarding');
     // a refresh of the same page keeps the folds the person opened (closing them shortened the page and made it jump)
