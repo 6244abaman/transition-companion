@@ -342,57 +342,113 @@
 
     /* ================= GRANT PLANNER (your own split, no advice) ================= */
     function grantPlanner() {
-      const wrap = h('div');
+      // a new look (owner, 3 Dec 2026: "a revolution in every tool"): the grant at the top with how it splits so far,
+      // a slider and an amount for each use (the person's own goals first), and facts drawn only from their own numbers.
+      // Same data as before (P.grantPlan), no money advice and no rules of thumb (owner, 2 Dec 2026).
+      const wrap = h('div', {class: 'bud2 gp2'});
       const e = profileEstimate();
       P.grantPlan = P.grantPlan || {total: '', parts: {}};
-      const G = P.grantPlan;
+      const G = P.grantPlan; G.parts = G.parts || {};
       if (!G.totalEdited && e && e.grant) G.total = Math.round(e.grant);
       const BUCKETS = [['cushion', tr('Safety cushion', 'כרית ביטחון')], ['trip', tr('Trip', 'טיול')], ['studies', tr('Studies', 'לימודים')], ['home', tr('Rent / home', 'שכירות / בית')], ['car', tr('Licence / car', 'רישיון / רכב')], ['other', tr('Other', 'אחר')]];
-      const total = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: G.total, 'aria-label': tr('Grant amount', 'סכום המענק')});
-      const left = h('p', {class: 'plus-plan-left', 'aria-live': 'polite'});
-      // the same cards as the deposit planner: an icon per use, the person's own goals first and marked (owner, 3 Dec 2026)
       const GP_ILLU = {cushion: 'shield', trip: 'map', studies: 'cap', home: 'house', car: 'bus', other: 'coins'};
       const GP_GOAL = {cushion: ['money_order', 'rest'], trip: ['big_trip'], studies: ['study', 'bagrut_psy'], home: ['own_place', 'marriage'], car: ['driving'], other: []};
+      const GP_COL = {cushion: '#2F7D5B', trip: '#2F6FB3', studies: '#6E56CF', home: '#C27C2C', car: '#B4493A', other: '#6b7280'};
       let gpGoals = []; try { gpGoals = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
       const gpMine = k => (GP_GOAL[k] || []).some(g => gpGoals.includes(g));
-      const fields = BUCKETS.filter(([k]) => gpMine(k)).concat(BUCKETS.filter(([k]) => !gpMine(k))).map(([k, label]) => {
-        const inp = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: G.parts[k] || '', class: 'dp-amt', placeholder: '₪', 'aria-label': tr('Amount for ', 'סכום ל') + label});
-        inp.addEventListener('input', () => { G.parts[k] = Math.min(1000000, Math.max(0, Math.round(Number(inp.value) || 0))); store(); calc(); });
-        return h('label', {class: 'dp-use gp-use' + (gpMine(k) ? ' dp-mine-goal' : '')}, illu(GP_ILLU[k] || 'coins', 40), h('b', {}, label), gpMine(k) ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Your goal', 'המטרה שלך')) : null, inp);
-      });
-      const bar = h('div', {class: 'gp-chart'});
-      const GP_COL = {cushion: '#2f6f4f', trip: '#3b82c4', studies: '#7c5cbf', home: '#c27c2c', car: '#b3261e', other: '#6b7280'};
-      function calc() {
-        const used = Object.values(G.parts).reduce((a, b) => a + (Number(b) || 0), 0);
-        const rest = (Number(G.total) || 0) - used;
-        // visual split: each planned part + what's still unplanned
-        const segs = BUCKETS.filter(([k]) => Number(G.parts[k]) > 0);
+      const order = BUCKETS.filter(([k]) => gpMine(k)).concat(BUCKETS.filter(([k]) => !gpMine(k)));
+      const clampAmt = v => Math.min(1000000, Math.max(0, Math.round(Number(v) || 0)));
+      const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
+      // the hero: the grant, the bar of how it splits, planned / still free
+      const num = h('b', {class: 'bud2-hero-num gp2-num', 'aria-live': 'polite'});
+      const total = h('input', {type: 'number', min: '0', max: '1000000', inputmode: 'numeric', class: 'gp2-total', value: G.total, 'aria-label': tr('Grant amount', 'סכום המענק')});
+      const editBtn = btn(tr('Change the amount', 'לשנות את הסכום'), () => { editRow.hidden = !editRow.hidden; if (!editRow.hidden) total.focus(); }, 'gp2-edit');
+      const editRow = h('label', {class: 'gp2-edit-row', hidden: true}, h('span', {}, tr('Grant amount (₪)', 'סכום המענק (₪)')), total);
+      const stack = h('div', {class: 'gp2-stack', role: 'img'});
+      const sPlanned = h('b', {}), sFree = h('b', {}), sCount = h('b', {});
+      const freeLab = h('small', {}, tr('Still free', 'עוד פנוי'));
+      const heroNote = h('p', {class: 'bud2-hero-note'});
+      const hero = h('section', {class: 'bud2-hero gp2-hero'},
+        h('div', {class: 'gp2-hero-top'}, h('p', {class: 'bud2-hero-label'}, tr('Your discharge grant', 'מענק השחרור שלך')), editBtn),
+        num, editRow, stack,
+        h('div', {class: 'bud2-stats'},
+          h('span', {}, h('small', {}, tr('Planned', 'תוכנן')), sPlanned),
+          h('span', {}, freeLab, sFree),
+          h('span', {}, h('small', {}, tr('Uses', 'שימושים')), sCount)),
+        heroNote);
+      // one row per use: icon, name, its share, a slider and the amount
+      const rows = {};
+      const list = h('section', {class: 'bud2-card gp2-card'},
+        h('header', {class: 'bud2-card-h'}, h('span', {class: 'bud2-card-ico'}, icon('coins')), h('h3', {}, tr('What the grant goes to', 'למה המענק ילך'))),
+        h('p', {class: 'gp2-sub'}, tr('Drag or type an amount for each use. Your goals are first.', 'גוררים או כותבים סכום לכל שימוש. המטרות שלך ראשונות.')),
+        ...order.map(([k, label]) => {
+          const range = h('input', {type: 'range', min: '0', step: '100', class: 'bud2-range gp2-range', 'aria-label': tr('Amount for ', 'סכום ל') + label, style: '--c:' + GP_COL[k]});
+          const inp = h('input', {type: 'number', min: '0', max: '1000000', inputmode: 'numeric', class: 'bud2-input dp-amt', placeholder: '0', value: G.parts[k] || '', 'aria-label': tr('Amount for ', 'סכום ל') + label});
+          const pct = h('small', {class: 'bud2-pct'});
+          const set = v => { G.parts[k] = clampAmt(v); if (!G.parts[k]) delete G.parts[k]; store(); calc(k); };
+          range.addEventListener('input', () => { inp.value = range.value === '0' ? '' : range.value; set(range.value); });
+          inp.addEventListener('input', () => set(inp.value));
+          rows[k] = {range, inp, pct};
+          return h('div', {class: 'bud2-row gp2-row' + (gpMine(k) ? ' is-goal' : ''), style: '--c:' + GP_COL[k]},
+            h('span', {class: 'gp2-ill'}, illu(GP_ILLU[k] || 'coins', 34)),
+            h('span', {class: 'bud2-main'},
+              h('span', {class: 'bud2-lab'}, label, gpMine(k) ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Your goal', 'המטרה שלך')) : null, pct),
+              range),
+            h('span', {class: 'bud2-amt'}, inp, h('span', {class: 'bud2-cur', 'aria-hidden': 'true'}, '₪')));
+        }));
+      const facts = h('div', {class: 'gp2-facts', 'aria-live': 'polite'});
+      let shown = 0;
+      const countTo = to => {
+        if (reduce || !shown) { num.textContent = money(to); shown = to; return; }
+        const from = shown, t0 = performance.now(), d = 420;
+        const step = t => { const q = Math.min(1, (t - t0) / d), v = from + (to - from) * (1 - Math.pow(1 - q, 3)); num.textContent = money(Math.round(v)); if (q < 1) requestAnimationFrame(step); else shown = to; };
+        requestAnimationFrame(step);
+      };
+      function calc(from) {
         const gTot = Number(G.total) || 0;
-        bar.replaceChildren(segs.length ? donut(segs.map(([k, label]) => ({label, value: Number(G.parts[k]), color: GP_COL[k] || '#6b7280'})),
-          {total: gTot, label: tr('How the grant splits', 'איך המענק מתחלק'), top: tr('Planned', 'תוכנן'), value: money(used), sub: gTot ? tr('of ' + money(gTot), 'מתוך ' + money(gTot)) : '', restLabel: tr('Not planned yet', 'עוד לא תוכנן')}) : '');
-        bar.hidden = !segs.length;
-        if (!(Number(G.total) > 0)) { left.textContent = tr('Enter the grant amount to plan it.', 'להזין את סכום המענק כדי לתכנן אותו.'); left.classList.remove('is-over'); return; }
-        left.textContent = tr('Planned: ', 'תוכנן: ') + money(used) + ', ' + (rest >= 0 ? tr('Not yet planned: ', 'עוד לא תוכנן: ') + money(rest) : tr('Over by ', 'חריגה של ') + money(-rest));
-        left.classList.toggle('is-over', rest < 0);
+        const used = Object.values(G.parts).reduce((a, b) => a + (Number(b) || 0), 0), rest = gTot - used;
+        hero.classList.toggle('is-empty-total', !gTot);
+        hero.classList.toggle('is-minus', gTot > 0 && rest < 0);
+        if (gTot) countTo(gTot); else { num.textContent = tr('No amount yet', 'עוד אין סכום'); shown = 0; }
+        // the bar: each use in its colour, the free part left plain
+        const base = Math.max(gTot, used) || 1;
+        stack.replaceChildren(...order.filter(([k]) => Number(G.parts[k]) > 0).map(([k]) => h('i', {style: 'width:' + (G.parts[k] / base * 100).toFixed(2) + '%;background:' + GP_COL[k]})));
+        stack.setAttribute('aria-label', tr('Planned ', 'תוכנן ') + money(used) + tr(' of ', ' מתוך ') + money(gTot));
+        sPlanned.textContent = money(used);
+        freeLab.textContent = rest < 0 ? tr('Over by', 'חריגה של') : tr('Still free', 'עוד פנוי');
+        sFree.textContent = money(Math.abs(rest));
+        sCount.textContent = String(Object.keys(G.parts).length);
+        heroNote.textContent = !gTot ? tr('Enter the grant amount to plan it. The exact amount is in your personal area.', 'מכניסים את סכום המענק כדי לתכנן אותו. הסכום המדויק נמצא באזור האישי.')
+          : rest < 0 ? tr('You planned more than the grant. Lower one of the uses.', 'תכננת יותר מהמענק. כדאי להוריד באחד השימושים.')
+          : (e && e.grant && !G.totalEdited ? tr('Filled from your estimate. The exact amount is in your personal area.', 'מולא לפי ההערכה שלך. הסכום המדויק נמצא באזור האישי.') : tr('The grant is free money: you decide how it splits.', 'המענק הוא כסף חופשי: את/ה מחליט/ה איך הוא מתחלק.'));
+        order.forEach(([k]) => {
+          const r = rows[k], v = Number(G.parts[k]) || 0;
+          r.range.max = String(Math.max(gTot, v, 1000));
+          if (document.activeElement !== r.range) r.range.value = String(v);   // typed amounts move the slider too
+          if (document.activeElement !== r.inp && from !== k) r.inp.value = v || '';
+          r.pct.textContent = v && gTot ? Math.round(v / gTot * 100) + '%' : '';
+          r.range.style.setProperty('--p', (Math.min(1, v / (Number(r.range.max) || 1)) * 100).toFixed(1) + '%');
+        });
+        paintFacts();
       }
-      total.addEventListener('input', () => { G.total = total.value === '' ? '' : Math.min(1000000, Math.max(0, Math.round(Number(total.value) || 0))); G.totalEdited = !!total.value; store(); calc(); });
-      // what the deposit can cover (so the free grant goes further) + a cushion sized from the person's own budget
-      function grantAdvice() {
-        let goals = []; try { goals = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
-        const viaDeposit = [['study', tr('studies', 'לימודים')], ['bagrut_psy', tr('bagrut / psychometric prep', 'בגרות / הכנה לפסיכומטרי')], ['driving', tr('driving lessons', 'שיעורי נהיגה')], ['business', tr('opening a business', 'פתיחת עסק')], ['marriage', tr('a wedding', 'חתונה')]]
-          .filter(([g]) => goals.includes(g)).map(([, l]) => l);
-        const bits = []; // owner (2 Dec 2026): facts only, no money advice or rules of thumb
-        if (viaDeposit.length) bits.push(h('p', {}, tr('Good to know: ' + viaDeposit.join(', ') + ' can be paid from your personal deposit (approved uses).',
-          'כדאי לדעת: ' + viaDeposit.join(', ') + ' אפשר לממן מהפיקדון האישי (מטרות מאושרות).')));
-        return bits.length ? h('div', {class: 'plus-card gp-advice'}, ...bits) : null;
+      // facts only, from what the person typed here and in the monthly budget
+      function paintFacts() {
+        const bits = [], B = P.budgetPlan || {};
+        const spend = ['rent', 'food', 'transport', 'bills', 'health', 'fun', 'misc'].reduce((a, k) => a + (Number(B[k]) || 0), 0);
+        const cushion = Number(G.parts.cushion) || 0;
+        if (cushion && spend) bits.push(h('p', {}, h('b', {}, tr('Safety cushion: ', 'כרית הביטחון: ')),
+          tr('about ' + (Math.round(cushion / spend * 10) / 10) + ' months of the expenses in your monthly budget (' + money(spend) + ' a month).', 'בערך ' + (Math.round(cushion / spend * 10) / 10) + ' חודשים של ההוצאות שבתקציב החודשי שלך (' + money(spend) + ' בחודש).')));
+        else if (cushion) bits.push(h('p', {}, tr('Fill in the monthly budget and you will see how many months the cushion covers.', 'ממלאים את התקציב החודשי, ורואים לכמה חודשים כרית הביטחון מספיקה.'), ' ', h('button', {type: 'button', class: 'plus-link gp2-link', onclick: () => showPage('budgetplan')}, tr('To the budget', 'לתקציב'))));
+        const viaDeposit = [['study', tr('studies', 'לימודים')], ['bagrut_psy', tr('bagrut / psychometric prep', 'בגרות / הכנה לפסיכומטרי')], ['driving', tr('driving lessons', 'שיעורי נהיגה')], ['business', tr('opening a business', 'פתיחת עסק')], ['marriage', tr('a wedding', 'חתונה')], ['own_place', tr('housing', 'דיור')]]
+          .filter(([g]) => gpGoals.includes(g)).map(([, l]) => l);
+        if (viaDeposit.length) bits.push(h('p', {}, h('b', {}, tr('Good to know: ', 'כדאי לדעת: ')), tr(viaDeposit.join(', ') + ' can also be paid from your personal deposit (approved uses), not only from the grant.', viaDeposit.join(', ') + ' אפשר לממן גם מהפיקדון האישי (מטרות מאושרות), לא רק מהמענק.'), ' ',
+          h('button', {type: 'button', class: 'plus-link gp2-link', onclick: () => showPage('deposit')}, tr('To the deposit', 'לפיקדון'))));
+        facts.replaceChildren(...(bits.length ? [h('section', {class: 'bud2-card gp2-facts-card'}, h('header', {class: 'bud2-card-h'}, h('span', {class: 'bud2-card-ico is-warm'}, icon('info')), h('h3', {}, tr('From your own numbers', 'מהמספרים שלך'))), ...bits)] : []));
       }
-      put(wrap, section(tr('Plan your grant your way', 'לתכנן את המענק בדרך שלך'),
-        note(tr('The grant is free money, you decide. Write how much you want for each thing. This is a planning aid, not financial advice.', gword('המענק הוא כסף חופשי, אתה מחליט. כתוב כמה תרצה לכל דבר. זה כלי תכנון, לא ייעוץ פיננסי.', 'המענק הוא כסף חופשי, את מחליטה. כתבי כמה תרצי לכל דבר. זה כלי תכנון, לא ייעוץ פיננסי.', 'המענק הוא כסף חופשי, וההחלטה שלך. אפשר לכתוב כמה לכל דבר. זה כלי תכנון, לא ייעוץ פיננסי.'))),
-        h('label', {class: 'plus-plan-field plus-plan-total'}, h('span', {}, tr('Grant amount (₪)', 'סכום המענק (₪)')), total),
-        e && e.grant ? note(tr('Pre-filled from your estimate. The exact amount is in your personal area.', 'מולא לפי ההערכה שלך. הסכום המדויק באזור האישי.')) : null,
-        grantAdvice(),
-        h('div', {class: 'dp-uses gp-uses'}, fields), bar, left,
-        h('div', {class: 'plus-row'}, shareBtn(tr('My grant plan', 'התוכנית שלי למענק'), () => BUCKETS.filter(([k]) => G.parts[k]).map(([k, l]) => l + ': ' + money(G.parts[k])).join('\n')))));
+      total.addEventListener('input', () => { G.total = total.value === '' ? '' : clampAmt(total.value); G.totalEdited = !!total.value; store(); calc(); });
+      put(wrap, hero, list, facts,
+        h('p', {class: 'bud2-intro'}, tr('A planning aid, not financial advice. Saved only on this phone.', 'כלי תכנון, לא ייעוץ פיננסי. נשמר רק בטלפון הזה.')),
+        h('div', {class: 'plus-row'}, shareBtn(tr('My grant plan', 'התוכנית שלי למענק'), () => order.filter(([k]) => G.parts[k]).map(([k, l]) => l + ': ' + money(G.parts[k])).join('\n'))));
       calc();
       return wrap;
     }
