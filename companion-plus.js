@@ -33,7 +33,18 @@
   // was this browser used before this page load? (read before anything here writes) — for the one-time policy notice
   const HAD_DATA = (() => { try { return ['momentum-companion-plus-v1', 'tc-profile-v2', 'momentum-ai-consent-v2', 'momentum-stats-consent-v1', 'tc-vault-v1'] /* not the journey store: it writes itself on every first load */.some(k => localStorage.getItem(k) !== null); } catch (_) { return false; } })();
   let P = load();
-  function store() { try { localStorage.setItem(PKEY, JSON.stringify(P)); return true; } catch (_) { return false; } }
+  /* The stage preview (Settings > "view by stage") shows the app at another stage. These three fields follow it in
+     memory, so every screen that reads them moves along; a write updates the real value, and saving always stores the
+     real ones. Off (the usual case): nothing changes. */
+  let REAL_D = null;
+  (function previewLegacy() {
+    let pv = null; try { pv = window.TCProfile && window.TCProfile.preview ? window.TCProfile.preview() : null; } catch (_) {}
+    if (!pv) return;
+    REAL_D = {dischargeDate: P.dischargeDate || '', dischargeMonth: P.dischargeMonth || '', notDischarged: !!P.notDischarged};
+    const show = {dischargeDate: pv.mode === 'post' ? pv.date : '', dischargeMonth: pv.mode === 'post' ? pv.date.slice(0, 7) : '', notDischarged: pv.mode === 'pre'};
+    Object.keys(show).forEach(k => Object.defineProperty(P, k, {configurable: true, enumerable: true, get: () => show[k], set: v => { REAL_D[k] = v; }}));
+  })();
+  function store() { try { localStorage.setItem(PKEY, JSON.stringify(REAL_D ? {...P, ...REAL_D} : P)); return true; } catch (_) { return false; } }
   const todayStr = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
   /* ---------------- tiny DOM helper ---------------- */
@@ -320,6 +331,8 @@
       if (first && meta.title && norm(first.textContent) === norm(tr(meta.title[0], meta.title[1]))) first.remove();
     } catch (_) {}
     if (FOLD_PAGES.includes(id)) foldSections(body, FOLD_TOPIC[id], id);
+    if (SHORT_PAGES.includes(id) && body && body.querySelectorAll) shortenPage(body, id);
+    try { pageTopButton(); $('pgTop').hidden = true; } catch (_) {}
     if (openFolds.length) [...body.querySelectorAll('details')].forEach(d => { if (openFolds.includes(foldKey(d))) d.open = true; });
     page.append(head, h('div', {class: 'plus-inner'}, body, privacyLine()));
     if (!sameRefresh) termsShown = new Set();
@@ -376,6 +389,59 @@
       const bodyBox = h('div', {class: 'plus-right-body'}); while (sec.firstChild) bodyBox.append(sec.firstChild);
       d.append(sum, bodyBox); sec.replaceWith(d);
     });
+  }
+  /* ---- shorter screens (owner, 3 Dec 2026, approved: "many screens are long to scroll") ----
+     Nothing is removed, only folded: a long list shows 5 and "show N more"; on content pages the sections after the
+     opening ones fold (one open at a time, with a count), and with 4+ of them a row of topic chips jumps to each one.
+     A "back to top" button appears after two screens of scrolling (see pageTopButton). */
+  const SHORT_PAGES = ['rights', 'guide', 'help', 'employers', 'contacts', 'calendar', 'money', 'links', 'matches', 'budgetplan', 'costliving', 'scholarships', 'apartment', 'professions', 'glossary', 'courses', 'deadlines'];
+  const FOLD_REST = {rights: 2, help: 1, money: 1, links: 1, guide: 2, contacts: 1, calendar: 1};
+  function trimLists(root) {
+    const lists = [...root.querySelectorAll('ul, ol, section.plus-card, .plus-right-body, details.plus-card > div')].filter(el => !el.closest('.xp, .tcp-root, .rs-hero, .plus-stage-pick, form'));
+    lists.forEach(list => {
+      const kids = [...list.children].filter(k => k.matches('li, details.plus-details'));
+      if (kids.length <= 6 || list.dataset.trimmed) return;
+      list.dataset.trimmed = '1';
+      const hidden = kids.slice(5); hidden.forEach(k => { k.hidden = true; });
+      const b = h('button', {type: 'button', class: 'pg-more', 'aria-expanded': 'false'}, tr('Show ' + hidden.length + ' more', 'להציג עוד ' + hidden.length));
+      b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; hidden.forEach(k => { k.hidden = !open; }); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? tr('Show less', 'להציג פחות') : tr('Show ' + hidden.length + ' more', 'להציג עוד ' + hidden.length); });
+      const last = kids[kids.length - 1];
+      if (last.tagName === 'LI') list.after(b); else last.after(b);
+    });
+  }
+  function foldRest(root, keep) {
+    const secs = [...root.querySelectorAll(':scope > section.plus-card, :scope > div > section.plus-card')].filter(sec => sec.querySelector(':scope > h2'));
+    const folds = [];
+    secs.slice(keep).forEach(sec => {
+      const t = sec.querySelector(':scope > h2'), n = sec.querySelectorAll('li, details.plus-details').length;
+      const d = h('details', {class: 'plus-card pg-fold'});
+      for (const a of sec.attributes) if (a.name !== 'class') d.setAttribute(a.name, a.value);
+      const sum = h('summary', {class: 'pg-fold-sum'}, h('span', {class: 'pg-fold-t'}, t.textContent), n >= 3 ? h('span', {class: 'pg-fold-n'}, String(n)) : null);
+      t.remove();
+      const box = h('div', {class: 'pg-fold-body'}); while (sec.firstChild) box.append(sec.firstChild);
+      d.append(sum, box); sec.replaceWith(d); folds.push(d);
+    });
+    // one open at a time: opening a topic closes the others
+    folds.forEach(d => d.addEventListener('toggle', () => { if (d.open) folds.forEach(o => { if (o !== d) o.open = false; }); }));
+    if (folds.length >= 4) {
+      const chips = h('nav', {class: 'pg-chips', 'aria-label': tr('Topics on this page', 'נושאים בעמוד')},
+        folds.map(d => h('button', {type: 'button', class: 'pg-chip', onclick: () => { d.open = true; requestAnimationFrame(() => { try { const pg = document.getElementById('plusPage'), head = pg && pg.querySelector(':scope > .plus-head'), hb = head ? head.getBoundingClientRect().bottom : 0, sc = pg && pg.scrollHeight > pg.clientHeight ? pg : document.scrollingElement;
+          sc.scrollTo({top: Math.max(0, sc.scrollTop + d.getBoundingClientRect().top - hb - 58), behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth'}); } catch (_) {} }); }}, d.querySelector('.pg-fold-t').textContent)));
+      folds[0].before(chips);
+    }
+  }
+  function shortenPage(body, id) {
+    try { if (FOLD_REST[id] != null) foldRest(body, FOLD_REST[id]); } catch (_) {}
+    try { trimLists(body); } catch (_) {}
+  }
+  // back to the top, after two screens of scrolling
+  function pageTopButton() {
+    if ($('pgTop')) return;
+    const b = h('button', {type: 'button', id: 'pgTop', class: 'pg-top', 'aria-label': tr('Back to the top', 'לראש העמוד'), hidden: true}, tr('To the top', 'לראש העמוד'));
+    b.addEventListener('click', () => { try { page.scrollTo({top: 0, behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth'}); } catch (_) {} });
+    document.body.append(b);
+    let ticking = false;
+    page.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; const id = pageStack[pageStack.length - 1]; b.hidden = page.hidden || !SHORT_PAGES.includes(id) || page.scrollTop < page.clientHeight * 2; }); }, {passive: true});
   }
   function reduceSheet() { try { return window.innerWidth > 900; } catch (_) { return false; } }
   function hidePage() { page.hidden = true; pageStack = []; page.classList.remove('plus-sheet'); page.style.transform = ''; if (hub) hub.inert = false; document.documentElement.classList.remove('mp-onb', 'mp-sheet-open'); }
@@ -952,6 +1018,42 @@
     const t = timeOfDay();
     return t === 'morning' ? tr('Good morning', 'בוקר טוב') : t === 'day' ? tr('Hello', 'שלום') : t === 'evening' ? tr('Good evening', 'ערב טוב') : tr('Good night', 'לילה טוב');
   }
+  /* ---- the stage clock on screen (owner, 3 Dec 2026): what each stage is called and what comes first in it.
+     The stage itself comes from TCProfile, from dates the person gave; nothing here sets a date or an amount. ---- */
+  const STAGE_TEXT = {
+    pre_far: [['More than 3 months before discharge', 'יותר מ-3 חודשים לפני השחרור'], ['choosing a direction and a CV', 'בחירת כיוון וקורות חיים']],
+    pre_near: [['The last 3 months before discharge', '3 החודשים שלפני השחרור'], ['what to arrange before you leave', 'מה לסדר לפני היציאה']],
+    first_month: [['The first month after discharge', 'החודש הראשון אחרי השחרור'], ['the grant and the first arrangements', 'המענק והסידורים הראשונים']],
+    early: [['1 to 6 months after discharge', 'חודש עד חצי שנה אחרי השחרור'], ['choosing a direction and a first step', 'בחירת כיוון וצעד ראשון']],
+    half_year: [['6 to 12 months after discharge', 'חצי שנה עד שנה אחרי השחרור'], ['applications and dates', 'הרשמות ומועדים']],
+    year_plus: [['A year or more after discharge', 'שנה ויותר אחרי השחרור'], ['what is still open and when it closes', 'מה עוד בתוקף ומתי נסגר']]
+  };
+  const stageNow = () => { try { return window.TCProfile && window.TCProfile.stage ? window.TCProfile.stage() : null; } catch (_) { return null; } };
+  const stagePreview = () => { try { return window.TCProfile && window.TCProfile.preview ? window.TCProfile.preview() : null; } catch (_) { return null; } };
+  const stageName = k => STAGE_TEXT[k] ? tr(STAGE_TEXT[k][0][0], STAGE_TEXT[k][0][1]) : '';
+  const stageFocus = k => STAGE_TEXT[k] ? tr(STAGE_TEXT[k][1][0], STAGE_TEXT[k][1][1]) : '';
+  const monthsWords = n => n <= 1 ? tr('a month', 'חודש') : n < 12 ? tr(n + ' months', n + ' חודשים') : (Math.round(n / 12) <= 1 ? tr('about a year', 'כשנה') : tr('about ' + Math.round(n / 12) + ' years', 'כ-' + Math.round(n / 12) + ' שנים'));
+  window.TCStageText = {name: stageName, focus: stageFocus, months: monthsWords};
+  /* the benefits that fit (or are worth checking) and run for a set time from discharge (the verified withinYears
+     rule): how many are still open, and the one that closes first */
+  function openWindows() {
+    try {
+      const B = window.TCBenefits, d = window.TCProfile && window.TCProfile.derived(); if (!B || !B.match || !d || d.monthsSinceDischarge == null) return null;
+      const r = B.match();
+      const list = (r.fits || []).concat(r.check || []).map(x => {
+        const el = (x.item && x.item.elig) || {}; let yrs = el.withinYears;
+        if (typeof el.withinYearsExtended === 'number' && d.windowYears === 10) yrs = el.withinYearsExtended;
+        if (typeof yrs !== 'number') return null;
+        const left = yrs * 12 - d.monthsSinceDischarge; return left > 0 ? {x, left} : null;
+      }).filter(Boolean).sort((a, b) => a.left - b.left);
+      return list.length ? {n: list.length, first: list[0], title: he() ? list[0].x.item.title.he : list[0].x.item.title.en} : null;
+    } catch (_) { return null; }
+  }
+  window.MomentumOpenWindows = openWindows;
+  function stagePage(st) {
+    const k = st && st.key;
+    return k === 'pre_far' || k === 'pre_near' ? 'predischarge' : k === 'first_month' ? 'afterlist' : k === 'half_year' ? 'deadlines' : k === 'year_plus' ? 'matches' : 'path';
+  }
   function stageLine() {
     // onboarding-signup (E4): pre-discharge / keva stage line takes over when relevant.
     try { const s = window.TCHomeStageLine && window.TCHomeStageLine(); if (s) return s; } catch (_) {}
@@ -1002,6 +1104,28 @@
     const m = monthsSinceDischarge();
     const cands = [];
     const add = (id, text, page) => cands.push({id, text, page});
+    // the stage first (owner, 3 Dec 2026): what this stage is about comes before the general tips
+    const st = d && d.stage, pv = stagePreview(), noGoals = !(p && (p.goals.selected || []).length);
+    if (st) {
+      if (!pv && st.dated && STAGE_TEXT[st.key]) {
+        if (!P.stageSeen) { P.stageSeen = st.key; store(); }      // the first stage is simply where you are, no news
+        else if (P.stageSeen !== st.key) add('stage-new', tr('A new stage: ', 'שלב חדש: ') + stageName(st.key) + '. ' + tr('First now: ', 'עכשיו בראש: ') + stageFocus(st.key) + '.', stagePage(st));
+      }
+      if (!st.dated && st.group === 'pre' && PAGES.onboarding) add('stage-date', tr('When is your discharge expected? An approximate month is enough for everything to fit your stage.', 'מתי השחרור הצפוי? חודש משוער מספיק כדי שהכול יתאים לשלב שלך.'), 'onboarding');
+      else if (!st.dated && st.group === 'post' && PAGES.onboarding) add('stage-date', tr('When were you discharged? An approximate month is enough for the whole app to fit you.', 'מתי השתחררת? חודש משוער מספיק כדי שכל האפליקציה תתאים לך.'), 'onboarding');
+      else if (st.key === 'pre_far') {
+        if (noGoals && PAGES.guided) add('stage-pre', tr('There is time until discharge, the calmest moment to choose a direction. A few short questions, then a whole path.', 'עד השחרור יש זמן, וזה הרגע הכי רגוע לבחור כיוון. כמה שאלות קצרות, ואז מסלול שלם.'), 'guided');
+        else if (PAGES.cv) add('stage-pre', tr('There is time until discharge, the calmest moment to turn your service into a CV.', 'עד השחרור יש זמן, וזה הרגע הכי רגוע להפוך את השירות לקורות חיים.'), 'cv');
+      } else if (st.key === 'pre_near' && !st.due && PAGES.predischarge) add('stage-pre', tr(st.days + ' days to discharge. Worth settling now: the free personal counselling and your bank account.', 'עוד ' + st.days + ' ימים לשחרור. כדאי לסגור עכשיו: את הייעוץ האישי בלי תשלום ואת חשבון הבנק.'), 'predischarge');
+      else if (st.key === 'first_month' && PAGES.afterlist) add('stage-first', tr('Your first month: the after-discharge arrangements, one at a time.', 'החודש הראשון: הסידורים שאחרי השחרור, אחד אחרי השני.'), 'afterlist');
+      else if (st.key === 'early' && !noGoals && PAGES.path) add('stage-early', tr('A few months after discharge: a good time to take the first step on your path.', 'כמה חודשים אחרי השחרור: זמן טוב לעשות את הצעד הראשון במסלול שלך.'), 'path');
+      else if (st.key === 'half_year' && PAGES.deadlines) add('stage-half', tr('Half a year after discharge: worth going over your dates for the coming year.', 'חצי שנה אחרי השחרור: כדאי לעבור על המועדים שלך לשנה הקרובה.'), 'deadlines');
+      else if (st.key === 'year_plus' && PAGES.matches) {
+        const ow = openWindows();
+        add('stage-year', ow ? tr('Over a year out: ' + ow.n + ' of your benefits are still open. First to close: ' + ow.title + ', in ' + monthsWords(ow.first.left) + '.', 'שנה ויותר אחרי השחרור: ' + ow.n + ' הטבות שלך עדיין פתוחות. הראשונה שנסגרת: ' + ow.title + ', בעוד ' + monthsWords(ow.first.left) + '.')
+          : tr('Over a year after discharge: worth checking what is still open for you.', 'יותר משנה אחרי השחרור: כדאי לבדוק מה עוד בתוקף בשבילך.'), 'matches');
+      }
+    }
     if (d && d.maybe) {
       if (d.maybe.niExemption) add('ni', tr('Not working right now? You may be owed a National Insurance exemption — short window.', 'אין עבודה כרגע? ייתכן שמגיע לך פטור מביטוח לאומי — חלון קצר.'), 'total');
       if (d.maybe.arnona && !done.includes('arnona')) add('arnona', tr('First months after discharge — you can ask your city for an arnona discount.', 'בחודשים הראשונים אחרי השחרור אפשר לבקש הנחת ארנונה מהעירייה.'), 'total');
@@ -1045,6 +1169,7 @@
     const today = todayStr ? todayStr() : localYMD();
     const dism = (P.tipDismissed && P.tipDismissed.date === today) ? (P.tipDismissed.ids || []) : [];
     const pick = cands.find(c => !dism.includes(c.id));
+    if (pick && pick.id === 'stage-new' && st) { P.stageSeen = st.key; store(); } // a new stage is told once
     if (!pick) return null;
     return h('div', {class: 'plus-tip'},
       h('span', {class: 'plus-tip-ic', 'aria-hidden': 'true'}, MomentumPlusIcon ? MomentumPlusIcon('bulb') : ''),
@@ -1063,6 +1188,20 @@
     const ILL = n => names.includes(n) ? n : ({bag: 'piggy', home: 'house', person: 'users', bookmark: 'shield', send: 'letter', star: 'award', help: 'lifebuoy', info: 'book', bulb: 'footsteps', listcheck: 'checklist', check: 'checklist', gift: 'banknote', file: 'pen', linkic: 'link'}[n] || 'checklist');
     const add = (key, ill, title, sub, fn, cls) => { if (!key || seen.has(key) || rows.length >= 7) return; seen.add(key); rows.push(slimRow(ILL(ill), title, sub, fn, cls)); };
     let G = []; try { G = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
+    // 0. this stage's own row comes first (owner, 3 Dec 2026)
+    try {
+      const st = stageNow(), k = st && st.key;
+      const ow = k === 'year_plus' ? openWindows() : null;
+      const SR = {
+        pre_far: PAGES.predischarge ? ['predischarge', 'checklist', tr('Before discharge', 'לפני השחרור'), tr('What is worth preparing already', 'מה כדאי להכין כבר עכשיו')] : null,
+        pre_near: PAGES.predischarge ? ['predischarge', 'checklist', tr('Before discharge', 'לפני השחרור'), st && st.dated && st.days >= 0 ? tr(st.days + ' days left · what to arrange before you leave', 'עוד ' + st.days + ' ימים · מה לסדר לפני היציאה') : tr('What to arrange before you leave', 'מה לסדר לפני היציאה')] : null,
+        first_month: PAGES.afterlist ? ['afterlist', 'listcheck', tr('The first month\'s arrangements', 'הסידורים של החודש הראשון'), tr('What to check and arrange now', 'מה לבדוק ולסדר עכשיו')] : null,
+        early: !G.length && PAGES.guided ? ['guided', 'compass', tr('Choose a direction', 'לבחור כיוון'), tr('A few short questions, then a whole path', 'כמה שאלות קצרות, ואז מסלול שלם')] : null,
+        half_year: PAGES.deadlines ? ['deadlines', 'calendar', tr('Your dates for the coming year', 'המועדים שלך לשנה הקרובה'), tr('Applications and deadlines, from your own date', 'הרשמות ומועדים, מהתאריך שלך')] : null,
+        year_plus: PAGES.matches ? ['matches', 'piggy', tr('What is still open for you', 'מה עוד בתוקף בשבילך'), ow ? tr(ow.n + ' still open · the first closes in ' + monthsWords(ow.first.left), ow.n + ' עדיין פתוחות · הראשונה נסגרת בעוד ' + monthsWords(ow.first.left)) : tr('And when each one closes', 'ומתי כל אחת נסגרת')] : null
+      }[k];
+      if (SR) add(SR[0], SR[1], SR[2], SR[3], () => showPage(SR[0]), 'plus-stage-row');
+    } catch (_) {}
     // 1. the next steps from the person's own answers (most important first)
     let plan = []; try { plan = typeof window.MomentumPlanCards === 'function' ? window.MomentumPlanCards() : []; } catch (_) {}
     plan.filter(c => c && c.title && c.page !== 'matches').slice(0, 3).forEach(c =>
@@ -1306,6 +1445,7 @@
   }
   function renderHome() {
     syncLegal();
+    try { stagePreviewBadge(); } catch (_) {}
     lastHomeRender = performance.now();
     try { hub.classList.add('plus-ready'); } catch (_) {}
     const keepY = (document.scrollingElement || document.documentElement).scrollTop;
@@ -1355,7 +1495,8 @@
       // encrypted backup: offer it once there is something worth keeping
       (() => { try { const V = window.TCVault; if (!V || !PAGES.backup || V.status().on) return null; const p = window.TCProfile && window.TCProfile.get(); const has = p && ((p.goals.selected || []).length || p.me.name || p.service.status); if (!has) return null;
         return slim('checklist', tr('Back up your information', 'לגבות את המידע שלך'), tr('Encrypted with your password — a new phone gets it all back', 'מוצפן בסיסמה שלך — טלפון חדש מקבל הכול בחזרה'), () => showPage('backup'), 'plus-backup-row'); } catch (_) { return null; } })(),
-      PAGES.tools ? slim('checklist', tr('Tools', 'כלים'), tr('Dates, deposit, phone numbers, scholarships', 'מועדים, פיקדון, טלפונים, מלגות'), () => showPage('tools'), 'plus-tools-row') : null);
+      /* no "Tools" row here: the tools are one tap away in the bottom menu (owner, 3 Dec 2026) */
+      null);
     plusHome.append(shortcuts);
     const faq = quickChips();
     if (faq) plusHome.append(h('details', {class: 'plus-home-more', open: homeFaqOpen || undefined, ontoggle: e => { homeFaqOpen = e.currentTarget.open; }}, h('summary', {}, h('span', {}, tr('Common questions', 'שאלות נפוצות')), h('span', {class: 'plus-right-chev', 'aria-hidden': 'true'})), faq));
@@ -1378,7 +1519,14 @@
         if (card) plusHome.append(h('div', {class: 'plus-cards'}, h('div', {class: 'plus-card plus-rec'}, h('p', {}, card[0]), btn(card[1], () => showPage('onboarding'), 'plus-btn primary'))));
       }
       // onboarding-signup (E5): pre-discharge / keva cards.
-      if (window.TCHomeCards) window.TCHomeCards({h, btn, showPage, icon}).forEach(c => plusHome.append(c));
+      if (window.TCHomeCards) {
+        const st = stageNow(), cards = window.TCHomeCards({h, btn, showPage, icon});
+        if (st && st.group === 'pre') {
+          // the date passed: the confirmation leads Home (one tap moves the whole app to after discharge);
+          // otherwise "before discharge" is already the first personal row, not a second card at the bottom
+          if (st.due && cards[0]) { const top = plusHome.querySelector('.plus-hello-actions'); if (top) top.after(cards[0]); else plusHome.append(cards[0]); }
+        } else cards.forEach(c => plusHome.append(c));
+      }
     } catch (_) {}
     plusHome.append(distressBtn(), privacyLine());
     try { wordsFresh(plusHome); } catch (_) {}
@@ -1824,7 +1972,8 @@
         else if (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '')) { const [y, m] = P.dischargeMonth.split('-').map(Number); D = new Date(y, m - 1, 15); }
         if (D && !isNaN(D)) sinceDays = Math.floor((Date.now() - D.getTime()) / 864e5);
       } catch (_) {}
-      const phaseOf = id => { if (sinceDays === null || sinceDays < 0 || !WIN[id]) return null; const [a, b] = WIN[id]; return sinceDays >= b ? 'past' : sinceDays >= a ? 'now' : 'later'; };
+      const preNow = !!P.notDischarged; // before discharge the whole guide is ahead (owner, 3 Dec 2026)
+      const phaseOf = id => { if (!WIN[id]) return null; if (preNow) return 'ahead'; if (sinceDays === null || sinceDays < 0) return null; const [a, b] = WIN[id]; return sinceDays >= b ? 'past' : sinceDays >= a ? 'now' : 'later'; };
       const nowStep = STEPS.find(st => phaseOf(st.id) === 'now');
       if (nowStep && !guideOpenSteps.size && !guideOpenSteps.auto) { guideOpenSteps.add(STEPS.indexOf(nowStep)); guideOpenSteps.auto = true; }
       // what to do when an important item's time has passed and it is still open
@@ -1887,7 +2036,7 @@
           return row;
         });
         const ph = phaseOf(s.id);
-        const phaseTag = ph ? h('span', {class: 'plus-phase plus-phase-' + ph}, ph === 'now' ? tr('Now', 'עכשיו') : ph === 'past' ? (stepDone === stepTotal ? tr('Done', 'הושלם') : tr('Time passed — worth checking', 'הזמן עבר — כדאי לוודא')) : tr('Later', 'בהמשך')) : null;
+        const phaseTag = ph ? h('span', {class: 'plus-phase plus-phase-' + ph}, ph === 'now' ? tr('Now', 'עכשיו') : ph === 'past' ? (stepDone === stepTotal ? tr('Done', 'הושלם') : tr('Time passed — worth checking', 'הזמן עבר — כדאי לוודא')) : ph === 'ahead' ? tr('After discharge', 'אחרי השחרור') : tr('Later', 'בהמשך')) : null;
         const counter = h('span', {dir: 'ltr', style: 'font-size:12px;font-weight:600;unicode-bidi:isolate;color:' + (stepDone === stepTotal ? 'var(--plus-accent,#3FB37F)' : 'var(--text-3)') + ';white-space:nowrap;margin-inline-end:8px'}, stepDone === stepTotal ? '✓' : stepDone + '/' + stepTotal);
         const detail = h('details', {class: 'plus-card plus-right-fold', open: guideOpenSteps.has(si) || undefined, ontoggle: e => { if (e.target.open) guideOpenSteps.add(si); else guideOpenSteps.delete(si); }},
           h('summary', {class: 'plus-right-sum'},
@@ -1914,7 +2063,15 @@
       const results = h('div', {id: 'plusRightsResults', 'aria-live': 'polite'});
       const draw = () => {
         const {cards, faq} = KB.search(input.value);
-        results.replaceChildren(...cards.filter(c => !P.hidden.includes('right:' + c.id)).map(rightCard));
+        const shown = cards.filter(c => !P.hidden.includes('right:' + c.id));
+        if (!input.value.trim() && shown.length > 6) {
+          // no search: the rights in three topics with counts, one open at a time (owner, 3 Dec 2026: shorter screens)
+          const groups = [['money', tr('Money', 'כסף'), c => c.cat === 'money'], ['studies', tr('Studies', 'לימודים'), c => c.cat === 'studies'], ['more', tr('Work, housing and more', 'עבודה, דיור ועוד'), c => c.cat !== 'money' && c.cat !== 'studies']];
+          const folds = groups.map(([k, label, test]) => { const list = shown.filter(test); if (!list.length) return null;
+            return h('details', {class: 'plus-card pg-fold rs-group', 'data-group': k}, h('summary', {class: 'pg-fold-sum'}, h('span', {class: 'pg-fold-t'}, label), h('span', {class: 'pg-fold-n'}, String(list.length))), h('div', {class: 'pg-fold-body'}, ...list.map(rightCard))); }).filter(Boolean);
+          folds.forEach(d => d.addEventListener('toggle', () => { if (d.open) folds.forEach(o => { if (o !== d) o.open = false; }); }));
+          results.replaceChildren(...folds);
+        } else results.replaceChildren(...shown.map(rightCard));
         if (!results.children.length) results.append(h('p', {class: 'plus-muted'}, tr('No matches. Try another word or ask the Companion.', 'לא נמצאו תוצאות. אפשר לנסות מילה אחרת או לשאול את המלווה.')));
         const f = faqSection(faq); if (f) results.append(f);
       };
@@ -2057,24 +2214,26 @@
     let profMonths = ''; try { const dv = window.TCProfile && window.TCProfile.derived(); if (dv && dv.monthsServed > 0 && dv.monthsServed <= 60) profMonths = dv.monthsServed; } catch (_) {}
     if (profMonths && P.monthsServed !== profMonths && !P.monthsManual) { P.monthsServed = profMonths; store(); }
     const months = h('input', {type: 'number', id: 'plusSumMonths', min: '1', max: '60', inputmode: 'numeric', value: P.monthsServed || profMonths || '', placeholder: tr('e.g. 32', 'למשל 32'), 'aria-label': tr('Months of service', 'חודשי שירות')});
-    const form = h('div', {class: 'plus-sum-form'},
-      h('strong', {}, tr('Calculate for me', 'חישוב בשבילי')),
-      h('div', {class: 'plus-sum-fields'},
-        h('label', {}, h('span', {}, tr('Service type', 'סוג שירות')), svc),
-        profMonths && !P.monthsManual
-          ? h('div', {class: 'plus-sum-known'}, h('span', {}, tr('Months served (from your dates)', 'חודשי שירות (לפי התאריכים שמילאת)')), h('b', {}, String(profMonths)),
-              btn(tr('Correct', 'לתקן'), e => { const lab = e.currentTarget.parentNode; lab.replaceWith(h('label', {}, h('span', {}, tr('Months served', 'כמה חודשים שירתת?')), months)); P.monthsManual = true; store(); months.focus(); }, 'plus-link'))
-          : h('label', {}, h('span', {}, tr('Months served', 'כמה חודשים שירתת?')), months),
-        // the address chosen at sign-up already says this; the field shows only when it is unknown
-        P.gender ? null : h('label', {}, h('span', {}, tr('Soldier', 'חייל / חיילת')), gen)));
-    const cards = h('div', {class: 'plus-sum'});
-    const note = h('p', {class: 'plus-muted plus-sum-note'});
-    const noteExtra = h('div');
+    // the inputs stay the same; they open only on "Change" (or when the months are not known yet)
+    const fields = h('div', {class: 'plus-sum-fields rs-fields'},
+      h('label', {}, h('span', {}, tr('Service type', 'סוג שירות')), svc),
+      h('label', {}, h('span', {}, tr('Months served', 'כמה חודשים שירתת?')), months),
+      // the address chosen at sign-up already says this; the field shows only when it is unknown
+      P.gender ? null : h('label', {}, h('span', {}, tr('Soldier', 'חייל / חיילת')), gen));
+    const known = !!(profMonths || P.monthsServed);
+    const edit = h('div', {class: 'rs-edit', hidden: known}, fields);
+    /* The money you get from the service (owner, 3 Dec 2026: "the first box is not clear, there are bugs"): one
+       total, how it splits, what it is based on in one line, the working folded away. Same numbers as before. */
+    const heroBody = h('div', {class: 'rs-hero-body', 'aria-live': 'polite'});
+    const hero = h('section', {class: 'rs-hero'}, heroBody, edit); // the fields stay put while typing (only the body redraws)
+    const tiles = h('div', {class: 'rs-tiles'});
+    const how = h('details', {class: 'rs-how'});
+    let counted = false;
     const paint = () => {
       const r = KB.data.rights_and_benefits, m = Number(months.value);
       const e = KB.estimate(svc.value, m, P.gender) || {};
       const valid = Number.isInteger(m) && m > 0 && m <= 60;
-      const asOf = tr('Last updated: ', 'עודכן לאחרונה: ') + asOfLabel(KB.data.metadata.amounts_as_of || KB.data.metadata.last_updated);
+      const asOf = tr('Amounts updated: ', 'הסכומים עודכנו: ') + asOfLabel(KB.data.metadata.amounts_as_of || KB.data.metadata.last_updated);
       const perMonth = tr(' / month served', ' לחודש שירות');
       const taxZero = e.taxMonthly && !e.taxMonthly[0] && !e.taxMonthly[1];
       const tax = e.taxMonthly ? (e.taxMonthly[0] === e.taxMonthly[1] ? money(e.taxMonthly[0]) : money(e.taxMonthly[0]) + '–' + money(e.taxMonthly[1])) + tr(' / month', ' לחודש')
@@ -2082,21 +2241,55 @@
       const items = [
         {icon: 'gift', title: r.discharge_grant.name_he, amount: valid ? (e.grant ? '≈ ' + money(e.grant) : tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה')) : money(e.grantRate) + perMonth, target: 'discharge_grant'},
         {icon: 'coins', title: r.personal_deposit.name_he, amount: valid ? (e.deposit ? '≈ ' + money(e.deposit) : tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה')) : money(e.depositRate) + perMonth, target: 'personal_deposit'},
-        // Under 12 months (and not a medical discharge) means 0 points — explain it instead of a bare "0", like the grant/deposit tiles. Full rule + official leaflet are in the tax detail this tile opens.
+        // Under 12 months (and not a medical discharge) means 0 points — explain it instead of a bare "0". Full rule + official leaflet are in the tax detail.
         {icon: 'star', title: tr('Tax credit points', 'נקודות זיכוי'), amount: valid && taxZero ? tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה') : tax, target: 'tax_credit_points'},
-        {icon: 'briefcase', title: tr('Preferred work', 'עבודה מועדפת'), amount: money(r.preferred_work_grant.amount_2026_number || 0) + tr(' if you work in an approved sector', ' בעבודה בענף מאושר'), target: 'preferred_work_grant'}
+        {icon: 'briefcase', title: tr('Preferred work', 'עבודה מועדפת'), amount: money(r.preferred_work_grant.amount_2026_number || 0), sub: tr('in an approved sector', 'בעבודה בענף מאושר'), target: 'preferred_work_grant'}
       ];
-      cards.replaceChildren(...items.map(it => h('button', {type: 'button', class: 'plus-sum-card', onclick: () => { const el = document.querySelector('[data-right="' + it.target + '"]'); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({behavior: 'smooth', block: 'start'}); } }},
-        h('span', {class: 'plus-sum-ico'}, icon(it.icon)),
-        h('span', {class: 'plus-sum-text'}, h('strong', {class: 'plus-sum-title'}, it.title), h('span', {class: 'plus-sum-amount'}, ...sumAmount(it.amount)), h('small', {}, asOf, icon('refresh', 'plus-sum-ref')), h('small', {class: 'plus-sum-go'}, tr('Full details ↓', 'לפרטים המלאים ↓'))))));
-      const en2 = valid ? estimateNote(e) : null; noteExtra.replaceChildren(...(en2 ? [en2] : []));
-      note.textContent = valid ? tr('This is an estimate for ' + m + ' months of service. Your exact amount is in your personal area.', 'זו הערכה לפי ' + m + ' חודשי שירות. הסכום המדויק מופיע באזור האישי.')
-        : (() => { const r = fullServiceRange(); return r ? tr('Until you add your months: by a full service it is about ' + money(r.lo) + (r.hi !== r.lo ? '–' + money(r.hi) : '') + ' grant and deposit together. Add your months above for your own amount.', 'עד שמוסיפים את החודשים: לפי שירות מלא זה בערך ' + money(r.lo) + (r.hi !== r.lo ? '–' + money(r.hi) : '') + ' מענק ופיקדון יחד. הצעד הבא: להוסיף למעלה כמה חודשים שירתת, ויוצג הסכום שלך.')
-          : tr('Enter your months of service to see your own amounts.', 'להזין כמה חודשים שירתת כדי לראות את הסכומים שלך.'); })();
+      const go = t => { const el = document.querySelector('[data-right="' + t + '"]'); if (el) { const grp = el.closest('details.pg-fold'); if (grp) grp.open = true; if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({behavior: 'smooth', block: 'start'}); } };
+      // ---- the hero: one total, how it splits, what it is based on ----
+      const total = valid ? (e.grant || 0) + (e.deposit || 0) : 0;
+      const svcName = (svc.options[svc.selectedIndex] || {}).textContent || '';
+      const basis = [svcName, valid ? tr(m + ' months of service', m + ' חודשי שירות') : '', valid && e.capped ? tr('counted up to ' + e.countedMonths, 'נספרים עד ' + e.countedMonths) : ''].filter(Boolean).join(' · ');
+      const change = h('button', {type: 'button', class: 'rs-change', 'aria-expanded': String(!edit.hidden), onclick: () => { edit.hidden = !edit.hidden; change.setAttribute('aria-expanded', String(!edit.hidden)); change.textContent = edit.hidden ? tr('Change', 'לשנות') : tr('Done', 'סיום'); if (!edit.hidden) { try { (months.offsetParent ? months : svc).focus(); } catch (_) {} } }}, edit.hidden ? tr('Change', 'לשנות') : tr('Done', 'סיום'));
+      const kids = [h('p', {class: 'rs-kicker'}, tr('Your money from the service', 'הכסף שלך מהשירות'))];
+      if (total) {
+        const num = h('b', {class: 'rs-num'}, money(total).replace(/[^\d,.\s]/g, '').trim());
+        kids.push(h('div', {class: 'rs-total'}, h('span', {class: 'rs-approx', 'aria-hidden': 'true'}, '≈'), num, h('span', {class: 'rs-cur'}, '₪')));
+        const gp = Math.round((e.grant || 0) / total * 100);
+        const seg = (cls, pct) => h('i', {class: cls, style: 'width:' + (counted ? pct : 0) + '%', 'data-w': String(pct)});
+        kids.push(h('div', {class: 'rs-split', 'aria-hidden': 'true'}, seg('rs-seg rs-seg-grant', gp), seg('rs-seg rs-seg-dep', 100 - gp)),
+          h('div', {class: 'rs-legend'},
+            h('button', {type: 'button', class: 'rs-leg', onclick: () => go('discharge_grant')}, h('i', {class: 'rs-dot rs-dot-grant'}), h('span', {}, r.discharge_grant.name_he), h('b', {}, money(e.grant || 0))),
+            h('button', {type: 'button', class: 'rs-leg', onclick: () => go('personal_deposit')}, h('i', {class: 'rs-dot rs-dot-dep'}), h('span', {}, r.personal_deposit.name_he), h('b', {}, money(e.deposit || 0)))));
+        // the total counts up once when the page opens, and the split fills in with it
+        if (!counted) { counted = true; const to = total, reduce = document.documentElement.dataset.motion === 'reduce' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+          requestAnimationFrame(() => { hero.querySelectorAll('.rs-seg').forEach(i => { i.style.width = i.dataset.w + '%'; });
+            if (reduce) return; const t0 = performance.now(), dur = 900;
+            const step = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3))); num.textContent = money(v).replace(/[^\d,.\s]/g, '').trim(); if (k < 1) requestAnimationFrame(step); };
+            requestAnimationFrame(step); }); }
+      } else {
+        const fr = fullServiceRange();
+        kids.push(h('p', {class: 'rs-empty'}, valid ? tr('Grant and deposit need 12 months of service or more.', 'מענק ופיקדון דורשים 12 חודשי שירות ומעלה.')
+          : fr ? tr('About ' + money(fr.lo) + (fr.hi !== fr.lo ? '–' + money(fr.hi) : '') + ' for a full service. Add your months for your own amount.', 'בערך ' + money(fr.lo) + (fr.hi !== fr.lo ? '–' + money(fr.hi) : '') + ' לשירות מלא. מוסיפים כמה חודשים שירתת, ומקבלים את הסכום שלך.')
+          : tr('Add your months of service to see your amount.', 'מוסיפים כמה חודשים שירתת, ומקבלים את הסכום שלך.')));
+      }
+      kids.push(h('div', {class: 'rs-basis'}, h('span', {}, basis ? tr('Based on: ', 'לפי: ') + basis : tr('Tell us your service to calculate', 'מספרים על השירות כדי לחשב')), change));
+      heroBody.replaceChildren(...kids);
+      // ---- how it is worked out, folded ----
+      const lines = [];
+      if (valid) lines.push(tr('An estimate for ' + m + ' months of service, by the published rates.', 'הערכה לפי ' + m + ' חודשי שירות ולפי התעריפים שפורסמו.'));
+      if (valid && e.capped) lines.push(tr('The grant and deposit count up to ' + e.countedMonths + ' months (32 for men, 24 for women), so ' + e.countedMonths + ' are counted.', 'המענק והפיקדון נספרים עד ' + e.countedMonths + ' חודשים (32 לחייל, 24 לחיילת), ולכן נספרים ' + e.countedMonths + '.'));
+      if (valid && e.trainingMonths) lines.push(svc.value === 'combat' ? tr('The first ' + e.trainingMonths + ' training months count at the combat-support rate (the rule for combat soldiers).', e.trainingMonths + ' חודשי ההכשרה הראשונים נספרים בתעריף תומך לחימה (זה הכלל ללוחמים).') : tr('The first ' + e.trainingMonths + ' training months count at the lower rate.', e.trainingMonths + ' חודשי ההכשרה הראשונים נספרים בתעריף הנמוך יותר.'));
+      if (!P.gender) lines.push(tr('Choosing male/female soldier sets the exact cap and the tax points.', 'בחירה של חייל או חיילת קובעת את התקרה המדויקת ואת נקודות הזיכוי.'));
+      lines.push(tr('The binding amount is the one in your personal area on the official site.', 'הסכום המחייב הוא זה שמופיע באזור האישי באתר הרשמי.'));
+      how.replaceChildren(h('summary', {}, tr('How is this worked out?', 'איך זה מחושב?')), h('ul', {class: 'rs-how-list'}, lines.map(x => h('li', {}, x))), h('p', {class: 'rs-asof'}, asOf));
+      // ---- the four main rights, as a compact grid ----
+      tiles.replaceChildren(...items.map(it => h('button', {type: 'button', class: 'rs-tile', onclick: () => go(it.target)},
+        h('span', {class: 'rs-tile-ico'}, icon(it.icon)), h('span', {class: 'rs-tile-t'}, it.title), h('b', {class: 'rs-tile-amt'}, it.amount), it.sub ? h('small', {class: 'rs-tile-sub'}, it.sub) : null)));
     };
     const persist = () => {
       const m = Number(months.value);
-      P.service = svc.value; if (gen.isConnected || gen.value) P.gender = gen.value || P.gender; P.monthsServed = Number.isInteger(m) && m > 0 && m <= 60 ? m : ''; store();
+      P.service = svc.value; if (gen.isConnected || gen.value) P.gender = gen.value || P.gender; P.monthsServed = Number.isInteger(m) && m > 0 && m <= 60 ? m : ''; P.monthsManual = true; store();
     };
     // Re-render the whole page so every amount below (the rights cards) recomputes
     // from the same saved inputs — no stale numbers left from a previous calculation.
@@ -2106,7 +2299,7 @@
     months.addEventListener('input', () => { persist(); paint(); });
     months.addEventListener('change', rerender);
     paint();
-    wrap.append(form, note, noteExtra, cards);
+    wrap.append(hero, tiles, how);
     const w = (KB.data.important_warnings || [])[0];
     if (w) wrap.append(h('div', {class: 'plus-know', role: 'note'}, h('div', {class: 'plus-know-head'}, h('strong', {}, tr('Good to know', 'חשוב לדעת')), icon('warn', 'plus-know-ico')),
       h('p', {}, w), (() => {
@@ -2313,6 +2506,17 @@
       h('label', {class: 'plus-choice'}, h('input', {type: 'checkbox', checked: P.infoOnly || undefined, onchange: e => { P.infoOnly = e.target.checked; store(); applyDisplay(); paintNav(); showPage('help', false); }}), h('span', {}, tr('Information only (no chat)', 'מצב "מידע בלבד" (בלי שיחה)'))),
       h('p', {}, h('a', {class: 'plus-btn', href: edition() === 'he' ? './index.html#home' : './indexH.html#home'}, edition() === 'he' ? 'English' : 'עברית'),
         ' ', h('small', {class: 'plus-muted'}, tr('Each language keeps its own conversations.', 'לכל שפה יש היסטוריית שיחות משלה.')))));
+    // view by stage (owner, 3 Dec 2026): see the app at each stage of the way, without changing any detail;
+    // it lasts for this visit only (closing the app ends it)
+    if (window.TCProfile && window.TCProfile.setPreview && window.TCProfile.stages) {
+      const cur = (stagePreview() || {}).key || '';
+      const go = k => { window.TCProfile.setPreview(k || null); reloadHome(); };
+      put(wrap, section(tr('View by stage', 'תצוגה לפי שלב'),
+        h('p', {class: 'plus-muted'}, tr('See how the app looks at each stage of the way, without changing your details. It ends when you close the app.', 'לראות איך האפליקציה נראית בכל שלב בדרך, בלי לשנות את הפרטים שלך. זה נגמר כשסוגרים את האפליקציה.')),
+        h('div', {class: 'plus-stage-pick', role: 'group', 'aria-label': tr('Stage to view', 'שלב לתצוגה')},
+          [['', tr('My own view', 'התצוגה שלי')]].concat(window.TCProfile.stages.map(k => [k, stageName(k)])).map(([k, l]) =>
+            h('button', {type: 'button', class: 'plus-stage-opt' + (k === cur ? ' is-on' : ''), 'aria-pressed': String(k === cur), onclick: () => { if (k !== cur) go(k); }}, l)))));
+    }
     // the encrypted backup and the phone app are settings, not tools (testers, Dec 2026)
     if (PAGES.backup || PAGES.install) put(wrap, section(tr('Backup and the app', 'גיבוי ואפליקציה'),
       h('div', {class: 'plus-row'}, PAGES.backup ? btn(tr('Encrypted backup', 'גיבוי מוצפן'), () => showPage('backup'), 'plus-btn') : null,
@@ -2483,6 +2687,7 @@
   let currentNav = 'home';
   function setNav(id) {
     currentNav = id;
+    try { document.body.classList.toggle('plus-on-chat', id === 'chat'); } catch (_) {}
     nav.querySelectorAll('[data-nav]').forEach(b => { if (b.dataset.nav === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   }
 
@@ -2530,11 +2735,37 @@
   }
   function hasUserMessages() { return (S.messages || []).some(m => m.role === 'user'); }
   const pill = (iconName, text, fn, cls) => h('button', {type: 'button', class: 'plus-qr' + (cls ? ' ' + cls : ''), onclick: fn}, icon(iconName, 'plus-qr-ico'), h('span', {}, text));
+  // the question this stage usually starts with (owner, 3 Dec 2026); it is asked like any typed question
+  function reloadHome() {
+    try { const q = new URLSearchParams(location.search); q.delete('page'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + '#home'); } catch (_) {}
+    location.reload();
+  }
+  function stagePreviewBadge() {
+    const pv = stagePreview(); if (!pv || $('plusStagePv')) return;
+    const back = () => { try { window.TCProfile.setPreview(null); } catch (_) {} reloadHome(); };
+    document.body.append(h('div', {id: 'plusStagePv', class: 'plus-stage-pv', role: 'status', dir: he() ? 'rtl' : 'ltr'},
+      h('span', {}, tr('Example view: ', 'תצוגה לדוגמה: ') + stageName(pv.key)),
+      h('button', {type: 'button', class: 'plus-stage-pv-x', onclick: back}, tr('Back to my view', 'חזרה לתצוגה שלי'))));
+  }
+  function stagePill(barOf) {
+    const k = (stageNow() || {}).key;
+    const Q = {
+      pre_far: [tr('What to prepare before discharge?', 'מה כדאי להכין לפני השחרור?'), tr('I am being discharged in a few months. What is worth preparing already, and in what order?', gword('אני משתחרר בעוד כמה חודשים', 'אני משתחררת בעוד כמה חודשים', 'אני משתחרר/ת בעוד כמה חודשים') + '. מה כדאי להכין כבר עכשיו, ובאיזה סדר?')],
+      pre_near: [tr('What to arrange before discharge?', 'מה לסדר לפני השחרור?'), tr('I have less than three months until discharge. What is important to arrange before I leave?', 'נשארו לי פחות משלושה חודשים לשחרור. מה חשוב לסדר לפני היציאה?')],
+      first_month: [tr('What to do in the first month?', 'מה עושים בחודש הראשון?'), tr('I was just discharged. What should I do in the first month, and in what order?', gword('השתחררתי עכשיו', 'השתחררתי עכשיו', 'השתחררתי עכשיו') + '. מה כדאי לעשות בחודש הראשון, ובאיזה סדר?')],
+      early: [tr('How do I choose a direction?', 'איך בוחרים כיוון?'), tr('I was discharged a few months ago and I am not sure what is next. How do I choose a direction?', 'השתחררתי לפני כמה חודשים ' + gword('ואני עוד לא בטוח', 'ואני עוד לא בטוחה', 'ואני עוד לא בטוח/ה') + ' מה הלאה. איך בוחרים כיוון?')],
+      half_year: [tr('What is my next step?', 'מה הצעד הבא שלי?'), tr('About half a year has passed since my discharge. What is worth planning for the coming year?', 'עברה כחצי שנה מהשחרור. מה כדאי לתכנן לשנה הקרובה?')],
+      year_plus: [tr('What is still open for me?', 'מה עוד בתוקף בשבילי?'), tr('I was discharged more than a year ago. What is still open for me, and when does it close?', 'השתחררתי לפני יותר משנה. מה עוד בתוקף בשבילי, ומתי זה נסגר?')]
+    }[k];
+    if (!Q || P.infoOnly) return null;
+    return pill('compass', Q[0], () => { try { const b = barOf(); if (b) b.remove(); } catch (_) {} openTopic('', Q[1]); }, 'plus-qr-stage');
+  }
   function maybeOfferModes() {
     const old = $('plusModes'); if (old) old.remove();
     paintSavePill();
     if (hasUserMessages() || S.activeTopic || P.infoOnly) return;
     const bar = h('div', {id: 'plusModes', class: 'plus-qrs', role: 'group', 'aria-label': tr('How would you like to start?', 'איך נוח לך להתחיל?')},
+      stagePill(() => bar),
       pill('talk', tr('I just want to talk', 'אני רק רוצה לדבר'), () => startMode('talk')),
       pill('check', tr('I want to do something practical', 'אני רוצה לעשות משהו מעשי'), () => startMode('practical')),
       pill('heart', tr("I'm not feeling okay", gword('אני לא מרגיש בסדר', 'אני לא מרגישה בסדר', 'אני לא מרגיש/ה בסדר')), () => showPage('distress')),
@@ -3128,9 +3359,9 @@
         {hi: '[data-nav="tools"]', he: 'כל הכלים במקום אחד: כסף ומועדים, סידורים, עבודה ולימודים, מאגרי המלגות, הקורסים והמעסיקים.', en: 'All the tools in one place: money and dates, arrangements, work and studies, and the scholarship, course and employer databases.'},
         {hi: '[data-nav="help"]', he: 'הגדרות: הפרטים שלך, תצוגה, פרטיות, גיבוי, ומחיקת המידע. הכול נשמר רק בטלפון שלך.', en: 'Settings: your details, display, privacy, backup and deleting your information. Everything stays on your phone.'},
         // into the screens themselves (owner, 2-3 Dec 2026): each one opens with the thing it is about lit up
-        {nav: () => ensurePage('path'), key: 'page:path', hi: ['.tcp-hero', '.tcp-card', '.tcp-momentum-card', '.tcp-cta'], avail: () => !!PAGES.path,
-          he: () => el('.tcp-empty') ? 'זה "המסלול שלי". בוחרים כאן מטרה ראשונה, והיא מקבלת צעדים ותאריכים. אפשר לנהל כמה מטרות במקביל.' : 'זה "המסלול שלי" מבפנים: כל מטרה עם הצעדים והתאריכים שלה, ומה הכי דחוף עכשיו. בסוף יש כפתור שמכניס את כל הצעדים ליומן בטלפון.',
-          en: () => el('.tcp-empty') ? 'This is My Path. Pick a first goal here and it gets steps and dates. You can run several goals side by side.' : 'This is My Path from the inside: each goal with its steps and dates, and what is most urgent now. At the end, a button puts every step into your phone calendar.'},
+        {nav: () => ensurePage('path'), key: 'page:path', hi: ['.tcp-jr-next', '.tcp-hero', '.tcp-card', '.tcp-cta'], avail: () => !!PAGES.path,
+          he: () => el('.tcp-empty') ? 'זה "המסלול שלי". הוא נבנה מהתשובות שלך בשאלון ההתאמה: ממלאים אותו, וכל מטרה מקבלת צעדים ותאריכים.' : 'זה "המסלול שלי": למעלה הצעד הבא שלך. כשמסיימים לוחצים "בוצע" ועוברים לבא, ומתחת רואים את כל הדרך לפי חודשים.',
+          en: () => el('.tcp-empty') ? 'This is My Path. It is built from your answers to the fit questionnaire: fill it in, and each goal gets steps and dates.' : 'This is My Path: your next step is at the top. When it is done, tap "Done" and move to the next one; below is the whole road, month by month.'},
         {nav: () => ensurePage('matches'), key: 'page:matches', hi: ['.xp-seg', '.xp-list .xp-item'], avail: () => !!PAGES.matches, he: 'מה מגיע לך: ההטבות והזכויות לפי הפרטים שלך. כאן בוחרים אם לראות את מה שהכי מתאים לך, או את כל השאר שמגיע לך.', en: 'What you are entitled to: benefits and rights by your details. Here you choose to see what fits you best, or everything else you are entitled to.'},
         {nav: () => ensurePage('scholarships'), key: 'page:scholarships', hi: ['.xp-list .xp-item', '.xp-seg'], avail: () => !!PAGES.scholarships, he: 'מלגות: מה שמתאים לך ומה שנסגר בקרוב מופיעים ראשונים. נגיעה במלגה פותחת את הפרטים שלה ואת הקישור הרשמי.', en: 'Scholarships: what fits you and what closes soon come first. Tap a scholarship to open its details and the official link.'},
         {nav: () => ensurePage('professions'), key: 'page:professions', hi: ['.xp-list .xp-item', '.xp-seg'], avail: () => !!PAGES.professions, he: 'מקצועות, קורסים ותארים מחוברים: נוגעים במקצוע ורואים שכר, איך נראית העבודה, ואילו קורסים ותארים מובילים אליו.', en: 'Professions, courses and degrees are connected: tap a profession to see pay, what the work is like, and the courses and degrees that lead to it.'},
