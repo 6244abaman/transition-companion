@@ -2180,7 +2180,19 @@
       const noFull = ['partial', 'none', 'no12'].indexOf(bag) >= 0;
       const bagFit = n => noFull ? /מכינה|mechina|הפתוחה|Open University/i.test(n) : bag === 'full' ? /תואר|degree|הנדסאי|Practical/i.test(n) : false;
       const bagWhy = noFull ? tr('Fits your situation: no full bagrut needed to start', 'מתאים למצב שלך: לא צריך בגרות מלאה כדי להתחיל') : tr('Open to you with a full bagrut', 'פתוח בפניך עם בגרות מלאה');
-      return h('div', {}, section(tr('Compare paths', 'השוואת מסלולים'),
+      // your situation first (owner, 3 Dec 2026: "every tool personal"): what is open to you today by your bagrut and psychometric
+      let psy = ''; try { psy = (window.TCProfile && window.TCProfile.get().education.psychometric) || ''; } catch (_) {}
+      const BAG = {full: tr('Full', 'מלאה'), partial: tr('Partial', 'חלקית'), none: tr('None', 'אין'), no12: tr('None', 'אין')}, PSY = {done: tr('Done', 'עשיתי'), no: tr('Not yet', 'עוד לא'), planning: tr('Planning', 'בתכנון')};
+      const heroTitle = noFull ? tr('A mechina or the Open University opens the door', 'מכינה או האוניברסיטה הפתוחה פותחות את הדלת')
+        : bag === 'full' && psy === 'done' ? tr('A degree and practical engineering are open to you', 'תואר והנדסאות פתוחים ' + gword('בפניך', 'בפנייך', 'בפניך'))
+        : bag === 'full' ? tr('Practical engineering is open now; a degree also needs the psychometric (or an alternative)', 'הנדסאות פתוחה עכשיו; לתואר צריך גם פסיכומטרי (או חלופה)')
+        : tr('Tell us about your bagrut to see what is open to you', 'מספרים על הבגרות כדי לראות מה פתוח ' + gword('בפניך', 'בפנייך', 'בפניך'));
+      const heroActs = [bag === 'full' && psy !== 'done' && PAGES.psychometric ? btn(tr('Plan the psychometric', 'לתכנן פסיכומטרי'), () => showPage('psychometric'), 'plus-btn') : null,
+        !bag ? btn(tr('Find a direction', 'למצוא כיוון'), () => showPage('fieldquiz'), 'plus-btn') : null].filter(Boolean);
+      const spHero = txHero({icon: 'cap', label: tr('Your situation today', 'המצב שלך היום'), title: heroTitle,
+        stats: [[tr('Bagrut', 'בגרות'), BAG[bag] || tr('Not told yet', 'עוד לא סיפרת')], [tr('Psychometric', 'פסיכומטרי'), PSY[psy] || tr('Not told yet', 'עוד לא סיפרת')], [tr('Deposit for studies', 'פיקדון ללימודים'), e && e.deposit ? '≈ ' + money(e.deposit) : '—']],
+        actions: heroActs.length ? heroActs : null});
+      return h('div', {class: 'tx'}, spHero, section(tr('Compare paths', 'השוואת מסלולים'),
         e && e.deposit ? h('p', {class: 'plus-sch-why'}, tr('Your deposit (≈ ' + money(e.deposit) + ') can fund studies, training and psychometric prep.', 'הפיקדון שלך (≈ ' + money(e.deposit) + ') יכול לממן לימודים, הכשרה והכנה לפסיכומטרי.')) : null,
         // one row per path, the three facts side by side so they compare at a glance (owner, 3 Dec 2026)
         h('div', {class: 'sp2-list'}, ...rows.slice().sort((x, y) => ((fits(y[0]) || bagFit(y[0])) ? 1 : 0) - ((fits(x[0]) || bagFit(x[0])) ? 1 : 0)).map(([n, len, req, fund]) => {
