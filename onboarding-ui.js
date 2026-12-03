@@ -46,8 +46,25 @@ window.MomentumOnboarding = function (ctx) {
     'map-pin': '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
     'list': '<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
     'flag': '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
-    'sparkles': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>'
+    'sparkles': '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+    'award': '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /><circle cx="12" cy="8" r="6" />',
+    'signpost': '<path d="M12 13v8" /><path d="M12 3v3" /><path d="M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z" />',
+    'handshake': '<path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" />',
+    'trophy': '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" />',
   };
+
+  // ---------- the ticket world (owner, 3 Dec 2026) ----------
+  // guilloché: interlaced closed curves worked out by a formula, like the security print on banknotes and certificates
+  function rose(cx, cy, R, A, m, K, n) {
+    var d = ''; n = n || 180;
+    for (var k = 0; k < K; k++) { var ph = k * 2 * Math.PI / K; for (var i = 0; i <= n; i++) { var t = i / n * 2 * Math.PI, r = R + A * Math.sin(m * t + ph) + A * .42 * Math.sin((m + 3) * t - 2 * ph); d += (i ? 'L' : 'M') + (cx + r * Math.cos(t)).toFixed(1) + ' ' + (cy + r * Math.sin(t)).toFixed(1); } }
+    return d;
+  }
+  function svgEl(cls, html) { var s = document.createElement('span'); s.className = cls; s.setAttribute('aria-hidden', 'true'); s.innerHTML = html; return s; }
+  var STUB_ROSE = null;
+  function stubRose() { if (!STUB_ROSE) STUB_ROSE = rose(30, 36, 20, 4.2, 7, 7, 150); return svgEl('obt-gl', '<svg viewBox="0 0 60 72" preserveAspectRatio="xMidYMid slice"><path d="' + STUB_ROSE + '"/></svg>'); }
+  // the stub of a ticket-shaped button: "4 of 12", or "12 questions at most"
+  function ticketStub(big, small) { return h('span', { class: 'ob-tk-stub', 'aria-hidden': 'true' }, h('b', {}, String(big)), h('small', {}, small)); }
   function lc(name, cls) {
     var s = document.createElement('span');
     s.className = 'ob-ic' + (cls ? ' ' + cls : ''); s.setAttribute('aria-hidden', 'true');
@@ -71,7 +88,7 @@ window.MomentumOnboarding = function (ctx) {
   var askQueue = null, askBack = null;
   function render() {
     pickCopy();
-    container = h('div', { class: 'ob-root', dir: isHe() ? 'rtl' : 'ltr', lang: isHe() ? 'he' : 'en' });
+    container = h('div', { class: 'ob-root ob-tix', dir: isHe() ? 'rtl' : 'ltr', lang: isHe() ? 'he' : 'en' });
     // while typing (keyboard up), the "next" bar stops floating over the screen — it never covers
     // the suggestions, the locality list or the goals text; it waits at the end of the question
     var isTypingField = function (t) { return t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|email|tel|number)$/i.test(t.type || 'text'))); };
@@ -249,27 +266,25 @@ window.MomentumOnboarding = function (ctx) {
     var startBtn = btn(w.start || c.start, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'start'); } catch (e) {} curId = '__about__'; paint(); }, 'plus-btn primary ob-primary obw-start');
     startBtn.append(lc('arrow-left', 'ob-ic-go ob-ic-dir'), h('span', { class: 'obw-shine', 'aria-hidden': 'true' }));
     var later = btn(c.later, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'later'); } catch (e) {} Prof.patch({ 'onboarding.status': 'later' }); try { ctx.P.onboarded = true; ctx.store(); } catch (e) {} goHome(); }, 'plus-link obw-later');
-    var bg = h('img', { class: 'obw-bg', src: './welcome-hero.jpeg', alt: '', decoding: 'async', fetchpriority: 'high', draggable: 'false' });
-    // the photo comes into focus once it is loaded (a blurred copy of it waits underneath)
-    var poster = h('div', { class: 'obw-poster' });
-    function ready() { poster.classList.add('obw-ready'); }
-    if (bg.complete && bg.naturalWidth) ready(); else { bg.addEventListener('load', ready); bg.addEventListener('error', ready); }
-    return h('div', { class: 'ob-screen ob-intro obw' },
-      fill(poster,
-        bg,
-        h('div', { class: 'obw-sun', 'aria-hidden': 'true' }),
-        h('div', { class: 'obw-motes', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6, 7].map(function (i) { return h('i', { class: 'obw-mote m' + i }); })),
-        welcomeLogo(),
-        welcomeLang(),
-        h('div', { class: 'obw-copy' },
-          h('h1', { class: 'ob-title obw-title', tabindex: '-1' }, h('span', { class: 'obw-line obw-big' }, h('span', { class: 'obw-li' }, w.title1 || c.title)), w.title2 ? h('span', { class: 'obw-line obw-title2' }, h('span', { class: 'obw-li' }, w.title2)) : null),
-          w.thanks ? h('p', { class: 'obw-p obw-p1' }, w.thanks) : null,
-          h('i', { class: 'obw-rule', 'aria-hidden': 'true' }),
-          w.next ? h('h2', { class: 'obw-h2' }, w.next) : null,
-          w.support ? h('p', { class: 'obw-p obw-p2' }, w.support) : null),
-        h('div', { class: 'obw-features' }, (w.features || []).map(function (f) { return h('div', { class: 'obw-feature' }, welcomeIcon(f[0]), h('span', {}, f[1])); })),
-        h('div', { class: 'ob-cta obw-cta' }, startBtn),
-        h('div', { class: 'obw-foot' }, later, h('span', { class: 'obw-dot', 'aria-hidden': 'true' }, '·'),
+    // owner (3 Dec 2026): no photo. A certificate of thanks: a double frame, guilloché lines like on a banknote, and a seal
+    startBtn.append(ticketStub(12, isHe() ? 'שאלות לכל היותר' : 'questions at most'));
+    var frame = svgEl('obx-frame', '<svg viewBox="0 0 380 812" preserveAspectRatio="xMidYMid slice"><path pathLength="1" d="' + rose(380, 0, 150, 10, 14, 9, 300) + rose(0, 812, 150, 10, 14, 9, 300) + '"/></svg>');
+    var seal = svgEl('obx-seal', '<svg viewBox="0 0 100 100"><path d="' + rose(50, 50, 34, 6, 11, 8, 220) + '"/><circle cx="50" cy="50" r="22"/><rect x="43" y="36" width="14" height="28" rx="3" fill="#fff"/><rect x="43" y="45.5" width="14" height="9" fill="#F76B15"/></svg>');
+    return h('div', { class: 'ob-screen ob-intro obw obx' },
+      frame,
+      h('div', { class: 'obx-in' },
+        h('div', { class: 'obx-head' }, welcomeLogo(), welcomeLang()),
+        seal,
+        h('h1', { class: 'ob-title obx-title', tabindex: '-1' },
+          h('span', { class: 'obx-ln' }, h('span', {}, w.title1 || c.title)),
+          w.title2 ? h('span', { class: 'obx-ln obx-t2' }, h('span', {}, w.title2)) : null),
+        w.thanks ? h('p', { class: 'obx-p' }, w.thanks) : null,
+        h('i', { class: 'obx-cut', 'aria-hidden': 'true' }),
+        w.next ? h('h2', { class: 'obx-h2' }, w.next) : null,
+        w.support ? h('p', { class: 'obx-p2' }, w.support) : null,
+        h('ul', { class: 'obx-f' }, (w.features || []).map(function (f, i) { return h('li', {}, h('i', { class: 'obx-blz obx-c' + i, 'aria-hidden': 'true' }), welcomeIcon(f[0]), h('span', {}, f[1])); })),
+        h('div', { class: 'ob-cta obw-cta obx-cta' }, startBtn),
+        h('div', { class: 'obw-foot obx-foot' }, later,
           h('span', { class: 'obw-safe' }, lc('lock'), w.private || '', ' ', h('a', { href: './legal.html' + (isHe() ? '' : '?lang=en'), target: '_blank', rel: 'noopener' }, w.privacy || c.privacyLink)))),
       h('div', { class: 'obw-more' },
         w.howLong ? h('p', { class: 'ob-small obw-how' }, w.howLong) : null,
@@ -299,7 +314,7 @@ window.MomentumOnboarding = function (ctx) {
 
     var visL = Logic.visibleQuestions(profile()); var isLast = visL[visL.length - 1] === id && !(id === 'q12' && (draft.selected || []).some(function (g) { return g === 'study' || g === 'bagrut_psy'; })); // q7 may follow q12 (study branch)
     var nextBtn = btn(isLast ? Copy.buttons.finish : Copy.buttons.next, function () { next(id); }, 'plus-btn primary ob-primary');
-    nextBtn.append(lc(isLast ? 'check' : 'arrow-left', isLast ? 'ob-ic-go' : 'ob-ic-go ob-ic-dir'));
+    nextBtn.append(lc(isLast ? 'check' : 'arrow-left', isLast ? 'ob-ic-go' : 'ob-ic-go ob-ic-dir'), ticketStub(ct.n, U('of') + ' ' + ct.m));
     var dunno = (id === 'q2' || id === 'q3') ? h('button', { type: 'button', class: 'ob-nav ob-skip ob-dunno', onclick: function () {
       try { if (ctx.toast) ctx.toast(isHe() ? 'בסדר גמור. בינתיים נחשב לפי שירות מלא, ואפשר לעדכן מתי שרוצים.' : 'No problem. For now we estimate by a full service, and you can update it any time.'); } catch (e) {}
       skip(); } }, isHe() ? 'לא יודע/ת' : 'I don\'t know') : null;
@@ -307,7 +322,7 @@ window.MomentumOnboarding = function (ctx) {
       h('div', { class: 'ob-foot-row' }, nextBtn, dunno,
         h('button', { type: 'button', class: 'ob-nav ob-skip', onclick: skip }, Copy.buttons.skip)));
 
-    return h('div', { class: 'ob-screen' }, bar, body, foot);
+    return h('div', { class: 'ob-screen', 'data-q': id }, bar, body, foot);
   }
 
   function qById(id) { return Copy.questions.filter(function (x) { return x.id === id; })[0]; }
@@ -895,19 +910,21 @@ window.MomentumOnboarding = function (ctx) {
     var he = isHe();
     var rows = he ? [
       ['wallet', 'כמה כסף מגיע לך', 'מענק, פיקדון והטבות, מחושבים לפי הפרטים שלך'],
-      ['sparkles', 'מה מגיע לך', 'הטבות ומלגות, מסודרות לפי מה שמתאים לך'],
-      ['compass', 'המסלול שלי', 'המטרות שלך, צעדים קטנים ותזכורות בזמן'],
+      ['award', 'מה מגיע לך', 'הטבות ומלגות, מסודרות לפי מה שמתאים לך'],
+      ['signpost', 'המסלול שלי', 'המטרות שלך, צעדים קטנים ותזכורות בזמן'],
       ['graduation-cap', 'לימודים ועבודה', 'מקצועות, קורסים, תארים ומעסיקים שמתאימים לך'],
-      ['users', 'למי לפנות', 'אנשים ומקומות שיכולים לעזור, קרוב אליך']
+      ['handshake', 'למי לפנות', 'אנשים ומקומות שיכולים לעזור, קרוב אליך']
     ] : [
       ['wallet', 'How much money you get', 'Grant, deposit and benefits, worked out from your details'],
-      ['sparkles', 'What you are entitled to', 'Benefits and scholarships, sorted by what fits you'],
-      ['compass', 'My Path', 'Your goals, small steps and timely reminders'],
+      ['award', 'What you are entitled to', 'Benefits and scholarships, sorted by what fits you'],
+      ['signpost', 'My Path', 'Your goals, small steps and timely reminders'],
       ['graduation-cap', 'Studies and work', 'Professions, courses, degrees and employers that fit you'],
-      ['users', 'Who to contact', 'People and places that can help, near you']
+      ['handshake', 'Who to contact', 'People and places that can help, near you']
     ];
     var list = h('ul', { class: 'ob-goal-list ob-about-list' });
-    rows.forEach(function (r) { list.append(h('li', {}, lc(r[0]), h('span', {}, h('b', {}, r[1]), h('small', { class: 'ob-about-sub' }, r[2])))); });
+    // owner (3 Dec 2026): each station is a ticket torn from a printed booklet: a stub in its trail-marking colour, real perforation, laid by hand
+    var TC = ['#F76B15', '#2D9CDB', '#30A46C', '#E5484D', '#1C2024'], RZ = [-.4, .3, -.2, .45, -.3];
+    rows.forEach(function (r, i) { list.append(h('li', { class: 'obt', style: '--tc:' + TC[i] + ';--rz:' + RZ[i] + 'deg' }, h('span', { class: 'obt-stb' }, stubRose(), lc(r[0])), h('span', { class: 'obt-perf', 'aria-hidden': 'true' }), h('span', { class: 'obt-m' }, h('b', {}, r[1]), h('small', { class: 'ob-about-sub' }, r[2])))); });
     var go = function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'about_next'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); };
     return h('div', { class: 'ob-screen ob-goals ob-about' },
       h('div', { class: 'ob-body' },
@@ -916,7 +933,7 @@ window.MomentumOnboarding = function (ctx) {
         list,
         h('p', { class: 'ob-why' }, lc('info'), h('span', {}, he ? 'הכול נשמר רק אצלך בטלפון, ואפשר לדלג על כל שאלה.' : 'Everything stays on your phone, and you can skip any question.'))),
       h('div', { class: 'ob-bar ob-goals-actions' },
-        btn(he ? 'נתחיל בשאלון קצר, כדי שנתאים לך אישית את עולם השחרור' : "Let's start a short questionnaire, so we can tailor life after discharge to you", go, 'plus-btn primary ob-primary')));
+        (function () { var b = btn(he ? 'נתחיל בשאלון קצר, כדי שנתאים לך אישית את עולם השחרור' : "Let's start a short questionnaire, so we can tailor life after discharge to you", go, 'plus-btn primary ob-primary'); b.append(ticketStub(12, he ? 'שאלות לכל היותר' : 'questions at most')); return b; })()));
   }
   function goalsScreen() {
     var p = profile(), he = isHe(), a = p.me.address || 'n';

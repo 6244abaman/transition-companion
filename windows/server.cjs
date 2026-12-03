@@ -17,7 +17,7 @@ const publicFiles = new Set([
   'ai-consent.js', 'response-schema.js', 'skills-source.js', 'support-lines.js', 'companion-safety.js',
   'journey-store.js', 'journey-backup.js', 'journey-reminders.js', 'journey-rights.js',
   'journey-sync.js', 'journey-tools-ui.js', 'life-skills-ui.js', 'my-journey.js',
-  'profile-store.js', 'onboarding-logic.js', 'onboarding-ui.js', 'onboarding-copy.he.js', 'onboarding-copy.en.js', 'onboarding-signup.css', 'pre-discharge.js',
+  'profile-store.js', 'onboarding-logic.js', 'onboarding-ui.js', 'onboarding-copy.he.js', 'onboarding-copy.en.js', 'onboarding-signup.css', 'onboarding-tickets.css', 'karantina-bold.woff', 'karantina-regular.woff', 'pre-discharge.js',
   'task-canon.js', 'app-store.js',
   'path-store.js', 'path-how.js', 'path-logic.js', 'path-ui.js', 'path-copy.he.js', 'path-copy.en.js', 'path.css',
   'mil-data.js', 'mil-translate.js', 'mil-ui.js', 'mil-ui.css', 'localities.he.js',
