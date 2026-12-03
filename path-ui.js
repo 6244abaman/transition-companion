@@ -603,7 +603,13 @@
     function stepHow(type, m, pathId, open) {
       var H = window.TCPathHow && window.TCPathHow.get(type, m.key); if (!H) return null;
       var he = isHe(), list = (he ? H.he : H.en) || [];
-      var body = h('div', { class: 'tcp-how-body' }, h('ul', { class: 'tcp-how-list' }, list.map(function (x) { return h('li', {}, x); })));
+      // what the fit questionnaire already knows about this step: shown here, and its "which field" quiz is not offered again (owner, 3 Dec 2026)
+      var known = '', G0 = {}; try { G0 = (JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}').guided) || {}; } catch (e) {}
+      if (type === 'degree' && m.key === 'explore' && G0.studyTarget) known = G0.studyTarget;
+      if (type === 'job' && m.key === 'target' && G0.jobTarget) known = G0.jobTarget;
+      var body = h('div', { class: 'tcp-how-body' },
+        known ? h('p', { class: 'tcp-known' }, (he ? 'כבר ענית בשאלון ההתאמה: ' : 'You already answered in the fit questionnaire: ') + known + (he ? '. עכשיו נשאר לבדוק את הפרטים.' : '. What is left is checking the details.')) : null,
+        h('ul', { class: 'tcp-how-list' }, list.map(function (x) { return h('li', {}, x); })));
       var acts = h('div', { class: 'tcp-how-acts' });
       if (H.ask && ctx.openTopic) acts.append(btn(he ? 'לפרק את זה עם המלווה ‹' : 'Work it out with the Companion ›', function () {
         try { sessionStorage.setItem('mp-from-path', JSON.stringify({ pathId: pathId, key: m.key, title: m.title })); } catch (e) {}

@@ -320,7 +320,7 @@
     if (f.need && arr(t.needs).indexOf(f.need) < 0) return false;
     if (f.field && arr(t.fields).indexOf(f.field) < 0) return false;
     if (f.nowStatus && arr(t.nowStatus).indexOf(f.nowStatus) < 0) return false;
-    if (f.q) { var hay = JSON.stringify([e.title, e.desc]).toLowerCase(); if (hay.indexOf(String(f.q).toLowerCase()) < 0) return false; }
+    if (f.q) { if (!searchMatch(JSON.stringify([e.title, e.desc]), f.q)) return false; }
     return true;
   }
   // facet counts for filter chips: {goals:{study:12,...}, needs:{...}, fields:{...}, cat:{...}}
@@ -346,6 +346,40 @@
     ITEMS.forEach(function (e) { (map[e.cat] = map[e.cat] || []).push(e); });
     return map;
   }
+  // one smart search for every list in the app (owner, 3 Dec 2026: "the search there is messy"):
+  // every word must match (in any order), Hebrew prefixes (ו ה ב ל מ ש כ) are ignored, and common
+  // everyday words find their professional names (הייטק → תוכנה, סייבר, פיתוח…).
+  var SEARCH_SYN = {
+    'הייטק': ['תוכנה', 'מחשב', 'פיתוח', 'סייבר', 'דאטה', 'data', 'qa', 'devops', 'ai', 'בינה מלאכותית', 'הייטק'],
+    'מחשבים': ['מחשב', 'תוכנה', 'הייטק'], 'תוכנה': ['תוכנה', 'פיתוח', 'הייטק', 'מחשב'], 'סייבר': ['סייבר', 'אבטחת מידע', 'cyber'],
+    'רפואה': ['רפואה', 'בריאות', 'סיעוד', 'פרמדיק', 'רפואי'], 'סיעוד': ['סיעוד', 'אחות', 'אח מוסמך', 'בריאות'], 'בריאות': ['בריאות', 'רפואה', 'סיעוד'],
+    'חשמל': ['חשמל', 'חשמלאי', 'חשמלאות'], 'רכב': ['רכב', 'מכונאות', 'מוסך', 'מכונאי'], 'נהיגה': ['נהיגה', 'רישיון', 'נהג'],
+    'הנדסה': ['הנדסה', 'הנדסאי', 'מהנדס'], 'עיצוב': ['עיצוב', 'גרפי', 'מדיה', 'אנימציה', 'design'], 'אבטחה': ['אבטחה', 'מאבטח', 'ביטחון', 'שמירה'],
+    'מלגה': ['מלגה', 'מלגות', 'scholarship'], 'דירה': ['דירה', 'דיור', 'שכירות', 'מגורים'], 'עבודה': ['עבודה', 'משרה', 'משרות', 'תעסוקה', 'job'],
+    'לימודים': ['לימוד', 'תואר', 'אקדמ', 'studies'], 'תואר': ['תואר', 'אקדמ', 'אוניברסיט', 'מכללה'], 'מכינה': ['מכינה', 'קדם אקדמ'],
+    'פסיכומטרי': ['פסיכומטרי', 'פסיכו'], 'עסק': ['עסק', 'יזמות', 'עצמאי', 'business'], 'מילואים': ['מילואים', 'reserv'],
+    'בודד': ['בודד', 'בודדים', 'lone'], 'עולה': ['עולה', 'עולים', 'oleh'], 'חינם': ['חינם', 'בחינם', 'free'], 'אונליין': ['אונליין', 'מקוון', 'online'],
+    'דאטה': ['דאטה', 'data', 'נתונים'], 'שכירות': ['שכירות', 'שכר דירה', 'שוכרים', 'שוכר', 'דיור'], 'שכר': ['שכר', 'משכורת', 'salary'], 'מלגות': ['מלג', 'scholarship'],
+    'לוחמים': ['לוחמ', 'קרבי', 'combat'], 'לוחם': ['לוחמ', 'קרבי', 'combat'], 'לוחמת': ['לוחמ', 'קרבי', 'combat'], 'קורסים': ['קורס', 'הכשר', 'course'], 'משרות': ['משר', 'עבודה', 'job'], 'מלג': ['מלג', 'scholarship'], 'קורס': ['קורס', 'הכשרה', 'course'], 'הכשרה': ['הכשרה', 'קורס', 'training']
+  };
+  var HE_PREFIX = /^(?:וכש|וש|וה|וב|ול|ומ|שה|שב|של|שמ|כש|מה|לה|בה|ו|ה|ב|ל|מ|ש|כ)(?=[\u0590-\u05FF]{3,})/;
+  // plural and construct endings (מלגות / מלגת → מלג); short words stay whole
+  function stemOf(w) { if (!/[\u0590-\u05FF]/.test(w)) return w; var x = w.replace(/(?:יות|ות|ים|ית|ה|ת)$/, ''); return x.length >= 3 ? x : w; }
+  // final letters count as their regular forms (מלון = מלונות), niqqud and punctuation are ignored
+  function searchNorm(t) { return String(t || '').toLowerCase().replace(/[\u0591-\u05C7]/g, '').replace(/ך/g, 'כ').replace(/ם/g, 'מ').replace(/ן/g, 'נ').replace(/ף/g, 'פ').replace(/ץ/g, 'צ').replace(/["'׳״`.,!?()\[\]{}:;\/\\_\-–—·]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function searchMatch(hay, q) {
+    var words = searchNorm(q).split(' ').filter(function (w) { return w.length >= 2; });
+    if (!words.length) return true;
+    var H = ' ' + searchNorm(hay) + ' ';
+    return words.every(function (w) {
+      var base = w.replace(HE_PREFIX, ''), syn = SEARCH_SYN[w] || SEARCH_SYN[base];
+      // a known everyday word uses its own list (no guessing); other words also try their stem
+      var alts = syn ? [w, base].concat(syn) : [w, base, stemOf(w)].concat(base.length >= 5 ? [stemOf(base)] : []);
+      alts = alts.map(searchNorm);
+      return alts.some(function (a) { return a && H.indexOf(String(a).toLowerCase()) >= 0; });
+    });
+  }
+  root.MomentumSearch = { match: searchMatch, norm: searchNorm };
   root.TCBenefits = {
     items: function () { return ITEMS.slice(); },
     categories: CATS,

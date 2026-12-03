@@ -54,6 +54,8 @@
   /* ---------- the person (on device) ---------- */
   const prof = () => { try { return W.TCProfile ? W.TCProfile.get() : null; } catch (_) { return null; } };
   const der = () => { try { return (W.TCProfile && W.TCProfile.derived()) || {}; } catch (_) { return {}; } };
+  // the app's one smart search (benefits-registry.js); plain "contains" if it is missing
+  const FIND = (hay, q) => { try { if (W.MomentumSearch) return W.MomentumSearch.match(hay, q); } catch (_) {} return String(hay || '').toLowerCase().indexOf(String(q || '').toLowerCase()) >= 0; };
   const soft = () => { try { return W.TCBenefits && W.TCBenefits.profileSoft ? W.TCBenefits.profileSoft() : null; } catch (_) { return null; } };
   const arr = x => Array.isArray(x) ? x : (x ? [x] : []);
   const overlap = (a, b) => arr(a).filter(x => arr(b).indexOf(x) >= 0).length;
@@ -309,6 +311,109 @@
     const checkLine = r => (r.needsCheck === true || (r.needsCheck && typeof r.needsCheck === 'object')) ? h('p', {class: 'v6-check'},
       r.needsCheckNote && !(isHe() && typeof r.needsCheckNote === 'string' && !/[\u0590-\u05FF]/.test(r.needsCheckNote)) ? L(r.needsCheckNote) : /* an English-only internal note never shows on the Hebrew site (scan, 2 Dec 2026) */ (r.needsCheck && typeof r.needsCheck === 'object' && (r.needsCheck.he || r.needsCheck.en) ? L(r.needsCheck) : tr('Some details were not checked yet — worth confirming with them.', 'חלק מהפרטים עוד לא נבדקו — כדאי לוודא מולם.'))) : null;
     const badge = (st, maybe) => h('span', {class: 'bn-badge bn-badge-' + (st === 'other' ? 'no' : st)}, badgeText(st, maybe));
+    // long lists open with the first few; "show more" adds the next ones. A record linked from elsewhere is always rendered.
+    function pager(items, render, idOf, step) {
+      step = step || 10; items = items || [];
+      const box = h('div', {class: 'v6-paged'}), more = h('button', {type: 'button', class: 'plus-btn v6-more-btn'});
+      let n = 0;
+      const add = k => { const next = items.slice(n, n + k); next.forEach(x => box.insertBefore(render(x), more)); n += next.length;
+        if (n >= items.length) more.remove(); else { const left = items.length - n; more.textContent = tr('Show ' + Math.min(step, left) + ' more (' + left + ' left)', 'להציג עוד ' + Math.min(step, left) + ' (נשארו ' + left + ')'); } };
+      box.append(more); more.addEventListener('click', () => add(step));
+      const fi = W.__xFocus && idOf ? items.findIndex(x => idOf(x) === W.__xFocus) : -1;
+      add(Math.max(step, fi + 1));
+      return box;
+    }
+    /* ================= the explorer (owner, 3 Dec 2026: "change the direction completely" for work, courses,
+       scholarships and the rest). One search (words in any order), one switch "fits you / worth checking / all",
+       every filter behind one "Filter" button, the best matches first with the reasons, and short rows that
+       open in place. The same look on every list. ================= */
+    function explorer(cfg) {
+      const items = cfg.items || [], PAGE = cfg.pageSize || 12;
+      const ST_LABEL = Object.assign({fit: tr('Fits you', 'מתאים לך'), also: tr('More that fit', 'עוד שמתאים'), check: tr('Worth checking', 'כדאי לבדוק'), no: tr('Not eligible', 'לא זכאי'), all: tr('All', 'הכול')}, cfg.statusLabels || {});
+      const rawSt = x => { const s0 = cfg.status ? cfg.status(x) : 'all'; return s0 === 'other' ? 'no' : (s0 || 'all'); };
+      // focused (owner, 3 Dec 2026: "a personal list can't show me 250"): only the best few count as "fits you";
+      // the items come in the order that fits the person best, so the first ones are kept and the rest move to "more that fit"
+      const CAP = cfg.fitCap === 0 ? 0 : (cfg.fitCap || 15), capIds = new Set();
+      if (CAP) items.filter(x => rawSt(x) === 'fit').slice(0, CAP).forEach(x => capIds.add(cfg.id(x)));
+      const stOf = x => { const s0 = rawSt(x); return s0 === 'fit' && CAP && !capIds.has(cfg.id(x)) ? 'also' : s0; };
+      const statuses = cfg.statuses || ['fit', 'also', 'check', 'all'];
+      const focus = W.__xFocus && items.some(x => cfg.id(x) === W.__xFocus) ? W.__xFocus : '';
+      const S = {q: cfg.q || '', f: Object.assign({}, cfg.initialFilters || {}), open: {}, page: PAGE};
+      S.status = focus ? 'all' : (cfg.defaultStatus || statuses.find(k => k !== 'all' && items.some(x => stOf(x) === k)) || 'all');
+      if (focus) S.open[focus] = true;
+      const filters = (cfg.filters || []).filter(g => g && g.options && g.options.length);
+      const input = h('input', {type: 'search', class: 'xp-q', placeholder: cfg.placeholder || tr('Search…', 'חיפוש…'), 'aria-label': cfg.searchLabel || tr('Search', 'חיפוש'), enterkeyhint: 'search', autocomplete: 'off'});
+      input.value = S.q;
+      const seg = h('div', {class: 'xp-seg', role: 'group', 'aria-label': tr('Show', 'להציג')});
+      const ftBtn = filters.length ? h('button', {type: 'button', class: 'xp-ftbtn', 'aria-expanded': 'false'}) : null;
+      const ftPanel = h('div', {class: 'xp-ftpanel', hidden: true});
+      const pills = h('div', {class: 'xp-pills'});
+      const count = h('p', {class: 'xp-count', 'aria-live': 'polite'});
+      const list = h('div', {class: 'xp-list'});
+      const more = h('button', {type: 'button', class: 'plus-btn xp-more', hidden: true});
+      const passF = x => filters.every(g => S.f[g.key] == null || S.f[g.key] === '' || g.test(x, S.f[g.key], S.f));
+      const passQ = x => !S.q.trim() || FIND(cfg.hay ? cfg.hay(x) : cfg.title(x), S.q);
+      const row = (x, featured) => {
+        const id = cfg.id(x), st = stOf(x), why = (cfg.why ? cfg.why(x, S.f) : []).filter(Boolean).slice(0, 3), meta = cfg.meta ? cfg.meta(x, S.f) : '';
+        const det = h('div', {class: 'xp-detail', hidden: true});
+        // the label repeats nothing: shown only in the "all" view, where it tells the groups apart
+        const side = cfg.side ? cfg.side(x) : (S.status === 'all' && st !== 'all' && ST_LABEL[st] ? h('span', {class: 'xp-st xp-st-' + st}, ST_LABEL[st]) : null);
+        const b = h('button', {type: 'button', class: 'xp-row', 'aria-expanded': 'false'},
+          h('span', {class: 'xp-main'}, h('span', {class: 'xp-title'}, cfg.title(x)), meta ? h('span', {class: 'xp-meta'}, meta) : null,
+            why.length ? h('span', {class: 'xp-why'}, ...why.map(w => h('span', {class: 'xp-tag'}, w))) : null),
+          h('span', {class: 'xp-side'}, side, h('span', {class: 'xp-chev', 'aria-hidden': 'true'})));
+        const item = h('div', {class: 'xp-item xp-' + st + (featured ? ' xp-featured' : ''), 'data-xid': id}, b, det);
+        const setOpen = open => {
+          if (open && !det.firstChild) { try { det.append(...[].concat(cfg.detail ? cfg.detail(x, S.f) : []).filter(Boolean)); } catch (_) {} }
+          det.hidden = !open; b.setAttribute('aria-expanded', String(open)); item.classList.toggle('is-open', open); S.open[id] = open;
+        };
+        b.addEventListener('click', () => { if (cfg.onOpen) { cfg.onOpen(x); return; } setOpen(det.hidden); });
+        if (S.open[id]) setOpen(true);
+        return item;
+      };
+      const paint = () => {
+        const b0 = items.filter(x => passF(x) && passQ(x)), n = {all: b0.length};
+        b0.forEach(x => { const s1 = stOf(x); if (s1 !== 'all') n[s1] = (n[s1] || 0) + 1; });
+        if (S.status !== 'all' && !n[S.status] && !focus && n.all && !S.q.trim() && !Object.values(S.f).some(Boolean)) S.status = statuses.find(k => k !== 'all' && n[k]) || 'all';
+        seg.replaceChildren(...statuses.filter(s1 => s1 === 'all' || n[s1] || S.status === s1).map(s1 => h('button', {type: 'button', class: 'xp-segbtn' + (S.status === s1 ? ' on' : ''), 'aria-pressed': String(S.status === s1),
+          onclick: () => { S.status = s1; S.page = PAGE; paint(); }}, h('span', {}, ST_LABEL[s1]), h('span', {class: 'xp-n'}, String(n[s1] || 0)))));
+        seg.hidden = seg.children.length < 2;
+        const active = filters.filter(g => S.f[g.key] != null && S.f[g.key] !== '');
+        if (ftBtn) { ftBtn.replaceChildren(h('span', {class: 'xp-ftico', 'aria-hidden': 'true'}), h('span', {}, tr('Filter', 'סינון') + (active.length ? ' · ' + active.length : ''))); ftBtn.classList.toggle('on', active.length > 0); }
+        ftPanel.replaceChildren(...filters.map(g => h('div', {class: 'xp-ftgroup'}, h('p', {class: 'xp-ftlabel'}, g.label),
+          h('div', {class: 'xp-chips', role: 'group', 'aria-label': g.label}, ...g.options.map(([v, label]) => h('button', {type: 'button', class: 'plus-chip' + (S.f[g.key] === v ? ' on' : ''), 'aria-pressed': String(S.f[g.key] === v),
+            onclick: () => { S.f[g.key] = S.f[g.key] === v ? '' : v; S.page = PAGE; paint(); }}, label))))),
+          active.length ? btn(tr('Clear the filters', 'לנקות את הסינון'), () => { S.f = {}; S.page = PAGE; paint(); }, 'plus-link xp-clear') : null);
+        pills.replaceChildren(...active.map(g => { const o = g.options.find(o1 => o1[0] === S.f[g.key]); const lb = o ? o[1] : String(S.f[g.key]);
+          return h('button', {type: 'button', class: 'xp-pill', 'aria-label': tr('Remove filter: ', 'להסיר סינון: ') + lb, onclick: () => { S.f[g.key] = ''; S.page = PAGE; paint(); }}, h('span', {}, lb), h('span', {class: 'xp-x', 'aria-hidden': 'true'}, '×')); }));
+        const shown = b0.filter(x => S.status === 'all' || stOf(x) === S.status);
+        count.textContent = shown.length ? tr(shown.length + ' results', shown.length + ' תוצאות') + (cfg.sortNote ? ' · ' + cfg.sortNote : '') : '';
+        const out = [];
+        if (!shown.length) out.push(h('div', {class: 'xp-empty'}, h('p', {}, S.q.trim() ? tr('Nothing found for "' + S.q.trim() + '". Try another word.', 'לא נמצא משהו עבור "' + S.q.trim() + '". אפשר לנסות מילה אחרת.') : (cfg.emptyText || tr('Nothing here with these filters.', 'אין כאן כלום עם הסינון הזה.'))),
+          S.status !== 'all' && n.all ? btn(tr('Look in everything (' + n.all + ')', 'לחפש בהכול (' + n.all + ')'), () => { S.status = 'all'; S.page = PAGE; paint(); }, 'plus-link') : null,
+          active.length ? btn(tr('Clear the filters', 'לנקות את הסינון'), () => { S.f = {}; S.page = PAGE; paint(); }, 'plus-link') : null));
+        const feat = !S.q.trim() && cfg.featured && S.status === 'all' ? shown.filter(x => stOf(x) === 'fit').slice(0, cfg.featured) : [];
+        if (feat.length) out.push(h('h3', {class: 'xp-h'}, cfg.featuredTitle || tr('Best for you', 'הכי מתאים לך')), ...feat.map(x => row(x, true)));
+        const rest = shown.filter(x => feat.indexOf(x) < 0);
+        const fi = focus ? rest.findIndex(x => cfg.id(x) === focus) : -1; if (fi >= S.page) S.page = fi + 1;
+        if (rest.length && feat.length) out.push(h('h3', {class: 'xp-h'}, cfg.restTitle || tr('More', 'עוד')));
+        out.push(...rest.slice(0, S.page).map(x => row(x, false)));
+        list.replaceChildren(...out);
+        const left = rest.length - S.page;
+        more.hidden = left <= 0;
+        if (left > 0) more.textContent = tr('Show ' + Math.min(PAGE, left) + ' more (' + left + ' left)', 'להציג עוד ' + Math.min(PAGE, left) + ' (נשארו ' + left + ')');
+      };
+      more.addEventListener('click', () => { S.page += PAGE; paint(); });
+      let tq = 0; input.addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(() => { S.q = input.value; S.page = PAGE; paint(); }, 140); });
+      if (ftBtn) ftBtn.addEventListener('click', () => { const open = ftPanel.hidden; ftPanel.hidden = !open; ftBtn.setAttribute('aria-expanded', String(open)); });
+      const root = h('div', {class: 'xp'}, cfg.top || null,
+        cfg.noSearch ? (ftBtn ? h('div', {class: 'xp-bar'}, ftBtn) : null) : h('div', {class: 'xp-bar'}, h('div', {class: 'xp-search'}, input), ftBtn),
+        ftPanel, pills, seg, count, list, more, ...(cfg.after || []));
+      paint();
+      root.repaint = paint;
+      return root;
+    }
+    W.MomentumExplorer = explorer;
     const addTask = (title, details) => btn(tr('Add to my tasks', 'להוסיף למשימות שלי'), () => { try { saveAction(title, details); toast(tr('Added to your tasks', 'נוסף למשימות שלך')); } catch (_) {} }, 'plus-link');
     // a value: its label (by key or by the unit text), the number (or range) and the unit, with the date it applies from
     const valuesLine = r => {
@@ -371,37 +476,57 @@
     }
     const relChips = r => { const c = xChips(r.relatedIds, 6); return c ? h('div', {class: 'v6-rel-wrap'}, h('small', {class: 'plus-muted v6-rel-h'}, tr('Related', 'קשור')), c) : null; };
 
-    /* a generic catalog list: fits first, then worth checking, the rest folded at the end */
+    /* a generic catalog list, on the explorer: what fits first (with the reasons), the rest one tap away */
+    const SHORT_NOTE = {serviceType: tr('Your service type', 'סוג השירות שלך'), certificate: tr('Your certificate', 'תעודת השחרור שלך'), groups: tr('A group you marked', 'קבוצה שסימנת'),
+      periphery: tr('Priority area', 'אזור עדיפות'), reservist: tr('Reserves', 'מילואים'), window: tr('In time', 'עוד בזמן'), window_extended: tr('In time', 'עוד בזמן'), living: tr('Your housing', 'המגורים שלך'),
+      region: tr('Your area', 'האזור שלך'), locality: tr('Your town', 'היישוב שלך')};
+    const reasonsOf = (rec, notes) => {
+      const s0 = soft() || {}, t = rec.tags || {}, out = [];
+      arr(notes).forEach(n => { if (SHORT_NOTE[n] && out.indexOf(SHORT_NOTE[n]) < 0) out.push(SHORT_NOTE[n]); });
+      arr(t.fields).filter(f => arr(s0.fields).indexOf(f) >= 0).slice(0, 1).forEach(f => out.push(fieldName(f)));
+      arr(t.audience).filter(a => a !== 'everyone' && arr(s0.audience).indexOf(a) >= 0).slice(0, 1).forEach(a => { if (AUD[a]) out.push(tr(AUD[a][1], AUD[a][0])); });
+      if (overlap(t.goals, s0.goals)) out.push(tr('For your goal', 'למטרה שלך'));
+      return out;
+    };
     function catalogList(records, cfg) {
-      const rated = records.map(r => Object.assign({r}, rate(r))).filter(x => x.st !== 'hidden');
-      const by = (a, b) => (b.score - a.score) || String(L(a.r.title)).localeCompare(String(L(b.r.title)), he() ? 'he' : 'en');
-      const fits = rated.filter(x => x.st === 'fit').sort(by), check = rated.filter(x => x.st === 'check').sort(by);
-      const rest = rated.filter(x => x.st === 'no' || x.st === 'other').sort(by);
+      cfg = cfg || {};
+      const s0 = soft() || {};
+      const spec = rec => { const t = rec.tags || {}; return 3 * overlap(t.fields, s0.fields) + 2 * overlap(arr(t.audience).filter(a => a !== 'everyone'), s0.audience)
+        + (arr(s0.region).length && arr(t.region).length && arr(t.region).indexOf('all') < 0 && overlap(t.region, s0.region) ? 2 : 0) + overlap(t.likes, s0.likes) + overlap(t.workplace, s0.workplace) + overlap(t.schedule, s0.schedule); };
+      const rated = records.map(r => Object.assign({r}, rate(r), {sp: spec(r)})).filter(x => x.st !== 'hidden')
+        .sort((a, b) => (b.sp - a.sp) || (b.score - a.score) || String(L(a.r.title)).localeCompare(String(L(b.r.title)), he() ? 'he' : 'en'));
       const card = x => {
         const r = x.r, extra = cfg.extra ? cfg.extra(r) : null;
-        return h('article', {class: 'plus-card v6-card v6-' + x.st, 'data-xid': r.id},
+        const cond = r.elig && Lh(r.elig.note) ? h('p', {class: 'plus-muted'}, tr('Condition: ', 'תנאי: ') + Lh(r.elig.note)) : null;
+        const moreBits = [cond, checkLine(r), relChips(r), srcLine(r.sources, r.verified), addTask(L(r.title), [L(r.desc), r.url || '', r.phone || ''].filter(Boolean).join('\n'))].filter(Boolean);
+        return h('article', {class: 'plus-card v6-card v6-' + x.st},
           h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, L(r.title)), badge(x.st, r.elig && r.elig.maybe)),
-          cfg.catLabel && cfg.catLabel(r) ? h('p', {class: 'bn-cat'}, cfg.catLabel(r)) : null,
           r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null,
           ...valuesLine(r), extra,
-          r.elig && Lh(r.elig.note) ? h('p', {class: 'plus-muted'}, tr('Condition: ', 'תנאי: ') + Lh(r.elig.note)) : null,
-          checkLine(r), relChips(r), srcLine(r.sources, r.verified),
           h('div', {class: 'plus-row bn-actions'},
             r.phone ? h('a', {class: 'plus-btn primary plus-call', href: telHref(r.phone)}, h('bdi', {dir: 'ltr'}, String(r.phone))) : null,
-            r.url ? ext(tr('Official site', 'לאתר'), r.url) : null,
-            addTask(L(r.title), [L(r.desc), r.url || '', r.phone || ''].filter(Boolean).join('\n'))));
+            r.url ? ext(tr('Official site', 'לאתר'), r.url) : null),
+          moreBits.length ? h('details', {class: 'v6-more', open: true}, h('summary', {}, tr('More details', 'עוד פרטים')), ...moreBits) : null);
       };
-      const out = h('div', {class: 'v6-list-wrap'});
-      // the "fits you / worth checking / everything" filter above the list shows one group at a time (owner, 2 Dec 2026)
-      if (cfg.only === 'fit') { out.append(...fits.map(card)); if (!fits.length) out.append(note(tr('Nothing here fits your details for sure yet — try "Worth checking".', 'עדיין אין כאן משהו שבטוח מתאים לפרטים שלך — אפשר לנסות "כדאי לבדוק".'))); return out; }
-      if (cfg.only === 'check') { out.append(...check.slice(0, cfg.cap || 400).map(card)); if (!check.length) out.append(note(tr('Nothing to check here.', 'אין כאן מה לבדוק.'))); return out; }
-      if (fits.length) out.append(h('h2', {class: 'v6-h'}, tr('Fits you', 'מתאים לך') + ' · ' + fits.length), ...fits.map(card));
-      if (check.length) out.append(h('h2', {class: 'v6-h'}, tr('Worth checking', 'כדאי לבדוק') + ' · ' + check.length), ...check.slice(0, cfg.cap || 400).map(card));
-      if (rest.length) out.append(h('details', {class: 'plus-card bn-nogroup'}, h('summary', {}, tr('Not for you by your details, or in another area', 'לא מתאים לפי הפרטים, או באזור אחר') + ' · ' + rest.length), ...rest.map(card)));
-      if (!records.length) out.append(note(tr('Nothing here yet.', 'אין כאן עדיין כלום.')));
-      return out;
+      const cats = cfg.cats ? Object.keys(cfg.cats).filter(c => records.some(r => r.cat === c)) : [];
+      const clip = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+      if (!records.length) return note(tr('Nothing here yet.', 'אין כאן עדיין כלום.'));
+      return explorer({
+        // open lists (employers, volunteering): anyone may apply, so "worth checking" there means "open to you"; the personal reason decides what fits most
+        items: rated, id: x => x.r.id, title: x => L(x.r.title),
+        status: x => cfg.open ? (x.st === 'no' || x.st === 'other' ? x.st : x.sp > 0 ? 'fit' : 'also') : x.st === 'fit' ? (x.sp > 0 ? 'fit' : 'also') : x.st,
+        meta: x => { const r = x.r, bits = [cfg.catLabel ? cfg.catLabel(r) : (cfg.cats && cfg.cats[r.cat]) || '', r.city && L(r.city) ? L(r.city) : ''].filter(Boolean);
+          return bits.length ? bits.join(' · ') + (r.desc ? ' · ' + clip(L(r.desc), 48) : '') : clip(L(r.desc), 100); },
+        why: x => reasonsOf(x.r, x.notes),
+        hay: x => JSON.stringify([x.r.title, x.r.desc, x.r.city, x.r.activityType, cfg.catLabel ? cfg.catLabel(x.r) : '', cfg.cats ? cfg.cats[x.r.cat] : '']),
+        detail: x => card(x),
+        filters: cats.length > 1 ? [{key: 'cat', label: tr('Type', 'סוג'), options: cats.map(c => [c, cfg.cats[c]]), test: (x, v) => x.r.cat === v}] : [],
+        noSearch: !!cfg.noSearch || rated.length <= 6, placeholder: cfg.placeholder || tr('Search…', 'חיפוש…'),
+        sortNote: tr('best for you first', 'הכי מתאים קודם'), featured: cfg.featured != null ? cfg.featured : (rated.length > 8 ? 3 : 0), pageSize: cfg.pageSize || 10,
+        statusLabels: Object.assign({fit: tr('Best for you', 'הכי מתאים לך'), also: tr('Open to you', 'פתוח בפניך')}, cfg.statusLabels || {})
+      });
     }
-    /* a page: load the file, chips by category, a search, then the list */
+    /* a page: load the file, then the explorer */
     function catalogPage(cfg) {
       const wrap = h('div', {class: 'v6-page'}, cfg.intro ? h('p', {class: 'plus-pill'}, cfg.intro) : null);
       const body = h('div'); wrap.append(body);
@@ -409,31 +534,8 @@
         body.replaceChildren(loading());
         load(cfg.file).then(doc => {
           const recs = cfg.records ? cfg.records(doc) : doc.records;
-          const cats = cfg.cats ? Object.keys(cfg.cats).filter(c => recs.some(r => r.cat === c)) : [];
-          let cat = '', q = '', fitF = null;
-          const search = h('input', {type: 'search', placeholder: tr('Search…', 'חיפוש…'), 'aria-label': tr('Search', 'חיפוש')});
-          const chips = h('div', {class: 'plus-row v6-filter'});
-          const fitRow = h('div', {class: 'plus-row v6-filter v6-fit-filter', role: 'group', 'aria-label': tr('What fits me', 'מה מתאים לי')});
-          const list = h('div');
-          const paint = () => {
-            // fits you · worth checking · everything — "fits you" first when something fits (owner: "show me only what fits")
-            const qq0 = q.trim().toLowerCase();
-            const inCat = recs.filter(r => (!cat || r.cat === cat) && (!qq0 || JSON.stringify([r.title, r.desc, r.city, r.activityType]).toLowerCase().indexOf(qq0) >= 0));
-            const sts = inCat.map(r => rate(r).st).filter(x => x !== 'hidden'), nFit = sts.filter(x => x === 'fit').length, nCheck = sts.filter(x => x === 'check').length;
-            // a link from another database to one record here shows everything, so that record is on screen
-            if (fitF == null) fitF = (W.__xFocus && recs.some(r => r.id === W.__xFocus)) ? 'all' : nFit ? 'fit' : 'all';
-            const fchip = (v, label, n) => h('button', {type: 'button', class: 'plus-chip' + (fitF === v ? ' on' : ''), 'aria-pressed': String(fitF === v), onclick: () => { fitF = v; paint(); }}, label + ' · ' + n);
-            fitRow.replaceChildren(fchip('fit', tr('Fits you', 'מתאים לך'), nFit), fchip('check', tr('Worth checking', 'כדאי לבדוק'), nCheck), fchip('all', tr('Everything', 'הכול'), sts.length));
-            chips.replaceChildren(...(cats.length > 1 ? [''].concat(cats).map(c => h('button', {type: 'button', class: 'plus-chip' + (cat === c ? ' on' : ''), 'aria-pressed': String(cat === c), onclick: () => { cat = c; paint(); }},
-              c ? cfg.cats[c] : tr('All', 'הכול'))) : []));
-            const qq = q.trim().toLowerCase();
-            const shown = recs.filter(r => (!cat || r.cat === cat) && (!qq || JSON.stringify([r.title, r.desc, r.city, r.activityType]).toLowerCase().indexOf(qq) >= 0));
-            list.replaceChildren(catalogList(shown, Object.assign({}, cfg, {only: fitF})));
-          };
-          search.addEventListener('input', () => { q = search.value; paint(); });
-          body.replaceChildren(...(cfg.top ? [cfg.top(doc)] : []), h('div', {class: 'plus-search'}, search), fitRow, chips, list,
+          body.replaceChildren(...(cfg.top ? [cfg.top(doc)] : []), catalogList(recs, cfg),
             doc.summary && doc.summary.missingSources ? note(L(doc.summary.missingSources)) : null);
-          paint();
         }).catch(() => body.replaceChildren(failed(go)));
       };
       go();
@@ -480,19 +582,26 @@
       if (arr(c.schools).length) { const sc = arr(c.schools), me = myPlace(); const near = sc.filter(x => me.name && x.city === me.name);
         add(tr('Schools', 'בתי ספר'), (near.length ? near : sc).slice(0, 4).map(x => x.name + (x.city ? ' (' + x.city + ')' : '')).join(' · ') + (sc.length > 4 && !near.length ? tr(' and ' + (sc.length - 4) + ' more', ' ועוד ' + (sc.length - 4)) : '')); }
       const pre = c.prerequisites || {};
-      add(tr('Entry', 'תנאי קבלה'), [pre.bagrut ? L(pre.bagrut) : '', pre.age ? L(pre.age) : '', pre.english ? L(pre.english) : '', pre.other ? L(pre.other) : ''].filter(Boolean).join(' · '));
+      const BAG = {partial_or_full: tr('Bagrut (partial or full)', 'בגרות חלקית או מלאה'), full: tr('Full bagrut', 'בגרות מלאה'), partial: tr('Partial bagrut', 'בגרות חלקית'), none: tr('No bagrut needed', 'לא צריך בגרות')};
+      const ENG = v => /^(\d)\s*units?$/i.test(String(v)) ? tr('English: ' + String(v).replace(/\D/g, '') + ' units', 'אנגלית: ' + String(v).replace(/\D/g, '') + ' יחידות') : L(v);
+      add(tr('Entry', 'תנאי קבלה'), [pre.bagrut ? (typeof pre.bagrut === 'string' ? BAG[pre.bagrut] || '' : L(pre.bagrut)) : '', pre.age ? L(pre.age) : '', pre.english ? (typeof pre.english === 'string' ? ENG(pre.english) : L(pre.english)) : '', pre.other ? L(pre.other) : ''].filter(Boolean).join(' · '));
       if (c.credential) add(tr('Certificate', 'תעודה'), L(c.credential) || [c.credential.he, c.credential.en].filter(Boolean)[0]);
       if (c.applyWindow && c.applyWindow.daysAfterDischarge) add(tr('Window', 'חלון זכאות'), relText(c.applyWindow.daysAfterDischarge));
       if (c.salaryAfter && c.salaryAfter.min != null) add(tr('Pay in the profession', 'שכר במקצוע'), num(c.salaryAfter.min) + (c.salaryAfter.max != null && c.salaryAfter.max !== c.salaryAfter.min ? '–' + num(c.salaryAfter.max) : '') + ' ₪ ' + tr('(Avodata ' + (c.salaryAfter.year || '') + ', the profession\'s average — not a result of this course)', '(עבודאטה ' + (c.salaryAfter.year || '') + ', ממוצע במקצוע — לא תוצאה של הקורס)'));
       const ST = {open: tr('Registration open', 'ההרשמה פתוחה'), closed: tr('Registration closed (may reopen)', 'ההרשמה נסגרה (ייתכן שתיפתח שוב)'), dates_passed: tr('Listed dates passed', 'המועדים שפורסמו עברו'),
         listed: tr('Listed by the Ministry of Labor', 'מופיע ברשימת משרד העבודה'), info: tr('Information page', 'עמוד מידע'), old: tr('Old page', 'עמוד ישן')};
+      // at a glance: what it costs, how long, and where (the nearest first); everything else one tap away (owner, 3 Dec 2026)
+      const me0 = myPlace(), nearCity = me0.name && where.indexOf(me0.name) >= 0 ? me0.name : '';
+      const glance = [c.free ? tr('Free', 'בחינם') : sp, dur, nearCity ? tr('also in ', 'גם ב') + nearCity : where.slice(0, 2).join(', ')].filter(Boolean).join(' · ');
       return h('article', {class: 'plus-card v6-card v6-course v6-' + r.st, 'data-xid': c.id},
         h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, L(c.title)), badge(r.st)),
         h('p', {class: 'bn-cat'}, [c.status && ST[c.status] ? ST[c.status] : '', c.provider ? L(c.provider) : ''].filter(Boolean).join(' · ')),
-        opts.short ? null : h('details', {class: 'plus-sch-more'}, h('summary', {}, tr('What the course is', 'מה הקורס')), h('p', {}, L(c.desc))),
-        lines.length ? h('dl', {class: 'plus-glossary v6-dl'}, ...lines) : null,
-        c.elig && Lh(c.elig.note) ? h('p', {class: 'plus-muted'}, tr('Who: ', 'למי: ') + Lh(c.elig.note)) : null,
-        srcLine([c.source], c.verified),
+        glance ? h('p', {class: 'v6-glance'}, glance) : null,
+        h('details', {class: 'v6-more', open: opts.flat || undefined}, h('summary', {}, tr('All the details', 'כל הפרטים')),
+          opts.short ? null : h('p', {}, L(c.desc)),
+          lines.length ? h('dl', {class: 'plus-glossary v6-dl'}, ...lines) : null,
+          c.elig && Lh(c.elig.note) ? h('p', {class: 'plus-muted'}, tr('Who: ', 'למי: ') + Lh(c.elig.note)) : null,
+          srcLine([c.source], c.verified)),
         h('div', {class: 'plus-row bn-actions'}, c.source && c.source.url ? ext(tr('Course page', 'לעמוד הקורס'), c.source.url) : null,
           addTask(tr('Check the course: ', 'לבדוק את הקורס: ') + L(c.title), [c.source && c.source.url, c.applyBy ? tr('Apply by ', 'הרשמה עד ') + fmtDate(c.applyBy) : ''].filter(Boolean).join('\n')),
           !opts.inProf && c.professionId ? btn(tr('The profession', 'למקצוע') + (he() ? ' ‹' : ' ›'), () => { profView = profPending = c.professionId; showPage('professions'); }, 'plus-link') : null),
@@ -561,31 +670,29 @@
         Promise.all([load('professions'), load('courses')]).then(([PD, CD]) => {
           const all = PD.professions, courses = CD.courses, s = soft() || {};
           if (profView) { const p = all.find(x => x.id === profView); if (p) { body.replaceChildren(profDetail(p, all, courses, () => { profView = ''; go(); try { window.scrollTo(0, 0); } catch (_) {} })); try { document.getElementById('plusPage').scrollTop = 0; } catch (_) {} return; } }
-          let field = '', q = '';
-          const myFields = arr(s.fields);
-          const search = h('input', {type: 'search', placeholder: tr('Search a profession…', 'חיפוש מקצוע…'), 'aria-label': tr('Search professions', 'חיפוש מקצועות')});
-          const chips = h('div', {class: 'plus-row v6-filter'}), list = h('div');
+          const myFields = arr(s.fields).filter(f => f !== 'unsure');
           const fields = Object.keys(FIELD).filter(f => all.some(p => p.field === f));
-          const paint = () => {
-            chips.replaceChildren(...[''].concat(fields).map(f => h('button', {type: 'button', class: 'plus-chip' + (field === f ? ' on' : ''), 'aria-pressed': String(field === f), onclick: () => { field = f; paint(); }},
-              f ? fieldName(f) + (myFields.indexOf(f) >= 0 ? ' ★' : '') : tr('All', 'הכול'))));
-            const qq = q.trim().toLowerCase();
-            const shown = all.filter(p => (!field || p.field === field) && (!qq || JSON.stringify([p.title, p.desc]).toLowerCase().indexOf(qq) >= 0))
-              .map(p => ({p, sc: profScore(p, s), n: profCourses(p, courses).length})).sort((a, b) => (b.sc - a.sc) || (b.n - a.n) || String(L(a.p.title)).localeCompare(String(L(b.p.title)), he() ? 'he' : 'en'));
-            const row = x => h('button', {type: 'button', class: 'plus-card v6-prof-row' + (x.sc >= 3 ? ' v6-fit' : ''), onclick: () => { profView = x.p.id; go(); try { document.getElementById('plusPage').scrollTop = 0; } catch (_) {} }},
-              h('span', {class: 'v6-prof-name'}, h('b', {}, L(x.p.title)), x.sc >= 3 ? h('span', {class: 'bn-badge bn-badge-fit'}, tr('Fits what you told us', 'מתאים למה שסיפרת')) : null),
-              h('small', {}, [fieldName(x.p.field), payText(x.p.earnings), x.n ? tr(x.n + ' ways in', x.n + ' דרכים להיכנס') : ''].filter(Boolean).join(' · ')));
-            list.replaceChildren(...(shown.length ? shown.map(row) : [note(tr('Nothing found — try another word.', 'לא נמצא — אפשר לנסות מילה אחרת.'))]));
-          };
-          search.addEventListener('input', () => { q = search.value; paint(); });
-          body.replaceChildren(
-            h('p', {class: 'plus-pill'}, myFields.length ? tr('Sorted by what you told us. Tap a profession for pay, what the work is, and the courses that lead there.', 'מסודר לפי מה שסיפרת. נגיעה במקצוע מראה שכר, איך נראית העבודה והקורסים שמובילים אליו.')
-              : tr('Tap a profession for pay, what the work is, and the courses that lead there. The field quiz sorts this list for you.', 'נגיעה במקצוע מראה שכר, איך נראית העבודה והקורסים שמובילים אליו. שאלון התחומים יסדר את הרשימה בשבילך.')),
-            myFields.length ? null : h('div', {class: 'plus-row'}, btn(tr('Which field fits me?', 'איזה תחום מתאים לי?'), () => showPage('fieldquiz'), 'plus-btn')),
-            h('div', {class: 'plus-search'}, search), chips, list,
-            h('div', {class: 'plus-row'}, btn(tr('All courses', 'כל הקורסים'), () => showPage('courses'), 'plus-link'), btn(tr('Degrees', 'תארים'), () => showPage('degrees'), 'plus-link')),
-            note(tr(all.length + ' professions · pay from Avodata (CBS ' + ((PD.summary && PD.summary.year) || 2024) + ') · checked 2 Dec 2026', all.length + ' מקצועות · שכר מעבודאטה (למ"ס ' + ((PD.summary && PD.summary.year) || 2024) + ') · נבדק 2.12.2026')));
-          paint();
+          const items = all.map(p => ({p, sc: profScore(p, s), n: profCourses(p, courses).length}))
+            .sort((a, b) => (b.sc - a.sc) || (b.n - a.n) || String(L(a.p.title)).localeCompare(String(L(b.p.title)), he() ? 'he' : 'en'));
+          const init = {}; if (W.__xField && fields.indexOf(W.__xField) >= 0) { init.field = W.__xField; W.__xField = ''; }
+          body.replaceChildren(explorer({
+            items, id: x => x.p.id, title: x => L(x.p.title),
+            status: x => x.sc >= 3 ? 'fit' : 'all', statuses: ['fit', 'all'], statusLabels: {fit: tr('Best for you', 'הכי מתאימים לך')},
+            meta: x => [fieldName(x.p.field), payText(x.p.earnings), x.n ? tr(x.n + ' ways in', x.n + ' דרכים להיכנס') : ''].filter(Boolean).join(' · '),
+            why: x => { const out = []; if (myFields.indexOf(x.p.field) >= 0) out.push(tr('Your field', 'התחום שלך')); if (overlap(x.p.likes, s.likes)) out.push(tr('What you enjoy', 'מה שכיף לך')); if (overlap(x.p.workplace, s.workplace)) out.push(tr('Where you like to work', 'איפה שנוח לך לעבוד')); return out; },
+            side: () => null,
+            hay: x => JSON.stringify([x.p.title, x.p.desc, fieldName(x.p.field), arr(x.p.tasks)]),
+            onOpen: x => { profView = x.p.id; go(); try { document.getElementById('plusPage').scrollTop = 0; } catch (_) {} },
+            filters: [{key: 'field', label: tr('Field', 'תחום'), options: fields.map(f => [f, fieldName(f) + (myFields.indexOf(f) >= 0 ? ' ★' : '')]), test: (x, v) => x.p.field === v}],
+            initialFilters: init, defaultStatus: init.field ? 'all' : '',
+            placeholder: tr('Search a profession, e.g. electrician, cyber, nurse…', 'חיפוש מקצוע, למשל: חשמלאי, סייבר, אחות…'), searchLabel: tr('Search professions', 'חיפוש מקצועות'),
+            sortNote: tr('best for you first', 'הכי מתאימים קודם'), featured: 3, featuredTitle: tr('Best for you', 'הכי מתאימים לך'), restTitle: tr('More professions', 'עוד מקצועות'), pageSize: 15,
+            top: h('div', {}, h('p', {class: 'plus-pill'}, myFields.length ? tr('Sorted by what you told us. Tap a profession for pay, what the work is, and the courses that lead there.', 'מסודר לפי מה שסיפרת. נגיעה במקצוע מראה שכר, איך נראית העבודה והקורסים שמובילים אליו.')
+                : tr('Tap a profession for pay, what the work is, and the courses that lead there.', 'נגיעה במקצוע מראה שכר, איך נראית העבודה והקורסים שמובילים אליו.')),
+              myFields.length ? null : h('div', {class: 'plus-row'}, btn(tr('Which field fits me?', 'איזה תחום מתאים לי?'), () => showPage('fieldquiz'), 'plus-btn'))),
+            after: [h('div', {class: 'plus-row'}, btn(tr('All courses', 'כל הקורסים'), () => showPage('courses'), 'plus-link'), btn(tr('Degrees', 'תארים'), () => showPage('degrees'), 'plus-link')),
+              note(tr(all.length + ' professions · pay from Avodata (CBS ' + ((PD.summary && PD.summary.year) || 2024) + ') · checked 2 Dec 2026', all.length + ' מקצועות · שכר מעבודאטה (למ"ס ' + ((PD.summary && PD.summary.year) || 2024) + ') · נבדק 2.12.2026'))]
+          }));
         }).catch(() => body.replaceChildren(failed(go)));
       };
       go();
@@ -599,35 +706,47 @@
       const go = () => {
         body.replaceChildren(loading());
         load('courses').then(CD => {
-          const all = CD.courses.map(c => Object.assign({c}, rate(c)));
-          let st = 'fit', kind = '', field = '', freeOnly = false, openOnly = false, q = '';
-          // opened from another database: a course to show, or a field to filter by
-          const fx = W.__xFocus && all.find(x => x.c.id === W.__xFocus) ? W.__xFocus : ''; if (fx) st = 'all';
-          if (W.__xField) { field = W.__xField; st = 'all'; W.__xField = ''; }
+          const rg = myPlace().region, town = myPlace().name, sf = arr((soft() || {}).fields).filter(f => f !== 'unsure');
+          const cities = c => arr(c.locations).map(l => l.city).filter(Boolean);
+          const inField = c => arr(c.tags && c.tags.fields).some(f => sf.indexOf(f) >= 0);
+          const near = c => c.schedule === 'online' ? 2 : (town && cities(c).indexOf(town) >= 0) ? 3 : (rg && arr(c.region).indexOf(rg) >= 0) ? 2 : 0;
+          // the personal order: your field first, then your town / area, then open, free, and the general relevance
+          const ps = x => (inField(x.c) ? 6 : 0) + near(x.c) + (x.c.status === 'open' ? 1 : 0) + (x.c.free ? 1 : 0) + Math.min(x.score || 0, 6) * 0.3;
+          const all = CD.courses.map(c => Object.assign({c}, rate(c))).map(x => Object.assign(x, {ps: ps(x)})).sort((a, b) => b.ps - a.ps);
+          const personal = x => x.st === 'fit' && (sf.length ? inField(x.c) : near(x.c) > 0);
           const KIND = {mod_course: tr('Division (MOD) courses', 'קורסים של האגף'), labor_ministry: tr('Ministry of Labor tracks', 'מגמות משרד העבודה'), college: tr('Colleges', 'מכללות'), private: tr('Other', 'אחר')};
-          const search = h('input', {type: 'search', placeholder: tr('Search a course or a city…', 'חיפוש קורס או עיר…'), 'aria-label': tr('Search courses', 'חיפוש קורסים')});
-          const chips = h('div', {class: 'plus-row v6-filter'}), chips2 = h('div', {class: 'plus-row v6-filter'}), list = h('div');
-          const count = k => all.filter(x => k === 'all' || x.st === k || (k === 'no' && x.st === 'other')).length;
-          const paint = () => {
-            chips.replaceChildren(...[['fit', tr('Fits you', 'מתאים לך')], ['check', tr('Worth checking', 'כדאי לבדוק')], ['no', tr('Not eligible', 'לא זכאי')], ['all', tr('All', 'הכול')]]
-              .map(([k, lb]) => h('button', {type: 'button', class: 'plus-chip' + (st === k ? ' on' : ''), 'aria-pressed': String(st === k), onclick: () => { st = k; paint(); }}, lb + ' · ' + count(k))));
-            chips2.replaceChildren(...Object.keys(KIND).filter(k => all.some(x => x.c.kind === k)).map(k => h('button', {type: 'button', class: 'plus-chip' + (kind === k ? ' on' : ''), 'aria-pressed': String(kind === k), onclick: () => { kind = kind === k ? '' : k; paint(); }}, KIND[k])),
-              h('button', {type: 'button', class: 'plus-chip' + (freeOnly ? ' on' : ''), 'aria-pressed': String(freeOnly), onclick: () => { freeOnly = !freeOnly; paint(); }}, tr('Free', 'בחינם')),
-              h('button', {type: 'button', class: 'plus-chip' + (openOnly ? ' on' : ''), 'aria-pressed': String(openOnly), onclick: () => { openOnly = !openOnly; paint(); }}, tr('Open now', 'פתוח עכשיו')),
-              ...Object.keys(FIELD).filter(f => all.some(x => arr(x.c.tags && x.c.tags.fields).indexOf(f) >= 0)).map(f => h('button', {type: 'button', class: 'plus-chip' + (field === f ? ' on' : ''), 'aria-pressed': String(field === f), onclick: () => { field = field === f ? '' : f; paint(); }}, fieldName(f))));
-            const qq = q.trim().toLowerCase(), rg = myPlace().region;
-            const shown = all.filter(x => (st === 'all' || x.st === st || (st === 'no' && x.st === 'other')) && (!kind || x.c.kind === kind) && (!freeOnly || x.c.free) && (!openOnly || x.c.status === 'open')
-              && (!field || arr(x.c.tags && x.c.tags.fields).indexOf(field) >= 0)
-              && (!qq || JSON.stringify([x.c.title, x.c.desc, x.c.locations]).toLowerCase().indexOf(qq) >= 0))
-              .sort((a, b) => ((b.c.id === fx) - (a.c.id === fx)) || ((b.c.status === 'open') - (a.c.status === 'open')) || ((arr(b.c.region).indexOf(rg) >= 0) - (arr(a.c.region).indexOf(rg) >= 0)) || (b.score - a.score));
-            list.replaceChildren(...(shown.length ? shown.slice(0, 60).map(x => courseCard(x.c, {toProf: true})) : [note(tr('No course matches these filters.', 'אין קורס שמתאים לסינון הזה.'))]),
-              shown.length > 60 ? note(tr('Showing 60 of ' + shown.length + ' — narrow with the filters or the search.', 'מוצגים 60 מתוך ' + shown.length + ' — אפשר לצמצם בסינון או בחיפוש.')) : null);
-          };
-          search.addEventListener('input', () => { q = search.value; paint(); });
-          body.replaceChildren(h('p', {class: 'plus-pill'}, tr('Courses that fit your details first. Prices of Ministry of Labor tracks are not published — ask the school.', 'קודם הקורסים שמתאימים לפרטים שלך. מחירי מגמות משרד העבודה לא מפורסמים — כדאי לשאול את בית הספר.')),
-            h('div', {class: 'plus-search'}, search), chips, chips2, list,
-            note(tr(CD.courses.length + ' courses · checked 2 Dec 2026 · registration status as stated on each page that day', CD.courses.length + ' קורסים · נבדק 2.12.2026 · מצב ההרשמה כפי שהופיע בעמוד של כל קורס באותו יום')));
-          paint();
+          const SCHED = {day: tr('daytime', 'בוקר'), evening: tr('evenings', 'ערב'), online: tr('online', 'אונליין'), mixed: tr('mixed hours', 'משולב')};
+          const cost = c => { const k = c.cost || {}; return c.free ? tr('Free', 'בחינם') : k.selfPay != null ? num(k.selfPay) + ' ₪' : ''; };
+          const meta = x => { const c = x.c, where = arr(c.locations).map(l => isHe() ? l.city : (l.cityEn || l.city)).filter(Boolean), me = myPlace().name;
+            return [cost(c), c.durationMonths ? tr(c.durationMonths + ' months', c.durationMonths + ' חודשים') : c.durationHours ? tr(c.durationHours + ' hours', c.durationHours + ' שעות') : '',
+              c.schedule ? SCHED[c.schedule] || '' : '', me && where.indexOf(me) >= 0 ? me : where.slice(0, 2).join(', ')].filter(Boolean).join(' · '); };
+          // why it is high on the list for this person, in a few words
+          const why = x => { const c = x.c, t = c.tags || {}, out = [];
+            arr(t.fields).filter(f => sf.indexOf(f) >= 0).slice(0, 1).forEach(f => out.push(fieldName(f)));
+            if (town && cities(c).indexOf(town) >= 0) out.push(tr('In ' + town, 'ב' + town)); else if (c.schedule === 'online') out.push(tr('Online', 'אונליין')); else if (rg && arr(c.region).indexOf(rg) >= 0) out.push(tr('In your area', 'באזור שלך'));
+            if (c.status === 'open') out.push(tr('Registration open', 'ההרשמה פתוחה'));
+            if (c.free) out.push(tr('Free', 'בחינם'));
+            return out; };
+          const fieldsHere = Object.keys(FIELD).filter(f => all.some(x => arr(x.c.tags && x.c.tags.fields).indexOf(f) >= 0));
+          const init = {}; if (W.__xField) { init.field = W.__xField; W.__xField = ''; }
+          const how = sf.length || myPlace().name ? tr('Sorted for you: ' + [sf.length ? sf.map(fieldName).join(', ') : '', myPlace().name ? 'your area' : ''].filter(Boolean).join(' and ') + ' first.', 'מסודר בשבילך: קודם ' + [sf.length ? sf.map(fieldName).join(', ') : '', myPlace().name ? 'האזור שלך' : ''].filter(Boolean).join(' ו') + '.') : '';
+          body.replaceChildren(explorer({
+            items: all, id: x => x.c.id, title: x => L(x.c.title), status: x => personal(x) ? 'fit' : x.st === 'fit' ? 'also' : x.st, meta, why,
+            statusLabels: {fit: tr('Best for you', 'הכי מתאימים לך'), also: tr('Also open to you', 'עוד שפתוחים בפניך')},
+            hay: x => JSON.stringify([x.c.title, x.c.desc, x.c.locations, x.c.provider, arr(x.c.tags && x.c.tags.fields).map(fieldName)]),
+            detail: x => courseCard(x.c, {toProf: true, flat: true}),
+            placeholder: tr('Search a course, field or city…', 'חיפוש קורס, תחום או עיר…'), searchLabel: tr('Search courses', 'חיפוש קורסים'),
+            sortNote: tr('best for you first', 'הכי מתאימים קודם'), featured: 3, featuredTitle: tr('Best for you', 'הכי מתאימים לך'), restTitle: tr('More courses', 'עוד קורסים'),
+            initialFilters: init, defaultStatus: init.field ? 'all' : '',
+            filters: [
+              {key: 'field', label: tr('Field', 'תחום'), options: fieldsHere.map(f => [f, fieldName(f) + (sf.indexOf(f) >= 0 ? ' ★' : '')]), test: (x, v) => arr(x.c.tags && x.c.tags.fields).indexOf(v) >= 0},
+              {key: 'kind', label: tr('Who runs it', 'מי מפעיל'), options: Object.keys(KIND).filter(k => all.some(x => x.c.kind === k)).map(k => [k, KIND[k]]), test: (x, v) => x.c.kind === v},
+              {key: 'price', label: tr('Price', 'מחיר'), options: [['free', tr('Free only', 'רק בחינם')]], test: x => !!x.c.free},
+              {key: 'open', label: tr('Registration', 'הרשמה'), options: [['open', tr('Open now', 'פתוחה עכשיו')]], test: x => x.c.status === 'open'}
+            ],
+            top: h('p', {class: 'plus-pill'}, (how ? how + ' ' : '') + tr('Prices of Ministry of Labor tracks are not published — ask the school.', 'מחירי מגמות משרד העבודה לא מפורסמים, כדאי לשאול את בית הספר.')),
+            after: [note(tr(CD.courses.length + ' courses · checked 2 Dec 2026 · registration status as stated on each page that day', CD.courses.length + ' קורסים · נבדק 2.12.2026 · מצב ההרשמה כפי שהופיע בעמוד של כל קורס באותו יום'))]
+          }));
         }).catch(() => body.replaceChildren(failed(go)));
       };
       go();
@@ -641,49 +760,49 @@
       const go = () => {
         body.replaceChildren(loading());
         Promise.all([load('institutions'), load('programs')]).then(([ID, PRD]) => {
-          const insts = ID.records, progs = PRD.programs, s = soft() || {};
+          const insts = ID.records, progs = PRD.programs, s0 = soft() || {}, myF = arr(s0.fields).filter(f => f !== 'unsure');
           const instById = Object.fromEntries(insts.map(i => [i.id, i]));
-          let level = 'ba', inst = '', q = '';
-          let field = (W.__xField && progs.some(p => arr(p.f).indexOf(W.__xField) >= 0) ? W.__xField : '') || arr(s.fields).find(f => progs.some(p => p.l === 'ba' && arr(p.f).indexOf(f) >= 0)) || ''; W.__xField = '';
           const LEVEL = {ba: tr('Bachelor', 'תואר ראשון'), ma: tr('Master', 'תואר שני'), phd: tr('Doctorate', 'דוקטורט'), cert: tr('Certificate', 'תעודה')};
-          const search = h('input', {type: 'search', placeholder: tr('Search a subject or an institution…', 'חיפוש מקצוע לימוד או מוסד…'), 'aria-label': tr('Search programs', 'חיפוש תוכניות')});
-          const chips = h('div', {class: 'plus-row v6-filter'}), chips2 = h('div', {class: 'plus-row v6-filter'}), list = h('div');
-          const instName = id => instById[id] ? L(instById[id].title) : '';
-          const paint = () => {
-            chips.replaceChildren(...Object.keys(LEVEL).filter(k => progs.some(p => p.l === k)).map(k => h('button', {type: 'button', class: 'plus-chip' + (level === k ? ' on' : ''), 'aria-pressed': String(level === k), onclick: () => { level = k; paint(); }}, LEVEL[k])));
-            chips2.replaceChildren(...[''].concat(Object.keys(FIELD)).map(f => h('button', {type: 'button', class: 'plus-chip' + (field === f ? ' on' : ''), 'aria-pressed': String(field === f), onclick: () => { field = f; paint(); }}, f ? fieldName(f) + (arr(s.fields).indexOf(f) >= 0 ? ' ★' : '') : tr('All fields', 'כל התחומים'))));
-            const qq = q.trim().toLowerCase(), rg = myPlace().region;
-            const shown = progs.filter(p => (!level || p.l === level) && (!field || arr(p.f).indexOf(field) >= 0) && (!inst || p.i === inst)
-              && (!qq || (JSON.stringify(p.t) + ' ' + instName(p.i)).toLowerCase().indexOf(qq) >= 0));
-            const byInst = {};
-            shown.forEach(p => { (byInst[p.i] = byInst[p.i] || []).push(p); });
-            const instIds = Object.keys(byInst).sort((a, b) => byInst[b].length - byInst[a].length);
-            list.replaceChildren(...instIds.slice(0, 40).map(id => {
-              const I = instById[id] || {}, ps = byInst[id];
-              return h('details', {class: 'plus-card v6-inst', 'data-xid': id}, h('summary', {}, h('b', {}, L(I.title) || id), h('small', {}, ' · ' + [I.city ? L(I.city) : '', tr(ps.length + ' programs', ps.length + ' תוכניות')].filter(Boolean).join(' · '))),
-                I.desc ? h('p', {class: 'plus-muted'}, L(I.desc)) : null,
+          const byInst = {}; progs.forEach(p => { if (instById[p.i]) (byInst[p.i] = byInst[p.i] || []).push(p); });
+          const fieldsHere = Object.keys(FIELD).filter(f => progs.some(p => arr(p.f).indexOf(f) >= 0));
+          const match = (p, f) => (!f.level || p.l === f.level) && (!f.field || arr(p.f).indexOf(f.field) >= 0);
+          const items = Object.keys(byInst).map(id => { const ps = byInst[id]; return {id, i: instById[id], ps, fit: myF.length > 0 && ps.some(p => p.l === 'ba' && myF.some(f => arr(p.f).indexOf(f) >= 0))}; })
+            .sort((a, b) => (b.fit - a.fit) || (b.ps.length - a.ps.length));
+          let field0 = (W.__xField && fieldsHere.indexOf(W.__xField) >= 0 ? W.__xField : '') || myF.find(f => fieldsHere.indexOf(f) >= 0) || ''; W.__xField = '';
+          body.replaceChildren(explorer({
+            items, id: x => x.id, title: x => L(x.i.title) || x.id,
+            status: x => x.fit ? 'fit' : 'all', statuses: ['fit', 'all'], statusLabels: {fit: tr('Has your field', 'יש בו את התחום שלך')},
+            meta: (x, f) => { const n = x.ps.filter(p => match(p, f)).length; return [x.i.city ? L(x.i.city) : '', x.i.instTypeName ? L(x.i.instTypeName) : '', tr(n + ' programs', n + ' תוכניות')].filter(Boolean).join(' · '); },
+            why: x => [x.i.dischargedAdmission ? tr('Route for discharged soldiers', 'מסלול למשוחררים') : '', x.i.dorms ? tr('Dorms', 'מעונות') : ''],
+            side: () => null,
+            hay: x => JSON.stringify([x.i.title, x.i.city, x.ps.map(p => p.t)]),
+            detail: (x, f) => { const I = x.i, ps = x.ps.filter(p => match(p, f));
+              return [I.desc ? h('p', {class: 'plus-muted'}, L(I.desc)) : null,
                 h('dl', {class: 'plus-glossary v6-dl'},
                   I.instTypeName ? [h('dt', {}, tr('Type', 'סוג')), h('dd', {}, L(I.instTypeName))] : null,
                   I.address ? [h('dt', {}, tr('Address', 'כתובת')), h('dd', {}, I.address)] : null,
                   I.phone ? [h('dt', {}, tr('Phone', 'טלפון')), h('dd', {}, h('a', {class: 'v6-tel', href: telHref(I.phone)}, h('bdi', {dir: 'ltr'}, I.phone)))] : null,
                   I.dischargedAdmission ? [h('dt', {}, tr('For discharged soldiers', 'למשוחררים')), h('dd', {}, L(I.dischargedAdmission))] : null,
                   I.dorms ? [h('dt', {}, tr('Dorms', 'מעונות')), h('dd', {}, L(I.dorms))] : null,
-                  I.tuitionReference && I.tuitionReference.value != null ? [h('dt', {}, tr('Tuition (reference)', 'שכר לימוד (ייחוס)')), h('dd', {}, num(I.tuitionReference.value) + ' ₪ ' + tr('a year', 'לשנה') + (I.tuitionReference.year ? ' · ' + I.tuitionReference.year : ''), I.tuitionReference.note ? h('small', {class: 'plus-muted'}, ' · ' + L(I.tuitionReference.note)) : null)] : null,
+                  I.tuitionReference && I.tuitionReference.value != null ? [h('dt', {}, tr('Tuition (reference)', 'שכר לימוד (ייחוס)')), h('dd', {}, num(I.tuitionReference.value) + ' ₪ ' + tr('a year', 'לשנה') + (I.tuitionReference.year ? ' · ' + I.tuitionReference.year : ''))] : null,
                   I.recognizedSince ? [h('dt', {}, tr('Recognised since', 'מוכר מאז')), h('dd', {}, fmtDate(I.recognizedSince))] : null),
                 relChips(I),
+                h('p', {class: 'xp-sub'}, (f.level ? LEVEL[f.level] : tr('Programs', 'תוכניות')) + (f.field ? ' · ' + fieldName(f.field) : '') + ' · ' + ps.length),
                 h('ul', {class: 'v6-list'}, ps.slice(0, 80).map(p => h('li', {}, L(p.t), p.dt ? h('small', {class: 'plus-muted'}, ' · ' + p.dt) : null, p.cs && p.cs.he && !/הסמכה|Accredited/.test(L(p.cs)) ? h('small', {class: 'v6-check'}, ' · ' + L(p.cs)) : null))),
+                ps.length > 80 ? note(tr('And ' + (ps.length - 80) + ' more — search for a subject.', 'ועוד ' + (ps.length - 80) + ' — אפשר לחפש מקצוע.')) : null,
                 checkLine(I),
-                h('div', {class: 'plus-row'}, I.website ? ext(tr('Institution site', 'לאתר המוסד'), I.website) : null, addTask(tr('Check studies at ', 'לבדוק לימודים ב') + L(I.title), [I.website, I.phone].filter(Boolean).join('\n'))));
-            }), instIds.length ? null : note(tr('No program matches.', 'אין תוכנית שמתאימה.')),
-              instIds.length > 40 ? note(tr('Showing 40 institutions — narrow with the search.', 'מוצגים 40 מוסדות — אפשר לצמצם בחיפוש.')) : null);
-            if (rg) {} // institutions carry an area name, not a region code; the search covers cities
-          };
-          search.addEventListener('input', () => { q = search.value; paint(); });
-          body.replaceChildren(h('p', {class: 'plus-pill'}, tr('Every recognised program from the Council for Higher Education list. Tuition, admission and dates are not in the data yet — check with the institution.', 'כל התוכניות המוכרות מרשימת המועצה להשכלה גבוהה. שכר לימוד, תנאי קבלה ומועדים עוד לא במאגר — כדאי לבדוק מול המוסד.')),
-            h('div', {class: 'plus-search'}, search), chips, chips2, list,
-            h('div', {class: 'plus-row'}, btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-link'), btn(tr('Compare study paths', 'השוואת מסלולים'), () => showPage('studypaths'), 'plus-link')),
-            note(tr(insts.length + ' institutions · ' + progs.length + ' programs · CHE, checked 2 Dec 2026', insts.length + ' מוסדות · ' + progs.length + ' תוכניות · מל"ג, נבדק 2.12.2026')));
-          paint();
+                h('div', {class: 'plus-row'}, I.website ? ext(tr('Institution site', 'לאתר המוסד'), I.website) : null, addTask(tr('Check studies at ', 'לבדוק לימודים ב') + L(I.title), [I.website, I.phone].filter(Boolean).join('\n')))]; },
+            filters: [
+              {key: 'level', label: tr('Level', 'רמת לימודים'), options: Object.keys(LEVEL).filter(k => progs.some(p => p.l === k)).map(k => [k, LEVEL[k]]), test: (x, v, f) => x.ps.some(p => match(p, Object.assign({}, f, {level: v})))},
+              {key: 'field', label: tr('Field', 'תחום'), options: fieldsHere.map(f => [f, fieldName(f) + (myF.indexOf(f) >= 0 ? ' ★' : '')]), test: (x, v, f) => x.ps.some(p => match(p, Object.assign({}, f, {field: v})))}
+            ],
+            initialFilters: {level: 'ba', field: field0},
+            placeholder: tr('Search a subject or an institution…', 'חיפוש מקצוע לימוד או מוסד…'), searchLabel: tr('Search programs', 'חיפוש תוכניות'),
+            sortNote: tr('your field first', 'קודם מה שמתאים לתחום שלך'), pageSize: 12,
+            top: h('p', {class: 'plus-pill'}, tr('Every recognised program from the Council for Higher Education list. Tuition, admission and dates are not in the data yet — check with the institution.', 'כל התוכניות המוכרות מרשימת המועצה להשכלה גבוהה. שכר לימוד, תנאי קבלה ומועדים עוד לא נמצאים בנתונים, כדאי לבדוק מול המוסד.')),
+            after: [h('div', {class: 'plus-row'}, btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-link'), btn(tr('Compare study paths', 'השוואת מסלולים'), () => showPage('studypaths'), 'plus-link')),
+              note(tr(insts.length + ' institutions · ' + progs.length + ' programs · CHE, checked 2 Dec 2026', insts.length + ' מוסדות · ' + progs.length + ' תוכניות · מל"ג, נבדק 2.12.2026'))]
+          }));
         }).catch(() => body.replaceChildren(failed(go)));
       };
       go();
@@ -699,38 +818,29 @@
         load('prefwork').then(D => {
           const rules = D.records.filter(r => r.cat === 'preferred_work_rules'), sectors = D.records.filter(r => r.cat === 'preferred_work_sector');
           const me = myPlace();
-          let q = '', sector = '';
-          const search = h('input', {type: 'search', placeholder: tr('City or place name…', 'עיר או שם המקום…'), 'aria-label': tr('Search places', 'חיפוש מקומות')});
-          const chips = h('div', {class: 'plus-row v6-filter'}), list = h('div');
-          const secName = id => { const s = sectors.find(x => x.id === id); return s ? L(s.title) : ''; };
-          const paint = () => {
-            chips.replaceChildren(...[''].concat(sectors.map(s => s.id)).filter(id => !id || D.places.some(p => p.sr === id)).map(id => h('button', {type: 'button', class: 'plus-chip' + (sector === id ? ' on' : ''), 'aria-pressed': String(sector === id), onclick: () => { sector = id; paint(); }}, id ? secName(id) : tr('All', 'הכול'))));
-            const qq = q.trim();
-            const mine = p => me.name && p.c && p.c.replace(/[-־]/g, ' ') === me.name.replace(/[-־]/g, ' ');
-            const shown = D.places.filter(p => (!sector || p.sr === sector) && (!qq || (p.t + ' ' + p.c + ' ' + (p.ce || '')).toLowerCase().indexOf(qq.toLowerCase()) >= 0))
-              .sort((a, b) => (mine(b) - mine(a)) || String(a.c).localeCompare(String(b.c), 'he'));
-            const near = shown.filter(mine);
-            list.replaceChildren(
-              near.length ? h('h2', {class: 'v6-h'}, tr('In ' + (W.TC_LOCALITY_EN ? W.TC_LOCALITY_EN(me.name) : me.name), 'ב' + me.name) + ' · ' + near.length) : null,
-              ...shown.slice(0, 50).map(p => h('div', {class: 'plus-card v6-card v6-place'},
-                h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, p.t), h('span', {class: 'bn-badge bn-badge-check'}, tr('Confirm with National Insurance', 'לאשר מול ביטוח לאומי'))),
-                h('p', {class: 'bn-cat'}, [isHe() ? p.c : (p.ce || p.c), secName(p.sr)].filter(Boolean).join(' · ')),
-                p.f ? h('p', {class: 'plus-muted'}, tr('Form: ', 'טופס: ') + p.f) : null,
-                p.sr && !sector ? xChips([p.sr], 1) : null, // the sector this place counts under
-                h('div', {class: 'plus-row bn-actions'}, p.ph ? h('a', {class: 'plus-btn primary plus-call', href: telHref(p.ph)}, h('bdi', {dir: 'ltr'}, p.ph)) : null,
-                  addTask(tr('Preferred work: check ', 'עבודה מועדפת: לבדוק את ') + p.t, [p.c, p.ph || ''].filter(Boolean).join('\n'))))),
-              shown.length > 50 ? note(tr('Showing 50 of ' + shown.length + ' — search a city or a name.', 'מוצגים 50 מתוך ' + shown.length + ' — אפשר לחפש עיר או שם.')) : null,
-              shown.length ? null : note(tr('No place matches.', 'אין מקום שמתאים.')));
-          };
-          search.addEventListener('input', () => { q = search.value; paint(); });
+          const secName = id => { const x = sectors.find(y => y.id === id); return x ? L(x.title) : ''; };
+          const mine = p => !!(me.name && p.c && p.c.replace(/[-־]/g, ' ') === me.name.replace(/[-־]/g, ' '));
+          const places = D.places.slice().sort((a, b) => (mine(b) - mine(a)) || String(a.c).localeCompare(String(b.c), 'he'));
+          // approved places on the explorer: your town first, a sector filter, and the details (form, phone) in place
+          const placesX = explorer({
+            items: places, id: p => 'pl-' + p.t + '-' + p.c, title: p => p.t,
+            status: p => mine(p) ? 'fit' : 'all', statuses: ['fit', 'all'], statusLabels: {fit: me.name ? tr('In ' + me.name, 'ב' + me.name) : tr('Near you', 'קרוב למקום המגורים')},
+            meta: p => [isHe() ? p.c : (p.ce || p.c), secName(p.sr)].filter(Boolean).join(' · '),
+            side: () => h('span', {class: 'xp-st xp-st-check'}, tr('Confirm with NI', 'לאשר מול ביטוח לאומי')),
+            hay: p => p.t + ' ' + p.c + ' ' + (p.ce || '') + ' ' + secName(p.sr),
+            detail: p => [p.f ? h('p', {class: 'plus-muted'}, tr('Form: ', 'טופס: ') + p.f) : null, p.sr ? xChips([p.sr], 1) : null,
+              h('div', {class: 'plus-row bn-actions'}, p.ph ? h('a', {class: 'plus-btn primary plus-call', href: telHref(p.ph)}, h('bdi', {dir: 'ltr'}, p.ph)) : null,
+                addTask(tr('Preferred work: check ', 'עבודה מועדפת: לבדוק את ') + p.t, [p.c, p.ph || ''].filter(Boolean).join('\n')))],
+            filters: [{key: 'sector', label: tr('Sector', 'ענף'), options: sectors.map(x => x.id).filter(id => D.places.some(p => p.sr === id)).map(id => [id, secName(id)]), test: (p, v) => p.sr === v}],
+            placeholder: tr('City or place name…', 'עיר או שם המקום…'), searchLabel: tr('Search places', 'חיפוש מקומות'), pageSize: 12, fitCap: 0
+          });
           body.replaceChildren(
-            h('p', {class: 'plus-pill'}, tr('Places from the National Insurance lookup. Approval is per place and job — always confirm with National Insurance before you start.', 'מקומות מאתר החיפוש של ביטוח לאומי. האישור הוא לפי מקום ותפקיד — תמיד לאשר מול ביטוח לאומי לפני שמתחילים.')),
-            rules.length ? catalogList(rules, {}) : null,
-            section(tr('Sectors that count', 'ענפים שנחשבים'), catalogList(sectors, {cap: 30})),
-            h('h2', {class: 'v6-h'}, tr('Approved places', 'מקומות מאושרים') + ' · ' + D.places.length), h('div', {class: 'plus-search'}, search), chips, list,
+            h('p', {class: 'plus-pill'}, tr('Places from the National Insurance lookup. Approval is per place and job — always confirm with National Insurance before you start.', 'מקומות מאתר החיפוש של ביטוח לאומי. האישור הוא לכל מקום ותפקיד, ותמיד כדאי לאשר מול ביטוח לאומי לפני שמתחילים.')),
+            rules.length ? catalogList(rules, {noSearch: true, featured: 0}) : null,
+            h('details', {class: 'plus-card v6-sectors'}, h('summary', {}, tr('Sectors that count', 'ענפים שנחשבים') + ' · ' + sectors.length), catalogList(sectors, {featured: 0})),
+            h('h2', {class: 'v6-h'}, tr('Approved places', 'מקומות מאושרים') + ' · ' + D.places.length), placesX,
             h('div', {class: 'plus-row'}, btn(tr('Employers', 'מעסיקים'), () => showPage('employers'), 'plus-link'), btn(tr('What fits me', 'מה מתאים לי'), () => showPage('matches'), 'plus-link')),
             srcLine(D.placeSources));
-          paint();
         }).catch(() => body.replaceChildren(failed(go)));
       };
       go();
@@ -752,7 +862,8 @@
           const named = D.records;
           const CAT = {};
           named.forEach(r => { CAT[r.cat] = CAT[r.cat] || 0; CAT[r.cat]++; });
-          const CATL = {employer_defense: tr('Defense employers (via the Division)', 'מעסיקי ביטחון (דרך האגף)'), career_track: tr('Career tracks', 'מסלולי קריירה'), gov_company: tr('Government companies', 'חברות ממשלתיות')};
+          const CATL = {employer_division: tr('Defense employers (via the Division)', 'מעסיקי ביטחון (דרך האגף)'), employer_program: tr('Job programs', 'תוכניות תעסוקה'), employer_public: tr('Government and public companies', 'חברות ממשלתיות וציבוריות'),
+            employer_defense: tr('Defense employers (via the Division)', 'מעסיקי ביטחון (דרך האגף)'), career_track: tr('Career tracks', 'מסלולי קריירה'), gov_company: tr('Government companies', 'חברות ממשלתיות')};
           const sitesBox = h('div');
           const paintSites = () => {
             const dChips = h('div', {class: 'plus-row v6-filter'}, ...Object.keys(DIST).filter(k => D.siteDistricts[k]).map(k => h('button', {type: 'button', class: 'plus-chip' + (dist === k ? ' on' : ''), 'aria-pressed': String(dist === k), onclick: () => { dist = k; paintSites(); }}, DIST[k] + ' · ' + D.siteDistricts[k])));
@@ -766,13 +877,13 @@
               const mine = x => me.name && x.c && x.c.replace(/[-־]/g, ' ') === me.name.replace(/[-־]/g, ' ');
               const paint = () => {
                 const qq = q.trim().toLowerCase();
-                const shown = S.sites.filter(x => !qq || (x.t + ' ' + x.c + ' ' + (x.ce || '') + ' ' + (x.a || '') + ' ' + (x.ae || '')).toLowerCase().indexOf(qq) >= 0).sort((a, b) => mine(b) - mine(a));
-                list.replaceChildren(...shown.slice(0, 40).map(x => h('div', {class: 'plus-card v6-card v6-place'},
+                const shown = S.sites.filter(x => !qq || FIND(x.t + ' ' + x.c + ' ' + (x.ce || '') + ' ' + (x.a || '') + ' ' + (x.ae || ''), qq)).sort((a, b) => mine(b) - mine(a));
+                list.replaceChildren(pager(shown.slice(0, 200), x => h('div', {class: 'plus-card v6-card v6-place'},
                   h('div', {class: 'bn-top'}, h('strong', {class: 'bn-title'}, isHe() ? x.t : (x.te || x.t)), SECT[x.s] ? h('span', {class: 'sch-kind-tag'}, SECT[x.s]) : null),
                   h('p', {class: 'bn-cat'}, [isHe() ? x.c : (x.ce || x.c), isHe() ? x.a : (x.ae || x.a)].filter(Boolean).join(' · ')),
                   x.pw ? xChips([x.pw], 1) : null, // the preferred-work sector this plant belongs to
-                  addTask(tr('Employer to check: ', 'מעסיק לבדוק: ') + x.t, [x.c, x.a].filter(Boolean).join(' · ')))),
-                  shown.length > 40 ? note(tr('Showing 40 of ' + shown.length + ' — search a city or a name.', 'מוצגים 40 מתוך ' + shown.length + ' — אפשר לחפש עיר או שם.')) : null);
+                  addTask(tr('Employer to check: ', 'מעסיק לבדוק: ') + x.t, [x.c, x.a].filter(Boolean).join(' · '))), null, 8),
+                  shown.length > 200 ? note(tr('Showing 200 of ' + shown.length + ' — search a city or a name.', 'מוצגים 200 מתוך ' + shown.length + ' — אפשר לחפש עיר או שם.')) : null);
               };
               search.addEventListener('input', () => { q = search.value; paint(); });
               const t0 = tpl('industry');
@@ -783,7 +894,7 @@
           };
           body.replaceChildren(
             h('p', {class: 'plus-pill'}, tr('Employers that hire discharged soldiers and the plants in your area. Check openings and terms with each employer.', 'מעסיקים שמגייסים משוחררים, ומפעלים באזור שלך. משרות ותנאים — לבדוק מול כל מעסיק.')),
-            catalogList(named, {catLabel: r => CATL[r.cat] || '', extra: r => h('div', {},
+            catalogList(named, {open: true, statusLabels: {fit: tr('Best for you', 'הכי מתאימים לך'), also: tr('More employers', 'עוד מעסיקים')}, catLabel: r => CATL[r.cat] || '', cats: CATL, placeholder: tr('Search an employer or a job…', 'חיפוש מעסיק או תפקיד…'), extra: r => h('div', {},
               r.careersUrl ? ext(tr('Jobs page', 'עמוד המשרות'), r.careersUrl) : null, r.website && r.website !== r.careersUrl ? [' ', ext(tr('Website', 'אתר'), r.website)] : null,
               arr(r.jobTypes).length ? h('p', {class: 'plus-muted'}, tr('Jobs: ', 'משרות: ') + arr(r.jobTypes).map(L).join(', ')) : null,
               r.onTheJobTraining === true ? h('p', {class: 'plus-muted'}, tr('Trains on the job', 'מכשירים תוך כדי עבודה')) : null,
@@ -920,7 +1031,7 @@
       mentoring: pageOf({file: 'mentoring', intro: tr('People who can walk the next steps with you — youth centres, programs and organisations.', 'אנשים שיכולים ללוות אותך בצעדים הבאים — מרכזי צעירים, תוכניות וארגונים.'),
         cats: {mentoring_program: tr('Programs', 'תוכניות'), mentoring_org: tr('Organisations', 'ארגונים'), mentoring_youth_center: tr('Youth centres', 'מרכזי צעירים')}, extra: extraMentor}),
       volunteering: pageOf({file: 'volunteering', intro: tr('Volunteering that fits you — a way to meet people, give and find direction.', 'התנדבות שמתאימה לך — דרך להכיר אנשים, לתת ולמצוא כיוון.'),
-        cats: {volunteering_org: tr('Organisations', 'ארגונים'), volunteering_youth_center: tr('Youth centres', 'מרכזי צעירים'), volunteering_paid: tr('Paid', 'בתשלום')}, extra: extraVol}),
+        cats: {volunteering_org: tr('Organisations', 'ארגונים'), volunteering_youth_center: tr('Youth centres', 'מרכזי צעירים'), volunteering_paid: tr('Paid', 'בתשלום')}, extra: extraVol, open: true}),
       entrepreneurship: pageOf({file: 'entrepreneurship', intro: tr('Opening a business: courses, accelerators, loans, licences and support centres.', 'לפתוח עסק: קורסים, מאיצים, הלוואות, רישוי ומרכזי תמיכה.'),
         cats: {course: tr('Courses', 'קורסים'), accelerator: tr('Accelerators', 'מאיצים'), loan: tr('Loans', 'הלוואות'), licensing: tr('Licensing', 'רישוי'), support_center: tr('Support centres', 'מרכזי תמיכה'), deposit_use: tr('The deposit', 'הפיקדון'), guide: tr('Guides', 'מדריכים'), tool: tr('Tools', 'כלים')}, extra: extraEnt}),
       workerrights: pageOf({file: 'workerrights', intro: tr('Your rights at work — minimum wage, notice, holidays, sick days. Figures with the date they apply from.', 'הזכויות שלך בעבודה — שכר מינימום, הודעה מוקדמת, חופשה, מחלה. מספרים עם התאריך שממנו הם חלים.'), extra: extraRights}),

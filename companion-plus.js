@@ -1085,7 +1085,8 @@
     try { const pp = window.TCProfile && window.TCProfile.get(); if (pp && (pp.groups.lone || pp.service.track === 'hesder') && PAGES.mygroup) add('mygroup', 'users', pp.groups.lone && pp.service.track !== 'hesder' ? tr('For lone soldiers', 'לחיילים בודדים') : pp.groups.lone ? tr('Lone soldiers & hesder', 'בודדים והסדר') : tr('For hesder students', 'לבני ישיבות ההסדר'), tr('Who to contact first, and what to know', 'למי לפנות קודם, ומה חשוב לדעת'), () => showPage('mygroup')); } catch (_) {}
     // lonely / looking for direction → someone to walk it with
     try { const nd = (window.TCProfile && window.TCProfile.get().needs.selected) || []; if ((nd.includes('lonely') || nd.includes('direction')) && PAGES.mentoring) { const t = T.mentoring; add('mentoring', t[0], t[1], t[2], () => showPage('mentoring')); } } catch (_) {}
-    G.forEach(g => (GT[g] || []).forEach(id => { const t = T[id]; if (t && PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); }));
+    // "which field fits me" only while the field is still open (owner, 3 Dec 2026: no questionnaire twice)
+    G.forEach(g => (GT[g] || []).forEach(id => { if (id === 'fieldquiz' && (fieldKnown('study') || fieldKnown('job'))) return; const t = T[id]; if (t && PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); }));
     // nothing known yet: the classic rows
     if (!rows.length) ['cv', 'interviewsim'].forEach(id => { const t = T[id]; if (PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); });
     return rows;
@@ -2602,6 +2603,8 @@
   function chatLinks(reply, asked) {
     const out = [], add = id => { if (PAGES[id] && out.indexOf(id) < 0 && out.length < 3) out.push(id); };
     // the person's own words first, then tools the reply named by their exact name
+    // no direction yet and the fit questionnaire not done: it comes first (it builds the whole plan, not one field)
+    try { if (!guidanceDone() && PAGES.guided && /כיוון|לא יודע(?:ת)? מה|לא בטוח(?:ה)? מה|מה לעשות עם עצמי|direction|don't know what|not sure what/i.test(asked || '')) add('guided'); } catch (_) {}
     CHAT_LINKS.forEach(([re, id]) => { if (re.test(asked || '')) add(id); });
     let list = []; try { list = window.MomentumToolList ? window.MomentumToolList() : []; } catch (_) {}
     list.forEach(t => { if (t.name && t.name.length > 3 && reply.indexOf(t.name) >= 0) add(t.id); });
@@ -2725,6 +2728,13 @@
           const GL = {study: 'studying (degree/practical/course)', job: 'finding good work', fast_money: 'grant-earning work', big_trip: 'a big trip abroad', business: 'opening a business', driving: 'a driving licence', own_place: 'a place of their own', bagrut_psy: 'finishing bagrut/psychometric', marriage: 'getting married', money_order: 'sorting out money', rest: 'resting and resetting', unsure: 'still finding direction'};
           const gsel = (tp.goals && tp.goals.selected || []).map(g => GL[g]).filter(Boolean);
           if (gsel.length) facts.push('goals they chose: ' + gsel.join(', ') + ' (use these to tailor help and point to the matching in-app tool; do not assume they are finished or invent progress)');
+          // what the fit questionnaire already knows: the chat never asks it again, and sends whoever has no direction to it (owner, 3 Dec 2026)
+          try { const gq = P.guided || {}, clip = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+            if (gq.studyTarget) facts.push('in the fit questionnaire they picked studies in: ' + clip(gq.studyTarget));
+            if (gq.jobTarget) facts.push('in the fit questionnaire they picked work in: ' + clip(gq.jobTarget));
+            if (P.cv && P.cv.headline) facts.push('job title on their CV: ' + clip(P.cv.headline));
+            facts.push(guidanceDone() ? 'they already completed the in-app fit questionnaire (do not ask those questions again; build on them)'
+              : 'they have not completed the in-app fit questionnaire ("שאלון ההתאמה" / "fit questionnaire"); if they have no direction, suggest it as one option'); } catch (_) {}
           // self-reported grades (Dec 2026): an estimate the soldier typed or a band; never proof of eligibility or an admission threshold
           const ed = tp.education || {}, BB = {lo: 'under 90', mid: '90-100', hi: '100-110', top: '110+'}, PB = {lo: 'under 550', mid: '550-620', hi: '620-680', top: '680+'};
           if (ed.bagrutAvg !== '' && ed.bagrutAvg != null) facts.push('self-reported bagrut average: ' + ed.bagrutAvg + ' (estimate)');
