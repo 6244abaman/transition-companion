@@ -1500,6 +1500,64 @@
     return h('button', {type: 'button', class: 'plus-btn primary plus-finish-fit', onclick: () => showPage('guided')},
       icon('compass', 'plus-finish-fit-ico'), h('span', {}, unsure ? tr('Find a direction together (a few minutes)', 'למצוא כיוון יחד (כמה דקות)') : tr('Finish fitting the app to you (about 2 min)', 'להשלים את ההתאמה האישית (כ-2 דקות)')));
   }
+  /* ---------- Home (owner, 3 Dec 2026, from the approved mock-up "hills + tools"): ----------
+     1) the questionnaires that tailor the app, brought forward: progress already counted from the sign-up (endowed
+        progress, Nunes & Dreze 2006), the next one named with its length, and what each unlocks for the person;
+     2) the everyday tools as dog tags on one chain, swiped sideways, each showing where the person stands in it. */
+  function fitPanel() {
+    let obDone = false; try { obDone = window.TCProfile && window.TCProfile.get().onboarding.status === 'done'; } catch (_) {}
+    let pc = null; try { pc = window.MomentumProfile && window.MomentumProfile.completion && window.MomentumProfile.completion(); } catch (_) {}
+    const Q = [
+      {id: 'onboarding', icon: 'check', name: tr('Sign-up', 'הרשמה'), min: 4, gain: '', done: obDone},
+      {id: 'guidedwork', icon: 'briefcase', name: tr('Fit questionnaire: work', 'שאלון התאמה: עבודה'), min: 4, gain: tr('Unlocks: jobs and roles that fit you', 'פותח: עבודות ומשרות שמתאימות לך'), done: catDone('job')},
+      {id: 'guidedstudy', icon: 'cap', name: tr('Fit questionnaire: studies', 'שאלון התאמה: לימודים'), min: 4, gain: tr('Unlocks: scholarships and tracks for your conditions', 'פותח: מלגות ומסלולים לפי התנאים שלך'), done: catDone('study')},
+      {id: 'profile', icon: 'award', name: tr('Strengths profile', 'פרופיל החוזקות'), min: 5, gain: tr('Unlocks: a CV in civilian words', 'פותח: קורות חיים במילים אזרחיות'), done: !!(pc && pc.of && pc.done >= pc.of)}
+    ].filter(q => PAGES[q.id]);
+    const left = Q.filter(q => !q.done);
+    if (!left.length || P.hidden.includes('home:fit')) return null;
+    const doneN = Q.length - left.length, next = left[0], mins = left.reduce((a, q) => a + q.min, 0), C = 163.4;
+    const ring = h('span', {class: 'fit-ring', 'aria-hidden': 'true'});
+    ring.innerHTML = '<svg viewBox="0 0 64 64" width="62" height="62"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(42,31,0,.18)" stroke-width="7"/><circle class="fit-arc" cx="32" cy="32" r="26" fill="none" stroke="#2A1F00" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (C * doneN / Q.length).toFixed(1) + ' ' + C + '" transform="rotate(-90 32 32)"/><text x="32" y="39" text-anchor="middle">' + doneN + '/' + Q.length + '</text></svg>';
+    const rows = Q.map(q => h('button', {type: 'button', class: 'fit-row' + (q.done ? ' is-done' : q === next ? ' is-next' : ''), disabled: q.done || undefined, onclick: () => showPage(q.id)},
+      h('span', {class: 'fit-mark', 'aria-hidden': 'true'}, icon(q.done ? 'check' : q.icon)),
+      h('span', {class: 'fit-txt'}, q === next ? h('small', {class: 'fit-next'}, tr('Next up', 'הבא בתור')) : null, h('b', {}, q.name), q.gain && !q.done ? h('small', {}, q.gain) : null),
+      h('span', {class: 'fit-time'}, q.done ? tr('Done', 'בוצע') : tr(q.min + ' min', q.min + ' דק׳'))));
+    return h('section', {class: 'fit-panel', 'aria-label': tr('Questionnaires that tailor the app', 'שאלונים שמדייקים את האפליקציה')},
+      h('div', {class: 'fit-head'},
+        h('span', {}, h('small', {}, tr('Tailoring the app to you', 'מדייקים את האפליקציה בשבילך')),
+          h('b', {}, left.length === 1 ? tr('One short questionnaire left', 'עוד שאלון קצר אחד') : tr(left.length + ' short questionnaires left', 'עוד ' + left.length + ' שאלונים קצרים')),
+          h('small', {class: 'fit-why'}, tr(mins + ' minutes in all, then the suggestions are based on you, not general', mins + ' דקות בסך הכול, ואז ההמלצות מבוססות עליך ולא כלליות'))),
+        ring),
+      h('div', {class: 'fit-rows'}, rows),
+      h('button', {type: 'button', class: 'fit-go', onclick: () => showPage(next.id)}, h('span', {}, tr('Continue: ', 'להמשיך: ') + next.name), icon('back')));
+  }
+  function toolTags() {
+    let e = null; try { e = profileEstimate(); } catch (_) {}
+    let pc = null; try { pc = window.MomentumProfile && window.MomentumProfile.completion && window.MomentumProfile.completion(); } catch (_) {}
+    const cv = P.cv || null, cvN = cv ? ['first', 'last', 'phone', 'email', 'headline', 'summary'].filter(f => String(cv[f] || '').trim()).length + ((cv.bullets || []).some(b => String(b || '').trim()) ? 1 : 0) : 0;
+    const T = [
+      ['interviewsim', 'talk', tr('Interview simulator', 'סימולטור ראיון'), tr('Practise with feedback', 'תרגול עם משוב'), '#E5590B'],
+      ['cv', 'file', tr('CV', 'קורות חיים'), cvN ? tr(cvN + ' of 7 parts', cvN + ' מתוך 7 חלקים') : tr('Not started', 'עוד לא התחלת'), '#0D74CE'],
+      ['profile', 'award', tr('My strengths', 'החוזקות שלי'), pc && pc.of ? tr(pc.done + ' of ' + pc.of, pc.done + ' מתוך ' + pc.of) : tr('5 minutes', '5 דקות'), '#8A5D00'],
+      ['letters', 'send', tr('Ready letters', 'מכתבים מוכנים'), tr('Requests and cover letters', 'בקשות ומכתבי פנייה'), '#2B9A66'],
+      ['scholarships', 'cap', tr('Scholarships', 'מלגות'), tr('By your details', 'לפי הפרטים שלך'), '#D23F44'],
+      ['deposit', 'piggy', tr('Deposit planner', 'מתכנן פיקדון'), e && e.deposit ? money(e.deposit) : tr('Approved uses', 'מטרות מאושרות'), '#E5590B'],
+      ['apartment', 'home', tr('First apartment', 'דירה ראשונה'), tr('Stop by stop', 'תחנה אחרי תחנה'), '#0D74CE'],
+      ['travel', 'map', tr('Trips abroad', 'טיולים ונסיעות'), tr('What to check first', 'מה לבדוק לפני'), '#8A5D00'],
+      ['insurance', 'shield', tr('Insurance', 'ביטוחים'), tr('What fits you', 'מה מתאים לך'), '#2B9A66'],
+      ['contacts', 'phone', tr('Key numbers', 'טלפונים חשובים'), tr('Who to call', 'למי להתקשר'), '#D23F44']
+    ].filter(t => PAGES[t[0]]);
+    if (!T.length) return null;
+    const rail = h('div', {class: 'tag-rail', role: 'list'}, T.map(([id, ic, name, st, col], i) => h('button', {type: 'button', role: 'listitem', class: 'tag-item', style: '--r:' + [-4, 3, -2, 4, -3, 2, -3, 4, -2, 3][i % 10] + 'deg;--d:' + Math.min(i, 5) * 90 + 'ms;--c:' + col, onclick: () => showPage(id)},
+      h('span', {class: 'tag-cord', 'aria-hidden': 'true'}),
+      h('span', {class: 'tag-plate'}, h('span', {class: 'tag-ico', 'aria-hidden': 'true'}, icon(ic)), h('b', {}, name), h('small', {}, st)))));
+    const dots = h('span', {class: 'tag-dots', 'aria-hidden': 'true'}, h('i', {class: 'on'}), h('i', {}), h('i', {}), h('i', {}));
+    rail.addEventListener('scroll', () => { const max = rail.scrollWidth - rail.clientWidth; const f = max > 0 ? Math.abs(rail.scrollLeft) / max : 0; const k = Math.min(3, Math.round(f * 3)); dots.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === k)); }, {passive: true});
+    return h('section', {class: 'tag-sec', 'aria-label': tr('Your tools', 'הכלים שלך')},
+      h('div', {class: 'tag-head'}, h('h2', {}, tr('Your tools', 'הכלים שלך')), h('button', {type: 'button', class: 'plus-link', onclick: () => showPage('tools')}, tr('All tools', 'כל הכלים'))),
+      h('div', {class: 'tag-wrap'}, h('span', {class: 'tag-chain', 'aria-hidden': 'true'}), rail),
+      h('div', {class: 'tag-foot'}, dots, h('span', {}, tr('Swipe for ' + Math.max(0, T.length - 3) + ' more tools', 'מחליקים לעוד ' + Math.max(0, T.length - 3) + ' כלים'), icon('back'))));
+  }
   function renderHome() {
     syncLegal();
     try { stagePreviewBadge(); } catch (_) {}
@@ -1516,7 +1574,7 @@
       h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
       h('p', {class: 'plus-hello-line'}, stageLine(),
         PAGES.onboarding ? h('button', {type: 'button', class: 'plus-link plus-edit-details', onclick: () => showPage('onboarding')}, tr('Edit my details', 'עריכת הפרטים')) : null),
-      h('div', {class: 'plus-hello-actions'}, finishFitButton()),
+      fitPanel() || h('div', {class: 'plus-hello-actions'}, finishFitButton()),
       // the time-sensitive tip comes first (brief P2-15), then the rest of the day
       personalTip(),
       planReadyCard(),
@@ -1536,6 +1594,7 @@
     // the explanation of the app sits right above "Talk with the Companion" (owner, 3 Dec 2026)
     plusHome.append(h('button', {type: 'button', class: 'plus-explain-home plus-explain-above-chat', onclick: () => Guide.startFull()}, icon('compass', 'plus-explain-ico'), h('span', {}, tr('Explain the app', 'הסבר על האפליקציה'))));
     if (!P.infoOnly) plusHome.append(h('button', {type: 'button', class: 'plus-chat-entry', onclick: () => goChat()}, h('span', {}, tr('Talk with the Companion', 'לדבר עם המלווה')), icon('chat')));
+    { const tg = toolTags(); if (tg) plusHome.append(tg); }
     // the walk-through button now sits next to the name at the top of Home (also in the Personal tab)
     // Calm home (progressive disclosure): one "today" item, one short shortcut list, everything else folded.
     put(plusHome, todayRow());
