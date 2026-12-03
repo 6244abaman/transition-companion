@@ -1826,3 +1826,39 @@ html[data-theme="dark"] .apt-split-rent { background:#e0a06a; }
 .apt-key .is-left.is-short { color:#b5482f; }
 html[data-theme="dark"] .apt-key .is-rent { color:#e8b07a; }
 @media (prefers-reduced-motion: reduce) { .apt-arc, .apt-split i, .apt-stop { transition:none; } }
+
+/* General dates, 3 Dec 2026: a timeline by month with a strip of months on top; each date is a short row */
+.cal-lead { margin:0 2px 10px;font-size:13.5px;line-height:1.55;color:var(--ink-2); }
+.cal-strip { margin:0 0 12px; }
+.cal-month { margin:0 0 14px;scroll-margin-top:72px; }
+.cal-mh { margin:0 4px 8px;font-size:15.5px;color:var(--ink); }
+.cal-list { list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--paper);overflow:hidden; }
+.cal-row + .cal-row { border-top:1px solid var(--line); }
+.cal-head { display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer; }
+.cal-head:focus-visible { outline:2px solid var(--focus, var(--plus-accent));outline-offset:-2px; }
+.cal-date { flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:48px;border-radius:12px;background:var(--paper-2);color:var(--ink); }
+.cal-date b { font-size:18px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums; }
+.cal-date small { margin-top:3px;font-size:11px;font-weight:600;color:var(--dust); }
+.cal-date.is-soon { background:#fdebd3;color:#8a4a0c; }
+.cal-date.is-soon small { color:#8a4a0c; }
+.cal-date.is-none { font-size:18px;font-weight:800;color:var(--dust); }
+html[data-theme="dark"] .cal-date.is-soon, html[data-theme="dark"] .cal-date.is-soon small { background:#3a2a17;color:#f0c07a; }
+.cal-t { flex:1;min-width:0;display:flex;flex-direction:column;gap:2px; }
+.cal-title { font-size:14.5px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
+.cal-row.is-open .cal-title { -webkit-line-clamp:unset; }
+.cal-sub { font-size:12.5px;color:var(--dust); }
+.cal-left.is-soon { color:#a0521c;font-weight:700; }
+html[data-theme="dark"] .cal-left.is-soon { color:#e8a275; }
+.cal-st { flex-shrink:0;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700; }
+.cal-st.is-fit { background:var(--plus-accent-soft);color:var(--plus-accent); }
+.cal-st.is-check { background:#fdf3dc;color:#8a5a12; }
+html[data-theme="dark"] .cal-st.is-check { background:#33291b;color:#e8c27a; }
+.cal-row.is-open .ph-chev { transform:rotate(-135deg) translate(-2px, -2px); }
+.cal-more { display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,.7,.2,1); }
+.cal-row.is-open .cal-more { grid-template-rows:1fr; }
+.cal-more-in { min-height:0;overflow:hidden; }
+.cal-pad { padding:0 14px 14px;padding-inline-start:68px; }
+.cal-when { margin:0 0 6px;font-size:13.5px;color:var(--ink-2); }
+.cal-row.v6-focus { padding:0;margin:0;border:0;border-radius:0;outline:3px solid var(--plus-accent);outline-offset:-3px; }
+@media (max-width:380px) { .cal-pad { padding-inline-start:14px; } }
+@media (prefers-reduced-motion: reduce) { .cal-more { transition:none; } }

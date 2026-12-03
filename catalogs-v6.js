@@ -992,8 +992,43 @@
             checkLine(x.r), relChips(x.r), srcLine(x.r.sources, x.r.verified),
             h('div', {class: 'plus-row bn-actions'}, x.r.url ? ext(tr('Official page', 'לעמוד הרשמי'), x.r.url) : null,
               addTask(L(x.r.title), [x.d ? tr('Date: ', 'מועד: ') + fmtDate(x.d) : '', x.r.url || ''].filter(Boolean).join('\n'))));
-          body.replaceChildren(h('p', {class: 'plus-pill'}, tr('General dates that apply to you — soonest first. Dates counted from discharge use your own discharge date.', 'מועדים כלליים שרלוונטיים לך — הקרוב ביותר קודם. מועדים שנספרים מהשחרור מחושבים לפי תאריך השחרור שלך.')),
-            ...live.map(card),
+          /* 3 Dec 2026: the dates as a timeline by month — a strip of months on top, each date a short row
+             (day, title, how many days are left), opening in place with everything that was on the card */
+          const locale = isHe() ? 'he-IL' : 'en-GB', today0 = new Date(); today0.setHours(0, 0, 0, 0);
+          const daysTo = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today0) / 864e5);
+          const leftWord = n => n <= 0 ? tr('today', 'היום') : n === 1 ? tr('tomorrow', 'מחר') : tr('in ' + n + ' days', 'בעוד ' + n + ' ימים');
+          const ST_PILL = {fit: tr('Fits you', 'מתאים לך'), check: tr('Worth checking', 'כדאי לבדוק')};
+          const focusId = W.__xFocus || '';
+          const calRow = x => {
+            const pad = h('div', {class: 'cal-pad'}), more = h('div', {class: 'cal-more', inert: ''}, h('div', {class: 'cal-more-in'}, pad));
+            const n = x.d ? daysTo(x.d) : null;
+            const head = h('button', {type: 'button', class: 'cal-head', 'aria-expanded': 'false'},
+              x.d ? h('span', {class: 'cal-date' + (n != null && n <= 14 ? ' is-soon' : '')}, h('b', {}, String(x.d.getDate())), h('small', {}, x.d.toLocaleDateString(locale, {weekday: 'short'}))) : h('span', {class: 'cal-date is-none', 'aria-hidden': 'true'}, '?'),
+              h('span', {class: 'cal-t'}, h('span', {class: 'cal-title'}, L(x.r.title)),
+                h('span', {class: 'cal-sub'}, x.d ? h('span', {class: n != null && n <= 14 ? 'cal-left is-soon' : 'cal-left'}, leftWord(n)) : tr('Date not published', 'מועד לא פורסם'), x.rel ? h('span', {}, tr(', by your discharge date', ', לפי תאריך השחרור שלך')) : null)),
+              ST_PILL[x.st] ? h('span', {class: 'cal-st is-' + x.st}, ST_PILL[x.st]) : null, h('span', {class: 'ph-chev', 'aria-hidden': 'true'}));
+            const row = h('li', {class: 'cal-row is-' + x.st, 'data-xid': x.r.id}, head, more);
+            const fill = () => { if (pad.firstChild) return;
+              pad.append(...[x.d ? h('p', {class: 'cal-when'}, h('b', {}, fmtDate(x.d)), x.r.opens ? tr(', opens ', ', נפתח ') + fmtDate(x.r.opens) : '') : null,
+                x.r.desc ? h('p', {class: 'bn-desc'}, L(x.r.desc)) : null, x.r.fee && x.r.fee.value != null ? h('p', {class: 'plus-muted'}, tr('Fee: ', 'אגרה: ') + moneyOf(x.r.fee)) : null, x.r.closesRule ? h('p', {class: 'plus-muted'}, L(x.r.closesRule)) : null,
+                checkLine(x.r), relChips(x.r), srcLine(x.r.sources, x.r.verified),
+                h('div', {class: 'plus-row bn-actions'}, x.r.url ? ext(tr('Official page', 'לעמוד הרשמי'), x.r.url) : null,
+                  addTask(L(x.r.title), [x.d ? tr('Date: ', 'מועד: ') + fmtDate(x.d) : '', x.r.url || ''].filter(Boolean).join('\n')))].filter(Boolean)); };
+            const setOpen = o => { if (o) fill(); row.classList.toggle('is-open', o); head.setAttribute('aria-expanded', String(o)); if (o) more.removeAttribute('inert'); else more.setAttribute('inert', ''); };
+            head.addEventListener('click', () => setOpen(!row.classList.contains('is-open')));
+            if (focusId && focusId === x.r.id) setOpen(true);
+            return row; };
+          const months = new Map(), undated = [];
+          live.forEach(x => { if (!x.d) { undated.push(x); return; } const k = x.d.getFullYear() + '-' + String(x.d.getMonth() + 1).padStart(2, '0'); if (!months.has(k)) months.set(k, []); months.get(k).push(x); });
+          const mLabel = (k, opt) => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(locale, opt || {month: 'long', year: 'numeric'}); };
+          const strip = h('div', {class: 'ph-chips cal-strip', role: 'group', 'aria-label': tr('Jump to a month', 'מעבר לחודש')},
+            ...[...months.keys()].map(k => h('button', {type: 'button', class: 'ph-chip', onclick: () => { const el = body.querySelector('[data-month="' + k + '"]'); if (el) try { el.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch (_) {} }},
+              h('span', {}, mLabel(k, {month: 'short'})), h('span', {class: 'ph-n'}, String(months.get(k).length)))));
+          const fitN = live.filter(x => x.st === 'fit').length;
+          body.replaceChildren(h('p', {class: 'cal-lead'}, tr('General dates that apply to you, soonest first. ' + fitN + ' fit you for sure. Dates counted from discharge use your own discharge date.', 'מועדים כלליים שרלוונטיים לך, הקרוב ביותר קודם. ' + fitN + ' מתאימים לך בוודאות. מועדים שנספרים מהשחרור מחושבים לפי תאריך השחרור שלך.')),
+            months.size > 1 ? strip : null,
+            ...[...months.keys()].map(k => h('section', {class: 'cal-month', 'data-month': k}, h('h3', {class: 'cal-mh'}, mLabel(k)), h('ol', {class: 'cal-list'}, months.get(k).map(calRow)))),
+            undated.length ? h('section', {class: 'cal-month'}, h('h3', {class: 'cal-mh'}, tr('No date published yet', 'עוד לא פורסם מועד')), h('ol', {class: 'cal-list'}, undated.map(calRow))) : null,
             rest.length ? h('details', {class: 'plus-card bn-nogroup'}, h('summary', {}, tr('Passed, or not for you', 'עברו, או לא רלוונטיים לך') + ' · ' + rest.length), ...rest.map(card)) : null,
             h('div', {class: 'plus-row'}, btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-link')));
         }).catch(() => body.replaceChildren(failed(go)));
