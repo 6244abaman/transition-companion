@@ -774,8 +774,10 @@
     const hoursText = hs => (Array.isArray(hs) ? hs : []).filter(x => x && x.from && x.to).map(x => (DAYS[x.days] || '') + ' ' + hourRange(x)).join(', ').trim();
     const CONTACTS = ((window.TC_V6_CONTACTS && window.TC_V6_CONTACTS.contacts) || []).map(c => {
       const hrs = hoursText(c.hours), ch = c.channels || {};
-      const extra = [hrs, ch.whatsapp && ch.whatsapp !== c.tel ? tr('WhatsApp ', 'וואטסאפ ') + ch.whatsapp : '', ch.ext ? tr('ext. ', 'שלוחה ') + ch.ext : '', ch.email ? ch.email : ''].filter(Boolean).join(' · ');
+      const extras = [ch.whatsapp && ch.whatsapp !== c.tel ? tr('WhatsApp ', 'וואטסאפ ') + ch.whatsapp : '', ch.ext ? tr('ext. ', 'שלוחה ') + ch.ext : '', ch.email ? ch.email : ''].filter(Boolean);
+      const extra = [hrs].concat(extras).filter(Boolean).join(' · ');
       return {id: c.id, group: c.group, type: c.type, name: C6(c.name), tel: c.tel || ch.phone || '', note: [C6(c.note), extra].filter(Boolean).join(' · '),
+        about: C6(c.note), hoursTxt: hrs, extras, hours: Array.isArray(c.hours) ? c.hours : [],
         url: c.url || ch.web || ch.form || ch.chat || '', isChat: !!ch.chat && (c.url || ch.web || ch.form || ch.chat) === ch.chat, elig: c.elig || {}, needs: c.needs || [], region: c.region || [], handlesIds: c.handlesIds || [],
         city: C6(c.branches && c.branches[0] && c.branches[0].city) || '', address: C6(c.branches && c.branches[0] && c.branches[0].address) || '', localityId: c.localityId || ''};
     });
@@ -783,46 +785,60 @@
     function vcf() {
       return CONTACTS.filter(c => c.tel).map(c => ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + c.name, 'ORG:Momentum Companion', 'TEL;TYPE=VOICE:' + c.tel, c.url ? 'URL:' + c.url : '', 'END:VCARD'].filter(Boolean).join('\r\n')).join('\r\n');
     }
+    /* "Open now" comes only from a line's published hours, in Israel time and for a regular week (owner, 3 Dec 2026:
+       the phone book should feel alive). A line without published hours shows nothing; holidays are not known. */
+    const DAYSET = {'sun-thu': [0, 1, 2, 3, 4], 'sun-fri': [0, 1, 2, 3, 4, 5], 'sun-wed': [0, 1, 2, 3], fri: [5], sat: [6], thu: [4], sun: [0], mon: [1], tue: [2], wed: [3], daily: [0, 1, 2, 3, 4, 5, 6], all: [0, 1, 2, 3, 4, 5, 6], '24/7': [0, 1, 2, 3, 4, 5, 6]};
+    const hmOf = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '')); return m ? +m[1] * 60 + +m[2] : null; };
+    function ilNow() {
+      try {
+        const p = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date());
+        const g = t => (p.find(x => x.type === t) || {}).value, d = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(g('weekday'));
+        if (d >= 0) return {d, m: (+g('hour') % 24) * 60 + +g('minute')};
+      } catch (_) {}
+      const n = new Date(); return {d: n.getDay(), m: n.getHours() * 60 + n.getMinutes()};
+    }
+    const hoursOf = c => (c.hours || []).filter(x => x && DAYSET[x.days] && hmOf(x.from) != null && hmOf(x.to) != null);
+    function openState(c) {
+      const hs = hoursOf(c); if (!hs.length) return null;
+      if (hs.some(x => DAYSET[x.days].length === 7 && hmOf(x.from) === 0 && hmOf(x.to) >= 1439)) return {open: true, always: true};
+      const now = ilNow(), on = hs.find(x => DAYSET[x.days].indexOf(now.d) >= 0 && now.m >= hmOf(x.from) && now.m < hmOf(x.to));
+      if (on) return {open: true, until: on.to, soon: hmOf(on.to) - now.m <= 45};
+      for (let k = 0; k < 8; k++) {
+        const d = (now.d + k) % 7, nx = hs.filter(x => DAYSET[x.days].indexOf(d) >= 0 && (k > 0 || hmOf(x.from) > now.m)).sort((a, b) => hmOf(a.from) - hmOf(b.from))[0];
+        if (nx) return {open: false, inDays: k, day: d, at: nx.from};
+      }
+      return {open: false};
+    }
+    const DAYNAME = d => tr(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d], ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][d]);
+    function openLabel(s) {
+      if (!s) return '';
+      if (s.always) return tr('Open 24 hours', 'זמין 24 שעות');
+      if (s.open) return tr('Open now, until ' + s.until, 'פתוח עכשיו, עד ' + s.until);
+      if (s.at == null) return tr('Closed now', 'סגור עכשיו');
+      if (s.inDays === 0) return tr('Closed, opens today at ' + s.at, 'סגור, נפתח היום ב-' + s.at);
+      if (s.inDays === 1) return tr('Closed, opens tomorrow at ' + s.at, 'סגור, נפתח מחר ב-' + s.at);
+      return tr('Closed, opens on ' + DAYNAME(s.day) + ' at ' + s.at, 'סגור, נפתח ביום ' + DAYNAME(s.day) + ' ב-' + s.at);
+    }
+    const CT_ICON = {hotline: 'phone', district_office: 'building', branch: 'building', authority: 'shield', gov: 'shield', ngo: 'heart', youth_center: 'users', emergency: 'lifebuoy'};
+    const ctFam = c => c.group === 'emergency' ? 'sos' : c.type === 'youth_center' ? 'local' : c.group === 'support' ? 'support' : 'rights';
+    const telHref = t => window.TCSupport ? window.TCSupport.href(t) : 'tel:' + String(t).replace(/[^\d*#+]/g, '');
+    const NEED_WORD = {rights: tr('rights', 'זכויות'), money: tr('money', 'כסף'), direction: tr('direction', 'כיוון'), lonely: tr('loneliness', 'בדידות'), job: tr('work', 'עבודה'), mood: tr('mood', 'מצב רוח'), housing: tr('housing', 'דיור')};
+
     function contacts() {
-      const wrap = h('div');
-      const groups = [['support', tr('Emotional support', 'תמיכה רגשית')], ['rights', tr('Rights and money', 'זכויות וכסף')], ['emergency', tr('Emergency', 'חירום')]];
-      // the person's own numbers (counsellor, employer, fund coordinator…) — on device only
+      const wrap = h('div', {class: 'ph'});
       P.myContacts = Array.isArray(P.myContacts) ? P.myContacts : [];
-      const mineBox = h('div');
-      const paintMine = () => {
-        const nm = h('input', {type: 'text', maxlength: '40', placeholder: tr('Who (e.g. youth-centre counsellor)', 'מי (למשל: רכזת במרכז הצעירים)'), 'aria-label': tr('Name', 'שם')});
-        const ph = h('input', {type: 'tel', maxlength: '20', inputmode: 'tel', dir: 'ltr', placeholder: '05X-XXXXXXX', 'aria-label': tr('Phone', 'טלפון')});
-        const msg = h('small', {class: 'plus-muted', 'aria-live': 'polite'});
-        // what was typed but not added yet stays (QA, 3 Dec 2026: leaving the screen lost it)
-        const dr = P.myContactDraft || {}; nm.value = dr.name || ''; ph.value = dr.tel || '';
-        const keepDraft = () => { P.myContactDraft = {name: nm.value.slice(0, 40), tel: ph.value.slice(0, 20)}; store(); };
-        nm.addEventListener('input', keepDraft); ph.addEventListener('input', keepDraft);
-        mineBox.replaceChildren(section(tr('My personal numbers', 'המספרים האישיים שלי'),
-          P.myContacts.length ? h('ul', {class: 'plus-contacts'}, P.myContacts.map((c, n) => h('li', {},
-            h('div', {}, h('strong', {}, c.name)),
-            h('div', {class: 'plus-row'}, h('a', {class: 'plus-btn primary plus-call', href: (window.TCSupport ? window.TCSupport.href(c.tel) : 'tel:' + c.tel.replace(/[^\d*#+]/g, ''))}, h('bdi', {dir: 'ltr'}, c.tel)),
-              h('button', {type: 'button', class: 'plus-link', 'aria-label': tr('Remove ', 'להסיר את ') + c.name, onclick: () => { P.myContacts.splice(n, 1); store(); paintMine(); }}, '✕'))))) : note(tr('Add the people who help you — a counsellor, an employer, a fund coordinator. Saved only on this phone.', 'אפשר להוסיף את האנשים שעוזרים לך — רכזת, מעסיק, רכז מלגה. נשמר רק בטלפון הזה.')),
-          h('div', {class: 'plus-row my-contact-add'}, nm, ph, btn(tr('Add', 'להוסיף'), () => {
-            const name = nm.value.trim(), tel = ph.value.trim();
-            if (!name || !/^[+\d][\d\s*#-]{2,19}$/.test(tel)) { msg.textContent = tr('Add a name and a phone number.', 'להוסיף שם ומספר טלפון.'); return; }
-            P.myContacts.push({name: name.slice(0, 40), tel: tel.slice(0, 20)}); P.myContactDraft = null; store(); paintMine();
-          }, 'plus-btn')), msg));
-      };
-      paintMine();
       // catalog v5 §ט.3: lines that are "no" for this person move to "More lines" at the end; emergency is never filtered or sorted
       const conStatus = c => (c.group === 'emergency' || !c.elig) ? 'fit' : ((EV({elig: c.elig}) || {}).status || 'check');
       const myNeeds = (() => { try { return (window.TCProfile.get().needs.selected) || []; } catch (_) { return []; } })();
       // lone-hesder: for lone soldiers, olim and hesder students their own lines come first, in the order the brief sets
+      let LH_WHO = '';
       const LH_ORDER = (() => { try { const pp = window.TCProfile.get(), dd = window.TCProfile.derived(), lone = !!pp.groups.lone, oleh = !!pp.groups.oleh, hes = pp.service.track === 'hesder', ds = dd.daysSinceDischarge;
+        LH_WHO = lone ? tr('For lone soldiers', 'לחיילים בודדים') : hes ? tr('For hesder students', 'לבני ישיבות ההסדר') : '';
         return [].concat(lone ? ['ct_agaf_lone', 'ct_idf_lone_center'] : [], lone && oleh ? ['ct_nbn_lone', 'ct_kenafayim', 'ct_aliyah_ministry', 'ct_moia_students'] : [],
           lone && !oleh ? ['ct_yated', 'ct_yated_army_society'] : [], lone && ds != null && ds >= 31 && ds <= 60 ? ['ct_mofet_grant_whatsapp'] : [], hes ? ['ct_hesder_association', 'ct_shaar_laatid'] : []); } catch (_) { return []; } })();
       const lhRank = c => { const i = LH_ORDER.indexOf(c.id); return i < 0 ? 0 : 100 - i; };
-      const conScore = c => lhRank(c) * 10 + (c.needs || []).filter(n => myNeeds.includes(n)).length;
-      const conRow = c => h('li', {'data-xid': c.id},
-        h('div', {}, h('strong', {}, c.name), c.note ? h('small', {}, c.note) : null, c.address ? h('small', {}, c.address + (c.city && c.address.indexOf(c.city) < 0 ? ', ' + c.city : '')) : null),
-        h('div', {class: 'plus-row'},
-          c.tel ? h('a', Object.assign({class: 'plus-btn primary plus-call', href: (window.TCSupport ? window.TCSupport.href(c.tel) : 'tel:' + c.tel.replace(/[^\d*#+]/g, ''))}, c.group === 'support' ? {'data-no-track': ''} : {}), icon('phone', 'plus-inline-ico'), ' ', h('bdi', {dir: 'ltr'}, c.tel)) : null,
-          c.url ? ext(c.tel ? tr('Site', 'אתר') : (c.isChat ? tr('Open chat', 'לפתוח צ\'אט') : tr('Open the page', 'לפתוח את העמוד')), c.url) : null));
+      const needHits = c => (c.needs || []).filter(n => myNeeds.includes(n));
+      const conScore = c => lhRank(c) * 10 + needHits(c).length;
       // where the person lives decides which youth centre and which branches come first (the rest are folded below)
       const place = (window.MomentumV6 && window.MomentumV6.myPlace) ? window.MomentumV6.myPlace() : {name: '', loc: null, region: ''};
       const myYouth = place.loc && place.loc.youth;
@@ -832,23 +848,187 @@
       const inArea = c => !place.region || !c.region.length || c.region.indexOf('all') >= 0 || c.region.indexOf(place.region) >= 0;
       const shownHere = c => !local(c) ? inArea(c) : (mineLocal(c) || (c.type !== 'youth_center' && inArea(c) && !CONTACTS.some(x => x.type === c.type && mineLocal(x))));
       const nearMe = CONTACTS.filter(c => local(c) && mineLocal(c));
-      if (nearMe.length) wrap.append(section(tr('Near you', 'קרוב אליך') + (place.name ? ' — ' + (he() ? place.name : (window.TC_LOCALITY_EN ? window.TC_LOCALITY_EN(place.name) : place.name)) : ''), h('ul', {class: 'plus-contacts'}, nearMe.map(conRow))));
-      groups.forEach(([g, title]) => {
-        const rows = g === 'emergency' ? CONTACTS.filter(c => c.group === g)
-          : CONTACTS.filter(c => c.group === g && conStatus(c) !== 'no' && shownHere(c) && !nearMe.includes(c)).map((c, i) => [c, i]).sort((a, b) => (local(a[0]) - local(b[0])) || (conScore(b[0]) - conScore(a[0])) || (a[1] - b[1])).map(x => x[0]);
-        if (rows.length) wrap.append(section(title, h('ul', {class: 'plus-contacts'}, rows.map(conRow))));
-      });
+      const groupRows = g => CONTACTS.filter(c => c.group === g && conStatus(c) !== 'no' && shownHere(c) && !nearMe.includes(c)).map((c, i) => [c, i])
+        .sort((a, b) => (local(a[0]) - local(b[0])) || (conScore(b[0]) - conScore(a[0])) || (a[1] - b[1])).map(x => x[0]);
+      const supportRows = groupRows('support'), rightsRows = groupRows('rights');
+      const sos = CONTACTS.filter(c => c.group === 'emergency' && c.tel);
       const moreLines = CONTACTS.filter(c => c.group !== 'emergency' && conStatus(c) === 'no');
       const otherPlaces = CONTACTS.filter(c => c.group !== 'emergency' && conStatus(c) !== 'no' && !shownHere(c) && !nearMe.includes(c));
-      wrap.append(mineBox);
-      wrap.append(h('div', {class: 'plus-row'}, btn(tr('Save all numbers to my contacts', 'לשמור את כל המספרים באנשי הקשר'), () => download('momentum-contacts.vcf', 'text/vcard', vcf()), 'plus-btn')));
-      // search near where the person actually lives (actual locality wins), if they told us — stays on device until they tap
-      let town = ''; try { const hm = window.TCProfile && window.TCProfile.get().home; town = (hm && (hm.livesElsewhere && hm.actualLocality ? hm.actualLocality : hm.locality)) || ''; if (town && !he() && window.TC_LOCALITY_EN) town = window.TC_LOCALITY_EN(town); } catch (_) {}
-      wrap.append(section(town ? tr('Find a place near me — ' + town, 'למצוא מקום קרוב אליי — ' + town) : tr('Find a place near me', 'למצוא מקום קרוב אליי'), h('ul', {class: 'plus-contacts'}, PLACES.map(([label, q0]) => { const q = town ? q0 + ' ' + town : q0; return h('li', {}, h('strong', {}, label),
-        h('div', {class: 'plus-row'}, ext('Waze', 'https://waze.com/ul?q=' + encodeURIComponent(q)), ext(tr('Google Maps', 'גוגל מפות'), 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q)))); }))),
-        note(tr('Maps open with a search; your location is used only by the maps app, not by us.', 'המפות נפתחות עם חיפוש. המיקום שלך משמש רק את אפליקציית המפות, לא אותנו.')));
-      if (otherPlaces.length) wrap.append(h('details', {class: 'plus-card plus-more-lines'}, h('summary', {}, tr('Youth centres and branches in other places', 'מרכזי צעירים וסניפים במקומות אחרים') + ' · ' + otherPlaces.length), h('ul', {class: 'plus-contacts'}, otherPlaces.map(conRow))));
-      if (moreLines.length) wrap.append(h('details', {class: 'plus-card plus-more-lines'}, h('summary', {}, tr('More lines', 'עוד קווים') + ' · ' + moreLines.length), h('ul', {class: 'plus-contacts'}, moreLines.map(conRow))));
+      const town = (() => { let t = ''; try { const hm = window.TCProfile && window.TCProfile.get().home; t = (hm && (hm.livesElsewhere && hm.actualLocality ? hm.actualLocality : hm.locality)) || ''; if (t && !he() && window.TC_LOCALITY_EN) t = window.TC_LOCALITY_EN(t); } catch (_) {} return t; })();
+      const placeName = place.name ? (he() ? place.name : (window.TC_LOCALITY_EN ? window.TC_LOCALITY_EN(place.name) : place.name)) : '';
+      const focus = window.__xFocus && CONTACTS.some(c => c.id === window.__xFocus) ? window.__xFocus : '';
+      const S = {f: 'all', q: '', open: {}};
+      if (focus) S.open[focus] = true;
+
+      // one row: the name opens the details, the number calls straight away
+      const ctRow = (c, opt) => {
+        opt = opt || {};
+        const id = opt.mine ? 'mine-' + opt.idx : c.id, st = opt.mine ? null : openState(c), fam = opt.mine ? 'mine' : ctFam(c);
+        const pad = h('div', {class: 'ph-pad'}), more = h('div', {class: 'ph-more', inert: ''}, h('div', {class: 'ph-more-in'}, pad));
+        const head = h('button', {type: 'button', class: 'ph-open', 'aria-expanded': 'false'},
+          h('span', {class: 'ph-ico', 'aria-hidden': 'true'}, icon(opt.mine ? 'person' : (CT_ICON[c.type] || 'phone'))),
+          h('span', {class: 'ph-txt'}, h('span', {class: 'ph-name'}, c.name),
+            c.about ? h('span', {class: 'ph-sub'}, c.about) : (c.address ? h('span', {class: 'ph-sub'}, c.address) : null),
+            st ? h('span', {class: 'ph-st' + (st.open ? ' is-open' : '') + (st.soon ? ' is-soon' : '')}, openLabel(st)) : null,
+            opt.no ? h('span', {class: 'ph-st is-no'}, tr('Probably not for you', 'כנראה לא בשבילך')) : null),
+          h('span', {class: 'ph-chev', 'aria-hidden': 'true'}));
+        const url = webUrl(c.url);
+        const callA = c.tel ? h('a', Object.assign({class: 'ph-call', href: telHref(c.tel), 'aria-label': tr('Call ', 'להתקשר: ') + c.name + ', ' + c.tel}, c.group === 'support' ? {'data-no-track': ''} : {}), icon('phone'), h('bdi', {dir: 'ltr'}, c.tel))
+          : url ? h('a', {class: 'ph-call is-web', href: url, target: '_blank', rel: 'noopener', 'aria-label': (c.isChat ? tr('Open the chat: ', 'לפתוח את הצ\'אט: ') : tr('Open the site: ', 'לפתוח את האתר: ')) + c.name}, icon(c.isChat ? 'chat' : 'linkic'), h('span', {}, c.isChat ? tr('Chat', 'צ\'אט') : tr('Site', 'אתר'))) : null;
+        const row = h('li', {class: 'ph-row ph-f-' + fam, 'data-xid': opt.mine ? null : c.id}, h('div', {class: 'ph-line'}, head, callA), more);
+        const fill = () => {
+          if (pad.firstChild) return;
+          if (c.about && c.about.length > 70) pad.append(h('p', {class: 'ph-about'}, c.about));
+          const bar = opt.mine ? null : dayBar(c);
+          if (bar) pad.append(bar);
+          const facts = [c.hoursTxt ? [tr('Hours', 'שעות'), c.hoursTxt] : null, (c.extras || []).length ? [tr('Also', 'עוד'), c.extras.join(', ')] : null,
+            c.address ? [tr('Address', 'כתובת'), c.address + (c.city && c.address.indexOf(c.city) < 0 ? ', ' + c.city : '')] : null].filter(Boolean);
+          if (facts.length) pad.append(h('dl', {class: 'ph-facts'}, ...facts.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))));
+          const acts = h('div', {class: 'ph-acts'});
+          if (c.tel && url) acts.append(h('a', {class: 'mp-act', href: url, target: '_blank', rel: 'noopener'}, icon(c.isChat ? 'chat' : 'linkic'), c.isChat ? tr('Open the chat', 'לפתוח צ\'אט') : tr('Website', 'לאתר')));
+          if (c.address) { const q = c.address + (c.city && c.address.indexOf(c.city) < 0 ? ' ' + c.city : ''); acts.append(h('a', {class: 'mp-act', href: 'https://waze.com/ul?q=' + encodeURIComponent(q), target: '_blank', rel: 'noopener'}, icon('map'), tr('Navigate', 'ניווט'))); }
+          if (c.tel) acts.append(h('button', {type: 'button', class: 'mp-act', onclick: () => { try { navigator.clipboard.writeText(c.tel).then(() => toast(tr('Number copied', 'המספר הועתק')), () => toast(tr('Could not copy', 'לא הצלחתי להעתיק'))); } catch (_) { toast(tr('Could not copy', 'לא הצלחתי להעתיק')); } }}, icon('clip'), tr('Copy the number', 'העתקת המספר')));
+          if (opt.mine) acts.append(h('button', {type: 'button', class: 'mp-act', onclick: () => { P.myContacts.splice(opt.idx, 1); store(); Object.keys(S.open).forEach(k => { if (/^mine-/.test(k)) delete S.open[k]; }); paint(); }}, tr('Remove from my list', 'להסיר מהרשימה')));
+          if (!opt.mine && !P.infoOnly && typeof openTopic === 'function') acts.append(h('button', {type: 'button', class: 'mp-act is-main', onclick: () => openTopic(c.group === 'support' ? 'support' : 'rights',
+            tr('How can "' + c.name + '" help me, and what should I have ready before I call?', 'במה "' + c.name + '" יכולים לעזור לי, ומה כדאי להכין לפני שמתקשרים?'))}, icon('chat'), tr('Ask the Companion about this', 'לשאול את המלווה על זה')));
+          pad.append(acts);
+        };
+        const setOpen = open => {
+          if (open) fill();
+          row.classList.toggle('is-open', open); head.setAttribute('aria-expanded', String(open)); S.open[id] = open;
+          if (open) more.removeAttribute('inert'); else more.setAttribute('inert', '');
+        };
+        head.addEventListener('click', () => setOpen(!row.classList.contains('is-open')));
+        if (S.open[id]) setOpen(true);
+        return row;
+      };
+
+      // today's opening hours on a 24-hour line, with a mark for now
+      function dayBar(c) {
+        const hs = hoursOf(c); if (!hs.length) return null;
+        const now = ilNow(), today = hs.filter(x => DAYSET[x.days].indexOf(now.d) >= 0);
+        const st = openState(c);
+        const track = h('div', {class: 'ph-day-track'});
+        today.forEach(x => { const a = hmOf(x.from) / 14.4, b = Math.min(1440, hmOf(x.to)) / 14.4, s = h('i', {}); s.style.insetInlineStart = a + '%'; s.style.width = Math.max(0, b - a) + '%'; track.append(s); });
+        const mark = h('b', {class: 'ph-day-now'}); mark.style.insetInlineStart = (now.m / 14.4) + '%'; track.append(mark);
+        const said = today.length ? today.map(x => x.from + '–' + x.to).join(', ') : tr('closed today', 'סגור היום');
+        return h('div', {class: 'ph-day', role: 'img', 'aria-label': tr('Hours today: ', 'שעות היום: ') + said + (st ? '. ' + openLabel(st) : '')},
+          h('div', {class: 'ph-day-h', 'aria-hidden': 'true'}, h('span', {}, tr('Today', 'היום')), h('span', {}, said)), track,
+          h('div', {class: 'ph-day-ticks', 'aria-hidden': 'true'}, ...['00', '06', '12', '18', '24'].map(t => h('span', {}, t))));
+      }
+
+      // the speed dial: a balanced handful for this person, one tap to call (owner, 3 Dec 2026: personal and focused).
+      // Their own group's lines first, then the Division's district office and the youth centre where they live,
+      // then one general line for each need they named. Each tile says why it is there.
+      const why = new Map(), dial = [];
+      const openToAll = c => !c.elig || !Object.keys(c.elig).length;
+      const fitOk = c => !!(c && c.tel && (openToAll(c) || conStatus(c) === 'fit'));
+      const push = (c, reason) => { if (!fitOk(c) || dial.length >= 4 || dial.indexOf(c) >= 0 || dial.some(d => d.tel === c.tel)) return; dial.push(c); if (reason) why.set(c, reason); };
+      [].concat(supportRows, rightsRows).filter(c => lhRank(c) > 0).sort((a, b) => lhRank(b) - lhRank(a)).slice(0, 2).forEach(c => push(c, LH_WHO));
+      const here = placeName ? tr('In ' + placeName, 'ב' + placeName) : tr('Near you', 'קרוב אליך');
+      push(nearMe.find(c => c.type === 'district_office'), here);
+      push(nearMe.find(c => c.type === 'youth_center'), here);
+      const GENERAL = {mood: 'ct_eran', lonely: 'ct_eran', money: 'ct_agaf', rights: 'ct_agaf', direction: 'ct_agaf', job: 'ct_employment_service', housing: 'ct_housing_line'};
+      const pool = CONTACTS.filter(c => (c.group === 'support' || c.group === 'rights') && !local(c) && fitOk(c) && shownHere(c));
+      myNeeds.forEach(n => { const g = pool.find(c => c.id === GENERAL[n]); const c = g && dial.indexOf(g) < 0 && !dial.some(d => d.tel === g.tel) ? g : pool.find(c1 => (c1.needs || []).indexOf(n) >= 0 && c1.tel && dial.indexOf(c1) < 0 && !dial.some(d => d.tel === c1.tel));
+        push(c, tr('Helps with ', 'עוזרים ב') + (NEED_WORD[n] || n)); });
+      const dialPersonal = dial.length >= 2;
+      if (!dialPersonal) { dial.length = 0; why.clear(); rightsRows.filter(c => c.tel && c.type === 'hotline').slice(0, 4).forEach(c => dial.push(c)); }
+      // the number calls; the name opens the line's details in its own list
+      const homeOf = c => nearMe.includes(c) ? 'near' : c.group === 'support' ? 'support' : 'rights';
+      const tile = c => { const st = openState(c), reason = why.get(c) || '';
+        return h('div', {class: 'ph-dial ph-f-' + ctFam(c)},
+          h('a', Object.assign({class: 'ph-dial-call', href: telHref(c.tel), 'aria-label': tr('Call ', 'להתקשר: ') + c.name + ', ' + c.tel}, c.group === 'support' ? {'data-no-track': ''} : {}),
+            icon('phone'), h('bdi', {class: 'ph-dial-num', dir: 'ltr'}, c.tel)),
+          h('button', {type: 'button', class: 'ph-dial-info', 'aria-label': tr('Details: ', 'פרטים: ') + c.name, onclick: () => {
+            S.f = homeOf(c); S.q = ''; input.value = ''; S.open[c.id] = true; paint();
+            const r = listBox.querySelector('[data-xid="' + c.id + '"]'); if (r) try { r.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (_) {} }},
+            h('span', {class: 'ph-dial-name'}, c.name),
+            h('span', {class: 'ph-dial-foot'}, h('span', {class: 'ph-dial-meta'}, reason ? h('span', {class: 'ph-dial-why'}, reason) : null, st ? h('span', {class: 'ph-st' + (st.open ? ' is-open' : '')}, openLabel(st)) : null),
+              h('span', {class: 'ph-chev ph-chev-side', 'aria-hidden': 'true'})))); };
+
+      // controls
+      const input = h('input', {type: 'search', class: 'xp-q ph-q', placeholder: tr('Search: a name, a subject or a town', 'חיפוש: שם, נושא או עיר'), 'aria-label': tr('Search the numbers', 'חיפוש במספרים'), enterkeyhint: 'search', autocomplete: 'off'});
+      const chips = h('div', {class: 'ph-chips', role: 'group', 'aria-label': tr('Show', 'להציג')});
+      const listBox = h('div', {class: 'ph-list', 'aria-live': 'polite'});
+      const ul = (rows, o) => h('ul', {class: 'ph-ul'}, rows.map((c, i) => ctRow(c, typeof o === 'function' ? o(c, i) : o)));
+      // a long list opens with its first few; the rest is one tap away (owner, 3 Dec 2026: organized, not flooded)
+      const SHORT = 6; S.all = {};
+      const capped = (key, rows) => { if (S.all[key] || rows.length <= SHORT + 2 || (focus && rows.some(c => c.id === focus))) return [ul(rows)];
+        const box = ul(rows.slice(0, SHORT));
+        return [box, h('button', {type: 'button', class: 'ph-showall', onclick: () => { S.all[key] = true; paint(); }}, tr('Show all ' + rows.length, 'להציג את כל ה-' + rows.length))]; };
+      const notDial = rows => focus ? rows : rows.filter(c => dial.indexOf(c) < 0); // a line opened from elsewhere is shown in its own list
+      const sec = (title, ...body) => h('section', {class: 'ph-sec'}, h('h3', {class: 'ph-h'}, title), ...body.filter(Boolean));
+      const openNow = () => [].concat(nearMe, supportRows, rightsRows).filter(c => { const s = openState(c); return s && s.open; });
+      const hay = c => [c.name, c.about, c.city, c.address, (c.extras || []).join(' ')].join(' ');
+      const findIt = (text, q) => { try { if (window.MomentumSearch && window.MomentumSearch.match) return window.MomentumSearch.match(text, q); } catch (_) {} return String(text).toLowerCase().indexOf(String(q).toLowerCase()) >= 0; };
+
+      const mineSec = () => {
+        const nmIn = h('input', {type: 'text', maxlength: '40', placeholder: tr('Who (e.g. youth-centre counsellor)', 'מי (למשל: רכזת במרכז הצעירים)'), 'aria-label': tr('Name', 'שם')});
+        const phIn = h('input', {type: 'tel', maxlength: '20', inputmode: 'tel', dir: 'ltr', placeholder: '05X-XXXXXXX', 'aria-label': tr('Phone', 'טלפון')});
+        const msg = h('small', {class: 'plus-muted', 'aria-live': 'polite'});
+        // what was typed but not added yet stays (QA, 3 Dec 2026: leaving the screen lost it)
+        const dr = P.myContactDraft || {}; nmIn.value = dr.name || ''; phIn.value = dr.tel || '';
+        const keepDraft = () => { P.myContactDraft = {name: nmIn.value.slice(0, 40), tel: phIn.value.slice(0, 20)}; store(); };
+        nmIn.addEventListener('input', keepDraft); phIn.addEventListener('input', keepDraft);
+        const startOpen = !!(dr.name || dr.tel) || !P.myContacts.length && S.f === 'mine';
+        const form = h('div', {class: 'ph-add-form', hidden: !startOpen}, nmIn, phIn, btn(tr('Add', 'להוסיף'), () => {
+          const name = nmIn.value.trim(), tel = phIn.value.trim();
+          if (!name || !/^[+\d][\d\s*#-]{2,19}$/.test(tel)) { msg.textContent = tr('Add a name and a phone number.', 'להוסיף שם ומספר טלפון.'); return; }
+          P.myContacts.push({name: name.slice(0, 40), tel: tel.slice(0, 20)}); P.myContactDraft = null; store(); paint();
+        }, 'plus-btn primary'), msg);
+        const addBtn = h('button', {type: 'button', class: 'ph-add-btn', 'aria-expanded': String(startOpen), onclick: () => { form.hidden = !form.hidden; addBtn.setAttribute('aria-expanded', String(!form.hidden)); if (!form.hidden) nmIn.focus(); }}, h('span', {class: 'ph-plus', 'aria-hidden': 'true'}), tr('Add a number', 'להוסיף מספר'));
+        return sec(tr('My personal numbers', 'המספרים האישיים שלי'),
+          P.myContacts.length ? ul(P.myContacts, (c, i) => ({mine: true, idx: i})) : h('p', {class: 'ph-empty'}, tr('The people who help you, a counsellor, an employer, a fund coordinator. Saved only on this phone.', 'האנשים שעוזרים לך: רכזת, מעסיק, רכז מלגה. נשמר רק בטלפון הזה.')),
+          h('div', {class: 'ph-add'}, addBtn, form));
+      };
+      const placesSec = () => sec(town ? tr('Find a place near me, ' + town, 'למצוא מקום קרוב אליי, ' + town) : tr('Find a place near me', 'למצוא מקום קרוב אליי'),
+        h('ul', {class: 'ph-ul ph-places'}, PLACES.map(([label, q0]) => { const q = town ? q0 + ' ' + town : q0;
+          return h('li', {class: 'ph-place'}, h('span', {class: 'ph-ico', 'aria-hidden': 'true'}, icon('map')), h('span', {class: 'ph-name'}, label),
+            h('span', {class: 'ph-place-go'}, h('a', {class: 'ph-go', href: 'https://waze.com/ul?q=' + encodeURIComponent(q), target: '_blank', rel: 'noopener'}, 'Waze'),
+              h('a', {class: 'ph-go', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), target: '_blank', rel: 'noopener'}, tr('Maps', 'מפות')))); })),
+        h('p', {class: 'ph-fine'}, tr('Maps open with a search; your location is used only by the maps app, not by us.', 'המפות נפתחות עם חיפוש. המיקום שלך משמש רק את אפליקציית המפות, לא אותנו.')));
+      const folded = (title, rows, o) => rows.length ? h('details', {class: 'ph-fold'}, h('summary', {}, h('span', {}, title), h('span', {class: 'ph-n'}, String(rows.length))), ul(rows, o)) : null;
+
+      const FILTERS = () => [['all', tr('All', 'הכול'), 0], nearMe.length ? ['near', tr('Near you', 'קרוב אליך'), nearMe.length] : null,
+        ['support', tr('Emotional support', 'תמיכה רגשית'), supportRows.length], ['rights', tr('Rights and money', 'זכויות וכסף'), rightsRows.length],
+        ['open', tr('Open now', 'פתוח עכשיו'), openNow().length], ['mine', tr('Mine', 'שלי'), P.myContacts.length]].filter(f => f && (f[0] === 'all' || f[0] === 'mine' || f[2] > 0));
+      const paint = () => {
+        const q = S.q.trim(), out = [];
+        chips.replaceChildren(...FILTERS().map(([k, label, n]) => h('button', {type: 'button', class: 'ph-chip' + (S.f === k && !q ? ' on' : ''), 'aria-pressed': String(S.f === k && !q),
+          onclick: () => { S.f = k; if (q) { S.q = ''; input.value = ''; } paint(); }}, h('span', {}, label), k === 'all' ? null : h('span', {class: 'ph-n'}, String(n)))));
+        if (q) {
+          const hits = CONTACTS.filter(c => findIt(hay(c), q)), mine = P.myContacts.map((c, i) => [c, i]).filter(([c]) => findIt(c.name + ' ' + c.tel, q));
+          out.push(h('p', {class: 'ph-count'}, hits.length + mine.length ? tr((hits.length + mine.length) + ' results', (hits.length + mine.length) + ' תוצאות') : tr('Nothing found for "' + q + '". Try another word, or a town.', 'לא נמצא משהו עבור "' + q + '". אפשר לנסות מילה אחרת, או שם של עיר.')));
+          if (mine.length) out.push(h('ul', {class: 'ph-ul'}, mine.map(([c, i]) => ctRow(c, {mine: true, idx: i}))));
+          if (hits.length) out.push(ul(hits, c => ({no: moreLines.includes(c)})));
+        } else if (S.f === 'near') out.push(sec(tr('Near you', 'קרוב אליך') + (placeName ? ', ' + placeName : ''), ul(nearMe)));
+        else if (S.f === 'support') out.push(sec(tr('Emotional support', 'תמיכה רגשית'), ul(supportRows)));
+        else if (S.f === 'rights') out.push(sec(tr('Rights and money', 'זכויות וכסף'), ul(rightsRows)));
+        else if (S.f === 'open') { const rows = openNow(); out.push(sec(tr('Open now', 'פתוח עכשיו'), rows.length ? ul(rows) : h('p', {class: 'ph-empty'}, tr('No line with published hours is open right now.', 'אין כרגע קו פתוח מבין אלה שפרסמו שעות.')),
+          h('p', {class: 'ph-fine'}, tr('By the published hours of a regular week, in Israel time. Holidays may differ.', 'לפי שעות הפעילות שפורסמו לשבוע רגיל, בשעון ישראל. בחגים זה עשוי להיות שונה.')))); }
+        else if (S.f === 'mine') out.push(mineSec());
+        else {
+          const nr = notDial(nearMe), sr = notDial(supportRows), rr = notDial(rightsRows);
+          if (nr.length) out.push(sec(tr('Near you', 'קרוב אליך') + (placeName ? ', ' + placeName : ''), ul(nr)));
+          if (sr.length) out.push(sec(tr('Emotional support', 'תמיכה רגשית'), ...capped('support', sr)));
+          if (rr.length) out.push(sec(tr('Rights and money', 'זכויות וכסף'), ...capped('rights', rr)));
+          out.push(mineSec(), placesSec());
+          out.push(folded(tr('Youth centres and branches in other places', 'מרכזי צעירים וסניפים במקומות אחרים'), otherPlaces), folded(tr('More lines', 'עוד קווים'), moreLines, {no: true}));
+        }
+        listBox.replaceChildren(...out.filter(Boolean));
+      };
+      let qt = 0;
+      input.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { S.q = input.value; paint(); }, 160); });
+
+      if (sos.length) wrap.append(h('div', {class: 'ph-sos', role: 'group', 'aria-label': tr('Emergency', 'חירום')},
+        h('span', {class: 'ph-sos-h'}, icon('lifebuoy'), tr('Emergency', 'חירום')),
+        ...sos.map(c => h('a', {class: 'ph-sos-a', href: telHref(c.tel), 'aria-label': tr('Call ', 'להתקשר: ') + c.name + ', ' + c.tel}, h('bdi', {dir: 'ltr'}, c.tel), h('span', {}, c.name)))));
+      if (dial.length && !focus) wrap.append(h('section', {class: 'ph-sec ph-dialsec'}, h('h3', {class: 'ph-h'}, dialPersonal ? tr('Most relevant to you', 'הכי רלוונטיים לך') : tr('The most useful numbers', 'המספרים הכי שימושיים')),
+        h('div', {class: 'ph-dials'}, ...dial.map(tile))));
+      wrap.append(h('div', {class: 'ph-tools'}, input, chips), listBox);
+      paint();
+      wrap.append(h('div', {class: 'mp-actions'}, h('button', {type: 'button', class: 'mp-act', onclick: () => download('momentum-contacts.vcf', 'text/vcard', vcf())}, icon('person'), tr('Save all the numbers to my contacts', 'לשמור את כל המספרים באנשי הקשר'))));
       wrap.append(verify());
       return wrap;
     }
