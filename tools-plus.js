@@ -1631,9 +1631,33 @@
           tr('Write down the electricity, water and gas meter readings.', 'לרשום את מוני החשמל, המים והגז.'),
           tr('Transfer arnona, electricity, water and gas to your name.', 'להעביר על שמך ארנונה, חשמל, מים וגז.'),
           tr('Ask the local authority for the arnona exemption if you are within 4 months of discharge.', 'לבקש ברשות המקומית פטור מארנונה, אם עוד לא עברו 4 חודשים מהשחרור.')
-        ], paintStops), h('div', {class: 'plus-row'}, btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-link'), btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('budgetplan'), 'plus-link')))),
+        ], paintStops), moveInCost(), h('div', {class: 'plus-row'}, btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-link'), btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('budgetplan'), 'plus-link')))),
         verify());
       return wrap;
+    }
+    /* how much the move costs on the day (owner, 3 Dec 2026: "upgrade the tools themselves"): the person's own amounts added up,
+       and how much of it the "rent / home" part of their grant plan covers. Arithmetic on their numbers only, no rule of thumb. */
+    function moveInCost() {
+      P.moveIn = P.moveIn && typeof P.moveIn === 'object' ? P.moveIn : {};
+      const M = P.moveIn;
+      if (M.rent == null && P.rentCheck && Number(P.rentCheck.rent) > 0) M.rent = Number(P.rentCheck.rent);
+      const ROWS = [['rent', tr('First month\'s rent', 'שכר דירה לחודש הראשון')], ['deposit', tr('Security deposit or guarantee', 'פיקדון או ערבות לבעל הדירה')], ['broker', tr('Broker fee (if any)', 'דמי תיווך (אם יש)')],
+        ['moving', tr('Moving (truck, helpers)', 'הובלה')], ['stuff', tr('Furniture and things for the home', 'ריהוט ודברים לבית')]];
+      const total = h('b', {class: 'mi-total'}), cover = h('p', {class: 'mi-cover', 'aria-live': 'polite'});
+      const calc = () => {
+        const t = ROWS.reduce((a0, [k]) => a0 + (Number(M[k]) || 0), 0);
+        total.textContent = money(t);
+        const home = Number(((P.grantPlan || {}).parts || {}).home) || 0;
+        cover.textContent = !t ? tr('Fill in your amounts to see the total on the day.', 'ממלאים את הסכומים שלך ורואים כמה צריך ביום הכניסה.')
+          : home ? (home >= t ? tr('The "rent / home" part of your grant plan (' + money(home) + ') covers all of it.', 'החלק "שכירות / בית" בתוכנית המענק שלך (' + money(home) + ') מכסה את כל זה.') : tr('The "rent / home" part of your grant plan covers ' + money(home) + '; ' + money(t - home) + ' are still open.', 'החלק "שכירות / בית" בתוכנית המענק מכסה ' + money(home) + ', ועוד ' + money(t - home) + ' פתוחים.'))
+          : tr('Your grant plan has no "rent / home" part yet.', 'בתוכנית המענק שלך עוד אין חלק "שכירות / בית".');
+      };
+      const fields = ROWS.map(([k, l]) => { const inp = txNum(M[k], l, {step: '100', placeholder: '0'}); inp.addEventListener('input', () => { const v = Number(inp.value); M[k] = inp.value === '' || !isFinite(v) || v < 0 ? '' : Math.min(1000000, Math.round(v)); store(); calc(); }); return txField(l, inp); });
+      calc();
+      return txCard(tr('How much the move costs on the day', 'כמה עולה המעבר ביום הכניסה'), 'calc',
+        h('div', {class: 'mi-fields'}, ...fields),
+        h('div', {class: 'mi-sum'}, h('span', {}, tr('Total on the day', 'סך הכול ביום הכניסה')), total), cover,
+        btn(tr('Plan it in the grant', 'לתכנן את זה במענק'), () => showPage('grantplan'), 'plus-link'));
     }
 
     /* Insurance */
