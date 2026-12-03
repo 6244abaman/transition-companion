@@ -325,9 +325,9 @@ html[data-theme="dark"] .plus-deadline-chip.is-soon .plus-deadline-when { color:
 [dir="ltr"] .plus-deadline-go, .plus-deadline-chip:dir(ltr) .plus-deadline-go { transform: scaleX(-1); }
 
 /* the legal line lives at the end of each screen's content, not pinned over the navigation */
-html:not(.mp-onb) body:has(#companionHomeHub:not([hidden])) > p:has(> a[href="./legal.html"]),
-html:not(.mp-onb) body:has(#plusPage:not([hidden])) > p:has(> a[href="./legal.html"]),
-body:has(#chat:not([hidden])) > p:has(> a[href="./legal.html"]) { display: none; }
+html:not(.mp-onb) body:has(#companionHomeHub:not([hidden])) > p:has(> a[href^="./legal.html"]),
+html:not(.mp-onb) body:has(#plusPage:not([hidden])) > p:has(> a[href^="./legal.html"]),
+body:has(#chat:not([hidden])) > p:has(> a[href^="./legal.html"]) { display: none; }
 .plus-privacy-line { display: flex !important; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; text-align: center; }
 .plus-legal-link { flex-basis: 100%; font-size: 12px; color: var(--text-3) !important; text-decoration: underline; text-underline-offset: 3px; }
 
