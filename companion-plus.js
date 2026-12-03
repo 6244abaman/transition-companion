@@ -1546,8 +1546,12 @@
       ['apartment', 'home', tr('First apartment', 'דירה ראשונה'), tr('Stop by stop', 'תחנה אחרי תחנה'), '#0D74CE'],
       ['travel', 'map', tr('Trips abroad', 'טיולים ונסיעות'), tr('What to check first', 'מה לבדוק לפני'), '#8A5D00'],
       ['insurance', 'shield', tr('Insurance', 'ביטוחים'), tr('What fits you', 'מה מתאים לך'), '#2B9A66'],
-      ['contacts', 'phone', tr('Key numbers', 'טלפונים חשובים'), tr('Who to call', 'למי להתקשר'), '#D23F44']
+      ['contacts', 'phone', tr('Key numbers', 'טלפונים חשובים'), tr('Who to call', 'למי להתקשר'), '#D23F44'],
+      ['deadlines', 'calendar', tr('My dates', 'המועדים שלי'), tr('What has a deadline', 'מה שיש לו מועד'), '#0D74CE'],
+      ['budgetplan', 'calc', tr('Monthly budget', 'תקציב חודשי'), tr('Does the month balance?', 'האם החודש מתאזן?'), '#2B9A66'],
+      ['afterlist', 'listcheck', tr('First-month list', 'הסידורים של החודש הראשון'), tr('What to arrange now', 'מה לסדר עכשיו'), '#8A5D00']
     ].filter(t => PAGES[t[0]]);
+    try { const V = window.TCVault; if (V && PAGES.backup && !V.status().on) T.push(['backup', 'lock', tr('Back up', 'גיבוי'), tr('Encrypted, yours', 'מוצפן, רק שלך'), '#5B45B0']); } catch (_) {}
     if (!T.length) return null;
     const rail = h('div', {class: 'tag-rail', role: 'list'}, T.map(([id, ic, name, st, col], i) => h('button', {type: 'button', role: 'listitem', class: 'tag-item', style: '--r:' + [-4, 3, -2, 4, -3, 2, -3, 4, -2, 3][i % 10] + 'deg;--d:' + Math.min(i, 5) * 90 + 'ms;--c:' + col, onclick: () => showPage(id)},
       h('span', {class: 'tag-cord', 'aria-hidden': 'true'}),
@@ -1616,7 +1620,8 @@
         return slim('checklist', tr('Back up your information', 'לגבות את המידע שלך'), tr('Encrypted with your password — a new phone gets it all back', 'מוצפן בסיסמה שלך — טלפון חדש מקבל הכול בחזרה'), () => showPage('backup'), 'plus-backup-row'); } catch (_) { return null; } })(),
       /* no "Tools" row here: the tools are one tap away in the bottom menu (owner, 3 Dec 2026) */
       null);
-    plusHome.append(shortcuts);
+    // the dog tags carry the tools now; the long list under them was a second menu (owner, 3 Dec 2026)
+    if (!plusHome.querySelector('.tag-sec')) plusHome.append(shortcuts);
     const faq = quickChips();
     if (faq) plusHome.append(h('details', {class: 'plus-home-more', open: homeFaqOpen || undefined, ontoggle: e => { homeFaqOpen = e.currentTarget.open; }}, h('summary', {}, h('span', {}, tr('Common questions', 'שאלות נפוצות')), h('span', {class: 'plus-right-chev', 'aria-hidden': 'true'})), faq));
     const vaultRowShown = !!plusHome.querySelector('.plus-backup-row');
