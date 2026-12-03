@@ -41,7 +41,7 @@
 }
 
 /* ---------- paper: every card resets the roles to dark ink on white ---------- */
-:root:not([data-theme="dark"]) :is(.ap, .tcp-pot, .tcp-approved, .tcp-insights, .tcp-plan, .tcp-warn, .tcp-step-card, .tcp-help, .tcp-connected, .cv-hero, .cv-steps button, .ap-item, .ap-st, .apt-stop, .benefits-card, .bn-cat, .bn-filterbox, .bn-nogroup, .bn-stat, .bt-cb, .bt-money, .bt-month, .bt-ticket, .bud2-card, .bud2-flow-out, .bud2-grant-out, .bud2-hero, .bud2-hero.is-empty, .bud2-input, .cal-date, .cal-list, .chat-item, .chat-search, .chat-tools, .chip, .cl-card, .cl-chart-card, .cl-cmp-sel, .cv-form, .cv-preview, .cv-quality, .cv-sug, .dl-axis, .dp-alert, .dp-amt, .dp-use, .en-card, .foryou-soon-row, .fq-dir, .fq-opt, .fq-opt-ico, .fq-q, .fq-res-h, .fq-route, .gd-card, .gd-goal-matches, .gd-opt, .gd-plan, .gd-tile, .gp2-total, .home-next-item, .ins2-card, .ins2-hero, .iv-card, .iv-step, .jp-card, .jp-day, .jp-lang, .jp-link, .jp-nav, .jp-progress, .jp-steps, .jp-wday, .ld-path, .ld-small, .ld-step-n, .ld-way, .lh-list, .lt-in, .lt-paper, .lt-tile, .mg-back, .mg-pop, .mg-topic, .mil-btn, .mil-card, .mil-gate-box, .mo-badges, .mo-cal, .mo-stat, .mp-act, .mp-update-go, .mt-card, .ob-root, .pa-card, .pa-chip, .pa-del, .pa-in, .pa-parts, .pa-x, .pc, .pc-in, .pf-cmp-table, .pf-save, .pg-chip, .ph-add-form, .ph-chip, .ph-dial, .ph-fold, .ph-prob, .ph-sos-a, .ph-ul, .plus-back, .plus-btn, .plus-card, .plus-chat-tools, .plus-check-list, .plus-chip, .plus-confirm, .plus-dash, .plus-deadline-chip, .plus-details, .plus-explain-home, .plus-family-b, .plus-home-btn, .plus-home-more, .plus-kit, .plus-know, .plus-letter, .plus-mood-btn, .plus-mood-card, .plus-mood-note, .plus-mood-resp, .plus-more-lines, .plus-profile-invite, .plus-progress, .plus-qanswer, .plus-qchip, .plus-qr, .plus-row-card, .plus-sch, .plus-sch-group, .plus-sch-tg, .plus-sheet-card, .plus-skip, .plus-slim-list, .plus-small-input, .plus-stage-opt, .plus-sum-card, .plus-sum-form, .plus-tile, .plus-tip, .plus-tl-item, .plus-today-check, .plus-tool, .plus-warn, .plus-wiz-chip, .plus-wiz-choice, .plus-wiz-pm, .plus-wiz-row, .prop-task-chip, .prop-task-date, .prop-task-row, .psy2-card, .psy2-date, .psy2-empty, .psy2-hero, .psy2-top, .rs-edit, .rs-hero, .rs-how, .rs-tile, .rt, .rt-in, .sch-kind-tag, .sim-ad, .sim-ai-card, .sim-answer, .sim-answer-card, .sim-bubble, .sim-checks-head, .sim-chip, .sim-marked, .sim-mic, .sim-mine-box, .sim-plan, .sim-plan-in, .sim-quick, .sim-replay, .sim-score, .sim-settings, .sim-setup, .sim-skills-link, .sim-target, .sim-track, .sim-transcript, .sim-voice, .sp2-row, .support-card-call, .tax2-points, .tcp-combined-cta, .tcp-how, .tcp-note, .tk-q, .tk-row, .tk-tile, .topic-panel, .tot2, .tx-card, .tx-hero, .tx-input, .tx-verdict, .v6-prof-row, .vault-code, .vs-card, .xp-ftbtn, .xp-ftpanel, .xp-item, .xp-q, .xp-st-fit, .xp-tag, .xr-card, .xr-sheet, dialog) {
+:root:not([data-theme="dark"]) :is(.ap, #plusPage:not([data-page="onboarding"]) > .plus-inner, .tcp-pot, .tcp-approved, .tcp-insights, .tcp-plan, .tcp-warn, .tcp-step-card, .tcp-help, .tcp-connected, .cv-hero, .cv-steps button, .ap-item, .ap-st, .apt-stop, .benefits-card, .bn-cat, .bn-filterbox, .bn-nogroup, .bn-stat, .bt-cb, .bt-money, .bt-month, .bt-ticket, .bud2-card, .bud2-flow-out, .bud2-grant-out, .bud2-hero, .bud2-hero.is-empty, .bud2-input, .cal-date, .cal-list, .chat-item, .chat-search, .chat-tools, .chip, .cl-card, .cl-chart-card, .cl-cmp-sel, .cv-form, .cv-preview, .cv-quality, .cv-sug, .dl-axis, .dp-alert, .dp-amt, .dp-use, .en-card, .foryou-soon-row, .fq-dir, .fq-opt, .fq-opt-ico, .fq-q, .fq-res-h, .fq-route, .gd-card, .gd-goal-matches, .gd-opt, .gd-plan, .gd-tile, .gp2-total, .home-next-item, .ins2-card, .ins2-hero, .iv-card, .iv-step, .jp-card, .jp-day, .jp-lang, .jp-link, .jp-nav, .jp-progress, .jp-steps, .jp-wday, .ld-path, .ld-small, .ld-step-n, .ld-way, .lh-list, .lt-in, .lt-paper, .lt-tile, .mg-back, .mg-pop, .mg-topic, .mil-btn, .mil-card, .mil-gate-box, .mo-badges, .mo-cal, .mo-stat, .mp-act, .mp-update-go, .mt-card, .ob-root, .pa-card, .pa-chip, .pa-del, .pa-in, .pa-parts, .pa-x, .pc, .pc-in, .pf-cmp-table, .pf-save, .pg-chip, .ph-add-form, .ph-chip, .ph-dial, .ph-fold, .ph-prob, .ph-sos-a, .ph-ul, .plus-back, .plus-btn, .plus-card, .plus-chat-tools, .plus-check-list, .plus-chip, .plus-confirm, .plus-dash, .plus-deadline-chip, .plus-details, .plus-explain-home, .plus-family-b, .plus-home-btn, .plus-home-more, .plus-kit, .plus-know, .plus-letter, .plus-mood-btn, .plus-mood-card, .plus-mood-note, .plus-mood-resp, .plus-more-lines, .plus-profile-invite, .plus-progress, .plus-qanswer, .plus-qchip, .plus-qr, .plus-row-card, .plus-sch, .plus-sch-group, .plus-sch-tg, .plus-sheet-card, .plus-skip, .plus-slim-list, .plus-small-input, .plus-stage-opt, .plus-sum-card, .plus-sum-form, .plus-tile, .plus-tip, .plus-tl-item, .plus-today-check, .plus-tool, .plus-warn, .plus-wiz-chip, .plus-wiz-choice, .plus-wiz-pm, .plus-wiz-row, .prop-task-chip, .prop-task-date, .prop-task-row, .psy2-card, .psy2-date, .psy2-empty, .psy2-hero, .psy2-top, .rs-edit, .rs-hero, .rs-how, .rs-tile, .rt, .rt-in, .sch-kind-tag, .sim-ad, .sim-ai-card, .sim-answer, .sim-answer-card, .sim-bubble, .sim-checks-head, .sim-chip, .sim-marked, .sim-mic, .sim-mine-box, .sim-plan, .sim-plan-in, .sim-quick, .sim-replay, .sim-score, .sim-settings, .sim-setup, .sim-skills-link, .sim-target, .sim-track, .sim-transcript, .sim-voice, .sp2-row, .support-card-call, .tax2-points, .tcp-combined-cta, .tcp-how, .tcp-note, .tk-q, .tk-row, .tk-tile, .topic-panel, .tot2, .tx-card, .tx-hero, .tx-input, .tx-verdict, .v6-prof-row, .vault-code, .vs-card, .xp-ftbtn, .xp-ftpanel, .xp-item, .xp-q, .xp-st-fit, .xp-tag, .xr-card, .xr-sheet, dialog) {
   --bg: var(--tt-paper-2); --surface: var(--tt-paper); --sage: #E4EFE8; --beige: #FFF4D9;
   --text: var(--tt-ink); --text-2: var(--tt-ink-2); --text-3: var(--tt-ink-3);
   --accent: #123527; --accent-2: #1F4A39; --on-accent: #FFFFFF; --border: var(--tt-line); --border-strong: #B9C6BE;
@@ -598,3 +598,274 @@ html[data-motion="reduce"] #plusPage .plus-check-list li::after { animation: non
 /* reduced motion: all of the above stays still */
 @media (prefers-reduced-motion: reduce) { #plusPage.tt-enter *, #plusPage.tt-enter *::before, #plusPage.tt-enter *::after { animation: none !important; } }
 html[data-motion="reduce"] #plusPage :is(*, *::before, *::after) { animation: none !important; }
+/* a page opened as a sheet over home is solid ground, and the strip of home above it is dimmed, so home never shows through */
+#plusPage.plus-sheet { background: var(--tt-ground) !important; border-radius: 20px 20px 0 0; box-shadow: 0 0 0 100vmax rgba(4, 16, 10, .62), 0 -8px 24px rgba(0, 0, 0, .35) !important; }
+#plusPage.plus-sheet .plus-head { border-radius: 20px 20px 0 0; }
+
+/* =====================================================================
+   EVERY TOOL IS A SHEET OF PAPER (owner, 3 Dec 2026). The pine frame stays as the folder and the title bar;
+   the tool itself is one paper sheet with a punched top edge, the way a form sits in a clipboard.
+   Inside it everything is dark ink on paper, so no label can vanish into the ground again.
+   ===================================================================== */
+:root:root { --tt-sheet: #EEF3EF; --tt-sheet-edge: #DCE5DF; }
+:root:root[data-theme="dark"] { --tt-sheet: #0F1D16; --tt-sheet-edge: #22332A; }
+:root:not([data-theme="dark"]) #plusPage:not([data-page="onboarding"]) > .plus-inner {
+  --tt-on: var(--tt-ink); --tt-on-2: var(--tt-ink-2); --tt-on-3: var(--tt-ink-3); --tt-gline: var(--tt-line);
+  --bg: var(--tt-sheet);
+}
+#plusPage:not([data-page="onboarding"]) > .plus-inner {
+  position: relative; background: var(--tt-sheet) !important; border-radius: 26px 26px 0 0; margin-top: 12px !important;
+  padding: 26px 14px 28px !important; min-height: calc(100dvh - 140px); box-shadow: 0 -10px 30px -18px rgba(0, 0, 0, .55);
+}
+/* the punched edge: a row of holes in the frame colour, and the category's colour as the clip */
+#plusPage:not([data-page="onboarding"]) > .plus-inner::before {
+  content: ''; position: absolute; inset: 9px 22px auto; height: 7px; pointer-events: none;
+  background: radial-gradient(circle 3.2px, var(--tt-ground) 96%, transparent) 0 0 / 15px 7px repeat-x; opacity: .9;
+}
+#plusPage[data-cat]:not([data-cat=""]):not([data-page="onboarding"]) > .plus-inner::after {
+  content: ''; position: absolute; top: -6px; left: 50%; translate: -50% 0; width: 64px; height: 12px; border-radius: 6px;
+  background: var(--cat); box-shadow: 0 2px 0 rgba(0, 0, 0, .18); pointer-events: none;
+}
+#plusPage:not([data-page="onboarding"]) > .plus-inner > :first-child { margin-top: 0; }
+/* on paper the yellow fills keep dark ink; plain yellow text would vanish, so text links become pine */
+:root:not([data-theme="dark"]) #plusPage:not([data-page="onboarding"]) > .plus-inner :is(a, .plus-link):not(.plus-btn):not([class*="chip"]):not(.ob-lang) { color: #123527; }
+
+/* =====================================================================
+   CHAT keeps its earlier look (owner, 3 Dec 2026): the calm cream room (dark green at night) with
+   the app's own green accent. While the chat is open the old roles come back, so the yellow of the
+   tickets never reaches the conversation.
+   ===================================================================== */
+:root:root:not([data-theme="dark"]):has(#chat:not([hidden])) { --accent-2: #3E5F51; --accent: #2E4A40; --beige: #EFE7D6; --bg: #F3ECE0; --border-strong: #B9AD95; --border: #DDD3C0; --danger-bg: #FBE9E5; --danger-border: #E3B5AA; --danger-text: #7E2A1C; --dust: #5F5B52; --focus: #2F5D8A; --ink-2: #3A433D; --ink: #17201B; --line: #DDD3C0; --m-beige: #EFE7D6; --m-card: #FFFFFF; --m-cream: #F3ECE0; --m-green-2: #3E5F51; --m-green: #2E4A40; --m-ink: #17201B; --m-line: #DDD3C0; --m-sage: #DFE7D3; --m-shadow: 0 1px 2px rgba(40,32,15,.06), 0 4px 14px rgba(40,32,15,.08); --m-sub: #3A433D; --mfocus: #2F5A46; --navy: #2E4A40; --olive-soft: #DFE7D3; --olive: #2E4A40; --on-accent: #FFFFFF; --pale: #F3ECE0; --paper-2: #F3ECE0; --paper: #FFFFFF; --plus-accent-soft: #eaf5ef; --plus-accent: #175c4f; --plus-warm-line: #e7c99b; --plus-warm: #fff6ea; --sage: #DFE7D3; --shadow: 0 1px 2px rgba(40,32,15,.06), 0 4px 14px rgba(40,32,15,.08); --stone: #F3ECE0; --sub: #3A433D; --surface: #FFFFFF; --teal: #2E4A40; --text-2: #3A433D; --text-3: #525B54; --text: #17201B; --ui-acc-soft: color-mix(in srgb, #DFE7D3 60%, #FFFFFF); --ui-acc: #2E4A40; --ui-border-strong: #B9AD95; --ui-border: #DDD3C0; --ui-card: #FFFFFF; --ui-glass: color-mix(in srgb, #F3ECE0 82%, transparent); --ui-hair: color-mix(in srgb, #DDD3C0 72%, transparent); --ui-quiet: color-mix(in srgb, #17201B 4%, transparent); --ui-ring: color-mix(in srgb, #2E4A40 16%, transparent); --ui-shadow-sm: 0 1px 2px rgba(40, 32, 15, .05); --ui-shadow: 0 1px 2px rgba(40, 32, 15, .04), 0 6px 18px -10px rgba(40, 32, 15, .16); --warn-bg: #FBF0D3; --warn-border: #E8D196; --warn-text: #4A3405; }
+:root:root[data-theme="dark"]:has(#chat:not([hidden])) { --accent-2: #A6D8C0; --accent: #8CCBAE; --beige: #2A2620; --bg: #131915; --border-strong: #4C5A53; --border: #33403A; --danger-bg: #3A201B; --danger-border: #6E3A30; --danger-text: #FFD5CC; --dust: #B8B2A6; --focus: #8ab8e6; --ink-2: #b4bfb9; --ink: #e7ece9; --line: #374146; --m-beige: #2C2A23; --m-card: #1F2527; --m-cream: #131915; --m-green-2: #A6D8C0; --m-green: #8CCBAE; --m-ink: #E7ECE9; --m-line: #374146; --m-sage: #22332B; --m-shadow: 0 2px 12px rgba(0,0,0,.35); --m-sub: #C9D1CB; --mfocus: #9CC7AE; --navy: #8CCBAE; --olive-soft: #2a372b; --olive: #9fc39a; --on-accent: #0E1511; --pale: #131915; --paper-2: #232a2e; --paper: #1b2124; --plus-accent-soft: #1f3530; --plus-accent: #7fd1b9; --plus-warm-line: #6b5531; --plus-warm: #33291b; --sage: #25342B; --shadow: 0 2px 12px rgba(0,0,0,.35); --stone: #121618; --sub: #C9D1CB; --surface: #1D2520; --teal: #8CCBAE; --text-2: #C9D1CB; --text-3: #A7B1AA; --text: #EEF2EF; --ui-acc-soft: color-mix(in srgb, #8CCBAE 12%, #1D2520); --ui-acc: #8CCBAE; --ui-border-strong: rgba(255, 255, 255, .20); --ui-border: rgba(255, 255, 255, .10); --ui-card: #1D2520; --ui-glass: color-mix(in srgb, #131915 74%, transparent); --ui-hair: rgba(255, 255, 255, .08); --ui-quiet: rgba(255, 255, 255, .05); --ui-ring: color-mix(in srgb, #8CCBAE 26%, transparent); --ui-shadow-sm: none; --ui-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset; --warn-bg: #3A2E14; --warn-border: #6B5427; --warn-text: #F6E2B4; }
+html:has(#chat:not([hidden])), html:has(#chat:not([hidden])) body { background: rgb(243, 236, 224) !important; color: var(--text) !important; }
+html[data-theme="dark"]:has(#chat:not([hidden])), html[data-theme="dark"]:has(#chat:not([hidden])) body { background: rgb(19, 25, 21) !important; }
+html:has(#chat:not([hidden])) .plus-nav .is-active, html:has(#chat:not([hidden])) .plus-nav [aria-current="page"] { background: rgba(127, 215, 166, .16) !important; color: #7FD7A6 !important; }
+html:has(#chat:not([hidden])) :is(#composer, #chat) :focus-visible { outline-color: var(--accent) !important; }
+/* moods carry their own colour, green for great down to red for very hard: the ring hints it, a tap fills it */
+.plus-home .plus-face { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--mood, #A9C2B4) 75%, transparent) !important; color: color-mix(in srgb, var(--mood, #F3F7F4) 55%, #F3F7F4) !important; }
+.plus-home .plus-mood-item[aria-pressed="true"] .plus-face { background: var(--mood, var(--tt-sun)) !important; color: #FFFFFF !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--mood) 30%, transparent), 0 6px 14px -4px color-mix(in srgb, var(--mood) 70%, transparent) !important; }
+.plus-home .plus-mood-item[aria-pressed="true"] .plus-mood-label { color: var(--mood) !important; font-weight: 800; filter: brightness(1.25); }
+/* the feelings page: same colours, the pressed face fills with its mood */
+#plusPage .plus-mood-btn .plus-face { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--mood) 60%, transparent); }
+#plusPage .plus-mood-btn[aria-pressed="true"] { border-color: var(--plus-mood-c, transparent) !important; background: transparent !important; }
+#plusPage .plus-mood-btn[aria-pressed="true"] .plus-face { background: var(--mood) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--mood) 28%, transparent); }
+#plusPage .plus-mood-btn[aria-pressed="true"] .plus-face svg { stroke: #FFFFFF !important; } #plusPage .plus-mood-btn[aria-pressed="true"] .plus-face svg circle { fill: #FFFFFF !important; }
+.plus-home .plus-mood-item[aria-pressed="true"] { background: transparent !important; box-shadow: none !important; }
+.pg-top { color: var(--tt-sun-ink) !important; }
+:root:not([data-theme="dark"]) .cv-quality li.ok, :root:not([data-theme="dark"]) .cv-quality li.ok > span { color: #1F7A4D !important; }
+
+/* =====================================================================
+   INSIDE THE TOOLS: DOCUMENTS, NOT CARDS (owner, 3 Dec 2026: "radical change, most of it I didn't like").
+   The rounded white SaaS card is gone. Every box in a tool is now a real paper object, and the object
+   depends on the area, the way each office hands you a different paper:
+   money = a till receipt with a torn edge; work = a file folder with an index tab;
+   guide = an official form with numbered sections; path = squared map paper; feelings = a postcard.
+   Shared rules first, then the area objects.
+   ===================================================================== */
+#plusPage > .plus-inner { --T: var(--cat, #123527); counter-reset: ttsec; }
+#plusPage > .plus-inner :is(.tx-card, .bud2-card, .plus-card, .ins2-card, .psy2-card, .xr-card, .iv-card, .pa-card, .gd-card):not(:is(.tx-card, .bud2-card, .plus-card) :is(.tx-card, .bud2-card, .plus-card)) {
+  border-radius: 6px !important; border: 0 !important;
+  box-shadow: 0 1px 0 var(--tt-line), 0 7px 0 -3px var(--tt-paper), 0 7px 0 -2px var(--tt-sheet-edge), 0 14px 22px -16px rgba(18, 40, 30, .45) !important;
+}
+/* card headings are stamped labels */
+#plusPage > .plus-inner :is(.tx-card-h, .bud2-card-h) { padding-bottom: 10px; margin-bottom: 4px; border-bottom: 2px dotted color-mix(in srgb, var(--T) 45%, var(--tt-line)); }
+#plusPage > .plus-inner :is(.tx-card-h h3, .bud2-card-h h3, .plus-right-title, .plus-card > h2, .plus-card > h3) { font-family: var(--tt-display) !important; font-weight: 700 !important; font-size: 25px !important; line-height: 1.02 !important; letter-spacing: .005em; }
+#plusPage > .plus-inner :is(.tx-card-ico, .bud2-card-ico) { border-radius: 8px !important; background: transparent !important; border: 2px dashed var(--T) !important; color: var(--T) !important; rotate: -5deg; }
+/* the tool's family row becomes the file tabs of the folder this tool lives in */
+#plusPage > .plus-inner .plus-family { gap: 4px !important; padding: 0 !important; margin: -6px 0 16px !important; border-bottom: 3px solid var(--T); flex-wrap: nowrap !important; overflow-x: auto !important; }
+#plusPage > .plus-inner .plus-family-b { border-radius: 10px 10px 0 0 !important; border: 0 !important; min-height: 40px !important; padding: 8px 14px !important; background: var(--tt-sheet-edge) !important; color: var(--text-2) !important; box-shadow: none !important; white-space: nowrap !important; font-weight: 700; }
+#plusPage > .plus-inner .plus-family-b:is(.on, [aria-current="page"], [aria-pressed="true"]) { background: var(--cat-band, #FFC53D) !important; color: var(--cat-ink, #2A1F00) !important; translate: 0 1px; }
+#plusPage[data-cat="soft"] > .plus-inner .plus-family-b:is(.on, [aria-current="page"], [aria-pressed="true"]) { color: #3A1712 !important; }
+/* fields are the lines of a form */
+#plusPage > .plus-inner :is(.tx-input, .plus-field input, .plus-field select, .bud2-input, input.plus-input, .mi-fields input, .cv-field input) {
+  border-radius: 4px 4px 0 0 !important; border: 0 !important; border-bottom: 2px solid var(--text) !important; background: color-mix(in srgb, var(--T) 6%, #FFFFFF) !important; box-shadow: none !important;
+}
+#plusPage > .plus-inner :is(.tx-input, .plus-field input, .plus-field select, .bud2-input, .cv-field input):focus { border-bottom-color: var(--T) !important; box-shadow: 0 3px 0 -1px var(--T) !important; }
+#plusPage > .plus-inner :is(.tx-field-l, .plus-field > span:first-child, .cv-field > span:first-child) { font-size: 12.5px !important; font-weight: 800 !important; letter-spacing: .02em; color: var(--text-2) !important; }
+/* stat boxes are stubs torn along a dashed line */
+#plusPage > .plus-inner .tx-hero-stats { gap: 0 !important; border-top: 2px dashed var(--tt-line); padding-top: 10px; }
+#plusPage > .plus-inner .tx-hero-stats > span { background: transparent !important; border: 0 !important; border-inline-start: 2px dashed var(--tt-line) !important; border-radius: 0 !important; }
+#plusPage > .plus-inner .tx-hero-stats > span:first-child { border-inline-start: 0 !important; }
+#plusPage > .plus-inner .tx-hero-stats b { font-family: var(--tt-display); font-size: 24px !important; font-weight: 700; }
+/* lists tick off with small squares in the area colour */
+#plusPage > .plus-inner .plus-list li::before { border-radius: 2px !important; width: 7px !important; height: 7px !important; background: var(--T) !important; rotate: 45deg; }
+/* folds are index cards with a coloured tab */
+#plusPage > .plus-inner .plus-right-fold { border-radius: 6px !important; border-inline-start: 7px solid var(--T) !important; }
+#plusPage > .plus-inner .plus-right-fold[open] > summary { border-bottom: 2px dotted var(--tt-line); }
+/* small action buttons are rubber-stamp shaped */
+#plusPage > .plus-inner .mp-act { border-radius: 7px !important; border: 1.5px solid var(--text) !important; background: transparent !important; font-weight: 700; }
+#plusPage > .plus-inner .mp-act.is-main { background: var(--tt-ink) !important; color: #FFFFFF !important; }
+/* section titles on the sheet are station labels */
+#plusPage > .plus-inner .plus-group-title { font-family: var(--tt-display) !important; font-size: 28px !important; font-weight: 700 !important; color: var(--text) !important; }
+
+/* ---- MONEY: till receipts with a torn bottom edge and a double total rule ---- */
+#plusPage[data-cat="money"] > .plus-inner :is(.tx-card, .plus-card, .tot2):not(:is(.tx-card, .plus-card) *) {
+  padding-bottom: 24px !important;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / 16px 9px repeat-x;
+          mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from 135deg at top, #000 90deg, #0000 0) bottom / 16px 9px repeat-x;
+  box-shadow: none !important; filter: drop-shadow(0 6px 8px rgba(18, 40, 30, .14));
+}
+#plusPage[data-cat="money"] > .plus-inner :is(.tx-card-h, .bud2-card-h) { border-bottom: 3px double var(--text) !important; }
+#plusPage[data-cat="money"] > .plus-inner :is(.bud2-row, .tot2-legend > *, .slip2-row) { border-bottom: 1px dotted color-mix(in srgb, var(--text) 35%, transparent); }
+#plusPage[data-cat="money"] > .plus-inner :is(.bud2-amt, .tot2-name + *, .dp-amt) { font-variant-numeric: tabular-nums; }
+
+/* ---- WORK: file folders. A coloured index tab sits on the top edge; the paper is a pale file colour ---- */
+#plusPage[data-cat="work"] > .plus-inner :is(.tx-card, .plus-card, .iv-card, .pa-card):not(:is(.tx-card, .plus-card) *) {
+  position: relative; margin-top: 22px !important; background: #F7FAFF !important; border-start-start-radius: 0 !important;
+}
+:root[data-theme="dark"] #plusPage[data-cat="work"] > .plus-inner :is(.tx-card, .plus-card, .iv-card, .pa-card):not(:is(.tx-card, .plus-card) *) { background: #142131 !important; }
+#plusPage[data-cat="work"] > .plus-inner :is(.tx-card, .plus-card, .iv-card, .pa-card):not(:is(.tx-card, .plus-card) *)::before {
+  content: ''; position: absolute; top: -12px; inset-inline-start: 0; width: 92px; height: 13px; border-radius: 9px 9px 0 0; background: inherit; box-shadow: inset 0 3px 0 var(--T);
+}
+
+/* ---- GUIDE: official forms. Every box is a numbered section (סעיף א׳, ב׳...) with a margin rule ---- */
+#plusPage[data-cat="guide"] > .plus-inner :is(.tx-card, .plus-card, .ins2-card, .xr-card):not(:is(.tx-card, .plus-card) *) {
+  counter-increment: ttsec; position: relative; padding-top: 34px !important; border-inline-start: 4px double var(--T) !important;
+}
+#plusPage[data-cat="guide"] > .plus-inner :is(.tx-card, .plus-card, .ins2-card, .xr-card):not(:is(.tx-card, .plus-card) *)::before {
+  content: 'סעיף ' counter(ttsec, hebrew) "׳"; position: absolute; top: 9px; inset-inline-start: 14px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--T);
+  padding: 1px 8px; border: 1.5px solid var(--T); border-radius: 4px; background: transparent; width: auto; height: auto;
+}
+:lang(en) #plusPage[data-cat="guide"] > .plus-inner :is(.tx-card, .plus-card, .ins2-card, .xr-card):not(:is(.tx-card, .plus-card) *)::before { content: 'Section ' counter(ttsec, upper-alpha); }
+
+/* ---- PATH: squared map paper ---- */
+#plusPage[data-cat="path"] > .plus-inner { background-image: linear-gradient(color-mix(in srgb, var(--T) 9%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--T) 9%, transparent) 1px, transparent 1px) !important; background-size: 22px 22px !important; }
+
+/* =====================================================================
+   MY PATH: a metro line you ride stop by stop (owner, 3 Dec 2026).
+   The current stop is a full ticket for this week (station number, what it means for you, the
+   steps to tick, the tool, the Companion); the road below is one continuous line with a station
+   per step, in the goal's own colour, so the whole way reads at a glance (wayfinding: Passini 1984).
+   ===================================================================== */
+#plusPage[data-page="path"] .tcp-jr-next.tcp-wk { border-radius: 8px !important; border: 0 !important; padding: 0 !important; overflow: hidden; background: var(--tt-paper) !important;
+  box-shadow: 0 0 0 2px #E5484D, 0 18px 30px -18px rgba(18, 40, 30, .55) !important; }
+#plusPage[data-page="path"] .tcp-wk-head { background: #E5484D; color: #FFFFFF; padding: 14px 18px 12px; margin: 0; position: relative; }
+#plusPage[data-page="path"] .tcp-wk-head::after { content: ''; position: absolute; inset-inline: 10px; bottom: -4px; height: 8px; background: radial-gradient(circle 4px, var(--tt-paper) 96%, transparent) 0 0 / 14px 8px repeat-x; }
+#plusPage[data-page="path"] .tcp-wk-title { font-family: var(--tt-display) !important; font-size: 30px !important; font-weight: 700 !important; color: #FFFFFF !important; margin: 0; }
+#plusPage[data-page="path"] .tcp-wk-range { color: #FFE3E3 !important; font-weight: 700; }
+#plusPage[data-page="path"] .tcp-wk-days { padding: 12px 14px 4px !important; margin: 0 !important; }
+#plusPage[data-page="path"] .tcp-wk-tabs { padding: 0 14px; }
+#plusPage[data-page="path"] .tcp-wk-step { padding: 6px 18px 18px; display: grid; gap: 12px; }
+#plusPage[data-page="path"] .tcp-st-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+#plusPage[data-page="path"] .tcp-st-n { font-size: 12.5px; font-weight: 800; letter-spacing: .03em; color: #B3262B; border: 2px solid #E5484D; border-radius: 6px; padding: 2px 9px; rotate: -3deg; }
+#plusPage[data-page="path"] .tcp-jr-next-t { font-family: var(--tt-display) !important; font-size: 34px !important; font-weight: 700 !important; line-height: 1 !important; margin: 0 !important; color: var(--text) !important; }
+/* what this step means for you: a pinned note in the step */
+.tcp-you { position: relative; padding: 12px 14px 12px; padding-inline-start: 16px; border-radius: 6px; background: #FFF4D6; border-inline-start: 5px solid #F2B33D; color: #3B2A05; }
+.tcp-you-h { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: .03em; margin-bottom: 4px; color: #7A5300; }
+.tcp-you p { margin: 2px 0 0 !important; line-height: 1.5; font-weight: 600; }
+html[data-theme="dark"] .tcp-you { background: #3A2E14; color: #F6E2B4; } html[data-theme="dark"] .tcp-you-h { color: #F2C76B; }
+#plusPage.tt-enter .tcp-you { animation: tt-pin .55s cubic-bezier(.3, 1.5, .5, 1) .5s both; }
+/* this week's ticks are a punch card */
+#plusPage[data-page="path"] .tcp-jr-week { display: grid; gap: 6px; }
+#plusPage[data-page="path"] .tcp-jr-tick { border-radius: 6px !important; border: 1.5px dashed var(--tt-line) !important; background: transparent !important; }
+#plusPage[data-page="path"] .tcp-jr-tick.is-on { border-style: solid !important; border-color: #2FAE72 !important; background: color-mix(in srgb, #2FAE72 10%, transparent) !important; }
+
+/* the road: one continuous line, a station per step */
+#plusPage[data-page="path"] .tcp-jr-road { position: relative; gap: 4px !important; padding-inline-start: 0 !important; }
+#plusPage[data-page="path"] .tcp-jr-road::before { content: ''; position: absolute; top: 18px; bottom: 18px; inset-inline-start: 36px; width: 5px; border-radius: 3px;
+  background: linear-gradient(to bottom, #E5484D, #F07A2B 40%, #2FAE72); opacity: .85; }
+#plusPage[data-page="path"] .tcp-jr-step, #plusPage[data-page="path"] .tcp-jr-past { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+#plusPage[data-page="path"] .tcp-jr-step::before { display: none !important; }
+#plusPage[data-page="path"] .tcp-jr-step-head { min-height: 70px; padding-inline-start: 12px !important; border-radius: 10px; }
+#plusPage[data-page="path"] .tcp-jr-step-head:hover { background: color-mix(in srgb, var(--g, #E5484D) 8%, transparent); }
+#plusPage[data-page="path"] .tcp-jr-date { position: relative; z-index: 1; width: 50px !important; height: 50px !important; border-radius: 50% !important; background: var(--tt-paper) !important;
+  border: 4px solid var(--g, #E5484D) !important; color: var(--text) !important; box-shadow: 0 0 0 4px var(--tt-sheet); }
+#plusPage[data-page="path"] .tcp-jr-date b { font-family: var(--tt-display); font-size: 22px !important; }
+#plusPage[data-page="path"] .tcp-jr-step.is-done .tcp-jr-date { background: var(--g, #2FAE72) !important; color: #FFFFFF !important; }
+#plusPage[data-page="path"] .tcp-jr-step.is-now .tcp-jr-date { background: #E5484D !important; border-color: #E5484D !important; color: #FFFFFF !important; }
+#plusPage[data-page="path"].tt-enter .tcp-jr-step.is-now .tcp-jr-date { animation: tt-ping-red .9s ease-out .8s 2 both; }
+#plusPage[data-page="path"] .tcp-jr-step-txt b { font-size: 17px; font-weight: 800 !important; }
+#plusPage[data-page="path"] .tcp-jr-step.is-open > .tcp-jr-step-head { background: var(--tt-paper); box-shadow: 0 8px 18px -12px rgba(18, 40, 30, .5); }
+#plusPage[data-page="path"] .tcp-jr-step-body { background: var(--tt-paper); margin: -6px 0 6px; padding-top: 12px !important; border-radius: 0 0 10px 10px; padding-inline-start: 74px !important; }
+#plusPage[data-page="path"] .tcp-jr-month { position: relative; z-index: 1; justify-self: start; margin: 12px 0 2px; padding: 3px 12px; border-radius: 999px; background: var(--tt-ink); color: #FFFFFF !important; font-size: 12.5px; font-weight: 800; }
+#plusPage[data-page="path"] .tcp-jr-month.is-now { background: #E5484D; }
+#plusPage[data-page="path"] .tcp-jr-road-h { font-family: var(--tt-display) !important; font-size: 30px !important; font-weight: 700 !important; }
+/* stations arrive along the line, one after another */
+#plusPage[data-page="path"] .tcp-jr-road > li { animation-delay: min(calc(var(--i, 0) * 40ms), .45s) !important; }
+#plusPage[data-page="path"].tt-enter .tcp-jr-road::before { animation: tt-line-down 1.2s cubic-bezier(.3, .7, .3, 1) .2s both; transform-origin: top; }
+@keyframes tt-line-down { from { transform: scaleY(0); } }
+
+/* the station ticket and the night map never run wider than the sheet */
+#plusPage[data-page="path"] :is(.tcp-wk, .tcp-lm-hero) { grid-template-columns: minmax(0, 1fr) !important; min-width: 0; max-width: 100%; }
+#plusPage[data-page="path"] .tcp-wk > *, #plusPage[data-page="path"] .tcp-wk-step > * { min-width: 0; max-width: 100%; margin-inline: 0 !important; }
+#plusPage[data-page="path"] .tcp-lm-chips { flex-wrap: wrap !important; overflow: visible !important; }
+#plusPage[data-page="path"] .tcp-wk-days { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; gap: 4px !important; }
+/* the road map: a station board in the site's pine, the lines drawn in their goal colours */
+#plusPage[data-page="path"] .tcp-lm-hero:not(.tcp-lm-empty) { background: linear-gradient(160deg, #164233, #0B2419 70%) !important; border-radius: 10px !important; padding: 18px 16px 14px !important; box-shadow: 0 18px 30px -18px rgba(0, 0, 0, .6) !important; }
+#plusPage[data-page="path"] .tcp-lm-hero::before, #plusPage[data-page="path"] .tcp-lm-hero::after { display: none !important; }
+#plusPage[data-page="path"] .tcp-lm-top { padding: 0 !important; }
+#plusPage[data-page="path"] .tcp-lm-title { font-family: var(--tt-display) !important; font-size: 38px !important; font-weight: 700 !important; line-height: 1 !important; color: #FFFFFF !important; }
+#plusPage[data-page="path"] .tcp-lm-meta, #plusPage[data-page="path"] .tcp-lm-meta * { color: #CFDDD5 !important; }
+#plusPage[data-page="path"] .tcp-lm-meta .tcp-jr-count { color: #FFC53D !important; font-weight: 800; }
+#plusPage[data-page="path"] .tcp-lm-chips { padding: 0 !important; gap: 6px !important; }
+#plusPage[data-page="path"] .tcp-lm-chip { border-radius: 6px !important; }
+#plusPage[data-page="path"] .tcp-lm-foot { padding: 0 !important; }
+.tcp-mm { margin: 4px 0 0; }
+.tcp-mm svg { display: block; overflow: visible; }
+.tcp-mm .mm-lane { font: 800 12.5px var(--font, system-ui), sans-serif; }
+.tcp-mm .mm-next { font: 700 12.5px var(--font, system-ui), sans-serif; fill: #FFFFFF; }
+.tcp-mm .mm-run { stroke-dasharray: 1; stroke-dashoffset: 0; }
+#plusPage.tt-enter .tcp-mm .mm-run { animation: tt-run 1.1s cubic-bezier(.3, .7, .3, 1) .3s both; }
+@keyframes tt-run { from { stroke-dashoffset: 1; } }
+#plusPage.tt-enter .tcp-mm .mm-ping { animation: tt-mmping 1s ease-out 1.2s 2 both; transform-box: fill-box; transform-origin: center; }
+@keyframes tt-mmping { from { scale: 1; opacity: .9; } to { scale: 2.2; opacity: 0; } }
+.tcp-mm .mm-ping { opacity: 0; }
+/* the workshop and the step never get wider than the ticket */
+#plusPage[data-page="path"] .tcp-ws { grid-template-columns: minmax(0, 1fr) !important; } #plusPage[data-page="path"] .tcp-ws > * { min-width: 0; }
+#plusPage[data-page="path"] .tcp-wk-step { grid-template-columns: minmax(0, 1fr) !important; }
+#plusPage[data-page="path"] .tcp-lm-chips { display: flex !important; flex-direction: row !important; }
+#plusPage[data-page="path"] .tcp-lm-chip { min-height: 34px !important; padding: 4px 10px !important; font-size: 13px !important; }
+
+/* dark mode details found by the step-by-step audit */
+.slip2-q { color: var(--text) !important; }
+.slip2-row.is-open .slip2-q { background: #123527 !important; color: #FFFFFF !important; }
+html[data-theme="dark"] .slip2-row.is-open .slip2-q { background: #FFC53D !important; color: #2A1F00 !important; }
+html[data-theme="dark"] .sim-ad-wrap > summary { color: #9CCBFF !important; }
+html[data-theme="dark"] :is(.cv-from-profile, .cv-ai-cta, .sim-aimode) { background: #1E2D26 !important; border-color: #2C3C34 !important; }
+html[data-theme="dark"] .cv-q-score { color: #CFE3FF !important; }
+html[data-theme="dark"] .cv-quality li.ok, html[data-theme="dark"] .cv-quality li.ok > span { color: #7FD7A6 !important; }
+html[data-theme="dark"] #plusPage > .plus-inner .plus-family-b:not(.on):not([aria-current="page"]):not([aria-pressed="true"]) { color: #CFDDD5 !important; }
+html[data-theme="dark"] .cv-from-profile small { color: #9FDDBB !important; }
+
+/* =====================================================================
+   MY PATH HERO: THE NIGHT MARCH (owner, 3 Dec 2026). A tall night scene, the trail to the summit,
+   checkpoints for steps, the walker with a head torch at the next checkpoint, the goal flag on top.
+   ===================================================================== */
+.tcp-mh { position: relative; isolation: isolate; overflow: hidden; border-radius: 14px; min-height: 470px; color: #F3F7F4; margin: 0 0 18px;
+  box-shadow: 0 24px 40px -22px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .06) inset; background: #06140E; display: grid; align-content: space-between; }
+.mh-stage { position: absolute; inset: 0; z-index: -1; }
+.mh-svg { width: 100%; height: 100%; display: block; }
+.mh-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 18px 18px 0; }
+.mh-kicker { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: .08em; color: #FFC53D; }
+.mh-title { margin: 2px 0 0; font-family: var(--tt-display); font-weight: 700; font-size: 40px; line-height: .95; color: #FFFFFF; text-shadow: 0 2px 12px rgba(0, 0, 0, .55); max-width: 15ch; }
+.mh-meta { margin: 6px 0 0; font-size: 13.5px; color: #CFDDD5; } .mh-meta b { color: #FFC53D; font-size: 15px; }
+.tcp-mh .tcp-jr-menu-btn { background: rgba(255, 255, 255, .1) !important; color: #FFFFFF !important; border: 1px solid rgba(255, 255, 255, .2) !important; }
+.mh-now { margin: 0 14px; padding: 12px 14px; border-radius: 10px; background: rgba(6, 20, 14, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 197, 61, .45); display: grid; gap: 2px; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .8); }
+.mh-now span { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: #FFC53D; }
+.mh-now b { font-family: var(--tt-display); font-size: 28px; font-weight: 700; line-height: 1; color: #FFFFFF; }
+.mh-now small { color: #CFDDD5; font-size: 12.5px; }
+.tcp-mh > .tcp-lm-chips { padding: 10px 14px 14px !important; display: flex !important; flex-wrap: wrap; gap: 6px !important; }
+.tcp-mh .tcp-lm-chip { background: rgba(6, 20, 14, .7) !important; color: #F3F7F4 !important; border: 1px solid rgba(255, 255, 255, .2) !important; border-radius: 6px !important; min-height: 32px !important; }
+.tcp-mh .tcp-lm-chip[aria-pressed="true"] { background: #FFC53D !important; color: #2A1F00 !important; }
+.mh-stop.is-next { filter: drop-shadow(0 0 6px rgba(255, 197, 61, .9)); }
+/* motion: the stars twinkle a few times, the trail draws upward, the checkpoints light in order, the flag waves */
+.mh-star { fill: #FFFFFF; opacity: .75; }
+#plusPage.tt-enter .mh-star { animation: mh-tw 1.6s ease-in-out var(--d) 2 both; }
+@keyframes mh-tw { 50% { opacity: .15; } }
+#plusPage.tt-enter .mh-trail-bg { stroke-dasharray: 1200; animation: mh-draw 1.6s cubic-bezier(.3, .7, .3, 1) .1s both; }
+@keyframes mh-draw { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+#plusPage.tt-enter .mh-stop { animation: tt-pop .4s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--k) * 70ms + .5s); transform-box: fill-box; transform-origin: center; }
+.mh-cloth { transform-box: fill-box; transform-origin: left center; animation: mh-wave 1.4s ease-in-out .9s 3; }
+@keyframes mh-wave { 50% { transform: skewY(9deg) scaleX(.88); } }
+#plusPage.tt-enter .mh-far { animation: tt-in-up .9s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .tcp-mh * { animation: none !important; } }
+html[data-motion="reduce"] .tcp-mh * { animation: none !important; }
+/* layout: title in the sky above the scene, the scene itself, then the next checkpoint and the goal filters, never on top of the trail */
+.tcp-mh { display: flex !important; flex-direction: column; min-height: 0 !important; background: linear-gradient(#06140E, #0E2B20) !important; padding-bottom: 4px; }
+.tcp-mh > .mh-stage { position: relative !important; inset: auto !important; z-index: 0 !important; order: 1; margin-top: -26px; }
+.tcp-mh > .mh-stage .mh-svg { height: auto !important; aspect-ratio: 360 / 470; }
+.tcp-mh > .mh-top { order: 0; position: relative; z-index: 1; }
+.tcp-mh > .mh-now { order: 2; position: relative; z-index: 1; margin-top: -18px !important; }
+.tcp-mh > .tcp-lm-chips { order: 3; }
+.tcp-mh > .tcp-lm-scrim, .tcp-mh > .tcp-jr-menu { z-index: 5; }

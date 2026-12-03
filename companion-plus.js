@@ -800,14 +800,14 @@
 
   /* -------- mood row on Home (same data as the "How I feel" page) -------- */
   const MOODS = [
-    {v: 1, he: 'קשה מאוד', en: 'Very hard', color: '#F2A7A3', mouth: 'M8.3 16.6c1.9-2 5.5-2 7.4 0'},
-    {v: 2, he: 'קשה', en: 'Hard', color: '#F3A877', mouth: 'M8.8 15.8c1.7-1 4.7-1 6.4 0'},
-    {v: 3, he: 'ככה', en: 'So-so', color: '#F2CB63', mouth: 'M9 15h6'},
-    {v: 4, he: 'טוב', en: 'Good', color: '#B6D98A', mouth: 'M8.8 14.2c1.7 1.2 4.7 1.2 6.4 0'},
-    {v: 5, he: 'מצוין', en: 'Great', color: '#62B26F', mouth: 'M8.3 13.8c1.9 2.2 5.5 2.2 7.4 0'}
+    {v: 1, he: 'קשה מאוד', en: 'Very hard', color: '#F2A7A3', deep: '#E5484D', mouth: 'M8.3 16.6c1.9-2 5.5-2 7.4 0'},
+    {v: 2, he: 'קשה', en: 'Hard', color: '#F3A877', deep: '#F07A2B', mouth: 'M8.8 15.8c1.7-1 4.7-1 6.4 0'},
+    {v: 3, he: 'ככה', en: 'So-so', color: '#F2CB63', deep: '#F2B33D', mouth: 'M9 15h6'},
+    {v: 4, he: 'טוב', en: 'Good', color: '#B6D98A', deep: '#7CBF4E', mouth: 'M8.8 14.2c1.7 1.2 4.7 1.2 6.4 0'},
+    {v: 5, he: 'מצוין', en: 'Great', color: '#62B26F', deep: '#2FAE72', mouth: 'M8.3 13.8c1.9 2.2 5.5 2.2 7.4 0'}
   ];
   function face(m) {
-    const s = h('span', {class: 'plus-face', 'aria-hidden': 'true', style: 'background:' + m.color});
+    const s = h('span', {class: 'plus-face', 'aria-hidden': 'true', style: 'background:' + m.color + ';--mood:' + (m.deep || m.color)});
     s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#2A2F2A" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="10" r="1" fill="#2A2F2A" stroke="none"/><circle cx="15" cy="10" r="1" fill="#2A2F2A" stroke="none"/><path d="' + m.mouth + '"/>' + (m.brow ? '<path d="M7.5 7.6l2.4.8M16.5 7.6l-2.4.8"/>' : '') + '</svg>';
     return s;
   }
