@@ -966,3 +966,7 @@ html:has(#companionHomeHub:not([hidden])) { background: #123527 !important; }
 .fit-done .plus-ico { width: 18px; height: 18px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: #2FAE72; color: #FFFFFF; padding: 3px; box-sizing: border-box; }
 html[data-theme="dark"] .fit-done { color: #7FD7A6; }
 .fit-go { min-height: 46px !important; margin: 4px 12px 12px !important; width: calc(100% - 24px) !important; font-size: 15px !important; }
+/* the chosen face keeps white eyes and mouth on its mood colour (the ring tint rule must not reach it) */
+:root:root .plus-home .plus-mood-item[aria-pressed="true"] .plus-face { color: #FFFFFF !important; }
+:root:root .plus-home .plus-mood-item[aria-pressed="true"] .plus-face svg { stroke: #FFFFFF !important; }
+:root:root .plus-home .plus-mood-item[aria-pressed="true"] .plus-face svg circle { fill: #FFFFFF !important; }
