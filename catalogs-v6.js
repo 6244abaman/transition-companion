@@ -541,7 +541,7 @@
         load(cfg.file).then(doc => {
           const recs = cfg.records ? cfg.records(doc) : doc.records;
           body.replaceChildren(...(cfg.top ? [cfg.top(doc)] : []), catalogList(recs, cfg),
-            doc.summary && doc.summary.missingSources ? note(L(doc.summary.missingSources)) : null);
+            doc.summary && doc.summary.missingSources ? note(String(L(doc.summary.missingSources)).replace(/\s*needsCheck\b/g, isHe() ? ' "כדאי לבדוק"' : ' "worth checking"')) : null); // a data key never shows as text (deep scan, 3 Dec 2026)
         }).catch(() => body.replaceChildren(failed(go)));
       };
       go();
@@ -731,7 +731,7 @@
           // why it is high on the list for this person, in a few words
           const why = x => { const c = x.c, t = c.tags || {}, out = [];
             arr(t.fields).filter(f => sf.indexOf(f) >= 0).slice(0, 1).forEach(f => out.push(fieldName(f)));
-            if (town && cities(c).indexOf(town) >= 0) out.push(tr('In ' + town, 'ב' + town)); else if (c.schedule === 'online') out.push(tr('Online', 'אונליין')); else if (rg && arr(c.region).indexOf(rg) >= 0) out.push(tr('In your area', 'באזור שלך'));
+            if (town && cities(c).indexOf(town) >= 0) out.push(tr('In ' + (W.TC_LOCALITY_EN ? W.TC_LOCALITY_EN(town) : town), 'ב' + town)); else if (c.schedule === 'online') out.push(tr('Online', 'אונליין')); else if (rg && arr(c.region).indexOf(rg) >= 0) out.push(tr('In your area', 'באזור שלך'));
             if (c.status === 'open') out.push(tr('Registration open', 'ההרשמה פתוחה'));
             if (c.free) out.push(tr('Free', 'בחינם'));
             return out; };
@@ -833,7 +833,7 @@
           // approved places on the explorer: your town first, a sector filter, and the details (form, phone) in place
           const placesX = explorer({
             items: places, id: p => 'pl-' + p.t + '-' + p.c, title: p => p.t,
-            status: p => mine(p) ? 'fit' : 'all', statuses: ['fit', 'all'], statusLabels: {fit: me.name ? tr('In ' + me.name, 'ב' + me.name) : tr('Near you', 'קרוב למקום המגורים')},
+            status: p => mine(p) ? 'fit' : 'all', statuses: ['fit', 'all'], statusLabels: {fit: me.name ? tr('In ' + (W.TC_LOCALITY_EN ? W.TC_LOCALITY_EN(me.name) : me.name), 'ב' + me.name) : tr('Near you', 'קרוב למקום המגורים')},
             meta: p => [isHe() ? p.c : (p.ce || p.c), secName(p.sr)].filter(Boolean).join(' · '),
             side: () => h('span', {class: 'xp-st xp-st-check'}, tr('Confirm with NI', 'לאשר מול ביטוח לאומי')),
             hay: p => p.t + ' ' + p.c + ' ' + (p.ce || '') + ' ' + secName(p.sr),
@@ -992,8 +992,43 @@
             checkLine(x.r), relChips(x.r), srcLine(x.r.sources, x.r.verified),
             h('div', {class: 'plus-row bn-actions'}, x.r.url ? ext(tr('Official page', 'לעמוד הרשמי'), x.r.url) : null,
               addTask(L(x.r.title), [x.d ? tr('Date: ', 'מועד: ') + fmtDate(x.d) : '', x.r.url || ''].filter(Boolean).join('\n'))));
-          body.replaceChildren(h('p', {class: 'plus-pill'}, tr('General dates that apply to you — soonest first. Dates counted from discharge use your own discharge date.', 'מועדים כלליים שרלוונטיים לך — הקרוב ביותר קודם. מועדים שנספרים מהשחרור מחושבים לפי תאריך השחרור שלך.')),
-            ...live.map(card),
+          /* 3 Dec 2026: the dates as a timeline by month — a strip of months on top, each date a short row
+             (day, title, how many days are left), opening in place with everything that was on the card */
+          const locale = isHe() ? 'he-IL' : 'en-GB', today0 = new Date(); today0.setHours(0, 0, 0, 0);
+          const daysTo = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - today0) / 864e5);
+          const leftWord = n => n <= 0 ? tr('today', 'היום') : n === 1 ? tr('tomorrow', 'מחר') : tr('in ' + n + ' days', 'בעוד ' + n + ' ימים');
+          const ST_PILL = {fit: tr('Fits you', 'מתאים לך'), check: tr('Worth checking', 'כדאי לבדוק')};
+          const focusId = W.__xFocus || '';
+          const calRow = x => {
+            const pad = h('div', {class: 'cal-pad'}), more = h('div', {class: 'cal-more', inert: ''}, h('div', {class: 'cal-more-in'}, pad));
+            const n = x.d ? daysTo(x.d) : null;
+            const head = h('button', {type: 'button', class: 'cal-head', 'aria-expanded': 'false'},
+              x.d ? h('span', {class: 'cal-date' + (n != null && n <= 14 ? ' is-soon' : '')}, h('b', {}, String(x.d.getDate())), h('small', {}, x.d.toLocaleDateString(locale, {weekday: 'short'}))) : h('span', {class: 'cal-date is-none', 'aria-hidden': 'true'}, '?'),
+              h('span', {class: 'cal-t'}, h('span', {class: 'cal-title'}, L(x.r.title)),
+                h('span', {class: 'cal-sub'}, x.d ? h('span', {class: n != null && n <= 14 ? 'cal-left is-soon' : 'cal-left'}, leftWord(n)) : tr('Date not published', 'מועד לא פורסם'), x.rel ? h('span', {}, tr(', by your discharge date', ', לפי תאריך השחרור שלך')) : null)),
+              ST_PILL[x.st] ? h('span', {class: 'cal-st is-' + x.st}, ST_PILL[x.st]) : null, h('span', {class: 'ph-chev', 'aria-hidden': 'true'}));
+            const row = h('li', {class: 'cal-row is-' + x.st, 'data-xid': x.r.id}, head, more);
+            const fill = () => { if (pad.firstChild) return;
+              pad.append(...[x.d ? h('p', {class: 'cal-when'}, h('b', {}, fmtDate(x.d)), x.r.opens ? tr(', opens ', ', נפתח ') + fmtDate(x.r.opens) : '') : null,
+                x.r.desc ? h('p', {class: 'bn-desc'}, L(x.r.desc)) : null, x.r.fee && x.r.fee.value != null ? h('p', {class: 'plus-muted'}, tr('Fee: ', 'אגרה: ') + moneyOf(x.r.fee)) : null, x.r.closesRule ? h('p', {class: 'plus-muted'}, L(x.r.closesRule)) : null,
+                checkLine(x.r), relChips(x.r), srcLine(x.r.sources, x.r.verified),
+                h('div', {class: 'plus-row bn-actions'}, x.r.url ? ext(tr('Official page', 'לעמוד הרשמי'), x.r.url) : null,
+                  addTask(L(x.r.title), [x.d ? tr('Date: ', 'מועד: ') + fmtDate(x.d) : '', x.r.url || ''].filter(Boolean).join('\n')))].filter(Boolean)); };
+            const setOpen = o => { if (o) fill(); row.classList.toggle('is-open', o); head.setAttribute('aria-expanded', String(o)); if (o) more.removeAttribute('inert'); else more.setAttribute('inert', ''); };
+            head.addEventListener('click', () => setOpen(!row.classList.contains('is-open')));
+            if (focusId && focusId === x.r.id) setOpen(true);
+            return row; };
+          const months = new Map(), undated = [];
+          live.forEach(x => { if (!x.d) { undated.push(x); return; } const k = x.d.getFullYear() + '-' + String(x.d.getMonth() + 1).padStart(2, '0'); if (!months.has(k)) months.set(k, []); months.get(k).push(x); });
+          const mLabel = (k, opt) => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(locale, opt || {month: 'long', year: 'numeric'}); };
+          const strip = h('div', {class: 'ph-chips cal-strip', role: 'group', 'aria-label': tr('Jump to a month', 'מעבר לחודש')},
+            ...[...months.keys()].map(k => h('button', {type: 'button', class: 'ph-chip', onclick: () => { const el = body.querySelector('[data-month="' + k + '"]'); if (el) try { el.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch (_) {} }},
+              h('span', {}, mLabel(k, {month: 'short'})), h('span', {class: 'ph-n'}, String(months.get(k).length)))));
+          const fitN = live.filter(x => x.st === 'fit').length;
+          body.replaceChildren(h('p', {class: 'cal-lead'}, tr('General dates that apply to you, soonest first. ' + fitN + ' fit you for sure. Dates counted from discharge use your own discharge date.', 'מועדים כלליים שרלוונטיים לך, הקרוב ביותר קודם. ' + fitN + ' מתאימים לך בוודאות. מועדים שנספרים מהשחרור מחושבים לפי תאריך השחרור שלך.')),
+            months.size > 1 ? strip : null,
+            ...[...months.keys()].map(k => h('section', {class: 'cal-month', 'data-month': k}, h('h3', {class: 'cal-mh'}, mLabel(k)), h('ol', {class: 'cal-list'}, months.get(k).map(calRow)))),
+            undated.length ? h('section', {class: 'cal-month'}, h('h3', {class: 'cal-mh'}, tr('No date published yet', 'עוד לא פורסם מועד')), h('ol', {class: 'cal-list'}, undated.map(calRow))) : null,
             rest.length ? h('details', {class: 'plus-card bn-nogroup'}, h('summary', {}, tr('Passed, or not for you', 'עברו, או לא רלוונטיים לך') + ' · ' + rest.length), ...rest.map(card)) : null,
             h('div', {class: 'plus-row'}, btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-link')));
         }).catch(() => body.replaceChildren(failed(go)));
@@ -1069,32 +1104,63 @@
       const KBD = (W.MomentumKB && W.MomentumKB.data) || W.MOMENTUM_KB_DATA || {}, G = KBD.groups_v6 || {topics: []};
       let p = {}; try { p = W.TCProfile.get() || {}; } catch (_) {}
       const lone = !!(p.groups && p.groups.lone), hes = !!(p.service && p.service.track === 'hesder'), oleh = !!(p.groups && p.groups.oleh);
-      const want = lone || hes ? t => (lone && t.group === 'lone') || (hes && t.group === 'hesder') : () => true;
       const focus = W.__groupFocus; W.__groupFocus = null;
-      const topics = arr(G.topics).filter(want);
+      const all = arr(G.topics);
+      const focusT = focus ? all.find(t => t.id === focus) : null;
       const C = (W.TC_V6_CONTACTS && (W.TC_V6_CONTACTS.contacts || W.TC_V6_CONTACTS.items)) || [];
       let ds = null; try { ds = W.TCProfile.derived().daysSinceDischarge; } catch (_) {}
-      const ids = [].concat(lone ? ['ct_agaf_lone', 'ct_idf_lone_center'] : [], lone && oleh ? ['ct_nbn_lone', 'ct_kenafayim', 'ct_aliyah_ministry', 'ct_moia_students'] : [],
-        lone && !oleh ? ['ct_yated', 'ct_yated_army_society'] : [], lone && ds != null && ds >= 31 && ds <= 60 ? ['ct_mofet_grant_whatsapp'] : [], hes ? ['ct_hesder_association', 'ct_shaar_laatid'] : []);
-      const people = ids.map(id => C.find(c => c.id === id)).filter(Boolean);
       const phoneOf = c => c.tel || (c.channels && c.channels.phone) || '';
-      const wrap = h('div', {class: 'plus-inner-cards v6-group'});
-      if (people.length) wrap.append(section(tr('Who to contact first', 'למי לפנות קודם'), h('ul', {class: 'v6-list'}, people.map(c => {
-        const ph = phoneOf(c), wa = /whatsapp/.test(c.id) ? ph : '';
-        return h('li', {}, h('b', {}, L(c.name || c.title)), Lh(c.note) ? h('span', {class: 'plus-muted'}, ' · ' + Lh(c.note)) : null,
-          ph ? [' ', h('a', {class: 'plus-link', href: (wa ? 'https://wa.me/972' + String(wa).replace(/\D/g, '').replace(/^0/, '') : 'tel:' + String(ph).replace(/[^\d*#+]/g, '')), dir: 'ltr'}, ph)] : null,
-          c.url ? [' ', h('a', {class: 'plus-link', href: c.url, target: '_blank', rel: 'noopener noreferrer'}, tr('site', 'לאתר') + ' ↗')] : null);
-      }))));
-      topics.forEach(t => {
-        const d = h('details', {class: 'plus-card v6-topic', id: 'gt-' + t.id.replace(/\W/g, '-')}, h('summary', {}, t.title || t.id),
-          t.hebrewOnly ? h('p', {class: 'plus-muted'}, 'Details in Hebrew:') : null,
-          h('ul', {class: 'v6-list', dir: t.hebrewOnly ? 'rtl' : null, lang: t.hebrewOnly ? 'he' : null}, arr(t.items).map(x => h('li', {}, x))),
-          t.note ? h('p', {class: 'plus-muted', dir: t.hebrewOnly ? 'rtl' : null}, t.note) : null,
-          h('p', {class: 'plus-muted v6-src'}, t.verified ? tr('checked ', 'נבדק ') + fmtDate(t.verified) : '', t.url ? [' ', h('a', {class: 'plus-link', href: t.url, target: '_blank', rel: 'noopener noreferrer'}, tr('source', 'למקור') + ' ↗')] : null));
-        if (focus && focus === t.id) { d.open = true; setTimeout(() => { try { d.scrollIntoView({block: 'start'}); } catch (_) {} }, 60); }
-        wrap.append(d);
-      });
-      wrap.append(h('div', {class: 'plus-row'}, btn(tr('What I\'m entitled to', 'מה מגיע לי'), () => showPage('matches'), 'plus-btn primary')));
+      /* 3 Dec 2026: the group's topics as a short road (who counts, getting recognised, the first weeks; or the hesder
+         route, money, shalat, after) plus "if this is you" cases, and the people to call first as phone rows. */
+      const GROUPS = [['lone', tr('Lone soldiers', 'חיילים בודדים')], ['hesder', tr('Hesder yeshivas', 'ישיבות ההסדר')]].filter(g => all.some(t => t.group === g[0]));
+      const S = {g: focusT ? focusT.group : (hes && !lone ? 'hesder' : (GROUPS[0] || ['lone'])[0]), open: {}};
+      if (focusT) S.open[focusT.id] = true;
+      const CASES = {'extra.lone_shlichut_housing': 1, 'extra.lone_oleh_extras': 1, 'extra.lone_haredi': 1};
+      const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+      const wrap = h('div', {class: 'mg'});
+      const body = h('div', {class: 'mg-body'});
+      const peopleFor = g => {
+        const ids = [].concat(g === 'lone' ? ['ct_agaf_lone', 'ct_idf_lone_center'] : [], g === 'lone' && oleh ? ['ct_nbn_lone', 'ct_kenafayim', 'ct_aliyah_ministry', 'ct_moia_students'] : [],
+          g === 'lone' && !oleh ? ['ct_yated', 'ct_yated_army_society'] : [], g === 'lone' && ds != null && ds >= 31 && ds <= 60 ? ['ct_mofet_grant_whatsapp'] : [], g === 'hesder' ? ['ct_hesder_association', 'ct_shaar_laatid'] : []);
+        return ids.map(id => C.find(c => c.id === id)).filter(Boolean); };
+      const personRow = c => { const ph = phoneOf(c), wa = /whatsapp/.test(c.id) ? ph : '', href = ph ? (wa ? 'https://wa.me/972' + String(wa).replace(/\D/g, '').replace(/^0/, '') : 'tel:' + String(ph).replace(/[^\d*#+]/g, '')) : '';
+        const call = href ? h('a', Object.assign({class: 'ph-call', href, 'aria-label': tr('Call ', 'להתקשר: ') + L(c.name || c.title) + ', ' + ph}, wa ? {target: '_blank', rel: 'noopener noreferrer'} : {}), h('span', {class: 'mg-ph', 'aria-hidden': 'true'}), h('bdi', {dir: 'ltr'}, ph))
+          : (c.url ? h('a', {class: 'ph-call is-web', href: c.url, target: '_blank', rel: 'noopener noreferrer'}, tr('Site', 'אתר')) : null);
+        if (call) { const ic = call.querySelector('.mg-ph'); if (ic) ic.innerHTML = PHONE; }
+        return h('li', {class: 'ph-row ph-f-support', 'data-xid': c.id}, h('div', {class: 'ph-line'}, h('div', {class: 'ph-txt'}, h('span', {class: 'ph-name'}, L(c.name || c.title)), Lh(c.note) ? h('span', {class: 'ph-sub'}, Lh(c.note)) : null), call)); };
+      const topicEl = (t, n, opt) => {
+        const id = t.id, more = h('div', {class: 'mg-more', inert: ''}), pad = h('div', {class: 'mg-pad'}); more.append(h('div', {class: 'mg-more-in'}, pad));
+        const head = h('button', {type: 'button', class: 'mg-head', 'aria-expanded': 'false'},
+          n ? h('span', {class: 'mg-n', 'aria-hidden': 'true'}, String(n)) : null,
+          h('span', {class: 'mg-t'}, h('span', {class: 'mg-title'}, t.title || t.id), t.hebrewOnly && !isHe() ? h('span', {class: 'mg-first'}, 'Details in Hebrew') : arr(t.items)[0] ? h('span', {class: 'mg-first'}, String(arr(t.items)[0])) : null),
+          opt && opt.mine ? h('span', {class: 'mg-mine'}, tr('For you', 'בשבילך')) : null, h('span', {class: 'ph-chev', 'aria-hidden': 'true'}));
+        const el = h('li', {class: 'mg-topic' + (n ? ' is-step' : ''), id: 'gt-' + id.replace(/\W/g, '-')}, head, more);
+        const fill = () => { if (pad.firstChild) return;
+          if (t.hebrewOnly) pad.append(h('p', {class: 'plus-muted'}, 'Details in Hebrew:'));
+          pad.append(h('ul', {class: 'mg-items', dir: t.hebrewOnly ? 'rtl' : null, lang: t.hebrewOnly ? 'he' : null}, arr(t.items).map(x => h('li', {}, x))));
+          if (t.note) pad.append(h('p', {class: 'mg-note', dir: t.hebrewOnly ? 'rtl' : null}, t.note));
+          pad.append(h('div', {class: 'mg-foot'}, h('span', {class: 'mg-src'}, t.verified ? tr('checked ', 'נבדק ') + fmtDate(t.verified) : '', t.url ? [' ', h('a', {class: 'plus-link', href: t.url, target: '_blank', rel: 'noopener noreferrer'}, tr('source', 'למקור') + ' ↗')] : null),
+            !P.infoOnly && typeof openTopic === 'function' ? h('button', {type: 'button', class: 'mp-act is-main', onclick: () => openTopic('rights', tr('About "' + (t.title || '') + '": what does it mean for me, and what should I do first?', 'לגבי "' + (t.title || '') + '": מה זה אומר בשבילי, ומה כדאי לעשות קודם?'))}, tr('Ask the Companion about this', 'לשאול את המלווה על זה')) : null)); };
+        const setOpen = open => { if (open) fill(); el.classList.toggle('is-open', open); head.setAttribute('aria-expanded', String(open)); S.open[id] = open; if (open) more.removeAttribute('inert'); else more.setAttribute('inert', ''); };
+        head.addEventListener('click', () => setOpen(!el.classList.contains('is-open')));
+        if (S.open[id]) { setOpen(true); setTimeout(() => { try { el.scrollIntoView({block: 'start'}); } catch (_) {} }, 60); }
+        return el; };
+      const seg = h('div', {class: 'xp-seg mg-seg', role: 'group', 'aria-label': tr('Which group', 'איזו קבוצה')});
+      const paint = () => {
+        seg.replaceChildren(...GROUPS.map(([k, label]) => h('button', {type: 'button', class: 'xp-segbtn' + (S.g === k ? ' on' : ''), 'aria-pressed': String(S.g === k), onclick: () => { S.g = k; paint(); }},
+          h('span', {}, label), h('span', {class: 'xp-n'}, String(all.filter(t => t.group === k).length)))));
+        seg.hidden = GROUPS.length < 2;
+        const ts = all.filter(t => t.group === S.g), road = ts.filter(t => !CASES[t.id]), cases = ts.filter(t => CASES[t.id]);
+        const people = peopleFor(S.g);
+        body.replaceChildren(...[
+          people.length ? h('section', {class: 'ph-sec'}, h('h3', {class: 'ph-h'}, tr('Who to contact first', 'למי לפנות קודם')), h('ul', {class: 'ph-ul'}, people.map(personRow))) : null,
+          road.length ? h('section', {class: 'ph-sec'}, h('h3', {class: 'ph-h'}, S.g === 'hesder' ? tr('The hesder route, step by step', 'מסלול ההסדר, שלב אחרי שלב') : tr('Step by step', 'שלב אחרי שלב')), h('ol', {class: 'mg-road'}, road.map((t, i) => topicEl(t, i + 1)))) : null,
+          cases.length ? h('section', {class: 'ph-sec'}, h('h3', {class: 'ph-h'}, tr('If this is you', 'אם זה המצב שלך')), h('ul', {class: 'mg-cases'}, cases.map(t => topicEl(t, 0, {mine: oleh && t.id === 'extra.lone_oleh_extras'})))) : null
+        ].filter(Boolean));
+      };
+      paint();
+      wrap.append(seg, body, h('div', {class: 'mp-actions'}, h('button', {type: 'button', class: 'mp-act is-main', onclick: () => showPage('matches')}, tr('What I\'m entitled to', 'מה מגיע לי')),
+        h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('contacts')}, tr('All phone numbers', 'כל מספרי הטלפון'))));
       return wrap;
     };
     const heads = {

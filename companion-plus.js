@@ -253,7 +253,7 @@
   /* Motion (Nov 2026): native-feeling transitions where the browser supports them, plain swaps elsewhere. */
   const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'reduce'; } catch (_) { return false; } };
   let lastTapped = null;
-  document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('.plus-slim, .plus-home-btn, .plus-tool, .plus-kit, .plus-tile, .plus-right-card, .plus-today'); lastTapped = t || null; }, true);
+  document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('.plus-slim, .plus-home-btn, .plus-tool, .tk-tile, .tk-row, .plus-kit, .plus-tile, .plus-right-card, .plus-today'); lastTapped = t || null; }, true);
   // In-app navigation (tabs, pages, back, home) happens tens of times a day: no animation on the switch itself.
   // The sheet carries its own single, spatial motion (rises from the bottom, leaves the same way) — see closeSheetThen.
   function withTransition(update) { lastTapped = null; update(); }
@@ -339,7 +339,7 @@
     famSwitch = false;
   }
   // bug #11 (2 Dec 2026): the tab that owns a page, the same from a tap, a deep link or the phone's Back
-  const TOOL_PAGES = new Set(['tools', 'apartment', 'bigtrip', 'budgetplan', 'contacts', 'costliving', 'cv', 'deadlines', 'deposit', 'employers', 'entrepreneurship', 'fieldquiz', 'grantplan', 'interviewsim', 'interviewprep', 'lost', 'mentoring', 'milrecog', 'professions', 'psychometric', 'scholarships', 'studypaths', 'total', 'payslip', 'taxcalc', 'calendar', 'summary', 'courses', 'degrees', 'prefwork', 'workerrights', 'volunteering', 'mygroup', 'matches', 'profile', 'letters', 'explainer', 'glossary', 'guide']);
+  const TOOL_PAGES = new Set(['tools', 'apartment', 'bigtrip', 'budgetplan', 'contacts', 'costliving', 'cv', 'deadlines', 'deposit', 'employers', 'entrepreneurship', 'fieldquiz', 'grantplan', 'interviewsim', 'interviewprep', 'lost', 'mentoring', 'milrecog', 'professions', 'psychometric', 'scholarships', 'studypaths', 'total', 'payslip', 'taxcalc', 'calendar', 'summary', 'courses', 'degrees', 'prefwork', 'workerrights', 'volunteering', 'mygroup', 'matches', 'profile', 'letters', 'explainer', 'explain', 'links', 'insurance', 'glossary', 'guide']);
   function navFor(id) {
     if (id === 'help') return 'help';
     if (id === 'path' || id === 'moneysplit' || id === 'mytasks') return 'journey';
@@ -513,7 +513,7 @@
     [/(^|[^א-ת])([ובלהמש]{0,2}ממדים)(?![א-ת])/, /\bMimadim\b/, 'a state program that funds academic studies for eligible discharged soldiers', 'תוכנית של המדינה שמממנת לימודים אקדמיים למשוחררים שעומדים בתנאים', 'mimadim'],
     [/(^|[^א-ת])([ובלהמש]{0,2}תשמ["״]ש)(?![א-ת])/, /\bTashmash\b/i, 'family payments: monthly help for soldiers\' families in financial hardship', 'תשלומי משפחה: סיוע חודשי למשפחות של חיילים במצב כלכלי קשה', 'tashmash'],
   ];
-  const NO_WORDS = 'input,textarea,select,option,script,style,[contenteditable],.mp-term,.cv-paper,.cv-preview,.no-words';
+  const NO_WORDS = 'input,textarea,select,option,script,style,[contenteditable],.mp-term,.cv-paper,.cv-preview,.no-words,.lt-paper,.xr-sheet'; // a letter is shown exactly as written
   const NO_TERMS = 'button,a,summary,h1,h2,h3,h4,h5,h6,b,strong,dt,th,caption,legend,label,nav,[class*="title"],[class*="-head"],[class*="-name"],.plus-head,.plus-chip,.gd-opt,.ob-bar,.plus-family,.bn-badge,.plus-toast,#plusToast,.ob-about,.ob-goals'; // the about and goals screens stay short (owner, 2 Dec 2026)
   let termsShown = new Set();
   // a screen that is about the term already explains it (testers: "points (a discount on tax; … extra points)" read twice)

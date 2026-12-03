@@ -132,6 +132,18 @@
         const daysTo = x => Math.round((x - now) / 864e5);
         const soon = items.filter(i => i.date >= now && daysTo(i.date) <= 30);
         if (soon.length) out.append(h('p', {class: 'plus-card gd-urgent dl-soon'}, '' + tr('In the next 30 days: ' + soon.map(i => i.title + ' (' + daysTo(i.date) + 'd)').join(' · '), 'ב-30 הימים הקרובים: ' + soon.map(i => i.title + ' (בעוד ' + daysTo(i.date) + ' ימים)').join(' · '))));
+        // the five years after discharge on one line: where you are today, and every date on it (owner, 3 Dec 2026: graphs)
+        try {
+          const SPAN = 60, mOf = x => (x.getFullYear() - D.getFullYear()) * 12 + (x.getMonth() - D.getMonth()) + (x.getDate() - D.getDate()) / 30;
+          const pos = x => Math.max(0, Math.min(100, mOf(x) / SPAN * 100)), nowPos = pos(now);
+          const dots = items.filter(i => mOf(i.date) >= 0 && mOf(i.date) <= SPAN).map(i => h('i', {class: 'dl-axis-dot' + (i.date < now ? ' is-past' : '') + (i === next ? ' is-next' : ''), style: 'inset-inline-start:' + pos(i.date).toFixed(1) + '%', title: i.title}));
+          const fill = h('i', {class: 'dl-axis-fill'});
+          out.append(h('section', {class: 'dl-axis', 'aria-label': tr('The five years after discharge', 'חמש השנים אחרי השחרור')},
+            h('div', {class: 'dl-axis-head'}, h('b', {}, tr('Five years after discharge', 'חמש השנים אחרי השחרור')), next ? h('small', {}, tr('Next: ', 'הבא: ') + next.title + ', ' + (daysTo(next.date) === 0 ? tr('today', 'היום') : tr('in ' + daysTo(next.date) + ' days', 'בעוד ' + daysTo(next.date) + ' ימים'))) : null),
+            h('div', {class: 'dl-axis-line'}, fill, ...dots, h('span', {class: 'dl-axis-now', style: 'inset-inline-start:' + nowPos.toFixed(1) + '%'}, h('em', {}, tr('Today', 'היום')))),
+            h('div', {class: 'dl-axis-ticks', 'aria-hidden': 'true'}, ...[[0, tr('Discharge', 'שחרור')], [12, tr('1 yr', 'שנה')], [24, tr('2 yrs', 'שנתיים')], [36, tr('3 yrs', '3 שנים')], [60, tr('5 yrs', '5 שנים')]].map(([m0, l]) => h('span', {style: 'inset-inline-start:' + (m0 / SPAN * 100) + '%'}, l)))));
+          requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = nowPos.toFixed(1) + '%'; }));
+        } catch (_) {}
         const ol = h('ol', {class: 'plus-timeline'});
         const olPast = h('ol', {class: 'plus-timeline'});
         const PAST_HELP = {
@@ -664,9 +676,26 @@
         const n = P.afterChecks.filter(x => TODO.some(t => t[0] === x)).length;
         bar.firstChild.style.setProperty('--p', n / TODO.length);
         count.textContent = tr(n + ' of ' + TODO.length + ' done', n + ' מתוך ' + TODO.length + ' בוצעו');
+        // the progress as a ring, with what is waiting now and what passed (owner, 3 Dec 2026: graphs and motion)
+        try {
+          const C = 2 * Math.PI * 26, late = items.filter(([id]) => paint.groupOf[id] === 'late' && !P.afterChecks.includes(id)).length, nowN = items.filter(([id]) => paint.groupOf[id] === 'now' && !P.afterChecks.includes(id)).length;
+          ringArc.setAttribute('stroke-dasharray', C.toFixed(1)); ringArc.style.strokeDashoffset = (C * (1 - n / TODO.length)).toFixed(1);
+          ringNum.textContent = String(n); ringOf.textContent = tr('of ' + TODO.length, 'מתוך ' + TODO.length);
+          ringChips.replaceChildren(...[late ? h('span', {class: 'chk-chip is-late'}, tr(late + ' passed', late + ' שהמועד עבר')) : null, nowN ? h('span', {class: 'chk-chip is-now'}, tr(nowN + ' for now', nowN + ' לעכשיו')) : null, h('span', {class: 'chk-chip'}, tr(n + ' done', n + ' בוצעו'))].filter(Boolean));
+        } catch (_) {}
       };
+      const SVGNS = 'http://www.w3.org/2000/svg';
+      const ringSvg = document.createElementNS(SVGNS, 'svg'); ringSvg.setAttribute('viewBox', '0 0 64 64'); ringSvg.setAttribute('class', 'chk-ring-svg'); ringSvg.setAttribute('aria-hidden', 'true');
+      const ringBg = document.createElementNS(SVGNS, 'circle'), ringArc = document.createElementNS(SVGNS, 'circle');
+      [ringBg, ringArc].forEach(c0 => { c0.setAttribute('cx', '32'); c0.setAttribute('cy', '32'); c0.setAttribute('r', '26'); c0.setAttribute('fill', 'none'); c0.setAttribute('stroke-width', '7'); });
+      ringBg.setAttribute('class', 'chk-ring-bg'); ringArc.setAttribute('class', 'chk-ring-arc'); ringArc.setAttribute('stroke-linecap', 'round'); ringArc.setAttribute('transform', 'rotate(-90 32 32)');
+      ringSvg.append(ringBg, ringArc);
+      const ringNum = h('strong', {}), ringOf = h('small', {}), ringChips = h('div', {class: 'chk-chips'});
+      const ring = h('div', {class: 'chk-ring'}, h('div', {class: 'chk-ring-fig'}, ringSvg, h('div', {class: 'chk-ring-c'}, ringNum, ringOf)),
+        h('div', {class: 'chk-ring-side'}, h('b', {}, tr('Your after-discharge list', 'הרשימה שלך אחרי השחרור')), ringChips));
+      bar.hidden = true; count.hidden = true; // the ring shows the progress now
       put(wrap, section(tr('After discharge, one list', 'אחרי השחרור, רשימה אחת'),
-        personalLine ? h('p', {class: 'plus-pill gd-reflect'}, personalLine) : null, bar, count, ul,
+        ring, personalLine ? h('p', {class: 'plus-pill gd-reflect'}, personalLine) : null, bar, count, ul,
         h('div', {class: 'plus-row'}, shareBtn(tr('My after-discharge list', 'הרשימה שלי אחרי השחרור'), () => TODO.map(([id, l]) => (P.afterChecks.includes(id) ? '✓ ' : '○ ') + l).join('\n')))));
       paint();
       return wrap;
@@ -745,8 +774,10 @@
     const hoursText = hs => (Array.isArray(hs) ? hs : []).filter(x => x && x.from && x.to).map(x => (DAYS[x.days] || '') + ' ' + hourRange(x)).join(', ').trim();
     const CONTACTS = ((window.TC_V6_CONTACTS && window.TC_V6_CONTACTS.contacts) || []).map(c => {
       const hrs = hoursText(c.hours), ch = c.channels || {};
-      const extra = [hrs, ch.whatsapp && ch.whatsapp !== c.tel ? tr('WhatsApp ', 'וואטסאפ ') + ch.whatsapp : '', ch.ext ? tr('ext. ', 'שלוחה ') + ch.ext : '', ch.email ? ch.email : ''].filter(Boolean).join(' · ');
+      const extras = [ch.whatsapp && ch.whatsapp !== c.tel ? tr('WhatsApp ', 'וואטסאפ ') + ch.whatsapp : '', ch.ext ? tr('ext. ', 'שלוחה ') + ch.ext : '', ch.email ? ch.email : ''].filter(Boolean);
+      const extra = [hrs].concat(extras).filter(Boolean).join(' · ');
       return {id: c.id, group: c.group, type: c.type, name: C6(c.name), tel: c.tel || ch.phone || '', note: [C6(c.note), extra].filter(Boolean).join(' · '),
+        about: C6(c.note), hoursTxt: hrs, extras, hours: Array.isArray(c.hours) ? c.hours : [],
         url: c.url || ch.web || ch.form || ch.chat || '', isChat: !!ch.chat && (c.url || ch.web || ch.form || ch.chat) === ch.chat, elig: c.elig || {}, needs: c.needs || [], region: c.region || [], handlesIds: c.handlesIds || [],
         city: C6(c.branches && c.branches[0] && c.branches[0].city) || '', address: C6(c.branches && c.branches[0] && c.branches[0].address) || '', localityId: c.localityId || ''};
     });
@@ -754,46 +785,60 @@
     function vcf() {
       return CONTACTS.filter(c => c.tel).map(c => ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + c.name, 'ORG:Momentum Companion', 'TEL;TYPE=VOICE:' + c.tel, c.url ? 'URL:' + c.url : '', 'END:VCARD'].filter(Boolean).join('\r\n')).join('\r\n');
     }
+    /* "Open now" comes only from a line's published hours, in Israel time and for a regular week (owner, 3 Dec 2026:
+       the phone book should feel alive). A line without published hours shows nothing; holidays are not known. */
+    const DAYSET = {'sun-thu': [0, 1, 2, 3, 4], 'sun-fri': [0, 1, 2, 3, 4, 5], 'sun-wed': [0, 1, 2, 3], fri: [5], sat: [6], thu: [4], sun: [0], mon: [1], tue: [2], wed: [3], daily: [0, 1, 2, 3, 4, 5, 6], all: [0, 1, 2, 3, 4, 5, 6], '24/7': [0, 1, 2, 3, 4, 5, 6]};
+    const hmOf = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '')); return m ? +m[1] * 60 + +m[2] : null; };
+    function ilNow() {
+      try {
+        const p = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date());
+        const g = t => (p.find(x => x.type === t) || {}).value, d = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(g('weekday'));
+        if (d >= 0) return {d, m: (+g('hour') % 24) * 60 + +g('minute')};
+      } catch (_) {}
+      const n = new Date(); return {d: n.getDay(), m: n.getHours() * 60 + n.getMinutes()};
+    }
+    const hoursOf = c => (c.hours || []).filter(x => x && DAYSET[x.days] && hmOf(x.from) != null && hmOf(x.to) != null);
+    function openState(c) {
+      const hs = hoursOf(c); if (!hs.length) return null;
+      if (hs.some(x => DAYSET[x.days].length === 7 && hmOf(x.from) === 0 && hmOf(x.to) >= 1439)) return {open: true, always: true};
+      const now = ilNow(), on = hs.find(x => DAYSET[x.days].indexOf(now.d) >= 0 && now.m >= hmOf(x.from) && now.m < hmOf(x.to));
+      if (on) return {open: true, until: on.to, soon: hmOf(on.to) - now.m <= 45};
+      for (let k = 0; k < 8; k++) {
+        const d = (now.d + k) % 7, nx = hs.filter(x => DAYSET[x.days].indexOf(d) >= 0 && (k > 0 || hmOf(x.from) > now.m)).sort((a, b) => hmOf(a.from) - hmOf(b.from))[0];
+        if (nx) return {open: false, inDays: k, day: d, at: nx.from};
+      }
+      return {open: false};
+    }
+    const DAYNAME = d => tr(['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d], ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][d]);
+    function openLabel(s) {
+      if (!s) return '';
+      if (s.always) return tr('Open 24 hours', 'זמין 24 שעות');
+      if (s.open) return tr('Open now, until ' + s.until, 'פתוח עכשיו, עד ' + s.until);
+      if (s.at == null) return tr('Closed now', 'סגור עכשיו');
+      if (s.inDays === 0) return tr('Closed, opens today at ' + s.at, 'סגור, נפתח היום ב-' + s.at);
+      if (s.inDays === 1) return tr('Closed, opens tomorrow at ' + s.at, 'סגור, נפתח מחר ב-' + s.at);
+      return tr('Closed, opens on ' + DAYNAME(s.day) + ' at ' + s.at, 'סגור, נפתח ביום ' + DAYNAME(s.day) + ' ב-' + s.at);
+    }
+    const CT_ICON = {hotline: 'phone', district_office: 'building', branch: 'building', authority: 'shield', gov: 'shield', ngo: 'heart', youth_center: 'users', emergency: 'lifebuoy'};
+    const ctFam = c => c.group === 'emergency' ? 'sos' : c.type === 'youth_center' ? 'local' : c.group === 'support' ? 'support' : 'rights';
+    const telHref = t => window.TCSupport ? window.TCSupport.href(t) : 'tel:' + String(t).replace(/[^\d*#+]/g, '');
+    const NEED_WORD = {rights: tr('rights', 'זכויות'), money: tr('money', 'כסף'), direction: tr('direction', 'כיוון'), lonely: tr('loneliness', 'בדידות'), job: tr('work', 'עבודה'), mood: tr('mood', 'מצב רוח'), housing: tr('housing', 'דיור')};
+
     function contacts() {
-      const wrap = h('div');
-      const groups = [['support', tr('Emotional support', 'תמיכה רגשית')], ['rights', tr('Rights and money', 'זכויות וכסף')], ['emergency', tr('Emergency', 'חירום')]];
-      // the person's own numbers (counsellor, employer, fund coordinator…) — on device only
+      const wrap = h('div', {class: 'ph'});
       P.myContacts = Array.isArray(P.myContacts) ? P.myContacts : [];
-      const mineBox = h('div');
-      const paintMine = () => {
-        const nm = h('input', {type: 'text', maxlength: '40', placeholder: tr('Who (e.g. youth-centre counsellor)', 'מי (למשל: רכזת במרכז הצעירים)'), 'aria-label': tr('Name', 'שם')});
-        const ph = h('input', {type: 'tel', maxlength: '20', inputmode: 'tel', dir: 'ltr', placeholder: '05X-XXXXXXX', 'aria-label': tr('Phone', 'טלפון')});
-        const msg = h('small', {class: 'plus-muted', 'aria-live': 'polite'});
-        // what was typed but not added yet stays (QA, 3 Dec 2026: leaving the screen lost it)
-        const dr = P.myContactDraft || {}; nm.value = dr.name || ''; ph.value = dr.tel || '';
-        const keepDraft = () => { P.myContactDraft = {name: nm.value.slice(0, 40), tel: ph.value.slice(0, 20)}; store(); };
-        nm.addEventListener('input', keepDraft); ph.addEventListener('input', keepDraft);
-        mineBox.replaceChildren(section(tr('My personal numbers', 'המספרים האישיים שלי'),
-          P.myContacts.length ? h('ul', {class: 'plus-contacts'}, P.myContacts.map((c, n) => h('li', {},
-            h('div', {}, h('strong', {}, c.name)),
-            h('div', {class: 'plus-row'}, h('a', {class: 'plus-btn primary plus-call', href: (window.TCSupport ? window.TCSupport.href(c.tel) : 'tel:' + c.tel.replace(/[^\d*#+]/g, ''))}, h('bdi', {dir: 'ltr'}, c.tel)),
-              h('button', {type: 'button', class: 'plus-link', 'aria-label': tr('Remove ', 'להסיר את ') + c.name, onclick: () => { P.myContacts.splice(n, 1); store(); paintMine(); }}, '✕'))))) : note(tr('Add the people who help you — a counsellor, an employer, a fund coordinator. Saved only on this phone.', 'אפשר להוסיף את האנשים שעוזרים לך — רכזת, מעסיק, רכז מלגה. נשמר רק בטלפון הזה.')),
-          h('div', {class: 'plus-row my-contact-add'}, nm, ph, btn(tr('Add', 'להוסיף'), () => {
-            const name = nm.value.trim(), tel = ph.value.trim();
-            if (!name || !/^[+\d][\d\s*#-]{2,19}$/.test(tel)) { msg.textContent = tr('Add a name and a phone number.', 'להוסיף שם ומספר טלפון.'); return; }
-            P.myContacts.push({name: name.slice(0, 40), tel: tel.slice(0, 20)}); P.myContactDraft = null; store(); paintMine();
-          }, 'plus-btn')), msg));
-      };
-      paintMine();
       // catalog v5 §ט.3: lines that are "no" for this person move to "More lines" at the end; emergency is never filtered or sorted
       const conStatus = c => (c.group === 'emergency' || !c.elig) ? 'fit' : ((EV({elig: c.elig}) || {}).status || 'check');
       const myNeeds = (() => { try { return (window.TCProfile.get().needs.selected) || []; } catch (_) { return []; } })();
       // lone-hesder: for lone soldiers, olim and hesder students their own lines come first, in the order the brief sets
+      let LH_WHO = '';
       const LH_ORDER = (() => { try { const pp = window.TCProfile.get(), dd = window.TCProfile.derived(), lone = !!pp.groups.lone, oleh = !!pp.groups.oleh, hes = pp.service.track === 'hesder', ds = dd.daysSinceDischarge;
+        LH_WHO = lone ? tr('For lone soldiers', 'לחיילים בודדים') : hes ? tr('For hesder students', 'לבני ישיבות ההסדר') : '';
         return [].concat(lone ? ['ct_agaf_lone', 'ct_idf_lone_center'] : [], lone && oleh ? ['ct_nbn_lone', 'ct_kenafayim', 'ct_aliyah_ministry', 'ct_moia_students'] : [],
           lone && !oleh ? ['ct_yated', 'ct_yated_army_society'] : [], lone && ds != null && ds >= 31 && ds <= 60 ? ['ct_mofet_grant_whatsapp'] : [], hes ? ['ct_hesder_association', 'ct_shaar_laatid'] : []); } catch (_) { return []; } })();
       const lhRank = c => { const i = LH_ORDER.indexOf(c.id); return i < 0 ? 0 : 100 - i; };
-      const conScore = c => lhRank(c) * 10 + (c.needs || []).filter(n => myNeeds.includes(n)).length;
-      const conRow = c => h('li', {'data-xid': c.id},
-        h('div', {}, h('strong', {}, c.name), c.note ? h('small', {}, c.note) : null, c.address ? h('small', {}, c.address + (c.city && c.address.indexOf(c.city) < 0 ? ', ' + c.city : '')) : null),
-        h('div', {class: 'plus-row'},
-          c.tel ? h('a', Object.assign({class: 'plus-btn primary plus-call', href: (window.TCSupport ? window.TCSupport.href(c.tel) : 'tel:' + c.tel.replace(/[^\d*#+]/g, ''))}, c.group === 'support' ? {'data-no-track': ''} : {}), icon('phone', 'plus-inline-ico'), ' ', h('bdi', {dir: 'ltr'}, c.tel)) : null,
-          c.url ? ext(c.tel ? tr('Site', 'אתר') : (c.isChat ? tr('Open chat', 'לפתוח צ\'אט') : tr('Open the page', 'לפתוח את העמוד')), c.url) : null));
+      const needHits = c => (c.needs || []).filter(n => myNeeds.includes(n));
+      const conScore = c => lhRank(c) * 10 + needHits(c).length;
       // where the person lives decides which youth centre and which branches come first (the rest are folded below)
       const place = (window.MomentumV6 && window.MomentumV6.myPlace) ? window.MomentumV6.myPlace() : {name: '', loc: null, region: ''};
       const myYouth = place.loc && place.loc.youth;
@@ -803,23 +848,187 @@
       const inArea = c => !place.region || !c.region.length || c.region.indexOf('all') >= 0 || c.region.indexOf(place.region) >= 0;
       const shownHere = c => !local(c) ? inArea(c) : (mineLocal(c) || (c.type !== 'youth_center' && inArea(c) && !CONTACTS.some(x => x.type === c.type && mineLocal(x))));
       const nearMe = CONTACTS.filter(c => local(c) && mineLocal(c));
-      if (nearMe.length) wrap.append(section(tr('Near you', 'קרוב אליך') + (place.name ? ' — ' + (he() ? place.name : (window.TC_LOCALITY_EN ? window.TC_LOCALITY_EN(place.name) : place.name)) : ''), h('ul', {class: 'plus-contacts'}, nearMe.map(conRow))));
-      groups.forEach(([g, title]) => {
-        const rows = g === 'emergency' ? CONTACTS.filter(c => c.group === g)
-          : CONTACTS.filter(c => c.group === g && conStatus(c) !== 'no' && shownHere(c) && !nearMe.includes(c)).map((c, i) => [c, i]).sort((a, b) => (local(a[0]) - local(b[0])) || (conScore(b[0]) - conScore(a[0])) || (a[1] - b[1])).map(x => x[0]);
-        if (rows.length) wrap.append(section(title, h('ul', {class: 'plus-contacts'}, rows.map(conRow))));
-      });
+      const groupRows = g => CONTACTS.filter(c => c.group === g && conStatus(c) !== 'no' && shownHere(c) && !nearMe.includes(c)).map((c, i) => [c, i])
+        .sort((a, b) => (local(a[0]) - local(b[0])) || (conScore(b[0]) - conScore(a[0])) || (a[1] - b[1])).map(x => x[0]);
+      const supportRows = groupRows('support'), rightsRows = groupRows('rights');
+      const sos = CONTACTS.filter(c => c.group === 'emergency' && c.tel);
       const moreLines = CONTACTS.filter(c => c.group !== 'emergency' && conStatus(c) === 'no');
       const otherPlaces = CONTACTS.filter(c => c.group !== 'emergency' && conStatus(c) !== 'no' && !shownHere(c) && !nearMe.includes(c));
-      wrap.append(mineBox);
-      wrap.append(h('div', {class: 'plus-row'}, btn(tr('Save all numbers to my contacts', 'לשמור את כל המספרים באנשי הקשר'), () => download('momentum-contacts.vcf', 'text/vcard', vcf()), 'plus-btn')));
-      // search near where the person actually lives (actual locality wins), if they told us — stays on device until they tap
-      let town = ''; try { const hm = window.TCProfile && window.TCProfile.get().home; town = (hm && (hm.livesElsewhere && hm.actualLocality ? hm.actualLocality : hm.locality)) || ''; if (town && !he() && window.TC_LOCALITY_EN) town = window.TC_LOCALITY_EN(town); } catch (_) {}
-      wrap.append(section(town ? tr('Find a place near me — ' + town, 'למצוא מקום קרוב אליי — ' + town) : tr('Find a place near me', 'למצוא מקום קרוב אליי'), h('ul', {class: 'plus-contacts'}, PLACES.map(([label, q0]) => { const q = town ? q0 + ' ' + town : q0; return h('li', {}, h('strong', {}, label),
-        h('div', {class: 'plus-row'}, ext('Waze', 'https://waze.com/ul?q=' + encodeURIComponent(q)), ext(tr('Google Maps', 'גוגל מפות'), 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q)))); }))),
-        note(tr('Maps open with a search; your location is used only by the maps app, not by us.', 'המפות נפתחות עם חיפוש. המיקום שלך משמש רק את אפליקציית המפות, לא אותנו.')));
-      if (otherPlaces.length) wrap.append(h('details', {class: 'plus-card plus-more-lines'}, h('summary', {}, tr('Youth centres and branches in other places', 'מרכזי צעירים וסניפים במקומות אחרים') + ' · ' + otherPlaces.length), h('ul', {class: 'plus-contacts'}, otherPlaces.map(conRow))));
-      if (moreLines.length) wrap.append(h('details', {class: 'plus-card plus-more-lines'}, h('summary', {}, tr('More lines', 'עוד קווים') + ' · ' + moreLines.length), h('ul', {class: 'plus-contacts'}, moreLines.map(conRow))));
+      const town = (() => { let t = ''; try { const hm = window.TCProfile && window.TCProfile.get().home; t = (hm && (hm.livesElsewhere && hm.actualLocality ? hm.actualLocality : hm.locality)) || ''; if (t && !he() && window.TC_LOCALITY_EN) t = window.TC_LOCALITY_EN(t); } catch (_) {} return t; })();
+      const placeName = place.name ? (he() ? place.name : (window.TC_LOCALITY_EN ? window.TC_LOCALITY_EN(place.name) : place.name)) : '';
+      const focus = window.__xFocus && CONTACTS.some(c => c.id === window.__xFocus) ? window.__xFocus : '';
+      const S = {f: 'all', q: '', open: {}};
+      if (focus) S.open[focus] = true;
+
+      // one row: the name opens the details, the number calls straight away
+      const ctRow = (c, opt) => {
+        opt = opt || {};
+        const id = opt.mine ? 'mine-' + opt.idx : c.id, st = opt.mine ? null : openState(c), fam = opt.mine ? 'mine' : ctFam(c);
+        const pad = h('div', {class: 'ph-pad'}), more = h('div', {class: 'ph-more', inert: ''}, h('div', {class: 'ph-more-in'}, pad));
+        const head = h('button', {type: 'button', class: 'ph-open', 'aria-expanded': 'false'},
+          h('span', {class: 'ph-ico', 'aria-hidden': 'true'}, icon(opt.mine ? 'person' : (CT_ICON[c.type] || 'phone'))),
+          h('span', {class: 'ph-txt'}, h('span', {class: 'ph-name'}, c.name),
+            c.about ? h('span', {class: 'ph-sub'}, c.about) : (c.address ? h('span', {class: 'ph-sub'}, c.address) : null),
+            st ? h('span', {class: 'ph-st' + (st.open ? ' is-open' : '') + (st.soon ? ' is-soon' : '')}, openLabel(st)) : null,
+            opt.no ? h('span', {class: 'ph-st is-no'}, tr('Probably not for you', 'כנראה לא בשבילך')) : null),
+          h('span', {class: 'ph-chev', 'aria-hidden': 'true'}));
+        const url = webUrl(c.url);
+        const callA = c.tel ? h('a', Object.assign({class: 'ph-call', href: telHref(c.tel), 'aria-label': tr('Call ', 'להתקשר: ') + c.name + ', ' + c.tel}, c.group === 'support' ? {'data-no-track': ''} : {}), icon('phone'), h('bdi', {dir: 'ltr'}, c.tel))
+          : url ? h('a', {class: 'ph-call is-web', href: url, target: '_blank', rel: 'noopener', 'aria-label': (c.isChat ? tr('Open the chat: ', 'לפתוח את הצ\'אט: ') : tr('Open the site: ', 'לפתוח את האתר: ')) + c.name}, icon(c.isChat ? 'chat' : 'linkic'), h('span', {}, c.isChat ? tr('Chat', 'צ\'אט') : tr('Site', 'אתר'))) : null;
+        const row = h('li', {class: 'ph-row ph-f-' + fam, 'data-xid': opt.mine ? null : c.id}, h('div', {class: 'ph-line'}, head, callA), more);
+        const fill = () => {
+          if (pad.firstChild) return;
+          if (c.about && c.about.length > 70) pad.append(h('p', {class: 'ph-about'}, c.about));
+          const bar = opt.mine ? null : dayBar(c);
+          if (bar) pad.append(bar);
+          const facts = [c.hoursTxt ? [tr('Hours', 'שעות'), c.hoursTxt] : null, (c.extras || []).length ? [tr('Also', 'עוד'), c.extras.join(', ')] : null,
+            c.address ? [tr('Address', 'כתובת'), c.address + (c.city && c.address.indexOf(c.city) < 0 ? ', ' + c.city : '')] : null].filter(Boolean);
+          if (facts.length) pad.append(h('dl', {class: 'ph-facts'}, ...facts.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))));
+          const acts = h('div', {class: 'ph-acts'});
+          if (c.tel && url) acts.append(h('a', {class: 'mp-act', href: url, target: '_blank', rel: 'noopener'}, icon(c.isChat ? 'chat' : 'linkic'), c.isChat ? tr('Open the chat', 'לפתוח צ\'אט') : tr('Website', 'לאתר')));
+          if (c.address) { const q = c.address + (c.city && c.address.indexOf(c.city) < 0 ? ' ' + c.city : ''); acts.append(h('a', {class: 'mp-act', href: 'https://waze.com/ul?q=' + encodeURIComponent(q), target: '_blank', rel: 'noopener'}, icon('map'), tr('Navigate', 'ניווט'))); }
+          if (c.tel) acts.append(h('button', {type: 'button', class: 'mp-act', onclick: () => { try { navigator.clipboard.writeText(c.tel).then(() => toast(tr('Number copied', 'המספר הועתק')), () => toast(tr('Could not copy', 'לא הצלחתי להעתיק'))); } catch (_) { toast(tr('Could not copy', 'לא הצלחתי להעתיק')); } }}, icon('clip'), tr('Copy the number', 'העתקת המספר')));
+          if (opt.mine) acts.append(h('button', {type: 'button', class: 'mp-act', onclick: () => { P.myContacts.splice(opt.idx, 1); store(); Object.keys(S.open).forEach(k => { if (/^mine-/.test(k)) delete S.open[k]; }); paint(); }}, tr('Remove from my list', 'להסיר מהרשימה')));
+          if (!opt.mine && !P.infoOnly && typeof openTopic === 'function') acts.append(h('button', {type: 'button', class: 'mp-act is-main', onclick: () => openTopic(c.group === 'support' ? 'support' : 'rights',
+            tr('How can "' + c.name + '" help me, and what should I have ready before I call?', 'במה "' + c.name + '" יכולים לעזור לי, ומה כדאי להכין לפני שמתקשרים?'))}, icon('chat'), tr('Ask the Companion about this', 'לשאול את המלווה על זה')));
+          pad.append(acts);
+        };
+        const setOpen = open => {
+          if (open) fill();
+          row.classList.toggle('is-open', open); head.setAttribute('aria-expanded', String(open)); S.open[id] = open;
+          if (open) more.removeAttribute('inert'); else more.setAttribute('inert', '');
+        };
+        head.addEventListener('click', () => setOpen(!row.classList.contains('is-open')));
+        if (S.open[id]) setOpen(true);
+        return row;
+      };
+
+      // today's opening hours on a 24-hour line, with a mark for now
+      function dayBar(c) {
+        const hs = hoursOf(c); if (!hs.length) return null;
+        const now = ilNow(), today = hs.filter(x => DAYSET[x.days].indexOf(now.d) >= 0);
+        const st = openState(c);
+        const track = h('div', {class: 'ph-day-track'});
+        today.forEach(x => { const a = hmOf(x.from) / 14.4, b = Math.min(1440, hmOf(x.to)) / 14.4, s = h('i', {}); s.style.insetInlineStart = a + '%'; s.style.width = Math.max(0, b - a) + '%'; track.append(s); });
+        const mark = h('b', {class: 'ph-day-now'}); mark.style.insetInlineStart = (now.m / 14.4) + '%'; track.append(mark);
+        const said = today.length ? today.map(x => x.from + '–' + x.to).join(', ') : tr('closed today', 'סגור היום');
+        return h('div', {class: 'ph-day', role: 'img', 'aria-label': tr('Hours today: ', 'שעות היום: ') + said + (st ? '. ' + openLabel(st) : '')},
+          h('div', {class: 'ph-day-h', 'aria-hidden': 'true'}, h('span', {}, tr('Today', 'היום')), h('span', {}, said)), track,
+          h('div', {class: 'ph-day-ticks', 'aria-hidden': 'true'}, ...['00', '06', '12', '18', '24'].map(t => h('span', {}, t))));
+      }
+
+      // the speed dial: a balanced handful for this person, one tap to call (owner, 3 Dec 2026: personal and focused).
+      // Their own group's lines first, then the Division's district office and the youth centre where they live,
+      // then one general line for each need they named. Each tile says why it is there.
+      const why = new Map(), dial = [];
+      const openToAll = c => !c.elig || !Object.keys(c.elig).length;
+      const fitOk = c => !!(c && c.tel && (openToAll(c) || conStatus(c) === 'fit'));
+      const push = (c, reason) => { if (!fitOk(c) || dial.length >= 4 || dial.indexOf(c) >= 0 || dial.some(d => d.tel === c.tel)) return; dial.push(c); if (reason) why.set(c, reason); };
+      [].concat(supportRows, rightsRows).filter(c => lhRank(c) > 0).sort((a, b) => lhRank(b) - lhRank(a)).slice(0, 2).forEach(c => push(c, LH_WHO));
+      const here = placeName ? tr('In ' + placeName, 'ב' + placeName) : tr('Near you', 'קרוב אליך');
+      push(nearMe.find(c => c.type === 'district_office'), here);
+      push(nearMe.find(c => c.type === 'youth_center'), here);
+      const GENERAL = {mood: 'ct_eran', lonely: 'ct_eran', money: 'ct_agaf', rights: 'ct_agaf', direction: 'ct_agaf', job: 'ct_employment_service', housing: 'ct_housing_line'};
+      const pool = CONTACTS.filter(c => (c.group === 'support' || c.group === 'rights') && !local(c) && fitOk(c) && shownHere(c));
+      myNeeds.forEach(n => { const g = pool.find(c => c.id === GENERAL[n]); const c = g && dial.indexOf(g) < 0 && !dial.some(d => d.tel === g.tel) ? g : pool.find(c1 => (c1.needs || []).indexOf(n) >= 0 && c1.tel && dial.indexOf(c1) < 0 && !dial.some(d => d.tel === c1.tel));
+        push(c, tr('Helps with ', 'עוזרים ב') + (NEED_WORD[n] || n)); });
+      const dialPersonal = dial.length >= 2;
+      if (!dialPersonal) { dial.length = 0; why.clear(); rightsRows.filter(c => c.tel && c.type === 'hotline').slice(0, 4).forEach(c => dial.push(c)); }
+      // the number calls; the name opens the line's details in its own list
+      const homeOf = c => nearMe.includes(c) ? 'near' : c.group === 'support' ? 'support' : 'rights';
+      const tile = c => { const st = openState(c), reason = why.get(c) || '';
+        return h('div', {class: 'ph-dial ph-f-' + ctFam(c)},
+          h('a', Object.assign({class: 'ph-dial-call', href: telHref(c.tel), 'aria-label': tr('Call ', 'להתקשר: ') + c.name + ', ' + c.tel}, c.group === 'support' ? {'data-no-track': ''} : {}),
+            icon('phone'), h('bdi', {class: 'ph-dial-num', dir: 'ltr'}, c.tel)),
+          h('button', {type: 'button', class: 'ph-dial-info', 'aria-label': tr('Details: ', 'פרטים: ') + c.name, onclick: () => {
+            S.f = homeOf(c); S.q = ''; input.value = ''; S.open[c.id] = true; paint();
+            const r = listBox.querySelector('[data-xid="' + c.id + '"]'); if (r) try { r.scrollIntoView({block: 'center', behavior: 'smooth'}); } catch (_) {} }},
+            h('span', {class: 'ph-dial-name'}, c.name),
+            h('span', {class: 'ph-dial-foot'}, h('span', {class: 'ph-dial-meta'}, reason ? h('span', {class: 'ph-dial-why'}, reason) : null, st ? h('span', {class: 'ph-st' + (st.open ? ' is-open' : '')}, openLabel(st)) : null),
+              h('span', {class: 'ph-chev ph-chev-side', 'aria-hidden': 'true'})))); };
+
+      // controls
+      const input = h('input', {type: 'search', class: 'xp-q ph-q', placeholder: tr('Search: a name, a subject or a town', 'חיפוש: שם, נושא או עיר'), 'aria-label': tr('Search the numbers', 'חיפוש במספרים'), enterkeyhint: 'search', autocomplete: 'off'});
+      const chips = h('div', {class: 'ph-chips', role: 'group', 'aria-label': tr('Show', 'להציג')});
+      const listBox = h('div', {class: 'ph-list', 'aria-live': 'polite'});
+      const ul = (rows, o) => h('ul', {class: 'ph-ul'}, rows.map((c, i) => ctRow(c, typeof o === 'function' ? o(c, i) : o)));
+      // a long list opens with its first few; the rest is one tap away (owner, 3 Dec 2026: organized, not flooded)
+      const SHORT = 6; S.all = {};
+      const capped = (key, rows) => { if (S.all[key] || rows.length <= SHORT + 2 || (focus && rows.some(c => c.id === focus))) return [ul(rows)];
+        const box = ul(rows.slice(0, SHORT));
+        return [box, h('button', {type: 'button', class: 'ph-showall', onclick: () => { S.all[key] = true; paint(); }}, tr('Show all ' + rows.length, 'להציג את כל ה-' + rows.length))]; };
+      const notDial = rows => focus ? rows : rows.filter(c => dial.indexOf(c) < 0); // a line opened from elsewhere is shown in its own list
+      const sec = (title, ...body) => h('section', {class: 'ph-sec'}, h('h3', {class: 'ph-h'}, title), ...body.filter(Boolean));
+      const openNow = () => [].concat(nearMe, supportRows, rightsRows).filter(c => { const s = openState(c); return s && s.open; });
+      const hay = c => [c.name, c.about, c.city, c.address, (c.extras || []).join(' ')].join(' ');
+      const findIt = (text, q) => { try { if (window.MomentumSearch && window.MomentumSearch.match) return window.MomentumSearch.match(text, q); } catch (_) {} return String(text).toLowerCase().indexOf(String(q).toLowerCase()) >= 0; };
+
+      const mineSec = () => {
+        const nmIn = h('input', {type: 'text', maxlength: '40', placeholder: tr('Who (e.g. youth-centre counsellor)', 'מי (למשל: רכזת במרכז הצעירים)'), 'aria-label': tr('Name', 'שם')});
+        const phIn = h('input', {type: 'tel', maxlength: '20', inputmode: 'tel', dir: 'ltr', placeholder: '05X-XXXXXXX', 'aria-label': tr('Phone', 'טלפון')});
+        const msg = h('small', {class: 'plus-muted', 'aria-live': 'polite'});
+        // what was typed but not added yet stays (QA, 3 Dec 2026: leaving the screen lost it)
+        const dr = P.myContactDraft || {}; nmIn.value = dr.name || ''; phIn.value = dr.tel || '';
+        const keepDraft = () => { P.myContactDraft = {name: nmIn.value.slice(0, 40), tel: phIn.value.slice(0, 20)}; store(); };
+        nmIn.addEventListener('input', keepDraft); phIn.addEventListener('input', keepDraft);
+        const startOpen = !!(dr.name || dr.tel) || !P.myContacts.length && S.f === 'mine';
+        const form = h('div', {class: 'ph-add-form', hidden: !startOpen}, nmIn, phIn, btn(tr('Add', 'להוסיף'), () => {
+          const name = nmIn.value.trim(), tel = phIn.value.trim();
+          if (!name || !/^[+\d][\d\s*#-]{2,19}$/.test(tel)) { msg.textContent = tr('Add a name and a phone number.', 'להוסיף שם ומספר טלפון.'); return; }
+          P.myContacts.push({name: name.slice(0, 40), tel: tel.slice(0, 20)}); P.myContactDraft = null; store(); paint();
+        }, 'plus-btn primary'), msg);
+        const addBtn = h('button', {type: 'button', class: 'ph-add-btn', 'aria-expanded': String(startOpen), onclick: () => { form.hidden = !form.hidden; addBtn.setAttribute('aria-expanded', String(!form.hidden)); if (!form.hidden) nmIn.focus(); }}, h('span', {class: 'ph-plus', 'aria-hidden': 'true'}), tr('Add a number', 'להוסיף מספר'));
+        return sec(tr('My personal numbers', 'המספרים האישיים שלי'),
+          P.myContacts.length ? ul(P.myContacts, (c, i) => ({mine: true, idx: i})) : h('p', {class: 'ph-empty'}, tr('The people who help you, a counsellor, an employer, a fund coordinator. Saved only on this phone.', 'האנשים שעוזרים לך: רכזת, מעסיק, רכז מלגה. נשמר רק בטלפון הזה.')),
+          h('div', {class: 'ph-add'}, addBtn, form));
+      };
+      const placesSec = () => sec(town ? tr('Find a place near me, ' + town, 'למצוא מקום קרוב אליי, ' + town) : tr('Find a place near me', 'למצוא מקום קרוב אליי'),
+        h('ul', {class: 'ph-ul ph-places'}, PLACES.map(([label, q0]) => { const q = town ? q0 + ' ' + town : q0;
+          return h('li', {class: 'ph-place'}, h('span', {class: 'ph-ico', 'aria-hidden': 'true'}, icon('map')), h('span', {class: 'ph-name'}, label),
+            h('span', {class: 'ph-place-go'}, h('a', {class: 'ph-go', href: 'https://waze.com/ul?q=' + encodeURIComponent(q), target: '_blank', rel: 'noopener'}, 'Waze'),
+              h('a', {class: 'ph-go', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q), target: '_blank', rel: 'noopener'}, tr('Maps', 'מפות')))); })),
+        h('p', {class: 'ph-fine'}, tr('Maps open with a search; your location is used only by the maps app, not by us.', 'המפות נפתחות עם חיפוש. המיקום שלך משמש רק את אפליקציית המפות, לא אותנו.')));
+      const folded = (title, rows, o) => rows.length ? h('details', {class: 'ph-fold'}, h('summary', {}, h('span', {}, title), h('span', {class: 'ph-n'}, String(rows.length))), ul(rows, o)) : null;
+
+      const FILTERS = () => [['all', tr('All', 'הכול'), 0], nearMe.length ? ['near', tr('Near you', 'קרוב אליך'), nearMe.length] : null,
+        ['support', tr('Emotional support', 'תמיכה רגשית'), supportRows.length], ['rights', tr('Rights and money', 'זכויות וכסף'), rightsRows.length],
+        ['open', tr('Open now', 'פתוח עכשיו'), openNow().length], ['mine', tr('Mine', 'שלי'), P.myContacts.length]].filter(f => f && (f[0] === 'all' || f[0] === 'mine' || f[2] > 0));
+      const paint = () => {
+        const q = S.q.trim(), out = [];
+        chips.replaceChildren(...FILTERS().map(([k, label, n]) => h('button', {type: 'button', class: 'ph-chip' + (S.f === k && !q ? ' on' : ''), 'aria-pressed': String(S.f === k && !q),
+          onclick: () => { S.f = k; if (q) { S.q = ''; input.value = ''; } paint(); }}, h('span', {}, label), k === 'all' ? null : h('span', {class: 'ph-n'}, String(n)))));
+        if (q) {
+          const hits = CONTACTS.filter(c => findIt(hay(c), q)), mine = P.myContacts.map((c, i) => [c, i]).filter(([c]) => findIt(c.name + ' ' + c.tel, q));
+          out.push(h('p', {class: 'ph-count'}, hits.length + mine.length ? tr((hits.length + mine.length) + ' results', (hits.length + mine.length) + ' תוצאות') : tr('Nothing found for "' + q + '". Try another word, or a town.', 'לא נמצא משהו עבור "' + q + '". אפשר לנסות מילה אחרת, או שם של עיר.')));
+          if (mine.length) out.push(h('ul', {class: 'ph-ul'}, mine.map(([c, i]) => ctRow(c, {mine: true, idx: i}))));
+          if (hits.length) out.push(ul(hits, c => ({no: moreLines.includes(c)})));
+        } else if (S.f === 'near') out.push(sec(tr('Near you', 'קרוב אליך') + (placeName ? ', ' + placeName : ''), ul(nearMe)));
+        else if (S.f === 'support') out.push(sec(tr('Emotional support', 'תמיכה רגשית'), ul(supportRows)));
+        else if (S.f === 'rights') out.push(sec(tr('Rights and money', 'זכויות וכסף'), ul(rightsRows)));
+        else if (S.f === 'open') { const rows = openNow(); out.push(sec(tr('Open now', 'פתוח עכשיו'), rows.length ? ul(rows) : h('p', {class: 'ph-empty'}, tr('No line with published hours is open right now.', 'אין כרגע קו פתוח מבין אלה שפרסמו שעות.')),
+          h('p', {class: 'ph-fine'}, tr('By the published hours of a regular week, in Israel time. Holidays may differ.', 'לפי שעות הפעילות שפורסמו לשבוע רגיל, בשעון ישראל. בחגים זה עשוי להיות שונה.')))); }
+        else if (S.f === 'mine') out.push(mineSec());
+        else {
+          const nr = notDial(nearMe), sr = notDial(supportRows), rr = notDial(rightsRows);
+          if (nr.length) out.push(sec(tr('Near you', 'קרוב אליך') + (placeName ? ', ' + placeName : ''), ul(nr)));
+          if (sr.length) out.push(sec(tr('Emotional support', 'תמיכה רגשית'), ...capped('support', sr)));
+          if (rr.length) out.push(sec(tr('Rights and money', 'זכויות וכסף'), ...capped('rights', rr)));
+          out.push(mineSec(), placesSec());
+          out.push(folded(tr('Youth centres and branches in other places', 'מרכזי צעירים וסניפים במקומות אחרים'), otherPlaces), folded(tr('More lines', 'עוד קווים'), moreLines, {no: true}));
+        }
+        listBox.replaceChildren(...out.filter(Boolean));
+      };
+      let qt = 0;
+      input.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { S.q = input.value; paint(); }, 160); });
+
+      if (sos.length) wrap.append(h('div', {class: 'ph-sos', role: 'group', 'aria-label': tr('Emergency', 'חירום')},
+        h('span', {class: 'ph-sos-h'}, icon('lifebuoy'), tr('Emergency', 'חירום')),
+        ...sos.map(c => h('a', {class: 'ph-sos-a', href: telHref(c.tel), 'aria-label': tr('Call ', 'להתקשר: ') + c.name + ', ' + c.tel}, h('bdi', {dir: 'ltr'}, c.tel), h('span', {}, c.name)))));
+      if (dial.length && !focus) wrap.append(h('section', {class: 'ph-sec ph-dialsec'}, h('h3', {class: 'ph-h'}, dialPersonal ? tr('Most relevant to you', 'הכי רלוונטיים לך') : tr('The most useful numbers', 'המספרים הכי שימושיים')),
+        h('div', {class: 'ph-dials'}, ...dial.map(tile))));
+      wrap.append(h('div', {class: 'ph-tools'}, input, chips), listBox);
+      paint();
+      wrap.append(h('div', {class: 'mp-actions'}, h('button', {type: 'button', class: 'mp-act', onclick: () => download('momentum-contacts.vcf', 'text/vcard', vcf())}, icon('person'), tr('Save all the numbers to my contacts', 'לשמור את כל המספרים באנשי הקשר'))));
       wrap.append(verify());
       return wrap;
     }
@@ -1014,8 +1223,19 @@
             tr(' Fewer on the slip? Ask payroll — missed months come back as a tax refund.', ' פחות בתלוש? לפנות למחלקת השכר — חודשים שפוספסו חוזרים בהחזר מס.')),
           PAGES.taxcalc ? btn(tr('See what it\'s worth in shekels', 'לראות כמה זה שווה בשקלים'), () => showPage('taxcalc'), 'plus-link') : null));
       })();
+      // the payslip as it looks: payments, deductions, balances and the bottom line; a tap on a line explains it (owner, 3 Dec 2026)
+      const slipRow = i => { const [t, d] = SLIP[i]; const exp = h('p', {class: 'slip2-exp', hidden: true}, d);
+        const b0 = h('button', {type: 'button', class: 'slip2-row', 'aria-expanded': 'false'}, h('span', {class: 'slip2-l'}, t), h('span', {class: 'slip2-dots', 'aria-hidden': 'true'}), h('span', {class: 'slip2-q', 'aria-hidden': 'true'}, '?'));
+        b0.addEventListener('click', () => { const o = exp.hidden; exp.hidden = !o; b0.setAttribute('aria-expanded', String(o)); b0.classList.toggle('is-open', o); });
+        return [b0, exp]; };
+      const slipGroup = (title, idx, cls) => h('div', {class: 'slip2-group ' + cls}, h('p', {class: 'slip2-gh'}, title), ...idx.flatMap(slipRow));
       wrap.append(section(tr('Your first payslip, line by line', 'התלוש הראשון, שורה אחרי שורה'),
-        h('dl', {class: 'plus-glossary'}, SLIP.flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, d)])),
+        h('div', {class: 'slip2-paper'},
+          h('div', {class: 'slip2-head'}, h('b', {}, tr('Payslip', 'תלוש שכר')), h('small', {}, tr('How it is built. Tap a line to understand it.', 'כך הוא בנוי. נוגעים בשורה כדי להבין אותה.'))),
+          slipGroup(tr('Payments', 'תשלומים'), [0, 1, 2], 'is-pay'),
+          slipGroup(tr('Deductions', 'ניכויים'), [3, 4, 5, 6], 'is-ded'),
+          slipGroup(tr('Balances', 'יתרות'), [7], 'is-info'),
+          slipGroup(tr('The bottom line', 'השורה התחתונה'), [8], 'is-net')),
         h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + ((R().tax_credit_points || {}).not_automatic || tr('Tax points are not automatic, ask on form 101.', 'נקודות הזיכוי לא אוטומטיות, מבקשים בטופס 101.'))),
         h('div', {class: 'plus-row'}, ext(tr('Workers\' rights (Kol Zchut)', 'זכויות עובדים (כל זכות)'), 'https://www.kolzchut.org.il/'), ext(tr('Tax Authority', 'רשות המסים'), (R().tax_credit_points || {}).official_url || 'https://www.gov.il/'))));
       if (!P.infoOnly) wrap.append(h('div', {class: 'plus-row'}, btn(tr('Something looks wrong, ask the Companion', 'משהו נראה לא תקין, לשאול את המלווה'), () => openTopic('money', tr('Help me check my payslip. ', 'תעזור לי לבדוק את התלוש שלי. ')), 'plus-btn')));
@@ -1071,11 +1291,28 @@
         if (words.length && !W.length && !F.length) empty.append(h('p', {class: 'plus-muted'}, tr('Nothing found — try another word.', 'לא נמצא — אפשר לנסות מילה אחרת.')),
           P.infoOnly ? null : btn(tr('Ask the Companion about "' + q.value.trim() + '"', 'לשאול את המלווה על "' + q.value.trim() + '"'), () => openTopic('rights', tr('What does "' + q.value.trim() + '" mean for a discharged soldier?', 'מה זה "' + q.value.trim() + '" ומה זה אומר לחייל משוחרר?')), 'plus-btn'));
       };
-      q.addEventListener('input', paintG); paintG();
+      q.addEventListener('input', paintG);
       const guides = (KB && KB.data && KB.data.guides_v6) || [];
-      wrap.append(h('div', {class: 'plus-search'}, q), empty);
-      wrap.append(section(tr('Words that confuse everyone', 'מילים שמבלבלות את כולם'), dl));
-      if (faq.length) wrap.append(section(tr('Common questions', 'שאלות נפוצות') + ' · ' + faq.length, faqBox));
+      // words and questions on the explorer: one search, short rows that open in place (owner, 3 Dec 2026: "not a library")
+      const X = window.MomentumExplorer;
+      if (X) {
+        const items = ALLWORDS.map(([t, d, syn, go, url], i) => ({k: 'w', id: 'w' + i, t, d, syn, go, url})).concat(faq.map((f, i) => ({k: 'q', id: 'q' + i, t: f.question, d: f.answer})));
+        const clip = x => { x = String(x || '').replace(/\s+/g, ' ').trim(); return x.length > 90 ? x.slice(0, 89) + '…' : x; };
+        wrap.append(X({
+          items, id: x => x.id, title: x => x.t, status: () => 'all', statuses: ['all'], fitCap: 0, side: () => null,
+          meta: x => x.k === 'w' ? clip(x.d) : '',
+          hay: x => x.t + ' ' + x.d + ' ' + (x.syn || ''),
+          detail: x => x.k === 'w' ? [h('p', {}, x.d), wordLinks(x.go, x.url)] : [h('p', {}, x.d)],
+          ask: x => tr('What does "' + x.t + '" mean for a discharged soldier, and what do I do with it?', 'מה זה "' + x.t + '" בשביל ' + gword('משוחרר', 'משוחררת', 'מי שהשתחרר') + ', ומה עושים עם זה?'), askTopic: 'rights',
+          filters: faq.length ? [{key: 'k', label: tr('Show', 'להציג'), options: [['w', tr('Words', 'מילים')], ['q', tr('Questions', 'שאלות')]], test: (x, v) => x.k === v}] : [],
+          placeholder: tr('Search a word or question (Hebrew or English)…', 'לחפש מילה או שאלה (בעברית או באנגלית)…'), searchLabel: tr('Search the glossary', 'חיפוש במילון'), pageSize: 15
+        }));
+      } else {
+        paintG();
+        wrap.append(h('div', {class: 'plus-search'}, q), empty);
+        wrap.append(section(tr('Words that confuse everyone', 'מילים שמבלבלות את כולם'), dl));
+        if (faq.length) wrap.append(section(tr('Common questions', 'שאלות נפוצות') + ' · ' + faq.length, faqBox));
+      }
       if (guides.length) wrap.append(section(tr('Short guides', 'מדריכים קצרים'), ...guides.map(g => h('details', {class: 'plus-details'}, h('summary', {}, g.title),
         h('ol', {class: 'v6-steps'}, g.steps.map(t => h('li', {}, t))), g.sources[0] ? ext(tr('Official source', 'מקור רשמי'), g.sources[0]) : null))));
       return wrap;
@@ -1091,20 +1328,33 @@
 
     /* First apartment */
     // a checklist you can tick during a real viewing / move (saved on device per list)
-    function checkSteps(key, items) {
+    function checkSteps(key, items, onChange) {
       P.aptChecks = P.aptChecks && typeof P.aptChecks === 'object' ? P.aptChecks : {};
       const done = () => P.aptChecks[key] || [];
       const ul = h('ul', {class: 'plus-check-list'});
       const paint = () => ul.replaceChildren(...items.map((t, n) => {
         const cb = h('input', {type: 'checkbox', checked: done().includes(n) || undefined, 'aria-label': t});
-        cb.addEventListener('change', () => { const d = done().filter(x => x !== n); if (cb.checked) d.push(n); P.aptChecks[key] = d; store(); paint(); });
+        cb.addEventListener('change', () => { const d = done().filter(x => x !== n); if (cb.checked) d.push(n); P.aptChecks[key] = d; store(); paint(); if (onChange) try { onChange(); } catch (_) {} });
         return h('li', {class: done().includes(n) ? 'is-done' : ''}, h('label', {}, cb, h('span', {}, t)));
       }), h('li', {class: 'plus-muted'}, tr(done().length + ' of ' + items.length + ' done', done().length + ' מתוך ' + items.length + ' בוצעו')));
       paint();
       return ul;
     }
     function apartment() {
-      const wrap = h('div');
+      const wrap = h('div', {class: 'apt2'});
+      /* the move in three stops (3 Dec 2026): can I pay it, before signing, moving-in day — each with how much is done.
+         Tapping a stop goes to it. */
+      const stopsBox = h('nav', {class: 'apt-stops', 'aria-label': tr('The move, step by step', 'המעבר, שלב אחרי שלב')});
+      const STOPS = [['afford', 'calc', tr('Can I pay it?', 'אפשר לעמוד בזה?')], ['sign', 'file', tr('Before signing', 'לפני שחותמים')], ['movein', 'home', tr('Moving-in day', 'יום הכניסה')]];
+      const stopDone = k => { if (k === 'afford') { const RC0 = P.rentCheck || {}; return [Number(RC0.inc) > 0 && Number(RC0.rent) > 0 ? 1 : 0, 1]; } return [((P.aptChecks || {})[k] || []).length, 4]; };
+      const ringSvg = (a, b) => { const R0 = 13, C = 2 * Math.PI * R0, pct = b ? Math.min(1, a / b) : 0;
+        return '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="' + R0 + '" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="3"/><circle cx="16" cy="16" r="' + R0 + '" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 16 16)" class="apt-arc"/></svg>'; };
+      const paintStops = () => stopsBox.replaceChildren(...STOPS.map(([k, ico, label], i) => { const [a, b] = stopDone(k), full = b && a >= b;
+        const ring = h('span', {class: 'apt-ring'}); ring.innerHTML = ringSvg(a, b); ring.append(h('span', {class: 'apt-ring-ico'}, full ? icon('check') : icon(ico)));
+        return h('button', {type: 'button', class: 'apt-stop' + (full ? ' is-done' : ''), onclick: () => { const el = document.getElementById('apt-' + k); if (el) try { el.scrollIntoView({block: 'start', behavior: 'smooth'}); } catch (_) {} }},
+          ring, h('span', {class: 'apt-stop-t'}, label), h('span', {class: 'apt-stop-n'}, k === 'afford' ? (full ? tr('Checked', 'נבדק') : tr('Not yet', 'עוד לא')) : a + '/' + b)); }));
+      paintStops();
+      wrap.append(stopsBox);
       // 1) housing help that fits THIS person, straight from the registry (fits first, then worth checking)
       try {
         const M = window.TCBenefits ? window.TCBenefits.match() : null;
@@ -1124,12 +1374,19 @@
         const num = label => h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: '₪', 'aria-label': label});
         const inc = num(tr('Monthly net income', 'הכנסה חודשית נטו')), rent = num(tr('Monthly rent', 'שכירות חודשית'));
         const out = h('p', {class: 'plus-soft', 'aria-live': 'polite'});
+        const rentBar = h('div', {class: 'apt-split', hidden: true, 'aria-hidden': 'true'}, h('i', {class: 'apt-split-rent'}), h('i', {class: 'apt-split-left'}));
+        const rentKey = h('div', {class: 'apt-key', hidden: true}, h('span', {class: 'is-rent'}), h('span', {class: 'is-left'}));
         const paint = () => {
           const v = Math.round(Number(inc.value) || 0), r = Math.round(Number(rent.value) || 0);
+          if (!v || !r) { try { rentBar.hidden = true; rentKey.hidden = true; } catch (_) {} }
           if ((inc.value !== '' && v < 0) || (rent.value !== '' && r < 0)) { out.textContent = tr('Amounts cannot be negative.', 'סכום לא יכול להיות שלילי.'); return; }
           if (v > 200000 || r > 200000) { out.textContent = tr('Please type an amount up to 200,000 ₪ a month.', 'אפשר להקליד סכום עד 200,000 ₪ בחודש.'); return; }
           if (!v || !r) { out.textContent = tr('Type your monthly take-home pay and the rent, and see what is left for everything else.', 'כותבים כמה נכנס בחודש נטו וכמה השכירות, ורואים כמה נשאר לכל השאר.'); return; }
           const left = v - r, pct = Math.round(r / v * 100);
+          // the rent's share of the income on a bar (owner, 3 Dec 2026: graphs)
+          // plain arithmetic, no rule of thumb (owner, 2 Dec 2026): the rent's part and what is left, on one bar
+          try { rentBar.hidden = false; rentKey.hidden = false; rentBar.firstChild.style.flexBasis = Math.min(100, pct) + '%'; rentBar.lastChild.style.flexBasis = Math.max(0, 100 - pct) + '%';
+            rentKey.firstChild.textContent = tr('Rent ', 'שכירות ') + money(r) + ' (' + pct + '%)'; rentKey.lastChild.textContent = left >= 0 ? tr('Left ', 'נשאר ') + money(left) : tr('Short by ', 'חסר ') + money(-left); rentKey.lastChild.classList.toggle('is-short', left < 0); } catch (_) {}
           out.textContent = left >= 0
             ? tr('Rent is ' + pct + '% of your income. ' + money(left) + ' a month is left for bills, food and everything else.', 'השכירות היא ' + pct + '% מההכנסה. נשארים ' + money(left) + ' בחודש לחשבונות, אוכל וכל השאר.')
             : tr('The rent is ' + money(-left) + ' more than your monthly income.', 'השכירות גבוהה ב-' + money(-left) + ' מההכנסה החודשית.');
@@ -1144,25 +1401,26 @@
           if (rent.value !== '' && Number(rent.value) >= 0) P.budgetPlan.rent = Number(rent.value);
           try { store(); } catch (_) {}
         };
-        inc.addEventListener('input', () => { keep(); paint(); }); rent.addEventListener('input', () => { keep(); paint(); }); paint();
-        wrap.append(section(tr('What is left after rent?', 'כמה נשאר אחרי השכירות?'),
-          h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly net income', 'הכנסה חודשית נטו')), inc),
-          h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly rent', 'שכירות חודשית')), rent), out));
+        inc.addEventListener('input', () => { keep(); paint(); paintStops(); }); rent.addEventListener('input', () => { keep(); paint(); paintStops(); }); paint();
+        const sec = section(tr('What is left after rent?', 'כמה נשאר אחרי השכירות?'),
+          h('div', {class: 'apt-ins'}, h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly net income', 'הכנסה חודשית נטו')), inc),
+            h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly rent', 'שכירות חודשית')), rent)), rentBar, rentKey, out);
+        sec.id = 'apt-afford'; wrap.append(sec);
       })();
       wrap.append(
         note(tr('Paying rent: the personal deposit cannot pay rent — but the discharge grant (free money) can.', 'לתשלום שכירות: אי אפשר לשלם שכירות מהפיקדון האישי — אבל כן אפשר ממענק השחרור (כסף חופשי).')),
-        section(tr('Before you sign', 'לפני שחותמים'), checkSteps('sign', [
+        (sec2 => { sec2.id = 'apt-sign'; return sec2; })(section(tr('Before you sign', 'לפני שחותמים'), checkSteps('sign', [
           tr('Read the whole contract. Check rent, dates, who fixes what, and the exit/notice terms.', 'לקרוא את כל החוזה. לבדוק שכירות, תאריכים, מי מתקן מה, ותנאי יציאה והודעה מוקדמת.'),
           tr('Ask what guarantee is required: guarantors, bank guarantee, promissory note or cash deposit. Know the risk of each.', 'לשאול איזו ערבות נדרשת: ערבים, ערבות בנקאית, שטר חוב או פיקדון כספי. להבין את הסיכון בכל אחת.'),
           tr('The Fair Rent Law limits some demands (for example, the size of guarantees). Check on Kol Zchut.', 'חוק השכירות ההוגנת מגביל חלק מהדרישות (למשל גובה הערבויות). לבדוק ב"כל זכות".'),
           tr('Visit at different hours. Check water pressure, mould, noise, phone signal.', 'לבקר בשעות שונות. לבדוק לחץ מים, עובש, רעש, קליטה.')
-        ]), ext(tr('Renting rights (Kol Zchut)', 'זכויות בשכירות (כל זכות)'), 'https://www.kolzchut.org.il/he/שכירות_דירה')),
-        section(tr('Moving-in day', 'יום הכניסה'), checkSteps('movein', [
+        ], paintStops), ext(tr('Renting rights (Kol Zchut)', 'זכויות בשכירות (כל זכות)'), 'https://www.kolzchut.org.il/he/שכירות_דירה'))),
+        (sec3 => { sec3.id = 'apt-movein'; return sec3; })(section(tr('Moving-in day', 'יום הכניסה'), checkSteps('movein', [
           tr('Photograph every room and existing damage; send the photos to the landlord.', 'לצלם כל חדר וכל נזק קיים, ולשלוח את התמונות לבעל הדירה.'),
           tr('Write down the electricity, water and gas meter readings.', 'לרשום את מוני החשמל, המים והגז.'),
           tr('Transfer arnona, electricity, water and gas to your name.', 'להעביר על שמך ארנונה, חשמל, מים וגז.'),
           tr('Ask the local authority for the arnona exemption if you are within 4 months of discharge.', 'לבקש ברשות המקומית פטור מארנונה, אם עוד לא עברו 4 חודשים מהשחרור.')
-        ]), h('div', {class: 'plus-row'}, btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-link'), btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('budgetplan'), 'plus-link'))),
+        ], paintStops), h('div', {class: 'plus-row'}, btn(tr('My dates', 'המועדים שלי'), () => showPage('deadlines'), 'plus-link'), btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('budgetplan'), 'plus-link')))),
         verify());
       return wrap;
     }
@@ -1221,9 +1479,20 @@
       [tr('Resignation notice', 'הודעה על סיום עבודה'), tr('Hello [name],\nI am giving notice that my last day of work will be [date]. Thank you for the opportunity.\n[your name]',
         'שלום [שם],\nאני ' + gv('מודיע', 'מודיעה', 'מודיע/ה') + ' שיום העבודה האחרון שלי יהיה [תאריך]. תודה על ההזדמנות.\n[השם שלך]')]
     ];
+    /* Ready letters, 3 Dec 2026: a sheet of paper with the missing details as blanks in the text.
+       Tap a blank, type, and the next one is ready; a free-edit mode keeps the old full-text editing.
+       What is typed stays on this phone (P.letterDrafts, as before). */
+    const LT_META = () => [
+      ['cover', 'send', tr('With a CV, to any employer', 'מצרפים לקורות חיים, לכל מעסיק'), ['job', 'fast_money']],
+      ['f106', 'file', tr('For a tax refund, to a past employer', 'להחזר מס, למעסיק קודם'), ['money_order', 'fast_money']],
+      ['prefwork', 'briefcase', tr('For the preferred-work grant, to your employer', 'למענק עבודה מועדפת, למעסיק'), ['fast_money']],
+      ['thanks', 'heart', tr('The same day as an interview', 'באותו יום של הראיון'), ['job']],
+      ['arnona', 'home', tr('To the local authority, within 4 months of discharge', 'לרשות המקומית, עד 4 חודשים מהשחרור'), ['own_place']],
+      ['resign', 'flag', tr('To your manager, before you leave', 'למנהל, לפני שעוזבים'), []]
+    ];
     function letters() {
-      const wrap = h('div');
-      wrap.append(note(tr('Replace the [brackets], then copy or share.', 'מחליפים את מה שבסוגריים [ ], ואז מעתיקים או משתפים.')));
+      const wrap = h('div', {class: 'lt'});
+      P.letterDrafts = P.letterDrafts && typeof P.letterDrafts === 'object' ? P.letterDrafts : {};
       const phone = P.cv && P.cv.phone;
       const fill = t => { let x = t; if (P.name) x = x.replace(/\[השם שלך\]|\[Your name\]|\[your name\]/g, P.name);
         const cvRole = P.cv && P.cv.milRole; if (cvRole) x = x.replace(/\[תפקיד בשירות\]|\[role in service\]/g, cvRole);
@@ -1233,28 +1502,94 @@
         const dd = /^\d{4}-\d{2}-\d{2}$/.test(P.dischargeDate || '') ? P.dischargeDate.split('-').reverse().join('.') : '';
         if (dd) x = x.replace(/\[תאריך שחרור\]|\[discharge date\]/g, dd);
         return x; };
-      const leftToFill = t => (String(t).match(/\[[^\]\n]{1,40}\]/g) || []).length;
-      if (P.name || phone || (P.cv && (P.cv.milRole || P.cv.headline))) wrap.append(h('p', {class: 'plus-sch-why'}, tr('Filled in from your details: ', 'מולא מהפרטים שלך: ') + [P.name && tr('name', 'שם'), P.cv && P.cv.milRole && tr('service role (CV)', 'תפקיד בשירות (מקורות החיים)'), P.cv && P.cv.headline && tr('target role (CV)', 'תפקיד מבוקש (מקורות החיים)'), phone && tr('phone', 'טלפון')].filter(Boolean).join(', ')));
-      LETTERS().forEach(([title, text]) => {
-        P.letterDrafts = P.letterDrafts && typeof P.letterDrafts === 'object' ? P.letterDrafts : {};
-        const ta = h('textarea', {class: 'plus-letter', rows: '6', 'aria-label': title}); ta.value = P.letterDrafts[title] != null ? P.letterDrafts[title] : fill(text);
-        // what was typed into a letter stays (audit, 2 Dec 2026); "back to the template" drops the edit
-        const reset = btn(tr('Back to the template', 'חזרה לנוסח המקורי'), () => { delete P.letterDrafts[title]; try { store(); } catch (_) {} ta.value = fill(text); reset.hidden = true; paintLeft(); }, 'plus-link');
-        reset.hidden = P.letterDrafts[title] == null;
-        ta.addEventListener('input', () => { if (ta.value === fill(text)) delete P.letterDrafts[title]; else P.letterDrafts[title] = ta.value; reset.hidden = P.letterDrafts[title] == null; try { store(); } catch (_) {} });
-        const left = h('small', {class: 'plus-muted', 'aria-live': 'polite'});
-        const paintLeft = () => { const n = leftToFill(ta.value); left.textContent = n ? tr(n + ' place(s) in [brackets] left to fill', 'נשארו ' + n + ' מקומות בסוגריים [ ] למלא') : tr('Ready to send ✓', 'מוכן לשליחה ✓'); };
-        ta.addEventListener('input', paintLeft); paintLeft();
-        wrap.append(h('details', {class: 'plus-details plus-card'}, h('summary', {}, title), ta, left, reset,
-          // the same check before copy and share as before email (brief P2-26): empty [brackets] are said out loud
-          h('div', {class: 'plus-row'}, btn(tr('Copy', 'העתקה'), () => { const n = leftToFill(ta.value); if (n && !confirm(tr(n + ' place(s) in [brackets] are still empty. Copy anyway?', 'נשארו ' + n + ' מקומות ריקים בסוגריים [ ]. להעתיק בכל זאת?'))) { ta.focus(); return; } copyText(ta.value); }, 'plus-btn primary'),
-            btn(tr('Share', 'שיתוף'), () => { const n = leftToFill(ta.value); if (n && !confirm(tr(n + ' place(s) in [brackets] are still empty. Share anyway?', 'נשארו ' + n + ' מקומות ריקים בסוגריים [ ]. לשתף בכל זאת?'))) { ta.focus(); return; } share(title, ta.value); }, 'plus-btn'),
-            // a plain-text file to keep or attach (brief P3-19)
-            btn(tr('Download', 'הורדה'), () => { const n = leftToFill(ta.value); if (n && !confirm(tr(n + ' place(s) in [brackets] are still empty. Download anyway?', 'נשארו ' + n + ' מקומות ריקים בסוגריים [ ]. להוריד בכל זאת?'))) { ta.focus(); return; }
-              download('momentum-' + String(title).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) + '.txt', 'text/plain;charset=utf-8', '\ufeff' + ta.value); }, 'plus-btn'),
-            h('a', {class: 'plus-btn', href: '#', onclick: e => { e.preventDefault(); const left = leftToFill(ta.value); if (left && !confirm(tr(left + ' place(s) in [brackets] are still empty. Open the email anyway?', 'נשארו ' + left + ' מקומות ריקים בסוגריים. לפתוח את המייל בכל זאת?'))) return; location.href = 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(ta.value); }}, tr('Open in email', 'לפתוח במייל')),
-            P.infoOnly ? null : btn(tr('Improve with the Companion', 'לשפר עם המלווה'), () => openTopic('applications', tr('Help me improve this letter:\n', 'תעזור לי לשפר את המכתב הזה:\n') + ta.value), 'plus-link'))));
-      });
+      const BLANK = /\[([^\]\n]{1,40})\]/g;
+      const leftToFill = t => (String(t).match(BLANK) || []).length;
+      let goals = [], living = '', days = null;
+      try { const pp = window.TCProfile.get(), dd = window.TCProfile.derived(); goals = pp.goals.selected || []; living = pp.living.type || ''; days = dd.daysSinceDischarge; } catch (_) {}
+      const L = LETTERS().map(([title, text], i) => { const m = LT_META()[i] || ['l' + i, 'file', '', []];
+        const mine = m[3].some(g => goals.includes(g)) || (m[0] === 'arnona' && (living === 'rent' || living === 'own') && (days == null || days <= 122));
+        return {id: m[0], ico: m[1], use: m[2], mine, title, text}; });
+      const order = L.map((x, i) => [x, i]).sort((a, b) => (b[0].mine - a[0].mine) || (a[1] - b[1])).map(x => x[0]);
+      const S = {id: P.letterPick && L.some(x => x.id === P.letterPick) ? P.letterPick : order[0].id, k: -1, free: false, flash: null, warn: ''};
+      const cur = () => L.find(x => x.id === S.id);
+      const textOf = x => P.letterDrafts[x.title] != null ? P.letterDrafts[x.title] : fill(x.text);
+      const save = (x, t) => { if (t === fill(x.text)) delete P.letterDrafts[x.title]; else P.letterDrafts[x.title] = t; try { store(); } catch (_) {} };
+
+      const filledFrom = [P.name && tr('name', 'שם'), P.cv && P.cv.milRole && tr('service role', 'תפקיד בשירות'), P.cv && P.cv.headline && tr('target role', 'תפקיד מבוקש'), phone && tr('phone', 'טלפון')].filter(Boolean);
+      const picker = h('div', {class: 'lt-pick', role: 'tablist', 'aria-label': tr('Which letter', 'איזה מכתב')});
+      const editor = h('section', {class: 'lt-ed', 'aria-live': 'polite'});
+      const paintPicker = () => picker.replaceChildren(...order.map(x => { const t = textOf(x), n = leftToFill(t), edited = P.letterDrafts[x.title] != null;
+        return h('button', {type: 'button', role: 'tab', class: 'lt-tile' + (x.id === S.id ? ' on' : ''), 'aria-selected': String(x.id === S.id), 'data-lt': x.id, onclick: () => { S.id = x.id; P.letterPick = x.id; try { store(); } catch (_) {} S.k = -1; S.free = false; S.warn = ''; paintPicker(); paintEditor(); }},
+          h('span', {class: 'lt-tile-top'}, h('span', {class: 'lt-ico', 'aria-hidden': 'true'}, icon(x.ico)), x.mine ? h('span', {class: 'lt-mine'}, tr('For you', 'בשבילך')) : null),
+          h('span', {class: 'lt-tile-name'}, x.title), h('span', {class: 'lt-tile-use'}, x.use),
+          edited ? h('span', {class: 'lt-tile-st' + (n ? '' : ' is-ready')}, n ? tr(n + ' left to fill', 'נשארו ' + n + ' פרטים') : tr('Ready to send', 'מוכן לשליחה')) : null); }));
+
+      const isDate = lb => /תאריך|date/i.test(lb), isTel = lb => /טלפון|phone/i.test(lb), isNum = lb => /^(מספר|number)$/i.test(lb);
+      const paintEditor = () => {
+        const x = cur(), text = textOf(x), total = leftToFill(fill(x.text)), left = leftToFill(text);
+        if (S.k >= left) S.k = left ? 0 : -1;
+        // the sheet: the text with each [blank] as a button
+        const paper = h('div', {class: 'lt-paper', dir: he() ? 'rtl' : 'ltr'});
+        const putText = (to0, from, to) => { if (to <= from) return; const f = S.flash;
+          if (f && f.at < to && f.at + f.len > from) { const a = Math.max(from, f.at), b = Math.min(to, f.at + f.len);
+            if (a > from) to0.append(text.slice(from, a)); to0.append(h('mark', {class: 'lt-new'}, text.slice(a, b))); if (to > b) to0.append(text.slice(b, to)); }
+          else to0.append(text.slice(from, to)); };
+        const spots = []; let m; BLANK.lastIndex = 0;
+        while ((m = BLANK.exec(text))) spots.push({at: m.index, end: m.index + m[0].length, lb: m[1]});
+        // a blank stays on one line with the letters touching it ("כ[role]," never breaks apart)
+        let last = 0;
+        spots.forEach((sp, kk) => {
+          let a = sp.at; while (a > last && !/\s/.test(text[a - 1])) a--;
+          const nextAt = kk + 1 < spots.length ? spots[kk + 1].at : text.length;
+          let b = sp.end; while (b < nextAt && !/\s/.test(text[b])) b++;
+          putText(paper, last, a);
+          const glue = h('span', {class: 'lt-glue'}); putText(glue, a, sp.at);
+          glue.append(h('button', {type: 'button', class: 'lt-blank' + (kk === S.k ? ' on' : ''), 'aria-label': tr('Fill in: ', 'למלא: ') + sp.lb, onclick: () => { S.k = kk; S.flash = null; S.warn = ''; paintEditor(); }}, sp.lb));
+          putText(glue, sp.end, b); paper.append(glue); last = b; });
+        putText(paper, last, text.length); S.flash = null;
+        // progress: one mark per blank of the original letter
+        const doneN = Math.max(0, total - left);
+        const prog = h('div', {class: 'lt-prog'}, h('div', {class: 'lt-prog-bar', 'aria-hidden': 'true'}, ...Array.from({length: Math.max(total, 1)}, (_, i) => h('i', {class: i < doneN || !total ? 'on' : ''}))),
+          h('span', {class: 'lt-prog-t' + (left ? '' : ' is-ready')}, left ? tr(left + ' detail(s) left: tap a highlighted word', 'נשארו ' + left + ' פרטים: נוגעים במילה המסומנת') : tr('Ready to send', 'מוכן לשליחה')));
+        // the fill-in box for the chosen blank
+        let box = null;
+        if (S.k >= 0 && !S.free) { BLANK.lastIndex = 0; let j = 0, mm; while ((mm = BLANK.exec(text)) && j < S.k) j++;
+          if (mm) { const lb = mm[1], at = mm.index, len = mm[0].length;
+            const inp = h('input', {type: isDate(lb) ? 'date' : isTel(lb) ? 'tel' : 'text', class: 'lt-in', 'aria-label': lb, maxlength: '120', dir: isTel(lb) || isNum(lb) ? 'ltr' : null, inputmode: isNum(lb) ? 'numeric' : null, enterkeyhint: 'next', placeholder: isDate(lb) ? '' : lb});
+            const apply = () => { let v = inp.value.trim(); if (!v) { inp.focus(); return; }
+              if (inp.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(v)) v = v.split('-').reverse().join('.');
+              save(x, text.slice(0, at) + v + text.slice(at + len)); S.flash = {at, len: v.length}; S.warn = ''; paintPicker(); paintEditor(); };
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+            box = h('div', {class: 'lt-fill'}, h('label', {class: 'lt-fill-h'}, tr('Instead of "' + lb + '"', 'במקום "' + lb + '"')), inp,
+              h('div', {class: 'lt-fill-row'}, btn(left > 1 ? tr('Put it in, next', 'להכניס ולהמשיך') : tr('Put it in', 'להכניס'), apply, 'plus-btn primary'),
+                left > 1 ? btn(tr('Skip', 'לדלג'), () => { S.k = (S.k + 1) % left; paintEditor(); }, 'plus-link') : null));
+            setTimeout(() => { try { inp.focus({preventScroll: true}); } catch (_) {} }, 30); } }
+        // free editing of the whole text (as before)
+        let ta = null;
+        if (S.free) { ta = h('textarea', {class: 'plus-letter lt-ta', rows: '9', 'aria-label': x.title}); ta.value = text;
+          ta.addEventListener('input', () => { save(x, ta.value); paintPicker(); }); }
+        // the actions, checked once more when details are still empty (a second tap goes ahead)
+        const guard = (what, go) => () => { const n = leftToFill(textOf(x)); if (n && S.warn !== what) { S.warn = what; paintEditor(); return; } S.warn = ''; go(textOf(x)); };
+        const warnLine = S.warn ? h('p', {class: 'lt-warn', role: 'status'}, tr(leftToFill(text) + ' detail(s) are still empty. Tap again to go ahead anyway.', 'נשארו ' + leftToFill(text) + ' פרטים ריקים. לחיצה נוספת תמשיך בכל זאת.')) : null;
+        const fileName = 'momentum-' + String(x.title).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) + '.txt';
+        const acts = h('div', {class: 'mp-actions lt-acts'},
+          h('button', {type: 'button', class: 'mp-act is-main', onclick: guard('copy', t => copyText(t))}, icon('clip'), tr('Copy', 'העתקה')),
+          h('button', {type: 'button', class: 'mp-act', onclick: guard('share', t => share(x.title, t))}, icon('send'), tr('Share', 'שיתוף')),
+          h('button', {type: 'button', class: 'mp-act', onclick: guard('mail', t => { location.href = 'mailto:?subject=' + encodeURIComponent(x.title) + '&body=' + encodeURIComponent(t); })}, icon('chat'), tr('Email', 'מייל')),
+          h('button', {type: 'button', class: 'mp-act', onclick: guard('file', t => download(fileName, 'text/plain;charset=utf-8', '﻿' + t))}, icon('file'), tr('Download', 'הורדה')),
+          P.infoOnly ? null : h('button', {type: 'button', class: 'mp-act', onclick: () => openTopic('applications', tr('Help me improve this letter:\n', 'תעזור לי לשפר את המכתב הזה:\n') + textOf(x))}, icon('bulb'), tr('Improve with the Companion', 'לשפר עם המלווה')));
+        const edited = P.letterDrafts[x.title] != null;
+        const tools = h('div', {class: 'lt-tools'},
+          h('button', {type: 'button', class: 'plus-link', 'aria-pressed': String(S.free), onclick: () => { S.free = !S.free; S.k = -1; paintEditor(); }}, S.free ? tr('Back to the sheet', 'חזרה לדף') : tr('Edit the whole text', 'עריכה חופשית של כל הטקסט')),
+          edited ? h('button', {type: 'button', class: 'plus-link', onclick: () => { delete P.letterDrafts[x.title]; try { store(); } catch (_) {} S.k = -1; S.free = false; paintPicker(); paintEditor(); }}, tr('Back to the template', 'חזרה לנוסח המקורי')) : null);
+        editor.replaceChildren(h('div', {class: 'lt-ed-h'}, h('h3', {}, x.title), prog),
+          S.free ? ta : paper, box, warnLine, acts, tools);
+        if (S.free && ta) setTimeout(() => { try { ta.focus({preventScroll: true}); } catch (_) {} }, 30);
+      };
+      wrap.append(h('p', {class: 'lt-lead'}, tr('Choose a letter, fill in what is missing, and send it.', 'בוחרים מכתב, ממלאים את מה שחסר, ושולחים.') + (filledFrom.length ? ' ' + tr('Already filled in from your details: ', 'כבר מולא מהפרטים שלך: ') + filledFrom.join(', ') + '.' : '')));
+      wrap.append(picker, editor);
+      paintPicker(); paintEditor();
+      setTimeout(() => { try { const t = picker.querySelector('.lt-tile.on'); if (t && picker.scrollWidth > picker.clientWidth) picker.scrollLeft += t.getBoundingClientRect().left - picker.getBoundingClientRect().left - (he() ? picker.clientWidth - t.offsetWidth : 0); } catch (_) {} }, 60);
       return wrap;
     }
 
@@ -1270,21 +1605,108 @@
       sub(/\b\d{8}\b/g, tr('[number hidden]', '[מספר הוסתר]'));
       return {text, n};
     }
+    /* Explain an official letter, 3 Dec 2026: before anything is sent, the phone itself marks what is in the letter —
+       who sent it, the dates (with how many days are left), deadlines, amounts and words that ask for action.
+       All of it is read from the pasted text only; nothing is guessed and nothing leaves the phone until "Explain". */
+    const XR_SENDERS = () => [
+      [/ביטוח לאומי|המוסד לביטוח|national insurance|bituach leumi/i, tr('National Insurance', 'ביטוח לאומי')],
+      [/רשות המסים|מס הכנסה|פקיד השומה|tax authority|income tax/i, tr('Tax Authority', 'רשות המסים')],
+      [/האגף לחיילים משוחררים|הקרן לחיילים משוחררים|משרד הביטחון|ministry of defen[cs]e|discharged soldiers/i, tr('Ministry of Defense, Division for Discharged Soldiers', 'משרד הביטחון, האגף לחיילים משוחררים')],
+      [/צה"ל|צבא ההגנה|idf|קצין העיר|יחידת מילואים/i, tr('IDF', 'צה"ל')],
+      [/עיריי?ה|מועצה מקומית|מועצה אזורית|ארנונה|municipality|local council|arnona/i, tr('Local authority', 'הרשות המקומית')],
+      [/הוצאה לפועל|רשות האכיפה והגבייה|enforcement and collection/i, tr('Enforcement and Collection Authority', 'רשות האכיפה והגבייה')],
+      [/בנק |חשבון הבנק|bank /i, tr('A bank', 'בנק')],
+      [/קופת חולים|כללית|מכבי|מאוחדת|לאומית|health fund/i, tr('A health fund', 'קופת חולים')],
+      [/חברת החשמל|תאגיד המים|electric company/i, tr('Electricity or water', 'חשמל או מים')],
+      [/שירות התעסוקה|employment service/i, tr('Employment Service', 'שירות התעסוקה')]];
+    const XR_ACT = /יש להגיש|יש לשלם|עליך|עלייך|נדרש|נדרשת|נבקשך|הנך מתבקש|הינך מתבקש|חובה|ערעור|השגה|קנס|פיגור|תשלום|חוב |לשלם|להגיש|להמציא|להשלים|please (submit|pay|send)|you must|required|appeal|fine|overdue|payment due/i;
+    const XR_DEADLINE = /(עד|לא יאוחר מ|לא יאוחר|תוך|עד ליום|until|by|no later than|before)\s*(ה|ל|יום|תאריך|-)?\s*$/i;
+    function xray(text) {
+      const t = String(text || ''), out = {senders: [], dates: [], amounts: [], act: false, actWord: ''};
+      XR_SENDERS().forEach(([re, name]) => { if (re.test(t) && out.senders.indexOf(name) < 0) out.senders.push(name); });
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const seen = {};
+      const reD = /(?<![\d.\/])(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})(?![\d.\/]?\d)/g; let m;
+      while ((m = reD.exec(t))) { const y = m[3].length === 2 ? 2000 + +m[3] : +m[3], mo = +m[2] - 1, d = +m[1];
+        const dt = new Date(y, mo, d); if (isNaN(dt) || dt.getMonth() !== mo || dt.getDate() !== d || y < 2000 || y > 2100) continue;
+        const key = dt.toISOString().slice(0, 10); const days = Math.round((dt - today) / 864e5);
+        const deadline = XR_DEADLINE.test(t.slice(Math.max(0, m.index - 24), m.index));
+        if (seen[key]) { if (deadline) seen[key].deadline = true; continue; }
+        seen[key] = {at: m.index, len: m[0].length, text: m[0], days, deadline}; out.dates.push(seen[key]); }
+      const reA = /(?:₪\s?[\d,]+(?:\.\d{1,2})?|[\d,]+(?:\.\d{1,2})?\s?(?:₪|ש"ח|ש״ח|שקלים|שקל|NIS|ILS))/g;
+      while ((m = reA.exec(t))) { if (/\d/.test(m[0])) out.amounts.push({at: m.index, len: m[0].length, text: m[0].trim()}); }
+      const am = XR_ACT.exec(t); if (am) { out.act = true; out.actWord = am[0].trim(); }
+      out.dates.sort((a, b) => a.days - b.days);
+      return out;
+    }
+    const daysWord = n => n === 0 ? tr('today', 'היום') : n === 1 ? tr('tomorrow', 'מחר') : n === -1 ? tr('yesterday', 'אתמול') : n > 0 ? tr('in ' + n + ' days', 'בעוד ' + n + ' ימים') : tr(-n + ' days ago', 'לפני ' + (-n) + ' ימים');
     function explainLetter() {
-      const ta = h('textarea', {class: 'plus-letter', rows: '8', placeholder: tr('Paste the letter or message here (remove ID numbers first).', 'הדבק כאן את המכתב או ההודעה (רצוי למחוק קודם מספרי ת"ז).'), 'aria-label': tr('Official letter', 'מכתב רשמי')});
+      const wrap = h('div', {class: 'xr'});
+      const ta = h('textarea', {class: 'plus-letter xr-ta', rows: '7', placeholder: tr('Paste the letter or message here.', 'מדביקים כאן את המכתב או ההודעה.'), 'aria-label': tr('Official letter', 'מכתב רשמי')});
       // the letter survives moving between screens, for this visit only — never kept on the phone (it can hold personal details)
-      try { ta.value = sessionStorage.getItem('tc-explain-draft') || ''; ta.addEventListener('input', () => { try { sessionStorage.setItem('tc-explain-draft', ta.value); } catch (_) {} }); } catch (_) {}
-      const maskNote = h('p', {class: 'plus-muted', 'aria-live': 'polite'});
-      ta.addEventListener('input', () => { const m = maskIds(ta.value); maskNote.textContent = m.n ? tr('Found ' + m.n + ' identifying number(s) — they will be hidden before sending.', 'נמצאו ' + m.n + ' מספרים מזהים — הם יוסתרו לפני השליחה.') : ''; });
-      return h('div', {}, section(tr('Got an official letter you don\'t understand?', 'קיבלת מכתב רשמי ולא ברור מה כתוב בו?'),
-        note(tr('Copy it from WhatsApp, email or a PDF and paste it here. The Companion explains it in simple words and what to do next. It is sent to the AI only after your approval.', 'מעתיקים מוואטסאפ, מייל או PDF ומדביקים כאן. המלווה מסביר במילים פשוטות ומה עושים עכשיו. נשלח ל-AI רק אחרי שאישרת.')),
-        ta, maskNote, h('div', {class: 'plus-row'},
-          P.infoOnly ? note(tr('Information-only mode is on.', 'מצב "מידע בלבד" פעיל.')) : btn(tr('Explain it to me', 'להסביר לי'), () => {
-            const v0 = ta.value.trim(); if (!v0) { ta.focus({preventScroll: true}); return; }
-            const v = maskIds(v0).text;
-            openTopic('rights', tr('Explain this official letter in simple words: what it says, whether I need to do something, and by when. Do not guess facts that are not written.\n\n', 'אפשר להסביר לי את המכתב הרשמי הזה במילים פשוטות: מה כתוב, האם צריך לעשות משהו, ועד מתי. אל תנחש פרטים שלא כתובים.\n\n') + v.slice(0, 4000));
-          }, 'plus-btn primary'),
-          btn(tr('Glossary', 'מילון מונחים'), () => showPage('glossary'), 'plus-link'))));
+      try { ta.value = sessionStorage.getItem('tc-explain-draft') || ''; } catch (_) {}
+      const keep = () => { try { sessionStorage.setItem('tc-explain-draft', ta.value); } catch (_) {} };
+      const S = {edit: !ta.value.trim()};
+      const body = h('div', {class: 'xr-body'});
+      const paint = () => {
+        const v = ta.value, has = !!v.trim(), x = xray(v), mk = maskIds(v);
+        const out = [];
+        if (!has || S.edit) {
+          const paste = navigator.clipboard && navigator.clipboard.readText ? h('button', {type: 'button', class: 'mp-act', onclick: () => {
+            navigator.clipboard.readText().then(t => { if (t && t.trim()) { ta.value = t; keep(); S.edit = false; paint(); } else toast(tr('Nothing to paste. Copy the letter first.', 'אין מה להדביק. קודם מעתיקים את המכתב.')); },
+              () => { toast(tr('Paste it by hand: long-press in the box.', 'אפשר להדביק ידנית: לחיצה ארוכה בתיבה.')); ta.focus(); }); }}, icon('clip'), tr('Paste', 'הדבקה')) : null;
+          out.push(h('div', {class: 'xr-in'}, ta, h('div', {class: 'xr-in-row'}, paste, has ? h('button', {type: 'button', class: 'mp-act is-main', onclick: () => { S.edit = false; paint(); }}, icon('check'), tr('Done', 'סיום')) : null)));
+        }
+        if (has && !S.edit) {
+          // the letter with marks: dates, amounts and the words that ask for action
+          const marks = [].concat(x.dates.map(d => ({at: d.at, len: d.len, cls: d.deadline ? 'is-due' : 'is-date'})), x.amounts.map(a => ({at: a.at, len: a.len, cls: 'is-money'})));
+          const reAct = new RegExp(XR_ACT.source, 'gi'); let am, nAct = 0;
+          while ((am = reAct.exec(v)) && nAct < 6) { marks.push({at: am.index, len: am[0].length, cls: 'is-act'}); nAct++; }
+          marks.sort((a, b) => a.at - b.at);
+          const sheet = h('div', {class: 'xr-sheet', dir: 'auto'}); let last = 0;
+          let mi = 0;
+          marks.forEach(mm => { if (mm.at < last) return; const mEl = h('mark', {class: 'xr-m ' + mm.cls}, v.slice(mm.at, mm.at + mm.len)); mEl.style.setProperty('--i', String(Math.min(mi++, 12))); sheet.append(v.slice(last, mm.at), mEl); last = mm.at + mm.len; });
+          sheet.append(v.slice(last));
+          // the dates on a line around today
+          let line = null;
+          if (x.dates.length) {
+            const lo = Math.min(-14, ...x.dates.map(d => d.days)), hi = Math.max(30, ...x.dates.map(d => d.days)), span = hi - lo || 1;
+            const pos = n => ((n - lo) / span * 100);
+            const track = h('div', {class: 'xr-track'}, h('span', {class: 'xr-today'}, h('b', {}), h('small', {}, tr('Today', 'היום'))));
+            track.firstChild.style.insetInlineStart = pos(0) + '%';
+            x.dates.forEach((d, i) => { const dot = h('span', {class: 'xr-dot' + (d.deadline ? ' is-due' : '') + (d.days < 0 ? ' is-past' : '')}); dot.style.insetInlineStart = pos(d.days) + '%'; dot.style.setProperty('--i', String(Math.min(i, 8))); track.append(dot); });
+            line = h('div', {class: 'xr-line', role: 'img', 'aria-label': tr('Dates in the letter: ', 'התאריכים במכתב: ') + x.dates.map(d => d.text + ' ' + daysWord(d.days)).join(', ')}, track);
+          }
+          const due = x.dates.filter(d => d.deadline && d.days >= 0)[0];
+          const facts = h('div', {class: 'xr-facts'},
+            x.senders.length ? h('div', {class: 'xr-fact'}, h('span', {class: 'xr-k'}, tr('From', 'מאת')), h('span', {class: 'xr-v'}, x.senders.slice(0, 2).join(', '))) : null,
+            due ? h('div', {class: 'xr-fact is-due'}, h('span', {class: 'xr-k'}, tr('Deadline', 'עד מתי')), h('span', {class: 'xr-v'}, h('span', {}, h('bdi', {}, due.text), ', ' + daysWord(due.days)))) : null,
+            x.dates.length ? h('div', {class: 'xr-fact'}, h('span', {class: 'xr-k'}, tr('Dates', 'תאריכים')), h('span', {class: 'xr-v'}, ...x.dates.slice(0, 6).map((d, i) => h('span', {class: 'xr-chip' + (d.deadline ? ' is-due' : '') + (d.days < 0 ? ' is-past' : '')}, h('bdi', {}, d.text), h('small', {}, daysWord(d.days)))))) : null,
+            x.amounts.length ? h('div', {class: 'xr-fact'}, h('span', {class: 'xr-k'}, tr('Amounts', 'סכומים')), h('span', {class: 'xr-v'}, ...x.amounts.slice(0, 6).map(a => h('span', {class: 'xr-chip is-money'}, h('bdi', {}, a.text))))) : null,
+            x.act ? h('div', {class: 'xr-fact is-act'}, h('span', {class: 'xr-k'}, tr('Action', 'פעולה')), h('span', {class: 'xr-v'}, tr('The letter seems to ask you to do something ("' + x.actWord + '").', 'נראה שהמכתב מבקש ממך לעשות משהו ("' + x.actWord + '")'))) : null,
+            mk.n ? h('div', {class: 'xr-fact'}, h('span', {class: 'xr-k'}, tr('Privacy', 'פרטיות')), h('span', {class: 'xr-v'}, tr(mk.n + ' identifying number(s) will be hidden before sending.', mk.n + ' מספרים מזהים יוסתרו לפני השליחה.'))) : null);
+          const found = facts.children.length;
+          out.push(h('section', {class: 'xr-card'},
+            h('div', {class: 'xr-card-h'}, h('h3', {}, tr('What is in the letter', 'מה יש במכתב')), h('button', {type: 'button', class: 'plus-link', onclick: () => { S.edit = true; paint(); setTimeout(() => { try { ta.focus({preventScroll: true}); } catch (_) {} }, 30); }}, tr('Edit', 'עריכה'))),
+            found ? null : h('p', {class: 'xr-none'}, tr('No dates, amounts or known senders were found in the text. The Companion can still explain it.', 'לא נמצאו בטקסט תאריכים, סכומים או שולח מוכר. המלווה עדיין יכול להסביר.')),
+            line, facts, sheet,
+            h('p', {class: 'xr-fine'}, tr('Marked automatically from the text, to help you read. The letter itself is what counts.', 'סומן אוטומטית מתוך הטקסט, כדי לעזור לקרוא. מה שקובע הוא המכתב עצמו.'))));
+        }
+        const go = P.infoOnly ? h('p', {class: 'plus-muted'}, tr('Information-only mode is on.', 'מצב "מידע בלבד" פעיל.')) : h('button', {type: 'button', class: 'plus-btn primary xr-go', disabled: !has, onclick: () => {
+          const v0 = ta.value.trim(); if (!v0) { S.edit = true; paint(); return; }
+          openTopic('rights', tr('Explain this official letter in simple words: what it says, whether I need to do something, and by when. Do not guess facts that are not written.\n\n', 'אפשר להסביר לי את המכתב הרשמי הזה במילים פשוטות: מה כתוב, האם צריך לעשות משהו, ועד מתי. אל תנחש פרטים שלא כתובים.\n\n') + maskIds(v0).text.slice(0, 4000)); }},
+          tr('Explain it to me', 'להסביר לי'));
+        out.push(h('div', {class: 'xr-go-row'}, go, has ? h('button', {type: 'button', class: 'plus-link', onclick: () => { ta.value = ''; keep(); S.edit = true; paint(); }}, tr('Clear', 'לנקות')) : null,
+          h('button', {type: 'button', class: 'plus-link', onclick: () => showPage('glossary')}, tr('Glossary', 'מילון מונחים'))));
+        body.replaceChildren(...out.filter(Boolean));
+      };
+      let t0 = 0;
+      ta.addEventListener('input', () => { keep(); clearTimeout(t0); t0 = setTimeout(() => { const btnGo = body.querySelector('.xr-go'); if (btnGo) btnGo.disabled = !ta.value.trim(); }, 120); });
+      ta.addEventListener('paste', () => setTimeout(() => { keep(); if (ta.value.trim()) { S.edit = false; paint(); } }, 0));
+      wrap.append(h('div', {class: 'xr-head'}, h('h2', {class: 'xr-title'}, tr('Got an official letter you don\'t understand?', 'קיבלת מכתב רשמי ולא ברור מה כתוב בו?')),
+        h('p', {class: 'xr-lead'}, tr('Paste it from WhatsApp, email or a PDF. The phone marks the dates, the amounts and what is asked of you; the Companion explains it in simple words, only after you tap.', 'מדביקים מוואטסאפ, מייל או PDF. הטלפון מסמן את התאריכים, הסכומים ומה מבקשים ממך, והמלווה מסביר במילים פשוטות, רק אחרי שלוחצים.'))), body);
+      paint();
+      return wrap;
     }
 
     /* Which field fits me — a light 6-question quiz */
@@ -1364,7 +1786,7 @@
       let resumed = false;
       try { const sv = JSON.parse(sessionStorage.getItem(SAVE_KEY) || 'null'); if (sv && typeof sv === 'object' && sv.i1) { Object.assign(st, sv); resumed = true; } } catch (_) {}
       const keep = () => { try { sessionStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (_) {} };
-      const reset = () => { Object.assign(st, {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: ''}); try { sessionStorage.removeItem(SAVE_KEY); } catch (_) {} resumed = false; paint(); };
+      const reset = () => { Object.assign(st, {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: '', hist: []}); try { sessionStorage.removeItem(SAVE_KEY); } catch (_) {} resumed = false; paint(); };
       // build the next question from current answers (conditional branches)
       function nextQ() {
         if (!st.i1) return {id: 'i1', q: tr('What drew you most in service?', 'מה הכי משך אותך בשירות?'), opts: [[tr('Leading people', 'להוביל אנשים'), 'people'], [tr('Fixing / building things', 'לתקן ולבנות דברים'), 'tech'], [tr('Analysing information', 'לנתח מידע'), 'data'], [tr('Helping people', 'לעזור לאנשים'), 'care'], [tr('Action and outdoors', 'אקשן ושטח'), 'field']]};
@@ -1431,17 +1853,30 @@
         };
         const q0 = nextQ(), f = q0 && FQ[q0.id];
         const q = !f ? q0 : Object.assign({}, q0, {q: tr(f[0][0], f[0][1]), hint: f[1] ? tr(f[1][0], f[1][1]) : '', opts: q0.opts.map(([l, v]) => f[2] && f[2][v] ? [tr(f[2][v][0], f[2][v][1]), v] : [l, v])});
+        st.hist = Array.isArray(st.hist) ? st.hist : [];
+        // one step back: the last answer given here is cleared and asked again (owner, 3 Dec 2026)
+        const goBack = () => { const id = st.hist.pop(); if (!id) return; if ((id === 'i1' || id === 'i2') && st[id] && st.interest[st[id]]) { st.interest[st[id]]--; if (st.interest[st[id]] <= 0) delete st.interest[st[id]]; }
+          st[id] = ''; if (id === 'bagrut') st.bagrutAvg = ''; if (id === 'psy') st.psyBand = ''; keep(); S_DIR = -1; paint(); };
+        const FQ_ICO = {people: 'users', tech: 'briefcase', data: 'calc', care: 'heart', field: 'compass'};
         if (q) {
           const asked = countAsked();
           const pos = Math.max(0, SLOTS.indexOf(q.id)) + 1;
-          box.append(section(tr('Question ' + pos + ' of ' + SLOTS.length, 'שאלה ' + pos + ' מתוך ' + SLOTS.length),
-            resumed && asked > 0 ? h('p', {class: 'plus-muted'}, tr('Picking up where you stopped.', 'ממשיכים מאיפה שעצרת.')) : null,
-            h('p', {class: 'gd-q'}, h('strong', {}, q.q)), q.hint ? h('p', {class: 'gd-hint'}, q.hint) : null,
-            h('div', {class: 'plus-choices'}, q.opts.map(([label, v]) => btn(label, () => {
+          const bar = h('div', {class: 'fq-prog', 'aria-hidden': 'true'}, ...SLOTS.map((k, i) => h('i', {class: i < pos - 1 ? 'on' : i === pos - 1 ? 'now' : ''})));
+          const card = h('section', {class: 'fq-q' + (S_DIR > 0 ? ' in-next' : S_DIR < 0 ? ' in-back' : '')},
+            h('div', {class: 'fq-q-top'}, h('span', {class: 'fq-count'}, tr('Question ' + pos + ' of ' + SLOTS.length, 'שאלה ' + pos + ' מתוך ' + SLOTS.length)),
+              st.hist.length ? h('button', {type: 'button', class: 'plus-link fq-back', onclick: goBack}, tr('Previous question', 'לשאלה הקודמת')) : null),
+            bar,
+            resumed && asked > 0 ? h('p', {class: 'fq-resume'}, tr('Picking up where you stopped.', 'ממשיכים מאיפה שעצרת.')) : null,
+            h('h3', {class: 'fq-title'}, q.q), q.hint ? h('p', {class: 'fq-hint'}, q.hint) : null,
+            h('div', {class: 'fq-opts', role: 'group', 'aria-label': q.q}, q.opts.map(([label, v]) => h('button', {type: 'button', class: 'fq-opt', onclick: e => {
+              const b0 = e.currentTarget; b0.classList.add('is-picked');
               if (q.id === 'i1' || q.id === 'i2') { st.interest[v] = (st.interest[v] || 0) + 1; }
-              st[q.id] = v; writeBack(q.id, v); keep(); paint();
-            }, 'plus-chip'))),
-            asked > 0 ? h('div', {class: 'plus-row'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link')) : null));
+              st[q.id] = v; st.hist.push(q.id); writeBack(q.id, v); keep(); S_DIR = 1;
+              setTimeout(paint, document.documentElement.getAttribute('data-motion') === 'reduce' ? 0 : 160);
+            }}, (q.id === 'i1' || q.id === 'i2') && FQ_ICO[v] ? h('span', {class: 'fq-opt-ico', 'aria-hidden': 'true'}, icon(FQ_ICO[v])) : null, h('span', {class: 'fq-opt-t'}, label), h('span', {class: 'fq-opt-dot', 'aria-hidden': 'true'})))),
+            asked > 0 ? h('div', {class: 'fq-foot'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link')) : null);
+          box.append(card);
+          S_DIR = 0;
           return;
         }
         const res = pick();
@@ -1457,23 +1892,39 @@
         } catch (_) {}
         try { const M = window.MomentumProfile; if (M) { const pr = M.read(); pr.quiz = {tags: [res.tag], score: st.interest, date: localYMD()}; M.write(pr); } } catch (_) {}
         const psyNote = st.psy === 'no';
-        box.append(section(tr('Directions that fit you', 'כיוונים שמתאימים לך'),
-          h('p', {class: 'plus-sch-why'}, tr('Based on your interest (', 'לפי התחום שמשך אותך (') + FIELDS[res.tag][0] + tr(') and your academic profile.', ') והפרופיל הלימודי שלך.')),
-          h('div', {class: 'plus-pill'}, readiness()),
-          ...res.items.map(([name, route, why]) => h('div', {class: 'plus-card plus-soft'},
-            h('div', {class: 'fq-rec-top'}, h('strong', {}, name), h('span', {class: 'fq-route'}, ROUTE_LABEL[route] || '')),
-            /degree/.test(route) && (st.bagrut === 'none' || st.bagrut === 'partial') ? h('p', {class: 'plus-pill'}, tr('After a mechina / completing your bagrut', 'אחרי מכינה / השלמת בגרות')) : null,
-            h('p', {}, why),
-            btn(tr('Save as a direction to check', 'לשמור ככיוון לבדיקה'), () => { saveAction(tr('Check a direction: ', 'לבדוק כיוון: ') + name, [ROUTE_LABEL[route] || '', why].filter(Boolean).join(' — ')); }, 'plus-link'))),
-          h('div', {class: 'plus-row'},
-            btn(tr('Compare study paths', 'השוואת מסלולי לימוד'), () => showPage('studypaths'), 'plus-btn primary'),
-            psyNote && PAGES.psychometric ? btn(tr('Plan the psychometric', 'לתכנן פסיכומטרי'), () => showPage('psychometric'), 'plus-btn') : null,
-            btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-btn'),
-            h('a', {class: 'plus-btn', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, tr('Strengths questionnaire', 'שאלון הכישורים'))),
+        // each direction: how long it takes (a bar) and how competitive entry usually is, from the same table as before
+        const TIER_OF = name => { const r = REC[res.tag]; return ['reach', 'solid', 'easy'].find(k => r[k].some(x => x[0] === name)) || 'solid'; };
+        const TIER_LABEL = {reach: tr('Competitive entry', 'קבלה תחרותית'), solid: tr('Reasonable entry', 'קבלה סבירה'), easy: tr('Easy to get in', 'כניסה נגישה')};
+        const LEN = {course: [16, tr('Months', 'חודשים')], mechina: [26, tr('Months to a year', 'חודשים עד שנה')], handsai: [50, tr('About 2 years', 'כשנתיים')], degree: [92, tr('3–4 years', '3–4 שנים')], open: [60, tr('Flexible', 'גמיש')]};
+        const answers = [st.bagrut && {full: tr('Full bagrut', 'בגרות מלאה'), partial: tr('Partial bagrut', 'בגרות חלקית'), none: tr('No bagrut', 'בלי בגרות')}[st.bagrut],
+          st.psy && {done: tr('Psychometric done', 'פסיכומטרי: עשיתי'), no: tr('Psychometric: not yet', 'פסיכומטרי: עוד לא'), exempt: tr('Psychometric: exempt', 'פסיכומטרי: פטור')}[st.psy],
+          st.length && {short: tr('A few months', 'כמה חודשים'), mid: tr('About 2 years', 'כשנתיים'), long: tr('3–4 years', '3–4 שנים'), any: tr('Flexible on time', 'גמיש בזמן')}[st.length],
+          st.style && {academic: tr('Theory', 'עיוני'), hands: tr('Hands-on', 'מעשי'), mix: tr('A mix', 'משולב')}[st.style]].filter(Boolean);
+        box.append(h('section', {class: 'fq-res'},
+          h('div', {class: 'fq-res-h'}, h('span', {class: 'fq-res-ico', 'aria-hidden': 'true'}, icon(FQ_ICO[res.tag] || 'compass')),
+            h('div', {}, h('small', {}, tr('What drew you', 'מה שמשך אותך')), h('strong', {}, FIELDS[res.tag][0]), h('span', {class: 'fq-res-sub'}, FIELDS[res.tag][1]))),
+          answers.length ? h('div', {class: 'fq-ans'}, ...answers.map(a => h('span', {}, a))) : null,
+          h('p', {class: 'fq-ready'}, readiness()),
+          h('h3', {class: 'fq-h'}, tr('Directions that fit you', 'כיוונים שמתאימים לך')),
+          h('div', {class: 'fq-dirs'}, ...res.items.map(([name, route, why], i) => { const len = LEN[route] || [50, ''], tierK = TIER_OF(name);
+            const fillBar = h('i', {}); fillBar.style.setProperty('--w', len[0] + '%'); fillBar.style.setProperty('--i', String(i));
+            return h('article', {class: 'fq-dir'},
+              h('div', {class: 'fq-dir-top'}, h('strong', {}, name), h('span', {class: 'fq-route'}, ROUTE_LABEL[route] || '')),
+              h('div', {class: 'fq-len' + (route === 'open' ? ' is-flex' : ''), role: 'img', 'aria-label': tr('Length: ', 'משך: ') + len[1]}, h('span', {class: 'fq-len-track'}, fillBar), h('span', {class: 'fq-len-t'}, len[1])),
+              h('span', {class: 'fq-tier is-' + tierK}, TIER_LABEL[tierK]),
+              /degree/.test(route) && (st.bagrut === 'none' || st.bagrut === 'partial') ? h('p', {class: 'fq-pre'}, tr('After a mechina / completing your bagrut', 'אחרי מכינה / השלמת בגרות')) : null,
+              h('p', {class: 'fq-why'}, why),
+              h('button', {type: 'button', class: 'mp-act', onclick: () => { saveAction(tr('Check a direction: ', 'לבדוק כיוון: ') + name, [ROUTE_LABEL[route] || '', why].filter(Boolean).join(' — ')); }}, icon('bookmark'), tr('Save as a direction to check', 'לשמור ככיוון לבדיקה'))); })),
+          h('div', {class: 'mp-actions'},
+            h('button', {type: 'button', class: 'mp-act is-main', onclick: () => showPage('studypaths')}, tr('Compare study paths', 'השוואת מסלולי לימוד')),
+            psyNote && PAGES.psychometric ? h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('psychometric')}, tr('Plan the psychometric', 'לתכנן פסיכומטרי')) : null,
+            h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('scholarships')}, tr('Scholarships', 'מלגות')),
+            h('a', {class: 'mp-act', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, tr('Strengths questionnaire', 'שאלון הכישורים')),
+            P.infoOnly ? null : h('button', {type: 'button', class: 'mp-act', onclick: () => openTopic('career', tr('A quiz suggested studying: ', 'שאלון הציע לי ללמוד: ') + res.items.map(x => x[0]).join(', ') + tr('. Help me think it through.', '. תעזור לי לחשוב על זה.'))}, icon('chat'), tr('Talk it through', 'לדבר על זה עם המלווה'))),
           note(tr('A starting point, not a verdict — exact entry requirements change by institution and year, so check each track directly. A youth-centre adviser can go deeper.', 'נקודת התחלה, לא קביעה — תנאי הקבלה המדויקים משתנים לפי מוסד ושנה, ולכן כדאי לבדוק כל מסלול ישירות. יועץ במרכז צעירים יכול להעמיק.')),
-          h('div', {class: 'plus-row'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link'),
-            P.infoOnly ? null : btn(tr('Talk it through', 'לדבר על זה עם המלווה'), () => openTopic('career', tr('A quiz suggested studying: ', 'שאלון הציע לי ללמוד: ') + res.items.map(x => x[0]).join(', ') + tr('. Help me think it through.', '. תעזור לי לחשוב על זה.')), 'plus-btn'))));
+          h('div', {class: 'fq-foot'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link'), st.hist.length ? btn(tr('Change the last answer', 'לשנות את התשובה האחרונה'), goBack, 'plus-link') : null)));
       };
+      let S_DIR = 0;
       paint(); wrap.append(box); return wrap;
     }
 
@@ -3229,26 +3680,62 @@
     /* Lost direction — a warm, guiding hub for "I have no idea what to do" */
     function lostDirection() {
       const n = (KB && KB.data && KB.data.emotional_support && KB.data.emotional_support.normalization) || '';
-      // the three real ways the app can guide someone with no direction
-      const guideCard = (ill, title, desc, label, go, primary) => h('button', {type: 'button', class: 'plus-kit ld-card', onclick: go},
-        illu(ill, 46), h('b', {}, title), h('small', {}, desc), h('span', {class: 'plus-btn' + (primary ? ' primary' : '') + ' ld-go'}, label + (he() ? ' ‹' : ' ›')));
       const talkSeed = tr('I honestly have no direction after discharge — I don\'t know what I want to do. Ask me a few questions, get to know me, and help me find something that could fit.', gword('האמת שאין לי כיוון אחרי השחרור — אני לא יודע מה בא לי לעשות. תשאל אותי כמה שאלות, תכיר אותי, ותעזור לי למצוא משהו שיכול להתאים לי.', 'האמת שאין לי כיוון אחרי השחרור — אני לא יודעת מה בא לי לעשות. תשאל אותי כמה שאלות, תכיר אותי, ותעזור לי למצוא משהו שיכול להתאים לי.', 'האמת שאין לי כיוון אחרי השחרור — אני לא יודע/ת מה בא לי לעשות. תשאל אותי כמה שאלות, תכיר אותי, ותעזור לי למצוא משהו שיכול להתאים לי.'));
+      // what the person already did on the way (the field questionnaire, confirmed strengths)
+      let quizName = ''; try { const pr = window.MomentumProfile && window.MomentumProfile.read(); const tg = pr && pr.quiz && pr.quiz.tags && pr.quiz.tags[0]; if (tg && FIELDS[tg]) quizName = FIELDS[tg][0]; } catch (_) {}
+      let skillsN = 0; try { const J = window.MomentumJourney && window.MomentumJourney.read(); skillsN = J ? (J.skills || []).filter(x => x.confirmed).length : 0; } catch (_) {}
+      /* a compass of four ways to start (owner, 3 Dec 2026): talk, discover, try, choose.
+         Tapping a way turns the needle to it and opens it below. */
+      const PATHS = [
+        P.infoOnly ? null : {k: 'talk', ang: 0, ico: 'chat', word: tr('Talk', 'לדבר'), title: tr('Talk it through', 'לדבר על זה'), desc: tr('The Companion asks, listens, and helps you find a direction. No forms.', 'המלווה שואל, מקשיב ועוזר לך למצוא כיוון. בלי טפסים.'),
+          acts: [[tr('Start a conversation', 'להתחיל שיחה'), () => openTopic('support', talkSeed), true]]},
+        {k: 'discover', ang: 90, ico: 'star', word: tr('Discover', 'לגלות'), title: tr('See your strengths', 'לגלות את החוזקות'), desc: tr('Turn what you did in service into civilian strengths and directions.', 'להפוך את מה שעשית בשירות לחוזקות וכיוונים אזרחיים.'),
+          done: skillsN ? tr(skillsN + ' strengths confirmed so far', 'אישרת עד עכשיו ' + skillsN + ' כישורים') : '', acts: [[tr('Strengths questionnaire', 'שאלון הכישורים'), () => { location.href = './skills-business.html?lang=' + (he() ? 'he' : 'en'); }, true]]},
+        {k: 'try', ang: 180, ico: 'briefcase', word: tr('Try', 'לנסות'), title: tr('Try something for a week', 'לנסות משהו לשבוע'), desc: tr('A job, a short course or volunteering. Trying is how most people find out. It is allowed to change.', 'עבודה, קורס קצר או התנדבות. ככה רוב האנשים מגלים מה מתאים להם. מותר לשנות.'),
+          acts: [PAGES.prefwork ? [tr('Preferred work', 'עבודה מועדפת'), () => showPage('prefwork')] : null, PAGES.courses ? [tr('Short courses', 'קורסים קצרים'), () => showPage('courses')] : null, PAGES.volunteering ? [tr('Volunteering', 'התנדבות'), () => showPage('volunteering')] : null].filter(Boolean)},
+        {k: 'choose', ang: 270, ico: 'compass', word: tr('Choose', 'לבחור'), title: tr('Find a field that fits', 'למצוא תחום שמתאים'), desc: tr('A short questionnaire that points to realistic directions, with how long each takes.', 'שאלון קצר שמכוון לכיוונים ריאליים, עם כמה זמן כל אחד לוקח.'),
+          done: quizName ? tr('Your questionnaire pointed to: ' + quizName, 'בשאלון יצא לך: ' + quizName) : '', acts: [[quizName ? tr('Open the questionnaire', 'לפתוח את השאלון') : tr('Which field fits me?', 'איזה תחום מתאים לי?'), () => showPage('fieldquiz'), true]]}
+      ].filter(Boolean);
+      const startK = PATHS.some(x => x.k === P.lostPath) ? P.lostPath : (quizName ? 'try' : PATHS[0].k);
+      let cur = (PATHS.find(x => x.k === startK) || PATHS[0]).ang;
+      // the dial: ticks every 10°, a longer one at each way, and a needle that settles like a real compass
+      const ticks = Array.from({length: 36}, (_, i) => { const a = i * 10 * Math.PI / 180, big = i % 9 === 0, r1 = big ? 78 : 84, r2 = 91;
+        return '<line x1="' + (100 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (100 - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (100 + r2 * Math.sin(a)).toFixed(1) + '" y2="' + (100 - r2 * Math.cos(a)).toFixed(1) + '" class="' + (big ? 'ld-tk is-big' : 'ld-tk') + '"/>'; }).join('');
+      const dial = h('div', {class: 'ld-dial', 'aria-hidden': 'true'});
+      dial.innerHTML = '<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" class="ld-face"/>' + ticks + '<circle cx="100" cy="100" r="66" class="ld-ring"/>' +
+        '<g class="ld-needle"><path d="M100 30 L111 100 L100 106 L89 100 Z" class="ld-n-on"/><path d="M100 170 L111 100 L100 94 L89 100 Z" class="ld-n-off"/></g><circle cx="100" cy="100" r="6.5" class="ld-hub"/></svg>';
+      const needle = dial.querySelector('.ld-needle');
+      const turnTo = ang => { let d = ((ang - cur) % 360 + 540) % 360 - 180; cur += d; needle.style.transform = 'rotate(' + cur + 'deg)'; };
+      const card = h('section', {class: 'ld-path', 'aria-live': 'polite'});
+      const ways = h('div', {class: 'ld-ways', role: 'group', 'aria-label': tr('Ways to start', 'דרכים להתחיל')});
+      const paintCard = k => { const x = PATHS.find(y => y.k === k) || PATHS[0];
+        card.replaceChildren(h('div', {class: 'ld-path-h'}, h('span', {class: 'ld-path-ico', 'aria-hidden': 'true'}, icon(x.ico)), h('div', {}, h('small', {}, x.word), h('h3', {}, x.title))),
+          h('p', {class: 'ld-path-desc'}, x.desc), x.done ? h('p', {class: 'ld-path-done'}, icon('check'), x.done) : null,
+          h('div', {class: 'ld-path-acts'}, ...x.acts.map(([label, go, main]) => h('button', {type: 'button', class: main ? 'plus-btn primary' : 'mp-act', onclick: go}, label))));
+        card.classList.remove('is-in'); void card.offsetWidth; card.classList.add('is-in'); };
+      PATHS.forEach(x => ways.append(h('button', {type: 'button', class: 'ld-way ld-at-' + x.ang + (x.k === startK ? ' on' : '') + (x.done ? ' is-done' : ''), 'aria-pressed': String(x.k === startK), onclick: e => {
+        ways.querySelectorAll('.ld-way').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); e.currentTarget.classList.add('on'); e.currentTarget.setAttribute('aria-pressed', 'true');
+        P.lostPath = x.k; try { store(); } catch (_) {} turnTo(x.ang); paintCard(x.k); }}, h('span', {class: 'ld-way-ico', 'aria-hidden': 'true'}, icon(x.ico)), h('span', {}, x.word))));
+      // the first moment: the needle swings in and settles on the first way
+      const reduce = document.documentElement.getAttribute('data-motion') === 'reduce' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      needle.style.transform = 'rotate(' + (reduce ? cur : cur - 70) + 'deg)';
+      if (!reduce) setTimeout(() => { needle.classList.add('is-live'); needle.style.transform = 'rotate(' + cur + 'deg)'; }, 120); else needle.classList.add('is-live');
+      paintCard(startK);
       const S2 = [
         tr('Today: sleep, eat and get outside for 20 minutes. That counts.', 'היום: לישון, לאכול ולצאת החוצה ל-20 דקות. זה נחשב.'),
         tr('Write 3 things you liked doing — in service or before.', 'לכתוב 3 דברים שאהבת לעשות — בשירות או לפני.'),
         tr('Try one thing for a week (a job, a course, volunteering). It is allowed to change.', 'לנסות דבר אחד לשבוע (עבודה, קורס, התנדבות). מותר לשנות.')
       ];
       // owner (2 Dec 2026): no direction is not an emergency, so this page has no crisis line; "Talk to a person" leads to the contacts page
-      return h('div', {}, // owner (2 Dec 2026): choosing "mood" or "lonely" no longer puts a hotline at the top of this page
-        section(tr('No direction yet? That\'s completely normal.', 'אין עדיין כיוון? זה לגמרי נורמלי.'),
-          h('p', {class: 'plus-pill'}, n || tr('Most people leave the army without a clear plan. You don\'t have to decide your whole life — just take the next small step. Here are three ways to start, pick whatever feels easiest.', 'רוב האנשים משתחררים בלי תוכנית ברורה. לא צריך להחליט על כל החיים — רק לעשות את הצעד הקטן הבא. הנה שלוש דרכים להתחיל, אפשר לבחור את מה שהכי קל לך עכשיו.'))),
-        h('div', {class: 'plus-kits ld-kits'},
-          P.infoOnly ? null : guideCard('talk', tr('Talk it through', 'לדבר על זה'), tr('The Companion asks, listens, and helps you find a direction.', 'המלווה שואל, מקשיב ועוזר לך למצוא כיוון.'), tr('Start a conversation', 'להתחיל שיחה'), () => openTopic('support', talkSeed), true),
-          guideCard('compass', tr('Find a field that fits', 'למצוא תחום שמתאים'), tr('A short, precise questionnaire points you to realistic directions.', 'שאלון קצר ומדויק שמכוון אותך לכיוונים ריאליים.'), tr('Which field fits me?', 'איזה תחום מתאים לי?'), () => showPage('fieldquiz')),
-          h('a', {class: 'plus-kit ld-card', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, illu('award', 46), h('b', {}, tr('See your strengths', 'לגלות את החוזקות')), h('small', {}, tr('Turn what you did in service into civilian strengths and directions.', 'להפוך את מה שעשית בשירות לחוזקות וכיוונים אזרחיים.')), h('span', {class: 'plus-btn ld-go'}, tr('Strengths questionnaire', 'שאלון הכישורים') + (he() ? ' ‹' : ' ›')))),
-        section(tr('If even that feels like a lot', 'ואם גם זה נשמע הרבה'),
-          h('ol', {class: 'plus-list'}, S2.map(x => h('li', {}, x, ' ', h('button', {type: 'button', class: 'plus-link', 'aria-label': tr('Save as a step', 'לשמור כצעד'), onclick: () => saveAction(x, tr('Small steps', 'צעדים קטנים'))}, '＋')))),
-          h('div', {class: 'plus-row'}, btn(tr('Discharge guide', 'מדריך השחרור'), () => showPage('guide'), 'plus-link'),
+      return h('div', {class: 'ld'},
+        h('div', {class: 'ld-head'}, h('h2', {}, tr('No direction yet? That\'s completely normal.', 'אין עדיין כיוון? זה לגמרי נורמלי.')),
+          h('p', {}, n || tr('Most people leave the army without a clear plan. You don\'t have to decide your whole life — just take the next small step. Pick whichever way feels easiest.', 'רוב האנשים משתחררים בלי תוכנית ברורה. לא צריך להחליט על כל החיים, רק לעשות את הצעד הקטן הבא. אפשר לבחור את הדרך שהכי קלה לך עכשיו.'))),
+        h('div', {class: 'ld-compass'}, dial, ways),
+        card,
+        h('section', {class: 'ld-small'}, h('h3', {}, tr('If even that feels like a lot', 'ואם גם זה נשמע הרבה')),
+          h('ol', {class: 'ld-steps'}, S2.map((x, i) => h('li', {}, h('span', {class: 'ld-step-n', 'aria-hidden': 'true'}, String(i + 1)), h('span', {class: 'ld-step-t'}, x),
+            h('button', {type: 'button', class: 'mp-act', 'aria-label': tr('Save as a step: ', 'לשמור כצעד: ') + x, onclick: () => saveAction(x, tr('Small steps', 'צעדים קטנים'))}, tr('Save', 'לשמור'))))),
+          h('div', {class: 'ld-links'}, btn(tr('Discharge guide', 'מדריך השחרור'), () => showPage('guide'), 'plus-link'),
             P.infoOnly ? null : btn(tr('Talk to a person', 'לדבר עם אדם'), () => showPage('contacts'), 'plus-link'))));
     }
 
@@ -3276,16 +3763,45 @@
       ].filter(Boolean);
       const text = () => [tr('My month', 'החודש שלי') + ' (' + ym + ')', tr('Steps done this month: ', 'צעדים שהושלמו החודש: ') + doneMonth, tr('Steps done overall: ', 'צעדים שהושלמו בסך הכול: ') + doneAll,
         tr('After-discharge list: ', 'רשימה אחרי השחרור: ') + checks + '/' + TODO.length, tr('Achievements: ', 'הישגים: ') + badges.filter(b => b[0]).map(b => b[1]).join(', ')].join('\n');
-      return h('div', {}, section(tr('This month', 'החודש הזה'),
-        h('div', {class: 'plus-stats'},
-          h('div', {}, h('strong', {}, String(doneMonth)), h('small', {}, tr('steps this month', 'צעדים החודש'))),
-          h('div', {}, h('strong', {}, String(checks) + '/' + TODO.length), h('small', {}, tr('after-discharge list', 'רשימה אחרי השחרור'))),
-          h('div', {}, h('strong', {}, String(moods.length)), h('small', {}, moods.length === 1 ? tr('mood check-in', 'בדיקת הרגשה') : tr('mood check-ins', 'בדיקות הרגשה')))),
-        note(tr('Mood check-ins: on how many days this month you marked how you feel on the home screen. Kept only on this device.', 'בדיקות הרגשה: בכמה ימים החודש סימנת בבית איך את/ה מרגיש/ה. נשמר רק במכשיר הזה.')),
-        h('h3', {}, tr('Calm achievements', 'הישגים שקטים')),
-        h('div', {class: 'plus-badges'}, badges.map(([ok, label]) => h('span', {class: 'plus-badge' + (ok ? ' is-on' : '')}, (ok ? '✓ ' : '○ ') + label))),
-        note(tr('No pressure, progress is not a race.', 'בלי לחץ, התקדמות היא לא מרוץ.')),
-        h('div', {class: 'plus-row'}, shareBtn(tr('My monthly summary', 'הסיכום החודשי שלי'), text), btn(tr('Everything to my phone calendar', 'הכול ליומן בטלפון'), allToCalendar, 'plus-btn'), btn(tr('Open My Journey', 'לפתוח את המסע שלי'), () => { location.href = './my-journey.html?lang=' + (he() ? 'he' : 'en') + '#overview'; }, 'plus-link'))));
+      /* the month at a glance (3 Dec 2026): every day of this month, coloured by how you marked feeling on the home screen
+         (the same colours as there), with a mark on days a step was done. Tap a day to see it. On this device only. */
+      const MOOD = {1: ['#F2A7A3', tr('Very hard', 'קשה מאוד')], 2: ['#F3A877', tr('Hard', 'קשה')], 3: ['#F2CB63', tr('So-so', 'ככה')], 4: ['#B6D98A', tr('Good', 'טוב')], 5: ['#62B26F', tr('Great', 'מצוין')]};
+      const y = now.getFullYear(), mo = now.getMonth(), daysIn = new Date(y, mo + 1, 0).getDate(), lead = new Date(y, mo, 1).getDay(), todayD = now.getDate();
+      const key = d => ym + '-' + String(d).padStart(2, '0');
+      const moodOf = {}; moods.forEach(m => { moodOf[String(m.d).slice(0, 10)] = m; });
+      const stepsOf = {}; acts.filter(a => a.status === 'done').forEach(a => { const k = String(a.updatedAt || a.dueDate || '').slice(0, 10); if (k.startsWith(ym)) (stepsOf[k] = stepsOf[k] || []).push(a); });
+      const monthName = now.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'});
+      const dayBox = h('div', {class: 'mo-day', 'aria-live': 'polite'});
+      const showDay = d => { const k = key(d), m = moodOf[k], st = stepsOf[k] || [];
+        dayBox.replaceChildren(h('strong', {}, new Date(y, mo, d).toLocaleDateString(he() ? 'he-IL' : 'en-GB', {weekday: 'long', day: 'numeric', month: 'long'})),
+          m ? h('span', {class: 'mo-day-mood'}, h('i', {style: 'background:' + MOOD[m.v][0]}), MOOD[m.v][1] + (m.note ? ', ' + m.note : '')) : h('span', {class: 'mo-day-none'}, tr('No feeling marked', 'לא סומנה הרגשה')),
+          st.length ? h('ul', {class: 'mo-day-steps'}, st.slice(0, 4).map(a => h('li', {}, a.title || a.text || tr('A step', 'צעד')))) : null); };
+      const grid = h('div', {class: 'mo-grid', role: 'grid', 'aria-label': monthName});
+      const DOW = he() ? ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      DOW.forEach(x => grid.append(h('span', {class: 'mo-dow', 'aria-hidden': 'true'}, x)));
+      for (let i = 0; i < lead; i++) grid.append(h('span', {class: 'mo-pad', 'aria-hidden': 'true'}));
+      let shown = 0;
+      for (let d = 1; d <= daysIn; d++) { const k = key(d), m = moodOf[k], st = stepsOf[k] || [], future = d > todayD;
+        const cell = h('button', {type: 'button', class: 'mo-cell' + (d === todayD ? ' is-today' : '') + (future ? ' is-future' : '') + (m ? ' has-mood' : ''), disabled: future,
+          'aria-label': String(d) + (m ? ', ' + MOOD[m.v][1] : '') + (st.length ? ', ' + tr(st.length + ' step(s) done', st.length + ' צעדים הושלמו') : ''), onclick: e => { grid.querySelectorAll('.mo-cell.on').forEach(x => x.classList.remove('on')); e.currentTarget.classList.add('on'); showDay(d); }},
+          m ? h('i', {class: 'mo-fill', style: 'background:' + MOOD[m.v][0] + ';--i:' + (shown++)}) : null, h('span', {class: 'mo-n'}, String(d)), st.length ? h('b', {class: 'mo-step', 'aria-hidden': 'true'}) : null);
+        grid.append(cell); }
+      const legend = h('div', {class: 'mo-legend', 'aria-hidden': 'true'}, ...[1, 2, 3, 4, 5].map(v => h('span', {}, h('i', {style: 'background:' + MOOD[v][0]}), MOOD[v][1])), h('span', {}, h('b', {class: 'mo-step'}), tr('Step done', 'צעד הושלם')));
+      const ring = (n, total) => { const pct = total ? Math.min(1, n / total) : 0, R0 = 15, C = 2 * Math.PI * R0;
+        const svg = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="' + R0 + '" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="4"/><circle class="mo-arc" cx="18" cy="18" r="' + R0 + '" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 18 18)"/></svg>';
+        const sp = h('span', {class: 'mo-ring'}); sp.innerHTML = svg; return sp; };
+      return h('div', {class: 'mo'},
+        h('section', {class: 'mo-cal'}, h('div', {class: 'mo-cal-h'}, h('h3', {}, monthName), h('small', {}, tr(moods.length + ' day(s) marked', moods.length + ' ימים סומנו'))), grid, legend, dayBox,
+          h('p', {class: 'mo-fine'}, tr('Feelings are what you marked on the home screen. Kept only on this device.', 'ההרגשה היא מה שסימנת במסך הבית. נשמר רק במכשיר הזה.'))),
+        h('div', {class: 'mo-stats'},
+          h('div', {class: 'mo-stat'}, h('strong', {}, String(doneMonth)), h('small', {}, tr('steps this month', 'צעדים החודש'))),
+          h('div', {class: 'mo-stat'}, ring(checks, TODO.length), h('div', {}, h('strong', {}, checks + '/' + TODO.length), h('small', {}, tr('after-discharge list', 'רשימה אחרי השחרור'))))),
+        h('section', {class: 'mo-badges'}, h('h3', {}, tr('Calm achievements', 'הישגים שקטים')),
+          h('div', {class: 'mo-badge-grid'}, badges.map(([ok, label]) => h('span', {class: 'mo-badge' + (ok ? ' is-on' : '')}, h('span', {class: 'mo-badge-ico', 'aria-hidden': 'true'}, ok ? icon('check') : null), h('span', {class: 'mo-badge-name'}, label), h('span', {class: 'plus-sr'}, ok ? tr(', done', ', הושג') : tr(', not yet', ', עוד לא'))))),
+          h('p', {class: 'mo-fine'}, tr('No pressure, progress is not a race.', 'בלי לחץ, התקדמות היא לא מרוץ.'))),
+        h('div', {class: 'mp-actions'}, shareBtn(tr('My monthly summary', 'הסיכום החודשי שלי'), text),
+          h('button', {type: 'button', class: 'mp-act', onclick: allToCalendar}, icon('calendar'), tr('Everything to my phone calendar', 'הכול ליומן בטלפון')),
+          h('button', {type: 'button', class: 'mp-act', onclick: () => { location.href = './my-journey.html?lang=' + (he() ? 'he' : 'en') + '#overview'; }}, tr('Open My Journey', 'לפתוח את המסע שלי'))));
     }
 
     /* Install as an app */
@@ -3335,20 +3851,33 @@
         [tr('Preferred-work grant', 'מענק עבודה מועדפת'), prefClosed ? 0 : pw, prefClosed ? tr('The 24-month window has passed', 'החלון של 24 החודשים עבר') : tr('Only if you work in an approved sector, within 24 months of discharge', 'רק אם עובדים בענף מאושר, בתוך 24 חודשים מהשחרור')]
       ];
       const sure = (e.grant || 0) + (e.deposit || 0), maybe = taxMax + (prefClosed ? 0 : pw);
-      wrap.append(section(tr('Everything together (estimate)', 'הכול ביחד (הערכה)'),
-        h('ul', {class: 'plus-contacts'}, rows.map(([n, v, c]) => h('li', {}, h('div', {}, h('strong', {}, n), h('small', {}, c)), h('strong', {}, v ? '≈ ' + money(v) : '—')))),
-        h('div', {class: 'plus-stats'}, h('div', {}, h('strong', {}, money(sure)), h('small', {}, tr('grant + deposit', 'מענק + פיקדון'))), h('div', {}, h('strong', {}, money(maybe)), h('small', {}, tr('possible if you work', 'אפשרי אם עובדים'))), h('div', {}, h('strong', {}, money(sure + maybe)), h('small', {}, tr('with preferred work + tax points, at most', 'כולל עבודה מועדפת ונקודות זיכוי, לכל היותר')))),
+      // a money map (owner, 3 Dec 2026: graphs, not lists): one bar split by source — the sure money, then what working can add
+      const COL = ['#2c6e56', '#4f9a7d', '#2d587f', '#b0782a'];
+      const tot = rows.reduce((a0, [, v]) => a0 + (v || 0), 0) || 1;
+      const segs = rows.map(([n, v], i) => h('i', {class: 'tot2-seg' + (i >= 2 ? ' is-maybe' : ''), style: '--w:' + ((v || 0) / tot * 100).toFixed(2) + '%;--c:' + COL[i], title: n}));
+      const bar = h('div', {class: 'tot2-bar', role: 'img', 'aria-label': rows.map(([n, v]) => n + ' ' + (v ? money(v) : '—')).join(', ')}, ...segs);
+      requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.add('is-in')));
+      wrap.append(h('section', {class: 'tot2'},
+        h('div', {class: 'tot2-top'},
+          h('div', {}, h('small', {}, tr('Sure, by the estimate', 'בטוח, לפי ההערכה')), h('strong', {class: 'tot2-sure'}, '≈ ' + money(sure))),
+          h('div', {}, h('small', {}, tr('More if you work', 'עוד אם עובדים')), h('strong', {class: 'tot2-maybe'}, '+ ' + money(maybe)))),
+        bar,
+        h('ul', {class: 'tot2-legend'}, rows.map(([n, v, c], i) => h('li', {class: i >= 2 ? 'is-maybe' : ''}, h('span', {class: 'tot2-dot', style: '--c:' + COL[i], 'aria-hidden': 'true'}),
+          h('span', {class: 'tot2-name'}, h('b', {}, n), h('small', {}, c)), h('strong', {}, v ? '≈ ' + money(v) : '—'))))));
+      wrap.append(section(tr('Good to know about these sums', 'חשוב לדעת על הסכומים'),
+        h('div', {class: 'plus-stats tot-old-stats', hidden: true}, h('div', {}, h('strong', {}, money(sure)), h('small', {}, tr('grant + deposit', 'מענק + פיקדון'))), h('div', {}, h('strong', {}, money(maybe)), h('small', {}, tr('possible if you work', 'אפשרי אם עובדים'))), h('div', {}, h('strong', {}, money(sure + maybe)), h('small', {}, tr('with preferred work + tax points, at most', 'כולל עבודה מועדפת ונקודות זיכוי, לכל היותר')))),
         note(tr('Plus free public transport for 12 months and an arnona exemption for 4 months. This is an estimate, not a promise — the combined total is a theoretical ceiling that few receive in full, and the "possible if you work" part depends on actually working and meeting the conditions. Exact amounts are in your personal area.', 'ובנוסף נסיעות חינם 12 חודשים ופטור מארנונה ל-4 חודשים. זו הערכה ולא הבטחה — הסכום הכולל הוא תקרה תיאורטית שרק מעטים מקבלים במלואה, והחלק "אפשרי אם עובדים" מותנה בעבודה בפועל ובעמידה בתנאים. הסכומים המדויקים באזור האישי.'))));
       // tie the money totals to the rest of the person's matched help (registry), so nothing stays hidden
       try {
         const M = window.TCBenefits ? window.TCBenefits.match() : null;
         const skip = {discharge_grant: 1, personal_deposit: 1, tax_credit_points: 1, preferred_work: 1};
-        const more = M ? M.fits.filter(x => !skip[x.item.id]) : [];
-        const goalMore = more.filter(x => x.boost > 0);
+        const T2 = M && window.TCBenefits.tiers ? window.TCBenefits.tiers(M) : null;
+        const more = T2 ? T2.top.filter(x => !skip[x.item.id]) : [];
+        const goalMore = T2 ? T2.top.filter(x => !skip[x.item.id]) : [];
         if (more.length) {
           const names = (goalMore.length ? goalMore : more).slice(0, 3).map(x => bnL(x.item.title));
           wrap.append(h('section', {class: 'plus-card tot-more'},
-            h('h3', {}, tr('Beyond the money: ' + more.length + ' more benefits fit you', 'מעבר לכסף: עוד ' + more.length + ' הטבות מתאימות לך')),
+            h('h3', {}, tr('Beyond the money: ' + more.length + ' more benefits fit you most', 'מעבר לכסף: עוד ' + more.length + ' הטבות שהכי מתאימות לך')),
             h('p', {class: 'plus-soft'}, (goalMore.length ? tr('For your goals: ', 'למטרות שלך: ') : tr('For example: ', 'למשל: ')) + names.join(' · ')),
             PAGES.matches ? btn(tr('See all of them', 'לראות את כולן'), () => showPage('matches'), 'plus-btn primary') : null));
         }
@@ -3497,38 +4026,74 @@
     /* ================= OFFICIAL LINKS HUB ================= */
     function linksHub() {
       const OL = (KB && KB.data && KB.data.official_links) || {};
-      const row = (ill, title, sub, href, tel) => (!href && !tel) ? null : h('a', Object.assign({class: 'lh-row', href: tel ? (window.TCSupport ? window.TCSupport.href(tel) : 'tel:' + tel.replace(/[^\d*#+]/g, '')) : href, target: tel ? undefined : '_blank', rel: tel ? undefined : 'noopener noreferrer'}, tel ? {'data-no-track': ''} : {}),
-        illu(ill, 36), h('span', {class: 'lh-t'}, h('b', {}, title), h('small', {}, sub)), h('span', {class: 'lh-go', 'aria-hidden': 'true'}, tel ? h('bdi', {dir: 'ltr'}, tel) : '↗'));
+      const OL6 = (KB && KB.data && KB.data.official_links_v6) || {};
+      // every row says where it leads (the site's own address) and marks government sites (owner, 3 Dec 2026: trust you can see)
+      const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return ''; } };
+      const isGov = host => /(^|\.)gov\.il$/.test(host) || /(^|\.)idf\.il$/.test(host);
+      P.linkRecent = Array.isArray(P.linkRecent) ? P.linkRecent.filter(x => x && x.u && x.t).slice(0, 3) : [];
+      const remember = (u, t) => { P.linkRecent = [{u, t}].concat(P.linkRecent.filter(x => x.u !== u)).slice(0, 3); try { store(); } catch (_) {} };
+      const row = (ill, title, sub, href, tel) => { if (!href && !tel) return null;
+        const host = tel ? '' : hostOf(href);
+        return h('a', Object.assign({class: 'lh-row', href: tel ? (window.TCSupport ? window.TCSupport.href(tel) : 'tel:' + tel.replace(/[^\d*#+]/g, '')) : href, target: tel ? undefined : '_blank', rel: tel ? undefined : 'noopener noreferrer'},
+          tel ? {'data-no-track': ''} : {onclick: () => remember(href, title)}),
+          ill ? illu(ill, 36) : h('span', {class: 'lh-dot', 'aria-hidden': 'true'}, icon('linkic')),
+          h('span', {class: 'lh-t'}, h('b', {}, title), sub ? h('small', {}, sub) : null,
+            host ? h('span', {class: 'lh-host' + (isGov(host) ? ' is-gov' : '')}, isGov(host) ? icon('shield') : null, h('bdi', {dir: 'ltr'}, host), isGov(host) ? h('span', {class: 'plus-sr'}, tr(', a government site', ', אתר ממשלתי')) : null) : null),
+          h('span', {class: 'lh-go', 'aria-hidden': 'true'}, tel ? h('bdi', {dir: 'ltr'}, tel) : '↗')); };
       const group = (title, ...rows) => h('section', {class: 'lh-group'}, h('h2', {}, title), h('div', {class: 'lh-list'}, ...rows.filter(Boolean)));
-      return h('div', {class: 'lh'},
-        note(tr('Only official sites and verified numbers. Bookmark this page, it is the shortest way to the right place.', 'רק אתרים רשמיים ומספרים שנבדקו. כדאי לשמור את הדף, זו הדרך הקצרה למקום הנכון.')),
-        group(tr('Rights and money', 'זכויות וכסף'),
+      // the groups, the one that fits the person's goals first
+      let goals = []; try { goals = window.TCProfile.get().goals.selected || []; } catch (_) {}
+      const G = [
+        ['money', () => group(tr('Rights and money', 'זכויות וכסף'),
           row('wallet', tr('Personal area, Division for Discharged Soldiers', 'האזור האישי, האגף לחיילים משוחררים'), tr('Grant, deposit, requests', 'מענק, פיקדון, בקשות'), OL.personal_area || HACHVANA),
           row('shield', tr('National Insurance (Bituach Leumi)', 'ביטוח לאומי'), tr('Exemption, unemployment, preferred work', 'פטור, אבטלה, עבודה מועדפת'), OL.bituach_leumi),
           row('briefcase', tr('Preferred work grant, official page', 'מענק עבודה מועדפת, העמוד הרשמי'), tr('Conditions and list of jobs', 'תנאים ורשימת עבודות'), OL.preferred_work),
           row('percent', tr('Israel Tax Authority', 'רשות המסים'), tr('Tax points and refunds', 'נקודות זיכוי והחזרי מס'), OL.taxes),
-          row('bus', tr('Free public transport', 'נסיעות חינם בתחבורה ציבורית'), tr('How to update Rav-Kav', 'איך מעדכנים רב-קו'), OL.transport)),
-        group(tr('Studies and work', 'לימודים ועבודה'),
+          row('bus', tr('Free public transport', 'נסיעות חינם בתחבורה ציבורית'), tr('How to update Rav-Kav', 'איך מעדכנים רב-קו'), OL.transport)), ['fast_money', 'money_order', 'big_trip', 'own_place', 'business', 'driving', 'marriage']],
+        ['study', () => group(tr('Studies and work', 'לימודים ועבודה'),
           row('cap', tr('Mimadim, study funding', 'ממדים ללימודים'), tr('Eligibility and registration', 'זכאות והרשמה'), OL.mimadim),
           row('pencil', tr('Psychometric test, NITE', 'מבחן פסיכומטרי, מאל"ו'), tr('Dates and registration', 'מועדים והרשמה'), 'https://www.nite.org.il/'),
           row('compass', tr('Career assessment and guidance', 'אבחון תעסוקתי והכוונה'), tr('Through the Division (subsidised)', 'דרך האגף (בהשתתפות)'), OL.agaf_keren || HACHVANA),
-          row('users', tr('Youth centres, map and list', 'מרכזי צעירים, מפה ורשימה'), tr('Free guidance near you (Kol Zchut)', 'ליווי חינם ליד הבית (כל זכות)'), 'https://www.kolzchut.org.il/he/%D7%9E%D7%A8%D7%9B%D7%96%D7%99_%D7%A6%D7%A2%D7%99%D7%A8%D7%99%D7%9D_%D7%91%D7%99%D7%A9%D7%A8%D7%90%D7%9C')),
-        group(tr('Someone to talk to', 'מישהו לדבר איתו'),
+          row('users', tr('Youth centres, map and list', 'מרכזי צעירים, מפה ורשימה'), tr('Free guidance near you (Kol Zchut)', 'ליווי חינם ליד הבית (כל זכות)'), 'https://www.kolzchut.org.il/he/%D7%9E%D7%A8%D7%9B%D7%96%D7%99_%D7%A6%D7%A2%D7%99%D7%A8%D7%99%D7%9D_%D7%91%D7%99%D7%A9%D7%A8%D7%90%D7%9C')), ['study', 'bagrut_psy', 'job', 'unsure']],
+        ['talk', () => group(tr('Someone to talk to', 'מישהו לדבר איתו'),
           row('phone', tr('ERAN — emotional first aid', 'ער"ן, עזרה ראשונה נפשית'), tr('Free, anonymous, 24/7', 'חינם, אנונימי, 24/7'), null, '1201'),
-          row('heart', tr('NATAL — trauma helpline', 'נט"ל, קו סיוע לטראומה'), tr('For soldiers and their families · also 1-800-363-363', 'לחיילים ולבני המשפחה · מספר נוסף: 1-800-363-363'), null, '*3362'),
+          row('heart', tr('NATAL — trauma helpline', 'נט"ל, קו סיוע לטראומה'), tr('For soldiers and their families, also 1-800-363-363', 'לחיילים ולבני המשפחה, מספר נוסף: 1-800-363-363'), null, '*3362'),
           row('shield', tr('"Nefesh Achat", support line for veterans', '"נפש אחת", קו תמיכה ללוחמים ומשוחררים'), tr('24/7, Defense Ministry with NATAL', '24/7, משרד הביטחון בשיתוף נט"ל'), null, '*8944'),
           row('lifebuoy', tr('Rehabilitation Division, Ministry of Defense', 'אגף השיקום, משרד הביטחון'), tr('Recognition request, incl. the fast track for post-trauma', 'בקשת הכרה, כולל המסלול המהיר למתמודדים עם פוסט-טראומה'), 'https://shikum.mod.gov.il/recognition/request/fast'),
-          row('users', tr('"Amit" programme, Ministry of Defence', 'תוכנית "עמית", משרד הביטחון'), tr('Support for those who served in the war, via the Division', 'תמיכה למי ששירת במלחמה, דרך האגף'), OL.agaf_keren || HACHVANA)),
-        (() => { // every official link from the v6 knowledge base, by topic (folded)
-          const OL6 = (KB && KB.data && KB.data.official_links_v6) || {};
-          const LBL = {money: tr('Money', 'כסף'), tax: tr('Tax', 'מסים'), transport: tr('Transport', 'תחבורה'), health: tr('Health', 'בריאות'), work: tr('Work', 'עבודה'), support: tr('Support', 'תמיכה'),
-            study: tr('Studies', 'לימודים'), scholarship: tr('Scholarships', 'מלגות'), course: tr('Courses', 'קורסים'), housing: tr('Housing', 'דיור'), local: tr('Local', 'מקומי'), consumer: tr('Consumer', 'צרכנות'), reserve: tr('Reserves', 'מילואים')};
-          const keys = Object.keys(OL6).filter(k => (OL6[k] || []).length);
-          if (!keys.length) return null;
-          return h('details', {class: 'plus-card lh-all'}, h('summary', {}, tr('All official links by topic', 'כל הקישורים הרשמיים לפי נושא') + ' · ' + keys.reduce((n, k) => n + OL6[k].length, 0)),
-            ...keys.map(k => h('div', {}, h('h3', {}, LBL[k] || k), h('ul', {class: 'v6-list'}, OL6[k].map(x => h('li', {}, h('a', {href: x.url, target: '_blank', rel: 'noopener noreferrer'}, x.title + ' ↗')))))));
-        })(),
-        verify());
+          row('users', tr('"Amit" programme, Ministry of Defence', 'תוכנית "עמית", משרד הביטחון'), tr('Support for those who served in the war, via the Division', 'תמיכה למי ששירת במלחמה, דרך האגף'), OL.agaf_keren || HACHVANA)), ['rest']]];
+      const order = G.map((g, i) => [g, i]).sort((a, b) => ((b[0][2].some(x => goals.includes(x)) ? 1 : 0) - (a[0][2].some(x => goals.includes(x)) ? 1 : 0)) || (a[1] - b[1])).map(x => x[0]);
+      // everything searchable: the groups above and every official link of the knowledge base
+      const LBL = {money: tr('Money', 'כסף'), tax: tr('Tax', 'מסים'), transport: tr('Transport', 'תחבורה'), health: tr('Health', 'בריאות'), work: tr('Work', 'עבודה'), support: tr('Support', 'תמיכה'),
+        study: tr('Studies', 'לימודים'), scholarship: tr('Scholarships', 'מלגות'), course: tr('Courses', 'קורסים'), housing: tr('Housing', 'דיור'), local: tr('Local', 'מקומי'), consumer: tr('Consumer', 'צרכנות'), reserve: tr('Reserves', 'מילואים'), contacts: tr('Phone and contact', 'טלפונים ויצירת קשר')};
+      const keys = Object.keys(OL6).filter(k => (OL6[k] || []).length && webUrl((OL6[k][0] || {}).url));
+      const findIt = (text, q) => { try { if (window.MomentumSearch && window.MomentumSearch.match) return window.MomentumSearch.match(text, q); } catch (_) {} return String(text).toLowerCase().indexOf(String(q).toLowerCase()) >= 0; };
+      const S = {q: '', topic: keys.find(k => (goals.includes('study') && k === 'study') || (goals.includes('job') && k === 'work')) || keys[0] || ''};
+      const input = h('input', {type: 'search', class: 'xp-q lh-q', placeholder: tr('Search the official sites', 'חיפוש באתרים הרשמיים'), 'aria-label': tr('Search the official sites', 'חיפוש באתרים הרשמיים'), enterkeyhint: 'search', autocomplete: 'off'});
+      const body = h('div', {class: 'lh-body', 'aria-live': 'polite'});
+      const topicSec = () => { if (!keys.length) return null;
+        const list = h('div', {class: 'lh-list'}, ...(OL6[S.topic] || []).filter(x => webUrl(x.url)).map(x => row(null, x.title, '', webUrl(x.url))));
+        return h('section', {class: 'lh-group'}, h('h2', {}, tr('All official links, by topic', 'כל הקישורים הרשמיים, לפי נושא')),
+          h('div', {class: 'ph-chips lh-topics', role: 'group', 'aria-label': tr('Topic', 'נושא')}, ...keys.map(k => h('button', {type: 'button', class: 'ph-chip' + (k === S.topic ? ' on' : ''), 'aria-pressed': String(k === S.topic), onclick: () => { S.topic = k; paint(); }},
+            h('span', {}, LBL[k] || k), h('span', {class: 'ph-n'}, String(OL6[k].length))))), list); };
+      const paint = () => {
+        const q = S.q.trim();
+        if (q) {
+          const seen = new Set(), hits = [];
+          order.forEach(g => { const sec = g[1](); sec.querySelectorAll('.lh-row').forEach(a => { const key = a.getAttribute('href'); if (!seen.has(key) && findIt(a.textContent, q)) { seen.add(key); hits.push(a); } }); });
+          keys.forEach(k => (OL6[k] || []).forEach(x => { const u = webUrl(x.url); if (u && !seen.has(u) && findIt(x.title + ' ' + hostOf(u) + ' ' + (LBL[k] || ''), q)) { seen.add(u); hits.push(row(null, x.title, LBL[k] || '', u)); } }));
+          body.replaceChildren(h('p', {class: 'ph-count'}, hits.length ? tr(hits.length + ' results', hits.length + ' תוצאות') : tr('Nothing found for "' + q + '". Try another word.', 'לא נמצא משהו עבור "' + q + '". אפשר לנסות מילה אחרת.')),
+            hits.length ? h('div', {class: 'lh-list'}, ...hits.slice(0, 30)) : null);
+          return;
+        }
+        const recent = P.linkRecent.length ? h('section', {class: 'lh-group'}, h('h2', {}, tr('You opened lately', 'פתחת לאחרונה')), h('div', {class: 'lh-list'}, ...P.linkRecent.map(x => row(null, x.t, '', webUrl(x.u))))) : null;
+        body.replaceChildren(...[recent].concat(order.map(g => g[1]()), [topicSec()]).filter(Boolean));
+      };
+      let qt = 0;
+      input.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { S.q = input.value; paint(); }, 160); });
+      paint();
+      return h('div', {class: 'lh'},
+        h('p', {class: 'lh-lead'}, tr('Only official sites and verified numbers. Every row shows the address it opens; a shield marks a government site.', 'רק אתרים רשמיים ומספרים שנבדקו. בכל שורה רואים לאיזו כתובת היא פותחת, ומגן מסמן אתר ממשלתי.')),
+        input, body, verify());
     }
 
     /* ================= TOOLS HUB ================= */
@@ -3659,39 +4224,91 @@
     const TOOL_ILLU = {links: 'link', budgetplan: 'wallet', backup: 'shield', interviewsim: 'talk', cv: 'pen', deadlines: 'calendar', deposit: 'piggy', grantplan: 'banknote', payslip: 'receipt', taxcalc: 'calc', total: 'calc', afterlist: 'checklist', contacts: 'phone', explain: 'letter', glossary: 'book', letters: 'letter', fieldquiz: 'compass', studypaths: 'signpost', scholarships: 'cap', psychometric: 'pencil', interviewprep: 'talk', apartment: 'house', insurance: 'shield', summary: 'flag', lost: 'heart', install: 'phonecheck'};
     const illu = (name, size, cls) => { const sp = h('span', {class: 'plus-illu ' + (cls || ''), 'aria-hidden': 'true'}); sp.innerHTML = window.MomentumIllu ? window.MomentumIllu(name, size) : ''; return sp; };
     function tools() {
-      const wrap = h('div');
-      // goal-driven recommendations first (synced from the questionnaire), then strengths-based.
+      // a living toolkit (owner, 3 Dec 2026: "something revolutionary"): every tool that knows something about you
+      // shows it on its tile, so the screen reads as your own numbers, not a catalogue; the rest stays one tap away
+      const wrap = h('div', {class: 'tk'});
       const GOAL_TOOLS = {study: ['professions', 'scholarships', 'fieldquiz', 'studypaths'], bagrut_psy: ['psychometric', 'studypaths'], job: ['professions', 'employers', 'cv', 'interviewsim'], fast_money: ['employers', 'total', 'deadlines'], big_trip: ['bigtrip', 'grantplan', 'budgetplan'], business: ['entrepreneurship', 'deposit', 'budgetplan'], driving: ['milrecog', 'deposit'], own_place: ['costliving', 'apartment', 'budgetplan'], money_order: ['budgetplan', 'total'], marriage: ['deposit', 'grantplan'], rest: ['mentoring', 'lost', 'contacts'], unsure: ['professions', 'fieldquiz', 'mentoring']};
-      let goalTools = [], hasGoals = false;
-      try { const gp = window.TCProfile && window.TCProfile.get(); const gs = gp && gp.goals && gp.goals.selected || []; hasGoals = gs.length > 0; const lists = gs.map(g => (GOAL_TOOLS[g] || []).slice()); for (let r = 0; r < 4; r++) lists.forEach(L => { if (L[r]) goalTools.push(L[r]); }); /* interleave: each goal's best tool first */ } catch (_) {}
-      const rec = window.MomentumProfile ? window.MomentumProfile.recommendedTools().filter(id => TOOL_ILLU[id] || id === 'cv' || id === 'interviewsim') : [];
-      const allItems = GROUPS().flatMap(g => g[1]).filter(([id]) => PAGES[id]);
-      const mergedIds = [...new Set([...goalTools, ...rec].map(id => TOOL_ALIAS[id] || id))];
-      const recItems = mergedIds.map(id => allItems.find(x => x[0] === id)).filter(Boolean).slice(0, 4);
-      if (recItems.length) wrap.append(h('section', {class: 'plus-tools-group plus-tools-rec'}, h('h2', {}, icon('star', 'plus-ico-dot'), tr('Recommended for you', 'מומלץ בשבילך'), h('small', {class: 'plus-rec-why'}, hasGoals ? tr('Based on your goals', 'לפי המטרות שלך') : tr('Based on your strengths profile', 'לפי פרופיל החוזקות שלך'))),
-        h('div', {class: 'plus-tools-grid'}, recItems.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool plus-tool-rec', 'data-tool': id, onclick: () => showPage(id)}, icon(TOOL_ICON[id] || 'star', 'plus-tool-ico plus-tool-quiet'), h('strong', {}, name), h('small', {}, why))))));
-      // quick search across every tool (name + what it does)
-      const tq = h('input', {type: 'search', placeholder: tr('Find a tool… (budget, tax, CV)', 'חיפוש כלי… (תקציב, מס, קורות חיים)'), 'aria-label': tr('Find a tool', 'חיפוש כלי')});
-      const tres = h('div', {class: 'plus-tools-grid', 'aria-live': 'polite'});
+      let goals = []; try { goals = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
+      const all = GROUPS().map(([title, items], gi) => items.filter(([id]) => PAGES[id]).map(([id, ic, name, why]) => ({id, ic, name, why, fam: gi, famTitle: title}))).flat();
+      const goalIds = [...new Set(goals.flatMap(g => (GOAL_TOOLS[g] || []).map(id => TOOL_ALIAS[id] || id)))];
+      const rec = window.MomentumProfile ? window.MomentumProfile.recommendedTools().map(id => TOOL_ALIAS[id] || id) : [];
+      // ---- what each tool already knows about this person (only real data, nothing guessed) ----
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const days = d => Math.round((d - today) / 864e5);
+      const live = {};
+      try { const T = window.TCBenefits && window.TCBenefits.tiers ? window.TCBenefits.tiers() : null; if (T && T.top.length) live.matches = {n: T.top.length, unit: tr('fit you most', 'הכי מתאימות לך'), sub: (() => { const d0 = T.top.filter(x => bnDone(x.item.id)).length; return d0 ? tr(d0 + ' handled', 'טיפלת ב-' + d0) : tr('benefits, by your answers', 'הטבות, לפי התשובות שלך'); })()}; } catch (_) {}
+      try {
+        const B = P.budgetPlan || {}, gm = Math.round((Number(B.grantTotal) || 0) / Math.max(1, Number(B.grantMonths) || 1));
+        const inc = (Number(B.work) || 0) + (Number(B.other) || 0) + gm, out = ['rent', 'food', 'transport', 'bills', 'health', 'fun', 'misc'].reduce((a, k) => a + (Number(B[k]) || 0), 0);
+        const e0 = profileEstimate();
+        if (inc || out) live.grantplan = {n: Math.abs(inc - out), pre: inc - out >= 0 ? '+' : '−', money: true, tone: inc - out >= 0 ? 'ok' : 'warn', unit: tr('a month', 'בחודש'), sub: inc - out >= 0 ? tr('left in your monthly budget', 'נשאר בתקציב החודשי שלך') : tr('missing in your monthly budget', 'חסר בתקציב החודשי שלך')};
+        else if (e0 && (e0.grant || e0.deposit)) live.grantplan = {n: Math.round((e0.grant || 0) + (e0.deposit || 0)), pre: '≈ ', money: true, unit: '', sub: tr('grant and deposit, by the estimate', 'מענק ופיקדון, לפי ההערכה')};
+      } catch (_) {}
+      try {
+        const D = /^\d{4}-\d{2}-\d{2}$/.test(P.dischargeDate || '') ? new Date(P.dischargeDate + 'T12:00:00') : (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null);
+        const nx = D ? deadlineItems(D).filter(i => i.date >= today).sort((a, b) => a.date - b.date)[0] : null;
+        if (nx) { const dd = days(nx.date); live.deadlines = {n: dd, unit: dd === 1 ? tr('day', 'יום') : tr('days', 'ימים'), tone: dd <= 30 ? 'warn' : '', sub: tr('to: ', 'עד: ') + nx.title}; }
+      } catch (_) {}
+      try { const L = myTodo(), d0 = L.filter(t => (P.afterChecks || []).includes(t[0])).length; if (L.length) live.guide = {n: d0, unit: tr('of ' + L.length + ' done', 'מתוך ' + L.length + ' סומנו'), sub: tr('your after-discharge list', 'הרשימה שלך אחרי השחרור'), bar: d0 / L.length}; } catch (_) {}
+      try { const f = window.MomentumSchFit ? window.MomentumSchFit(30) : []; if (f.length) { const soon = f.filter(x => x.soon).length; live.scholarships = {n: f.length, unit: tr('fit you', 'מתאימות לך'), tone: soon ? 'warn' : '', sub: soon ? tr(soon + ' close within a month', soon + ' נסגרות בחודש הקרוב') : tr('scholarships, by your details', 'מלגות, לפי הפרטים שלך')}; } } catch (_) {}
+      try { if (/^\d{4}-\d{2}-\d{2}$/.test(P.psyDate || '')) { const T0 = new Date(P.psyDate + 'T12:00:00'), dd = days(T0); if (dd >= 0) live.psychometric = {n: dd, unit: dd === 1 ? tr('day', 'יום') : tr('days', 'ימים'), sub: tr('to the psychometric test', 'למבחן הפסיכומטרי')}; } } catch (_) {}
+      try { const c = P.cv || {}, parts = [c.first, c.last, c.headline, c.phone, c.email, c.milRole, (c.bullets || []).filter(Boolean).length, c.education, c.skills], d0 = parts.filter(Boolean).length;
+        if (d0) live.cv = {n: Math.round(d0 / parts.length * 100), unit: '%', sub: c.headline ? tr('for: ', 'לתפקיד: ') + String(c.headline).slice(0, 40) : tr('of your CV is filled', 'מקורות החיים מולאו'), bar: d0 / parts.length}; } catch (_) {}
+      try { if (P.simTarget) live.interviewsim = {text: String(P.simTarget).slice(0, 36), sub: tr('the job you are practising for', 'התפקיד שמתאמנים אליו')}; } catch (_) {}
+      try { const fs = ((window.TCProfile && window.TCProfile.get().goals.fields) || []).filter(f => f !== 'unsure'), FL = (window.TCBenefits && window.TCBenefits.tagLabels && window.TCBenefits.tagLabels.fields) || {};
+        if (fs.length && FL[fs[0]]) { const nm = tr(FL[fs[0]][1], FL[fs[0]][0]); live.professions = {text: nm, sub: tr('professions in your field first', 'קודם מקצועות בתחום שלך')}; } } catch (_) {}
+      try { const R = P.rentCheck || {}, inc = Number(R.inc) || 0, rent = Number(R.rent) || 0; if (inc && rent) live.apartment = {n: Math.abs(inc - rent), pre: inc - rent >= 0 ? '' : '−', money: true, tone: inc - rent >= 0 ? '' : 'warn', unit: '', sub: tr('left after rent each month', 'נשאר אחרי שכירות בכל חודש')}; } catch (_) {}
+      try { const M = window.MomentumProfile; if (M && M.completion) { const c = M.completion(); if (c.done) live.profile = {n: c.done, unit: tr('of ' + c.of + ' parts', 'מתוך ' + c.of + ' חלקים'), sub: tr('your strengths profile', 'פרופיל החוזקות שלך'), bar: c.done / c.of}; } } catch (_) {}
+      // ---- the tiles ----
+      const fmtN = (v, L0) => (L0.pre || '') + (L0.money ? money(v) : Number(v).toLocaleString(he() ? 'he-IL' : 'en-US'));
+      const tile = (t, big) => {
+        const L0 = live[t.id];
+        const numEl = L0 && L0.n != null ? h('strong', {class: 'tk-num', 'data-to': String(L0.n)}, fmtN(L0.n, L0)) : null;
+        return h('button', {type: 'button', class: 'tk-tile tk-fam' + t.fam + (L0 ? ' has-live' : '') + (L0 && L0.tone ? ' is-' + L0.tone : '') + (big ? ' is-big' : ''), 'data-tool': t.id, onclick: () => showPage(t.id)},
+          h('span', {class: 'tk-top'}, icon(TOOL_ICON[t.id] || t.ic, 'tk-ico'), h('span', {class: 'tk-name'}, t.name)),
+          L0 ? h('span', {class: 'tk-live'}, numEl, L0.text ? h('strong', {class: 'tk-text'}, L0.text) : null, L0.unit ? h('span', {class: 'tk-unit'}, L0.unit) : null) : null,
+          L0 && L0.bar != null ? h('span', {class: 'tk-bar', 'aria-hidden': 'true'}, h('i', {style: 'width:' + Math.round(Math.min(1, L0.bar) * 100) + '%'})) : null,
+          h('small', {class: 'tk-sub'}, L0 ? L0.sub : t.why));
+      };
+      const mineIds = new Set([...goalIds, ...rec]);
+      // what matters most first: something close to a date, then money and benefits, then the person's goals
+      const ORDER = ['matches', 'grantplan', 'deadlines', 'scholarships', 'psychometric', 'cv', 'interviewsim', 'professions', 'apartment', 'guide', 'profile'];
+      const rank = id => { const i = ORDER.indexOf(id); return i < 0 ? 99 : i; };
+      const liveTiles = all.filter(t => live[t.id]).sort((a, b) => ((live[b.id].tone === 'warn') - (live[a.id].tone === 'warn')) || (rank(a.id) - rank(b.id)));
+      const recTiles = all.filter(t => !live[t.id] && mineIds.has(t.id)).slice(0, 4);
+      const restIds = new Set(liveTiles.concat(recTiles).map(t => t.id));
+      // ---- one search: say what you want to do ----
+      const tq = h('input', {type: 'search', class: 'tk-q', placeholder: tr('What do you want to do? e.g. budget, scholarship, CV', 'מה רוצים לעשות? למשל: תקציב, מלגה, קורות חיים'), 'aria-label': tr('Find a tool', 'חיפוש כלי')});
+      const tres = h('div', {class: 'tk-grid tk-results', 'aria-live': 'polite'});
+      const body = h('div', {class: 'tk-body'});
       tq.addEventListener('input', () => {
-        const w = tq.value.trim().toLowerCase();
-        if (!w) { tres.replaceChildren(); wrap.classList.remove('is-searching'); return; }
-        wrap.classList.add('is-searching');
-        const hits = GROUPS().flatMap(g => g[1]).filter(([id]) => PAGES[id]).filter(([id, ic, name, why]) => window.MomentumSearch ? window.MomentumSearch.match(name + ' ' + why + ' ' + id, w) : (name + ' ' + why).toLowerCase().includes(w));
-        tres.replaceChildren(...(hits.length ? hits.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool', onclick: () => showPage(id)}, icon(TOOL_ICON[id] || 'star', 'plus-tool-ico plus-tool-quiet'), h('b', {}, name), h('small', {}, why)))
-          : [h('p', {class: 'plus-muted'}, tr('No tool by that name — try another word, or ask the Companion.', 'אין כלי בשם הזה — לנסות מילה אחרת, או לשאול את המלווה.'))]));
+        const w = tq.value.trim();
+        if (!w) { tres.replaceChildren(); body.hidden = false; return; }
+        body.hidden = true;
+        const hits = all.filter(t => window.MomentumSearch ? window.MomentumSearch.match(t.name + ' ' + t.why + ' ' + t.id + ' ' + t.famTitle, w) : (t.name + ' ' + t.why).toLowerCase().includes(w.toLowerCase()));
+        tres.replaceChildren(...(hits.length ? hits.map(t => tile(t)) : [h('p', {class: 'tk-empty'}, tr('No tool by that name. Try another word, or ask the Companion.', 'אין כלי בשם הזה. אפשר לנסות מילה אחרת, או לשאול את המלווה.'))]));
       });
-      wrap.prepend(h('div', {class: 'plus-search plus-tools-search'}, tq), tres);
-      GROUPS().forEach(([title, items], gi) => {
-        const topic = ['money', 'tasks', 'study', 'home'][gi] || 'tasks';
-        const grid = h('div', {class: 'plus-tools-grid'});
-        // a tool already shown under "Recommended for you" is not repeated in its category
-        const recIds = recItems.map(x => x[0]);
-        const shown = items.filter(([id]) => PAGES[id] && !recIds.includes(id));
-        if (!shown.length) return;
-        shown.forEach(([id, ic, name, why]) => grid.append(h('button', {type: 'button', class: 'plus-tool', 'data-tool': id, onclick: () => showPage(id)}, icon(TOOL_ICON[id] || ic, 'plus-tool-ico plus-tool-quiet'), h('strong', {}, name), h('small', {}, why))));
-        wrap.append(h('section', {class: 'plus-tools-group'}, h('h2', {}, icon(['calc', 'listcheck', 'cap', 'building'][gi] || 'info', 'plus-ico-dot topic-' + topic), title), grid));
+      if (liveTiles.length) body.append(h('section', {class: 'tk-sec'}, h('h2', {class: 'tk-h'}, tr('Yours right now', 'שלך עכשיו')), h('div', {class: 'tk-grid'}, ...liveTiles.map((t, i) => tile(t, i === 0 && liveTiles.length % 2 === 1)))));
+      if (recTiles.length) body.append(h('section', {class: 'tk-sec'}, h('h2', {class: 'tk-h'}, tr('For your goals', 'למטרות שלך')), h('div', {class: 'tk-grid'}, ...recTiles.map(t => tile(t)))));
+      // everything else, by family, as short rows (the whole toolkit without flooding the screen)
+      GROUPS().forEach(([title], gi) => {
+        const rows = all.filter(t => t.fam === gi && !restIds.has(t.id));
+        if (!rows.length) return;
+        body.append(h('section', {class: 'tk-sec tk-family tk-fam' + gi}, h('h2', {class: 'tk-h'}, title),
+          h('div', {class: 'tk-rows'}, ...rows.map(t => h('button', {type: 'button', class: 'tk-row', 'data-tool': t.id, onclick: () => showPage(t.id)}, icon(TOOL_ICON[t.id] || t.ic, 'tk-ico'), h('span', {}, h('b', {}, t.name), h('small', {}, t.why)))))));
       });
+      wrap.append(h('div', {class: 'tk-search'}, tq), tres, body);
+      // one moment of motion: the personal numbers count up once when the screen opens
+      try {
+        if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) requestAnimationFrame(() => {
+          wrap.querySelectorAll('.tk-num[data-to]').forEach(el => {
+            const tile0 = el.closest('.tk-tile'), id = tile0 && tile0.dataset.tool, L0 = live[id]; if (!L0) return;
+            const to = Number(el.dataset.to) || 0, t0 = performance.now(), dur = 650;
+            const step = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = fmtN(v, L0); if (k < 1) requestAnimationFrame(step); };
+            requestAnimationFrame(step);
+          });
+        });
+      } catch (_) {}
       return wrap;
     }
 
