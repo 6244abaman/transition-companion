@@ -339,6 +339,7 @@ html[dir="rtl"] .turn.them{border-radius:22px 22px 5px 22px}
 <link rel="stylesheet" href="./mil-ui.css">
 <link rel="stylesheet" href="./momentum-ui.css">
 <link rel="stylesheet" href="./questionnaires-tickets.css">
+<link rel="stylesheet" href="./site-tickets.css">
 </head>
 <body>
 <noscript><div style="padding:24px;font:16px/1.6 system-ui,sans-serif;text-align:center">Momentum needs JavaScript to work. Urgent help: ERAN 1201 · Nefesh Achat <bdi dir="ltr">*8944</bdi> · MDA 101 · Police 100.</div></noscript>
@@ -1520,7 +1521,7 @@ function pushMsg(role, text, extra){
   else {
     // bug #21: a new reply turns the earlier replies' suggestion buttons into plain "past" cards (only the latest one sends)
     if (role === "assistant") $("thread").querySelectorAll(".props > button.prop").forEach(b => { const c = el("div","prop prop-past"); while (b.firstChild) c.appendChild(b.firstChild); b.replaceWith(c); });
-    $("thread").appendChild(turnNode(m)); scrollDown();
+    { const tn = turnNode(m); tn.classList.add("tt-new"); $("thread").appendChild(tn); } scrollDown();
   }
   document.dispatchEvent(new Event("companion:chat-updated"));
   return m;

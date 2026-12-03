@@ -44,6 +44,15 @@ Use this command for the latest configured branch; deploying a specific old
 commit can disable automatic deployment. Never deploy an unfamiliar branch
 just to clear an error.
 
+Going back to an earlier design
+Before each large redesign a backup branch is saved on GitHub. The site as it
+was before the site-wide ticket design (3 Dec 2026) is on the branch
+backup/before-ticket-site-2026-12-03. To return to it, ask Claude or Codex to
+restore that branch's content onto complete/continuity-and-followup in a new
+commit; Render then publishes it to the same link. The ticket design itself
+lives in site-tickets.css, so removing that one stylesheet also undoes most
+of the look.
+
 Settings to preserve
 Branch: complete/continuity-and-followup
 Auto-Deploy: On Commit

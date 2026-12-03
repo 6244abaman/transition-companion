@@ -117,7 +117,7 @@
     function deadlineItems(D) {
       const r = R();
       return [
-        {id: 'deposit-open', date: addDays(D, 14), title: tr('Personal deposit opens', 'הפיקדון האישי נפתח לשימוש'), text: tr('From about day 14 you can request deposit money for approved uses in the personal area.', 'בערך מהיום ה-14 אפשר לבקש כסף מהפיקדון למטרות מאושרות, דרך האזור האישי.'), url: 'https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/default.aspx'},
+        {id: 'deposit-open', date: addDays(D, 14), title: tr('Personal deposit opens', 'הפיקדון האישי נפתח לשימוש'), text: tr('From about day 14 you can request deposit money for approved uses in the personal area.', 'מהיום ה-14 אפשר לבקש כסף מהפיקדון למטרות מאושרות, דרך האזור האישי.'), url: 'https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/default.aspx'},
         {id: 'grant', date: addDays(D, 60), title: tr('Check the discharge grant arrived', 'לבדוק שמענק השחרור הגיע'), text: tr('The grant is usually paid within 60 days of discharge. If not, contact the Division (*5266).', 'המענק משולם בדרך כלל עד 60 יום מהשחרור. אם לא הגיע, לפנות לאגף (‎*5266).'), url: 'https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/default.aspx'},
         {id: 'btl', date: addMonths(D, 2), title: tr('National Insurance exemption ends', 'סוף הפטור מביטוח לאומי'), text: tr('The temporary exemption lasts about two months from the end of service, if you are not working and have no income and served at least two-thirds of the period (or were discharged on medical grounds). After that, payments may apply. This date is approximate — check with National Insurance.', 'הפטור הזמני נמשך כחודשיים מתום השירות, בתנאי שאין לך עבודה או הכנסות ושירתת לפחות שני שלישים מהתקופה (או שוחררת מסיבה רפואית). אחרי זה ייתכן חיוב. התאריך כאן משוער — כדאי לבדוק בביטוח לאומי.'), url: (r.bituach_leumi_exemption || {}).official_url || 'https://www.btl.gov.il/'},
         {id: 'arnona', date: addMonths(D, 4), title: tr('Arnona exemption ends', 'סוף הפטור מארנונה'), text: tr('Up to 4 months from discharge, for 70 m² of an apartment you own or rent (90 m² if more than four family members live with you). Request it from your own local authority.', 'עד 4 חודשים מהשחרור, על 70 מ"ר בדירה בבעלותך או בשכירות (90 מ"ר אם גרים איתך יותר מארבעה בני משפחה). מבקשים ברשות המקומית שלך.'), url: 'https://www.kolzchut.org.il/he/פטור_מארנונה_לחיילים_בשירות_חובה_וחיילים_משוחררים'},
@@ -288,15 +288,15 @@
         endTxt = end.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'});
       }
       put(wrap, txHero({icon: 'piggy', label: tr('Your personal deposit', 'הפיקדון האישי שלך'),
-        big: total ? '≈ ' + money(total) : null,
+        big: total ? money(total) : null,
         title: total ? null : tr('Work out your deposit in a minute', 'מחשבים את הפיקדון בדקה'),
-        sub: total ? tr('Estimate by the October 2026 rates. The exact sum is in your personal area.', 'הערכה לפי תעריפי אוקטובר 2026. הסכום המדויק באזור האישי.') : tr('With your months of service it shows here, with the time left to use it.', 'עם חודשי השירות שלך הוא יופיע כאן, עם הזמן שנשאר לשימוש בו.'),
+        sub: total ? tr('By the official October 2026 rates and your months of service. It also appears in your personal area.', 'לפי התעריפים הרשמיים של אוקטובר 2026 וחודשי השירות שלך. הסכום מופיע גם באזור האישי.') : tr('With your months of service it shows here, with the time left to use it.', 'עם חודשי השירות שלך הוא יופיע כאן, עם הזמן שנשאר לשימוש בו.'),
         bar: used, barLabel: used != null ? tr(Math.round(used * 100) + '% of the five years have passed', 'עברו ' + Math.round(used * 100) + '% מחמש השנים') : '',
         stats: D ? [[tr('Time left for approved uses', 'זמן לשימוש במטרות מאושרות'), leftTxt], [tr('Then the balance goes to your bank', 'ואז היתרה עוברת לבנק'), endTxt]] : null,
         actions: !total ? [btn(tr('Calculate it', 'לחשב'), () => showPage('rights'), 'plus-btn')] : (!D ? [btn(tr('Add my discharge month', 'להוסיף חודש שחרור'), () => showPage('deadlines'), 'plus-btn')] : null)}));
       put(wrap, txCard(tr('Good to know', 'כדאי לדעת'), 'info',
         h('ul', {class: 'dp-facts'},
-          h('li', {}, pd.timing || tr('Usable from about day 14 after discharge.', 'אפשר לממש בערך מהיום ה-14 אחרי השחרור.')),
+          h('li', {}, pd.timing || tr('Usable from day 14 after discharge.', 'אפשר לממש מהיום ה-14 אחרי השחרור.')),
           h('li', {}, tr('Only inside Israel, only for the 6 uses below.', 'רק בתוך ישראל, ורק ל-6 המטרות למטה.')),
           h('li', {}, tr('Rent and trips abroad are not approved uses (the grant can cover those).', 'שכירות וטיול לחו"ל אינם מהמטרות המאושרות (את אלה אפשר מהמענק).')),
           h('li', {}, pd.after_5_years || tr('After 5 years the balance moves to your bank account.', 'אחרי 5 שנים היתרה עוברת לחשבון הבנק.')))));
@@ -356,7 +356,7 @@
       };
       put(wrap, section(tr('The 6 approved uses, tap one, and plan amounts', '6 המטרות המאושרות, לוחצים על מטרה, ומתכננים סכומים'),
         note(tr('Type how much money you plan for each goal. It is only a plan on your phone, and no request is sent.', 'כותבים כמה כסף מתכננים לכל מטרה. זה רק תכנון בטלפון, ושום בקשה לא נשלחת.')),
-        cards, planBox, h('div', {class: 'plus-row'}, shareBtn(tr('My deposit plan', 'התוכנית שלי לפיקדון'), () => USES.filter(u => Number(plan[u.id]) > 0).map(u => (he() ? u.he : u.en)[0] + ': ' + money(plan[u.id])).concat(total ? [tr('Estimated deposit: ≈ ', 'פיקדון משוער: ≈ ') + money(total)] : []).join('\n') || tr('No amounts planned yet', 'עוד לא תוכננו סכומים')))), detail);
+        cards, planBox, h('div', {class: 'plus-row'}, shareBtn(tr('My deposit plan', 'התוכנית שלי לפיקדון'), () => USES.filter(u => Number(plan[u.id]) > 0).map(u => (he() ? u.he : u.en)[0] + ': ' + money(plan[u.id])).concat(total ? [tr('Deposit: ', 'פיקדון: ') + money(total)] : []).join('\n') || tr('No amounts planned yet', 'עוד לא תוכננו סכומים')))), detail);
 
       // 4. good to know (sorted, expandable)
       const fold = (title, ...kids) => h('details', {class: 'plus-card plus-right-fold dp-fold'}, h('summary', {class: 'plus-right-sum'}, h('span', {class: 'plus-right-title'}, title), h('span', {class: 'plus-right-chev', 'aria-hidden': 'true'})), h('div', {class: 'plus-right-body'}, ...kids));
@@ -450,7 +450,7 @@
         sCount.textContent = String(Object.keys(G.parts).length);
         heroNote.textContent = !gTot ? tr('Enter the grant amount to plan it. The exact amount is in your personal area.', 'מכניסים את סכום המענק כדי לתכנן אותו. הסכום המדויק נמצא באזור האישי.')
           : rest < 0 ? tr('You planned more than the grant. Lower one of the uses.', 'תכננת יותר מהמענק. כדאי להוריד באחד השימושים.')
-          : (e && e.grant && !G.totalEdited ? tr('Filled from your estimate. The exact amount is in your personal area.', 'מולא לפי ההערכה שלך. הסכום המדויק נמצא באזור האישי.') : tr('The grant is free money: you decide how it splits.', 'המענק הוא כסף חופשי: את/ה מחליט/ה איך הוא מתחלק.'));
+          : (e && e.grant && !G.totalEdited ? tr('Filled from your months of service and the official rate.', 'מולא לפי חודשי השירות שלך והתעריף הרשמי.') : tr('The grant is free money: you decide how it splits.', 'המענק הוא כסף חופשי: את/ה מחליט/ה איך הוא מתחלק.'));
         order.forEach(([k]) => {
           const r = rows[k], v = Number(G.parts[k]) || 0;
           r.range.max = String(Math.max(gTot, v, 1000));
@@ -467,7 +467,7 @@
         const spend = ['rent', 'food', 'transport', 'bills', 'health', 'fun', 'misc'].reduce((a, k) => a + (Number(B[k]) || 0), 0);
         const cushion = Number(G.parts.cushion) || 0;
         if (cushion && spend) bits.push(h('p', {}, h('b', {}, tr('Safety cushion: ', 'כרית הביטחון: ')),
-          tr('about ' + (Math.round(cushion / spend * 10) / 10) + ' months of the expenses in your monthly budget (' + money(spend) + ' a month).', 'בערך ' + (Math.round(cushion / spend * 10) / 10) + ' חודשים של ההוצאות שבתקציב החודשי שלך (' + money(spend) + ' בחודש).')));
+          tr('about ' + (Math.round(cushion / spend * 10) / 10) + ' months of the expenses in your monthly budget (' + money(spend) + ' a month).', '' + (Math.round(cushion / spend * 10) / 10) + ' חודשים של ההוצאות שבתקציב החודשי שלך (' + money(spend) + ' בחודש).')));
         else if (cushion) bits.push(h('p', {}, tr('Fill in the monthly budget and you will see how many months the cushion covers.', 'ממלאים את התקציב החודשי, ורואים לכמה חודשים כרית הביטחון מספיקה.'), ' ', h('button', {type: 'button', class: 'plus-link gp2-link', onclick: () => showPage('budgetplan')}, tr('To the budget', 'לתקציב'))));
         const viaDeposit = [['study', tr('studies', 'לימודים')], ['bagrut_psy', tr('bagrut / psychometric prep', 'בגרות / הכנה לפסיכומטרי')], ['driving', tr('driving lessons', 'שיעורי נהיגה')], ['business', tr('opening a business', 'פתיחת עסק')], ['marriage', tr('a wedding', 'חתונה')], ['own_place', tr('housing', 'דיור')]]
           .filter(([g]) => gpGoals.includes(g)).map(([, l]) => l);
@@ -542,7 +542,7 @@
         h('header', {class: 'bud2-card-h'}, h('span', {class: 'bud2-card-ico'}, icon(ico)), h('h3', {}, title), sum || null), ...kids);
       function paint() {
         const gm = grantMonthly();
-        gmOut.textContent = '≈ ' + money(gm) + tr(' / month', ' לחודש'); gmOut.hidden = !gm;
+        gmOut.textContent = money(gm) + tr(' / month', ' לחודש'); gmOut.hidden = !gm;
         monthsLbl.textContent = tr('Over ' + (Number(B.grantMonths) || 1) + ' months', 'על ' + (Number(B.grantMonths) || 1) + ' חודשים');
         const income = INCOME.reduce((a, [k]) => a + (Number(B[k]) || 0), 0) + gm;
         const spend = EXP.reduce((a, [k]) => a + (Number(B[k]) || 0), 0);
@@ -559,7 +559,7 @@
         const plus = bal >= 0;
         hero.className = 'bud2-hero ' + (plus ? 'is-plus' : 'is-minus');
         const lastTxt = !plus
-          ? (savings > 0 ? tr('At this pace your savings last about ', 'בקצב הזה החיסכון מחזיק בערך ') + Math.max(0, Math.floor(savings / -bal)) + tr(' months.', ' חודשים.') : tr('Add your current savings below to see how long they would last.', 'הוסיפו למטה כמה חיסכון יש, כדי לראות לכמה זמן הוא מספיק.'))
+          ? (savings > 0 ? tr('At this pace your savings last ', 'בקצב הזה החיסכון מחזיק ') + Math.max(0, Math.floor(savings / -bal)) + tr(' months.', ' חודשים.') : tr('Add your current savings below to see how long they would last.', 'הוסיפו למטה כמה חיסכון יש, כדי לראות לכמה זמן הוא מספיק.'))
           : tr('You are in surplus — your savings grow by about ', gword('אתה בעודף — החיסכון גדל בכ-', 'את בעודף — החיסכון גדל בכ-', 'יש עודף — החיסכון גדל בכ-')) + money(bal) + tr(' a month.', ' בחודש.');
         const num0 = h('strong', {class: 'bud2-hero-num'});
         const outPct = income ? Math.min(100, Math.round(spend / income * 100)) : 100;
@@ -599,7 +599,7 @@
           const noGrant = bal - gm, endDate = new Date(); endDate.setMonth(endDate.getMonth() + months);
           const endLbl = endDate.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'});
           insightBox.append(h('section', {class: 'bud2-card bud-after ' + (noGrant < 0 ? 'is-warn' : 'is-ok')},
-            h('header', {class: 'bud2-card-h'}, h('span', {class: 'bud2-card-ico' + (noGrant < 0 ? ' is-warm' : '')}, icon('calendar')), h('h3', {}, tr('After the grant ends (≈ ' + endLbl + ')', 'אחרי שהמענק נגמר (≈ ' + endLbl + ')'))),
+            h('header', {class: 'bud2-card-h'}, h('span', {class: 'bud2-card-ico' + (noGrant < 0 ? ' is-warm' : '')}, icon('calendar')), h('h3', {}, tr('After the grant ends (' + endLbl + ')', 'אחרי שהמענק נגמר (' + endLbl + ')'))),
             h('p', {}, noGrant >= 0
               ? tr('Your month still balances: ' + '+' + money(noGrant) + ' a month without the grant.', 'החודש עדיין מתאזן: ' + '+' + money(noGrant) + ' בחודש גם בלי המענק.')
               : tr('Without the grant you\'d be ' + money(-noGrant) + ' short each month.', 'בלי המענק יחסרו ' + money(-noGrant) + ' בכל חודש.'))));
@@ -616,7 +616,7 @@
           const perMonth = gmo > 0 ? Math.ceil(need / gmo) : 0;
           const pace = bal > 0 ? Math.ceil(need / bal) : null;
           goalOut.textContent = need === 0 ? tr('You already have it ✓', 'יש לך את זה כבר ✓') :
-            (gmo > 0 ? tr('To get there in ' + gmo + ' months: about ' + money(perMonth) + ' a month. ', 'כדי להגיע בעוד ' + gmo + ' חודשים: בערך ' + money(perMonth) + ' בחודש. ') : '') +
+            (gmo > 0 ? tr('To get there in ' + gmo + ' months: about ' + money(perMonth) + ' a month. ', 'כדי להגיע בעוד ' + gmo + ' חודשים: ' + money(perMonth) + ' בחודש. ') : '') +
             (pace != null ? tr('At your current surplus you\'d reach it in about ' + pace + ' months.', 'בעודף הנוכחי שלך תגיע ליעד בעוד כ-' + pace + ' חודשים.') : tr('Right now there\'s no monthly surplus to save from — the gap comes first.', 'כרגע אין עודף חודשי לחסוך ממנו, קודם סוגרים את הפער.'));
         } else goalOut.textContent = tr('A trip, a car, a cushion — type an amount and see the monthly saving.', 'טיול, רכב, כרית ביטחון — מקלידים סכום ורואים כמה לחסוך בחודש.');
       }
@@ -627,7 +627,7 @@
       gTotal.addEventListener('input', () => { if (Number(gTotal.value) < 0) { gTotal.value = ''; toast(tr('An amount cannot be negative.', 'סכום לא יכול להיות שלילי.')); return; } B.grantTotal = gTotal.value === '' ? '' : Math.max(0, Math.round(Number(gTotal.value) || 0)); store(); paint(); });
       const gMonths = h('input', {type: 'range', min: '1', max: '36', step: '1', class: 'bud2-range', value: Math.min(36, Math.max(1, Number(B.grantMonths) || 12)), 'aria-label': tr('Over how many months', 'על כמה חודשים')});
       gMonths.addEventListener('input', () => { B.grantMonths = Math.round(Number(gMonths.value) || 1); store(); paint(); });
-      const addGrant = e && e.grant && !B.grantTotal ? btn(tr('Add the estimated grant (≈ ' + money(Math.round(e.grant)) + ') as income?', 'להוסיף את המענק המשוער (≈ ' + money(Math.round(e.grant)) + ') כהכנסה?'), () => { B.grantTotal = Math.round(e.grant); gTotal.value = B.grantTotal; store(); paint(); addGrant.remove(); }, 'plus-btn bud2-add-grant') : null;
+      const addGrant = e && e.grant && !B.grantTotal ? btn(tr('Add the grant (' + money(Math.round(e.grant)) + ') as income?', 'להוסיף את המענק (' + money(Math.round(e.grant)) + ') כהכנסה?'), () => { B.grantTotal = Math.round(e.grant); gTotal.value = B.grantTotal; store(); paint(); addGrant.remove(); }, 'plus-btn bud2-add-grant') : null;
       put(wrap,
         h('p', {class: 'bud2-intro'}, tr('See whether your month balances. Saved only on this device — a planning aid, not financial advice.', 'לראות אם החודש מתאזן. נשמר רק במכשיר — כלי תכנון, לא ייעוץ פיננסי.')),
         hero,
@@ -1365,7 +1365,7 @@
       const until = D && extra ? addMonths(D, 36).toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'}) : '';
       put(wrap, txHero({icon: 'percent', label: tr('Your payslip', 'התלוש שלך'),
         big: expected != null ? fmtP(expected) : (extra ? '+' + extra : '?'), unit: tr('credit points', 'נקודות זיכוי'),
-        sub: expected != null ? tr('About what should appear on your payslip' + (until ? ', with the discharge points until ' + until : '') + '.', 'בערך זה מה שצריך להופיע בתלוש שלך' + (until ? ', עם נקודות השחרור עד ' + until : '') + '.')
+        sub: expected != null ? tr('About what should appear on your payslip' + (until ? ', with the discharge points until ' + until : '') + '.', 'זה מה שצריך להופיע בתלוש שלך' + (until ? ', עם נקודות השחרור עד ' + until : '') + '.')
           : tr('Your discharge adds ' + extra + ' point(s) to the regular ones. Add your gender in My details to see the full number.', 'השחרור מוסיף ' + extra + ' נקודות על הרגילות. מוסיפים מגדר ב"הפרטים שלי" כדי לראות את המספר המלא.'),
         stats: [[tr('Resident', gword('תושב', 'תושבת', 'תושב/ת')), base != null ? fmtP(base) : '—'], [tr('Discharge points', 'נקודות שחרור'), String(extra || 0)], [tr('One point, a month', 'נקודה אחת בחודש'), money(POINT_VALUE_2026)]]}));
       // the check
@@ -1388,8 +1388,8 @@
         if (pts != null && expected != null) {
           const diff = expected - pts;
           if (diff > 0.24) { missing = diff;
-            bits.push(txVerdict('warn', tr('Missing about ' + fmtP(diff) + ' credit points', 'חסרות בערך ' + fmtP(diff) + ' נקודות זיכוי'),
-              h('p', {}, tr('The slip shows ' + fmtP(pts) + ' and you should have about ' + fmtP(expected) + '. That is worth about ' + money(Math.round(diff * POINT_VALUE_2026)) + ' a month.', 'בתלוש מופיעות ' + fmtP(pts) + ' ומגיעות לך בערך ' + fmtP(expected) + '. זה שווה בערך ' + money(Math.round(diff * POINT_VALUE_2026)) + ' בחודש.')),
+            bits.push(txVerdict('warn', tr('Missing ' + fmtP(diff) + ' credit points', 'חסרות ' + fmtP(diff) + ' נקודות זיכוי'),
+              h('p', {}, tr('The slip shows ' + fmtP(pts) + ' and you should have about ' + fmtP(expected) + '. That is worth about ' + money(Math.round(diff * POINT_VALUE_2026)) + ' a month.', 'בתלוש מופיעות ' + fmtP(pts) + ' ומגיעות לך ' + fmtP(expected) + '. זה שווה ' + money(Math.round(diff * POINT_VALUE_2026)) + ' בחודש.')),
               h('p', {}, tr('Ask payroll to update them on form 101 (with the discharge certificate). Months that were missed come back as a tax refund.', 'מבקשים ממחלקת השכר לעדכן בטופס 101 (עם תעודת השחרור). חודשים שפוספסו חוזרים בהחזר מס.'))));
           } else if (diff < -0.24) bits.push(txVerdict('info', tr('More points than expected', 'יותר נקודות מהצפוי'), h('p', {}, tr('You may have other points too (for example a degree or children). That is fine.', 'ייתכן שמגיעות לך נקודות נוספות (למשל על תואר או ילדים). זה בסדר.'))));
           else bits.push(txVerdict('ok', tr('The points match', 'הנקודות תואמות'), h('p', {}, tr(fmtP(pts) + ' points, as expected.', fmtP(pts) + ' נקודות, כמו שצריך.'))));
@@ -1400,12 +1400,12 @@
           const est = Math.max(0, Math.round(incomeTax2026(g) - usePts * POINT_VALUE_2026));
           if (tax != null) {
             const d = tax - est, gap = Math.max(80, est * 0.08);
-            if (d > gap) bits.push(txVerdict('warn', tr('About ' + money(Math.round(d)) + ' more income tax than expected', 'נוכה בערך ' + money(Math.round(d)) + ' יותר מס הכנסה מהצפוי'),
-              h('p', {}, tr('With ' + fmtP(usePts) + ' points, the tax on ' + money(g) + ' should be about ' + money(est) + ' a month.', 'עם ' + fmtP(usePts) + ' נקודות, המס על ' + money(g) + ' צריך להיות בערך ' + money(est) + ' בחודש.')),
+            if (d > gap) bits.push(txVerdict('warn', tr('About ' + money(Math.round(d)) + ' more income tax than expected', 'נוכה ' + money(Math.round(d)) + ' יותר מס הכנסה מהצפוי'),
+              h('p', {}, tr('With ' + fmtP(usePts) + ' points, the tax on ' + money(g) + ' should be about ' + money(est) + ' a month.', 'עם ' + fmtP(usePts) + ' נקודות, המס על ' + money(g) + ' לפי מדרגות המס של 2026 צריך להיות ' + money(est) + ' בחודש.')),
               h('p', {}, missing ? tr('The missing points explain most of it.', 'הנקודות החסרות מסבירות את רוב ההפרש.') : tr('Check the points on form 101, and if you have a second job, ask about tax coordination.', 'כדאי לבדוק את הנקודות בטופס 101, ואם יש עבודה נוספת, לשאול על תיאום מס.'))));
             else if (d < -gap) bits.push(txVerdict('info', tr('Less income tax than expected', 'נוכה פחות מס הכנסה מהצפוי'), h('p', {}, tr('The estimate is ' + money(est) + '. The slip may include other credits, or pay that is taxed differently.', 'ההערכה היא ' + money(est) + '. ייתכן שבתלוש יש זיכויים נוספים, או רכיבי שכר שממוסים אחרת.'))));
-            else bits.push(txVerdict('ok', tr('The income tax looks right', 'מס ההכנסה נראה תקין'), h('p', {}, tr('Expected about ' + money(est) + ', the slip shows ' + money(tax) + '.', 'הצפוי בערך ' + money(est) + ', ובתלוש ' + money(tax) + '.'))));
-          } else bits.push(txVerdict('info', tr('Expected income tax: about ' + money(est) + ' a month', 'מס הכנסה צפוי: בערך ' + money(est) + ' בחודש'), h('p', {}, tr('Add the income tax from the slip to compare.', 'מוסיפים את מס ההכנסה מהתלוש כדי להשוות.'))));
+            else bits.push(txVerdict('ok', tr('The income tax looks right', 'מס ההכנסה נראה תקין'), h('p', {}, tr('Expected about ' + money(est) + ', the slip shows ' + money(tax) + '.', 'הצפוי ' + money(est) + ', ובתלוש ' + money(tax) + '.'))));
+          } else bits.push(txVerdict('info', tr('Expected income tax: about ' + money(est) + ' a month', 'מס הכנסה צפוי: ' + money(est) + ' בחודש'), h('p', {}, tr('Add the income tax from the slip to compare.', 'מוסיפים את מס ההכנסה מהתלוש כדי להשוות.'))));
         }
         const warn = bits.some(b => b.classList.contains('is-warn'));
         out.replaceChildren(...bits,
@@ -2190,10 +2190,10 @@
       const heroActs = [bag === 'full' && psy !== 'done' && PAGES.psychometric ? btn(tr('Plan the psychometric', 'לתכנן פסיכומטרי'), () => showPage('psychometric'), 'plus-btn') : null,
         !bag ? btn(tr('Find a direction', 'למצוא כיוון'), () => showPage('fieldquiz'), 'plus-btn') : null].filter(Boolean);
       const spHero = txHero({icon: 'cap', label: tr('Your situation today', 'המצב שלך היום'), title: heroTitle,
-        stats: [[tr('Bagrut', 'בגרות'), BAG[bag] || tr('Not told yet', 'עוד לא סיפרת')], [tr('Psychometric', 'פסיכומטרי'), PSY[psy] || tr('Not told yet', 'עוד לא סיפרת')], [tr('Deposit for studies', 'פיקדון ללימודים'), e && e.deposit ? '≈ ' + money(e.deposit) : '—']],
+        stats: [[tr('Bagrut', 'בגרות'), BAG[bag] || tr('Not told yet', 'עוד לא סיפרת')], [tr('Psychometric', 'פסיכומטרי'), PSY[psy] || tr('Not told yet', 'עוד לא סיפרת')], [tr('Deposit for studies', 'פיקדון ללימודים'), e && e.deposit ? money(e.deposit) : '—']],
         actions: heroActs.length ? heroActs : null});
       return h('div', {class: 'tx'}, spHero, section(tr('Compare paths', 'השוואת מסלולים'),
-        e && e.deposit ? h('p', {class: 'plus-sch-why'}, tr('Your deposit (≈ ' + money(e.deposit) + ') can fund studies, training and psychometric prep.', 'הפיקדון שלך (≈ ' + money(e.deposit) + ') יכול לממן לימודים, הכשרה והכנה לפסיכומטרי.')) : null,
+        e && e.deposit ? h('p', {class: 'plus-sch-why'}, tr('Your deposit (' + money(e.deposit) + ') can fund studies, training and psychometric prep.', 'הפיקדון שלך (' + money(e.deposit) + ') יכול לממן לימודים, הכשרה והכנה לפסיכומטרי.')) : null,
         // one row per path, the three facts side by side so they compare at a glance (owner, 3 Dec 2026)
         h('div', {class: 'sp2-list'}, ...rows.slice().sort((x, y) => ((fits(y[0]) || bagFit(y[0])) ? 1 : 0) - ((fits(x[0]) || bagFit(x[0])) ? 1 : 0)).map(([n, len, req, fund]) => {
           const mine = fits(n) || bagFit(n);
@@ -3252,7 +3252,7 @@
           opts: {full: ['Yes, full bagrut', 'כן, בגרות מלאה'], partial: ['Partial — some exams missing', 'חלקית — חסרות לי בחינות'], none: ['No bagrut / didn\'t finish 12th grade', 'אין לי בגרות / לא סיימתי י"ב']}},
         'study.psy': {q: ['Have you taken the psychometric exam?', 'עשית את המבחן הפסיכומטרי?'], hint: ['The university entrance exam. Needed for most degrees (not for practical-engineer studies or courses).', 'מבחן הכניסה לאוניברסיטאות. צריך אותו לרוב התארים (לא להנדסאי ולא לקורסים).'],
           opts: {done: ['Yes, I took it', 'כן, עשיתי'], planning: ['Not yet, but I plan to', 'עוד לא, אבל אני מתכנן'], no: ['Not planning to', 'לא מתכנן לעשות']}},
-        'study.type': {q: ['What kind of studies interests you?', 'איזה סוג לימודים מעניין אותך?'], hint: ['A degree takes 3–4 years, practical engineer about 2, a professional course a few months.', 'תואר לוקח 3–4 שנים, הנדסאי בערך שנתיים, קורס מקצועי כמה חודשים.'],
+        'study.type': {q: ['What kind of studies interests you?', 'איזה סוג לימודים מעניין אותך?'], hint: ['A degree takes 3–4 years, practical engineer about 2, a professional course a few months.', 'תואר לוקח 3–4 שנים, הנדסאי שנתיים, קורס מקצועי כמה חודשים.'],
           opts: {degree: ['An academic degree (university / college)', 'תואר אקדמי (אוניברסיטה / מכללה)'], practical: ['Practical engineer / technician', 'הנדסאי / טכנאי'], course: ['A short professional course', 'קורס מקצועי קצר'], unsure: ['Don\'t know yet', 'עוד לא יודע/ת']}},
         'study.field': {q: ['Which field would you like to study?', 'באיזה תחום היית רוצה ללמוד?'], hint: ['A general direction is enough — it helps find scholarships and the right institutions.', 'מספיק כיוון כללי — זה עוזר למצוא מלגות ומוסדות מתאימים.']},
         'study.complete': {q: ['To start studying without a full bagrut — which route suits you?', 'כדי להתחיל ללמוד בלי בגרות מלאה — איזה מסלול מתאים לך?'], hint: ['A mechina is a preparatory year that replaces the bagrut for admission. Both are often funded for discharged soldiers.', 'מכינה היא שנת הכנה שמחליפה את הבגרות בקבלה ללימודים. שני המסלולים לרוב ממומנים לחיילים משוחררים.'],
@@ -4152,11 +4152,11 @@
       requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.add('is-in')));
       wrap.append(h('section', {class: 'tot2'},
         h('div', {class: 'tot2-top'},
-          h('div', {}, h('small', {}, tr('Sure, by the estimate', 'בטוח, לפי ההערכה')), h('strong', {class: 'tot2-sure'}, '≈ ' + money(sure))),
+          h('div', {}, h('small', {}, tr('Sure', 'בטוח')), h('strong', {class: 'tot2-sure'}, money(sure))),
           h('div', {}, h('small', {}, tr('More if you work', 'עוד אם עובדים')), h('strong', {class: 'tot2-maybe'}, '+ ' + money(maybe)))),
         bar,
         h('ul', {class: 'tot2-legend'}, rows.map(([n, v, c], i) => h('li', {class: i >= 2 ? 'is-maybe' : ''}, h('span', {class: 'tot2-dot', style: '--c:' + COL[i], 'aria-hidden': 'true'}),
-          h('span', {class: 'tot2-name'}, h('b', {}, n), h('small', {}, c)), h('strong', {}, v ? '≈ ' + money(v) : '—'))))));
+          h('span', {class: 'tot2-name'}, h('b', {}, n), h('small', {}, c)), h('strong', {}, v ? money(v) : '—'))))));
       wrap.append(section(tr('Good to know about these sums', 'חשוב לדעת על הסכומים'),
         h('div', {class: 'plus-stats tot-old-stats', hidden: true}, h('div', {}, h('strong', {}, money(sure)), h('small', {}, tr('grant + deposit', 'מענק + פיקדון'))), h('div', {}, h('strong', {}, money(maybe)), h('small', {}, tr('possible if you work', 'אפשרי אם עובדים'))), h('div', {}, h('strong', {}, money(sure + maybe)), h('small', {}, tr('with preferred work + tax points, at most', 'כולל עבודה מועדפת ונקודות זיכוי, לכל היותר')))),
         note(tr('Plus free public transport for 12 months and an arnona exemption for 4 months. This is an estimate, not a promise — the combined total is a theoretical ceiling that few receive in full, and the "possible if you work" part depends on actually working and meeting the conditions. Exact amounts are in your personal area.', 'ובנוסף נסיעות חינם 12 חודשים ופטור מארנונה ל-4 חודשים. זו הערכה ולא הבטחה — הסכום הכולל הוא תקרה תיאורטית שרק מעטים מקבלים במלואה, והחלק "אפשרי אם עובדים" מותנה בעבודה בפועל ובעמידה בתנאים. הסכומים המדויקים באזור האישי.'))));
@@ -4175,7 +4175,7 @@
             PAGES.matches ? btn(tr('See all of them', 'לראות את כולן'), () => showPage('matches'), 'plus-btn primary') : null));
         }
       } catch (_) {}
-      wrap.append(h('div', {class: 'plus-row'}, shareBtn(tr('What I may get after discharge', 'מה אולי מגיע לי אחרי השחרור'), () => rows.filter(([, v]) => v).map(([n, v, c]) => n + ': ≈ ' + money(v) + ' (' + c + ')').concat([tr('Estimate only — exact amounts in the personal area.', 'הערכה בלבד — הסכומים המדויקים באזור האישי.')]).join('\n'))));
+      wrap.append(h('div', {class: 'plus-row'}, shareBtn(tr('What I may get after discharge', 'מה אולי מגיע לי אחרי השחרור'), () => rows.filter(([, v]) => v).map(([n, v, c]) => n + ': ' + money(v) + ' (' + c + ')').concat([tr('By the official October 2026 rates.', 'לפי התעריפים הרשמיים של אוקטובר 2026.')]).join('\n'))));
       const missed = [['tax', tr('Tax credit points, did you give form 101?', 'נקודות זיכוי, מסרת טופס 101?')], ['ravkav', tr('Free travel, is your Rav-Kav profile updated?', 'נסיעות חינם, עדכנת פרופיל ברב-קו?')],
         ['arnona', tr('Arnona exemption, did you ask the local authority?', 'פטור מארנונה, ביקשת ברשות המקומית?')], ['deposit', tr('Deposit, did you look at it in the personal area?', 'פיקדון, הצצת באזור האישי?')],
         ['btl', tr('National Insurance, is your status right?', 'ביטוח לאומי, המצב שלך תקין?')]].filter(([k]) => !(P.afterChecks || []).includes(k));
@@ -4208,7 +4208,7 @@
         try { const e0 = profileEstimate(); dep = e0 && e0.deposit ? Math.round(e0.deposit) : 0; } catch (_) {}
         const bits = [];
         if (ps === 'done') bits.push(tr('You marked the psychometric as done. Planning a retake? The same plan works.', 'סימנת שכבר עשית פסיכומטרי. מתכננים לשפר? אותה תוכנית עובדת.'));
-        bits.push(tr('Psychometric prep can be paid from the deposit', 'אפשר לממן הכנה לפסיכומטרי מהפיקדון') + (dep ? tr(' (yours by the estimate: about ' + money(dep) + ').', ' (שלך לפי ההערכה: כ-' + money(dep) + ').') : '.'));
+        bits.push(tr('Psychometric prep can be paid from the deposit', 'אפשר לממן הכנה לפסיכומטרי מהפיקדון') + (dep ? tr(' (yours by your months of service: ' + money(dep) + ').', ' (שלך לפי חודשי השירות: ' + money(dep) + ').') : '.'));
         return h('div', {class: 'psy2-context'}, ...bits.map(t => h('p', {}, t)));
       };
       const paint = () => {
@@ -4250,7 +4250,7 @@
               h('small', {}, tr(doneN + ' of 5 stages done', doneN + ' מתוך 5 שלבים בוצעו')))),
           short ? h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + tr('That\'s a short runway. Focus on full simulations and your weakest chapter — or consider the next test date.', 'זה זמן קצר. כדאי להתמקד בסימולציות מלאות ובפרק החלש, או לשקול את מועד המבחן הבא.')) : null,
           h('section', {class: 'psy2-card'}, h('h3', {}, tr('Your plan, step by step', 'התוכנית שלך, שלב אחרי שלב')), timeline,
-            note(tr('Many people prepare about 2–4 months.', 'הרבה מתכוננים בערך 2–4 חודשים.')),
+            note(tr('Many people prepare about 2–4 months.', 'הרבה מתכוננים 2–4 חודשים.')),
             h('div', {class: 'plus-row'}, btn(tr('Plan + test date to calendar', 'התוכנית ותאריך המבחן ליומן'), () => download('momentum-psychometric.ics', 'text/calendar', ics(plan.slice(0, -1).map(([t], idx) => ({id: 'psy-' + idx, date: dates[idx], title: t, text: tr('Psychometric plan', 'תוכנית פסיכומטרי')}))
               .concat([{id: 'psy', date: T, title: tr('Psychometric test', 'מבחן פסיכומטרי'), text: tr('Good luck', 'בהצלחה')}]))), 'plus-btn primary'),
               btn(tr('Deposit planner', 'מתכנן פיקדון'), () => { P.depositGoal = 'studies'; store(); showPage('deposit'); }, 'plus-link'),
@@ -4322,8 +4322,8 @@
         const meter = h('div', {class: 'iv-meter'}, h('div', {class: 'iv-track', 'aria-hidden': 'true'}, zone, meterFill), meterT);
         const paintMeter = () => { const words = (ta.value.trim().match(/\S+/g) || []).length, sec = Math.round(words / WPM * 60);
           meterFill.style.width = Math.min(100, sec / MAXS * 100) + '%'; meter.classList.toggle('is-in', sec >= lo && sec <= hi); meter.classList.toggle('is-long', sec > hi);
-          meterT.textContent = !words ? tr('Usual length: about ' + lo + '–' + hi + ' seconds', 'אורך מקובל: בערך ' + lo + '–' + hi + ' שניות')
-            : tr('About ' + sec + ' seconds out loud (' + words + ' words)', 'בערך ' + sec + ' שניות בדיבור (' + words + ' מילים)') + (sec > hi ? tr(', a bit long', ', קצת ארוך') : sec >= lo ? tr(', a good length', ', אורך טוב') : ''); };
+          meterT.textContent = !words ? tr('Usual length: about ' + lo + '–' + hi + ' seconds', 'אורך מקובל: ' + lo + '–' + hi + ' שניות')
+            : tr('About ' + sec + ' seconds out loud (' + words + ' words)', sec + ' שניות בדיבור (' + words + ' מילים)') + (sec > hi ? tr(', a bit long', ', קצת ארוך') : sec >= lo ? tr(', a good length', ', אורך טוב') : ''); };
         ta.addEventListener('input', () => { P.practiceAnswers[i] = ta.value; try { store(); } catch (_) {} paintMeter(); paintDots(); });
         paintMeter();
         const dots = h('div', {class: 'iv-dots', role: 'group', 'aria-label': tr('Questions', 'שאלות')});
@@ -4510,7 +4510,7 @@
             const saved = Math.round(withoutExtra - tax);
             if (saved <= 0) return null;
             return h('p', {class: 'plus-card plus-soft'}, h('b', {}, tr('Your discharge points save you ' + money(saved) + ' a month', 'נקודות השחרור חוסכות לך ' + money(saved) + ' בחודש')),
-              ' ' + tr('(about ' + money(saved * 36) + ' over 3 years) — only if you ask for them on form 101.', '(בערך ' + money(saved * 36) + ' על פני 3 שנים) — רק אם מבקשים אותן בטופס 101.'));
+              ' ' + tr('(about ' + money(saved * 36) + ' over 3 years) — only if you ask for them on form 101.', '(' + money(saved * 36) + ' על פני 3 שנים) — רק אם מבקשים אותן בטופס 101.'));
           })());
       };
       salaryIn.addEventListener('input', () => { P.taxGross = salaryIn.value; try { store(); } catch (_) {} paint(); });
@@ -4593,7 +4593,7 @@
         const inc = (Number(B.work) || 0) + (Number(B.other) || 0) + gm, out = ['rent', 'food', 'transport', 'bills', 'health', 'fun', 'misc'].reduce((a, k) => a + (Number(B[k]) || 0), 0);
         const e0 = profileEstimate();
         if (inc || out) live.grantplan = {n: Math.abs(inc - out), pre: inc - out >= 0 ? '+' : '−', money: true, tone: inc - out >= 0 ? 'ok' : 'warn', unit: tr('a month', 'בחודש'), sub: inc - out >= 0 ? tr('left in your monthly budget', 'נשאר בתקציב החודשי שלך') : tr('missing in your monthly budget', 'חסר בתקציב החודשי שלך')};
-        else if (e0 && (e0.grant || e0.deposit)) live.grantplan = {n: Math.round((e0.grant || 0) + (e0.deposit || 0)), pre: '≈ ', money: true, unit: '', sub: tr('grant and deposit, by the estimate', 'מענק ופיקדון, לפי ההערכה')};
+        else if (e0 && (e0.grant || e0.deposit)) live.grantplan = {n: Math.round((e0.grant || 0) + (e0.deposit || 0)), pre: '', money: true, unit: '', sub: tr('grant and deposit', 'מענק ופיקדון')};
       } catch (_) {}
       try {
         const D = /^\d{4}-\d{2}-\d{2}$/.test(P.dischargeDate || '') ? new Date(P.dischargeDate + 'T12:00:00') : (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null);
