@@ -1056,7 +1056,38 @@
               natV && tot != null && r !== national ? h('p', {class: 'cl-vs'}, (() => { const d0 = Math.round((tot / natV - 1) * 100); return d0 === 0 ? tr('About the national average.', 'בערך כמו הממוצע הארצי.') : d0 > 0 ? tr(d0 + '% above the national average.', d0 + '% מעל הממוצע הארצי.') : tr(-d0 + '% below the national average.', (-d0) + '% מתחת לממוצע הארצי.'); })()) : null,
               rv.length ? h('div', {class: 'cl-rooms'}, ...rv.map(([k, v], i) => { const bar = h('i', {}); bar.style.setProperty('--w', (v / rmax * 100).toFixed(1) + '%'); bar.style.setProperty('--i', String(i));
                 return h('div', {class: 'cl-room'}, h('span', {class: 'cl-room-l'}, L(labels[k]) || k), h('span', {class: 'cl-room-t'}, bar), h('span', {class: 'cl-room-v'}, num(Math.round(v)) + ' ₪')); })) : null,
+              mineVs(r, tot), cmpBox(r),
               trend, r.period && r.period.label ? h('p', {class: 'cl-period'}, L(r.period.label)) : null, checkLine(r), srcLine(r.sources, r.verified))); };
+          // your own rent against this place (owner, 3 Dec 2026: "upgrade the tools themselves") — from the monthly budget or the
+          // first-apartment check, compared with the CBS average only; and any second place of the same kind side by side
+          const myRent = () => Number((P.budgetPlan || {}).rent) || Number((P.rentCheck || {}).rent) || 0;
+          function mineVs(r, tot) {
+            const mr = myRent(); if (!mr || tot == null) return null;
+            const d0 = Math.round((mr / tot - 1) * 100);
+            return h('p', {class: 'cl-mine-vs'}, h('b', {}, tr('Your rent, ' + num(mr) + ' ₪: ', 'שכר הדירה שלך, ' + num(mr) + ' ₪: ')),
+              d0 === 0 ? tr('about the average here.', 'בערך הממוצע כאן.') : d0 > 0 ? tr(d0 + '% above the average here.', d0 + '% מעל הממוצע כאן.') : tr(Math.abs(d0) + '% below the average here.', Math.abs(d0) + '% מתחת לממוצע כאן.'));
+          }
+          function cmpBox(r) {
+            const peers = rents.filter(x => x.areaType === r.areaType && x.id !== r.id && valOf(x.totalAvg) != null);
+            if (!peers.length) return null;
+            const sel = h('select', {class: 'cl-cmp-sel', 'aria-label': tr('Compare with', 'להשוות עם'), onchange: e => { S.cmp = e.target.value; paintPlace(); }},
+              h('option', {value: ''}, tr('Compare with…', 'להשוות עם…')), ...peers.map(x => h('option', {value: x.id, selected: S.cmp === x.id ? true : null}, L(x.areaName) || L(x.title))));
+            const o = peers.find(x => x.id === S.cmp);
+            let tbl = null;
+            if (o) {
+              const lab = (r.roomGroups || o.roomGroups || {});
+              const keys = Object.keys(r.byRooms || {}).filter(k => (o.byRooms || {})[k]);
+              const cell = v => v != null ? num(Math.round(v)) + ' ₪' : '—';
+              const ch = x => { const pts = ['2025_annual', '2026_q3'].map(k => (x.totalAvg || {})[k] && x.totalAvg[k].value); return pts[0] && pts[1] ? (Math.round((pts[1] / pts[0] - 1) * 1000) / 10) : null; };
+              const rowT = (k, a0, b0) => h('div', {class: 'cl-cmp-row'}, h('span', {}, k), h('b', {}, a0), h('b', {}, b0));
+              tbl = h('div', {class: 'cl-cmp', role: 'table'},
+                h('div', {class: 'cl-cmp-row cl-cmp-head'}, h('span', {}, ''), h('b', {}, L(r.areaName) || L(r.title)), h('b', {}, L(o.areaName) || L(o.title))),
+                rowT(tr('All apartments', 'כל הדירות'), cell(valOf(r.totalAvg)), cell(valOf(o.totalAvg))),
+                ...keys.map(k => rowT(L(lab[k]) || k, cell(valOf(r.byRooms[k])), cell(valOf(o.byRooms[k])))),
+                rowT(tr('Since 2025', 'מאז 2025'), ch(r) != null ? h('bdi', {dir: 'ltr'}, (ch(r) > 0 ? '+' : '') + ch(r) + '%') : '—', ch(o) != null ? h('bdi', {dir: 'ltr'}, (ch(o) > 0 ? '+' : '') + ch(o) + '%') : '—'));
+            }
+            return h('div', {class: 'cl-cmp-box'}, sel, tbl);
+          }
           const paintChart = () => {
             seg.replaceChildren(...[['city', tr('Cities', 'ערים')], ['district', tr('Districts', 'מחוזות')]].map(([k, label]) => h('button', {type: 'button', class: 'xp-segbtn' + (S.kind === k ? ' on' : ''), 'aria-pressed': String(S.kind === k), onclick: () => { S.kind = k; paintChart(); }}, h('span', {}, label))));
             const rows = rents.filter(r => r.areaType === S.kind).map(r => [r, valOf(r.totalAvg)]).filter(x => x[1] != null).sort((a, b) => b[1] - a[1]);
@@ -1157,6 +1188,16 @@
     /* ---------------- the big trip, 3 Dec 2026: a ticket with the month you fly and how ready you are,
        then the four kinds of things to sort out (money, documents, health, safety) as a checklist that opens in place.
        Official sources only; the month and the ticks stay on this phone. ---------------- */
+    /* the money for the trip, from the person's own grant plan (owner, 3 Dec 2026: "upgrade the tools themselves") */
+    function tripMoney() {
+      const G = P.grantPlan || {}, trip = Number((G.parts || {}).trip) || 0, tot = Number(G.total) || 0;
+      return h('section', {class: 'bt-money'},
+        h('div', {}, h('small', {}, tr('Money for the trip', 'כסף לטיול')),
+          h('b', {}, trip ? money0(trip) : tr('Not planned yet', 'עוד לא תוכנן')),
+          h('span', {}, trip ? (tot ? tr('of your ' + money0(tot) + ' grant, by your plan', 'מתוך מענק של ' + money0(tot) + ', לפי התוכנית שלך') : tr('by your grant plan', 'לפי תוכנית המענק שלך')) : tr('Plan how much of the grant goes to the trip.', 'מתכננים כמה מהמענק הולך לטיול.'))),
+        btn(trip ? tr('Change', 'לשנות') : tr('Plan it', 'לתכנן'), () => showPage('grantplan'), 'plus-btn'));
+    }
+    const money0 = n => Math.round(n).toLocaleString(isHe() ? 'he-IL' : 'en-US') + ' ₪';
     function bigtripPage() {
       const wrap = h('div', {class: 'v6-page bt'});
       const body = h('div'); wrap.append(body);
@@ -1208,7 +1249,7 @@
           if (others.length) sections.append(h('section', {class: 'bt-sec'}, h('div', {class: 'bt-sec-h'}, h('h3', {}, tr('More', 'עוד'))), h('ol', {class: 'cal-list'}, others.map(row))));
           paintTicket(); paintCounts();
           body.replaceChildren(h('p', {class: 'cal-lead'}, tr('Before the big trip: money, documents, health and safety, only from official sources. Tick what is done; it stays on this phone.', 'לפני הטיול הגדול: כסף, מסמכים, בריאות ובטיחות, רק ממקורות רשמיים. מסמנים מה כבר טופל, וזה נשאר בטלפון הזה.')),
-            ticket, sections,
+            ticket, tripMoney(), sections,
             doc.summary && doc.summary.missingSources ? note(String(L(doc.summary.missingSources)).replace(/\s*needsCheck\b/g, isHe() ? ' "כדאי לבדוק"' : ' "worth checking"')) : null,
             h('div', {class: 'plus-row'}, btn(tr('Trip budget', 'תקציב לטיול'), () => showPage('budgetplan'), 'plus-link'), btn(tr('Travel insurance', 'ביטוח נסיעות'), () => showPage('insurance'), 'plus-link')));
         }).catch(() => body.replaceChildren(failed(go)));
