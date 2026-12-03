@@ -306,20 +306,8 @@
         h('p', {}, pd.scam_warning || tr('Never pay a company to "release" your deposit early. Using it is free, only through the personal area.', 'לא משלמים לאף חברה כדי "לשחרר" את הפיקדון. המימוש חינם, רק דרך האזור האישי.'))));
 
       // 3. the 6 uses as mini-cards + a personal split plan
-      const sumPlan = () => USES.reduce((a, u) => a + (Number(plan[u.id]) || 0), 0);
       const DEP_COL = {studies: '#6E56CF', training: '#2F7D5B', driving: '#2F6FB3', business: '#C27C2C', housing: '#B4493A', wedding: '#C2507F'};
-      const planBox = h('div', {'aria-live': 'polite'});
       const detail = h('div', {'aria-live': 'polite'});
-      const paintPlan = () => {
-        const used = sumPlan(), left = total - used;
-        const segs = USES.filter(u => Number(plan[u.id]) > 0);
-        planBox.replaceChildren(
-          total && segs.length ? donut(segs.map(u => ({label: (he() ? u.he : u.en)[0], value: Number(plan[u.id]), color: DEP_COL[u.id] || '#6b7280'})),
-            {total, label: tr('Planned split of the deposit', 'החלוקה המתוכננת של הפיקדון'), top: tr('Planned', 'מתוכנן'), value: money(used), sub: tr('of ' + money(total), 'מתוך ' + money(total)), restLabel: tr('Not planned yet', 'עוד לא מתוכנן')}) : null,
-          h('div', {class: 'dp-split-legend'},
-            h('span', {}, tr('Planned: ', 'מתוכנן: ') + money(used)),
-            total ? h('span', {class: left < 0 ? 'dp-over' : ''}, left < 0 ? tr('Over by ', 'חריגה של ') + money(-left) : tr('Left: ', 'נשאר: ') + money(left)) : null));
-      };
       // the person's goals → which approved uses are "theirs" (shown first, marked)
       let myGoals = []; try { myGoals = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
       const USE_GOAL = {studies: ['study', 'bagrut_psy'], training: ['job', 'fast_money'], driving: ['driving'], business: ['business'], housing: ['own_place'], wedding: ['marriage']};
@@ -327,15 +315,62 @@
       const ORDERED = USES.filter(mine).concat(USES.filter(u => !mine(u)));
       const cards = h('div', {class: 'dp-uses'}, ORDERED.map(u => {
         const [title, what] = he() ? u.he : u.en;
-        const amt = h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', class: 'dp-amt', placeholder: '₪', 'aria-label': tr('Amount for ', 'סכום ל') + title});
-        amt.value = plan[u.id] || '';
-        amt.setAttribute('max', '1000000');
-        amt.addEventListener('input', () => { const raw = Math.round(Number(amt.value) || 0); if (raw > 1000000) { amt.value = plan[u.id] || ''; toast(tr('Up to 1,000,000 ₪ per use.', 'עד 1,000,000 ₪ לכל מטרה.')); return; } const v = Math.max(0, raw); if (v) plan[u.id] = v; else delete plan[u.id]; store(); paintPlan(); }); // P2-3
-        amt.addEventListener('click', ev => ev.stopPropagation());
         return h('div', {class: 'dp-use' + (P.depositGoal === u.id ? ' on' : '') + (mine(u) ? ' dp-mine-goal' : ''), role: 'button', tabindex: '0', onclick: () => { P.depositGoal = P.depositGoal === u.id ? '' : u.id; store(); paintCards(); },
           onkeydown: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.currentTarget.click(); } }},
-          illu(USE_ILLU[u.id], 40), h('b', {}, title), mine(u) ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Your goal', 'המטרה שלך')) : null, h('small', {}, what), amt);
+          illu(USE_ILLU[u.id], 40), h('b', {}, title), mine(u) ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Your goal', 'המטרה שלך')) : null, h('small', {}, what),
+          Number(plan[u.id]) > 0 ? h('span', {class: 'dp-use-amt'}, money(plan[u.id])) : null);
       }));
+      // owner, 3 Dec 2026: "the deposit planner should have what the grant planner has" — a bar of how the deposit
+      // splits, and a slider with an amount and its share for every approved use, the person's goals first.
+      const sumPlan = () => USES.reduce((a, u) => a + (Number(plan[u.id]) || 0), 0);
+      const clampAmt = v => Math.min(1000000, Math.max(0, Math.round(Number(v) || 0)));
+      const stack = h('div', {class: 'gp2-stack dp2-stack', role: 'img'});
+      const sPlanned = h('b', {}), sFree = h('b', {}), sCount = h('b', {}), freeLab = h('small', {}, tr('Still free', 'עוד פנוי'));
+      const planNote = h('p', {class: 'gp2-sub dp2-note', 'aria-live': 'polite'});
+      const rows = {};
+      const planBox = h('section', {class: 'bud2-card gp2-card dp2-card'},
+        h('header', {class: 'bud2-card-h'}, h('span', {class: 'bud2-card-ico'}, icon('coins')), h('h3', {}, tr('How much of the deposit goes to each use', 'כמה מהפיקדון לכל מטרה'))),
+        h('p', {class: 'gp2-sub'}, tr('Drag or type an amount for each use. Your goals are first. It is only a plan on this phone.', 'גוררים או כותבים סכום לכל מטרה. המטרות שלך ראשונות. זה רק תכנון בטלפון הזה.')),
+        stack,
+        h('div', {class: 'bud2-stats dp2-stats'}, h('span', {}, h('small', {}, tr('Planned', 'תוכנן')), sPlanned), h('span', {}, freeLab, sFree), h('span', {}, h('small', {}, tr('Uses', 'מטרות')), sCount)),
+        planNote,
+        ...ORDERED.map(u => {
+          const label = (he() ? u.he : u.en)[0], col = DEP_COL[u.id] || '#6b7280';
+          const range = h('input', {type: 'range', min: '0', step: '100', class: 'bud2-range gp2-range', 'aria-label': tr('Amount for ', 'סכום ל') + label, style: '--c:' + col});
+          const inp = h('input', {type: 'number', min: '0', max: '1000000', inputmode: 'numeric', class: 'bud2-input dp-amt', placeholder: '0', value: plan[u.id] || '', 'aria-label': tr('Amount for ', 'סכום ל') + label});
+          const pct = h('small', {class: 'bud2-pct'});
+          const set = v => { const n = clampAmt(v); if (n) plan[u.id] = n; else delete plan[u.id]; store(); paintPlan(u.id); };
+          range.addEventListener('input', () => { inp.value = range.value === '0' ? '' : range.value; set(range.value); });
+          inp.addEventListener('input', () => { if (Number(inp.value) > 1000000) { inp.value = plan[u.id] || ''; toast(tr('Up to 1,000,000 ₪ per use.', 'עד 1,000,000 ₪ לכל מטרה.')); return; } set(inp.value); });
+          rows[u.id] = {range, inp, pct};
+          return h('div', {class: 'bud2-row gp2-row' + (mine(u) ? ' is-goal' : ''), style: '--c:' + col},
+            h('span', {class: 'gp2-ill'}, illu(USE_ILLU[u.id], 34)),
+            h('span', {class: 'bud2-main'}, h('span', {class: 'bud2-lab'}, label, mine(u) ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Your goal', 'המטרה שלך')) : null, pct), range),
+            h('span', {class: 'bud2-amt'}, inp, h('span', {class: 'bud2-cur', 'aria-hidden': 'true'}, '₪')));
+        }));
+      function paintPlan(from) {
+        const used = sumPlan(), left = total - used, base = Math.max(total, used) || 1;
+        stack.replaceChildren(...ORDERED.filter(u => Number(plan[u.id]) > 0).map(u => h('i', {style: 'width:' + (plan[u.id] / base * 100).toFixed(2) + '%;background:' + (DEP_COL[u.id] || '#6b7280')})));
+        stack.setAttribute('aria-label', tr('Planned ', 'תוכנן ') + money(used) + (total ? tr(' of ', ' מתוך ') + money(total) : ''));
+        sPlanned.textContent = money(used);
+        freeLab.textContent = total && left < 0 ? tr('Over by', 'חריגה של') : tr('Still free', 'עוד פנוי');
+        sFree.textContent = total ? money(Math.abs(left)) : '—';
+        sCount.textContent = String(USES.filter(u => Number(plan[u.id]) > 0).length);
+        planBox.classList.toggle('is-minus', total > 0 && left < 0);
+        planNote.textContent = !total ? tr('Work out your deposit above and the free part shows here.', 'מחשבים את הפיקדון למעלה, וכאן יופיע כמה נשאר פנוי.')
+          : left < 0 ? tr('You planned more than the deposit. Lower one of the uses.', 'תכננת יותר מהפיקדון. כדאי להוריד באחת המטרות.')
+          : used ? tr('Saved on this phone. Tap a use above to see how to request it.', 'נשמר בטלפון הזה. לוחצים על מטרה למעלה כדי לראות איך מגישים.') : '';
+        ORDERED.forEach(u => {
+          const r = rows[u.id], v = Number(plan[u.id]) || 0;
+          r.range.max = String(Math.max(total, v, 1000));
+          if (document.activeElement !== r.range) r.range.value = String(v);
+          if (document.activeElement !== r.inp && from !== u.id) r.inp.value = v || '';
+          r.pct.textContent = v && total ? Math.round(v / total * 100) + '%' : '';
+          r.range.style.setProperty('--p', (Math.min(1, v / (Number(r.range.max) || 1)) * 100).toFixed(1) + '%');
+        });
+        [...cards.children].filter(c => c !== detail).forEach((c, i) => { const u = ORDERED[i]; if (!u) return; let tag = c.querySelector('.dp-use-amt'); const v = Number(plan[u.id]) || 0;
+          if (v) { if (!tag) { tag = h('span', {class: 'dp-use-amt'}); c.append(tag); } tag.textContent = money(v); } else if (tag) tag.remove(); });
+      }
       const paintCards = () => {
         const tiles = [...cards.children].filter(c => c !== detail);
         tiles.forEach((c, i) => c.classList.toggle('on', P.depositGoal === ORDERED[i].id));
@@ -355,7 +390,7 @@
             btn(tr('Save as a step in My Journey', 'לשמור כצעד במסע שלי'), () => saveAction(tr('Deposit request: ', 'בקשת פיקדון: ') + title + (plan[u.id] ? ' (' + money(plan[u.id]) + ')' : ''), tip), 'plus-btn'))));
       };
       put(wrap, section(tr('The 6 approved uses, tap one, and plan amounts', '6 המטרות המאושרות, לוחצים על מטרה, ומתכננים סכומים'),
-        note(tr('Type how much money you plan for each goal. It is only a plan on your phone, and no request is sent.', 'כותבים כמה כסף מתכננים לכל מטרה. זה רק תכנון בטלפון, ושום בקשה לא נשלחת.')),
+        note(tr('Tap a use to see what it covers and how to request it. Below, plan how much goes to each. No request is sent.', 'לוחצים על מטרה כדי לראות מה היא כוללת ואיך מגישים. למטה מתכננים כמה הולך לכל אחת. שום בקשה לא נשלחת.')),
         cards, planBox, h('div', {class: 'plus-row'}, shareBtn(tr('My deposit plan', 'התוכנית שלי לפיקדון'), () => USES.filter(u => Number(plan[u.id]) > 0).map(u => (he() ? u.he : u.en)[0] + ': ' + money(plan[u.id])).concat(total ? [tr('Deposit: ', 'פיקדון: ') + money(total)] : []).join('\n') || tr('No amounts planned yet', 'עוד לא תוכננו סכומים')))), detail);
 
       // 4. good to know (sorted, expandable)

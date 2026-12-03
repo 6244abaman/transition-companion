@@ -2403,3 +2403,21 @@ html[data-theme="dark"] .mi-sum { background:#0E1613; }
 .bt-money span { font-size:13px;color:var(--dust);line-height:1.4; }
 .bt-money .plus-btn { flex-shrink:0;min-height:42px; }
 .mi-fields { align-items:end; }
+/* deposit planner, the grant planner's split on paper (owner, 3 Dec 2026) */
+.dp2-stack { height:14px;margin:8px 0 4px;background:color-mix(in srgb, var(--ink, #17201B) 9%, transparent); }
+.dp2-stack i { box-shadow:none; }
+.dp2-stats { margin:4px 0 2px; }
+.dp2-card.is-minus .dp2-stats span:nth-child(2) b { color:#B4493A; }
+.dp2-note:empty { display:none; }
+.dp-use-amt { display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb, var(--plus-accent) 12%, transparent);font-weight:800;font-size:13px;font-variant-numeric:tabular-nums; }
+.dp2-stats span { background:color-mix(in srgb, var(--ink, #17201B) 6%, transparent); }
+/* strengths profile: saving you can see (owner, 3 Dec 2026) */
+.pa-saved { display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;background:color-mix(in srgb, var(--ink, #17201B) 7%, transparent);color:var(--ink-2, #3C4A43); }
+.pa-saved.is-filled { background:#E7F6EE;color:#17643F; }
+html[data-theme="dark"] .pa-saved.is-filled { background:#15301F;color:#9FE3BF; }
+.pa-saved.is-pulse { animation:pa-pulse .5s cubic-bezier(.3,1.4,.5,1); }
+@keyframes pa-pulse { 40% { transform:scale(1.06); } }
+.pa-save-bar { position:sticky;bottom:calc(var(--plus-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 10px);z-index:3;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;padding:8px;border-radius:14px;background:var(--paper, #fff);box-shadow:0 10px 24px -14px rgba(0,0,0,.55); }
+.pa-save-bar .pa-save { flex:1 1 120px;min-height:50px;font-size:1.05rem; }
+.pa-save-bar .pa-save-close { flex:1 1 180px;min-height:50px; }
+@media (prefers-reduced-motion: reduce) { .pa-saved.is-pulse { animation:none; } }

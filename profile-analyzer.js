@@ -94,7 +94,18 @@
     const QT = {people: 'people', tech: 'tech', data: 'tech', care: 'care', field: 'field'}; if (p.quiz && Array.isArray(p.quiz.tags)) p.quiz.tags.forEach((q, i) => { const k = QT[q]; if (k) t[k] = (t[k] || 0) + (i === 0 ? 4 : 2); }); return Object.entries(t).sort((a, b) => b[1] - a[1]).map(x => x[0]); }
   const has = p => { p = p || read(); return !!(Object.keys(assessment()).length || (p.quiz && p.quiz.tags && p.quiz.tags.length) || p.military.roles || p.military.activities.length || p.school.liked.length || p.school.stoodOut || p.feedback.length || p.self.strengths.length || p.deep.values.length || Object.keys(p.chat).length); };
   const active = () => { const p = read(); return p.enabled && has(p); };
-  function completion(p) { p = p || read(); const parts = [!!(p.military.roles || p.military.activities.length), !!(p.school.liked.length || p.school.stoodOut), p.feedback.length > 0, !!(p.self.strengths.length || p.self.workStyle), !!(p.deep.values.length || p.deep.pace)]; return {done: parts.filter(Boolean).length, of: parts.length, parts}; }
+  const filled = v => Array.isArray(v) ? v.length > 0 : !!String(v == null ? '' : v).trim();
+  const actFilled = a => a && (filled(a.name) || filled(a.what) || Number(a.rating) > 0 || filled(a.skills));
+  function completion(p) {
+    p = p || read();
+    // a part counts as soon as anything in it is filled (owner, 3 Dec 2026: "I filled a part and it shows I filled nothing")
+    const parts = [filled(p.military.roles) || p.military.activities.some(actFilled),
+      filled(p.school.liked) || filled(p.school.stoodOut) || filled(p.school.activities),
+      p.feedback.some(f => f && filled(f.text)),
+      filled(p.self.strengths) || filled(p.self.workStyle) || filled(p.self.learnStyle) || filled(p.self.environment),
+      filled(p.deep.values) || filled(p.deep.pace) || filled(p.deep.structure)];
+    return {done: parts.filter(Boolean).length, of: parts.length, parts};
+  }
   const QL = {people: ['People & leadership', 'אנשים והובלה'], tech: ['Technical & hands-on', 'טכני ומעשי'], data: ['Analysis & systems', 'ניתוח ומערכות'], care: ['Care & education', 'טיפול וחינוך'], field: ['Field & action', 'שטח ואקשן']};
   const quizLabel = k => QL[k] ? T(QL[k][0], QL[k][1]) : k;
   // What a suggestion is based on — shown next to it, so nothing looks like a guess.
@@ -301,7 +312,7 @@
           h('p', {}, tr('A few short parts about your service, school and how you work. The app then quietly tailors your CV, interview practice, chat and suggestions.', 'כמה חלקים קצרים על השירות, התיכון ואיך את/ה עובד/ת. האפליקציה תתאים בשקט את קורות החיים, תרגול הראיון, הצ\'אט וההמלצות.'))), illu('compass', 66)),
         h('div', {class: 'pa-progress'}, h('span', {}, tr(c.done + ' of ' + c.of + ' parts', c.done + ' מתוך ' + c.of + ' חלקים')), h('div', {class: 'sim-prog'}, h('i', {style: '--p:' + ((Math.round(c.done / c.of * 100)) / 100)}))),
         h('div', {class: 'pa-parts'}, PARTS.map(([id, en, he_, ill], i) => h('button', {type: 'button', class: 'pa-part' + (c.parts[i] ? ' done' : ''), onclick: () => { mode = 'form'; part = i; paint(); }},
-          illu(ill, 36), h('span', {}, h('b', {}, he() ? he_ : en), h('small', {}, c.parts[i] ? tr('Done, tap to edit', 'מולא, לעריכה') : tr('A minute or two', 'דקה-שתיים'))), h('span', {class: 'pa-tick', 'aria-hidden': 'true'}, c.parts[i] ? '✓' : '')))),
+          illu(ill, 36), h('span', {}, h('b', {}, he() ? he_ : en), h('small', {}, c.parts[i] ? tr('Filled and saved, tap to edit', 'מולא ונשמר, לעריכה') : tr('Not filled yet · a minute or two', 'עוד לא מולא · דקה-שתיים'))), h('span', {class: 'pa-tick', 'aria-hidden': 'true'}, c.parts[i] ? '✓' : '')))),
         // 3 Dec 2026: the strengths as bars of evidence, with a dot for each place they came from
         started && sk.length ? (() => { const SRC = {questionnaire: tr('Questionnaire', 'שאלון'), feedback: tr('What others said', 'מה אחרים אמרו'), chat: tr('Chat', 'צ\'אט'), journey: tr('My Journey', 'המסע שלי'), assessment: tr('Self-assessment', 'הערכה עצמית')};
           const max = Math.max(1, ...sk.map(s => s.score)), used = [...new Set(sk.flatMap(s => s.sources))].filter(x => SRC[x]);
@@ -315,13 +326,34 @@
           PAGES_has('cv') ? btn(tr('Use it in my CV', 'להשתמש בזה בקורות החיים'), () => showPage('cv'), 'plus-btn') : null) : null];
     }
     const PAGES_has = id => !!(window.MomentumPlus);
+    // "Saved" you can see: every change is stored at once on this phone, and the line says so with the time
+    let savedEl = null, savedT = 0;
+    const hhmm = d => d.toLocaleTimeString(he() ? 'he-IL' : 'en-GB', {hour: '2-digit', minute: '2-digit'});
+    function savedLine() {
+      const p = MP.read(), c = MP.completion(p);
+      savedEl = h('p', {class: 'pa-saved' + (c.parts[part] ? ' is-filled' : ''), role: 'status', 'aria-live': 'polite'});
+      setSaved(p.updated && c.parts[part] ? tr('Saved on this phone · ' + hhmm(new Date(p.updated)), 'נשמר בטלפון · ' + hhmm(new Date(p.updated))) : tr('Everything you write is saved on this phone as you type', 'כל מה שכותבים נשמר בטלפון תוך כדי כתיבה'));
+      return savedEl;
+    }
+    function setSaved(t) { if (savedEl) savedEl.textContent = t; }
+    function flashSaved(force) {
+      if (!savedEl || !savedEl.isConnected) return;
+      const now = Date.now(); if (!force && now - savedT < 600) return; savedT = now;
+      const c = MP.completion(); savedEl.classList.toggle('is-filled', !!c.parts[part]);
+      setSaved(tr('Saved ✓ · ' + hhmm(new Date()), 'נשמר ✓ · ' + hhmm(new Date())));
+      savedEl.classList.remove('is-pulse'); void savedEl.offsetWidth; savedEl.classList.add('is-pulse');
+    }
+    try { window.addEventListener('momentum-profile-changed', () => { if (mode === 'form') flashSaved(false); }); } catch (_) {}
     function form() {
       const p = MP.read(), [id, en, he_, ill] = PARTS[part];
       const body = [serviceForm, schoolForm, feedbackForm, selfForm, deepForm][part](p);
       return [h('div', {class: 'sim-top'}, h('span', {}, tr('Part ' + (part + 1) + ' of ' + PARTS.length, 'חלק ' + (part + 1) + ' מתוך ' + PARTS.length)), h('div', {class: 'sim-prog'}, h('i', {style: '--p:' + ((Math.round((part + 1) / PARTS.length * 100)) / 100)}))),
         h('div', {class: 'pa-form-head'}, illu(ill, 44), h('h2', {}, he() ? he_ : en)),
+        savedLine(),
         h('section', {class: 'pa-card pa-form'}, ...body),
-        h('div', {class: 'plus-wiz-nav'}, btn(tr('Save and close', 'לשמור ולסגור'), () => { mode = 'menu'; paint(); toast(tr('Saved ✓', 'נשמר ✓')); }, 'plus-wiz-back'),
+        h('div', {class: 'pa-save-bar'}, btn(tr('Save', 'לשמור'), () => { const q = MP.read(); MP.write(q); flashSaved(true); toast(tr('Saved ✓', 'נשמר ✓')); }, 'plus-btn primary pa-save'),
+          btn(tr('Save and back to the parts', 'לשמור ולחזור לחלקים'), () => { MP.write(MP.read()); mode = 'menu'; paint(); toast(tr('Saved ✓', 'נשמר ✓')); }, 'plus-btn pa-save-close')),
+        h('div', {class: 'plus-wiz-nav'}, btn(tr('Back to the parts', 'חזרה לחלקים'), () => { mode = 'menu'; paint(); }, 'plus-wiz-back'),
           part < PARTS.length - 1 ? btn(tr('Next part', 'לחלק הבא'), () => { part++; paint(); }, 'plus-btn primary plus-wiz-next') : btn(tr('Finish', 'סיום'), () => { mode = 'knows'; paint(); toast(tr('Your profile is ready ✓', 'הפרופיל מוכן ✓')); }, 'plus-btn primary plus-wiz-next')),
         h('p', {class: 'plus-muted pa-skip'}, tr('Every question is optional, skip anything.', 'כל שאלה היא רשות, אפשר לדלג על הכול.'))];
     }
@@ -335,6 +367,8 @@
       const scr = mode === 'form' ? form() : mode === 'knows' ? knows() : menu();
       root.replaceChildren(...scr.filter(Boolean));
       try { if (sc) sc.scrollTop = view === lastView ? y : 0; } catch (_) {}
+      // a new view (a part, the list of parts) always opens at its top, whichever box is scrolling (the list was left scrolled past its end)
+      if (view !== lastView) { try { if (pg) pg.scrollTop = 0; (document.scrollingElement || document.documentElement).scrollTop = 0; } catch (_) {} }
       lastView = view;
     }
     function page() { root = h('div', {class: 'pa'}); const q = new URLSearchParams(location.search); mode = q.get('view') === 'knows' ? 'knows' : 'menu'; paint(); return root; }

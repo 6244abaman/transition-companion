@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v263-top-button"; // lone-hesder
+const CACHE = "tc-v264-path-tools-record"; // lone-hesder
 const APP_FILES = [
   "./",
   "./index.html",

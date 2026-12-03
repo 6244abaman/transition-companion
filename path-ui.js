@@ -174,11 +174,44 @@
       var H = window.TCPathHow && window.TCPathHow.get(type, m.key); if (H) add(H.go);
       return out;
     }
+    var TOOL_WHAT = {
+      profile: ['כמה חלקים קצרים על השירות, התיכון וסגנון העבודה שלך. מה שממלאים נשמר, ומכוון את ההמלצות, קורות החיים והראיון.', 'A few short parts about your service, school and work style. What you fill in is kept and shapes the suggestions, your CV and interview practice.'],
+      professions: ['מקצועות עם שכר, דרישות ודרך כניסה. אפשר לשמור עד ארבעה ולהשוות ביניהם.', 'Professions with pay, requirements and the way in. Save up to four and compare them.'],
+      fieldquiz: ['שאלון קצר שמציע תחומים שמתאימים לך. התוצאה נשמרת ומופיעה גם כאן.', 'A short quiz that suggests fields that fit you. The result is kept and shows here too.'],
+      studypaths: ['משווים מסלולי לימוד והשלמה לפי המצב שלך היום: מה פתוח בפניך ומה צריך קודם.', 'Compare study and completion paths by where you stand today: what is open to you and what comes first.'],
+      degrees: ['תארים ומוסדות: תנאי קבלה, משך ועלות, כדי לבחור לאן להגיש.', 'Degrees and institutions: entry terms, length and cost, to choose where to apply.'],
+      scholarships: ['המלגות שמתאימות לפרטים שלך ומתי כל אחת נסגרת. מסמנים בכוכב, והרשימה שלך נשמרת.', 'The scholarships that fit your details and when each closes. Star them and your list is kept.'],
+      psychometric: ['בוחרים מועד מבחן ומקבלים תוכנית לימוד לאחור ממנו. ציוני התרגול נשמרים על גרף.', 'Pick a test date and get a study plan built back from it. Practice scores are kept on a chart.'],
+      cv: ['בונים קורות חיים שלב אחרי שלב, והשירות מתורגם לשפה אזרחית. הכול נשמר, ואפשר להוריד PDF.', 'Build a CV step by step, with your service in civilian words. Everything is kept and you can download a PDF.'],
+      interviewsim: ['מתרגלים ראיון על השאלות הנפוצות ומקבלים משוב. התרגולים נשמרים.', 'Practise the common interview questions and get feedback. Your practice is kept.'],
+      interviewprep: ['שאלות ראיון נפוצות ואיך לענות עליהן בשפה אזרחית.', 'Common interview questions and how to answer them in civilian words.'],
+      courses: ['קורסים והכשרות, כולל כאלה שממומנים למשוחררים.', 'Courses and training, including ones funded for discharged soldiers.'],
+      prefwork: ['איפה יש עבודה מועדפת ומה צריך לבדוק לפני שמתחילים.', 'Where preferred work is and what to check before you start.'],
+      employers: ['מעסיקים לפי אזור, ו"ההגשות שלי": כל מקום שהגשת אליו ובאיזה שלב הוא. נשמר בטלפון.', 'Employers by area, and "My applications": every place you applied to and where it stands. Kept on this phone.'],
+      payslip: ['בודקים את התלוש: מה כל שורה אומרת ואם נקודות הזיכוי נכנסו.', 'Check your payslip: what each line means and whether your tax points are in.'],
+      bigtrip: ['רשימת הכנות לטיול: כסף, מסמכים, בריאות ובטיחות. מה שמסמנים נשמר.', 'A trip checklist: money, documents, health and safety. What you tick is kept.'],
+      budgetplan: ['כותבים הכנסות והוצאות ורואים כמה נשאר בחודש. הכול נשמר בטלפון.', 'Write income and costs and see what is left each month. All kept on this phone.'],
+      grantplan: ['מחלקים את מענק השחרור לפי מה שחשוב לך, ורואים כמה נשאר לכל דבר.', 'Split the discharge grant by what matters to you and see what is left for each part.'],
+      deposit: ['כמה יש לך בפיקדון, למה מותר להשתמש בו ואיך מגישים בקשה.', 'How much your deposit holds, what it can pay for and how to apply.'],
+      deadlines: ['המועדים האישיים שלך לפי תאריך השחרור, ומה עוד פתוח.', 'Your own dates from your discharge date, and what is still open.'],
+      insurance: ['אילו ביטוחים צריך ומה לבדוק בכל אחד.', 'Which insurance you need and what to check in each.'],
+      entrepreneurship: ['מסלולי מימון, ליווי ורישום לפתיחת עסק.', 'Funding, mentoring and registration for starting a business.'],
+      mentoring: ['ליווי אישי ומנטורים בחינם למשוחררים.', 'Free personal mentoring for discharged soldiers.'],
+      apartment: ['כמה שכירות מתאימה לך, וכמה עולה המעבר ביום הכניסה.', 'How much rent fits you and what moving in costs on the day.'],
+      costliving: ['השכירות שלך מול הממוצע בעיר, ושתי ערים זו מול זו.', 'Your rent against the city average, and two cities side by side.'],
+      matches: ['ההטבות שמתאימות לפרטים שלך, מסודרות לפי מה שהכי חשוב.', 'The benefits that fit your details, most important first.'],
+      total: ['כל מה שאולי מגיע לך אחרי השחרור, במקום אחד.', 'Everything you may get after discharge, in one place.'],
+      feel: ['בדיקה קצרה של מצב הרוח, ומה יכול לעזור עכשיו.', 'A short mood check, and what can help right now.'],
+      guided: ['כמה שאלות קצרות שנותנות כיוון ראשון ותוכנית.', 'A few short questions that give a first direction and a plan.'],
+      workerrights: ['הזכויות שלך בעבודה: שכר, שעות ותלוש.', 'Your rights at work: pay, hours and payslip.']
+    };
+    function toolWhat(go) { var t = TOOL_WHAT[go]; return t ? t[isHe() ? 0 : 1] : ''; }
     function toolOffer(type, m, pathId) {
       var tools = stepTools(type, m); if (!tools.length) return null;
       var he = isHe(), main = tools[0], ref = { pathId: pathId, key: m.key, title: m.title };
       var box = h('div', { class: 'tcp-tool-offer' + (m.done ? ' is-done' : '') },
         h('span', { class: 'tcp-to-eyebrow' }, he ? 'יש לזה כלי באפליקציה' : 'There is a tool for this in the app'),
+        toolWhat(main.go) ? h('p', { class: 'tcp-to-what' }, toolWhat(main.go)) : null,
         h('button', { type: 'button', class: 'tcp-to-main', onclick: function () { openTool(main.go, ref); } },
           h('span', { class: 'tcp-to-txt' }, h('b', {}, (he ? 'לפתוח את ' : 'Open ') + '"' + main.name + '"'),
             h('small', {}, he ? 'בסיום יש כפתור שמחזיר לכאן' : 'A button brings you back here when you are done')),
@@ -196,6 +229,8 @@
     function rememberReturn(go, ref) {
       var r = { pathId: ref.pathId, key: ref.key, title: ref.title || '', tool: go, toolName: toolName(go), view: view, openId: openId, t: Date.now() };
       try { sessionStorage.setItem(RETURN_KEY, JSON.stringify(r)); } catch (e) {}
+      try { var pp = Store.get(ref.pathId); if (pp) Store.update(pp.id, { milestones: pp.milestones.map(function (y) {
+        if (y.key !== ref.key) return y; var v = (y.visits || []).filter(function (x) { return x.go !== go; }); v.push({ go: go, at: new Date().toISOString() }); return Object.assign({}, y, { visits: v.slice(-8) }); }) }); } catch (e) {}
       watchPage();
     }
     function forgetReturn() { try { sessionStorage.removeItem(RETURN_KEY); } catch (e) {} hideBackBar(); }
@@ -308,7 +343,7 @@
       if (back) {
         forgetReturn();
         if (back.view === 'road' && back.openId && Store.get(back.openId)) { view = 'road'; openId = back.openId; }
-        else if (back.view === 'combined' || back.view === 'goals') view = back.view;
+        else if (back.view === 'combined' || back.view === 'goals' || back.view === 'record') view = back.view;
         var bk = back.pathId + ':' + back.key, bp = Store.get(back.pathId), bm = bp && (bp.milestones || []).filter(function (x) { return x.key === back.key; })[0];
         jr.open = bk; jr.tab = bk; jr.goal = ''; if (bm && bm.done) jr.past = true;
         if (!bm) back = null;
@@ -332,6 +367,7 @@
       else if (view === 'road') root.append(roadScreen(openId));
       else if (view === 'combined') root.append(combinedScreen());
       else if (view === 'goals') root.append(homeScreen(true));
+      else if (view === 'record') root.append(recordScreen());
       else root.append(journeyScreen());
       try { var t = root.querySelector('.tcp-title'); if (t && t.focus) t.focus({ preventScroll: true }); } catch (e) {}
       // back to the top only when the screen changes — opening a step or picking an option keeps its place
@@ -757,6 +793,7 @@
         hero.append(h('button', { type: 'button', class: 'tcp-lm-scrim', 'aria-label': he ? 'סגירת התפריט' : 'Close the menu', onclick: function () { jr.menu = false; paint(); } }),
           h('div', { class: 'tcp-jr-menu', role: 'menu', onkeydown: function (e) { if (e.key === 'Escape') { jr.menu = false; paint(); } } },
             item('+ ' + U.addCta, startPick),
+            item(he ? 'מה עשיתי עד עכשיו' : 'What I did so far', function () { view = 'record'; paint(); }),
             item(he ? 'המטרות שלי, אחת אחת' : 'My goals, one by one', function () { view = 'goals'; paint(); }),
             window.MomentumCalendarAll ? item(he ? 'הכול ליומן בטלפון' : 'Everything to my phone calendar', function () { try { window.MomentumCalendarAll(); } catch (e) {} paint(); }) : null,
             item(Copy.money.navTitle, function () { openTool('moneysplit'); }),
@@ -774,6 +811,7 @@
       // this week
       if (focus.length) wrap.append(weekCard(focus, all));
       else wrap.append(h('section', { class: 'tcp-jr-next tcp-jr-all' }, h('h2', { class: 'tcp-jr-next-t' }, greet(U.wellDone || (he ? 'עשית את כל הדרך' : 'You walked the whole way'))), h('p', { class: 'tcp-jr-next-d' }, he ? 'אפשר להוסיף מטרה חדשה מהתפריט למעלה.' : 'Add a new goal from the menu above.')));
+      wrap.append(recordCard(all));
       // the road, week by week
       var done = ms.filter(function (m) { return m.done; }), todo = ms.filter(function (m) { return !m.done; });
       var road = h('ol', { class: 'tcp-jr-road', 'aria-label': he ? 'שבוע אחרי שבוע' : 'Week by week' });
@@ -998,6 +1036,92 @@
       var f = personalFacts(m); if (!f.length) return null; var he = isHe();
       return h('div', { class: 'tcp-you', role: 'note' }, h('b', { class: 'tcp-you-h' }, he ? 'מה זה אומר בשבילך' : 'What this means for you'), f.map(function (x) { return h('p', {}, x); }));
     }
+    /* ---------- "What I did": everything the person did on the path, kept in one place (owner, 3 Dec 2026:
+       "all the information should be saved somewhere he can see what he did" — the ideas he wrote, what he ticked,
+       the tools he opened, the steps he finished). Read from what is already stored on this phone; nothing new is sent. */
+    function stepRecord(m) {
+      var he = isHe(), k = stepKey(m), w = stepWork(m), how = howOf(m).list, ticks = (weekTicks()[k] || []).filter(function (i) { return how[i]; });
+      var pp = Store.get(m.pathId), raw = (pp && (pp.milestones || []).filter(function (y) { return y.key === m.key; })[0]) || m;   // the combined road copies only some fields
+      var visits = (raw.visits || []).filter(function (v) { return v && v.go && hasPage(v.go); });
+      var note = String(raw.note || '').trim();
+      return { k: k, done: !!raw.done, doneAt: raw.doneAt || '', ticks: ticks.map(function (i) { return how[i]; }), ideas: w.ideas, talk: w.talk, note: note, visits: visits,
+        any: !!(m.done || ticks.length || w.ideas.length || w.talk.length || note || visits.length) };
+    }
+    function recordCounts(all) {
+      var c = { steps: 0, ideas: 0, tools: 0, notes: 0 };
+      all.forEach(function (m) { var r = stepRecord(m); if (r.done) c.steps++; c.ideas += r.ideas.length; c.tools += r.visits.length; if (r.note || r.talk.length) c.notes++; });
+      return c;
+    }
+    function recordCard(all) {
+      var he = isHe(), c = recordCounts(all), bits = [];
+      if (c.steps) bits.push(he ? c.steps + ' צעדים שסיימת' : c.steps + ' steps done');
+      if (c.ideas) bits.push(he ? c.ideas + ' רעיונות' : c.ideas + ' ideas');
+      if (c.tools) bits.push(he ? c.tools + ' כלים שפתחת' : c.tools + ' tools opened');
+      if (c.notes) bits.push(he ? c.notes + ' הערות ושיחות' : c.notes + ' notes and talks');
+      return h('button', { type: 'button', class: 'tcp-rec-cta', onclick: function () { view = 'record'; paint(); } },
+        h('span', { class: 'tcp-rec-ico', 'aria-hidden': 'true' }, '✎'),
+        h('span', { class: 'tcp-rec-cta-txt' }, h('b', {}, he ? 'מה עשיתי עד עכשיו' : 'What I did so far'),
+          h('small', {}, bits.length ? bits.join(' · ') : (he ? 'כל מה שתכתוב, תסמן ותסיים במסלול נשמר כאן' : 'Everything you write, tick and finish on the path is kept here'))),
+        h('span', { class: 'tcp-rec-arr', 'aria-hidden': 'true' }, he ? '‹' : '›'));
+    }
+    function dayOf(iso) { try { return new Date(iso).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
+    function recordScreen() {
+      var he = isHe(), paths = Store.list().map(locPath), cj = paths.length ? journeyOf(paths) : null, all = cj ? cj.milestones.slice() : [];
+      var body = h('div', { class: 'tcp-body tcp-rec' });
+      body.append(h('h1', { class: 'tcp-title', tabindex: '-1' }, he ? 'מה עשיתי עד עכשיו' : 'What I did so far'),
+        h('p', { class: 'tcp-rec-lead' }, he ? 'כל מה שעשית במסלול נשמר כאן, צעד אחרי צעד: הצעדים שסיימת, מה שסימנת בכל שבוע, הרעיונות שכתבת ומה המלווה ענה, ההערות שלך והכלים שפתחת. הכול שמור רק בטלפון הזה, ואפשר לחזור לכל צעד ולהמשיך.'
+          : 'Everything you did on the path is kept here, step by step: the steps you finished, what you ticked each week, the ideas you wrote and the Companion\'s answers, your notes and the tools you opened. It is kept only on this phone, and you can go back to any step and continue.'));
+      var c = recordCounts(all);
+      body.append(h('div', { class: 'tcp-rec-stats' },
+        [[c.steps, he ? 'צעדים שסיימת' : 'steps done'], [c.ideas, he ? 'רעיונות' : 'ideas'], [c.tools, he ? 'כלים שפתחת' : 'tools opened'], [c.notes, he ? 'הערות ושיחות' : 'notes and talks']]
+          .map(function (x) { return h('div', { class: 'tcp-rec-stat' }, h('b', {}, String(x[0])), h('span', {}, x[1])); })));
+      var groups = {}, order = [];
+      all.forEach(function (m) { var r = stepRecord(m); if (!r.any) return; if (!groups[m.goalType]) { groups[m.goalType] = []; order.push(m.goalType); } groups[m.goalType].push({ m: m, r: r }); });
+      if (!order.length) body.append(h('div', { class: 'tcp-rec-empty' },
+        h('b', {}, he ? 'עוד אין כאן כלום, וזה בסדר' : 'Nothing here yet, and that is fine'),
+        h('p', {}, he ? 'ברגע שתסמן משהו ב"מה עושים השבוע", תכתוב רעיון לצעד, תפתח כלי מתוך צעד או תסיים צעד, זה יופיע כאן.' : 'As soon as you tick something in "This week", write an idea for a step, open a tool from a step or finish a step, it shows up here.'),
+        btn(he ? 'חזרה למסלול' : 'Back to the path', function () { view = 'home'; paint(); }, 'plus-btn primary')));
+      order.forEach(function (t) {
+        var meta = typeMeta(t) || {}, sec = h('section', { class: 'tcp-rec-goal g-' + t });
+        sec.append(h('h2', { class: 'tcp-rec-goal-t' }, h('span', { class: 'tcp-tag ' + goalTag(t) }, meta.label || t)));
+        groups[t].forEach(function (x) { sec.append(recordStep(x.m, x.r)); });
+        body.append(sec);
+      });
+      return h('div', { class: 'tcp-screen tcp-road' }, topbar(he ? 'מה עשיתי' : 'What I did', function () { view = 'home'; paint(); }), body);
+    }
+    function recordStep(m, r) {
+      var he = isHe(), ref = { pathId: m.pathId, key: m.key, title: m.title };
+      var card = h('article', { class: 'tcp-rec-step' + (r.done ? ' is-done' : '') },
+        h('div', { class: 'tcp-rec-step-top' }, h('b', { class: 'tcp-rec-step-t' }, m.title),
+          h('span', { class: 'tcp-rec-badge' + (r.done ? ' is-done' : '') }, r.done ? (he ? '✓ הושלם' : '✓ Done') + (r.doneAt ? ' · ' + dayOf(r.doneAt) : '') : (he ? 'בתהליך' : 'In progress'))));
+      var part = function (title, kids) { card.append(h('div', { class: 'tcp-rec-part' }, h('span', { class: 'tcp-rec-part-t' }, title), kids)); };
+      if (r.ticks.length) part(he ? 'מה סימנת' : 'What you ticked', h('ul', { class: 'tcp-rec-list' }, r.ticks.map(function (t) { return h('li', { class: 'is-tick' }, t); })));
+      if (r.ideas.length) part(he ? 'הרעיונות שלך' : 'Your ideas', h('ol', { class: 'tcp-rec-ideas' }, r.ideas.map(function (it) {
+        return h('li', {}, h('p', {}, it.text), it.tip ? h('p', { class: 'tcp-rec-tip' }, h('b', {}, he ? 'המלווה: ' : 'Companion: '), it.tip) : null);
+      })));
+      if (r.note) part(he ? 'ההערה שלך' : 'Your note', h('p', { class: 'tcp-rec-note' }, r.note));
+      if (r.talk.length) part(he ? 'מהשיחה עם המלווה' : 'From your talk with the Companion', h('div', { class: 'tcp-rec-talk' }, r.talk.slice(-4).map(function (t) { return h('p', { class: 'tcp-ws-msg is-' + t.role }, t.text); })));
+      if (r.visits.length) {
+        var facts = personalFacts(m);
+        part(he ? 'כלים שפתחת מהצעד' : 'Tools you opened from this step', h('div', { class: 'tcp-rec-tools' },
+          facts.length ? h('div', { class: 'tcp-rec-facts' }, facts.map(function (f) { return h('p', {}, f); })) : null,
+          r.visits.slice().reverse().map(function (v) {
+            return h('button', { type: 'button', class: 'tcp-rec-tool', onclick: function () { openTool(v.go, ref); } },
+              h('span', {}, h('b', {}, toolName(v.go)), h('small', {}, (he ? 'נפתח ב-' : 'Opened ') + dayOf(v.at) + (he ? ' · מה ששמרת שם נשמר בכלי' : ' · what you saved there stays in the tool'))),
+              h('span', { 'aria-hidden': 'true' }, he ? '‹' : '›'));
+          })));
+      }
+      card.append(h('div', { class: 'tcp-rec-acts' }, btn(he ? 'לצעד במסלול' : 'Go to the step', function () { jr.open = r.k; jr.tab = r.k; jr.goal = ''; if (r.done) jr.past = true; view = 'home'; paint(); setTimeout(function () { var el = stepEl(r.k); if (el) try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }, 60); }, 'plus-btn tcp-rec-go')));
+      return card;
+    }
+    // "I finished this step": the one action every step ends with, green and always in reach (owner, 3 Dec 2026)
+    function finishBar(m, card, after) {
+      var he = isHe(), ck = h('span', { class: 'tcp-fin-ck', 'aria-hidden': 'true' }); ck.innerHTML = CHECK_SVG;
+      return h('div', { class: 'tcp-fin' },
+        h('button', { type: 'button', class: 'tcp-fin-btn', onclick: function () { completeStep(m, card); } }, ck,
+          h('span', { class: 'tcp-fin-txt' }, h('b', {}, he ? 'סיימתי את הצעד' : 'I finished this step'),
+            h('small', {}, after ? (he ? 'ממשיכים ל: ' : 'Next: ') + after.title : (he ? 'הכול נשמר ב"מה עשיתי"' : 'Everything is kept in "What I did"')))));
+    }
     function stationOf(m, all) { var i = all.indexOf(m); return i < 0 ? null : { n: i + 1, of: all.length }; }
     function stepPanel(m, all, card) {
       var he = isHe(), over = isOverdue(m);
@@ -1031,10 +1155,8 @@
         list, list ? hint : null,
         list ? null : stepHow(m.goalType, m, m.pathId, false),
         workshop(m),
-        h('div', { class: 'tcp-jr-acts' },
-          btn(he ? 'סיימתי את הצעד' : 'Step done', function () { completeStep(m, card); }, 'plus-btn primary tcp-jr-done'),
-          m.url ? h('a', { class: 'plus-btn tcp-jr-go', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official) : null),
-        after ? h('p', { class: 'tcp-wk-after' }, h('span', {}, he ? 'התחנה הבאה: ' : 'Next stop: '), h('b', {}, after.title)) : null,
+        m.url ? h('div', { class: 'tcp-jr-acts' }, h('a', { class: 'plus-btn tcp-jr-go', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official)) : null,
+        finishBar(m, card, after),
         h('div', { class: 'tcp-wk-links' },
           H && H.ask && ctx.openTopic && canAI() ? h('button', { type: 'button', class: 'tcp-wk-ask', onclick: function () {
             try { sessionStorage.setItem('mp-from-path', JSON.stringify({ pathId: m.pathId, key: m.key, title: m.title })); } catch (e) {}
@@ -1061,8 +1183,8 @@
         stepHow(m.goalType, m, m.pathId, false),
         workshop(m),
         h('div', { class: 'tcp-jr-acts' },
-          m.done ? btn(he ? 'להחזיר לפתוח' : 'Mark as not done', function () { Store.setMilestoneDone(m.pathId, m.key, false); paint(); }, 'plus-btn tcp-jr-go')
-            : btn(he ? 'סיימתי את הצעד' : 'Step done', function () { completeStep(m, null); }, 'plus-btn primary tcp-jr-done tcp-jr-done-sm'))));
+          m.done ? btn(he ? 'להחזיר לפתוח' : 'Mark as not done', function () { Store.setMilestoneDone(m.pathId, m.key, false); paint(); }, 'plus-btn tcp-jr-go') : null),
+        m.done ? null : finishBar(m, null, null)));
       return li;
     }
     function moneyCard() {
@@ -1375,11 +1497,12 @@
       var row = h('div', { class: 'tcp-step-row' });
       if (m.url) row.append(h('a', { class: 'plus-btn tcp-step-link', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official));
       row.append(btn(U.toCal, function () { downloadICS('step-' + m.key + '.ics', [m]); }, 'plus-btn tcp-step-cal'));
-      row.append(btn(m.done ? U.done + ' ✓' : U.markDone, function () { if (!m.done) { try { window.MomentumStats && window.MomentumStats.track('path', 'step_done'); } catch (e) {} } Store.setMilestoneDone(p.id, m.key, !m.done); paint(); }, 'plus-btn tcp-step-do' + (m.done ? ' tcp-on' : '')));
+      if (m.done) row.append(btn(U.done + ' ✓', function () { Store.setMilestoneDone(p.id, m.key, false); paint(); }, 'plus-btn tcp-step-do tcp-on'));
       var card = h('div', { class: 'tcp-step-card' },
         h('div', { class: 'tcp-step-top' }, h('span', { class: 'tcp-step-date' }, fmtMonth(m.date)),
           over ? h('span', { class: 'tcp-step-late' }, U.late) : (isNext ? h('span', { class: 'tcp-step-badge' }, U.nextAction) : null)),
-        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), toolOffer(p.type, m, p.id), stepHow(p.type, m, p.id, isNext), row);
+        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), toolOffer(p.type, m, p.id), stepHow(p.type, m, p.id, isNext), row,
+        m.done ? null : finishBar(Object.assign({}, m, { pathId: p.id, goalType: p.type }), null, null));
       li.append(node, card);
       return li;
     }
@@ -1431,11 +1554,12 @@
         onclick: function () { if (!m.done) { try { window.MomentumStats && window.MomentumStats.track('path', 'step_done'); } catch (e) {} } Store.setMilestoneDone(m.pathId, m.key, !m.done); paint(); } }, m.done ? '✓' : String(i + 1));
       var row = h('div', { class: 'tcp-step-row' });
       if (m.url) row.append(h('a', { class: 'plus-btn tcp-step-link', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official));
-      row.append(btn(m.done ? U.done + ' ✓' : U.markDone, function () { if (!m.done) { try { window.MomentumStats && window.MomentumStats.track('path', 'step_done'); } catch (e) {} } Store.setMilestoneDone(m.pathId, m.key, !m.done); paint(); }, 'plus-btn tcp-step-do' + (m.done ? ' tcp-on' : '')));
+      if (m.done) row.append(btn(U.done + ' ✓', function () { Store.setMilestoneDone(m.pathId, m.key, false); paint(); }, 'plus-btn tcp-step-do tcp-on'));
       var card = h('div', { class: 'tcp-step-card' },
         h('div', { class: 'tcp-step-top' }, h('span', { class: 'tcp-tag ' + goalTag(m.goalType) }, meta.label || m.goalType),
           over ? h('span', { class: 'tcp-step-late' }, U.late) : h('span', { class: 'tcp-step-date' }, fmtMonth(m.date))),
-        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), toolOffer(m.goalType, m, m.pathId), stepHow(m.goalType, m, m.pathId, isNext), row);
+        h('b', { class: 'tcp-step-t' }, m.title), h('p', { class: 'tcp-step-d' }, m.detail), toolOffer(m.goalType, m, m.pathId), stepHow(m.goalType, m, m.pathId, isNext), row,
+        m.done ? null : finishBar(m, null, null));
       li.append(node, card);
       return li;
     }
