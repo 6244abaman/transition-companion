@@ -1220,6 +1220,34 @@
           h('button', {type: 'button', class: 'mp-act is-main', onclick: () => showPage('scholarships')}, tr('To the scholarships', 'למלגות'))));
     }
 
+    /* military recognition, 3 Dec 2026: type a role the way it is said in the army and see it in civilian words,
+       in Hebrew and in English for a CV — the same on-phone translator the CV builder uses */
+    function roleBox() {
+      const M = W.MomentumMil; if (!M || !M.translate) return null;
+      const inp = h('input', {type: 'text', class: 'rt-in', maxlength: '120', autocomplete: 'off', enterkeyhint: 'done', placeholder: tr('e.g. squad commander, 8 soldiers', 'למשל: מ"כ, 8 חיילים'), 'aria-label': tr('Your role in service', 'התפקיד שלך בשירות')});
+      inp.value = typeof P.roleTry === 'string' ? P.roleTry : '';
+      const out = h('div', {class: 'rt-out', 'aria-live': 'polite'});
+      const paint = () => {
+        const t = inp.value.trim(); P.roleTry = t; try { store(); } catch (_) {}
+        if (!t) { out.replaceChildren(h('p', {class: 'rt-hint'}, tr('Type it the way you would say it in the army. It is translated here, on the phone.', 'כותבים כמו שאומרים בצבא. התרגום קורה כאן, בטלפון.'))); return; }
+        let a = null, e = null; try { a = M.translate(t, {lang: 'he', gender: P.gender}); e = M.translate(t, {lang: 'en'}); } catch (_) {}
+        if (!a || !a.roleId) { out.replaceChildren(h('p', {class: 'rt-hint'}, tr('No known role found. Try another wording, for example: squad commander, medic, quartermaster, control room.', 'לא זוהה תפקיד מוכר. אפשר לנסות ניסוח אחר, למשל: מ"כ, חובש, אפסנאי, חמ"ל.'))); return; }
+        if (a.ambiguous) { out.replaceChildren(h('div', {class: 'rt-q'}, h('b', {}, tr('One more detail', 'עוד פרט אחד')), ...(a.questions || []).map(q => h('p', {}, q.q)))); return; }
+        const enLines = (e && e.lines) || [];
+        out.replaceChildren(h('div', {class: 'rt-cols'},
+            h('div', {class: 'rt-col'}, h('small', {}, tr('In Hebrew', 'בעברית')), ...(a.lines || []).map(l => h('p', {}, l))),
+            enLines.length ? h('div', {class: 'rt-col', dir: 'ltr', lang: 'en'}, h('small', {}, 'In English, for a CV'), ...enLines.map(l => h('p', {}, l))) : null),
+          (a.questions || []).length ? h('p', {class: 'rt-hint'}, tr('To make it exact: ', 'כדי לדייק: ') + a.questions.map(q => q.q).join(' ')) : null,
+          h('div', {class: 'mp-actions'},
+            h('button', {type: 'button', class: 'mp-act is-main', onclick: () => showPage('cv')}, tr('Use it in my CV', 'להשתמש בזה בקורות החיים')),
+            h('button', {type: 'button', class: 'mp-act', onclick: () => { const txt = (a.lines || []).concat(enLines).join('\n'); try { navigator.clipboard.writeText(txt).then(() => toast(tr('Copied', 'הועתק')), () => toast(tr('Could not copy', 'לא הצלחתי להעתיק'))); } catch (_) { toast(tr('Could not copy', 'לא הצלחתי להעתיק')); } }}, tr('Copy', 'העתקה'))),
+          h('p', {class: 'rt-fine'}, tr('Common civilian usage, not an official equivalence.', 'ניסוח אזרחי מקובל, לא שקילות רשמית.')));
+      };
+      let t0 = 0; inp.addEventListener('input', () => { clearTimeout(t0); t0 = setTimeout(paint, 250); });
+      paint();
+      return h('section', {class: 'rt'}, h('h3', {}, tr('Your role in civilian words', 'התפקיד שלך במילים אזרחיות')), inp, out);
+    }
+
     /* ---------------- the simpler catalogs: one generic page each ---------------- */
     const pageOf = cfg => () => catalogPage(cfg);
     const moneyOf = c => c && typeof c === 'object' && c.value != null ? (c.value === 0 ? tr('Free', 'בחינם') : num(c.value) + ' ' + unitWord(c.unit || 'ILS')) : '';
@@ -1270,7 +1298,7 @@
       workerrights: pageOf({file: 'workerrights', intro: tr('Your rights at work — minimum wage, notice, holidays, sick days. Figures with the date they apply from.', 'הזכויות שלך בעבודה — שכר מינימום, הודעה מוקדמת, חופשה, מחלה. מספרים עם התאריך שממנו הם חלים.'), extra: extraRights, top: doc => payCheck(doc)}),
       bigtrip: () => bigtripPage(),
       milrecog: pageOf({file: 'milrecog', top: () => { const D = W.MOMENTUM_MIL_DICT || {}, R = D.courseRecognition || {}, IND = arr(D.industries), CVE = arr(D.cvEnglish);
-          return h('div', {}, R.summary ? section(tr('Civil recognition of military training', 'הכרה אזרחית בהכשרות צבאיות'), h('p', {}, L(R.summary)),
+          return h('div', {}, roleBox(), R.summary ? section(tr('Civil recognition of military training', 'הכרה אזרחית בהכשרות צבאיות'), h('p', {}, L(R.summary)),
               arr(R.facts).length ? h('ul', {class: 'v6-list'}, arr(R.facts).map(f => h('li', {}, L(f)))) : null, R.lawUrl ? ext(tr('The law', 'החוק'), R.lawUrl) : null) : null,
             IND.length ? h('details', {class: 'plus-card'}, h('summary', {}, tr('How to write your service for each industry', 'איך לכתוב את השירות לפי תחום')),
               ...IND.map(x => h('div', {class: 'v6-card'}, h('b', {}, String(x.industry || '').replace(/\*/g, '')), h('p', {class: 'plus-muted'}, tr('Stress: ', 'להדגיש: ') + (x.emphasis || '')), x.example ? h('p', {}, x.example) : null))) : null,
