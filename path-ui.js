@@ -508,6 +508,112 @@
       requestAnimationFrame(function () { place(); requestAnimationFrame(place); });
       return box;
     }
+    /* ---------- the whole road as a transit diagram (owner, 3 Dec 2026: "Your road" looked bad) ----------
+       Harry Beck's rule for the London Underground map: the rider needs order, not distance. So every goal is one
+       straight line, its stops evenly spaced and always fitting the screen (no sideways scrolling), the stops
+       behind you filled, the next one large, and its name written under it. */
+    var LANE_C = { degree: '#5CC29A', job: '#55B8C9', travel: '#F2B33D', money: '#FFB25E', license: '#9CCBFF', home: '#F2A7A3', business: '#C9A6FF', marriage: '#FFA3A6', rest: '#93E2B6' };
+    function metroMap(ms) {
+      var lanes = goalLanes(ms); if (!lanes.length) return null;
+      var he = isHe(), W = 320, LH = 74, top = 30, H = top + lanes.length * LH - 6, pad = 22, o = [];
+      lanes.forEach(function (t, li) {
+        var st = ms.filter(function (m) { return m.goalType === t; }), n = st.length, y = top + li * LH, c = LANE_C[t] || '#FFC53D';
+        var gap = n > 1 ? (W - pad * 2) / (n - 1) : 0, X = function (j) { return he ? W - pad - j * gap : pad + j * gap; };
+        var nextJ = -1; st.forEach(function (m, j) { if (nextJ < 0 && !m.done) nextJ = j; });
+        var lastDone = -1; st.forEach(function (m, j) { if (m.done) lastDone = j; });
+        o.push('<text x="' + X(0) + '" y="' + (y - 14) + '" text-anchor="start" class="mm-lane" fill="' + c + '">' + esc(clip(laneLabel(ms, t), 22)) + ' · ' + st.filter(function (m) { return m.done; }).length + '/' + n + '</text>');
+        o.push('<line x1="' + X(0) + '" y1="' + y + '" x2="' + X(n - 1) + '" y2="' + y + '" stroke="' + c + '" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/>');
+        var reach = nextJ < 0 ? n - 1 : nextJ;
+        if (reach > 0) o.push('<line class="mm-run" x1="' + X(0) + '" y1="' + y + '" x2="' + X(reach) + '" y2="' + y + '" stroke="' + c + '" stroke-width="7" stroke-linecap="round" pathLength="1"/>');
+        st.forEach(function (m, j) {
+          var x = X(j);
+          if (j === nextJ) {
+            o.push('<circle class="mm-ping" cx="' + x + '" cy="' + y + '" r="11" fill="none" stroke="' + c + '" stroke-width="3"/>');
+            o.push('<circle cx="' + x + '" cy="' + y + '" r="10" fill="#FFFFFF" stroke="' + c + '" stroke-width="5"/>');
+            var lab = clip(m.title, 20), anchor = j === 0 ? 'start' : j === n - 1 ? 'end' : 'middle', lx = j === 0 ? x + (he ? 10 : -10) : j === n - 1 ? x + (he ? -10 : 10) : x;
+            o.push('<text x="' + lx + '" y="' + (y + 30) + '" text-anchor="' + anchor + '" class="mm-next">' + esc(lab) + '</text>');
+          } else if (m.done) {
+            o.push('<circle cx="' + x + '" cy="' + y + '" r="7" fill="' + c + '"/><path d="M' + (x - 3.2) + ' ' + y + 'l2.2 2.3 4.4-4.6" fill="none" stroke="#0B2419" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>');
+          } else {
+            o.push('<circle cx="' + x + '" cy="' + y + '" r="6" fill="#0B2419" stroke="' + c + '" stroke-width="3"/>');
+          }
+        });
+      });
+      var box = h('div', { class: 'tcp-mm', role: 'img', 'aria-label': (he ? 'מפת הדרך: ' : 'Road map: ') + lanes.map(function (t) { var st = ms.filter(function (m) { return m.goalType === t; }); return laneLabel(ms, t) + ' ' + st.filter(function (m) { return m.done; }).length + '/' + st.length; }).join(', ') });
+      box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" direction="' + (he ? 'rtl' : 'ltr') + '" aria-hidden="true">' + o.join('') + '</svg>';
+      return box;
+    }
+    /* ---------- "The march" (owner, 3 Dec 2026: remove "Your road", make something huge and new) ----------
+       Every soldier knows the night march to the summit with checkpoints on the way. The whole plan is drawn as
+       that march: a winding trail up a mountain under the stars, each step a checkpoint, the goal a flag on the
+       summit. The summit is always in view because effort grows as the finish gets closer (goal gradient,
+       Kivetz, Urminsky & Zheng 2006). On arrival the trail draws itself and a walker with a head torch climbs to
+       where you are now. */
+    var TRAIL = 'M298 452 C 230 446 112 452 86 410 S 214 352 262 318 S 126 274 98 236 S 210 186 246 150 S 150 106 176 64';
+    function seeded(n) { var x = Math.sin(n * 99.17) * 10000; return x - Math.floor(x); }
+    function marchHero(all, pr, targetISO, menuBtn, chips) {
+      var he = isHe(), ms = all, n = ms.length, nextI = -1;
+      ms.forEach(function (m, i) { if (nextI < 0 && !m.done) nextI = i; });
+      var stars = ''; for (var i = 0; i < 46; i++) { var sx = Math.round(seeded(i + 1) * 360), sy = Math.round(seeded(i + 50) * 230), sr = (seeded(i + 99) * 1.3 + .4).toFixed(2); stars += '<circle class="mh-star" style="--d:' + (seeded(i + 7) * 2.4).toFixed(2) + 's" cx="' + sx + '" cy="' + sy + '" r="' + sr + '"/>'; }
+      var goals = goalLanes(ms).map(function (t) { return laneLabel(ms, t); });
+      var svg = '<svg class="mh-svg" viewBox="0 0 360 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+        '<defs><linearGradient id="mhSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06140E"/><stop offset=".55" stop-color="#0E2B20"/><stop offset="1" stop-color="#1B4634"/></linearGradient>' +
+        '<radialGradient id="mhMoon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".6" stop-color="#FFE7A3"/><stop offset="1" stop-color="#FFE7A3" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="mhTorch" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE9A6" stop-opacity=".95"/><stop offset="1" stop-color="#FFC53D" stop-opacity="0"/></radialGradient></defs>' +
+        '<rect width="360" height="470" fill="url(#mhSky)"/>' + stars +
+        '<circle cx="' + (he ? 62 : 298) + '" cy="70" r="40" fill="url(#mhMoon)" opacity=".55"/><circle cx="' + (he ? 62 : 298) + '" cy="70" r="15" fill="#FFF3CF"/>' +
+        '<path class="mh-far" d="M0 300 L48 248 L92 270 L140 196 L176 40 L214 170 L262 212 L306 160 L360 230 L360 470 L0 470 Z" fill="#163A2B"/>' +
+        '<path d="M176 40 L194 120 L176 108 L160 128 Z" fill="#F3F7F4" opacity=".18"/>' +
+        '<path class="mh-near" d="M0 380 L58 334 L120 356 L178 300 L250 346 L312 316 L360 340 L360 470 L0 470 Z" fill="#0F2C20"/>' +
+        '<path class="mh-trail-bg" d="' + TRAIL + '" fill="none" stroke="#F3F7F4" stroke-opacity=".16" stroke-width="9" stroke-linecap="round"/>' +
+        '<path class="mh-trail" d="' + TRAIL + '" fill="none" stroke="#F3F7F4" stroke-opacity=".55" stroke-width="2.6" stroke-dasharray="2 9" stroke-linecap="round"/>' +
+        '<path class="mh-done" d="' + TRAIL + '" fill="none" stroke="#FFC53D" stroke-width="4.5" stroke-linecap="round"/>' +
+        '<g class="mh-stops"></g>' +
+        '<g class="mh-flag" transform="translate(176 64)"><line x1="0" y1="0" x2="0" y2="-40" stroke="#F3F7F4" stroke-width="2.4"/><path class="mh-cloth" d="M0 -40 L30 -33 L0 -24 Z" fill="#E5484D"/></g>' +
+        '<g class="mh-walker"><circle r="22" fill="url(#mhTorch)"/><circle r="7.5" fill="#FFC53D" stroke="#0B2419" stroke-width="2.5"/></g>' +
+        '</svg>';
+      var stage = h('div', { class: 'mh-stage' }); stage.innerHTML = svg;
+      var nm = nextI >= 0 ? ms[nextI] : null;
+      var hero = h('section', { class: 'tcp-mh', 'aria-label': he ? 'המסע שלך' : 'Your march' },
+        stage,
+        h('div', { class: 'mh-top' },
+          h('div', {},
+            h('p', { class: 'mh-kicker' }, he ? 'המסע שלך' : 'Your march'),
+            h('h2', { class: 'mh-title' }, goals.length ? clip(goals.join(' · '), 44) : (he ? 'הפסגה שלך' : 'Your summit')),
+            h('p', { class: 'mh-meta' }, h('b', {}, pr.done + (he ? ' מתוך ' : ' of ') + pr.total), he ? ' נקודות ציון' : ' checkpoints', targetISO ? (he ? ' · בפסגה ב' : ' · at the summit in ') + fmtMonth(targetISO) : '')),
+          menuBtn),
+        nm ? h('div', { class: 'mh-now' }, h('span', {}, he ? 'נקודת הציון הבאה' : 'Next checkpoint'), h('b', {}, nm.title), h('small', {}, (nm.goalLabel || '') + (he ? ' · עד ' : ' · by ') + fmtDay(nm.date)))
+          : h('div', { class: 'mh-now is-top' }, h('b', {}, he ? 'הגעת לפסגה' : 'You reached the summit')),
+        chips || h('span', { hidden: true }));
+      // checkpoints sit at equal distances along the trail; the walker climbs to the next one
+      requestAnimationFrame(function () {
+        try {
+          var path = stage.querySelector('.mh-trail'), L0 = path.getTotalLength(), g = stage.querySelector('.mh-stops'), NS = 'http://www.w3.org/2000/svg';
+          var at = function (k) { return path.getPointAtLength(L0 * (n > 1 ? 0.1 + 0.8 * k / (n - 1) : 0.5)); };
+          var frac = function (k) { return n > 1 ? 0.1 + 0.8 * k / (n - 1) : 0.5; };
+          ms.forEach(function (m, k) {
+            var p = at(k), c = document.createElementNS(NS, 'circle'), col = LANE_C[m.goalType] || '#FFC53D';
+            c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1));
+            c.setAttribute('r', k === nextI ? '9' : '6.5');
+            c.setAttribute('class', 'mh-stop ' + (m.done ? 'is-done' : k === nextI ? 'is-next' : 'is-ahead'));
+            c.setAttribute('fill', m.done ? col : '#0B2419'); c.setAttribute('stroke', m.done ? '#0B2419' : col); c.setAttribute('stroke-width', m.done ? '2' : '3');
+            c.style.setProperty('--k', k);
+            g.appendChild(c);
+          });
+          var target = nextI < 0 ? 1 : frac(nextI), done = stage.querySelector('.mh-done'), walker = stage.querySelector('.mh-walker');
+          done.style.strokeDasharray = L0; 
+          var put = function (f) { var p = path.getPointAtLength(L0 * f); walker.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ')'); done.style.strokeDashoffset = (L0 * (1 - f)).toFixed(1); };
+          if (reduceMotion() || jr.seenMarch) { put(target); }
+          else {
+            put(0); var t0 = performance.now() + 500, dur = 1500 + target * 900;
+            var step = function (now) { if (!walker.isConnected) return; var q = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - Math.pow(1 - q, 3); put(target * e); if (q < 1) requestAnimationFrame(step); };
+            requestAnimationFrame(step);
+          }
+          jr.seenMarch = true;
+        } catch (e) {}
+      });
+      return hero;
+    }
     function goalChips(ms) {
       var lanes = goalLanes(ms); if (lanes.length < 2) return null;
       var he = isHe();
@@ -535,13 +641,7 @@
       var bar = h('i', { style: 'transform:scaleX(' + (from / 100).toFixed(3) + ')' });
       if (from !== to) requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.transform = 'scaleX(' + (to / 100).toFixed(3) + ')'; }); });
       var targetISO = jr.goal ? (ms.length ? ms[ms.length - 1].date : cj.targetDate) : cj.targetDate;
-      var hero = h('section', { class: 'tcp-lm-hero', 'aria-label': he ? 'כל הדרך' : 'The whole road' },
-        h('div', { class: 'tcp-lm-top' },
-          h('div', { class: 'tcp-lm-head' },
-            h('h2', { class: 'tcp-lm-title' }, jr.goal ? laneLabel(all, jr.goal) : (he ? 'הדרך שלך' : 'Your road')),
-            h('p', { class: 'tcp-lm-meta' }, h('span', { class: 'tcp-jr-count' }, pr.done + (he ? ' מתוך ' : ' of ') + pr.total + (he ? ' צעדים' : ' steps')),
-              targetISO ? h('span', {}, (pr.done >= pr.total ? (he ? 'הכול הושלם' : 'all done') : (he ? 'סיום משוער: ' : 'ends about ') + fmtMonth(targetISO))) : null)),
-          menuBtn));
+      var hero = marchHero(jr.goal ? ms : all, pr, targetISO, menuBtn, goalChips(all));
       if (jr.menu) {
         var item = function (label, fn) { return h('button', { type: 'button', role: 'menuitem', class: 'tcp-jr-menu-item', onclick: function () { jr.menu = false; fn(); } }, label); };
         hero.append(h('button', { type: 'button', class: 'tcp-lm-scrim', 'aria-label': he ? 'סגירת התפריט' : 'Close the menu', onclick: function () { jr.menu = false; paint(); } }),
@@ -552,11 +652,6 @@
             item(Copy.money.navTitle, function () { openTool('moneysplit'); }),
             item(guidedIsDone() ? (he ? 'התוכנית מההכוונה האישית' : 'My plan from the personal guidance') : (he ? 'שאלון ההתאמה' : 'The fit questionnaire'), function () { openTool('guided'); })));
       }
-      hero.append(goalChips(all) || h('span', { hidden: true }));
-      try { var map = lineMap(all, focus); if (map) hero.append(map); } catch (e) {}
-      hero.append(h('div', { class: 'tcp-lm-foot' },
-        h('div', { class: 'tcp-jr-track', role: 'progressbar', 'aria-label': he ? 'התקדמות' : 'Progress', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(to) }, bar),
-        h('span', { class: 'tcp-lm-pct' }, to + '%')));
       wrap.append(hero);
       // a whole goal finished: one moment for it
       if (jr.celebrate) {
@@ -745,6 +840,37 @@
       card.append(stepPanel(act, all, card), h('span', { class: 'tcp-jr-check', 'aria-hidden': 'true' }));
       return card;
     }
+    /* ---------- what this step means for YOU (owner, 3 Dec 2026: "not general paths, step by step, tailored") ----------
+       Exact facts from the person's own details and the official rates, attached to the step they matter for. */
+    function personalFacts(m) {
+      var he = isHe(), out = [], P = ctx.P || {}, KB = window.MomentumKB, e = null;
+      try { if (KB && KB.estimate && P.service && P.gender) e = KB.estimate(P.service, P.monthsServed || '', P.gender); } catch (x) {}
+      var dep = e && e.deposit, grant = e && e.grant, dis = P.dischargeDate && /^\d{4}-\d{2}-\d{2}$/.test(P.dischargeDate) ? P.dischargeDate : '';
+      var k = m.key, t = m.goalType;
+      if (dep && (['funding', 'deposit', 'fund'].indexOf(k) >= 0 || (t === 'degree' && k === 'psychoReg') || (t === 'job' && k === 'training')))
+        out.push(he ? 'בפיקדון שלך יש ' + money(dep) + ', לפי חודשי השירות שלך והתעריף הרשמי. אפשר להשתמש בו לזה.' : 'Your deposit holds ' + money(dep) + ', by your months of service at the official rate. It can pay for this.');
+      if (grant && ((t === 'money' && k === 'rights') || (t === 'travel' && k === 'budget') || (t === 'money' && k === 'emergency')))
+        out.push(t === 'travel' ? (he ? 'הפיקדון לא מממן טיול, אבל מענק השחרור שלך (' + money(grant) + ') הוא כסף חופשי לכל מטרה.' : 'The deposit can\'t pay for a trip, but your discharge grant (' + money(grant) + ') is free money for any purpose.')
+          : (he ? 'מענק השחרור שלך: ' + money(grant) + '. הוא נכנס לחשבון הבנק בלי תנאים.' : 'Your discharge grant: ' + money(grant) + '. It goes to your bank account with no conditions.'));
+      if (dis && k === 'preferred') {
+        var end = L.addWeeks(dis, 104.3), left = Math.max(0, Math.round(L.monthsBetween(todayISO(), end)));
+        out.push(he ? 'החלון שלך לעבודה מועדפת נסגר ב' + fmtMonth(end) + ': נשארו ' + left + ' חודשים להשלים בו 6 חודשי עבודה.' : 'Your preferred-work window closes in ' + fmtMonth(end) + ': ' + left + ' months left to complete 6 months of work.');
+      }
+      if (t === 'degree' && (k === 'apply' || k === 'accept' || k === 'start')) {
+        var oct = L.nextOctober(m.date || todayISO());
+        out.push(he ? 'שנת הלימודים שאליה הצעד מכוון מתחילה ב' + fmtMonth(oct) + '.' : 'The academic year this step aims at starts in ' + fmtMonth(oct) + '.');
+      }
+      if (dis && (k === 'arnona' || (t === 'rest' && k === 'dates'))) {
+        var days = Math.round(L.weeksBetween(dis, todayISO()) * 7);
+        if (days >= 0) out.push(he ? 'עברו ' + days + ' ימים מהשחרור שלך. במסך "המועדים שלי" רואים בדיוק מה עוד פתוח.' : days + ' days have passed since your discharge. "My dates" shows exactly what is still open.');
+      }
+      return out;
+    }
+    function youBox(m) {
+      var f = personalFacts(m); if (!f.length) return null; var he = isHe();
+      return h('div', { class: 'tcp-you', role: 'note' }, h('b', { class: 'tcp-you-h' }, he ? 'מה זה אומר בשבילך' : 'What this means for you'), f.map(function (x) { return h('p', {}, x); }));
+    }
+    function stationOf(m, all) { var i = all.indexOf(m); return i < 0 ? null : { n: i + 1, of: all.length }; }
     function stepPanel(m, all, card) {
       var he = isHe(), over = isOverdue(m);
       var H = window.TCPathHow && window.TCPathHow.get(m.goalType, m.key), todo = H ? ((he ? H.he : H.en) || []).slice(0, 5) : [];
@@ -765,9 +891,12 @@
       var after = all.filter(function (x) { return x.goalType === m.goalType && !x.done && x !== m; })[0];
       var more = h('div', { class: 'tcp-jr-more', hidden: true }, stepHow(m.goalType, m, m.pathId, true));
       var panel = h('div', { class: 'tcp-wk-step g-' + m.goalType + (jr.enter && !reduceMotion() ? ' tcp-jr-enter' : '') },
-        h('span', { class: 'tcp-tag ' + goalTag(m.goalType) }, m.goalLabel || (typeMeta(m.goalType) || {}).label || ''),
+        h('div', { class: 'tcp-st-top' },
+          h('span', { class: 'tcp-tag ' + goalTag(m.goalType) }, m.goalLabel || (typeMeta(m.goalType) || {}).label || ''),
+          (function () { var st = stationOf(m, all); return st ? h('span', { class: 'tcp-st-n' }, (he ? 'תחנה ' : 'Stop ') + st.n + (he ? ' מתוך ' : ' of ') + st.of) : null; })()),
         h('h3', { class: 'tcp-jr-next-t' }, m.title),
         m.detail ? h('p', { class: 'tcp-jr-next-d' }, m.detail) : null,
+        youBox(m),
         h('p', { class: 'tcp-jr-when' + (over ? ' is-late' : '') }, over ? U.late : (he ? 'הצעד כולו עד ' : 'The whole step by ') + fmtMonth(m.date)),
         list ? h('div', { class: 'tcp-wk-list-h' }, h('span', {}, he ? 'מה עושים השבוע' : 'This week'), h('span', { class: 'tcp-wk-meterbox' }, h('span', { class: 'tcp-wk-bar', 'aria-hidden': 'true' }, fill), meter)) : null,
         list, list ? hint : null,
@@ -799,6 +928,7 @@
         h('span', { class: 'tcp-jr-step-chev', 'aria-hidden': 'true' })));
       if (open) li.append(h('div', { class: 'tcp-jr-step-body' },
         m.detail ? h('p', {}, m.detail) : null,
+        youBox(m),
         stepHow(m.goalType, m, m.pathId, false),
         workshop(m),
         h('div', { class: 'tcp-jr-acts' },
