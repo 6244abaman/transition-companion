@@ -15,6 +15,12 @@
       let p = null; try { p = window.TCProfile && window.TCProfile.get(); } catch (_) {}
       if (!p) return;
       const yr = x => (/^(\d{4})/.exec(x || '') || [])[1] || '';
+      // the full name from the sign-up fills first + last name (owner, 3 Dec 2026: never type it twice)
+      const full = String((p.me && p.me.name) || P.name || '').trim().replace(/\s+/g, ' ');
+      if (full && !c.last && full.indexOf(' ') > 0 && (!c.first || c.first === full || full.indexOf(c.first + ' ') === 0)) { c.first = full.split(' ')[0].slice(0, 30); c.last = full.split(' ').slice(1).join(' ').slice(0, 40); }
+      else if (full && !c.first) c.first = full.slice(0, 30);
+      // the job already written for the interview practice
+      if (!c.headline && P.simTarget) c.headline = String(P.simTarget).slice(0, 80);
       const town = p.home && (p.home.livesElsewhere && p.home.actualLocality ? p.home.actualLocality : p.home.locality);
       if (!c.city && town) c.city = (!he() && window.TC_LOCALITY_EN) ? window.TC_LOCALITY_EN(town) : town;
       if (!c.milFrom && yr(p.service.enlistDate)) c.milFrom = yr(p.service.enlistDate);
@@ -25,7 +31,7 @@
         if (bag) c.education = bag;
       }
     };
-    const cv = () => { if (!P.cv || typeof P.cv !== 'object') P.cv = blank(); const b = blank(); for (const k in b) if (P.cv[k] === undefined) P.cv[k] = b[k]; if (!Array.isArray(P.cv.bullets)) P.cv.bullets = []; if (!P.cv._profileFilled) { fromProfile(P.cv); P.cv._profileFilled = true; } return P.cv; };
+    const cv = () => { if (!P.cv || typeof P.cv !== 'object') P.cv = blank(); const b = blank(); for (const k in b) if (P.cv[k] === undefined) P.cv[k] = b[k]; if (!Array.isArray(P.cv.bullets)) P.cv.bullets = []; if (P.cv._profileFilled !== 2) { fromProfile(P.cv); P.cv._profileFilled = 2; } return P.cv; };
     let step = 0;
 
     /* ---------- military → civilian wording (local, no network) ---------- */
@@ -323,6 +329,18 @@
     let qualityBox = null, doneBox = null;
     const refreshPreview = () => { if (previewBox) previewBox.replaceChildren(preview()); if (qualityBox && qualityBox.isConnected) qualityBox.replaceChildren(quality()); };
 
+    // what the person already told the app about the work they want: one tap fills the job title (owner, 3 Dec 2026)
+    function headlineIdeas() {
+      const ideas = [];
+      const add = x => { x = String(x || '').trim(); if (x && x.length <= 60 && !ideas.includes(x)) ideas.push(x); };
+      try { add(P.guided && P.guided.jobTarget); } catch (_) {}
+      try { add(P.simTarget); } catch (_) {}
+      try { (window.MomentumProfile && window.MomentumProfile.workDirections ? window.MomentumProfile.workDirections() : []).forEach(add); } catch (_) {}
+      const list = ideas.filter(x => x !== (cv().headline || '').trim()).slice(0, 4);
+      if (!list.length) return null;
+      return h('div', {class: 'cv-ideas'}, h('small', {}, tr('From what you told us:', 'לפי מה שסיפרת:')),
+        ...list.map(x => h('button', {type: 'button', class: 'plus-chip', onclick: () => { cv().headline = x; store(); paint(); }}, x)));
+    }
     function stepDetails() {
       const c = cv();
       return [h('h2', {class: 'cv-step-title'}, tr('Your details', 'הפרטים שלך')),
@@ -330,6 +348,7 @@
           h('div', {class: 'plus-wiz-seg'}, ['he', 'en'].map(lg => h('button', {type: 'button', class: c.lang === lg ? 'is-on' : '', onclick: () => { cv().lang = lg; store(); paint(); }}, lg === 'he' ? 'עברית' : 'English')))),
         h('div', {class: 'cv-grid'}, field('first', tr('First name', 'שם פרטי'), {autocomplete: 'given-name'}), field('last', tr('Last name', 'שם משפחה'), {autocomplete: 'family-name'})),
         field('headline', tr('Job you are aiming for (civilian title)', 'לאיזו משרה ההגשה? (שם התפקיד כמו במודעות דרושים)'), {placeholder: tr('e.g. Operations coordinator', 'למשל: רכז תפעול')}),
+        headlineIdeas(),
         h('div', {class: 'cv-grid'}, field('phone', tr('Phone', 'טלפון'), {type: 'tel', inputmode: 'tel', dir: 'ltr', autocomplete: 'tel'}), field('email', tr('Email', 'אימייל'), {type: 'email', dir: 'ltr', autocomplete: 'email'})),
         h('div', {class: 'cv-grid'}, field('city', tr('City', 'עיר')), field('linkedin', tr('LinkedIn (optional)', 'לינקדאין (לא חובה)'), {dir: 'ltr'}))];
     }
@@ -479,7 +498,12 @@
         if (quiet !== true) { toast(tr('Saved to My Journey ✓', 'נשמר במסע שלך ✓')); try { const b = document.querySelector('.cv-save-j'); if (b) { b.textContent = tr('Saved in My Journey ✓', 'נשמר במסע שלי ✓'); b.classList.add('is-saved'); } } catch (_) {} }
       } catch (e) { if (quiet !== true) toast(e.message); }
     }
-    function cvPage() { root = h('div', {class: 'cv-builder'}); paint(); return root; }
+    function cvPage() {
+      root = h('div', {class: 'cv-builder'}); paint();
+      // the top back arrow goes to the previous CV step first, and only then leaves the CV (owner, 3 Dec 2026)
+      try { window.__mpBackHooks = window.__mpBackHooks || {}; window.__mpBackHooks.cv = () => { if (step > 0 && root && root.isConnected) { step--; root.dataset.toTop = '1'; paint(); try { const pg = document.getElementById('plusPage'); if (pg) pg.scrollTo(0, 0); } catch (_) {} return true; } return false; }; } catch (_) {}
+      return root;
+    }
     return {pages: {cv: cvPage}, heads: {cv: {icon: 'briefcase', title: ['Build my CV', 'בניית קורות חיים']}}};
   };
 })();

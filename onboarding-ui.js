@@ -66,6 +66,9 @@ window.MomentumOnboarding = function (ctx) {
 
   // ---------- entry ----------
   var editingOne = false;   // true while one answer is being changed from "My details"
+  // a short run of only the questions that are missing (owner, 3 Dec 2026: "complete what is missing" on the benefits
+  // must open exactly those questions), then back to where the person came from
+  var askQueue = null, askBack = null;
   function render() {
     pickCopy();
     container = h('div', { class: 'ob-root', dir: isHe() ? 'rtl' : 'ltr', lang: isHe() ? 'he' : 'en' });
@@ -76,6 +79,7 @@ window.MomentumOnboarding = function (ctx) {
     container.addEventListener('focusout', function (e) { if (isTypingField(e.target)) setTimeout(function () { if (!isTypingField(document.activeElement)) container.classList.remove('ob-typing'); }, 150); });
     var st = profile().onboarding.status;
     var resume = ''; try { resume = sessionStorage.getItem('mp-ob-cur') || ''; } catch (e) {}
+    if (askQueue && askQueue.length) { curId = askQueue.shift(); editingOne = true; paint(); return container; }
     if (st === 'done') curId = '__details__';
     else if (st === 'not_started') curId = '__intro__';
     else if (resume && (resume.charAt(0) !== 'q' || Logic.visibleQuestions(profile()).indexOf(resume) >= 0)) curId = resume; // same screen after a refresh or a language switch
@@ -783,17 +787,27 @@ window.MomentumOnboarding = function (ctx) {
   function back() {
     var p = profile(), vis = Logic.visibleQuestions(p), i = vis.indexOf(curId);
     commitSilent(curId);
+    if (editingOne && askQueue) { askEnd(); return; }
     if (editingOne) { editingOne = false; curId = '__details__'; paint(); return; }
     if (i <= 0) { curId = '__intro__'; paint(); return; }
     curId = vis[i - 1]; paint();
   }
   function advance(id) {
+    if (editingOne && askQueue) { if (askQueue.length) { curId = askQueue.shift(); paint(); return; } askEnd(); return; }
     if (editingOne) { editingOne = false; refreshHome(); curId = '__details__'; paint(); return; }
     try { Prof.set('onboarding.step', id); } catch (e) {}
     var p = profile(), vis = Logic.visibleQuestions(p), i = vis.indexOf(id);
     if (i >= vis.length - 1) return finish();
     curId = vis[i + 1]; paint();
   }
+  function askEnd() {
+    var back = askBack; askQueue = null; askBack = null; editingOne = false; curId = null;
+    try { refreshHome(); } catch (e) {}
+    try { if (ctx.showPage) ctx.showPage(back || 'matches'); } catch (e) {}
+  }
+  // ids: sign-up question ids (q2, q3…), asked one after another; back: the screen to return to
+  try { window.TCOnboardingAnswered = function (id, p) { return answered(id, p || profile()); }; } catch (e) {}
+  try { window.TCOnboardingAsk = function (ids, back) { var seen = {}; askQueue = (ids || []).filter(function (x) { if (!x || seen[x]) return false; seen[x] = 1; return true; }); askBack = back || ''; if (!askQueue.length) { askQueue = null; return false; } if (ctx.showPage) ctx.showPage('onboarding'); return true; }; } catch (e) {}
   try { window.TCOnboardingLeft = function () { try { return leftCount(); } catch (e) { return null; } }; } catch (e) {}
   function stepsBar(n, m) {
     var wrap = h('div', { class: 'ob-steps', 'aria-hidden': 'true', style: '--ob-m:' + (m || 1) });

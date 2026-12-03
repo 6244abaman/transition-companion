@@ -295,6 +295,7 @@
         } catch (_) {}
       }
       if (!P.simTarget && P.cv && P.cv.headline) P.simTarget = String(P.cv.headline).slice(0, 120);
+      if (!P.simTarget && P.guided && P.guided.jobTarget) P.simTarget = String(P.guided.jobTarget).slice(0, 120); // the work picked in the questionnaire
       const vs = voicesFor(he() ? 'he' : 'en');
       const voiceSel = h('select', {class: 'sim-voice', 'aria-label': tr('Interviewer voice', 'הקול של המראיין')},
         h('option', {value: 'off'}, tr('Silent (text only)', 'בלי קול (טקסט בלבד)')), ...vs.map(v => h('option', {value: v.name}, v.name)));

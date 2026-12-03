@@ -326,6 +326,7 @@
     try { wordsPass(page); } catch (_) {}
     page.hidden = false;
     page.dir = he() ? 'rtl' : 'ltr';
+    page.dataset.page = id; // the tool pages share one polished look (CSS), My Path and the sign-up keep theirs
     if (asSheet) { page.append(h('div', {class: 'plus-sheet-grab', 'aria-hidden': 'true'})); page.scrollTop = keepY; }
     else { page.scrollTop = 0; try { document.scrollingElement.scrollTop = keepY; } catch (_) {} }
     if (!sameRefresh) page.focus({preventScroll: true});
@@ -349,6 +350,8 @@
   let navFromPop = false, famSwitch = false;
   function urlForPage(id) { const u = new URL(location.href); if (id) u.searchParams.set('page', id); else u.searchParams.delete('page'); u.hash = ''; return u.pathname + u.search; }
   window.addEventListener('popstate', e => {
+    // the phone's Back inside a screen's inner view: step back inside it and keep the screen in the history
+    if (innerBack()) { try { history.pushState({mp: 1, id: pageStack[pageStack.length - 1]}, '', urlForPage(pageStack[pageStack.length - 1])); } catch (_) {} return; }
     navFromPop = true;
     try {
       const id = e.state && e.state.mp && e.state.id;
@@ -376,7 +379,11 @@
   }
   function reduceSheet() { try { return window.innerWidth > 900; } catch (_) { return false; } }
   function hidePage() { page.hidden = true; pageStack = []; page.classList.remove('plus-sheet'); page.style.transform = ''; if (hub) hub.inert = false; document.documentElement.classList.remove('mp-onb', 'mp-sheet-open'); }
+  // a screen with its own inner views (My Path: a goal's road, the combined view…) goes back inside itself first (owner, 3 Dec 2026)
+  window.__mpBackHooks = window.__mpBackHooks || {};
+  const innerBack = () => { try { const id = pageStack[pageStack.length - 1], f = id && window.__mpBackHooks[id]; return !page.hidden && typeof f === 'function' && f() === true; } catch (_) { return false; } };
   function goBack() {
+    if (innerBack()) return;
     try { if (history.state && history.state.mp && pageStack.length) { history.back(); return; } } catch (_) {}
     pageStack.pop();
     let prev = pageStack.pop();
@@ -761,6 +768,9 @@
     const M = window.MomentumProfile; if (!M || !PAGES.profile) return null;
     const pr = M.read(); if (!pr.enabled) return null;
     const dirs = kind === 'study' ? M.studyDirections() : M.workDirections();
+    // already answered in the sign-up or the fit questionnaire: never ask again here (owner, 3 Dec 2026)
+    const ga = (P.guided && P.guided.answers) || {}, knownField = ['study.field', 'job.field', 'study.type', 'job.dir', 'study.course'].some(k => ga[k] && !/^(idk|unsure|not_sure|none)$/.test(ga[k]));
+    if (!dirs.length && (knownField || P.guidedDone)) return null;
     if (!dirs.length) return h('button', {type: 'button', class: 'plus-profile-invite', onclick: () => showPage('profile')}, illu('compass', 40),
       h('span', {}, h('b', {}, kind === 'study' ? tr('Not sure what to study?', gword('לא בטוח מה ללמוד?','לא בטוחה מה ללמוד?','לא בטוח/ה מה ללמוד?')) : tr('Which jobs fit you?', 'איזו עבודה מתאימה לך?')),
         h('small', {}, tr('A short optional questionnaire tailors these suggestions to you', 'שאלון קצר (לא חובה) יתאים את ההמלצות אליך'))));
@@ -1049,8 +1059,8 @@
     plan.filter(c => c && c.title && c.page !== 'matches').slice(0, 3).forEach(c =>
       add(String(c.page || c.href || c.title).split(':')[0], c.ill, c.title, c.desc, () => { if (c.action) c.action(); else if (c.href) location.href = c.href; else showPage(c.page); }));
     // 2. what fits them, and a fitting scholarship that closes soon
-    try { const B = window.TCBenefits; if (B && B.match && PAGES.matches) { const m = B.match(), n = m.fits.length;
-      if (n) add('matches', 'piggy', tr('What fits you · ' + n, 'מה שמתאים לך · ' + n), m.fits.slice(0, 2).map(x => he() ? x.item.title.he : x.item.title.en).join(' · '), () => showPage('matches')); } } catch (_) {}
+    try { const B = window.TCBenefits; if (B && B.match && PAGES.matches) { const m = B.match(), tp = B.tiers ? B.tiers(m).top : m.fits.slice(0, 8), n = tp.length;
+      if (n) add('matches', 'piggy', tr('Fits you most · ' + n, 'הכי מתאים לך · ' + n), tp.slice(0, 2).map(x => he() ? x.item.title.he : x.item.title.en).join(' · '), () => showPage('matches')); } } catch (_) {}
     try { const fit = window.MomentumSchFit ? window.MomentumSchFit(30) : [], soon = fit.filter(x => x.soon).sort((a, b) => a.days - b.days)[0];
       if (soon && PAGES.scholarships) add('scholarships', 'cap', soon.name + ' ' + closesIn(soon.days), tr(fit.length + ' scholarships fit you', fit.length + ' מלגות מתאימות לך'), () => showPage('scholarships'));
       else if (fit.length && PAGES.scholarships && (G.includes('study') || G.includes('bagrut_psy'))) add('scholarships', 'cap', tr('Scholarships that fit you · ' + fit.length, 'מלגות שמתאימות לך · ' + fit.length), tr('Matched to your details', 'לפי הפרטים שלך'), () => showPage('scholarships')); } catch (_) {}
@@ -1076,7 +1086,8 @@
     try { const pp = window.TCProfile && window.TCProfile.get(); if (pp && (pp.groups.lone || pp.service.track === 'hesder') && PAGES.mygroup) add('mygroup', 'users', pp.groups.lone && pp.service.track !== 'hesder' ? tr('For lone soldiers', 'לחיילים בודדים') : pp.groups.lone ? tr('Lone soldiers & hesder', 'בודדים והסדר') : tr('For hesder students', 'לבני ישיבות ההסדר'), tr('Who to contact first, and what to know', 'למי לפנות קודם, ומה חשוב לדעת'), () => showPage('mygroup')); } catch (_) {}
     // lonely / looking for direction → someone to walk it with
     try { const nd = (window.TCProfile && window.TCProfile.get().needs.selected) || []; if ((nd.includes('lonely') || nd.includes('direction')) && PAGES.mentoring) { const t = T.mentoring; add('mentoring', t[0], t[1], t[2], () => showPage('mentoring')); } } catch (_) {}
-    G.forEach(g => (GT[g] || []).forEach(id => { const t = T[id]; if (t && PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); }));
+    // "which field fits me" only while the field is still open (owner, 3 Dec 2026: no questionnaire twice)
+    G.forEach(g => (GT[g] || []).forEach(id => { if (id === 'fieldquiz' && (fieldKnown('study') || fieldKnown('job'))) return; const t = T[id]; if (t && PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); }));
     // nothing known yet: the classic rows
     if (!rows.length) ['cv', 'interviewsim'].forEach(id => { const t = T[id]; if (PAGES[id]) add(id, t[0], t[1], t[2], () => showPage(id), id === 'cv' ? 'plus-cv-row' : ''); });
     return rows;
@@ -1121,7 +1132,7 @@
         ...soon.map(s => h('button', {type: 'button', class: 'foryou-soon-row', onclick: () => showPage('scholarships')},
           h('span', {}, s.name), h('b', {}, closesIn(s.days))))) : null,
       h('div', {class: 'plus-row foryou-more'},
-        PAGES.matches ? btn(tr('Everything that fits you · ' + r.fits.length, 'כל מה שמתאים לך · ' + r.fits.length), () => showPage('matches'), 'plus-link') : null,
+        PAGES.matches ? btn(tr('All the benefits that fit you ›', 'לכל ההטבות שמתאימות לך ‹'), () => showPage('matches'), 'plus-link') : null,
         sch.length && PAGES.scholarships ? btn(tr('Scholarships that fit · ' + sch.length, 'מלגות שמתאימות · ' + sch.length), () => showPage('scholarships'), 'plus-link') : null));
   }
   /* the single nearest upcoming benefit deadline, counted from the person's own
@@ -1136,7 +1147,7 @@
     const next = (items || []).filter(it => it.date && it.date > now)[0];
     if (!next) return null;
     const days = Math.round((next.date - now) / 86400000);
-    const when = days <= 45 ? tr(days + ' days left', 'נשארו ' + days + ' ימים') : tr('about ' + Math.round(days / 30) + ' months left', 'נשארו כ-' + Math.round(days / 30) + ' חודשים');
+    const when = days <= 0 ? tr('today', 'היום') : days === 1 ? tr('1 day left', 'נשאר יום אחד') : days <= 45 ? tr(days + ' days left', 'נשארו ' + days + ' ימים') : tr('about ' + Math.round(days / 30) + ' months left', 'נשארו כ-' + Math.round(days / 30) + ' חודשים');
     return h('button', {type: 'button', class: 'plus-deadline-chip' + (days <= 30 ? ' is-soon' : ''), onclick: () => showPage('deadlines')},
       icon('calendar', 'plus-ico-dot'),
       h('span', {class: 'plus-deadline-text'}, h('span', {class: 'plus-deadline-t'}, next.title), h('b', {class: 'plus-deadline-when'}, when)),
@@ -1164,9 +1175,10 @@
     try {
       const M = window.TCBenefits && window.TCBenefits.match();
       if (M && M.fits.length && PAGES.matches) {
-        const fitIds = M.fits.map(x => x.item.id), got = fitIds.filter(id => (P.bnDone || []).includes(id)).length;
+        // the number is what fits THIS person by their answers, not everything every discharged soldier gets (owner, 3 Dec 2026)
+        const T = window.TCBenefits.tiers(M), fitIds = (T.top.length ? T.top : M.fits.slice(0, 8)).map(x => x.item.id), got = fitIds.filter(id => (P.bnDone || []).includes(id)).length;
         parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('matches')},
-          h('small', {}, tr('Benefits that fit you', 'הטבות שמתאימות לך')),
+          h('small', {}, tr('Benefits that fit you most', 'ההטבות הכי מתאימות לך')),
           h('strong', {}, got ? got + ' / ' + fitIds.length : String(fitIds.length)),
           got ? h('span', {class: 'plus-dash-bar', 'aria-hidden': 'true'}, h('span', {style: '--p:' + ((Math.round(got / fitIds.length * 100)) / 100)})) : h('span', {class: 'plus-dash-go'}, tr('see them ›', 'לראות ‹'))));
       }
@@ -1253,8 +1265,28 @@
   /* owner (2 Dec 2026): whoever skipped the refining questions after sign-up finds them right under their name */
   function guidanceDone() {
     if (P.guidedDone) return true;
-    const g = P.guided; return !!(g && (g.skipToPlan || Object.keys(g.answers || {}).length >= 8));
+    const g = P.guided; if (!g) return false;
+    if (g.skipToPlan || Object.keys(g.answers || {}).length >= 8) return true;
+    // every goal already has its own answers (a category questionnaire, or the tree stopped once it understood): done
+    let goals = []; try { goals = (window.TCProfile.get().goals.selected || []).filter(x => x !== 'rest' && x !== 'unsure'); } catch (_) {}
+    const by = g.askedBy || {};
+    return goals.length > 0 && goals.every(x => (by[x] || 0) >= 2);
   }
+  // a category questionnaire (studies / work) already answered: the pages stop offering it again (owner, 3 Dec 2026)
+  function catDone(c) {
+    if (P.guidedDone) return true;
+    const g = P.guided || {}, by = g.askedBy || {}, pre = c === 'study' ? 'study.' : 'job.';
+    return (by[c] || 0) >= 3 || Object.keys(g.answers || {}).filter(k => k.indexOf(pre) === 0).length >= 3;
+  }
+  // the field is known (from the questionnaire or the field quiz): "which field fits me" is not offered again
+  function fieldKnown(kind) {
+    const ga = (P.guided && P.guided.answers) || {}, ok = v => v && !/^(idk|unsure|not_sure|none)$/.test(v);
+    if (kind === 'study' ? ok(ga['study.field']) : (ok(ga['job.field']) || ga['job.dir'] === 'yes')) return true;
+    try { const fq = JSON.parse(localStorage.getItem('momentum-fieldquiz-v1') || 'null'); if (fq && (fq.result || fq.done || fq.top)) return true; } catch (_) {}
+    try { const f = (window.TCProfile.get().goals.fields || []).filter(x => x !== 'unsure'); if (f.length) return true; } catch (_) {}
+    return false;
+  }
+  try { window.__mpGuidanceDone = guidanceDone; } catch (_) {}
   function finishFitButton() {
     if (!PAGES.guided || guidanceDone()) return null;
     let done = false; try { done = window.TCProfile && window.TCProfile.get().onboarding.status === 'done'; } catch (_) {}
@@ -1609,7 +1641,7 @@
         h('b', {}, L(e.title)), h('small', {}, L(x.reason || e.reason || e.desc))));
     });
     const more = (r.fits.length - top.length) + (r.check ? r.check.length : 0);
-    if (PAGES.matches) box.append(h('button', {type: 'button', class: 'plus-link bn-seeall', onclick: () => showPage('matches')}, more > 0 ? tr('See all ' + (r.fits.length + (r.check ? r.check.length : 0)) + ' that fit you ›', 'לכל ' + (r.fits.length + (r.check ? r.check.length : 0)) + ' ההתאמות שלך ‹') : tr('See everything that fits me ›', 'לכל מה שמתאים לי ‹')));
+    if (PAGES.matches) box.append(h('button', {type: 'button', class: 'plus-link bn-seeall', onclick: () => showPage('matches')}, more > 0 ? tr('All the benefits that fit you ›', 'לכל ההטבות שמתאימות לך ‹') : tr('See everything that fits me ›', 'לכל מה שמתאים לי ‹')));
     return box;
   }
 
@@ -1867,7 +1899,7 @@
       const wrap = h('div');
       put(wrap, h('h1', {class: 'plus-title plus-sr'}, tr('What am I entitled to?', 'מה מגיע לי?')), rightsSummary(), hebrewNote(),
         personalBenefits(),
-        PAGES.guided ? h('button', {type: 'button', class: 'plus-link bn-guided-link', onclick: () => showPage('guided')}, tr('Not sure where to start? Answer a few questions ›', gword('לא בטוח מאיפה להתחיל? ענה על כמה שאלות ‹', 'לא בטוחה מאיפה להתחיל? עני על כמה שאלות ‹', 'לא בטוחים מאיפה להתחיל? כמה שאלות קצרות ‹'))) : null,
+        PAGES.guided && !guidanceDone() ? h('button', {type: 'button', class: 'plus-link bn-guided-link', onclick: () => showPage('guided')}, tr('Not sure where to start? Answer a few questions ›', gword('לא בטוח מאיפה להתחיל? ענה על כמה שאלות ‹', 'לא בטוחה מאיפה להתחיל? עני על כמה שאלות ‹', 'לא בטוחים מאיפה להתחיל? כמה שאלות קצרות ‹'))) : null,
         grantVsDeposit());
       const input = h('input', {type: 'search', id: 'plusRightsSearch', placeholder: tr('Search: grant, deposit, studies…', 'חיפוש: מענק, פיקדון, לימודים…'), 'aria-label': tr('Search rights and benefits', 'חיפוש בזכויות והטבות')});
       const results = h('div', {id: 'plusRightsResults', 'aria-live': 'polite'});
@@ -1929,7 +1961,7 @@
       const pw = KB.rightsCards().find(c => c.id === 'preferred_work_grant');
       const kit = (ill, title, sub, id) => PAGES[id] ? h('button', {type: 'button', class: 'plus-kit', onclick: () => showPage(id)}, illu(ill, 46), h('b', {}, title), h('small', {}, sub)) : null;
       const wrap = h('div', {}, h('h1', {class: 'plus-title'}, tr('Work & CV', 'עבודה וקורות חיים')),
-        h('div', {class: 'plus-kits'}, kit('signpost', tr('Fit questionnaire: work', 'שאלון התאמה: עבודה'), tr('The work tree, to make your plan exact', 'העץ של העבודה, כדי לדייק את התוכנית'), 'guidedwork'), kit('pen', tr('Build my CV', 'בנה קורות חיים'), tr('Guided + clean PDF', 'מודרך + PDF נקי'), 'cv'), kit('talk', tr('Interview simulator', 'סימולטור ראיון'), tr('Practice with feedback', 'תרגול עם משוב'), 'interviewsim'),
+        h('div', {class: 'plus-kits'}, catDone('job') ? null : kit('signpost', tr('Fit questionnaire: work', 'שאלון התאמה: עבודה'), tr('The work tree, to make your plan exact', 'העץ של העבודה, כדי לדייק את התוכנית'), 'guidedwork'), kit('pen', tr('Build my CV', 'בנה קורות חיים'), tr('Guided + clean PDF', 'מודרך + PDF נקי'), 'cv'), kit('talk', tr('Interview simulator', 'סימולטור ראיון'), tr('Practice with feedback', 'תרגול עם משוב'), 'interviewsim'),
           h('a', {class: 'plus-kit plus-kit-wide', href: './skills-business.html?lang=' + S.lang}, illu('award', 46), h('b', {}, tr('Strengths from your service', 'החוזקות מהשירות')), h('small', {}, tr('Rate 12 skills, get CV lines and interview strengths', 'מדרגים 12 כישורים, מקבלים שורות לקורות החיים וחוזקות לראיון')))),
         profileBox('work'), hebrewNote(), disclaimer());
       // personal preferred-work window: 6 months of work must be completed within 24 months of discharge
@@ -1969,8 +2001,8 @@
       const kit = (ill, title, sub, id) => PAGES[id] ? h('button', {type: 'button', class: 'plus-kit', onclick: () => showPage(id)}, illu(ill, 46), h('b', {}, title), h('small', {}, sub)) : null;
       return h('div', {}, h('h1', {class: 'plus-title'}, tr('Studies', 'לימודים')), profileBox('study'),
         h('div', {class: 'plus-kits'},
-          kit('signpost', tr('Fit questionnaire: studies', 'שאלון התאמה: לימודים'), tr('The studies tree, to make your plan exact', 'העץ של הלימודים, כדי לדייק את התוכנית'), 'guidedstudy'),
-          kit('compass', tr('Which field fits me?', 'איזה תחום מתאים לי?'), tr('A short questionnaire', 'שאלון קצר'), 'fieldquiz'),
+          catDone('study') ? null : kit('signpost', tr('Fit questionnaire: studies', 'שאלון התאמה: לימודים'), tr('The studies tree, to make your plan exact', 'העץ של הלימודים, כדי לדייק את התוכנית'), 'guidedstudy'),
+          fieldKnown('study') ? null : kit('compass', tr('Which field fits me?', 'איזה תחום מתאים לי?'), tr('A short questionnaire', 'שאלון קצר'), 'fieldquiz'),
           kit('signpost', tr('Compare study paths', 'השוואת מסלולים'), tr('Degree, practical engineer, mechina…', 'תואר, הנדסאי, מכינה…'), 'studypaths'),
           kit('cap', tr('Scholarships', 'מלגות'), tr('What fits you + closing dates', 'מה מתאים לך + מועדי סגירה'), 'scholarships'),
           kit('pencil', tr('Psychometric planner', 'מתכנן פסיכומטרי'), tr('A dated plan to test day', 'תוכנית עם תאריכים עד המבחן'), 'psychometric')),
@@ -2450,9 +2482,27 @@
      ================================================================ */
   const tools = h('div', {id: 'plusChatTools', class: 'plus-chat-tools'});
   if ($('composer')) $('composer').before(tools);
+  // came to the chat from a step of My Path: one tap back to it, and one tap to keep the last answer in that step (owner, 3 Dec 2026)
+  function fromPathChips() {
+    let fp = null; try { fp = JSON.parse(sessionStorage.getItem('mp-from-path') || 'null'); } catch (_) {}
+    if (!fp || !fp.pathId) return [];
+    const back = () => { try { sessionStorage.removeItem('mp-from-path'); } catch (_) {} window.__tcpOpen = fp.pathId; showPage('path'); };
+    const keep = () => {
+      const last = [...(S.messages || [])].reverse().find(m => m.role === 'assistant');
+      const text = last ? String(last.text || last.content || (last.data && (last.data.reply || last.data.message)) || '').replace(/\s+/g, ' ').trim() : '';
+      if (!text) { toast(tr('Ask something first, then keep the answer.', 'קודם לשאול משהו, ואז לשמור את התשובה.')); return; }
+      try {
+        const St = window.TCPath, pp = St && St.get(fp.pathId); if (!pp) return;
+        St.update(fp.pathId, {milestones: pp.milestones.map(x => x.key === fp.key ? Object.assign({}, x, {note: ((x.note ? x.note + '\n' : '') + text).slice(0, 600)}) : x)});
+        toast(tr('Kept in the step "' + fp.title + '" ✓', 'נשמר בצעד "' + fp.title + '" ✓'), {link: null});
+      } catch (_) {}
+    };
+    return [btn(tr('Back to the step: ', 'חזרה לצעד: ') + fp.title, back, 'plus-chip on'), btn(tr('Keep this answer in the step', 'לשמור את התשובה בצעד'), keep, 'plus-chip')];
+  }
   function paintTools() {
-    tools.hidden = !hasUserMessages();
-    tools.replaceChildren(
+    const fpc = fromPathChips();
+    tools.hidden = !hasUserMessages() && !fpc.length;
+    tools.replaceChildren(...fpc,
       btn(tr("I'm not feeling okay", gword('אני לא מרגיש בסדר', 'אני לא מרגישה בסדר', 'אני לא מרגיש/ה בסדר')), () => showPage('distress'), 'plus-chip plus-chip-soft'),
       btn(tr('Summary & next step', 'סיכום וצעד הבא'), summarize, 'plus-chip'),
       btn(tr('Skip this question', 'דילוג על השאלה'), skipQuestion, 'plus-chip')
@@ -2554,6 +2604,8 @@
   function chatLinks(reply, asked) {
     const out = [], add = id => { if (PAGES[id] && out.indexOf(id) < 0 && out.length < 3) out.push(id); };
     // the person's own words first, then tools the reply named by their exact name
+    // no direction yet and the fit questionnaire not done: it comes first (it builds the whole plan, not one field)
+    try { if (!guidanceDone() && PAGES.guided && /כיוון|לא יודע(?:ת)? מה|לא בטוח(?:ה)? מה|מה לעשות עם עצמי|direction|don't know what|not sure what/i.test(asked || '')) add('guided'); } catch (_) {}
     CHAT_LINKS.forEach(([re, id]) => { if (re.test(asked || '')) add(id); });
     let list = []; try { list = window.MomentumToolList ? window.MomentumToolList() : []; } catch (_) {}
     list.forEach(t => { if (t.name && t.name.length > 3 && reply.indexOf(t.name) >= 0) add(t.id); });
@@ -2677,6 +2729,13 @@
           const GL = {study: 'studying (degree/practical/course)', job: 'finding good work', fast_money: 'grant-earning work', big_trip: 'a big trip abroad', business: 'opening a business', driving: 'a driving licence', own_place: 'a place of their own', bagrut_psy: 'finishing bagrut/psychometric', marriage: 'getting married', money_order: 'sorting out money', rest: 'resting and resetting', unsure: 'still finding direction'};
           const gsel = (tp.goals && tp.goals.selected || []).map(g => GL[g]).filter(Boolean);
           if (gsel.length) facts.push('goals they chose: ' + gsel.join(', ') + ' (use these to tailor help and point to the matching in-app tool; do not assume they are finished or invent progress)');
+          // what the fit questionnaire already knows: the chat never asks it again, and sends whoever has no direction to it (owner, 3 Dec 2026)
+          try { const gq = P.guided || {}, clip = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+            if (gq.studyTarget) facts.push('in the fit questionnaire they picked studies in: ' + clip(gq.studyTarget));
+            if (gq.jobTarget) facts.push('in the fit questionnaire they picked work in: ' + clip(gq.jobTarget));
+            if (P.cv && P.cv.headline) facts.push('job title on their CV: ' + clip(P.cv.headline));
+            facts.push(guidanceDone() ? 'they already completed the in-app fit questionnaire (do not ask those questions again; build on them)'
+              : 'they have not completed the in-app fit questionnaire ("שאלון ההתאמה" / "fit questionnaire"); if they have no direction, suggest it as one option'); } catch (_) {}
           // self-reported grades (Dec 2026): an estimate the soldier typed or a band; never proof of eligibility or an admission threshold
           const ed = tp.education || {}, BB = {lo: 'under 90', mid: '90-100', hi: '100-110', top: '110+'}, PB = {lo: 'under 550', mid: '550-620', hi: '620-680', top: '680+'};
           if (ed.bagrutAvg !== '' && ed.bagrutAvg != null) facts.push('self-reported bagrut average: ' + ed.bagrutAvg + ' (estimate)');

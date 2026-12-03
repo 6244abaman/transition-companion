@@ -19,7 +19,7 @@ const publicFiles = new Set([
   'journey-sync.js', 'journey-tools-ui.js', 'life-skills-ui.js', 'my-journey.js',
   'profile-store.js', 'onboarding-logic.js', 'onboarding-ui.js', 'onboarding-copy.he.js', 'onboarding-copy.en.js', 'onboarding-signup.css', 'pre-discharge.js',
   'task-canon.js', 'app-store.js',
-  'path-store.js', 'path-logic.js', 'path-ui.js', 'path-copy.he.js', 'path-copy.en.js', 'path.css',
+  'path-store.js', 'path-how.js', 'path-logic.js', 'path-ui.js', 'path-copy.he.js', 'path-copy.en.js', 'path.css',
   'mil-data.js', 'mil-translate.js', 'mil-ui.js', 'mil-ui.css', 'localities.he.js',
   'manifest.json', 'manifest.he.json', 'og-image.png', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
   'icon-512.png', 'companion-mentor.jpeg', 'welcome-hero.jpeg',
