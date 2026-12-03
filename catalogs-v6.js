@@ -269,7 +269,7 @@
 
   /* =============================== pages =============================== */
   W.MomentumCatalogs = function (ctx) {
-    const {h, btn, tr, he, P, store, toast, saveAction, showPage, section} = ctx;
+    const {h, btn, tr, he, P, store, toast, saveAction, showPage, section, openTopic} = ctx;
     // a link from the data is a real web address or nothing (scan, 2 Dec 2026: "www.…" without https, or an address instead of a site)
     const webUrl = u => { u = String(u || '').trim(); if (/^https?:\/\//i.test(u)) return u; if (/^www\.[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(u)) return 'https://' + u; return ''; };
     const ext = (label, url) => !webUrl(url) ? null : h('a', {class: 'plus-link', href: webUrl(url), target: '_blank', rel: 'noopener noreferrer'}, label + ' ↗');
@@ -365,7 +365,11 @@
           h('span', {class: 'xp-side'}, side, h('span', {class: 'xp-chev', 'aria-hidden': 'true'})));
         const item = h('div', {class: 'xp-item xp-' + st + (featured ? ' xp-featured' : ''), 'data-xid': id}, b, det);
         const setOpen = open => {
-          if (open && !det.firstChild) { try { det.append(...[].concat(cfg.detail ? cfg.detail(x, S.f) : []).filter(Boolean)); } catch (_) {} }
+          if (open && !det.firstChild) {
+            try { det.append(...[].concat(cfg.detail ? cfg.detail(x, S.f) : []).filter(Boolean)); } catch (_) {}
+            // every opened item can go straight to the Companion with a question about it (owner, 3 Dec 2026)
+            try { const q = cfg.ask && !P.infoOnly && typeof openTopic === 'function' ? cfg.ask(x) : ''; if (q) det.append(h('div', {class: 'xp-ask'}, btn(tr('Ask the Companion about this', 'לשאול את המלווה על זה'), () => openTopic(cfg.askTopic || '', q), 'mp-act is-main'))); } catch (_) {}
+          }
           det.hidden = !open; b.setAttribute('aria-expanded', String(open)); item.classList.toggle('is-open', open); S.open[id] = open;
         };
         b.addEventListener('click', () => { if (cfg.onOpen) { cfg.onOpen(x); return; } setOpen(det.hidden); });
@@ -521,6 +525,7 @@
         why: x => reasonsOf(x.r, x.notes),
         hay: x => JSON.stringify([x.r.title, x.r.desc, x.r.city, x.r.activityType, cfg.catLabel ? cfg.catLabel(x.r) : '', cfg.cats ? cfg.cats[x.r.cat] : '']),
         detail: x => card(x),
+        ask: x => tr('Tell me about "' + L(x.r.title) + '": is it relevant for me and what is the first step?', 'רציתי לשאול על "' + L(x.r.title) + '": האם זה רלוונטי לי, ומה הצעד הראשון?'),
         filters: cats.length > 1 ? [{key: 'cat', label: tr('Type', 'סוג'), options: cats.map(c => [c, cfg.cats[c]]), test: (x, v) => x.r.cat === v}] : [],
         noSearch: !!cfg.noSearch || rated.length <= 6, placeholder: cfg.placeholder || tr('Search…', 'חיפוש…'),
         sortNote: tr('best for you first', 'הכי מתאים קודם'), featured: cfg.featured != null ? cfg.featured : (rated.length > 8 ? 3 : 0), pageSize: cfg.pageSize || 10,
@@ -738,6 +743,7 @@
             statusLabels: {fit: tr('Best for you', 'הכי מתאימים לך'), also: tr('Also open to you', 'עוד שפתוחים בפניך')},
             hay: x => JSON.stringify([x.c.title, x.c.desc, x.c.locations, x.c.provider, arr(x.c.tags && x.c.tags.fields).map(fieldName)]),
             detail: x => courseCard(x.c, {toProf: true, flat: true}),
+            ask: x => tr('I am looking at the course "' + L(x.c.title) + '". Does it fit me, what does it lead to, and how do I apply?', 'רציתי לשאול על הקורס "' + L(x.c.title) + '": האם הוא מתאים לי, לאן הוא מוביל, ואיך נרשמים?'), askTopic: 'career',
             placeholder: tr('Search a course, field or city…', 'חיפוש קורס, תחום או עיר…'), searchLabel: tr('Search courses', 'חיפוש קורסים'),
             sortNote: tr('best for you first', 'הכי מתאימים קודם'), featured: 3, featuredTitle: tr('Best for you', 'הכי מתאימים לך'), restTitle: tr('More courses', 'עוד קורסים'),
             initialFilters: init, defaultStatus: init.field ? 'all' : '',

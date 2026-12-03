@@ -961,6 +961,7 @@
           items: all, id: s => s.id || s.name, title: s => s.name, status: schStatus, meta: schMeta, why: schWhy,
           hay: s => [s.name, s.desc, s.who, s.inst || '', s.instName || '', s.kind && KIND_LABEL[s.kind] ? KIND_LABEL[s.kind] : ''].join(' '),
           detail: schDetail,
+          ask: s => tr('I am looking at the scholarship "' + s.name + '". Does it fit me, and what do I need to apply?', 'רציתי לשאול על המלגה "' + s.name + '": האם היא מתאימה לי, ומה צריך כדי להגיש?'), askTopic: 'study',
           statuses: ['fit', 'also', 'check', 'all'], statusLabels: {fit: tr('Best for you', 'הכי מתאימות לך'), also: tr('More that fit', 'עוד שמתאימות'), check: tr('Worth checking', 'כדאי לבדוק'), no: tr('Not eligible', 'לא זכאי')},
           filters: [
             {key: 'soon', label: tr('Deadline', 'מועד'), options: [['30', tr('Closes within a month', 'נסגרת בחודש הקרוב')], ['90', tr('Within 3 months', 'בשלושה חודשים')]], test: (s, v) => { const d = daysLeft(s); return d != null && d >= 0 && d <= Number(v); }},
@@ -1599,6 +1600,7 @@
           return out; },
         side: x => bnDone(x.item.id) ? h('span', {class: 'xp-st xp-st-fit'}, tr('Handled ✓', 'טיפלת ✓')) : null,
         hay: x => JSON.stringify([x.item.title, x.item.desc, catName(x.item.cat)]),
+        ask: x => tr('I want to check "' + bnL(x.item.title) + '". What exactly is it, does it fit me, and how do I apply?', 'אני רוצה לבדוק את "' + bnL(x.item.title) + '". מה זה בדיוק, האם זה מתאים לי, ואיך מגישים?'), askTopic: 'rights',
         detail: x => { const holder = h('div'); const draw = () => holder.replaceChildren(benefitCard(x.item, x.reason, x.k, x.k === 'fit' ? noteText(x.notes) : [], x.k !== 'no' && forGoal(x), function () { draw(); paintHandled(); }, x.k === 'check' ? checkText(x.notes) : '')); draw(); return holder; },
         filters: [
           {key: 'goal', label: tr('Goal', 'מטרה'), options: myG.filter(g => GOAL_CHIP[g] && rows.some(x => ((x.item.tags && x.item.tags.goals) || []).indexOf(g) >= 0)).map(g => [g, GOAL_CHIP[g]]), test: (x, v) => ((x.item.tags && x.item.tags.goals) || []).indexOf(v) >= 0},

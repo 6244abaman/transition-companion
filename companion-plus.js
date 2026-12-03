@@ -450,7 +450,14 @@
     if (topic && typeof prepareTopic === 'function') prepareTopic(topic);
     else if (window.CompanionHome) window.CompanionHome.continueChat();
     setNav('chat');
-    if (question && $('input')) { $('input').value = question; $('input').focus({preventScroll: true}); }
+    if (question && $('input')) {
+      $('input').value = question;
+      // "Ask the Companion about this" asks right away when the AI is already allowed (owner, 3 Dec 2026: "it didn't work");
+      // otherwise the question waits in the box and the consent comes first, as before
+      let granted = false; try { const C = window.MomentumAIConsent; granted = !!(C && C.isGranted && typeof CONFIG !== 'undefined' && C.isGranted(CONFIG.API_URL)); } catch (_) {}
+      if (granted && typeof sendUser === 'function') { setTimeout(() => { try { if ($('input') && $('input').value === question) sendUser(question); } catch (_) {} }, 180); return; }
+      $('input').focus({preventScroll: true});
+    }
     consentFirst();
   }
 
