@@ -41,7 +41,7 @@
 }
 
 /* ---------- paper: every card resets the roles to dark ink on white ---------- */
-:root:not([data-theme="dark"]) :is(.ap, .ap-item, .ap-st, .apt-stop, .benefits-card, .bn-cat, .bn-filterbox, .bn-nogroup, .bn-stat, .bt-cb, .bt-money, .bt-month, .bt-ticket, .bud2-card, .bud2-flow-out, .bud2-grant-out, .bud2-hero.is-empty, .bud2-input, .cal-date, .cal-list, .chat-item, .chat-search, .chat-tools, .chip, .cl-card, .cl-chart-card, .cl-cmp-sel, .cv-form, .cv-preview, .cv-quality, .cv-sug, .dp-alert, .dp-amt, .dp-use, .en-card, .foryou-soon-row, .fq-dir, .fq-opt, .fq-opt-ico, .fq-q, .fq-res-h, .fq-route, .gd-card, .gd-goal-matches, .gd-opt, .gd-plan, .gd-tile, .gp2-total, .home-next-item, .ins2-card, .iv-card, .iv-step, .jp-card, .jp-day, .jp-lang, .jp-link, .jp-nav, .jp-progress, .jp-steps, .jp-wday, .ld-path, .ld-small, .ld-step-n, .ld-way, .lh-list, .lt-in, .lt-paper, .lt-tile, .mg-back, .mg-pop, .mg-topic, .mil-btn, .mil-card, .mil-gate-box, .mo-badges, .mo-cal, .mo-stat, .mp-act, .mp-update-go, .mt-card, .pa-card, .pa-chip, .pa-del, .pa-in, .pa-parts, .pa-x, .pc, .pc-in, .pf-cmp-table, .pf-save, .pg-chip, .ph-add-form, .ph-chip, .ph-dial, .ph-fold, .ph-prob, .ph-sos-a, .ph-ul, .plus-back, .plus-btn, .plus-card, .plus-chat-tools, .plus-chip, .plus-confirm, .plus-dash, .plus-deadline-chip, .plus-details, .plus-explain-home, .plus-family-b, .plus-home-btn, .plus-home-more, .plus-kit, .plus-know, .plus-letter, .plus-mood-btn, .plus-mood-card, .plus-mood-note, .plus-mood-resp, .plus-more-lines, .plus-profile-invite, .plus-progress, .plus-qanswer, .plus-qchip, .plus-qr, .plus-row-card, .plus-sch, .plus-sch-group, .plus-sch-tg, .plus-sheet-card, .plus-skip, .plus-slim-list, .plus-small-input, .plus-stage-opt, .plus-sum-card, .plus-sum-form, .plus-tile, .plus-tip, .plus-tl-item, .plus-today-check, .plus-tool, .plus-warn, .plus-wiz-chip, .plus-wiz-choice, .plus-wiz-pm, .plus-wiz-row, .prop-task-chip, .prop-task-date, .prop-task-row, .psy2-card, .psy2-date, .psy2-empty, .psy2-hero, .psy2-top, .rs-edit, .rs-how, .rs-tile, .rt, .rt-in, .sch-kind-tag, .sim-ad, .sim-ai-card, .sim-answer, .sim-answer-card, .sim-bubble, .sim-checks-head, .sim-chip, .sim-marked, .sim-mic, .sim-mine-box, .sim-plan, .sim-plan-in, .sim-quick, .sim-replay, .sim-score, .sim-settings, .sim-setup, .sim-skills-link, .sim-target, .sim-track, .sim-transcript, .sim-voice, .sp2-row, .support-card-call, .tax2-points, .tcp-combined-cta, .tcp-how, .tcp-note, .tk-q, .tk-row, .tk-tile, .topic-panel, .tot2, .tx-card, .tx-input, .tx-verdict, .v6-prof-row, .vault-code, .vs-card, .xp-ftbtn, .xp-ftpanel, .xp-item, .xp-q, .xp-st-fit, .xp-tag, .xr-card, .xr-sheet, dialog) {
+:root:not([data-theme="dark"]) :is(.ap, .ap-item, .ap-st, .apt-stop, .benefits-card, .bn-cat, .bn-filterbox, .bn-nogroup, .bn-stat, .bt-cb, .bt-money, .bt-month, .bt-ticket, .bud2-card, .bud2-flow-out, .bud2-grant-out, .bud2-hero, .bud2-hero.is-empty, .bud2-input, .cal-date, .cal-list, .chat-item, .chat-search, .chat-tools, .chip, .cl-card, .cl-chart-card, .cl-cmp-sel, .cv-form, .cv-preview, .cv-quality, .cv-sug, .dp-alert, .dp-amt, .dp-use, .en-card, .foryou-soon-row, .fq-dir, .fq-opt, .fq-opt-ico, .fq-q, .fq-res-h, .fq-route, .gd-card, .gd-goal-matches, .gd-opt, .gd-plan, .gd-tile, .gp2-total, .home-next-item, .ins2-card, .ins2-hero, .iv-card, .iv-step, .jp-card, .jp-day, .jp-lang, .jp-link, .jp-nav, .jp-progress, .jp-steps, .jp-wday, .ld-path, .ld-small, .ld-step-n, .ld-way, .lh-list, .lt-in, .lt-paper, .lt-tile, .mg-back, .mg-pop, .mg-topic, .mil-btn, .mil-card, .mil-gate-box, .mo-badges, .mo-cal, .mo-stat, .mp-act, .mp-update-go, .mt-card, .pa-card, .pa-chip, .pa-del, .pa-in, .pa-parts, .pa-x, .pc, .pc-in, .pf-cmp-table, .pf-save, .pg-chip, .ph-add-form, .ph-chip, .ph-dial, .ph-fold, .ph-prob, .ph-sos-a, .ph-ul, .plus-back, .plus-btn, .plus-card, .plus-chat-tools, .plus-check-list, .plus-chip, .plus-confirm, .plus-dash, .plus-deadline-chip, .plus-details, .plus-explain-home, .plus-family-b, .plus-home-btn, .plus-home-more, .plus-kit, .plus-know, .plus-letter, .plus-mood-btn, .plus-mood-card, .plus-mood-note, .plus-mood-resp, .plus-more-lines, .plus-profile-invite, .plus-progress, .plus-qanswer, .plus-qchip, .plus-qr, .plus-row-card, .plus-sch, .plus-sch-group, .plus-sch-tg, .plus-sheet-card, .plus-skip, .plus-slim-list, .plus-small-input, .plus-stage-opt, .plus-sum-card, .plus-sum-form, .plus-tile, .plus-tip, .plus-tl-item, .plus-today-check, .plus-tool, .plus-warn, .plus-wiz-chip, .plus-wiz-choice, .plus-wiz-pm, .plus-wiz-row, .prop-task-chip, .prop-task-date, .prop-task-row, .psy2-card, .psy2-date, .psy2-empty, .psy2-hero, .psy2-top, .rs-edit, .rs-hero, .rs-how, .rs-tile, .rt, .rt-in, .sch-kind-tag, .sim-ad, .sim-ai-card, .sim-answer, .sim-answer-card, .sim-bubble, .sim-checks-head, .sim-chip, .sim-marked, .sim-mic, .sim-mine-box, .sim-plan, .sim-plan-in, .sim-quick, .sim-replay, .sim-score, .sim-settings, .sim-setup, .sim-skills-link, .sim-target, .sim-track, .sim-transcript, .sim-voice, .sp2-row, .support-card-call, .tax2-points, .tcp-combined-cta, .tcp-how, .tcp-note, .tk-q, .tk-row, .tk-tile, .topic-panel, .tot2, .tx-card, .tx-hero, .tx-input, .tx-verdict, .v6-prof-row, .vault-code, .vs-card, .xp-ftbtn, .xp-ftpanel, .xp-item, .xp-q, .xp-st-fit, .xp-tag, .xr-card, .xr-sheet, dialog) {
   --bg: var(--tt-paper-2); --surface: var(--tt-paper); --sage: #E4EFE8; --beige: #FFF4D9;
   --text: var(--tt-ink); --text-2: var(--tt-ink-2); --text-3: var(--tt-ink-3);
   --accent: #123527; --accent-2: #1F4A39; --on-accent: #FFFFFF; --border: var(--tt-line); --border-strong: #B9C6BE;
@@ -177,3 +177,85 @@ html[data-motion="reduce"] .plus-home .plus-home-btn, html[data-motion="reduce"]
 html[data-theme="dark"] .plus-home .plus-deadline-when { color: #7FD7A6 !important; }
 html[data-theme="dark"] .plus-home .plus-ico-dot { background: #1F3A2C !important; color: #7FD7A6 !important; }
 html[data-theme="dark"] .plus-home .plus-tip-ic { background: #3A3012 !important; color: #FFD36B !important; }
+
+/* =====================================================================
+   MONEY TOOLS: the dark hero cards become vouchers (owner, 3 Dec 2026).
+   A paper voucher with a yellow band on top (what this is), a perforation, two side notches,
+   and the one number that matters in Karantina; a pass puts its main field first and largest.
+   ===================================================================== */
+:is(.tx-hero, .bud2-hero:not(.is-empty), .rs-hero) {
+  --band: 50px; position: relative; padding-top: 14px !important; color: var(--text) !important; border: 0 !important; border-radius: 14px !important; box-shadow: var(--tt-shadow) !important;
+  background: radial-gradient(circle, rgba(42, 31, 0, .45) 1.1px, transparent 1.7px) 0 calc(var(--band) - 2px) / 7px 4px repeat-x, linear-gradient(var(--tt-band, var(--tt-sun)) 0 var(--band), var(--tt-paper) var(--band)) !important;
+  -webkit-mask: radial-gradient(circle 8px at 0 var(--band), #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% var(--band), #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 8px at 0 var(--band), #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% var(--band), #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.bud2-hero:not(.is-empty) { --band: 52px; } .bud2-hero.is-minus { --tt-band: #D23F44; }
+.tx-hero.is-warn { --tt-band: #F59E0B; }
+.rs-hero::after, .tx-hero::before, .tx-hero::after { display: none !important; }
+:is(.tx-hero-top, .gp2-hero-top, .bud2-hero > .bud2-hero-label:first-child, .rs-kicker) { min-height: 30px; display: flex; align-items: center; gap: 10px; color: var(--tt-sun-ink) !important; opacity: 1 !important; font-weight: 700; }
+.bud2-hero.is-minus > .bud2-hero-label:first-child, .bud2-hero.is-minus .gp2-hero-top { color: #FFFFFF !important; }
+.bud2-hero > .bud2-hero-label:first-child { margin-bottom: 16px !important; }
+.gp2-hero-top .bud2-hero-label { margin: 0 !important; color: inherit !important; opacity: 1 !important; }
+.gp2-hero-top :is(button, .plus-btn) { min-height: 32px !important; padding: 0 12px !important; border: 1.5px solid rgba(42, 31, 0, .4) !important; background: transparent !important; color: var(--tt-sun-ink) !important; -webkit-mask: none !important; mask: none !important; }
+.tx-hero { --tx-ink: var(--text); --tx-ink2: var(--text-2); --tx-now: #1F7A4D; --tx-night: transparent; }
+.tx-hero-ico { background: rgba(42, 31, 0, .1) !important; color: var(--tt-sun-ink) !important; }
+.tx-hero-label { color: var(--tt-sun-ink) !important; }
+:is(.tx-hero-big strong, .tx-hero-title, .bud2-hero-num, .rs-num) { font-family: var(--tt-display) !important; font-weight: 700 !important; letter-spacing: .005em !important; color: var(--text) !important; }
+.tx-hero-big strong, .rs-num { font-size: 52px !important; line-height: .95 !important; }
+.tx-hero-title { font-size: 30px !important; line-height: 1.02 !important; }
+.bud2-hero-num { font-size: 50px !important; line-height: .95 !important; font-weight: 700 !important; }
+:is(.rs-approx, .rs-cur) { font-family: var(--tt-display) !important; color: var(--text-2) !important; }
+:is(.tx-hero-bar, .bud2-flow) { background: var(--border) !important; }
+.bud2-flow-out { background: #1F7A4D !important; }
+:is(.tx-hero-stats > span, .bud2-stats span) { background: var(--bg) !important; border: 0 !important; color: var(--text) !important; }
+:is(.tx-hero-stats small, .bud2-stats small, .bud2-hero-note) { color: var(--text-2) !important; opacity: 1 !important; }
+.tx-hero-acts .plus-btn:not(.primary) { border-color: var(--border) !important; background: var(--surface) !important; color: var(--text) !important; }
+:is(.rs-leg span, .rs-basis) { color: var(--text-2) !important; }
+.rs-basis { border-top-color: var(--border) !important; }
+.rs-change { border-color: var(--border-strong) !important; color: var(--text) !important; }
+:is(.rs-seg-grant, .rs-dot-grant) { background: #F5A524 !important; } :is(.rs-seg-dep, .rs-dot-dep) { background: #2B9A66 !important; }
+
+/* ---------- notes on the ground: a small yellow slip, dark ink ---------- */
+:is(.plus-soft.plus-pill, p.plus-soft) { background: #FFF4D6 !important; color: #3D2E05 !important; border: 0 !important; border-radius: 14px !important; box-shadow: var(--tt-shadow) !important; }
+:is(.plus-soft.plus-pill, p.plus-soft) :is(a, b, strong, span) { color: inherit !important; }
+html[data-theme="dark"] :is(.plus-soft.plus-pill, p.plus-soft) { background: #33290F !important; color: #FBE7B2 !important; }
+/* selected options everywhere turn yellow */
+:is(.plus-stage-opt.is-on, .ld-way.on) { background: var(--tt-sun) !important; border-color: var(--tt-sun) !important; color: var(--tt-sun-ink) !important; }
+:is(.plus-stage-opt.is-on, .ld-way.on) * { color: inherit !important; }
+.ins2-hero { background: var(--tt-paper) !important; box-shadow: var(--tt-shadow) !important; border-radius: 14px !important; }
+.ins2-hero-ico { background: #FFF1C7 !important; color: #7A5600 !important; }
+html[data-theme="dark"] :is(.rs-tile-t, .rs-tile-sub, .rs-asof) { color: var(--tt-on-3) !important; }
+html[data-theme="dark"] .ins2-lv.is-some { color: #F6C26B !important; }
+
+/* =====================================================================
+   CHECKLISTS: a done item gets a rubber stamp, the way a discharge form fills up station by station.
+   Seeing the done part grow is what keeps people going (goal-gradient, Kivetz et al. 2006).
+   ===================================================================== */
+.plus-check-list li { position: relative; }
+.plus-check-list li:is(.is-done, :has(> label input:checked)) { padding-inline-end: 72px; }
+.plus-check-list li:is(.is-done, :has(> label input:checked))::after {
+  content: 'בוצע'; position: absolute; inset-inline-end: 6px; top: 50%; translate: 0 -50%; rotate: -8deg; padding: 1px 8px 2px; border: 2px solid #1F7A4D; border-radius: 6px;
+  color: #1F7A4D; font-family: var(--tt-display); font-weight: 700; font-size: 21px; line-height: 1.1; pointer-events: none; animation: tt-thud .32s cubic-bezier(.5, 1.7, .7, 1) both;
+}
+:lang(en) .plus-check-list li:is(.is-done, :has(> label input:checked))::after { content: 'Done'; }
+html[data-theme="dark"] .plus-check-list li:is(.is-done, :has(> label input:checked))::after { border-color: #7FD7A6; color: #7FD7A6; }
+@keyframes tt-thud { from { opacity: 0; scale: 1.6; } }
+
+/* ---------- dates: every item of a timeline is a small ticket with the date on its stub ---------- */
+.plus-timeline { border-inline-start: 0 !important; display: grid; gap: 10px; }
+.plus-tl-item {
+  --stub: 78px; margin: 0 !important; display: grid; grid-template-columns: var(--stub) minmax(0, 1fr); column-gap: 12px; padding: 12px 14px !important; padding-inline-start: 0 !important;
+  border: 0 !important; border-radius: 14px !important; background: var(--tt-paper) !important; box-shadow: var(--tt-shadow) !important;
+  -webkit-mask: radial-gradient(circle 8px at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 8px at calc(100% - var(--stub)) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - var(--stub)) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+[dir="ltr"] .plus-tl-item, :root[dir="ltr"] .plus-tl-item {
+  -webkit-mask: radial-gradient(circle 8px at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 8px at var(--stub) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at var(--stub) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.plus-tl-item::before { display: none !important; }
+.plus-tl-item > * { grid-column: 2; }
+.plus-tl-item > .plus-tl-date { grid-column: 1; grid-row: 1 / span 8; align-self: stretch; display: grid; place-items: center; margin: -12px 0 !important; padding: 8px 4px; text-align: center; border-inline-end: 2px dotted var(--tt-line); font-family: var(--tt-display); font-weight: 700; font-size: 20px; line-height: 1; color: var(--text) !important; }
+.plus-tl-item.is-next > .plus-tl-date { background: var(--tt-sun); color: var(--tt-sun-ink) !important; border-inline-end-color: rgba(42, 31, 0, .45); }
+@media (prefers-reduced-motion: reduce) { .plus-check-list li::after { animation: none !important; } }
+html[data-motion="reduce"] .plus-check-list li::after { animation: none !important; }
