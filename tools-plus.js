@@ -1014,8 +1014,19 @@
             tr(' Fewer on the slip? Ask payroll — missed months come back as a tax refund.', ' פחות בתלוש? לפנות למחלקת השכר — חודשים שפוספסו חוזרים בהחזר מס.')),
           PAGES.taxcalc ? btn(tr('See what it\'s worth in shekels', 'לראות כמה זה שווה בשקלים'), () => showPage('taxcalc'), 'plus-link') : null));
       })();
+      // the payslip as it looks: payments, deductions, balances and the bottom line; a tap on a line explains it (owner, 3 Dec 2026)
+      const slipRow = i => { const [t, d] = SLIP[i]; const exp = h('p', {class: 'slip2-exp', hidden: true}, d);
+        const b0 = h('button', {type: 'button', class: 'slip2-row', 'aria-expanded': 'false'}, h('span', {class: 'slip2-l'}, t), h('span', {class: 'slip2-dots', 'aria-hidden': 'true'}), h('span', {class: 'slip2-q', 'aria-hidden': 'true'}, '?'));
+        b0.addEventListener('click', () => { const o = exp.hidden; exp.hidden = !o; b0.setAttribute('aria-expanded', String(o)); b0.classList.toggle('is-open', o); });
+        return [b0, exp]; };
+      const slipGroup = (title, idx, cls) => h('div', {class: 'slip2-group ' + cls}, h('p', {class: 'slip2-gh'}, title), ...idx.flatMap(slipRow));
       wrap.append(section(tr('Your first payslip, line by line', 'התלוש הראשון, שורה אחרי שורה'),
-        h('dl', {class: 'plus-glossary'}, SLIP.flatMap(([t, d]) => [h('dt', {}, t), h('dd', {}, d)])),
+        h('div', {class: 'slip2-paper'},
+          h('div', {class: 'slip2-head'}, h('b', {}, tr('Payslip', 'תלוש שכר')), h('small', {}, tr('How it is built. Tap a line to understand it.', 'כך הוא בנוי. נוגעים בשורה כדי להבין אותה.'))),
+          slipGroup(tr('Payments', 'תשלומים'), [0, 1, 2], 'is-pay'),
+          slipGroup(tr('Deductions', 'ניכויים'), [3, 4, 5, 6], 'is-ded'),
+          slipGroup(tr('Balances', 'יתרות'), [7], 'is-info'),
+          slipGroup(tr('The bottom line', 'השורה התחתונה'), [8], 'is-net')),
         h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + ((R().tax_credit_points || {}).not_automatic || tr('Tax points are not automatic, ask on form 101.', 'נקודות הזיכוי לא אוטומטיות, מבקשים בטופס 101.'))),
         h('div', {class: 'plus-row'}, ext(tr('Workers\' rights (Kol Zchut)', 'זכויות עובדים (כל זכות)'), 'https://www.kolzchut.org.il/'), ext(tr('Tax Authority', 'רשות המסים'), (R().tax_credit_points || {}).official_url || 'https://www.gov.il/'))));
       if (!P.infoOnly) wrap.append(h('div', {class: 'plus-row'}, btn(tr('Something looks wrong, ask the Companion', 'משהו נראה לא תקין, לשאול את המלווה'), () => openTopic('money', tr('Help me check my payslip. ', 'תעזור לי לבדוק את התלוש שלי. ')), 'plus-btn')));
@@ -3659,39 +3670,91 @@
     const TOOL_ILLU = {links: 'link', budgetplan: 'wallet', backup: 'shield', interviewsim: 'talk', cv: 'pen', deadlines: 'calendar', deposit: 'piggy', grantplan: 'banknote', payslip: 'receipt', taxcalc: 'calc', total: 'calc', afterlist: 'checklist', contacts: 'phone', explain: 'letter', glossary: 'book', letters: 'letter', fieldquiz: 'compass', studypaths: 'signpost', scholarships: 'cap', psychometric: 'pencil', interviewprep: 'talk', apartment: 'house', insurance: 'shield', summary: 'flag', lost: 'heart', install: 'phonecheck'};
     const illu = (name, size, cls) => { const sp = h('span', {class: 'plus-illu ' + (cls || ''), 'aria-hidden': 'true'}); sp.innerHTML = window.MomentumIllu ? window.MomentumIllu(name, size) : ''; return sp; };
     function tools() {
-      const wrap = h('div');
-      // goal-driven recommendations first (synced from the questionnaire), then strengths-based.
+      // a living toolkit (owner, 3 Dec 2026: "something revolutionary"): every tool that knows something about you
+      // shows it on its tile, so the screen reads as your own numbers, not a catalogue; the rest stays one tap away
+      const wrap = h('div', {class: 'tk'});
       const GOAL_TOOLS = {study: ['professions', 'scholarships', 'fieldquiz', 'studypaths'], bagrut_psy: ['psychometric', 'studypaths'], job: ['professions', 'employers', 'cv', 'interviewsim'], fast_money: ['employers', 'total', 'deadlines'], big_trip: ['bigtrip', 'grantplan', 'budgetplan'], business: ['entrepreneurship', 'deposit', 'budgetplan'], driving: ['milrecog', 'deposit'], own_place: ['costliving', 'apartment', 'budgetplan'], money_order: ['budgetplan', 'total'], marriage: ['deposit', 'grantplan'], rest: ['mentoring', 'lost', 'contacts'], unsure: ['professions', 'fieldquiz', 'mentoring']};
-      let goalTools = [], hasGoals = false;
-      try { const gp = window.TCProfile && window.TCProfile.get(); const gs = gp && gp.goals && gp.goals.selected || []; hasGoals = gs.length > 0; const lists = gs.map(g => (GOAL_TOOLS[g] || []).slice()); for (let r = 0; r < 4; r++) lists.forEach(L => { if (L[r]) goalTools.push(L[r]); }); /* interleave: each goal's best tool first */ } catch (_) {}
-      const rec = window.MomentumProfile ? window.MomentumProfile.recommendedTools().filter(id => TOOL_ILLU[id] || id === 'cv' || id === 'interviewsim') : [];
-      const allItems = GROUPS().flatMap(g => g[1]).filter(([id]) => PAGES[id]);
-      const mergedIds = [...new Set([...goalTools, ...rec].map(id => TOOL_ALIAS[id] || id))];
-      const recItems = mergedIds.map(id => allItems.find(x => x[0] === id)).filter(Boolean).slice(0, 4);
-      if (recItems.length) wrap.append(h('section', {class: 'plus-tools-group plus-tools-rec'}, h('h2', {}, icon('star', 'plus-ico-dot'), tr('Recommended for you', 'מומלץ בשבילך'), h('small', {class: 'plus-rec-why'}, hasGoals ? tr('Based on your goals', 'לפי המטרות שלך') : tr('Based on your strengths profile', 'לפי פרופיל החוזקות שלך'))),
-        h('div', {class: 'plus-tools-grid'}, recItems.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool plus-tool-rec', 'data-tool': id, onclick: () => showPage(id)}, icon(TOOL_ICON[id] || 'star', 'plus-tool-ico plus-tool-quiet'), h('strong', {}, name), h('small', {}, why))))));
-      // quick search across every tool (name + what it does)
-      const tq = h('input', {type: 'search', placeholder: tr('Find a tool… (budget, tax, CV)', 'חיפוש כלי… (תקציב, מס, קורות חיים)'), 'aria-label': tr('Find a tool', 'חיפוש כלי')});
-      const tres = h('div', {class: 'plus-tools-grid', 'aria-live': 'polite'});
+      let goals = []; try { goals = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
+      const all = GROUPS().map(([title, items], gi) => items.filter(([id]) => PAGES[id]).map(([id, ic, name, why]) => ({id, ic, name, why, fam: gi, famTitle: title}))).flat();
+      const goalIds = [...new Set(goals.flatMap(g => (GOAL_TOOLS[g] || []).map(id => TOOL_ALIAS[id] || id)))];
+      const rec = window.MomentumProfile ? window.MomentumProfile.recommendedTools().map(id => TOOL_ALIAS[id] || id) : [];
+      // ---- what each tool already knows about this person (only real data, nothing guessed) ----
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const days = d => Math.round((d - today) / 864e5);
+      const live = {};
+      try { const T = window.TCBenefits && window.TCBenefits.tiers ? window.TCBenefits.tiers() : null; if (T && T.top.length) live.matches = {n: T.top.length, unit: tr('fit you most', 'הכי מתאימות לך'), sub: (() => { const d0 = T.top.filter(x => bnDone(x.item.id)).length; return d0 ? tr(d0 + ' handled', 'טיפלת ב-' + d0) : tr('benefits, by your answers', 'הטבות, לפי התשובות שלך'); })()}; } catch (_) {}
+      try {
+        const B = P.budgetPlan || {}, gm = Math.round((Number(B.grantTotal) || 0) / Math.max(1, Number(B.grantMonths) || 1));
+        const inc = (Number(B.work) || 0) + (Number(B.other) || 0) + gm, out = ['rent', 'food', 'transport', 'bills', 'health', 'fun', 'misc'].reduce((a, k) => a + (Number(B[k]) || 0), 0);
+        const e0 = profileEstimate();
+        if (inc || out) live.grantplan = {n: Math.abs(inc - out), pre: inc - out >= 0 ? '+' : '−', money: true, tone: inc - out >= 0 ? 'ok' : 'warn', unit: tr('a month', 'בחודש'), sub: inc - out >= 0 ? tr('left in your monthly budget', 'נשאר בתקציב החודשי שלך') : tr('missing in your monthly budget', 'חסר בתקציב החודשי שלך')};
+        else if (e0 && (e0.grant || e0.deposit)) live.grantplan = {n: Math.round((e0.grant || 0) + (e0.deposit || 0)), pre: '≈ ', money: true, unit: '', sub: tr('grant and deposit, by the estimate', 'מענק ופיקדון, לפי ההערכה')};
+      } catch (_) {}
+      try {
+        const D = /^\d{4}-\d{2}-\d{2}$/.test(P.dischargeDate || '') ? new Date(P.dischargeDate + 'T12:00:00') : (/^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null);
+        const nx = D ? deadlineItems(D).filter(i => i.date >= today).sort((a, b) => a.date - b.date)[0] : null;
+        if (nx) { const dd = days(nx.date); live.deadlines = {n: dd, unit: dd === 1 ? tr('day', 'יום') : tr('days', 'ימים'), tone: dd <= 30 ? 'warn' : '', sub: tr('to: ', 'עד: ') + nx.title}; }
+      } catch (_) {}
+      try { const L = myTodo(), d0 = L.filter(t => (P.afterChecks || []).includes(t[0])).length; if (L.length) live.guide = {n: d0, unit: tr('of ' + L.length + ' done', 'מתוך ' + L.length + ' סומנו'), sub: tr('your after-discharge list', 'הרשימה שלך אחרי השחרור'), bar: d0 / L.length}; } catch (_) {}
+      try { const f = window.MomentumSchFit ? window.MomentumSchFit(30) : []; if (f.length) { const soon = f.filter(x => x.soon).length; live.scholarships = {n: f.length, unit: tr('fit you', 'מתאימות לך'), tone: soon ? 'warn' : '', sub: soon ? tr(soon + ' close within a month', soon + ' נסגרות בחודש הקרוב') : tr('scholarships, by your details', 'מלגות, לפי הפרטים שלך')}; } } catch (_) {}
+      try { if (/^\d{4}-\d{2}-\d{2}$/.test(P.psyDate || '')) { const T0 = new Date(P.psyDate + 'T12:00:00'), dd = days(T0); if (dd >= 0) live.psychometric = {n: dd, unit: dd === 1 ? tr('day', 'יום') : tr('days', 'ימים'), sub: tr('to the psychometric test', 'למבחן הפסיכומטרי')}; } } catch (_) {}
+      try { const c = P.cv || {}, parts = [c.first, c.last, c.headline, c.phone, c.email, c.milRole, (c.bullets || []).filter(Boolean).length, c.education, c.skills], d0 = parts.filter(Boolean).length;
+        if (d0) live.cv = {n: Math.round(d0 / parts.length * 100), unit: '%', sub: c.headline ? tr('for: ', 'לתפקיד: ') + String(c.headline).slice(0, 40) : tr('of your CV is filled', 'מקורות החיים מולאו'), bar: d0 / parts.length}; } catch (_) {}
+      try { if (P.simTarget) live.interviewsim = {text: String(P.simTarget).slice(0, 36), sub: tr('the job you are practising for', 'התפקיד שמתאמנים אליו')}; } catch (_) {}
+      try { const fs = ((window.TCProfile && window.TCProfile.get().goals.fields) || []).filter(f => f !== 'unsure'), FL = (window.TCBenefits && window.TCBenefits.tagLabels && window.TCBenefits.tagLabels.fields) || {};
+        if (fs.length && FL[fs[0]]) { const nm = tr(FL[fs[0]][1], FL[fs[0]][0]); live.professions = {text: nm, sub: tr('professions in your field first', 'קודם מקצועות בתחום שלך')}; } } catch (_) {}
+      try { const R = P.rentCheck || {}, inc = Number(R.inc) || 0, rent = Number(R.rent) || 0; if (inc && rent) live.apartment = {n: Math.abs(inc - rent), pre: inc - rent >= 0 ? '' : '−', money: true, tone: inc - rent >= 0 ? '' : 'warn', unit: '', sub: tr('left after rent each month', 'נשאר אחרי שכירות בכל חודש')}; } catch (_) {}
+      try { const M = window.MomentumProfile; if (M && M.completion) { const c = M.completion(); if (c.done) live.profile = {n: c.done, unit: tr('of ' + c.of + ' parts', 'מתוך ' + c.of + ' חלקים'), sub: tr('your strengths profile', 'פרופיל החוזקות שלך'), bar: c.done / c.of}; } } catch (_) {}
+      // ---- the tiles ----
+      const fmtN = (v, L0) => (L0.pre || '') + (L0.money ? money(v) : Number(v).toLocaleString(he() ? 'he-IL' : 'en-US'));
+      const tile = (t, big) => {
+        const L0 = live[t.id];
+        const numEl = L0 && L0.n != null ? h('strong', {class: 'tk-num', 'data-to': String(L0.n)}, fmtN(L0.n, L0)) : null;
+        return h('button', {type: 'button', class: 'tk-tile tk-fam' + t.fam + (L0 ? ' has-live' : '') + (L0 && L0.tone ? ' is-' + L0.tone : '') + (big ? ' is-big' : ''), 'data-tool': t.id, onclick: () => showPage(t.id)},
+          h('span', {class: 'tk-top'}, icon(TOOL_ICON[t.id] || t.ic, 'tk-ico'), h('span', {class: 'tk-name'}, t.name)),
+          L0 ? h('span', {class: 'tk-live'}, numEl, L0.text ? h('strong', {class: 'tk-text'}, L0.text) : null, L0.unit ? h('span', {class: 'tk-unit'}, L0.unit) : null) : null,
+          L0 && L0.bar != null ? h('span', {class: 'tk-bar', 'aria-hidden': 'true'}, h('i', {style: 'width:' + Math.round(Math.min(1, L0.bar) * 100) + '%'})) : null,
+          h('small', {class: 'tk-sub'}, L0 ? L0.sub : t.why));
+      };
+      const mineIds = new Set([...goalIds, ...rec]);
+      // what matters most first: something close to a date, then money and benefits, then the person's goals
+      const ORDER = ['matches', 'grantplan', 'deadlines', 'scholarships', 'psychometric', 'cv', 'interviewsim', 'professions', 'apartment', 'guide', 'profile'];
+      const rank = id => { const i = ORDER.indexOf(id); return i < 0 ? 99 : i; };
+      const liveTiles = all.filter(t => live[t.id]).sort((a, b) => ((live[b.id].tone === 'warn') - (live[a.id].tone === 'warn')) || (rank(a.id) - rank(b.id)));
+      const recTiles = all.filter(t => !live[t.id] && mineIds.has(t.id)).slice(0, 4);
+      const restIds = new Set(liveTiles.concat(recTiles).map(t => t.id));
+      // ---- one search: say what you want to do ----
+      const tq = h('input', {type: 'search', class: 'tk-q', placeholder: tr('What do you want to do? e.g. budget, scholarship, CV', 'מה רוצים לעשות? למשל: תקציב, מלגה, קורות חיים'), 'aria-label': tr('Find a tool', 'חיפוש כלי')});
+      const tres = h('div', {class: 'tk-grid tk-results', 'aria-live': 'polite'});
+      const body = h('div', {class: 'tk-body'});
       tq.addEventListener('input', () => {
-        const w = tq.value.trim().toLowerCase();
-        if (!w) { tres.replaceChildren(); wrap.classList.remove('is-searching'); return; }
-        wrap.classList.add('is-searching');
-        const hits = GROUPS().flatMap(g => g[1]).filter(([id]) => PAGES[id]).filter(([id, ic, name, why]) => window.MomentumSearch ? window.MomentumSearch.match(name + ' ' + why + ' ' + id, w) : (name + ' ' + why).toLowerCase().includes(w));
-        tres.replaceChildren(...(hits.length ? hits.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool', onclick: () => showPage(id)}, icon(TOOL_ICON[id] || 'star', 'plus-tool-ico plus-tool-quiet'), h('b', {}, name), h('small', {}, why)))
-          : [h('p', {class: 'plus-muted'}, tr('No tool by that name — try another word, or ask the Companion.', 'אין כלי בשם הזה — לנסות מילה אחרת, או לשאול את המלווה.'))]));
+        const w = tq.value.trim();
+        if (!w) { tres.replaceChildren(); body.hidden = false; return; }
+        body.hidden = true;
+        const hits = all.filter(t => window.MomentumSearch ? window.MomentumSearch.match(t.name + ' ' + t.why + ' ' + t.id + ' ' + t.famTitle, w) : (t.name + ' ' + t.why).toLowerCase().includes(w.toLowerCase()));
+        tres.replaceChildren(...(hits.length ? hits.map(t => tile(t)) : [h('p', {class: 'tk-empty'}, tr('No tool by that name. Try another word, or ask the Companion.', 'אין כלי בשם הזה. אפשר לנסות מילה אחרת, או לשאול את המלווה.'))]));
       });
-      wrap.prepend(h('div', {class: 'plus-search plus-tools-search'}, tq), tres);
-      GROUPS().forEach(([title, items], gi) => {
-        const topic = ['money', 'tasks', 'study', 'home'][gi] || 'tasks';
-        const grid = h('div', {class: 'plus-tools-grid'});
-        // a tool already shown under "Recommended for you" is not repeated in its category
-        const recIds = recItems.map(x => x[0]);
-        const shown = items.filter(([id]) => PAGES[id] && !recIds.includes(id));
-        if (!shown.length) return;
-        shown.forEach(([id, ic, name, why]) => grid.append(h('button', {type: 'button', class: 'plus-tool', 'data-tool': id, onclick: () => showPage(id)}, icon(TOOL_ICON[id] || ic, 'plus-tool-ico plus-tool-quiet'), h('strong', {}, name), h('small', {}, why))));
-        wrap.append(h('section', {class: 'plus-tools-group'}, h('h2', {}, icon(['calc', 'listcheck', 'cap', 'building'][gi] || 'info', 'plus-ico-dot topic-' + topic), title), grid));
+      if (liveTiles.length) body.append(h('section', {class: 'tk-sec'}, h('h2', {class: 'tk-h'}, tr('Yours right now', 'שלך עכשיו')), h('div', {class: 'tk-grid'}, ...liveTiles.map((t, i) => tile(t, i === 0 && liveTiles.length % 2 === 1)))));
+      if (recTiles.length) body.append(h('section', {class: 'tk-sec'}, h('h2', {class: 'tk-h'}, tr('For your goals', 'למטרות שלך')), h('div', {class: 'tk-grid'}, ...recTiles.map(t => tile(t)))));
+      // everything else, by family, as short rows (the whole toolkit without flooding the screen)
+      GROUPS().forEach(([title], gi) => {
+        const rows = all.filter(t => t.fam === gi && !restIds.has(t.id));
+        if (!rows.length) return;
+        body.append(h('section', {class: 'tk-sec tk-family tk-fam' + gi}, h('h2', {class: 'tk-h'}, title),
+          h('div', {class: 'tk-rows'}, ...rows.map(t => h('button', {type: 'button', class: 'tk-row', 'data-tool': t.id, onclick: () => showPage(t.id)}, icon(TOOL_ICON[t.id] || t.ic, 'tk-ico'), h('span', {}, h('b', {}, t.name), h('small', {}, t.why)))))));
       });
+      wrap.append(h('div', {class: 'tk-search'}, tq), tres, body);
+      // one moment of motion: the personal numbers count up once when the screen opens
+      try {
+        if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) requestAnimationFrame(() => {
+          wrap.querySelectorAll('.tk-num[data-to]').forEach(el => {
+            const tile0 = el.closest('.tk-tile'), id = tile0 && tile0.dataset.tool, L0 = live[id]; if (!L0) return;
+            const to = Number(el.dataset.to) || 0, t0 = performance.now(), dur = 650;
+            const step = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = fmtN(v, L0); if (k < 1) requestAnimationFrame(step); };
+            requestAnimationFrame(step);
+          });
+        });
+      } catch (_) {}
       return wrap;
     }
 

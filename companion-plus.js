@@ -253,7 +253,7 @@
   /* Motion (Nov 2026): native-feeling transitions where the browser supports them, plain swaps elsewhere. */
   const reduceMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'reduce'; } catch (_) { return false; } };
   let lastTapped = null;
-  document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('.plus-slim, .plus-home-btn, .plus-tool, .plus-kit, .plus-tile, .plus-right-card, .plus-today'); lastTapped = t || null; }, true);
+  document.addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('.plus-slim, .plus-home-btn, .plus-tool, .tk-tile, .tk-row, .plus-kit, .plus-tile, .plus-right-card, .plus-today'); lastTapped = t || null; }, true);
   // In-app navigation (tabs, pages, back, home) happens tens of times a day: no animation on the switch itself.
   // The sheet carries its own single, spatial motion (rises from the bottom, leaves the same way) — see closeSheetThen.
   function withTransition(update) { lastTapped = null; update(); }
