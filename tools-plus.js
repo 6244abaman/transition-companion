@@ -213,10 +213,6 @@
       const plan = P.depositPlan;
       Object.keys(plan).forEach(k => { const v = Number(plan[k]); if (!isFinite(v) || v < 0 || v > 1000000) delete plan[k]; }); // P2-3: an amount from before the limit never breaks the sums
 
-      // 1. scam warning first
-      put(wrap, h('div', {class: 'dp-alert', role: 'note'}, h('strong', {}, tr('Important before anything else', 'חשוב לפני הכול')),
-        h('p', {}, pd.scam_warning || tr('Never pay a company to "release" your deposit early. Using it is free, only through the personal area.', 'לא משלמים לאף חברה כדי "לשחרר" את הפיקדון. המימוש חינם, רק דרך האזור האישי.'))));
-
       // 2. my deposit + 5-year window
       const D = /^\d{4}-\d{2}$/.test(P.dischargeMonth || '') ? new Date(P.dischargeMonth + '-01T12:00:00') : null;
       let windowBox = null;
@@ -240,6 +236,10 @@
           h('li', {}, tr('Only inside Israel, only for the 6 uses below.', 'רק בתוך ישראל, ורק ל-6 המטרות למטה.')),
           h('li', {}, tr('Rent and trips abroad are not approved uses (the grant can cover those).', 'שכירות וטיול לחו"ל אינם מהמטרות המאושרות (את אלה אפשר מהמענק).')),
           h('li', {}, pd.after_5_years || tr('After 5 years the balance moves to your bank account.', 'אחרי 5 שנים היתרה עוברת לחשבון הבנק.')))));
+
+      // the scam warning, right under the person's own amount (owner, 3 Dec 2026: their number first)
+      put(wrap, h('div', {class: 'dp-alert', role: 'note'}, h('strong', {}, tr('Important before anything else', 'חשוב לפני הכול')),
+        h('p', {}, pd.scam_warning || tr('Never pay a company to "release" your deposit early. Using it is free, only through the personal area.', 'לא משלמים לאף חברה כדי "לשחרר" את הפיקדון. המימוש חינם, רק דרך האזור האישי.'))));
 
       // 3. the 6 uses as mini-cards + a personal split plan
       const sumPlan = () => USES.reduce((a, u) => a + (Number(plan[u.id]) || 0), 0);
@@ -316,10 +316,15 @@
       const BUCKETS = [['cushion', tr('Safety cushion', 'כרית ביטחון')], ['trip', tr('Trip', 'טיול')], ['studies', tr('Studies', 'לימודים')], ['home', tr('Rent / home', 'שכירות / בית')], ['car', tr('Licence / car', 'רישיון / רכב')], ['other', tr('Other', 'אחר')]];
       const total = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: G.total, 'aria-label': tr('Grant amount', 'סכום המענק')});
       const left = h('p', {class: 'plus-plan-left', 'aria-live': 'polite'});
-      const fields = BUCKETS.map(([k, label]) => {
-        const inp = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: G.parts[k] || '', 'aria-label': label});
+      // the same cards as the deposit planner: an icon per use, the person's own goals first and marked (owner, 3 Dec 2026)
+      const GP_ILLU = {cushion: 'shield', trip: 'map', studies: 'cap', home: 'house', car: 'bus', other: 'coins'};
+      const GP_GOAL = {cushion: ['money_order', 'rest'], trip: ['big_trip'], studies: ['study', 'bagrut_psy'], home: ['own_place', 'marriage'], car: ['driving'], other: []};
+      let gpGoals = []; try { gpGoals = (window.TCProfile && window.TCProfile.get().goals.selected) || []; } catch (_) {}
+      const gpMine = k => (GP_GOAL[k] || []).some(g => gpGoals.includes(g));
+      const fields = BUCKETS.filter(([k]) => gpMine(k)).concat(BUCKETS.filter(([k]) => !gpMine(k))).map(([k, label]) => {
+        const inp = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: G.parts[k] || '', class: 'dp-amt', placeholder: '₪', 'aria-label': tr('Amount for ', 'סכום ל') + label});
         inp.addEventListener('input', () => { G.parts[k] = Math.min(1000000, Math.max(0, Math.round(Number(inp.value) || 0))); store(); calc(); });
-        return h('label', {class: 'plus-plan-field'}, h('span', {}, label), inp);
+        return h('label', {class: 'dp-use gp-use' + (gpMine(k) ? ' dp-mine-goal' : '')}, illu(GP_ILLU[k] || 'coins', 40), h('b', {}, label), gpMine(k) ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Your goal', 'המטרה שלך')) : null, inp);
       });
       const bar = h('div', {class: 'gp-chart'});
       const GP_COL = {cushion: '#2f6f4f', trip: '#3b82c4', studies: '#7c5cbf', home: '#c27c2c', car: '#b3261e', other: '#6b7280'};
@@ -352,7 +357,7 @@
         h('label', {class: 'plus-plan-field plus-plan-total'}, h('span', {}, tr('Grant amount (₪)', 'סכום המענק (₪)')), total),
         e && e.grant ? note(tr('Pre-filled from your estimate. The exact amount is in your personal area.', 'מולא לפי ההערכה שלך. הסכום המדויק באזור האישי.')) : null,
         grantAdvice(),
-        h('div', {class: 'plus-plan-grid'}, fields), bar, left,
+        h('div', {class: 'dp-uses gp-uses'}, fields), bar, left,
         h('div', {class: 'plus-row'}, shareBtn(tr('My grant plan', 'התוכנית שלי למענק'), () => BUCKETS.filter(([k]) => G.parts[k]).map(([k, l]) => l + ': ' + money(G.parts[k])).join('\n')))));
       calc();
       return wrap;
@@ -360,64 +365,98 @@
 
     /* ================= MONTHLY BUDGET PLANNER ================= */
     function budgetPlanner() {
-      const wrap = h('div');
+      // a new look (owner, 3 Dec 2026: "take the design several levels up"): one live balance at the top,
+      // income and expenses as clear rows with icons and their share, the grant spread with a slider,
+      // a savings goal with progress. Same data and the same rules as before.
+      const wrap = h('div', {class: 'bud2'});
       const e = profileEstimate();
       if (!P.budgetPlan || typeof P.budgetPlan !== 'object') P.budgetPlan = {};
       const B = P.budgetPlan;
       // the grant is NOT added as income by itself (brief P2-4) — the person chooses to add it
       if (B.grantMonths == null) B.grantMonths = 12;
-      const INCOME = [['work', tr('Pay from work', 'משכורת מעבודה')], ['other', tr('Other income', 'הכנסה נוספת')]];
-      const EXP = [['rent', tr('Rent / home', 'שכירות / בית')], ['food', tr('Food', 'אוכל')], ['transport', tr('Transport', 'תחבורה')],
-        ['bills', tr('Phone, internet, bills', 'טלפון, אינטרנט, חשבונות')], ['health', tr('Health fund / insurance', 'קופ״ח / ביטוח')],
-        ['fun', tr('Going out, fun', 'בילויים, כיף')], ['misc', tr('Other', 'אחר')]];
-      const grantMonthly = () => Math.round((Number(B.grantTotal) || 0) / Math.max(1, Number(B.grantMonths) || 1));
-      const hero = h('div', {class: 'bud-hero'});
-      const budChart = h('div', {class: 'bud-chart', 'aria-live': 'polite'});
+      const INCOME = [['work', tr('Pay from work', 'משכורת מעבודה'), 'briefcase'], ['other', tr('Other income', 'הכנסה נוספת'), 'coins']];
+      const EXP = [['rent', tr('Rent / home', 'שכירות / בית'), 'home'], ['food', tr('Food', 'אוכל'), 'listcheck'], ['transport', tr('Transport', 'תחבורה'), 'bus'],
+        ['bills', tr('Phone, internet, bills', 'טלפון, אינטרנט, חשבונות'), 'phone'], ['health', tr('Health fund / insurance', 'קופ״ח / ביטוח'), 'heart'],
+        ['fun', tr('Going out, fun', 'בילויים, כיף'), 'star'], ['misc', tr('Other', 'אחר'), 'clip']];
       const BUD_COL = ['#2F7D5B', '#2F6FB3', '#C27C2C', '#6E56CF', '#B4493A', '#C2507F', '#6b7280', '#3A8F8F'];
+      const grantMonthly = () => Math.round((Number(B.grantTotal) || 0) / Math.max(1, Number(B.grantMonths) || 1));
+      const hero = h('section', {class: 'bud2-hero', 'aria-live': 'polite'});
+      const budChart = h('div', {class: 'bud-chart', 'aria-live': 'polite'});
       const helpBox = h('div', {'aria-live': 'polite'});
       const insightBox = h('div', {'aria-live': 'polite'});
-      const goalOut = h('p', {class: 'plus-soft', 'aria-live': 'polite'});
-      const gmOut = h('b', {class: 'bud-grant-out'});
-      const num = (key, label) => {
+      const goalOut = h('p', {class: 'bud2-goal-out', 'aria-live': 'polite'});
+      const goalBar = h('i', {class: 'bud2-goal-fill'});
+      const inSum = h('b', {class: 'bud2-card-sum'}), outSum = h('b', {class: 'bud2-card-sum'});
+      const shares = {};
+      const reduce = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
+      // the big number counts to its new value (a quick, calm movement)
+      let shown = 0;
+      const countTo = (el, to, fmt) => {
+        if (reduce) { el.textContent = fmt(to); shown = to; return; }
+        const from = shown, t0 = performance.now(), d = 420;
+        const step = t => { const k = Math.min(1, (t - t0) / d), v = from + (to - from) * (1 - Math.pow(1 - k, 3)); el.textContent = fmt(Math.round(v)); if (k < 1) requestAnimationFrame(step); else shown = to; };
+        requestAnimationFrame(step);
+      };
+      const row = (key, label, ico, withShare) => {
         if (B[key] !== '' && B[key] != null && (!isFinite(Number(B[key])) || Number(B[key]) < 0 || Number(B[key]) > 10000000)) B[key] = ''; // P2-3: an old out-of-range value is dropped
-        const inp = h('input', {type: 'number', min: '0', max: '10000000', step: 'any', inputmode: 'decimal', value: B[key] != null ? B[key] : '', 'aria-label': label});
+        const inp = h('input', {type: 'number', min: '0', max: '10000000', step: 'any', inputmode: 'decimal', class: 'bud2-input', placeholder: '0', value: B[key] != null ? B[key] : '', 'aria-label': label});
         const why = h('small', {class: 'bud-field-err', 'aria-live': 'polite'});
         inp.addEventListener('input', () => {
           const v = Number(inp.value);
-          why.textContent = inp.value === '' ? '' : (!isFinite(v) ? tr('Numbers only.', 'רק מספרים.') : v < 0 ? tr('An amount cannot be negative.', 'סכום לא יכול להיות שלילי.') : v > 10000000 ? tr('That is more than this planner handles (10,000,000 ₪).', 'הסכום גדול ממה שהמתכנן מטפל בו (10,000,000 ₪).') : '');
+          why.textContent = inp.value === '' ? '' : (!isFinite(v) ? tr('Numbers only.', 'רק מספרים.') : v < 0 ? tr('An amount cannot be negative.', 'סכום לא יכול להיות שלילי.') : v > 10000000 ? tr('That is more than this planner handles (10,000,000 ₪).', 'הסכום גדול ממה שהמתכנן מחשב (10,000,000 ₪).') : '');
           if (why.textContent) return;                        // keep the last valid value; say why
           B[key] = inp.value === '' ? '' : v;                 // sums first, rounded once on display (brief P3-15)
           // the first-apartment rent check uses the same pay and rent
           if ((key === 'work' || key === 'rent') && P.rentCheck) P.rentCheck[key === 'work' ? 'inc' : 'rent'] = inp.value;
           store(); paint();
         });
-        return h('label', {class: 'bud-field'}, h('span', {}, label), inp, why);
+        const fill = h('i', {class: 'bud2-share-fill'}), pct = h('small', {class: 'bud2-pct'});
+        if (withShare) shares[key] = {fill, pct};
+        return h('label', {class: 'bud2-row'},
+          h('span', {class: 'bud2-ico'}, icon(ico)),
+          h('span', {class: 'bud2-main'}, h('span', {class: 'bud2-lab'}, label, withShare ? pct : null), withShare ? h('span', {class: 'bud2-share', 'aria-hidden': 'true'}, fill) : null),
+          h('span', {class: 'bud2-amt'}, inp, h('span', {class: 'bud2-cur', 'aria-hidden': 'true'}, '₪')),
+          why);
       };
+      const card = (ico, title, sum, ...kids) => h('section', {class: 'bud2-card'},
+        h('header', {class: 'bud2-card-h'}, h('span', {class: 'bud2-card-ico'}, icon(ico)), h('h3', {}, title), sum || null), ...kids);
       function paint() {
         const gm = grantMonthly();
-        gmOut.textContent = money(gm) + tr(' / month', ' לחודש');
+        gmOut.textContent = '≈ ' + money(gm) + tr(' / month', ' לחודש'); gmOut.hidden = !gm;
+        monthsLbl.textContent = tr('Over ' + (Number(B.grantMonths) || 1) + ' months', 'על ' + (Number(B.grantMonths) || 1) + ' חודשים');
         const income = INCOME.reduce((a, [k]) => a + (Number(B[k]) || 0), 0) + gm;
         const spend = EXP.reduce((a, [k]) => a + (Number(B[k]) || 0), 0);
         const bal = income - spend, savings = Number(B.savings) || 0;
+        inSum.textContent = income ? money(income) : ''; outSum.textContent = spend ? money(spend) : '';
+        EXP.forEach(([k]) => { const s = shares[k]; if (!s) return; const v = Number(B[k]) || 0, p = spend ? Math.round(v / spend * 100) : 0; s.fill.style.width = p + '%'; s.pct.textContent = v ? p + '%' : ''; });
         if (!income && !spend) {   // nothing typed yet: a neutral start, not a celebrated "+0" (brief P2-4)
-          hero.className = 'bud-hero is-empty';
-          hero.replaceChildren(h('p', {class: 'bud-hero-note'}, tr('Fill in income and expenses to see your monthly balance.', 'מלאו הכנסות והוצאות כדי לראות את המאזן החודשי.')));
-          helpBox.replaceChildren(); insightBox.replaceChildren(); goalOut.textContent = ''; budChart.replaceChildren();
-          return;
+          hero.className = 'bud2-hero is-empty';
+          hero.replaceChildren(h('span', {class: 'bud2-hero-ico'}, icon('wallet')), h('p', {class: 'bud2-hero-label'}, tr('Your month at a glance', 'החודש שלך במבט אחד')),
+            h('p', {class: 'bud2-hero-note'}, tr('Fill in income and expenses to see your monthly balance.', 'מלאו הכנסות והוצאות כדי לראות את המאזן החודשי.')));
+          helpBox.replaceChildren(); insightBox.replaceChildren(); budChart.replaceChildren(); shown = 0;
+          paintGoal(bal); return;
         }
-        hero.className = 'bud-hero ' + (bal >= 0 ? 'is-plus' : 'is-minus');
-        const lastTxt = bal < 0
-          ? (savings > 0 ? tr('At this pace your savings last about ', 'בקצב הזה החיסכון מחזיק בערך ') + Math.max(0, Math.floor(savings / -bal)) + tr(' months.', ' חודשים.') : tr('Add your current savings below to see how long they would last.', 'הוסיפו למטה כמה חיסכון יש, כדי לראות לכמה זמן זה מחזיק.'))
+        const plus = bal >= 0;
+        hero.className = 'bud2-hero ' + (plus ? 'is-plus' : 'is-minus');
+        const lastTxt = !plus
+          ? (savings > 0 ? tr('At this pace your savings last about ', 'בקצב הזה החיסכון מחזיק בערך ') + Math.max(0, Math.floor(savings / -bal)) + tr(' months.', ' חודשים.') : tr('Add your current savings below to see how long they would last.', 'הוסיפו למטה כמה חיסכון יש, כדי לראות לכמה זמן הוא מספיק.'))
           : tr('You are in surplus — your savings grow by about ', gword('אתה בעודף — החיסכון גדל בכ-', 'את בעודף — החיסכון גדל בכ-', 'יש עודף — החיסכון גדל בכ-')) + money(bal) + tr(' a month.', ' בחודש.');
+        const num0 = h('strong', {class: 'bud2-hero-num'});
+        const outPct = income ? Math.min(100, Math.round(spend / income * 100)) : 100;
         hero.replaceChildren(
-          h('div', {class: 'bud-hero-top'}, h('span', {class: 'bud-hero-label'}, bal >= 0 ? tr('Monthly surplus', 'עודף חודשי') : tr('Monthly shortfall', 'גירעון חודשי')),
-            h('strong', {class: 'bud-hero-num'}, (bal >= 0 ? '+' : '−') + money(Math.abs(bal)))),
-          h('div', {class: 'bud-hero-split'}, h('span', {}, tr('In ', 'נכנס ') + money(income)), h('span', {class: 'bud-hero-dot'}, '•'), h('span', {}, tr('Out ', 'יוצא ') + money(spend))),
-          h('p', {class: 'bud-hero-note'}, lastTxt));
+          h('p', {class: 'bud2-hero-label'}, plus ? tr('Left each month', 'נשאר לך כל חודש') : tr('Missing each month', 'חסר לך כל חודש')),
+          num0,
+          h('div', {class: 'bud2-flow', role: 'img', 'aria-label': tr(outPct + '% of income goes out', outPct + '% מההכנסה יוצא')}, h('i', {class: 'bud2-flow-out', style: 'width:' + outPct + '%'})),
+          h('div', {class: 'bud2-stats'},
+            h('span', {}, h('small', {}, tr('In', 'נכנס')), h('b', {}, money(income))),
+            h('span', {}, h('small', {}, tr('Out', 'יוצא')), h('b', {}, money(spend))),
+            h('span', {}, h('small', {}, tr('Spent of income', 'הוצאות מההכנסה')), h('b', {}, income ? Math.round(spend / income * 100) + '%' : '—'))),
+          h('p', {class: 'bud2-hero-note'}, lastTxt));
+        countTo(num0, Math.abs(bal), v => (plus ? '+' : '−') + money(v));
         // where the money goes, as a donut (the biggest slice first)
         const expSegs = EXP.map(([k, l], i) => ({label: l, value: Number(B[k]) || 0, color: BUD_COL[i % BUD_COL.length]})).filter(x => x.value > 0).sort((x, y) => y.value - x.value);
-        budChart.replaceChildren(expSegs.length ? h('section', {class: 'plus-card bud-chart-card'}, h('h3', {}, tr('Where the money goes each month', 'לאן הכסף הולך כל חודש')),
-          donut(expSegs, {total: Math.max(spend, income), label: tr('Monthly expenses', 'ההוצאות החודשיות'), top: tr('Out each month', 'יוצא בחודש'), value: money(spend), sub: income ? tr('of ' + money(income) + ' in', 'מתוך ' + money(income) + ' שנכנס') : '', restLabel: income > spend ? tr('Left over', 'נשאר') : ''})) : '');
+        budChart.replaceChildren(expSegs.length ? h('section', {class: 'bud2-card bud-chart-card'}, h('header', {class: 'bud2-card-h'}, h('span', {class: 'bud2-card-ico'}, icon('percent')), h('h3', {}, tr('Where the money goes each month', 'לאן הכסף הולך כל חודש'))),
+          donut(expSegs, {total: Math.max(spend, income), label: tr('Monthly expenses', 'ההוצאות החודשיות'), top: tr('Out each month', 'יוצא בחודש'), value: money(spend), sub: income ? tr('of ' + money(income) + ' in', 'מתוך ' + money(income) + ' שנכנס') : '', restLabel: income > spend ? tr('Left', 'נשאר') : ''})) : '');
         // shortfall → concrete next steps: the biggest expense + money help that fits this person
         helpBox.replaceChildren();
         if (bal < 0 && spend > 0) {
@@ -428,8 +467,8 @@
             const want = {paamonim: 1, tax_refund: 2, preferred_work: 3, lone_extra: 4, ogen: 5, unemployment: 6, tax_credit_points: 7};
             help = M ? M.fits.concat(M.check).filter(x => want[x.item.id]).sort((x, y) => want[x.item.id] - want[y.item.id]).slice(0, 4) : [];
           } catch (_) {}
-          helpBox.append(h('section', {class: 'plus-card bud-help'},
-            h('h3', {}, tr('Closing the gap', 'איך סוגרים את הפער')),
+          helpBox.append(h('section', {class: 'bud2-card bud-help'},
+            h('header', {class: 'bud2-card-h'}, h('span', {class: 'bud2-card-ico is-warm'}, icon('lifebuoy')), h('h3', {}, tr('Closing the gap', 'איך סוגרים את הפער'))),
             top && top[1] ? h('p', {}, tr('Your biggest expense is ', 'ההוצאה הגדולה שלך היא ') + top[0] + ' (' + money(top[1]) + tr('). Cutting it by 10% saves ', '). הורדה של 10% חוסכת ') + money(Math.round(top[1] * 0.1)) + tr(' a month.', ' בחודש.')) : null,
             help.length ? h('ul', {class: 'plus-contacts'}, help.map(x => h('li', {}, h('div', {}, h('strong', {}, bnL(x.item.title)), h('small', {}, bnL(x.item.reason))), x.item.source && x.item.source.url ? ext(tr('Details', 'פרטים'), x.item.source.url) : null))) : null));
         }
@@ -439,48 +478,61 @@
         if (gm > 0 && months > 0) {
           const noGrant = bal - gm, endDate = new Date(); endDate.setMonth(endDate.getMonth() + months);
           const endLbl = endDate.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'});
-          insightBox.append(h('div', {class: 'plus-card ' + (noGrant < 0 ? 'gd-urgent' : 'plus-soft') + ' bud-after'},
-            h('b', {}, tr('After the grant ends (≈ ' + endLbl + ')', 'אחרי שהמענק נגמר (≈ ' + endLbl + ')')),
+          insightBox.append(h('section', {class: 'bud2-card bud-after ' + (noGrant < 0 ? 'is-warn' : 'is-ok')},
+            h('header', {class: 'bud2-card-h'}, h('span', {class: 'bud2-card-ico' + (noGrant < 0 ? ' is-warm' : '')}, icon('calendar')), h('h3', {}, tr('After the grant ends (≈ ' + endLbl + ')', 'אחרי שהמענק נגמר (≈ ' + endLbl + ')'))),
             h('p', {}, noGrant >= 0
               ? tr('Your month still balances: ' + '+' + money(noGrant) + ' a month without the grant.', 'החודש עדיין מתאזן: ' + '+' + money(noGrant) + ' בחודש גם בלי המענק.')
               : tr('Without the grant you\'d be ' + money(-noGrant) + ' short each month.', 'בלי המענק יחסרו ' + money(-noGrant) + ' בכל חודש.'))));
         }
-        // savings goal: how much a month, and when at the current pace
+        paintGoal(bal);
+      }
+      // savings goal: how much a month, and when at the current pace
+      function paintGoal(bal) {
         const ga = Number(B.goalAmount) || 0, gmo = Number(B.goalMonths) || 0;
+        const have = Number(B.savings) || 0;
+        goalBar.style.width = ga > 0 ? Math.min(100, Math.round(have / ga * 100)) + '%' : '0%';
         if (ga > 0) {
-          const have = Number(B.savings) || 0, need = Math.max(0, ga - have);
+          const need = Math.max(0, ga - have);
           const perMonth = gmo > 0 ? Math.ceil(need / gmo) : 0;
           const pace = bal > 0 ? Math.ceil(need / bal) : null;
           goalOut.textContent = need === 0 ? tr('You already have it ✓', 'יש לך את זה כבר ✓') :
             (gmo > 0 ? tr('To get there in ' + gmo + ' months: about ' + money(perMonth) + ' a month. ', 'כדי להגיע בעוד ' + gmo + ' חודשים: בערך ' + money(perMonth) + ' בחודש. ') : '') +
-            (pace != null ? tr('At your current surplus you\'d reach it in about ' + pace + ' months.', 'בעודף הנוכחי שלך תגיע ליעד בעוד כ-' + pace + ' חודשים.') : tr('Right now there\'s no monthly surplus to save from — the gap comes first.', 'כרגע אין עודף חודשי לחסוך ממנו — קודם סוגרים את הפער.'));
+            (pace != null ? tr('At your current surplus you\'d reach it in about ' + pace + ' months.', 'בעודף הנוכחי שלך תגיע ליעד בעוד כ-' + pace + ' חודשים.') : tr('Right now there\'s no monthly surplus to save from — the gap comes first.', 'כרגע אין עודף חודשי לחסוך ממנו, קודם סוגרים את הפער.'));
         } else goalOut.textContent = tr('A trip, a car, a cushion — type an amount and see the monthly saving.', 'טיול, רכב, כרית ביטחון — מקלידים סכום ורואים כמה לחסוך בחודש.');
       }
-      const gTotal = h('input', {type: 'number', min: '0', inputmode: 'numeric', value: B.grantTotal != null ? B.grantTotal : '', 'aria-label': tr('Grant amount', 'סכום המענק')});
-      gTotal.addEventListener('input', () => { B.grantTotal = gTotal.value === '' ? '' : Math.max(0, Math.round(Number(gTotal.value) || 0)); store(); paint(); });
-      const gMonths = h('input', {type: 'number', min: '1', max: '60', inputmode: 'numeric', value: B.grantMonths, 'aria-label': tr('Over how many months', 'על כמה חודשים')});
-      const gmWhy = h('small', {class: 'bud-field-err', 'aria-live': 'polite'});
-      gMonths.addEventListener('input', () => { const v = Number(gMonths.value); gmWhy.textContent = gMonths.value !== '' && (!isFinite(v) || v < 1 || v > 60) ? tr('Between 1 and 60 months.', 'בין חודש אחד ל-60 חודשים.') : ''; if (gmWhy.textContent) return; B.grantMonths = gMonths.value === '' ? '' : Math.round(v); store(); paint(); });
-      gTotal.addEventListener('input', () => { if (Number(gTotal.value) < 0) { gTotal.value = ''; toast(tr('An amount cannot be negative.', 'סכום לא יכול להיות שלילי.')); } });
-      const addGrant = e && e.grant && !B.grantTotal ? btn(tr('Add the estimated grant (≈ ' + money(Math.round(e.grant)) + ') as income?', 'להוסיף את המענק המשוער (≈ ' + money(Math.round(e.grant)) + ') כהכנסה?'), () => { B.grantTotal = Math.round(e.grant); gTotal.value = B.grantTotal; store(); paint(); addGrant.remove(); }, 'plus-link') : null;
-      put(wrap, section(tr('Monthly budget', 'תקציב חודשי'),
-        note(tr('See whether your month balances. Saved only on this device — a planning aid, not financial advice.', 'לראות אם החודש מתאזן. נשמר רק במכשיר — כלי תכנון, לא ייעוץ פיננסי.')),
-        hero, budChart,
-        h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('Money coming in each month', 'כמה כסף נכנס לך בחודש?')),
-          h('div', {class: 'bud-grid'}, ...INCOME.map(([k, l]) => num(k, l))),
-          h('div', {class: 'bud-grant'}, h('p', {class: 'bud-grant-lead'}, tr('Spread the grant across the months (free money you can use now):', 'רוצה לפרוס את מענק השחרור על כמה חודשים? כותבים את הסכום ועל כמה חודשים לחלק אותו (המענק הוא כסף חופשי, אפשר להשתמש בו עכשיו):')),
-            h('div', {class: 'bud-grant-row'}, h('label', {class: 'bud-field'}, h('span', {}, tr('Grant amount (₪)', 'סכום המענק (₪)')), gTotal), h('span', {class: 'bud-div'}, '÷'), h('label', {class: 'bud-field'}, h('span', {}, tr('Over how many months', 'על כמה חודשים')), gMonths, gmWhy), h('span', {class: 'bud-eq'}, '='), gmOut), addGrant)),
-        h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('Money going out each month', 'כמה כסף יוצא לך בחודש? (בערך)')),
-          h('div', {class: 'bud-grid'}, ...EXP.map(([k, l]) => num(k, l)))),
-        h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('How long will my money last?', 'לכמה זמן הכסף מחזיק?')),
-          h('div', {class: 'bud-grid'}, num('savings', tr('Money I have now (savings)', 'כמה כסף יש לי עכשיו (חיסכון)')))),
+      // the grant, spread over the months the person picks (a slider)
+      const gmOut = h('b', {class: 'bud2-grant-out'});
+      const monthsLbl = h('span', {class: 'bud2-months'});
+      const gTotal = h('input', {type: 'number', min: '0', inputmode: 'numeric', class: 'bud2-input', placeholder: '0', value: B.grantTotal != null ? B.grantTotal : '', 'aria-label': tr('Grant amount', 'סכום המענק')});
+      gTotal.addEventListener('input', () => { if (Number(gTotal.value) < 0) { gTotal.value = ''; toast(tr('An amount cannot be negative.', 'סכום לא יכול להיות שלילי.')); return; } B.grantTotal = gTotal.value === '' ? '' : Math.max(0, Math.round(Number(gTotal.value) || 0)); store(); paint(); });
+      const gMonths = h('input', {type: 'range', min: '1', max: '36', step: '1', class: 'bud2-range', value: Math.min(36, Math.max(1, Number(B.grantMonths) || 12)), 'aria-label': tr('Over how many months', 'על כמה חודשים')});
+      gMonths.addEventListener('input', () => { B.grantMonths = Math.round(Number(gMonths.value) || 1); store(); paint(); });
+      const addGrant = e && e.grant && !B.grantTotal ? btn(tr('Add the estimated grant (≈ ' + money(Math.round(e.grant)) + ') as income?', 'להוסיף את המענק המשוער (≈ ' + money(Math.round(e.grant)) + ') כהכנסה?'), () => { B.grantTotal = Math.round(e.grant); gTotal.value = B.grantTotal; store(); paint(); addGrant.remove(); }, 'plus-btn bud2-add-grant') : null;
+      put(wrap,
+        h('p', {class: 'bud2-intro'}, tr('See whether your month balances. Saved only on this device — a planning aid, not financial advice.', 'לראות אם החודש מתאזן. נשמר רק במכשיר — כלי תכנון, לא ייעוץ פיננסי.')),
+        hero,
+        card('banknote', tr('Money coming in each month', 'כמה כסף נכנס לך בחודש?'), inSum,
+          ...INCOME.map(([k, l, ic]) => row(k, l, ic, false)),
+          h('div', {class: 'bud2-grant'},
+            h('div', {class: 'bud2-grant-h'}, h('span', {class: 'bud2-ico'}, icon('gift')), h('span', {}, h('b', {}, tr('Spread the discharge grant', 'לפרוס את מענק השחרור')), h('small', {}, tr('Free money you can use now — split it across the months.', 'כסף חופשי שאפשר להשתמש בו עכשיו, מחולק על פני החודשים.')))),
+            h('label', {class: 'bud2-row bud2-row-flat'}, h('span', {class: 'bud2-main'}, h('span', {class: 'bud2-lab'}, tr('Grant amount', 'סכום המענק'))), h('span', {class: 'bud2-amt'}, gTotal, h('span', {class: 'bud2-cur', 'aria-hidden': 'true'}, '₪'))),
+            h('div', {class: 'bud2-slider'}, monthsLbl, gMonths),
+            h('div', {class: 'bud2-grant-res'}, gmOut),
+            addGrant)),
+        card('wallet', tr('Money going out each month', 'כמה כסף יוצא לך בחודש? (בערך)'), outSum,
+          ...EXP.map(([k, l, ic]) => row(k, l, ic, true))),
+        budChart,
+        card('piggy', tr('How long will my money last?', 'לכמה זמן הכסף מחזיק?'), null,
+          row('savings', tr('Money I have now (savings)', 'כמה כסף יש לי עכשיו (חיסכון)'), 'piggy', false)),
         helpBox, insightBox,
-        h('div', {class: 'bud-group'}, h('h3', {class: 'bud-h'}, tr('A savings goal', 'יעד חיסכון')),
-          h('div', {class: 'bud-grid'}, num('goalAmount', tr('How much (₪)', 'כמה (₪)')), num('goalMonths', tr('In how many months', 'בעוד כמה חודשים'))), goalOut),
-        h('div', {class: 'plus-row'},
+        card('flag', tr('A savings goal', 'יעד חיסכון'), null,
+          row('goalAmount', tr('How much (₪)', 'כמה (₪)'), 'star', false),
+          row('goalMonths', tr('In how many months', 'בעוד כמה חודשים'), 'calendar', false),
+          h('div', {class: 'bud2-goal-bar', 'aria-hidden': 'true'}, goalBar), goalOut),
+        h('div', {class: 'plus-row bud2-links'},
           shareBtn(tr('My monthly budget', 'התקציב החודשי שלי'), () => INCOME.concat(EXP).filter(([k]) => B[k]).map(([k, l]) => l + ': ' + money(B[k])).join('\n')),
           btn(tr('Grant planner', 'מתכנן מענק'), () => showPage('grantplan'), 'plus-link'),
-          btn(tr('Deposit planner', 'מתכנן פיקדון'), () => showPage('deposit'), 'plus-link'))));
+          btn(tr('Deposit planner', 'מתכנן פיקדון'), () => showPage('deposit'), 'plus-link')));
       paint();
       return wrap;
     }
@@ -3283,43 +3335,85 @@
 
     /* Psychometric planner */
     function psychometric() {
-      const wrap = h('div');
+      // a fuller planner (owner, 3 Dec 2026: "the pages are shallow"): a countdown, the stages on a timeline with
+      // their dates, what is done, the person's own context (status, deposit), and the calendar export as before
+      const wrap = h('div', {class: 'psy2'});
       const today0 = new Date(), maxD = new Date(); maxD.setFullYear(maxD.getFullYear() + 2);
-      const input = h('input', {type: 'date', id: 'plusPsyDate', value: P.psyDate || '', min: localYMD(today0), max: localYMD(maxD), 'aria-label': tr('Test date', 'תאריך המבחן')});
+      const input = h('input', {type: 'date', id: 'plusPsyDate', class: 'psy2-date', value: P.psyDate || '', min: localYMD(today0), max: localYMD(maxD), 'aria-label': tr('Test date', 'תאריך המבחן')});
       const out = h('div', {'aria-live': 'polite'});
+      if (!P.psyDone || typeof P.psyDone !== 'object') P.psyDone = {};
+      const plan = [
+        [tr('Diagnostic test and choose a course or self-study', 'מבחן אבחון ובחירת קורס או לימוד עצמי'), 1, tr('Find your starting point and how you like to learn.', 'לגלות מאיפה מתחילים ואיך נוח לך ללמוד.')],
+        [tr('Basics: math formulas, vocabulary, English words', 'יסודות: נוסחאות במתמטיקה, אוצר מילים, מילים באנגלית'), 0.35, tr('A little every day beats a lot once a week.', 'קצת כל יום עדיף על הרבה פעם בשבוע.')],
+        [tr('Practice by chapter, timing yourself', 'תרגול לפי פרקים, עם זמן'), 0.65, tr('Time each chapter, and note what took longest.', 'מודדים זמן לכל פרק, ורושמים מה לקח הכי הרבה.')],
+        [tr('Full simulations each week and reviewing mistakes', 'סימולציות מלאות כל שבוע ולמידה מטעויות'), 0.9, tr('The review after a simulation is where the score grows.', 'החזרה על הטעויות אחרי סימולציה היא המקום שבו הציון עולה.')],
+        [tr('Last week: rest, light review, logistics', 'שבוע אחרון: מנוחה, חזרה קלה, סידורים'), 1, tr('Sleep, ID card, the way to the test centre.', 'שינה, תעודת זהות, הדרך למרכז הבחינה.')]
+      ];
+      const fmtD = x => x.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'numeric', year: 'numeric'});
+      // the person's own context: what they marked in the sign-up, and the deposit that can pay for prep
+      const context = () => {
+        let ps = '', dep = 0; try { ps = window.TCProfile.get().education.psychometric || ''; } catch (_) {}
+        try { const e0 = profileEstimate(); dep = e0 && e0.deposit ? Math.round(e0.deposit) : 0; } catch (_) {}
+        const bits = [];
+        if (ps === 'done') bits.push(tr('You marked the psychometric as done. Planning a retake? The same plan works.', 'סימנת שכבר עשית פסיכומטרי. מתכננים לשפר? אותה תוכנית עובדת.'));
+        bits.push(tr('Psychometric prep can be paid from the deposit', 'אפשר לממן הכנה לפסיכומטרי מהפיקדון') + (dep ? tr(' (yours by the estimate: about ' + money(dep) + ').', ' (שלך לפי ההערכה: כ-' + money(dep) + ').') : '.'));
+        return h('div', {class: 'psy2-context'}, ...bits.map(t => h('p', {}, t)));
+      };
       const paint = () => {
         out.replaceChildren();
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(input.value)) { out.append(note(tr('Pick the test date you registered for (dates are on the NITE site).', 'לבחור את תאריך המבחן שנרשמת אליו (המועדים באתר המרכז הארצי לבחינות).'))); return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(input.value)) {
+          // no date yet: what the planner does, and a planning date to start with (the real date is chosen on the NITE site)
+          const quick = [3, 4, 6].map(mo => btn(tr('In about ' + mo + ' months', 'בעוד כ-' + mo + ' חודשים'), () => { const d = new Date(); d.setMonth(d.getMonth() + mo); input.value = localYMD(d); input.dispatchEvent(new Event('change')); }, 'plus-chip'));
+          out.append(h('section', {class: 'psy2-empty'},
+            h('ul', {class: 'psy2-feats'}, [tr('A countdown to the test', 'ספירה לאחור עד המבחן'), tr('5 stages with real dates, from today to the test', '5 שלבים עם תאריכים אמיתיים, מהיום ועד המבחן'), tr('Everything to your calendar in one tap', 'הכול ליומן בלחיצה אחת')].map(t => h('li', {}, t))),
+            h('p', {class: 'psy2-hint'}, tr('No date yet? Start from a planning date and change it once you register:', 'עוד אין תאריך? אפשר להתחיל מתאריך משוער לתכנון, ולעדכן אחרי ההרשמה:')),
+            h('div', {class: 'plus-chips'}, ...quick)), context());
+          return;
+        }
         const [y, m, d] = input.value.split('-').map(Number); const T = new Date(y, m - 1, d);
         if (T > maxD) { out.append(note(tr('Tests are scheduled up to about two years ahead — check the year.', 'המבחנים נקבעים עד כשנתיים קדימה — כדאי לבדוק את השנה.'))); return; }
-        const weeks = Math.max(0, Math.ceil((T - new Date()) / (7 * 864e5)));
-        const plan = [
-          [tr('Diagnostic test and choose a course or self-study', 'מבחן אבחון ובחירת קורס או לימוד עצמי'), 1],
-          [tr('Basics: math formulas, vocabulary, English words', 'יסודות: נוסחאות במתמטיקה, אוצר מילים, מילים באנגלית'), 0.35],
-          [tr('Practice by chapter, timing yourself', 'תרגול לפי פרקים, עם זמן'), 0.65],
-          [tr('Full simulations each week and reviewing mistakes', 'סימולציות מלאות כל שבוע ולמידה מטעויות'), 0.9],
-          [tr('Last week: rest, light review, logistics', 'שבוע אחרון: מנוחה, חזרה קלה, סידורים'), 1]
-        ];
         const now = new Date();
         if (T < now) { out.append(note(tr('That date has passed. Pick your next test date — registration is on the NITE site.', 'התאריך הזה כבר עבר. אפשר לבחור את מועד המבחן הבא — ההרשמה באתר מאל"ו.'))); return; }
-        // turn the stage weights into real dates between today and the test (first stage: the first week)
-        const span = T - now, fmtD = x => x.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'numeric', year: 'numeric'});
+        const days = Math.max(0, Math.ceil((T - now) / 864e5)), weeks = Math.max(0, Math.ceil(days / 7));
+        // stage dates between today and the test (first stage: the first week)
+        const span = T - now;
         const byDate = (f, idx) => idx === 0 ? new Date(Math.min(now.getTime() + 7 * 864e5, T.getTime())) : idx === plan.length - 1 ? T : new Date(now.getTime() + span * f);
+        const dates = plan.map(([, f], idx) => byDate(f, idx));
+        const curIdx = plan.findIndex((_, i) => !P.psyDone[i]);
+        const doneN = plan.filter((_, i) => P.psyDone[i]).length;
         const short = weeks < 6;
-        out.append(section(tr(weeks + ' weeks to the test', weeks + ' שבועות עד המבחן'),
-          short ? h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + tr('That\'s a short runway. Focus on full simulations and your weakest chapter — or consider the next test date.', 'זה זמן קצר. כדאי להתמקד בסימולציות מלאות ובפרק החלש — או לשקול את המועד הבא.')) : null,
-          h('ol', {class: 'plus-list'}, plan.map(([t, f], idx) => h('li', {}, t, h('small', {class: 'plus-muted'}, ' · ' + (idx === plan.length - 1 ? tr('test day ', 'יום המבחן ') : tr('by ', 'עד ')) + fmtD(byDate(f, idx)))))),
-          note(tr('Many people prepare about 2–4 months. Psychometric prep can be paid from the deposit.', 'הרבה מתכוננים בערך 2–4 חודשים. אפשר לממן הכנה לפסיכומטרי מהפיקדון.')),
-          h('div', {class: 'plus-row'}, btn(tr('Plan + test date to calendar', 'התוכנית ותאריך המבחן ליומן'), () => download('momentum-psychometric.ics', 'text/calendar', ics(plan.slice(0, -1).map(([t, f], idx) => ({id: 'psy-' + idx, date: byDate(f, idx), title: tr('Psychometric prep: ', 'הכנה לפסיכומטרי: ') + t, text: tr('Stage ' + (idx + 1) + ' of your plan', 'שלב ' + (idx + 1) + ' בתוכנית שלך')}))
+        const timeline = h('ol', {class: 'psy2-steps'}, plan.map(([t, , tip], i) => {
+          const cb = h('input', {type: 'checkbox', 'aria-label': tr('Done: ', 'בוצע: ') + t});
+          cb.checked = !!P.psyDone[i];
+          cb.addEventListener('change', () => { if (cb.checked) P.psyDone[i] = 1; else delete P.psyDone[i]; store(); paint(); });
+          return h('li', {class: 'psy2-step' + (P.psyDone[i] ? ' is-done' : '') + (i === curIdx ? ' is-now' : '')},
+            h('label', {class: 'psy2-check'}, cb, h('span', {class: 'psy2-dot', 'aria-hidden': 'true'})),
+            h('div', {class: 'psy2-step-body'}, h('b', {}, t), h('small', {class: 'psy2-when'}, (i === plan.length - 1 ? tr('Test day ', 'יום המבחן ') : tr('By ', 'עד ')) + fmtD(dates[i])), i === curIdx ? h('p', {class: 'psy2-tip'}, tip) : null));
+        }));
+        out.append(
+          h('section', {class: 'psy2-hero' + (short ? ' is-short' : '')},
+            h('div', {class: 'psy2-count'}, h('strong', {}, String(days)), h('span', {}, tr(days === 1 ? 'day to the test' : 'days to the test', days === 1 ? 'יום למבחן' : 'ימים למבחן'))),
+            h('div', {class: 'psy2-hero-side'}, h('b', {}, tr(weeks + ' weeks', weeks + ' שבועות')), h('small', {}, fmtD(T)),
+              h('div', {class: 'psy2-prog', role: 'img', 'aria-label': tr(doneN + ' of 5 stages done', doneN + ' מתוך 5 שלבים בוצעו')}, h('i', {style: 'width:' + Math.round(doneN / plan.length * 100) + '%'})),
+              h('small', {}, tr(doneN + ' of 5 stages done', doneN + ' מתוך 5 שלבים בוצעו')))),
+          short ? h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + tr('That\'s a short runway. Focus on full simulations and your weakest chapter — or consider the next test date.', 'זה זמן קצר. כדאי להתמקד בסימולציות מלאות ובפרק החלש, או לשקול את מועד המבחן הבא.')) : null,
+          h('section', {class: 'psy2-card'}, h('h3', {}, tr('Your plan, step by step', 'התוכנית שלך, שלב אחרי שלב')), timeline,
+            note(tr('Many people prepare about 2–4 months.', 'הרבה מתכוננים בערך 2–4 חודשים.')),
+            h('div', {class: 'plus-row'}, btn(tr('Plan + test date to calendar', 'התוכנית ותאריך המבחן ליומן'), () => download('momentum-psychometric.ics', 'text/calendar', ics(plan.slice(0, -1).map(([t], idx) => ({id: 'psy-' + idx, date: dates[idx], title: t, text: tr('Psychometric plan', 'תוכנית פסיכומטרי')}))
               .concat([{id: 'psy', date: T, title: tr('Psychometric test', 'מבחן פסיכומטרי'), text: tr('Good luck', 'בהצלחה')}]))), 'plus-btn primary'),
-            btn(tr('Deposit planner', 'מתכנן פיקדון'), () => { P.depositGoal = 'studies'; store(); showPage('deposit'); }, 'plus-link'))));
+              btn(tr('Deposit planner', 'מתכנן פיקדון'), () => { P.depositGoal = 'studies'; store(); showPage('deposit'); }, 'plus-link'),
+              ctx.askButton ? ctx.askButton('study', tr('Help me build a weekly study plan for the psychometric.', 'תעזור לי לבנות תוכנית לימוד שבועית לפסיכומטרי.')) : null)),
+          context());
       };
       input.addEventListener('change', () => {
         P.psyDate = input.value; store();
         try { const M = window.TCProfile; if (M && input.value && M.get().education.psychometric !== 'done') M.patch({'education.psychometric': 'planning', 'education.psyMonth': input.value.slice(0, 7)}); } catch (_) {}
         paint();
       });
-      put(wrap, section(tr('Psychometric planner', 'מתכנן פסיכומטרי'), input, ext(tr('Test dates and registration (NITE)', 'מועדים והרשמה (מאל"ו)'), 'https://www.nite.org.il/')), out);
+      put(wrap, h('section', {class: 'psy2-top'},
+        h('div', {class: 'psy2-top-h'}, illu('calendar', 46), h('div', {}, h('h2', {}, tr('Psychometric planner', 'מתכנן פסיכומטרי')), h('p', {}, tr('Your test date, and a calm plan back from it.', 'תאריך המבחן שלך, ותוכנית רגועה שנבנית ממנו אחורה.')))),
+        h('label', {class: 'psy2-date-wrap'}, h('span', {}, tr('Test date', 'תאריך המבחן')), input),
+        ext(tr('Test dates and registration (NITE)', 'מועדים והרשמה (מאל"ו)'), 'https://www.nite.org.il/')), out);
       paint();
       return wrap;
     }
