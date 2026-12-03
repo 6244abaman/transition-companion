@@ -600,6 +600,34 @@
       return h('div', { class: 'tcp-screen tcp-road' }, topbar(meta.label || '', function () { view = 'home'; openId = null; paint(); }), body);
     }
     // owner, 3 Dec 2026: "the steps are shallow" — each step says how to do it, opens the Companion on it, and keeps what you decided
+    // one personal line inside a step, only from what the app already knows (owner, 3 Dec 2026: "the steps should be personal")
+    function forYou(type, key) {
+      var p = null, d = null, P1 = {}; try { p = window.TCProfile.get(); d = window.TCProfile.derived(); } catch (e) {}
+      try { P1 = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); } catch (e) {}
+      if (!p) return '';
+      var he = isHe(), e = p.education || {}, est = d && d.estimate, nis = function (n) { return Math.round(n).toLocaleString(he ? 'he-IL' : 'en-US') + ' ₪'; };
+      var DEP = { degree: ['psychoReg', 'funding'], job: ['training'], business: ['funding'], marriage: ['deposit'], license: ['fund'], home: ['deposit'] };
+      if (est && est.deposit && (DEP[type] || []).indexOf(key) >= 0) return he ? 'הפיקדון שלך לפי ההערכה באפליקציה: כ-' + nis(est.deposit) + '. הסכום המדויק מופיע באזור האישי.' : 'Your deposit by the app\'s estimate: about ' + nis(est.deposit) + '. The exact amount is in the personal area.';
+      if (type === 'travel' && key === 'budget' && est && est.grant) return he ? 'המענק שלך לפי ההערכה: כ-' + nis(est.grant) + '. את המענק אפשר להוציא על מה שרוצים, גם על הטיול.' : 'Your grant by the estimate: about ' + nis(est.grant) + '. The grant can be spent on anything, the trip included.';
+      if (type === 'degree' && key === 'bagrut') {
+        if (e.bagrut === 'full') return he ? 'סימנת שיש לך בגרות מלאה, אז כנראה אפשר לדלג על השלב הזה. כדאי רק לוודא שהיחידות מתאימות לחוג.' : 'You marked a full bagrut, so you can probably skip this step. Just check the units fit the programme.';
+        if (e.bagrut === 'partial') return he ? 'סימנת בגרות חלקית: כאן משלימים בדיוק את מה שחסר לחוג שבחרת.' : 'You marked a partial bagrut: here you complete exactly what the programme needs.';
+        if (e.bagrut === 'none' || e.bagrut === 'no12') return he ? 'סימנת שאין לך בגרות: מכינה קדם-אקדמית או השלמת בגרות פותחות את הדרך לתואר.' : 'You marked no bagrut: a pre-academic mechina or completing bagrut opens the way to a degree.';
+      }
+      if (type === 'degree' && key === 'psychoExam' && e.psychometric === 'done') return he ? 'סימנת שכבר עשית פסיכומטרי. אם הציון מספיק לחוג, אפשר לסמן את השלב כבוצע.' : 'You marked the psychometric as done. If the score is enough for the programme, mark this step done.';
+      if (key === 'preferred' && d && d.mode !== 'pre' && d.monthsSinceDischarge != null) {
+        var left = 24 - d.monthsSinceDischarge;
+        if (left <= 0) return he ? 'חלון 24 החודשים לעבודה מועדפת עבר (ימי מילואים יכולים להאריך אותו, כדאי לבדוק מול ביטוח לאומי).' : 'Your 24-month preferred-work window has passed (reserve days can extend it, check with National Insurance).';
+        if (left < 6) return he ? 'נשארו רק כ-' + left + ' חודשים בחלון, ונדרשים 6 חודשי עבודה מלאים. כדאי לבדוק מול ביטוח לאומי לפני שמתחילים.' : 'Only about ' + left + ' months are left in the window, and 6 full months are needed. Check with National Insurance first.';
+        return he ? 'נשארו לך כ-' + left + ' חודשים בחלון של 24 החודשים, ונדרשים 6 חודשי עבודה מלאים.' : 'About ' + left + ' months are left in your 24-month window, and 6 full months of work are needed.';
+      }
+      if (type === 'job' && key === 'cv') { var cvh = P1.cv && P1.cv.headline, jt = P1.guided && P1.guided.jobTarget;
+        if (cvh) return he ? 'כבר התחלת קורות חיים לתפקיד: ' + cvh + '. נשאר לחדד ולשלוח.' : 'You already started a CV for: ' + cvh + '. What is left is sharpening and sending it.';
+        if (jt) return he ? 'לפי שאלון ההתאמה, כדאי לכוון את קורות החיים לתחום: ' + jt + '.' : 'From the fit questionnaire, aim the CV at: ' + jt + '.'; }
+      if (type === 'job' && key === 'interview' && P1.simTarget) return he ? 'אפשר לתרגל ראיון לתפקיד שכבר כתבת: ' + P1.simTarget + '.' : 'You can practise an interview for the job you wrote: ' + P1.simTarget + '.';
+      if (key === 'rights') { try { var T = window.TCBenefits && window.TCBenefits.tiers ? window.TCBenefits.tiers() : null; if (T && T.top.length) return he ? 'יש ' + T.top.length + ' הטבות שמתאימות לך במיוחד. הן מחכות במסך "מה מתאים לי".' : T.top.length + ' benefits fit you most. They are on the "What fits me" screen.'; } catch (e2) {} }
+      return '';
+    }
     function stepHow(type, m, pathId, open) {
       var H = window.TCPathHow && window.TCPathHow.get(type, m.key); if (!H) return null;
       var he = isHe(), list = (he ? H.he : H.en) || [];
@@ -609,6 +637,7 @@
       if (type === 'job' && m.key === 'target' && G0.jobTarget) known = G0.jobTarget;
       var body = h('div', { class: 'tcp-how-body' },
         known ? h('p', { class: 'tcp-known' }, (he ? 'כבר ענית בשאלון ההתאמה: ' : 'You already answered in the fit questionnaire: ') + known + (he ? '. עכשיו נשאר לבדוק את הפרטים.' : '. What is left is checking the details.')) : null,
+        (function () { var fy = forYou(type, m.key); return fy ? h('p', { class: 'tcp-known tcp-foryou' }, fy) : null; })(),
         h('ul', { class: 'tcp-how-list' }, list.map(function (x) { return h('li', {}, x); })));
       var acts = h('div', { class: 'tcp-how-acts' });
       if (H.ask && ctx.openTopic) acts.append(btn(he ? 'לפרק את זה עם המלווה ‹' : 'Work it out with the Companion ›', function () {

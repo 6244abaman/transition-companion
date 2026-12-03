@@ -3540,7 +3540,7 @@
         const w = tq.value.trim().toLowerCase();
         if (!w) { tres.replaceChildren(); wrap.classList.remove('is-searching'); return; }
         wrap.classList.add('is-searching');
-        const hits = GROUPS().flatMap(g => g[1]).filter(([id]) => PAGES[id]).filter(([id, ic, name, why]) => (name + ' ' + why).toLowerCase().includes(w));
+        const hits = GROUPS().flatMap(g => g[1]).filter(([id]) => PAGES[id]).filter(([id, ic, name, why]) => window.MomentumSearch ? window.MomentumSearch.match(name + ' ' + why + ' ' + id, w) : (name + ' ' + why).toLowerCase().includes(w));
         tres.replaceChildren(...(hits.length ? hits.map(([id, ic, name, why]) => h('button', {type: 'button', class: 'plus-tool', onclick: () => showPage(id)}, icon(TOOL_ICON[id] || 'star', 'plus-tool-ico plus-tool-quiet'), h('b', {}, name), h('small', {}, why)))
           : [h('p', {class: 'plus-muted'}, tr('No tool by that name — try another word, or ask the Companion.', 'אין כלי בשם הזה — לנסות מילה אחרת, או לשאול את המלווה.'))]));
       });

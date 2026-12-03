@@ -498,7 +498,12 @@
         if (quiet !== true) { toast(tr('Saved to My Journey ✓', 'נשמר במסע שלך ✓')); try { const b = document.querySelector('.cv-save-j'); if (b) { b.textContent = tr('Saved in My Journey ✓', 'נשמר במסע שלי ✓'); b.classList.add('is-saved'); } } catch (_) {} }
       } catch (e) { if (quiet !== true) toast(e.message); }
     }
-    function cvPage() { root = h('div', {class: 'cv-builder'}); paint(); return root; }
+    function cvPage() {
+      root = h('div', {class: 'cv-builder'}); paint();
+      // the top back arrow goes to the previous CV step first, and only then leaves the CV (owner, 3 Dec 2026)
+      try { window.__mpBackHooks = window.__mpBackHooks || {}; window.__mpBackHooks.cv = () => { if (step > 0 && root && root.isConnected) { step--; root.dataset.toTop = '1'; paint(); try { const pg = document.getElementById('plusPage'); if (pg) pg.scrollTo(0, 0); } catch (_) {} return true; } return false; }; } catch (_) {}
+      return root;
+    }
     return {pages: {cv: cvPage}, heads: {cv: {icon: 'briefcase', title: ['Build my CV', 'בניית קורות חיים']}}};
   };
 })();

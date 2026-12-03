@@ -665,6 +665,8 @@
       profPending = '';
       const wrap = h('div', {class: 'v6-page'});
       const body = h('div'); wrap.append(body);
+      // the top back arrow inside one profession returns to the list (owner, 3 Dec 2026)
+      try { W.__mpBackHooks = W.__mpBackHooks || {}; W.__mpBackHooks.professions = () => { if (profView && wrap.isConnected) { profView = ''; go(); try { document.getElementById('plusPage').scrollTop = 0; } catch (_) {} return true; } return false; }; } catch (_) {}
       const go = () => {
         body.replaceChildren(loading());
         Promise.all([load('professions'), load('courses')]).then(([PD, CD]) => {
