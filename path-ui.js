@@ -864,6 +864,24 @@
         var days = Math.round(L.weeksBetween(dis, todayISO()) * 7);
         if (days >= 0) out.push(he ? 'עברו ' + days + ' ימים מהשחרור שלך. במסך "המועדים שלי" רואים בדיוק מה עוד פתוח.' : days + ' days have passed since your discharge. "My dates" shows exactly what is still open.');
       }
+      // the app's own tools, as far as the person has got in them
+      if ((t === 'job' && k === 'target') || (t === 'degree' && k === 'explore') || (t === 'rest' && k === 'direction')) {
+        try { var c = window.MomentumProfile && window.MomentumProfile.completion && window.MomentumProfile.completion();
+          if (c && c.of) out.push(c.done ? (he ? 'בפרופיל החוזקות השלמת ' + c.done + ' מתוך ' + c.of + ' חלקים. מה שמילאת כבר מכוון את ההמלצות.' : 'You completed ' + c.done + ' of ' + c.of + ' parts of your strengths profile; it already shapes the suggestions.')
+            : (he ? 'פרופיל החוזקות עוד ריק. חמש דקות בו נותנות לצעד הזה נקודת פתיחה אישית.' : 'Your strengths profile is still empty. Five minutes there give this step a personal starting point.')); } catch (x) {}
+      }
+      if (t === 'job' && k === 'cv') {
+        var cv = P.cv || null, fields = cv ? ['first', 'last', 'phone', 'email', 'headline', 'summary'].filter(function (f) { return String(cv[f] || '').trim(); }).length + ((cv.bullets || []).filter(function (b) { return String(b || '').trim(); }).length ? 1 : 0) : 0;
+        out.push(fields ? (he ? 'בקורות החיים שלך מולאו ' + fields + ' מתוך 7 חלקים. ממשיכים מאותה נקודה.' : fields + ' of 7 parts of your CV are filled. Pick up from there.') : (he ? 'עוד לא התחלת קורות חיים באפליקציה. הכלי מתרגם את השירות לשפה אזרחית.' : 'You have not started a CV in the app yet. The tool turns your service into civilian wording.'));
+      }
+      if (t === 'degree' && (k === 'psychoReg' || k === 'psychoExam')) {
+        if (P.psyDate && /^\d{4}-\d{2}-\d{2}$/.test(P.psyDate)) { var wk = Math.max(0, Math.round(L.weeksBetween(todayISO(), P.psyDate)));
+          out.push(he ? 'המבחן שלך ב' + fmtDay(P.psyDate) + ', בעוד ' + wk + ' שבועות.' : 'Your test is on ' + fmtDay(P.psyDate) + ', in ' + wk + ' weeks.'); }
+        else out.push(he ? 'עוד לא בחרת מועד מבחן. בוחרים אותו במתכנן הפסיכומטרי, והתוכנית נבנית ממנו לאחור.' : 'No test date yet. Pick one in the psychometric planner and the plan is built back from it.');
+      }
+      if (t === 'job' && k === 'interview') {
+        try { var sims = (P.interviewSims || P.simHistory || []).length; if (sims) out.push(he ? 'תרגלת כבר ' + sims + ' ראיונות בסימולטור.' : 'You already practised ' + sims + ' interviews in the simulator.'); } catch (x) {}
+      }
       return out;
     }
     function youBox(m) {
