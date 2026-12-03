@@ -1462,9 +1462,20 @@
       [tr('Resignation notice', 'הודעה על סיום עבודה'), tr('Hello [name],\nI am giving notice that my last day of work will be [date]. Thank you for the opportunity.\n[your name]',
         'שלום [שם],\nאני ' + gv('מודיע', 'מודיעה', 'מודיע/ה') + ' שיום העבודה האחרון שלי יהיה [תאריך]. תודה על ההזדמנות.\n[השם שלך]')]
     ];
+    /* Ready letters, 3 Dec 2026: a sheet of paper with the missing details as blanks in the text.
+       Tap a blank, type, and the next one is ready; a free-edit mode keeps the old full-text editing.
+       What is typed stays on this phone (P.letterDrafts, as before). */
+    const LT_META = () => [
+      ['cover', 'send', tr('With a CV, to any employer', 'מצרפים לקורות חיים, לכל מעסיק'), ['job', 'fast_money']],
+      ['f106', 'file', tr('For a tax refund, to a past employer', 'להחזר מס, למעסיק קודם'), ['money_order', 'fast_money']],
+      ['prefwork', 'briefcase', tr('For the preferred-work grant, to your employer', 'למענק עבודה מועדפת, למעסיק'), ['fast_money']],
+      ['thanks', 'heart', tr('The same day as an interview', 'באותו יום של הראיון'), ['job']],
+      ['arnona', 'home', tr('To the local authority, within 4 months of discharge', 'לרשות המקומית, עד 4 חודשים מהשחרור'), ['own_place']],
+      ['resign', 'flag', tr('To your manager, before you leave', 'למנהל, לפני שעוזבים'), []]
+    ];
     function letters() {
-      const wrap = h('div');
-      wrap.append(note(tr('Replace the [brackets], then copy or share.', 'מחליפים את מה שבסוגריים [ ], ואז מעתיקים או משתפים.')));
+      const wrap = h('div', {class: 'lt'});
+      P.letterDrafts = P.letterDrafts && typeof P.letterDrafts === 'object' ? P.letterDrafts : {};
       const phone = P.cv && P.cv.phone;
       const fill = t => { let x = t; if (P.name) x = x.replace(/\[השם שלך\]|\[Your name\]|\[your name\]/g, P.name);
         const cvRole = P.cv && P.cv.milRole; if (cvRole) x = x.replace(/\[תפקיד בשירות\]|\[role in service\]/g, cvRole);
@@ -1474,28 +1485,94 @@
         const dd = /^\d{4}-\d{2}-\d{2}$/.test(P.dischargeDate || '') ? P.dischargeDate.split('-').reverse().join('.') : '';
         if (dd) x = x.replace(/\[תאריך שחרור\]|\[discharge date\]/g, dd);
         return x; };
-      const leftToFill = t => (String(t).match(/\[[^\]\n]{1,40}\]/g) || []).length;
-      if (P.name || phone || (P.cv && (P.cv.milRole || P.cv.headline))) wrap.append(h('p', {class: 'plus-sch-why'}, tr('Filled in from your details: ', 'מולא מהפרטים שלך: ') + [P.name && tr('name', 'שם'), P.cv && P.cv.milRole && tr('service role (CV)', 'תפקיד בשירות (מקורות החיים)'), P.cv && P.cv.headline && tr('target role (CV)', 'תפקיד מבוקש (מקורות החיים)'), phone && tr('phone', 'טלפון')].filter(Boolean).join(', ')));
-      LETTERS().forEach(([title, text]) => {
-        P.letterDrafts = P.letterDrafts && typeof P.letterDrafts === 'object' ? P.letterDrafts : {};
-        const ta = h('textarea', {class: 'plus-letter', rows: '6', 'aria-label': title}); ta.value = P.letterDrafts[title] != null ? P.letterDrafts[title] : fill(text);
-        // what was typed into a letter stays (audit, 2 Dec 2026); "back to the template" drops the edit
-        const reset = btn(tr('Back to the template', 'חזרה לנוסח המקורי'), () => { delete P.letterDrafts[title]; try { store(); } catch (_) {} ta.value = fill(text); reset.hidden = true; paintLeft(); }, 'plus-link');
-        reset.hidden = P.letterDrafts[title] == null;
-        ta.addEventListener('input', () => { if (ta.value === fill(text)) delete P.letterDrafts[title]; else P.letterDrafts[title] = ta.value; reset.hidden = P.letterDrafts[title] == null; try { store(); } catch (_) {} });
-        const left = h('small', {class: 'plus-muted', 'aria-live': 'polite'});
-        const paintLeft = () => { const n = leftToFill(ta.value); left.textContent = n ? tr(n + ' place(s) in [brackets] left to fill', 'נשארו ' + n + ' מקומות בסוגריים [ ] למלא') : tr('Ready to send ✓', 'מוכן לשליחה ✓'); };
-        ta.addEventListener('input', paintLeft); paintLeft();
-        wrap.append(h('details', {class: 'plus-details plus-card'}, h('summary', {}, title), ta, left, reset,
-          // the same check before copy and share as before email (brief P2-26): empty [brackets] are said out loud
-          h('div', {class: 'plus-row'}, btn(tr('Copy', 'העתקה'), () => { const n = leftToFill(ta.value); if (n && !confirm(tr(n + ' place(s) in [brackets] are still empty. Copy anyway?', 'נשארו ' + n + ' מקומות ריקים בסוגריים [ ]. להעתיק בכל זאת?'))) { ta.focus(); return; } copyText(ta.value); }, 'plus-btn primary'),
-            btn(tr('Share', 'שיתוף'), () => { const n = leftToFill(ta.value); if (n && !confirm(tr(n + ' place(s) in [brackets] are still empty. Share anyway?', 'נשארו ' + n + ' מקומות ריקים בסוגריים [ ]. לשתף בכל זאת?'))) { ta.focus(); return; } share(title, ta.value); }, 'plus-btn'),
-            // a plain-text file to keep or attach (brief P3-19)
-            btn(tr('Download', 'הורדה'), () => { const n = leftToFill(ta.value); if (n && !confirm(tr(n + ' place(s) in [brackets] are still empty. Download anyway?', 'נשארו ' + n + ' מקומות ריקים בסוגריים [ ]. להוריד בכל זאת?'))) { ta.focus(); return; }
-              download('momentum-' + String(title).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) + '.txt', 'text/plain;charset=utf-8', '\ufeff' + ta.value); }, 'plus-btn'),
-            h('a', {class: 'plus-btn', href: '#', onclick: e => { e.preventDefault(); const left = leftToFill(ta.value); if (left && !confirm(tr(left + ' place(s) in [brackets] are still empty. Open the email anyway?', 'נשארו ' + left + ' מקומות ריקים בסוגריים. לפתוח את המייל בכל זאת?'))) return; location.href = 'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(ta.value); }}, tr('Open in email', 'לפתוח במייל')),
-            P.infoOnly ? null : btn(tr('Improve with the Companion', 'לשפר עם המלווה'), () => openTopic('applications', tr('Help me improve this letter:\n', 'תעזור לי לשפר את המכתב הזה:\n') + ta.value), 'plus-link'))));
-      });
+      const BLANK = /\[([^\]\n]{1,40})\]/g;
+      const leftToFill = t => (String(t).match(BLANK) || []).length;
+      let goals = [], living = '', days = null;
+      try { const pp = window.TCProfile.get(), dd = window.TCProfile.derived(); goals = pp.goals.selected || []; living = pp.living.type || ''; days = dd.daysSinceDischarge; } catch (_) {}
+      const L = LETTERS().map(([title, text], i) => { const m = LT_META()[i] || ['l' + i, 'file', '', []];
+        const mine = m[3].some(g => goals.includes(g)) || (m[0] === 'arnona' && (living === 'rent' || living === 'own') && (days == null || days <= 122));
+        return {id: m[0], ico: m[1], use: m[2], mine, title, text}; });
+      const order = L.map((x, i) => [x, i]).sort((a, b) => (b[0].mine - a[0].mine) || (a[1] - b[1])).map(x => x[0]);
+      const S = {id: P.letterPick && L.some(x => x.id === P.letterPick) ? P.letterPick : order[0].id, k: -1, free: false, flash: null, warn: ''};
+      const cur = () => L.find(x => x.id === S.id);
+      const textOf = x => P.letterDrafts[x.title] != null ? P.letterDrafts[x.title] : fill(x.text);
+      const save = (x, t) => { if (t === fill(x.text)) delete P.letterDrafts[x.title]; else P.letterDrafts[x.title] = t; try { store(); } catch (_) {} };
+
+      const filledFrom = [P.name && tr('name', 'שם'), P.cv && P.cv.milRole && tr('service role', 'תפקיד בשירות'), P.cv && P.cv.headline && tr('target role', 'תפקיד מבוקש'), phone && tr('phone', 'טלפון')].filter(Boolean);
+      const picker = h('div', {class: 'lt-pick', role: 'tablist', 'aria-label': tr('Which letter', 'איזה מכתב')});
+      const editor = h('section', {class: 'lt-ed', 'aria-live': 'polite'});
+      const paintPicker = () => picker.replaceChildren(...order.map(x => { const t = textOf(x), n = leftToFill(t), edited = P.letterDrafts[x.title] != null;
+        return h('button', {type: 'button', role: 'tab', class: 'lt-tile' + (x.id === S.id ? ' on' : ''), 'aria-selected': String(x.id === S.id), 'data-lt': x.id, onclick: () => { S.id = x.id; P.letterPick = x.id; try { store(); } catch (_) {} S.k = -1; S.free = false; S.warn = ''; paintPicker(); paintEditor(); }},
+          h('span', {class: 'lt-tile-top'}, h('span', {class: 'lt-ico', 'aria-hidden': 'true'}, icon(x.ico)), x.mine ? h('span', {class: 'lt-mine'}, tr('For you', 'בשבילך')) : null),
+          h('span', {class: 'lt-tile-name'}, x.title), h('span', {class: 'lt-tile-use'}, x.use),
+          edited ? h('span', {class: 'lt-tile-st' + (n ? '' : ' is-ready')}, n ? tr(n + ' left to fill', 'נשארו ' + n + ' פרטים') : tr('Ready to send', 'מוכן לשליחה')) : null); }));
+
+      const isDate = lb => /תאריך|date/i.test(lb), isTel = lb => /טלפון|phone/i.test(lb), isNum = lb => /^(מספר|number)$/i.test(lb);
+      const paintEditor = () => {
+        const x = cur(), text = textOf(x), total = leftToFill(fill(x.text)), left = leftToFill(text);
+        if (S.k >= left) S.k = left ? 0 : -1;
+        // the sheet: the text with each [blank] as a button
+        const paper = h('div', {class: 'lt-paper', dir: he() ? 'rtl' : 'ltr'});
+        const putText = (to0, from, to) => { if (to <= from) return; const f = S.flash;
+          if (f && f.at < to && f.at + f.len > from) { const a = Math.max(from, f.at), b = Math.min(to, f.at + f.len);
+            if (a > from) to0.append(text.slice(from, a)); to0.append(h('mark', {class: 'lt-new'}, text.slice(a, b))); if (to > b) to0.append(text.slice(b, to)); }
+          else to0.append(text.slice(from, to)); };
+        const spots = []; let m; BLANK.lastIndex = 0;
+        while ((m = BLANK.exec(text))) spots.push({at: m.index, end: m.index + m[0].length, lb: m[1]});
+        // a blank stays on one line with the letters touching it ("כ[role]," never breaks apart)
+        let last = 0;
+        spots.forEach((sp, kk) => {
+          let a = sp.at; while (a > last && !/\s/.test(text[a - 1])) a--;
+          const nextAt = kk + 1 < spots.length ? spots[kk + 1].at : text.length;
+          let b = sp.end; while (b < nextAt && !/\s/.test(text[b])) b++;
+          putText(paper, last, a);
+          const glue = h('span', {class: 'lt-glue'}); putText(glue, a, sp.at);
+          glue.append(h('button', {type: 'button', class: 'lt-blank' + (kk === S.k ? ' on' : ''), 'aria-label': tr('Fill in: ', 'למלא: ') + sp.lb, onclick: () => { S.k = kk; S.flash = null; S.warn = ''; paintEditor(); }}, sp.lb));
+          putText(glue, sp.end, b); paper.append(glue); last = b; });
+        putText(paper, last, text.length); S.flash = null;
+        // progress: one mark per blank of the original letter
+        const doneN = Math.max(0, total - left);
+        const prog = h('div', {class: 'lt-prog'}, h('div', {class: 'lt-prog-bar', 'aria-hidden': 'true'}, ...Array.from({length: Math.max(total, 1)}, (_, i) => h('i', {class: i < doneN || !total ? 'on' : ''}))),
+          h('span', {class: 'lt-prog-t' + (left ? '' : ' is-ready')}, left ? tr(left + ' detail(s) left: tap a highlighted word', 'נשארו ' + left + ' פרטים: נוגעים במילה המסומנת') : tr('Ready to send', 'מוכן לשליחה')));
+        // the fill-in box for the chosen blank
+        let box = null;
+        if (S.k >= 0 && !S.free) { BLANK.lastIndex = 0; let j = 0, mm; while ((mm = BLANK.exec(text)) && j < S.k) j++;
+          if (mm) { const lb = mm[1], at = mm.index, len = mm[0].length;
+            const inp = h('input', {type: isDate(lb) ? 'date' : isTel(lb) ? 'tel' : 'text', class: 'lt-in', 'aria-label': lb, maxlength: '120', dir: isTel(lb) || isNum(lb) ? 'ltr' : null, inputmode: isNum(lb) ? 'numeric' : null, enterkeyhint: 'next', placeholder: isDate(lb) ? '' : lb});
+            const apply = () => { let v = inp.value.trim(); if (!v) { inp.focus(); return; }
+              if (inp.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(v)) v = v.split('-').reverse().join('.');
+              save(x, text.slice(0, at) + v + text.slice(at + len)); S.flash = {at, len: v.length}; S.warn = ''; paintPicker(); paintEditor(); };
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+            box = h('div', {class: 'lt-fill'}, h('label', {class: 'lt-fill-h'}, tr('Instead of "' + lb + '"', 'במקום "' + lb + '"')), inp,
+              h('div', {class: 'lt-fill-row'}, btn(left > 1 ? tr('Put it in, next', 'להכניס ולהמשיך') : tr('Put it in', 'להכניס'), apply, 'plus-btn primary'),
+                left > 1 ? btn(tr('Skip', 'לדלג'), () => { S.k = (S.k + 1) % left; paintEditor(); }, 'plus-link') : null));
+            setTimeout(() => { try { inp.focus({preventScroll: true}); } catch (_) {} }, 30); } }
+        // free editing of the whole text (as before)
+        let ta = null;
+        if (S.free) { ta = h('textarea', {class: 'plus-letter lt-ta', rows: '9', 'aria-label': x.title}); ta.value = text;
+          ta.addEventListener('input', () => { save(x, ta.value); paintPicker(); }); }
+        // the actions, checked once more when details are still empty (a second tap goes ahead)
+        const guard = (what, go) => () => { const n = leftToFill(textOf(x)); if (n && S.warn !== what) { S.warn = what; paintEditor(); return; } S.warn = ''; go(textOf(x)); };
+        const warnLine = S.warn ? h('p', {class: 'lt-warn', role: 'status'}, tr(leftToFill(text) + ' detail(s) are still empty. Tap again to go ahead anyway.', 'נשארו ' + leftToFill(text) + ' פרטים ריקים. לחיצה נוספת תמשיך בכל זאת.')) : null;
+        const fileName = 'momentum-' + String(x.title).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) + '.txt';
+        const acts = h('div', {class: 'mp-actions lt-acts'},
+          h('button', {type: 'button', class: 'mp-act is-main', onclick: guard('copy', t => copyText(t))}, icon('clip'), tr('Copy', 'העתקה')),
+          h('button', {type: 'button', class: 'mp-act', onclick: guard('share', t => share(x.title, t))}, icon('send'), tr('Share', 'שיתוף')),
+          h('button', {type: 'button', class: 'mp-act', onclick: guard('mail', t => { location.href = 'mailto:?subject=' + encodeURIComponent(x.title) + '&body=' + encodeURIComponent(t); })}, icon('chat'), tr('Email', 'מייל')),
+          h('button', {type: 'button', class: 'mp-act', onclick: guard('file', t => download(fileName, 'text/plain;charset=utf-8', '﻿' + t))}, icon('file'), tr('Download', 'הורדה')),
+          P.infoOnly ? null : h('button', {type: 'button', class: 'mp-act', onclick: () => openTopic('applications', tr('Help me improve this letter:\n', 'תעזור לי לשפר את המכתב הזה:\n') + textOf(x))}, icon('bulb'), tr('Improve with the Companion', 'לשפר עם המלווה')));
+        const edited = P.letterDrafts[x.title] != null;
+        const tools = h('div', {class: 'lt-tools'},
+          h('button', {type: 'button', class: 'plus-link', 'aria-pressed': String(S.free), onclick: () => { S.free = !S.free; S.k = -1; paintEditor(); }}, S.free ? tr('Back to the sheet', 'חזרה לדף') : tr('Edit the whole text', 'עריכה חופשית של כל הטקסט')),
+          edited ? h('button', {type: 'button', class: 'plus-link', onclick: () => { delete P.letterDrafts[x.title]; try { store(); } catch (_) {} S.k = -1; S.free = false; paintPicker(); paintEditor(); }}, tr('Back to the template', 'חזרה לנוסח המקורי')) : null);
+        editor.replaceChildren(h('div', {class: 'lt-ed-h'}, h('h3', {}, x.title), prog),
+          S.free ? ta : paper, box, warnLine, acts, tools);
+        if (S.free && ta) setTimeout(() => { try { ta.focus({preventScroll: true}); } catch (_) {} }, 30);
+      };
+      wrap.append(h('p', {class: 'lt-lead'}, tr('Choose a letter, fill in what is missing, and send it.', 'בוחרים מכתב, ממלאים את מה שחסר, ושולחים.') + (filledFrom.length ? ' ' + tr('Already filled in from your details: ', 'כבר מולא מהפרטים שלך: ') + filledFrom.join(', ') + '.' : '')));
+      wrap.append(picker, editor);
+      paintPicker(); paintEditor();
+      setTimeout(() => { try { const t = picker.querySelector('.lt-tile.on'); if (t && picker.scrollWidth > picker.clientWidth) picker.scrollLeft += t.getBoundingClientRect().left - picker.getBoundingClientRect().left - (he() ? picker.clientWidth - t.offsetWidth : 0); } catch (_) {} }, 60);
       return wrap;
     }
 
