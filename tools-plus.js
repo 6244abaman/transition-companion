@@ -34,6 +34,23 @@
         if (a1 && y0 != null) sc.scrollTop += a1.getBoundingClientRect().top - y0; else sc.scrollTop = top0;
       } catch (_) {}
     }
+    /* A new question or a result opens from where it starts, right under the sticky header (owner, 3 Dec 2026:
+       "after the questions the screen opens in the middle and I have to scroll"). `whole` = a result: the top of the screen. */
+    function showFromTop(el, whole) {
+      try {
+        if (!el || !el.isConnected) return;
+        let sc = el.parentElement; // the element's own scrolling box: the page sheet, or the window in the sign-up
+        while (sc && sc !== document.body && sc !== document.documentElement) { const o = getComputedStyle(sc).overflowY; if ((o === 'auto' || o === 'scroll') && sc.scrollHeight > sc.clientHeight + 1) break; sc = sc.parentElement; }
+        const win = !sc || sc === document.body || sc === document.documentElement; if (win) sc = document.scrollingElement || document.documentElement;
+        const smooth = document.documentElement.getAttribute('data-motion') !== 'reduce' && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (whole) { if (sc.scrollTop > 0) sc.scrollTo({top: 0, behavior: smooth ? 'smooth' : 'auto'}); return; }
+        const head = el.closest('#plusPage') ? document.querySelector('#plusPage > .plus-head') : document.querySelector('.ob-tree-bar, .ob-bar');
+        const hb = head ? head.getBoundingClientRect().bottom : (win ? 0 : sc.getBoundingClientRect().top);
+        const r = el.getBoundingClientRect(), vh = window.innerHeight || 700;
+        if (r.top >= hb - 2 && r.top <= vh * 0.55) return; // already comfortably in view
+        sc.scrollTo({top: Math.max(0, sc.scrollTop + r.top - hb - 10), behavior: smooth ? 'smooth' : 'auto'});
+      } catch (_) {}
+    }
     const R = () => (KB && KB.data && KB.data.rights_and_benefits) || {};
     const HACHVANA = 'https://www.hachvana.mod.gov.il/';
     // a link from the data is a real web address or nothing (scan, 2 Dec 2026: "www.…" without https, or an address instead of a site)
@@ -3174,8 +3191,6 @@
         st.note = reflectionFor(q.id, v);
         st.animNext = true;
         paint();
-        // bring the next question into view smoothly — only if it isn't already comfortably on screen
-        try { requestAnimationFrame(() => { const r = box.getBoundingClientRect(), vh = window.innerHeight || 700; if (r.top < 0 || r.top > vh * 0.55) box.scrollIntoView({block: 'start', behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth'}); }); } catch (_) {}
       }
 
       const NEED = {study: 'direction', bagrut_psy: 'direction', job: 'job', fast_money: 'money', big_trip: 'money', business: 'job', driving: 'money', own_place: 'housing', money_order: 'money', marriage: 'money', rest: 'mood', unsure: 'direction'};
@@ -3619,6 +3634,14 @@
         return (firstName ? firstName + ', ' : '') + tr('I already know you\'re ', gword('אני כבר יודע שאתה ', 'אני כבר יודע שאת ', 'כבר ידוע לי: ')) + facts.join(', ') + tr('. A few more and I\'ll tailor everything to you.', '. עוד כמה שאלות ואתאים לך הכול אישית.');
       }
       const paint = () => {
+        const before = box.getAttribute('data-shown');
+        paintNow();
+        // what is on screen now: the question's words, or the result
+        const qEl = box.querySelector('.gd-q'), now = qEl ? 'q:' + qEl.textContent : 'end:' + (box.firstElementChild ? box.firstElementChild.className : '');
+        box.setAttribute('data-shown', now);
+        if (before != null && before !== now) { try { requestAnimationFrame(() => showFromTop(box, !qEl)); } catch (_) {} }
+      };
+      const paintNow = () => {
         saveSt();
         if (st.viewPlans) return plansView();
         const q = clarify(nextQ());

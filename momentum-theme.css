@@ -1013,7 +1013,6 @@ details:not(.companion-more)[open]::details-content { height: auto; opacity: 1; 
 @keyframes mpMicRing { from { transform: scale(.92); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
 
 /* the site tour's spotlight glides with transform (on-screen movement → ease-in-out) */
-.mg-anim .mg-dim, .mg-anim .mg-ring { transition: transform 260ms var(--ease-in-out), width 260ms var(--ease-in-out), height 260ms var(--ease-in-out), opacity 200ms ease; }
 
 /* the old first-run wizard steps */
 .plus-wiz-body { animation-duration: .24s; animation-timing-function: var(--ease-out); }

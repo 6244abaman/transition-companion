@@ -215,6 +215,7 @@
         f.explain = (cat.explain && cat.explain.he) || '';
         f.explainEn = (cat.explain && cat.explain.en) || '';
         f.suggestions = (cat.suggest && cat.suggest.he) || [''];
+        f.suggestionsEn = (cat.suggest && cat.suggest.en) || null; // an English CV gets English wording (mil-ui picks by the text)
         f.color = cat.color; f.blocksPdf = !!cat.blocksPdf; f.autoRemove = !!cat.autoRemove;
         f.inAcceptAll = !!cat.inAcceptAll; f.redactForAI = cat.redactForAI !== false;
       }
