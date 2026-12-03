@@ -1069,32 +1069,63 @@
       const KBD = (W.MomentumKB && W.MomentumKB.data) || W.MOMENTUM_KB_DATA || {}, G = KBD.groups_v6 || {topics: []};
       let p = {}; try { p = W.TCProfile.get() || {}; } catch (_) {}
       const lone = !!(p.groups && p.groups.lone), hes = !!(p.service && p.service.track === 'hesder'), oleh = !!(p.groups && p.groups.oleh);
-      const want = lone || hes ? t => (lone && t.group === 'lone') || (hes && t.group === 'hesder') : () => true;
       const focus = W.__groupFocus; W.__groupFocus = null;
-      const topics = arr(G.topics).filter(want);
+      const all = arr(G.topics);
+      const focusT = focus ? all.find(t => t.id === focus) : null;
       const C = (W.TC_V6_CONTACTS && (W.TC_V6_CONTACTS.contacts || W.TC_V6_CONTACTS.items)) || [];
       let ds = null; try { ds = W.TCProfile.derived().daysSinceDischarge; } catch (_) {}
-      const ids = [].concat(lone ? ['ct_agaf_lone', 'ct_idf_lone_center'] : [], lone && oleh ? ['ct_nbn_lone', 'ct_kenafayim', 'ct_aliyah_ministry', 'ct_moia_students'] : [],
-        lone && !oleh ? ['ct_yated', 'ct_yated_army_society'] : [], lone && ds != null && ds >= 31 && ds <= 60 ? ['ct_mofet_grant_whatsapp'] : [], hes ? ['ct_hesder_association', 'ct_shaar_laatid'] : []);
-      const people = ids.map(id => C.find(c => c.id === id)).filter(Boolean);
       const phoneOf = c => c.tel || (c.channels && c.channels.phone) || '';
-      const wrap = h('div', {class: 'plus-inner-cards v6-group'});
-      if (people.length) wrap.append(section(tr('Who to contact first', 'למי לפנות קודם'), h('ul', {class: 'v6-list'}, people.map(c => {
-        const ph = phoneOf(c), wa = /whatsapp/.test(c.id) ? ph : '';
-        return h('li', {}, h('b', {}, L(c.name || c.title)), Lh(c.note) ? h('span', {class: 'plus-muted'}, ' · ' + Lh(c.note)) : null,
-          ph ? [' ', h('a', {class: 'plus-link', href: (wa ? 'https://wa.me/972' + String(wa).replace(/\D/g, '').replace(/^0/, '') : 'tel:' + String(ph).replace(/[^\d*#+]/g, '')), dir: 'ltr'}, ph)] : null,
-          c.url ? [' ', h('a', {class: 'plus-link', href: c.url, target: '_blank', rel: 'noopener noreferrer'}, tr('site', 'לאתר') + ' ↗')] : null);
-      }))));
-      topics.forEach(t => {
-        const d = h('details', {class: 'plus-card v6-topic', id: 'gt-' + t.id.replace(/\W/g, '-')}, h('summary', {}, t.title || t.id),
-          t.hebrewOnly ? h('p', {class: 'plus-muted'}, 'Details in Hebrew:') : null,
-          h('ul', {class: 'v6-list', dir: t.hebrewOnly ? 'rtl' : null, lang: t.hebrewOnly ? 'he' : null}, arr(t.items).map(x => h('li', {}, x))),
-          t.note ? h('p', {class: 'plus-muted', dir: t.hebrewOnly ? 'rtl' : null}, t.note) : null,
-          h('p', {class: 'plus-muted v6-src'}, t.verified ? tr('checked ', 'נבדק ') + fmtDate(t.verified) : '', t.url ? [' ', h('a', {class: 'plus-link', href: t.url, target: '_blank', rel: 'noopener noreferrer'}, tr('source', 'למקור') + ' ↗')] : null));
-        if (focus && focus === t.id) { d.open = true; setTimeout(() => { try { d.scrollIntoView({block: 'start'}); } catch (_) {} }, 60); }
-        wrap.append(d);
-      });
-      wrap.append(h('div', {class: 'plus-row'}, btn(tr('What I\'m entitled to', 'מה מגיע לי'), () => showPage('matches'), 'plus-btn primary')));
+      /* 3 Dec 2026: the group's topics as a short road (who counts, getting recognised, the first weeks; or the hesder
+         route, money, shalat, after) plus "if this is you" cases, and the people to call first as phone rows. */
+      const GROUPS = [['lone', tr('Lone soldiers', 'חיילים בודדים')], ['hesder', tr('Hesder yeshivas', 'ישיבות ההסדר')]].filter(g => all.some(t => t.group === g[0]));
+      const S = {g: focusT ? focusT.group : (hes && !lone ? 'hesder' : (GROUPS[0] || ['lone'])[0]), open: {}};
+      if (focusT) S.open[focusT.id] = true;
+      const CASES = {'extra.lone_shlichut_housing': 1, 'extra.lone_oleh_extras': 1, 'extra.lone_haredi': 1};
+      const PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+      const wrap = h('div', {class: 'mg'});
+      const body = h('div', {class: 'mg-body'});
+      const peopleFor = g => {
+        const ids = [].concat(g === 'lone' ? ['ct_agaf_lone', 'ct_idf_lone_center'] : [], g === 'lone' && oleh ? ['ct_nbn_lone', 'ct_kenafayim', 'ct_aliyah_ministry', 'ct_moia_students'] : [],
+          g === 'lone' && !oleh ? ['ct_yated', 'ct_yated_army_society'] : [], g === 'lone' && ds != null && ds >= 31 && ds <= 60 ? ['ct_mofet_grant_whatsapp'] : [], g === 'hesder' ? ['ct_hesder_association', 'ct_shaar_laatid'] : []);
+        return ids.map(id => C.find(c => c.id === id)).filter(Boolean); };
+      const personRow = c => { const ph = phoneOf(c), wa = /whatsapp/.test(c.id) ? ph : '', href = ph ? (wa ? 'https://wa.me/972' + String(wa).replace(/\D/g, '').replace(/^0/, '') : 'tel:' + String(ph).replace(/[^\d*#+]/g, '')) : '';
+        const call = href ? h('a', Object.assign({class: 'ph-call', href, 'aria-label': tr('Call ', 'להתקשר: ') + L(c.name || c.title) + ', ' + ph}, wa ? {target: '_blank', rel: 'noopener noreferrer'} : {}), h('span', {class: 'mg-ph', 'aria-hidden': 'true'}), h('bdi', {dir: 'ltr'}, ph))
+          : (c.url ? h('a', {class: 'ph-call is-web', href: c.url, target: '_blank', rel: 'noopener noreferrer'}, tr('Site', 'אתר')) : null);
+        if (call) { const ic = call.querySelector('.mg-ph'); if (ic) ic.innerHTML = PHONE; }
+        return h('li', {class: 'ph-row ph-f-support', 'data-xid': c.id}, h('div', {class: 'ph-line'}, h('div', {class: 'ph-txt'}, h('span', {class: 'ph-name'}, L(c.name || c.title)), Lh(c.note) ? h('span', {class: 'ph-sub'}, Lh(c.note)) : null), call)); };
+      const topicEl = (t, n, opt) => {
+        const id = t.id, more = h('div', {class: 'mg-more', inert: ''}), pad = h('div', {class: 'mg-pad'}); more.append(h('div', {class: 'mg-more-in'}, pad));
+        const head = h('button', {type: 'button', class: 'mg-head', 'aria-expanded': 'false'},
+          n ? h('span', {class: 'mg-n', 'aria-hidden': 'true'}, String(n)) : null,
+          h('span', {class: 'mg-t'}, h('span', {class: 'mg-title'}, t.title || t.id), arr(t.items)[0] ? h('span', {class: 'mg-first'}, String(arr(t.items)[0])) : null),
+          opt && opt.mine ? h('span', {class: 'mg-mine'}, tr('For you', 'בשבילך')) : null, h('span', {class: 'ph-chev', 'aria-hidden': 'true'}));
+        const el = h('li', {class: 'mg-topic' + (n ? ' is-step' : ''), id: 'gt-' + id.replace(/\W/g, '-')}, head, more);
+        const fill = () => { if (pad.firstChild) return;
+          if (t.hebrewOnly) pad.append(h('p', {class: 'plus-muted'}, 'Details in Hebrew:'));
+          pad.append(h('ul', {class: 'mg-items', dir: t.hebrewOnly ? 'rtl' : null, lang: t.hebrewOnly ? 'he' : null}, arr(t.items).map(x => h('li', {}, x))));
+          if (t.note) pad.append(h('p', {class: 'mg-note', dir: t.hebrewOnly ? 'rtl' : null}, t.note));
+          pad.append(h('div', {class: 'mg-foot'}, h('span', {class: 'mg-src'}, t.verified ? tr('checked ', 'נבדק ') + fmtDate(t.verified) : '', t.url ? [' ', h('a', {class: 'plus-link', href: t.url, target: '_blank', rel: 'noopener noreferrer'}, tr('source', 'למקור') + ' ↗')] : null),
+            !P.infoOnly && typeof openTopic === 'function' ? h('button', {type: 'button', class: 'mp-act is-main', onclick: () => openTopic('rights', tr('About "' + (t.title || '') + '": what does it mean for me, and what should I do first?', 'לגבי "' + (t.title || '') + '": מה זה אומר בשבילי, ומה כדאי לעשות קודם?'))}, tr('Ask the Companion about this', 'לשאול את המלווה על זה')) : null)); };
+        const setOpen = open => { if (open) fill(); el.classList.toggle('is-open', open); head.setAttribute('aria-expanded', String(open)); S.open[id] = open; if (open) more.removeAttribute('inert'); else more.setAttribute('inert', ''); };
+        head.addEventListener('click', () => setOpen(!el.classList.contains('is-open')));
+        if (S.open[id]) { setOpen(true); setTimeout(() => { try { el.scrollIntoView({block: 'start'}); } catch (_) {} }, 60); }
+        return el; };
+      const seg = h('div', {class: 'xp-seg mg-seg', role: 'group', 'aria-label': tr('Which group', 'איזו קבוצה')});
+      const paint = () => {
+        seg.replaceChildren(...GROUPS.map(([k, label]) => h('button', {type: 'button', class: 'xp-segbtn' + (S.g === k ? ' on' : ''), 'aria-pressed': String(S.g === k), onclick: () => { S.g = k; paint(); }},
+          h('span', {}, label), h('span', {class: 'xp-n'}, String(all.filter(t => t.group === k).length)))));
+        seg.hidden = GROUPS.length < 2;
+        const ts = all.filter(t => t.group === S.g), road = ts.filter(t => !CASES[t.id]), cases = ts.filter(t => CASES[t.id]);
+        const people = peopleFor(S.g);
+        body.replaceChildren(...[
+          people.length ? h('section', {class: 'ph-sec'}, h('h3', {class: 'ph-h'}, tr('Who to contact first', 'למי לפנות קודם')), h('ul', {class: 'ph-ul'}, people.map(personRow))) : null,
+          road.length ? h('section', {class: 'ph-sec'}, h('h3', {class: 'ph-h'}, S.g === 'hesder' ? tr('The hesder route, step by step', 'מסלול ההסדר, שלב אחרי שלב') : tr('Step by step', 'שלב אחרי שלב')), h('ol', {class: 'mg-road'}, road.map((t, i) => topicEl(t, i + 1)))) : null,
+          cases.length ? h('section', {class: 'ph-sec'}, h('h3', {class: 'ph-h'}, tr('If this is you', 'אם זה המצב שלך')), h('ul', {class: 'mg-cases'}, cases.map(t => topicEl(t, 0, {mine: oleh && t.id === 'extra.lone_oleh_extras'})))) : null
+        ].filter(Boolean));
+      };
+      paint();
+      wrap.append(seg, body, h('div', {class: 'mp-actions'}, h('button', {type: 'button', class: 'mp-act is-main', onclick: () => showPage('matches')}, tr('What I\'m entitled to', 'מה מגיע לי')),
+        h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('contacts')}, tr('All phone numbers', 'כל מספרי הטלפון'))));
       return wrap;
     };
     const heads = {
