@@ -339,7 +339,7 @@
     famSwitch = false;
   }
   // bug #11 (2 Dec 2026): the tab that owns a page, the same from a tap, a deep link or the phone's Back
-  const TOOL_PAGES = new Set(['tools', 'apartment', 'bigtrip', 'budgetplan', 'contacts', 'costliving', 'cv', 'deadlines', 'deposit', 'employers', 'entrepreneurship', 'fieldquiz', 'grantplan', 'interviewsim', 'interviewprep', 'lost', 'mentoring', 'milrecog', 'professions', 'psychometric', 'scholarships', 'studypaths', 'total', 'payslip', 'taxcalc', 'calendar', 'summary', 'courses', 'degrees', 'prefwork', 'workerrights', 'volunteering', 'mygroup', 'matches', 'profile', 'letters', 'explainer', 'glossary', 'guide']);
+  const TOOL_PAGES = new Set(['tools', 'apartment', 'bigtrip', 'budgetplan', 'contacts', 'costliving', 'cv', 'deadlines', 'deposit', 'employers', 'entrepreneurship', 'fieldquiz', 'grantplan', 'interviewsim', 'interviewprep', 'lost', 'mentoring', 'milrecog', 'professions', 'psychometric', 'scholarships', 'studypaths', 'total', 'payslip', 'taxcalc', 'calendar', 'summary', 'courses', 'degrees', 'prefwork', 'workerrights', 'volunteering', 'mygroup', 'matches', 'profile', 'letters', 'explainer', 'explain', 'links', 'insurance', 'glossary', 'guide']);
   function navFor(id) {
     if (id === 'help') return 'help';
     if (id === 'path' || id === 'moneysplit' || id === 'mytasks') return 'journey';
