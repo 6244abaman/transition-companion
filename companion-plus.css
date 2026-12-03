@@ -1899,3 +1899,63 @@ html[data-theme="dark"] .iv-meter.is-long .iv-meter-t { color:#e8a275; }
 .iv-acts { display:flex;flex-wrap:wrap;align-items:center;gap:8px; }
 .iv-foot { display:flex;flex-wrap:wrap;gap:16px;margin:0 2px; }
 @media (prefers-reduced-motion: reduce) { .iv-card.in-next, .iv-card.in-back { animation:none; } .iv-fill { transition:none; } }
+
+/* Cost of living, 3 Dec 2026: rent by city as bars (yours marked, the national average as a line); a place card with rooms and the year's trend */
+.cl-lead { margin:0 2px 10px;font-size:13.5px;line-height:1.55;color:var(--ink-2); }
+.cl-chart-card { padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--paper); }
+.cl-chart-h { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px; }
+.cl-chart-h h3 { margin:0;font-size:16px; }
+.cl-seg { margin:0; }
+.cl-legend { display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:0 0 10px;font-size:12px;color:var(--dust); }
+.cl-nat-key { display:inline-block;width:2px;height:12px;border-radius:2px;background:var(--ink); }
+.cl-mine-key { display:inline-block;width:12px;height:8px;margin-inline-start:8px;border-radius:3px;background:var(--plus-accent); }
+.cl-chart { display:grid;gap:4px; }
+.cl-bar { display:grid;grid-template-columns:minmax(64px, 30%) 1fr auto;align-items:center;gap:8px;width:100%;padding:4px 6px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer; }
+.cl-bar:focus-visible { outline:2px solid var(--focus, var(--plus-accent));outline-offset:1px; }
+.cl-bar.on { background:color-mix(in srgb, var(--ink) 6%, transparent); }
+.cl-bar-l { font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.cl-bar.is-mine .cl-bar-l { font-weight:800;color:var(--plus-accent); }
+.cl-bar-t { position:relative;height:14px; }
+.cl-bar-t i { position:absolute;inset-block:0;inset-inline-start:0;width:var(--w);border-radius:4px;background:color-mix(in srgb, var(--ink) 22%, transparent);transform-origin:inline-start;animation:fq-grow .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i, 0) * 30ms); }
+.cl-bar.is-mine .cl-bar-t i { background:var(--plus-accent); }
+.cl-bar.on:not(.is-mine) .cl-bar-t i { background:color-mix(in srgb, var(--ink) 45%, transparent); }
+.cl-nat { position:absolute;top:-3px;bottom:-3px;width:2px;margin-inline-start:-1px;border-radius:2px;background:var(--ink);opacity:.75; }
+.cl-bar-v { min-width:44px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-2);text-align:end; }
+.cl-tap { margin:10px 2px 0;font-size:12px;color:var(--dust); }
+.cl-place { margin-top:12px; }
+.cl-card { padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--paper); }
+.cl-card.is-mine { border-color:color-mix(in srgb, var(--plus-accent) 40%, var(--line)); }
+.cl-card-h { display:flex;align-items:flex-start;justify-content:space-between;gap:10px; }
+.cl-card-h small { display:block;font-size:12px;font-weight:700;color:var(--dust); }
+.cl-card-h h3 { margin:2px 0 0;font-size:18px; }
+.cl-big { text-align:end; }
+.cl-big b { display:block;font-size:24px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink); }
+.cl-big small { font-size:12px;color:var(--dust); }
+.cl-vs { margin:8px 0 0;font-size:13.5px;font-weight:600;color:var(--ink-2); }
+.cl-rooms { display:grid;gap:8px;margin:14px 0 4px; }
+.cl-room { display:grid;grid-template-columns:minmax(84px, 34%) 1fr auto;align-items:center;gap:8px; }
+.cl-room-l { font-size:12.5px;font-weight:600;color:var(--ink-2); }
+.cl-room-t { position:relative;height:10px;border-radius:999px;background:color-mix(in srgb, var(--ink) 7%, transparent);overflow:hidden; }
+.cl-room-t i { position:absolute;inset-block:0;inset-inline-start:0;width:var(--w);border-radius:999px;background:var(--plus-accent);transform-origin:inline-start;animation:fq-grow .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i, 0) * 70ms); }
+.cl-room-v { min-width:56px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;text-align:end; }
+.cl-trend { margin-top:14px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb, var(--ink) 4%, transparent); }
+.cl-trend-h { display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;color:var(--dust); }
+.cl-trend-h b { font-size:14px; }
+.cl-trend-h b.is-up { color:#a0521c; }
+.cl-trend-h b.is-down { color:#1f7a4d; }
+html[data-theme="dark"] .cl-trend-h b.is-up { color:#e8a275; }
+.cl-spark { height:56px;margin-top:6px;color:var(--plus-accent); }
+.cl-spark svg { width:100%;height:100%; }
+.cl-line { stroke-dasharray:400;stroke-dashoffset:400;animation:cl-draw .9s ease-out forwards; }
+@keyframes cl-draw { to { stroke-dashoffset:0; } }
+.cl-trend-x { display:flex;justify-content:space-between;margin-top:2px;font-size:11px;color:var(--dust); }
+.cl-period { margin:10px 0 0;font-size:12px;color:var(--dust); }
+@media (prefers-reduced-motion: reduce) { .cl-bar-t i, .cl-room-t i { animation:none; } .cl-line { animation:none;stroke-dashoffset:0; } }
+.cl-fare { width:100%;margin:10px 0 6px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums; }
+.cl-fare th, .cl-fare td { padding:8px 6px;text-align:start;border-bottom:1px solid var(--line); }
+.cl-fare thead th { font-size:12px;font-weight:700;color:var(--dust); }
+.cl-fare td { font-weight:700;color:var(--ink);white-space:nowrap; }
+.cl-fare tbody tr:last-child th, .cl-fare tbody tr:last-child td { border-bottom:0; }
+.cl-zone { display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink); }
+.cl-zone i { flex-shrink:0;width:12px;height:12px;border-radius:50%; }
+.cl-zone small { display:block;font-size:11.5px;font-weight:500;color:var(--dust); }
