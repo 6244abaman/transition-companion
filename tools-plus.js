@@ -1181,12 +1181,16 @@
         const num = label => h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: '₪', 'aria-label': label});
         const inc = num(tr('Monthly net income', 'הכנסה חודשית נטו')), rent = num(tr('Monthly rent', 'שכירות חודשית'));
         const out = h('p', {class: 'plus-soft', 'aria-live': 'polite'});
+        const rentBar = h('div', {class: 'apt-bar', hidden: true, 'aria-hidden': 'true'}, h('i', {}), h('small', {}));
         const paint = () => {
           const v = Math.round(Number(inc.value) || 0), r = Math.round(Number(rent.value) || 0);
+          if (!v || !r) { try { rentBar.hidden = true; } catch (_) {} }
           if ((inc.value !== '' && v < 0) || (rent.value !== '' && r < 0)) { out.textContent = tr('Amounts cannot be negative.', 'סכום לא יכול להיות שלילי.'); return; }
           if (v > 200000 || r > 200000) { out.textContent = tr('Please type an amount up to 200,000 ₪ a month.', 'אפשר להקליד סכום עד 200,000 ₪ בחודש.'); return; }
           if (!v || !r) { out.textContent = tr('Type your monthly take-home pay and the rent, and see what is left for everything else.', 'כותבים כמה נכנס בחודש נטו וכמה השכירות, ורואים כמה נשאר לכל השאר.'); return; }
           const left = v - r, pct = Math.round(r / v * 100);
+          // the rent's share of the income on a bar (owner, 3 Dec 2026: graphs)
+          try { rentBar.hidden = false; rentBar.firstChild.style.width = Math.min(100, pct) + '%'; /* plain arithmetic, no rule of thumb (owner, 2 Dec 2026) */ rentBar.lastChild.textContent = tr('Rent ' + pct + '% · left ' + Math.max(0, 100 - pct) + '%', 'שכירות ' + pct + '%, נשאר ' + Math.max(0, 100 - pct) + '%'); } catch (_) {}
           out.textContent = left >= 0
             ? tr('Rent is ' + pct + '% of your income. ' + money(left) + ' a month is left for bills, food and everything else.', 'השכירות היא ' + pct + '% מההכנסה. נשארים ' + money(left) + ' בחודש לחשבונות, אוכל וכל השאר.')
             : tr('The rent is ' + money(-left) + ' more than your monthly income.', 'השכירות גבוהה ב-' + money(-left) + ' מההכנסה החודשית.');
@@ -1204,7 +1208,7 @@
         inc.addEventListener('input', () => { keep(); paint(); }); rent.addEventListener('input', () => { keep(); paint(); }); paint();
         wrap.append(section(tr('What is left after rent?', 'כמה נשאר אחרי השכירות?'),
           h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly net income', 'הכנסה חודשית נטו')), inc),
-          h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly rent', 'שכירות חודשית')), rent), out));
+          h('label', {class: 'plus-field'}, h('span', {}, tr('Monthly rent', 'שכירות חודשית')), rent), rentBar, out));
       })();
       wrap.append(
         note(tr('Paying rent: the personal deposit cannot pay rent — but the discharge grant (free money) can.', 'לתשלום שכירות: אי אפשר לשלם שכירות מהפיקדון האישי — אבל כן אפשר ממענק השחרור (כסף חופשי).')),

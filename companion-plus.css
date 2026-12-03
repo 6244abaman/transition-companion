@@ -1325,3 +1325,7 @@ html[data-theme="dark"] .chk-chip.is-late { background:#3d221d;color:#f0a493; }
 /* a passed date is not "done": it says what to do now, in the warm warning colour, not struck through */
 .chk-due.is-past { text-decoration:none;color:#a0521c;font-weight:600; }
 html[data-theme="dark"] .chk-due.is-past { color:#e8a275; }
+.apt-bar { position:relative;margin:10px 0 4px;height:26px;border-radius:999px;background:color-mix(in srgb, var(--plus-accent) 14%, transparent);overflow:hidden; }
+.apt-bar i { position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:999px;background:var(--plus-accent);transition:width .5s cubic-bezier(.2,.8,.2,1); }
+.apt-bar small { position:relative;display:flex;align-items:center;justify-content:center;height:100%;font-size:12.5px;font-weight:700;color:var(--ink);mix-blend-mode:normal; }
+@media (prefers-reduced-motion: reduce) { .apt-bar i { transition:none; } }
