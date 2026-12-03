@@ -64,6 +64,14 @@ window.MomentumOnboarding = function (ctx) {
   var STUB_ROSE = null;
   function stubRose() { if (!STUB_ROSE) STUB_ROSE = rose(30, 36, 20, 4.2, 7, 7, 150); return svgEl('obt-gl', '<svg viewBox="0 0 60 72" preserveAspectRatio="xMidYMid slice"><path d="' + STUB_ROSE + '"/></svg>'); }
   // the stub of a ticket-shaped button: "4 of 12", or "12 questions at most"
+  // the button's words go in their own cell, so the ticket grid can centre them beside the stub
+  function ticketize(b, big, small) {
+    var label = h('span', { class: 'ob-tk-label' });
+    Array.prototype.slice.call(b.childNodes).forEach(function (n) { if (n.nodeType === 3) label.append(n); });
+    b.insertBefore(label, b.firstChild);
+    b.append(ticketStub(big, small));
+    return b;
+  }
   function ticketStub(big, small) { return h('span', { class: 'ob-tk-stub', 'aria-hidden': 'true' }, h('b', {}, String(big)), h('small', {}, small)); }
   function lc(name, cls) {
     var s = document.createElement('span');
@@ -168,23 +176,33 @@ window.MomentumOnboarding = function (ctx) {
     try { if (curId && /^(q\d+|__about__|__tree__)$/.test(curId) && profile().onboarding.status !== 'done') sessionStorage.setItem('mp-ob-cur', curId); else sessionStorage.removeItem('mp-ob-cur'); } catch (e) {}
     try { document.title = /^q\d+$/.test(curId || '') ? document.title : (isHe() ? 'מומנטום' : 'Momentum'); } catch (e) {} // P1-8: no "question 12 of 12" title after the questions
     container.replaceChildren();
-    if (curId === '__intro__') return container.append(introScreen());
-    if (curId === '__details__') return container.append(detailsScreen());
-    if (curId === '__choice__') return container.append(choiceScreen());
-    if (curId === '__tree__') return container.append(treeScreen());
-    if (curId === '__goals__') return container.append(goalsScreen());
-    if (curId === '__about__') return container.append(aboutScreen()); // owner (2 Dec 2026): the sign-up ends with "these are your goals"
+    // owner (3 Dec 2026): the very first screen keeps its own look (the soldier); the ticket world starts after it
+    container.classList.toggle('ob-tix', curId !== '__intro__');
+    var special = { __intro__: introScreen, __details__: typeof detailsScreen === 'function' ? detailsScreen : null, __choice__: choiceScreen, __tree__: treeScreen, __goals__: goalsScreen, __about__: aboutScreen }; // the sign-up ends with "these are your goals"
+    if (special[curId]) { container.append(special[curId]()); resetScroll(); return; }
     container.append(questionScreen(curId));
     rove(container);
     try { window.MomentumStats && window.MomentumStats.track('signup', curId, { once: true }); } catch (e) {} 
     // focus the title for screen readers
     // focus the title for screen readers without letting the browser pick its own scroll target,
     // then start the new question cleanly at the top (the page or the scrolling sheet)
-    try {
-      var t = container.querySelector('.ob-title'); if (t) t.focus({ preventScroll: true });
-      var pg = document.getElementById('plusPage'), sc = pg && pg.scrollHeight > pg.clientHeight ? pg : (document.scrollingElement || document.documentElement);
-      sc.scrollTop = 0;
-    } catch (e) {}
+    try { var t = container.querySelector('.ob-title'); if (t) t.focus({ preventScroll: true }); } catch (e) {}
+    resetScroll();
+  }
+  // owner (3 Dec 2026, bug): after "next" the new screen opened half-way down, where the last one was scrolled to.
+  // Every screen now starts at the top, whichever element scrolls (the page, the sheet or an ancestor), and again
+  // after layout settles (fonts, the money slot), so nothing above the fold is missed.
+  function resetScroll() {
+    var top = function () {
+      try {
+        var pg = document.getElementById('plusPage');
+        [pg, document.scrollingElement, document.documentElement, document.body].forEach(function (el) { if (el && el.scrollTop) el.scrollTop = 0; });
+        for (var a = container && container.parentElement; a; a = a.parentElement) if (a.scrollTop) a.scrollTop = 0;
+        if (window.scrollY) window.scrollTo(0, 0);
+      } catch (e) {}
+    };
+    top();
+    try { requestAnimationFrame(function () { top(); setTimeout(top, 80); }); } catch (e) { setTimeout(top, 0); }
   }
 
   // The welcome mark: Momentum's horizon — a sunrise over two ridges, drawn the
@@ -266,25 +284,27 @@ window.MomentumOnboarding = function (ctx) {
     var startBtn = btn(w.start || c.start, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'start'); } catch (e) {} curId = '__about__'; paint(); }, 'plus-btn primary ob-primary obw-start');
     startBtn.append(lc('arrow-left', 'ob-ic-go ob-ic-dir'), h('span', { class: 'obw-shine', 'aria-hidden': 'true' }));
     var later = btn(c.later, function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'later'); } catch (e) {} Prof.patch({ 'onboarding.status': 'later' }); try { ctx.P.onboarded = true; ctx.store(); } catch (e) {} goHome(); }, 'plus-link obw-later');
-    // owner (3 Dec 2026): no photo. A certificate of thanks: a double frame, guilloché lines like on a banknote, and a seal
-    startBtn.append(ticketStub(12, isHe() ? 'שאלות לכל היותר' : 'questions at most'));
-    var frame = svgEl('obx-frame', '<svg viewBox="0 0 380 812" preserveAspectRatio="xMidYMid slice"><path pathLength="1" d="' + rose(380, 0, 150, 10, 14, 9, 300) + rose(0, 812, 150, 10, 14, 9, 300) + '"/></svg>');
-    var seal = svgEl('obx-seal', '<svg viewBox="0 0 100 100"><path d="' + rose(50, 50, 34, 6, 11, 8, 220) + '"/><circle cx="50" cy="50" r="22"/><rect x="43" y="36" width="14" height="28" rx="3" fill="#fff"/><rect x="43" y="45.5" width="14" height="9" fill="#F76B15"/></svg>');
-    return h('div', { class: 'ob-screen ob-intro obw obx' },
-      frame,
-      h('div', { class: 'obx-in' },
-        h('div', { class: 'obx-head' }, welcomeLogo(), welcomeLang()),
-        seal,
-        h('h1', { class: 'ob-title obx-title', tabindex: '-1' },
-          h('span', { class: 'obx-ln' }, h('span', {}, w.title1 || c.title)),
-          w.title2 ? h('span', { class: 'obx-ln obx-t2' }, h('span', {}, w.title2)) : null),
-        w.thanks ? h('p', { class: 'obx-p' }, w.thanks) : null,
-        h('i', { class: 'obx-cut', 'aria-hidden': 'true' }),
-        w.next ? h('h2', { class: 'obx-h2' }, w.next) : null,
-        w.support ? h('p', { class: 'obx-p2' }, w.support) : null,
-        h('ul', { class: 'obx-f' }, (w.features || []).map(function (f, i) { return h('li', {}, h('i', { class: 'obx-blz obx-c' + i, 'aria-hidden': 'true' }), welcomeIcon(f[0]), h('span', {}, f[1])); })),
-        h('div', { class: 'ob-cta obw-cta obx-cta' }, startBtn),
-        h('div', { class: 'obw-foot obx-foot' }, later,
+    var bg = h('img', { class: 'obw-bg', src: './welcome-hero.jpeg', alt: '', decoding: 'async', fetchpriority: 'high', draggable: 'false' });
+    // the photo comes into focus once it is loaded (a blurred copy of it waits underneath)
+    var poster = h('div', { class: 'obw-poster' });
+    function ready() { poster.classList.add('obw-ready'); }
+    if (bg.complete && bg.naturalWidth) ready(); else { bg.addEventListener('load', ready); bg.addEventListener('error', ready); }
+    return h('div', { class: 'ob-screen ob-intro obw' },
+      fill(poster,
+        bg,
+        h('div', { class: 'obw-sun', 'aria-hidden': 'true' }),
+        h('div', { class: 'obw-motes', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6, 7].map(function (i) { return h('i', { class: 'obw-mote m' + i }); })),
+        welcomeLogo(),
+        welcomeLang(),
+        h('div', { class: 'obw-copy' },
+          h('h1', { class: 'ob-title obw-title', tabindex: '-1' }, h('span', { class: 'obw-line obw-big' }, h('span', { class: 'obw-li' }, w.title1 || c.title)), w.title2 ? h('span', { class: 'obw-line obw-title2' }, h('span', { class: 'obw-li' }, w.title2)) : null),
+          w.thanks ? h('p', { class: 'obw-p obw-p1' }, w.thanks) : null,
+          h('i', { class: 'obw-rule', 'aria-hidden': 'true' }),
+          w.next ? h('h2', { class: 'obw-h2' }, w.next) : null,
+          w.support ? h('p', { class: 'obw-p obw-p2' }, w.support) : null),
+        h('div', { class: 'obw-features' }, (w.features || []).map(function (f) { return h('div', { class: 'obw-feature' }, welcomeIcon(f[0]), h('span', {}, f[1])); })),
+        h('div', { class: 'ob-cta obw-cta' }, startBtn),
+        h('div', { class: 'obw-foot' }, later, h('span', { class: 'obw-dot', 'aria-hidden': 'true' }, '·'),
           h('span', { class: 'obw-safe' }, lc('lock'), w.private || '', ' ', h('a', { href: './legal.html' + (isHe() ? '' : '?lang=en'), target: '_blank', rel: 'noopener' }, w.privacy || c.privacyLink)))),
       h('div', { class: 'obw-more' },
         w.howLong ? h('p', { class: 'ob-small obw-how' }, w.howLong) : null,
@@ -314,7 +334,7 @@ window.MomentumOnboarding = function (ctx) {
 
     var visL = Logic.visibleQuestions(profile()); var isLast = visL[visL.length - 1] === id && !(id === 'q12' && (draft.selected || []).some(function (g) { return g === 'study' || g === 'bagrut_psy'; })); // q7 may follow q12 (study branch)
     var nextBtn = btn(isLast ? Copy.buttons.finish : Copy.buttons.next, function () { next(id); }, 'plus-btn primary ob-primary');
-    nextBtn.append(lc(isLast ? 'check' : 'arrow-left', isLast ? 'ob-ic-go' : 'ob-ic-go ob-ic-dir'), ticketStub(ct.n, U('of') + ' ' + ct.m));
+    nextBtn.append(lc(isLast ? 'check' : 'arrow-left', isLast ? 'ob-ic-go' : 'ob-ic-go ob-ic-dir')); ticketize(nextBtn, ct.n, U('of') + ' ' + ct.m);
     var dunno = (id === 'q2' || id === 'q3') ? h('button', { type: 'button', class: 'ob-nav ob-skip ob-dunno', onclick: function () {
       try { if (ctx.toast) ctx.toast(isHe() ? 'בסדר גמור. בינתיים נחשב לפי שירות מלא, ואפשר לעדכן מתי שרוצים.' : 'No problem. For now we estimate by a full service, and you can update it any time.'); } catch (e) {}
       skip(); } }, isHe() ? 'לא יודע/ת' : 'I don\'t know') : null;
@@ -933,7 +953,7 @@ window.MomentumOnboarding = function (ctx) {
         list,
         h('p', { class: 'ob-why' }, lc('info'), h('span', {}, he ? 'הכול נשמר רק אצלך בטלפון, ואפשר לדלג על כל שאלה.' : 'Everything stays on your phone, and you can skip any question.'))),
       h('div', { class: 'ob-bar ob-goals-actions' },
-        (function () { var b = btn(he ? 'נתחיל בשאלון קצר, כדי שנתאים לך אישית את עולם השחרור' : "Let's start a short questionnaire, so we can tailor life after discharge to you", go, 'plus-btn primary ob-primary'); b.append(ticketStub(12, he ? 'שאלות לכל היותר' : 'questions at most')); return b; })()));
+        (function () { var b = btn(he ? 'נתחיל בשאלון קצר, כדי שנתאים לך אישית את עולם השחרור' : "Let's start a short questionnaire, so we can tailor life after discharge to you", go, 'plus-btn primary ob-primary'); return ticketize(b, 12, he ? 'שאלות לכל היותר' : 'questions at most'); })()));
   }
   function goalsScreen() {
     var p = profile(), he = isHe(), a = p.me.address || 'n';
