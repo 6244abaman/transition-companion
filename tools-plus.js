@@ -2433,6 +2433,18 @@
          confidence → one small step → when (motivational interviewing). A low mood is not treated as a crisis here.
          Questions and options only: no amounts, dates or eligibility. */
       const FOLLOW_DEF = {
+        // the studies branch, deeper (owner, 3 Dec 2026): faculty, entry level, study mode, start, army courses, support
+        'degree.area': {id: 'degree.area', q: tr('Which faculty is closest to you?', 'איזו פקולטה הכי קרובה אליך?'), hint: tr('Each faculty has its own admission requirements; this aims the requirements and the scholarships at you.', 'לכל פקולטה דרישות קבלה משלה; זה מכוון אליך את הדרישות ואת המלגות.'), opts: [[tr('Engineering / computing', 'הנדסה / מחשבים'), 'eng'], [tr('Exact sciences', 'מדעים מדויקים'), 'exact'], [tr('Life sciences / health', 'מדעי החיים / בריאות'), 'life'], [tr('Social sciences / psychology', 'מדעי החברה / פסיכולוגיה'), 'social'], [tr('Business / economics / law', 'עסקים / כלכלה / משפטים'), 'biz'], [tr('Humanities / education / arts', 'רוח / חינוך / אמנויות'), 'hum']]},
+        'degree.math': {id: 'degree.math', q: tr('How many maths units in your bagrut?', 'כמה יחידות מתמטיקה יש לך בבגרות?'), hint: tr('Engineering and the sciences usually ask for a high maths level; a pre-academic preparatory course (mechina) can complete it.', 'הנדסה ומדעים מבקשים בדרך כלל רמת מתמטיקה גבוהה; מכינה קדם-אקדמית יכולה להשלים אותה.'), opts: [[tr('5 units', '5 יחידות'), '5'], [tr('4 units', '4 יחידות'), '4'], [tr('3 units', '3 יחידות'), '3'], [tr('None / not sure', 'אין / לא בטוח/ה'), 'none']]},
+        'degree.sci': {id: 'degree.sci', q: tr('Biology or chemistry in your bagrut?', 'יש לך ביולוגיה או כימיה בבגרות?'), hint: tr('Some health and life-science programmes ask for them; others accept a preparatory course instead.', 'חלק מהמסלולים בבריאות ובמדעי החיים מבקשים אותם; אחרים מקבלים במקומם מכינה.'), opts: [[tr('Yes, at 5 units', 'כן, ב-5 יחידות'), '5'], [tr('Yes, fewer units', 'כן, בפחות יחידות'), 'some'], [tr('No', 'לא'), 'no']]},
+        'degree.mode': {id: 'degree.mode', q: tr('Full-time studies or alongside work?', 'לימודים מלאים או לצד עבודה?'), hint: tr('Many colleges run evening and part-time tracks; they take longer.', 'בהרבה מכללות יש מסלולי ערב ולימודים חלקיים; הם לוקחים יותר זמן.'), opts: [[tr('Full time', 'לימודים מלאים'), 'full'], [tr('With a job on the side', 'עם עבודה בצד'), 'side'], [tr('Evenings, I work full time', 'בערב, אני עובד/ת במשרה מלאה'), 'evening']]},
+        'degree.start': {id: 'degree.start', q: tr('When would you like to start?', 'מתי בא לך להתחיל?'), hint: tr('Most degrees open in October; some colleges also open a spring semester.', 'רוב התארים נפתחים באוקטובר; יש מכללות שפותחות גם סמסטר אביב.'), opts: [[tr('This coming October', 'באוקטובר הקרוב'), 'next'], [tr('The October after', 'באוקטובר שאחריו'), 'later'], [tr('Not sure yet', 'עוד לא יודע/ת'), 'unsure']]},
+        'practical.mode': {id: 'practical.mode', q: tr('Day or evening track?', 'מסלול יום או ערב?'), hint: '', opts: [[tr('Day', 'יום'), 'day'], [tr('Evening', 'ערב'), 'evening'], [tr('Doesn\'t matter', 'לא משנה'), 'any']]},
+        'practical.after': {id: 'practical.after', q: tr('After the diploma — straight to work or on to a degree?', 'אחרי התעודה — ישר לעבודה או להמשיך לתואר?'), hint: tr('Some colleges count technician studies towards an engineering degree.', 'יש מכללות שמכירות בלימודי ההנדסאי בדרך לתואר בהנדסה.'), opts: [[tr('Straight to work', 'ישר לעבודה'), 'work'], [tr('On to a degree', 'להמשיך לתואר'), 'degree'], [tr('Not sure', 'עוד לא יודע/ת'), 'unsure']]},
+        'course.length': {id: 'course.length', q: tr('How long a course suits you?', 'כמה זמן קורס מתאים לך?'), hint: '', opts: [[tr('Up to a month', 'עד חודש'), 'month'], [tr('A few months', 'כמה חודשים'), 'months'], [tr('Up to a year', 'עד שנה'), 'year']]},
+        'course.cert': {id: 'course.cert', q: tr('Does an official certificate at the end matter to you?', 'חשובה לך תעודה רשמית בסוף?'), hint: tr('Courses recognised by the Ministry of Labour end with a certificate employers know.', 'קורסים שמוכרים על ידי משרד העבודה מסתיימים בתעודה שמעסיקים מכירים.'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('The skills matter more', 'חשוב לי יותר הידע'), 'skills'], [tr('Not sure', 'עוד לא יודע/ת'), 'unsure']]},
+        'study.army': {id: 'study.army', q: tr('Did you do courses in the army?', 'עשית קורסים בצבא?'), hint: tr('Some institutions recognise some army courses for credits or exemptions; it is worth asking the institution.', 'חלק מהמוסדות מכירים בחלק מהקורסים הצבאיים לנקודות זכות או לפטור; שווה לשאול את המוסד.'), opts: [[tr('Yes, professional ones', 'כן, מקצועיים'), 'yes'], [tr('Only basic ones', 'רק בסיסיים'), 'basic'], [tr('No', 'לא'), 'no']]},
+        'study.support': {id: 'study.support', q: tr('Will you need study or exam accommodations?', 'תצטרך/י התאמות בלימודים או בבחינות?'), hint: tr('Institutions have student support centres; with an assessment you can get accommodations.', 'במוסדות יש מרכזי תמיכה לסטודנטים; עם אבחון אפשר לקבל התאמות.'), opts: [[tr('Yes', 'כן'), 'yes'], [tr('Maybe', 'אולי'), 'maybe'], [tr('No', 'לא'), 'no']]},
         'deg.kind': {id: 'deg.kind', q: tr('What kind of degree?', 'איזה סוג תואר?'), opts: [[tr('A regular BA/BSc', 'תואר ראשון רגיל'), 'ba'], [tr('A long one (engineering, medicine…)', 'מקצוע ארוך (הנדסה, רפואה…)'), 'long'], [tr('At the Open University', 'באוניברסיטה הפתוחה'), 'open'], [tr('Not sure yet', 'עוד לא יודע/ת'), 'unsure']]},
         'study.why': {id: 'study.why', q: tr('What stops you from deciding?', 'מה הכי עוצר אותך מלהחליט?'), opts: [[tr('I don\'t know what interests me', 'לא יודע/ת מה מעניין אותי'), 'interest'], [tr('Worried about paying for it', 'דואג/ת מהמימון'), 'money'], [tr('Not sure I\'d get in', 'לא בטוח/ה שאתקבל'), 'admit'], [tr('No time', 'אין לי זמן'), 'time']]},
         'bag.left': {id: 'bag.left', q: tr('How many subjects are missing?', 'כמה מקצועות חסרים?'), opts: [[tr('One or two', 'מקצוע או שניים'), 'few'], [tr('Three or more', 'שלושה ויותר'), 'many'], [tr('Don\'t know', 'לא יודע/ת'), 'idk']]},
@@ -2537,6 +2549,13 @@
       };
       const FOLLOW = {
         'study.type': {'degree': ['deg.kind', 'study.trial'], 'practical': ['practical.field', 'study.trial'], 'course': ['study.course', 'study.trial'], 'unsure': ['study.why', 'study.trial']},
+        'degree.area': {'eng': ['degree.math', 'degree.mode'], 'exact': ['degree.math', 'degree.mode'], 'life': ['degree.sci', 'degree.mode'], 'social': ['degree.mode'], 'biz': ['degree.mode'], 'hum': ['degree.mode']},
+        'degree.mode': {'*': ['degree.start']},
+        'degree.start': {'*': ['study.army', 'study.support']},
+        'practical.after': {'*': ['study.army', 'study.support']},
+        'course.cert': {'*': ['study.army', 'study.support']},
+        'study.army': {'*': ['study.support']},
+        'study.support': {'*': ['study.bagrut', 'study.fund']},
         'study.trial': {'work': ['exp.try'], 'talk': ['exp.talk']},
         'feel.money': {'month': ['lm.daily'], 'rights': ['fm.claim'], 'save': ['need.money']},
         'feel.lonely': {'people': ['ly.meet'], 'routine': ['rest.day'], 'meaning': ['exp.try']},
@@ -2593,15 +2612,15 @@
         'rest.someone': {'yes': ['rest.after'], 'no': ['ly.want']},
         'rest.after': {'work': ['job.dir'], 'study': ['study.type'], 'trip': ['trip.when']},
         'ly.want': {'meet': ['ly.meet'], 'mentor': ['dk.talk'], 'pro': ['dk.talk']},
-        'study.course': {'hands': ['hands.license'], 'tech': ['tech.base'], 'lang': ['course.lang'], 'unsure': ['why.study.course']},
+        'study.course': {'hands': ['hands.license', 'course.length', 'course.cert'], 'tech': ['tech.base', 'course.length', 'course.cert'], 'lang': ['course.lang', 'course.length'], 'unsure': ['why.study.course', 'course.length']},
         'study.speed': {'short': ['study.course'], 'year': ['practical.field'], 'long': ['deg.kind']},
         'study.work': {'yes': ['job.hours'], 'maybe': ['study.time'], 'no': ['study.fund']},
         'study.when': {'now': ['study.bagrut'], 'later': ['study.until']},
         'study.until': {'work': ['job.need'], 'trip': ['trip.when'], 'prep': ['study.psy'], 'rest': ['rest.len']},
-        'deg.kind': {'ba': ['study.field'], 'long': ['study.psy'], 'open': ['deg.open'], 'unsure': ['why.deg.kind']},
+        'deg.kind': {'ba': ['degree.area', 'study.field'], 'long': ['degree.area', 'study.psy'], 'open': ['degree.area', 'deg.open'], 'unsure': ['why.deg.kind', 'degree.area']},
         'degree.where': {'uni': ['study.psy'], 'college': ['study.travel'], 'near': ['study.travel'], 'unsure': ['why.degree.where']},
         'degree.housing': {'yes': ['place.mode']},
-        'practical.field': {'elec': ['hands.license'], 'mech': ['hands.precision'], 'soft': ['tech.math'], 'arch': ['creative.portfolio']},
+        'practical.field': {'elec': ['hands.license', 'practical.mode', 'practical.after'], 'mech': ['hands.precision', 'practical.mode', 'practical.after'], 'soft': ['tech.math', 'practical.mode', 'practical.after'], 'arch': ['creative.portfolio', 'practical.mode', 'practical.after']},
         'study.psy_prep': {'course': ['study.pay'], 'self': ['study.time'], 'unsure': ['why.study.psy_prep']},
         'study.reserve': {'both': ['lres.know'], 'starting': ['lres.know']},
         'study.english': {'weak': ['course.lang']},
@@ -3001,8 +3020,33 @@
             add(q3('degree.housing', 'Will you need housing near your studies?', 'יש צורך במגורים ליד הלימודים?', 'Some scholarships include housing or help with rent.', 'יש מלגות שכוללות מגורים או עזרה בשכר דירה.', [['Yes', 'כן', 'yes'], ['No', 'לא', 'no']]));
           }
           if (a['study.type'] === 'practical') add(q3('practical.field', 'Practical engineering — which area?', 'הנדסאי — באיזה תחום?', '', '', [['Electricity / electronics', 'חשמל / אלקטרוניקה', 'elec'], ['Mechanics', 'מכונות', 'mech'], ['Software', 'תוכנה', 'soft'], ['Architecture / construction', 'אדריכלות / בניין', 'arch'], ['Not sure', 'עוד לא יודע/ת', 'unsure']]));
+          // ---- the studies branch, deeper (owner, 3 Dec 2026: "make the studies questionnaire exact, in every branch") ----
+          if (a['study.type'] === 'degree') {
+            add(q3('degree.area', 'Which faculty is closest to you?', 'איזו פקולטה הכי קרובה אליך?', 'Each faculty has its own admission requirements; this aims the requirements and the scholarships at you.', 'לכל פקולטה דרישות קבלה משלה; זה מכוון אליך את הדרישות ואת המלגות.', [['Engineering / computing', 'הנדסה / מחשבים', 'eng'], ['Exact sciences', 'מדעים מדויקים', 'exact'], ['Life sciences / health', 'מדעי החיים / בריאות', 'life'], ['Social sciences / psychology', 'מדעי החברה / פסיכולוגיה', 'social'], ['Business / economics / law', 'עסקים / כלכלה / משפטים', 'biz'], ['Humanities / education / arts', 'רוח / חינוך / אמנויות', 'hum']]));
+            if (['eng', 'exact'].includes(a['degree.area'])) add(q3('degree.math', 'How many maths units in your bagrut?', 'כמה יחידות מתמטיקה יש לך בבגרות?', 'Engineering and the sciences usually ask for a high maths level; a pre-academic preparatory course (mechina) can complete it.', 'הנדסה ומדעים מבקשים בדרך כלל רמת מתמטיקה גבוהה; מכינה קדם-אקדמית יכולה להשלים אותה.', [['5 units', '5 יחידות', '5'], ['4 units', '4 יחידות', '4'], ['3 units', '3 יחידות', '3'], ['None / not sure', 'אין / לא בטוח/ה', 'none']]));
+            if (a['degree.area'] === 'life') add(q3('degree.sci', 'Biology or chemistry in your bagrut?', 'יש לך ביולוגיה או כימיה בבגרות?', 'Some health and life-science programmes ask for them; others accept a preparatory course instead.', 'חלק מהמסלולים בבריאות ובמדעי החיים מבקשים אותם; אחרים מקבלים במקומם מכינה.', [['Yes, at 5 units', 'כן, ב-5 יחידות', '5'], ['Yes, fewer units', 'כן, בפחות יחידות', 'some'], ['No', 'לא', 'no']]));
+            if (a['study.bagrut'] && a['study.bagrut'] !== 'full') add(q3('degree.mechina', 'A pre-academic preparatory course (mechina) before the degree?', 'מכינה קדם-אקדמית לפני התואר?', 'A mechina completes bagrut subjects, and at some institutions leads straight into the degree.', 'מכינה משלימה מקצועות בגרות, ובחלק מהמוסדות מובילה ישר לתואר.', [['Yes, makes sense', 'כן, נשמע נכון', 'yes'], ['I\'d rather sit the exams myself', 'מעדיף/ה להשלים בחינות לבד', 'self'], ['Tell me more first', 'קודם לשמוע עוד', 'more']]));
+            if (a['study.psy'] === 'planning') add(q3('psy.prep', 'How would you prepare for the psychometric?', 'איך תתכונן/י לפסיכומטרי?', 'A preparation course can be paid from the personal deposit.', 'אפשר לממן קורס הכנה מהפיקדון האישי.', [['A prep course', 'קורס הכנה', 'course'], ['On my own', 'לבד', 'self'], ['A private tutor', 'מורה פרטי', 'tutor'], ['Not sure', 'עוד לא יודע/ת', 'unsure']]));
+            add(q3('degree.mode', 'Full-time studies or alongside work?', 'לימודים מלאים או לצד עבודה?', 'Many colleges run evening and part-time tracks; they take longer.', 'בהרבה מכללות יש מסלולי ערב ולימודים חלקיים; הם לוקחים יותר זמן.', [['Full time', 'לימודים מלאים', 'full'], ['With a job on the side', 'עם עבודה בצד', 'side'], ['Evenings, I work full time', 'בערב, אני עובד/ת במשרה מלאה', 'evening']]));
+            add(q3('degree.start', 'When would you like to start?', 'מתי בא לך להתחיל?', 'Most degrees open in October; some colleges also open a spring semester.', 'רוב התארים נפתחים באוקטובר; יש מכללות שפותחות גם סמסטר אביב.', [['This coming October', 'באוקטובר הקרוב', 'next'], ['The October after', 'באוקטובר שאחריו', 'later'], ['Not sure yet', 'עוד לא יודע/ת', 'unsure']]));
+          }
+          if (a['study.type'] === 'practical') {
+            add(q3('practical.mode', 'Day or evening track?', 'מסלול יום או ערב?', '', '', [['Day', 'יום', 'day'], ['Evening', 'ערב', 'evening'], ['Doesn\'t matter', 'לא משנה', 'any']]));
+            add(q3('practical.after', 'After the diploma — straight to work or on to a degree?', 'אחרי התעודה — ישר לעבודה או להמשיך לתואר?', 'Some colleges count technician studies towards an engineering degree.', 'יש מכללות שמכירות בלימודי ההנדסאי בדרך לתואר בהנדסה.', [['Straight to work', 'ישר לעבודה', 'work'], ['On to a degree', 'להמשיך לתואר', 'degree'], ['Not sure', 'עוד לא יודע/ת', 'unsure']]));
+          }
+          if (a['study.type'] === 'course') {
+            add(q3('course.length', 'How long a course suits you?', 'כמה זמן קורס מתאים לך?', '', '', [['Up to a month', 'עד חודש', 'month'], ['A few months', 'כמה חודשים', 'months'], ['Up to a year', 'עד שנה', 'year']]));
+            add(q3('course.cert', 'Does an official certificate at the end matter to you?', 'חשובה לך תעודה רשמית בסוף?', 'Courses recognised by the Ministry of Labour end with a certificate employers know.', 'קורסים שמוכרים על ידי משרד העבודה מסתיימים בתעודה שמעסיקים מכירים.', [['Yes', 'כן', 'yes'], ['The skills matter more', 'חשוב לי יותר הידע', 'skills'], ['Not sure', 'עוד לא יודע/ת', 'unsure']]));
+          }
+          if (['degree', 'practical', 'course'].includes(a['study.type'])) {
+            add(q3('study.army', 'Did you do courses in the army?', 'עשית קורסים בצבא?', 'Some institutions recognise some army courses for credits or exemptions; it is worth asking the institution.', 'חלק מהמוסדות מכירים בחלק מהקורסים הצבאיים לנקודות זכות או לפטור; שווה לשאול את המוסד.', [['Yes, professional ones', 'כן, מקצועיים', 'yes'], ['Only basic ones', 'רק בסיסיים', 'basic'], ['No', 'לא', 'no']]));
+            add(q3('study.support', 'Will you need study or exam accommodations?', 'תצטרך/י התאמות בלימודים או בבחינות?', 'Institutions have student support centres; with an assessment you can get accommodations.', 'במוסדות יש מרכזי תמיכה לסטודנטים; עם אבחון אפשר לקבל התאמות.', [['Yes', 'כן', 'yes'], ['Maybe', 'אולי', 'maybe'], ['No', 'לא', 'no']]));
+          }
         }
         if (g === 'job') {
+          add(q3('job.priority', 'What matters most in your next job?', 'מה הכי חשוב לך בעבודה הבאה?', 'It sorts the suggestions: the same field has jobs that pay more, jobs that teach more and jobs that are steadier.', 'זה ממיין את ההצעות: באותו תחום יש עבודות שמשלמות יותר, כאלה שמלמדות יותר וכאלה יציבות יותר.', [['Pay', 'שכר', 'pay'], ['Stability', 'יציבות', 'stable'], ['Learning and growth', 'ללמוד ולהתקדם', 'grow'], ['Meaning', 'משמעות', 'meaning'], ['Flexibility', 'גמישות', 'flex']]));
+          add(q3('job.start', 'When do you want to start working?', 'מתי בא לך להתחיל לעבוד?', '', '', [['Right away', 'מיד', 'now'], ['Within a month or two', 'תוך חודש-חודשיים', 'soon'], ['After a break or a trip', 'אחרי הפסקה או טיול', 'later']]));
+          add(q3('job.preferred', 'Did you know some jobs count as "preferred work" and earn a grant?', 'ידעת שיש עבודות שנחשבות "עבודה מועדפת" ומזכות במענק?', 'Six months of preferred work within two years of discharge earn a grant; the plan shows which jobs count.', 'שישה חודשי עבודה מועדפת בתוך שנתיים מהשחרור מזכים במענק; התוכנית מראה אילו עבודות נחשבות.', [['Yes, I\'m interested', 'כן, מעניין אותי', 'yes'], ['Tell me more', 'ספרו לי עוד', 'more'], ['Not for me', 'לא בשבילי', 'no']]));
           add(q3('job.hours', 'Full time, part time or shifts?', 'משרה מלאה, חלקית או משמרות?', '', '', [['Full time', 'מלאה', 'full'], ['Part time', 'חלקית', 'part'], ['Shifts', 'משמרות', 'shifts'], ['Doesn\'t matter', 'לא משנה', 'any']]));
           add(q3('job.cv', 'Do you have a CV?', 'יש לך קורות חיים?', 'The CV builder turns your service into civilian language.', 'בונה קורות החיים מתרגם את השירות לשפה אזרחית.', [['Yes, ready', 'כן, מוכנים', 'ready'], ['An old one', 'ישנים', 'old'], ['No', 'אין', 'none']]));
           if (a['job.cv']) add(q3('job.interview', 'How do you feel about job interviews?', 'איך את/ה עם ראיונות עבודה?', 'You can practise out loud in the app and get feedback.', 'אפשר לתרגל באפליקציה בקול ולקבל משוב.', [['Confident', 'בטוח/ה בעצמי', 'ok'], ['So-so', 'ככה ככה', 'mid'], ['Stressed', 'מלחיץ אותי', 'stress']]));
@@ -3094,7 +3138,7 @@
       }
       function understood(g) {
         const mine = branchAnswers(g);
-        const minQ = ONLY && ONLY.includes(g) ? 8 : (g === 'unsure' && unsureMode()) ? 10 : /^life_/.test(g) ? 1 : 3;
+        const minQ = ONLY && ONLY.includes(g) ? ((g === 'study' || g === 'job') ? 13 : 8) : (g === 'unsure' && unsureMode()) ? 10 : /^life_/.test(g) ? 1 : 3;
         if (mine.length < minQ) return false;
         // the last two answers here were clear, and the last one opened nothing new → enough is known about this
         if (mine.slice(-2).some(id => UNCLEAR(st.answers[id]))) return false;
@@ -3105,7 +3149,7 @@
         const BASE = {study: 6, job: 6, fast_money: 3, big_trip: 4, business: 4, driving: 3, own_place: 5, bagrut_psy: 4, marriage: 3, money_order: 4, rest: 3, unsure: 4,
           life_near: 1, life_job: 2, life_money: 2, life_housing: 2, life_rights: 1, life_reserve: 2, life_lone: 2, life_oleh: 2, life_lonely: 2, life_mood: 1};
         let b = BASE[g] || 3;
-        if (ONLY && ONLY.includes(g)) b += 10;   // a category tree goes deep in its own branch
+        if (ONLY && ONLY.includes(g)) b += (g === 'study' || g === 'job') ? 18 : 10;   // a category tree goes deep in its own branch (studies and work: a few minutes more, owner 3 Dec 2026)
         if (unsureMode()) { if (g === 'unsure') b = 18; else if (g === 'life_near') b = 6; else b += 3; }
         b += opened(g, a).length; // every question an answer opened is asked
         const f = fieldOf(a);

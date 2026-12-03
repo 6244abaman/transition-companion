@@ -1509,8 +1509,8 @@
     let pc = null; try { pc = window.MomentumProfile && window.MomentumProfile.completion && window.MomentumProfile.completion(); } catch (_) {}
     const Q = [
       {id: 'onboarding', icon: 'check', name: tr('Sign-up', 'הרשמה'), min: 4, gain: '', done: obDone},
-      {id: 'guidedwork', icon: 'briefcase', name: tr('Fit questionnaire: work', 'שאלון התאמה: עבודה'), min: 4, gain: tr('Unlocks: jobs and roles that fit you', 'פותח: עבודות ומשרות שמתאימות לך'), done: catDone('job')},
-      {id: 'guidedstudy', icon: 'cap', name: tr('Fit questionnaire: studies', 'שאלון התאמה: לימודים'), min: 4, gain: tr('Unlocks: scholarships and tracks for your conditions', 'פותח: מלגות ומסלולים לפי התנאים שלך'), done: catDone('study')},
+      {id: 'guidedwork', icon: 'briefcase', name: tr('Fit questionnaire: work', 'שאלון התאמה: עבודה'), min: 5, gain: tr('Unlocks: jobs and roles that fit you', 'פותח: עבודות ומשרות שמתאימות לך'), done: catDone('job')},
+      {id: 'guidedstudy', icon: 'cap', name: tr('Fit questionnaire: studies', 'שאלון התאמה: לימודים'), min: 6, gain: tr('Unlocks: scholarships and tracks for your conditions', 'פותח: מלגות ומסלולים לפי התנאים שלך'), done: catDone('study')},
       {id: 'profile', icon: 'award', name: tr('Strengths profile', 'פרופיל החוזקות'), min: 5, gain: tr('Unlocks: a CV in civilian words', 'פותח: קורות חיים במילים אזרחיות'), done: !!(pc && pc.of && pc.done >= pc.of)}
     ].filter(q => PAGES[q.id]);
     const left = Q.filter(q => !q.done);
@@ -1518,9 +1518,10 @@
     const doneN = Q.length - left.length, next = left[0], mins = left.reduce((a, q) => a + q.min, 0), C = 163.4;
     const ring = h('span', {class: 'fit-ring', 'aria-hidden': 'true'});
     ring.innerHTML = '<svg viewBox="0 0 64 64" width="62" height="62"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(42,31,0,.18)" stroke-width="7"/><circle class="fit-arc" cx="32" cy="32" r="26" fill="none" stroke="#2A1F00" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (C * doneN / Q.length).toFixed(1) + ' ' + C + '" transform="rotate(-90 32 32)"/><text x="32" y="39" text-anchor="middle">' + doneN + '/' + Q.length + '</text></svg>';
-    const rows = Q.map(q => h('button', {type: 'button', class: 'fit-row' + (q.done ? ' is-done' : q === next ? ' is-next' : ''), disabled: q.done || undefined, onclick: () => showPage(q.id)},
+    const doneNames = Q.filter(q => q.done).map(q => q.name);
+    const rows = Q.filter(q => !q.done).map(q => h('button', {type: 'button', class: 'fit-row' + (q.done ? ' is-done' : q === next ? ' is-next' : ''), disabled: q.done || undefined, onclick: () => showPage(q.id)},
       h('span', {class: 'fit-mark', 'aria-hidden': 'true'}, icon(q.done ? 'check' : q.icon)),
-      h('span', {class: 'fit-txt'}, q === next ? h('small', {class: 'fit-next'}, tr('Next up', 'הבא בתור')) : null, h('b', {}, q.name), q.gain && !q.done ? h('small', {}, q.gain) : null),
+      h('span', {class: 'fit-txt'}, q === next ? h('small', {class: 'fit-next'}, tr('Next up', 'הבא בתור')) : null, h('b', {}, q.name), q.gain && q === next ? h('small', {}, q.gain) : null),
       h('span', {class: 'fit-time'}, q.done ? tr('Done', 'בוצע') : tr(q.min + ' min', q.min + ' דק׳'))));
     return h('section', {class: 'fit-panel', 'aria-label': tr('Questionnaires that tailor the app', 'שאלונים שמדייקים את האפליקציה')},
       h('div', {class: 'fit-head'},
@@ -1528,7 +1529,7 @@
           h('b', {}, left.length === 1 ? tr('One short questionnaire left', 'עוד שאלון קצר אחד') : tr(left.length + ' short questionnaires left', 'עוד ' + left.length + ' שאלונים קצרים')),
           h('small', {class: 'fit-why'}, tr(mins + ' minutes in all, then the suggestions are based on you, not general', mins + ' דקות בסך הכול, ואז ההמלצות מבוססות עליך ולא כלליות'))),
         ring),
-      h('div', {class: 'fit-rows'}, rows),
+      h('div', {class: 'fit-rows'}, doneNames.length ? h('p', {class: 'fit-done'}, icon('check'), h('span', {}, tr('Done: ', 'בוצע: ') + doneNames.join(' · '))) : null, rows),
       h('button', {type: 'button', class: 'fit-go', onclick: () => showPage(next.id)}, h('span', {}, tr('Continue: ', 'להמשיך: ') + next.name), icon('back')));
   }
   function toolTags() {
