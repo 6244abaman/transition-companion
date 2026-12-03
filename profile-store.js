@@ -171,7 +171,7 @@
 
   function syncLegacy() {
     var p = cache; if (!p) return;
-    var d = derived();
+    var d = derivedFrom(p); // the real profile, never the preview
     var P = legacyP || lsJSON('momentum-companion-plus-v1') || {};
     P.name = p.me.name;
     P.gender = (p.me.address === 'm' || p.me.address === 'f') ? p.me.address : (p.calc.genderForCalc || '');
@@ -194,7 +194,9 @@
     P.periphery = p.home.priorityArea === true;
     P.pressing = pressingFrom(p);
     if (p.onboarding.status && p.onboarding.status !== 'not_started') P.onboarded = true;
-    if (legacyP) { Object.keys(P).forEach(function (k) { legacyP[k] = P[k]; }); if (typeof legacyStore === 'function') { try { legacyStore(); } catch (e) {} } }
+    // P is legacyP itself when attached: the fields are already set (copying onto itself would read a stage
+    // preview's shown values back into the real ones)
+    if (legacyP) { if (P !== legacyP) Object.keys(P).forEach(function (k) { legacyP[k] = P[k]; }); if (typeof legacyStore === 'function') { try { legacyStore(); } catch (e) {} } }
     else { try { var ls = LS(); if (ls) ls.setItem('momentum-companion-plus-v1', JSON.stringify(P)); else mem['momentum-companion-plus-v1'] = JSON.stringify(P); } catch (e) {} }
     // tc-benefits-preparation-v1
     try {
@@ -226,8 +228,55 @@
     return monthsBetween(p.service.enlistDate, end);
   }
 
-  function derived() {
-    var p = ensure();
+  /* ---- the stage clock (owner, 3 Dec 2026: "whether someone is discharged in a few months, was just discharged or
+     a few months ago — everything fits them"). One stage from the discharge date, recomputed on every read, so the
+     whole app moves together. Keys, in order:
+       pre_far      more than 90 days before the expected discharge (or serving with no date yet)
+       pre_near     the last 90 days before it (due:true once the date has passed without a confirmation)
+       first_month  days 0-30 after discharge
+       early        day 31 to about 6 months
+       half_year    about 6 to 12 months
+       year_plus    a year and more
+     keva (career service) and unknown (no status or no date) stand apart. Only dates the person gave are used. */
+  var STAGES = ['pre_far', 'pre_near', 'first_month', 'early', 'half_year', 'year_plus'];
+  function stageOf(d) {
+    if (d.mode === 'keva') return { key: 'keva', group: 'keva', dated: !!d.baseDate };
+    if (d.mode === 'pre') {
+      var t = d.daysToDischarge;
+      if (t == null) return { key: 'pre_far', group: 'pre', dated: false };
+      if (t < 0) return { key: 'pre_near', group: 'pre', dated: true, days: t, due: true };
+      return { key: t > 90 ? 'pre_far' : 'pre_near', group: 'pre', dated: true, days: t, nextIn: t > 90 ? t - 90 : t };
+    }
+    if (d.mode === 'post') {
+      var a = d.daysSinceDischarge;
+      if (a == null) return { key: 'unknown', group: 'post', dated: false };
+      if (a < 0) a = 0; // marked as discharged with a date still ahead: treated as day one
+      var k = a <= 30 ? 'first_month' : a <= 182 ? 'early' : a <= 365 ? 'half_year' : 'year_plus';
+      var edge = { first_month: 31, early: 183, half_year: 366 }[k];
+      return { key: k, group: 'post', dated: true, days: a, nextIn: edge ? edge - a : null };
+    }
+    return { key: 'unknown', group: null, dated: false };
+  }
+  /* A preview of the app at another stage (Settings > "view by stage", for showing the app): a layer over READS only,
+     kept for this browser tab (sessionStorage) so it ends when the app is closed. The saved profile is never changed:
+     writes to the discharge status and dates are ignored while it is on, and the legacy sync uses the real profile. */
+  var PREVIEW_KEY = 'tc-stage-preview';
+  var PREVIEW_DAYS = { pre_far: 150, pre_near: 40, first_month: -12, early: -95, half_year: -250, year_plus: -520 };
+  var PREVIEW_LOCKED = ['service.status', 'service.dischargeDate', 'service.expectedDischarge', 'service.expectedPrecision'];
+  function previewKey() { try { var k = root && root.sessionStorage ? root.sessionStorage.getItem(PREVIEW_KEY) : null; return STAGES.indexOf(k) >= 0 ? k : null; } catch (e) { return null; } }
+  function addDaysISO(iso, n) { var t = Date.parse(iso + 'T12:00:00Z'); if (isNaN(t)) return ''; var x = new Date(t + n * 86400000); return x.getUTCFullYear() + '-' + pad(x.getUTCMonth() + 1) + '-' + pad(x.getUTCDate()); }
+  function previewInfo() { var k = previewKey(); if (!k) return null; var off = PREVIEW_DAYS[k]; return { key: k, mode: off > 0 ? 'pre' : 'post', date: addDaysISO(todayISO(), off) }; }
+  function view() {
+    var p = ensure(), pv = previewInfo(); if (!pv) return p;
+    var v = clone(p), sv = v.service, nat = sv.status === 'national_serving' || sv.status === 'national_done';
+    var ms = derivedFrom(p).monthsServed; // the same months (and so the same amounts) as the person's own profile
+    if (ms != null) { sv.monthsServed = ms; sv.monthsConfirmed = true; }
+    if (pv.mode === 'pre') { sv.status = nat ? 'national_serving' : 'serving'; sv.expectedDischarge = pv.date; sv.expectedPrecision = 'day'; }
+    else { sv.status = nat ? 'national_done' : 'discharged'; sv.dischargeDate = pv.date; }
+    return v;
+  }
+  function derived() { return derivedFrom(view()); }
+  function derivedFrom(p) {
     var d = {};
     var s = p.service.status;
     d.mode = (s === 'serving' || s === 'national_serving') ? 'pre' : (s === 'keva_serving') ? 'keva' : (s === 'discharged' || s === 'national_done') ? 'post' : null;
@@ -265,6 +314,7 @@
     d.femaleCapNote = gender === 'f' && ms != null && ms > 24;
     d.urgentHelp = p.living.sleepSafe === 'not_always';
     d.maybe = computeMaybe(p, d, gender);
+    d.stage = stageOf(d);
     return d;
   }
   function computeMaybe(p, d, gender) {
@@ -323,17 +373,25 @@
 
   // ---- public API ----
   var API = { bagrutBand: bagrutBand, psyBandOf: psyBandOf,
-    get: function () { return clone(ensure()); },
+    get: function () { return clone(view()); },
     set: function (path, value) {
+      if (previewKey() && PREVIEW_LOCKED.indexOf(path) >= 0) return false; // a preview never changes the saved dates
       if (!validValue(path, value)) { try { if (root.console) root.console.warn('TCProfile: invalid value for ' + path, value); } catch (e) {} return false; }
       ensure(); setPath(cache, path, value); persist(); return true;
     },
     patch: function (obj) {
       ensure(); var ok = true;
-      Object.keys(obj).forEach(function (path) { if (!validValue(path, obj[path])) { ok = false; try { if (root.console) root.console.warn('TCProfile: invalid value for ' + path, obj[path]); } catch (e) {} return; } setPath(cache, path, obj[path]); });
+      var held = previewKey();
+      Object.keys(obj).forEach(function (path) { if (held && PREVIEW_LOCKED.indexOf(path) >= 0) return; if (!validValue(path, obj[path])) { ok = false; try { if (root.console) root.console.warn('TCProfile: invalid value for ' + path, obj[path]); } catch (e) {} return; } setPath(cache, path, obj[path]); });
       persist(); return ok;
     },
     derived: derived,
+    stage: function () { return derived().stage; },
+    stages: STAGES.slice(),
+    preview: previewInfo,
+    setPreview: function (key) {
+      try { var ss = root.sessionStorage; if (!ss) return false; if (key && STAGES.indexOf(key) >= 0) ss.setItem(PREVIEW_KEY, key); else ss.removeItem(PREVIEW_KEY); return true; } catch (e) { return false; }
+    },
     monthsBetween: monthsBetween,
     on: function (fn) { listeners.push(fn); return function () { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; },
     attachLegacy: function (P, store) { legacyP = P; legacyStore = store; if (!load()) { var m = buildFromLegacy(); if (m) { cache = m; persist(); } } },

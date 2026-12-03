@@ -53,7 +53,7 @@ html[data-theme="dark"] .tcp-root { --tcp-soft: #1e2a24; --tcp-ill: #232a23; --t
 .tcp-hero { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 3px; padding: 16px 18px 16px 20px;
   border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--tcp-amber-2) 16%, var(--tcp-surface)), var(--tcp-surface) 62%);
   border: 1.5px solid color-mix(in srgb, var(--tcp-amber) 34%, var(--tcp-line)); box-shadow: 0 16px 36px -26px rgba(255,122,77,.6); }
-.tcp-hero::before { content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(var(--tcp-amber-2), var(--tcp-amber)); }
+.tcp-hero::before { content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 5px; background: var(--tcp-amber); }
 .tcp-hero-eyebrow { font-size: .78rem; font-weight: 600; color: var(--tcp-amber-ink); }
 .tcp-hero-t { font-family: 'Frank Ruhl Libre', serif; font-weight: 600; font-size: 1.28rem; line-height: 1.25; color: var(--ink, #17201B); }
 .tcp-hero-meta { font-size: .85rem; color: var(--ink-2, #5b6560); font-weight: 600; margin-bottom: 4px; }
@@ -398,3 +398,107 @@ html[data-theme="dark"] .tcp-hero-see { color: var(--tcp-amber-2); }
 .tcp-pot-top { flex-wrap: wrap; min-width: 0; }
 .tcp-pot-tag { white-space: normal; max-width: 100%; }
 .tcp-pot-amt { font-size: clamp(1.15rem, 5vw, 1.5rem); overflow-wrap: anywhere; }
+
+/* ================= the journey (owner, 3 Dec 2026) =================
+   My Path opens on the road itself: the next step large, "done" hands you on, every step month by month.
+   One accent (the next step), goal colours only on the small stops, motion only when something happens. */
+.tcp-jr { gap: 18px; }
+.tcp-jr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tcp-jr-menu-btn { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--tcp-line); background: var(--tcp-surface); color: var(--ink, #17201B); cursor: pointer; }
+.tcp-jr-menu-btn[aria-expanded="true"] { background: var(--tcp-soft); }
+.tcp-jr-menu-btn:focus-visible, .tcp-jr-menu-item:focus-visible, .tcp-jr-step-head:focus-visible, .tcp-jr-past-btn:focus-visible { outline: 2px solid var(--plus-accent); outline-offset: 2px; }
+.tcp-jr-menu { display: grid; margin-top: -6px; border: 1px solid var(--tcp-line); border-radius: 18px; background: var(--tcp-surface); overflow: hidden; animation: tcp-fade .18s var(--tcp-ease) both; }
+.tcp-jr-menu-item { min-height: 50px; padding: 0 18px; border: 0; border-bottom: 1px solid var(--tcp-line); background: none; color: var(--ink, #17201B); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+.tcp-jr-menu-item:last-child { border-bottom: 0; }
+.tcp-jr-menu-item:active { background: var(--tcp-soft); }
+
+/* how far along: a big number and a fill that grows to where you are */
+.tcp-jr-prog { display: grid; gap: 10px; }
+.tcp-jr-prog-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tcp-jr-h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* the sheet's header already says it */
+.tcp-jr-count { font-family: 'Frank Ruhl Libre', serif; font-size: 1.05rem; color: var(--ink-2, #5b6560); }
+.tcp-jr-count b { font-size: 2.1rem; font-weight: 500; color: var(--ink, #17201B); line-height: 1; }
+.tcp-jr-prog-l { color: var(--ink-2, #5b6560); font-weight: 600; }
+.tcp-jr-target { margin: -2px 0 0; font-size: .86rem; color: var(--ink-2, #5b6560); }
+.tcp-jr-track { height: 6px; border-radius: 6px; background: var(--tcp-soft); overflow: hidden; }
+.tcp-jr-track i { display: block; height: 100%; border-radius: inherit; background: var(--plus-accent); transform-origin: right center; transition: transform 1.1s cubic-bezier(.2,.8,.2,1); }
+[dir="ltr"] .tcp-jr-track i, .tcp-root[dir="ltr"] .tcp-jr-track i { transform-origin: left center; }
+
+/* the next step: the one accented card on the screen */
+.tcp-jr-next { position: relative; display: grid; gap: 10px; padding: 22px 20px 20px; border-radius: 24px; background: var(--tcp-surface); border: 1px solid var(--tcp-line);
+  box-shadow: 0 1px 0 rgba(23,32,27,.03), 0 14px 34px -18px rgba(23,32,27,.28); overflow: hidden; }
+.tcp-jr-next::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: var(--tcp-amber); }
+.tcp-jr-next-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tcp-jr-eyebrow { font-size: .86rem; font-weight: 700; color: var(--tcp-amber-ink); }
+html[data-theme="dark"] .tcp-jr-eyebrow { color: var(--tcp-amber-2); }
+.tcp-jr-next-t { margin: 0; font-family: 'Frank Ruhl Libre', serif; font-weight: 500; font-size: 1.5rem; line-height: 1.25; color: var(--ink, #17201B); }
+.tcp-jr-next-d { margin: 0; line-height: 1.6; color: var(--ink, #17201B); }
+.tcp-jr-when { margin: 0; font-size: .9rem; font-weight: 600; color: var(--ink-2, #5b6560); }
+.tcp-jr-when.is-late { color: #a2452a; }
+html[data-theme="dark"] .tcp-jr-when.is-late { color: #f0a58c; }
+.tcp-jr-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.tcp-jr-done { flex: 1 1 160px; min-height: 52px; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.tcp-jr-done::before { content: ""; width: 18px; height: 18px; flex: 0 0 auto; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat; }
+.tcp-jr-done-sm { flex: 0 0 auto; min-height: 44px; font-size: .95rem; }
+.tcp-jr-go { flex: 0 0 auto; min-height: 52px; }
+.tcp-jr-all { text-align: center; }
+
+/* "done": the card checks off, then the next step rises into its place */
+.tcp-jr-check { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; }
+.tcp-jr-check::after { content: ""; width: 74px; height: 74px; border-radius: 50%; background: var(--plus-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/38px no-repeat; transform: scale(.4); }
+.tcp-jr-next.is-completing > :not(.tcp-jr-check) { opacity: 0; transform: translateY(-6px); transition: opacity .22s ease, transform .3s var(--tcp-ease); }
+.tcp-jr-next.is-completing .tcp-jr-check { opacity: 1; transition: opacity .18s ease; }
+.tcp-jr-next.is-completing .tcp-jr-check::after { transform: scale(1); transition: transform .42s cubic-bezier(.34,1.56,.64,1); }
+.tcp-jr-enter { animation: tcp-jr-in .46s var(--tcp-ease) both; }
+@keyframes tcp-jr-in { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+
+/* the road */
+.tcp-jr-road-h { margin: 6px 0 -4px; font-size: 1rem; font-weight: 700; color: var(--ink-2, #5b6560); }
+.tcp-jr-road { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tcp-jr-road::before { content: ""; position: absolute; inset-block: 14px; inset-inline-start: 15px; width: 2px; border-radius: 2px; background: var(--tcp-line); }
+.tcp-jr-month { position: relative; padding: 14px 0 4px; padding-inline-start: 44px; font-size: .8rem; font-weight: 700; color: var(--ink-2, #5b6560); }
+.tcp-jr-step, .tcp-jr-past { position: relative; }
+.tcp-jr-step-head, .tcp-jr-past-btn { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 4px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: 14px; }
+.tcp-jr-step-head:active, .tcp-jr-past-btn:active { background: var(--tcp-soft); }
+.tcp-jr-dot { position: relative; z-index: 1; flex: 0 0 auto; width: 24px; height: 24px; margin-inline-start: 4px; display: grid; place-items: center; border-radius: 50%; background: var(--tcp-surface); border: 2px solid var(--tcp-line); font-size: .72rem; font-weight: 800; color: var(--tcp-on-accent); }
+.tcp-jr-dot.g-degree { border-color: #3f8a72; } .tcp-jr-dot.g-job { border-color: #3b8592; } .tcp-jr-dot.g-travel { border-color: #d0794e; }
+.tcp-jr-dot.g-business { border-color: #8a6aa5; } .tcp-jr-dot.g-marriage { border-color: #b0607e; } .tcp-jr-dot.g-money { border-color: #6c9142; }
+.tcp-jr-dot.is-done { background: var(--plus-accent); border-color: var(--plus-accent); }
+.tcp-jr-step.is-now .tcp-jr-dot { width: 28px; height: 28px; margin-inline-start: 2px; background: var(--tcp-amber); border-color: var(--tcp-amber); box-shadow: 0 0 0 6px color-mix(in srgb, var(--tcp-amber) 18%, transparent); }
+.tcp-jr-step-txt { display: grid; gap: 2px; min-width: 0; }
+.tcp-jr-step-txt b { font-weight: 600; line-height: 1.35; }
+.tcp-jr-step-txt small, .tcp-jr-past-t { color: var(--ink-2, #5b6560); font-size: .82rem; }
+.tcp-jr-past-t { font-size: .95rem; font-weight: 600; }
+.tcp-jr-past-chev { margin-inline-start: auto; width: 28px; text-align: center; font-size: 1.2rem; color: var(--ink-2, #5b6560); }
+.tcp-jr-step.is-done .tcp-jr-step-txt b { color: var(--ink-2, #5b6560); text-decoration: line-through; text-decoration-thickness: 1px; }
+.tcp-jr-step.is-late .tcp-jr-step-txt small { color: #a2452a; }
+.tcp-jr-step-body { display: grid; gap: 10px; margin: 0 0 10px; padding: 14px 16px; margin-inline-start: 44px; border-radius: 16px; background: var(--tcp-surface); border: 1px solid var(--tcp-line); animation: tcp-fade .2s var(--tcp-ease) both; }
+.tcp-jr-step-body p { margin: 0; line-height: 1.55; }
+
+/* the first look: the road unrolls once, top to bottom */
+.tcp-jr-first .tcp-jr-road::before { transform-origin: top; animation: tcp-jr-rail .9s var(--tcp-ease) both; }
+.tcp-jr-first .tcp-jr-step, .tcp-jr-first .tcp-jr-month { animation: tcp-jr-step .5s var(--tcp-ease) both; animation-delay: calc(var(--i, 0) * 45ms + 120ms); }
+.tcp-jr-first .tcp-jr-next { animation: tcp-jr-in .5s var(--tcp-ease) both; }
+@keyframes tcp-jr-rail { from { transform: scaleY(0); } }
+@keyframes tcp-jr-step { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .tcp-jr *, .tcp-jr::before { animation: none !important; transition: none !important; } }
+html[data-motion="reduce"] .tcp-jr * { animation: none !important; transition: none !important; }
+
+/* the empty My Path: the questionnaire first, picking by hand as a quiet second way */
+.tcp-pick-self { align-self: center; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--plus-accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+/* the whole road at a glance, and the week in focus */
+.tcp-jr-map { margin: -4px 0 -6px; }
+.tcp-jr-map .tcp-trail { margin: 0; }
+.tcp-jr-week-h { margin: 6px 0 -2px; font-size: .9rem; font-weight: 700; color: var(--ink, #17201B); }
+.tcp-jr-week { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tcp-jr-tick { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 12px; border-radius: 14px; background: var(--tcp-soft); cursor: pointer; line-height: 1.45; }
+.tcp-jr-tick input { flex: 0 0 auto; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--plus-accent); }
+.tcp-jr-tick.is-on span { color: var(--ink-2, #5b6560); text-decoration: line-through; text-decoration-thickness: 1px; }
+.tcp-jr-allset { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--plus-accent) 10%, transparent); color: var(--plus-accent); font-weight: 600; font-size: .92rem; }
+.tcp-jr-allset[hidden] { display: none; }
+.tcp-jr-moreb { justify-self: start; min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--plus-accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.tcp-jr-more[hidden] { display: none; }
+.tcp-jr-month.is-now { color: var(--tcp-amber-ink); }
+html[data-theme="dark"] .tcp-jr-month.is-now { color: var(--tcp-amber-2); }

@@ -1100,6 +1100,12 @@
       if (days <= 45) return h('span', {class: 'sch-clock is-soon'}, ' · ' + closesIn(days));
       return null;
     }
+    // before discharge, the scholarships are for later: keep the ones you like, Home reminds you before they close (owner, 3 Dec 2026)
+    function schStageNote() {
+      let g = ''; try { g = window.TCProfile.stage().group; } catch (_) {}
+      if (g !== 'pre') return null;
+      return h('p', {class: 'plus-pill bn-pre bn-stage'}, tr('Before discharge: save the scholarships that interest you to your list, and Home will remind you when one is about to close.', 'לפני השחרור: כדאי לשמור לרשימה שלך את המלגות שמעניינות אותך, והבית יזכיר לך כשמלגה עומדת להיסגר.'));
+    }
     function scholarships() {
       const wrap = h('div');
       const q = h('input', {type: 'search', placeholder: tr('Search a scholarship…', 'חיפוש מלגה…'), 'aria-label': tr('Search scholarships', 'חיפוש מלגות')});
@@ -1197,7 +1203,7 @@
           ],
           placeholder: tr('Search a scholarship, institution or field…', 'חיפוש מלגה, מוסד או תחום…'), searchLabel: tr('Search scholarships', 'חיפוש מלגות'),
           sortNote: tr('best for you first', 'הכי מתאימות קודם'), featured: 3, featuredTitle: tr('Best for you', 'הכי מתאימות לך'), restTitle: tr('More scholarships', 'עוד מלגות'), pageSize: 10,
-          top: h('div', {}, schGaps || null, savedHolder, h('div', {class: 'plus-card plus-sch-mine'}, det)),
+          top: h('div', {}, schStageNote(), schGaps || null, savedHolder, h('div', {class: 'plus-card plus-sch-mine'}, det)),
           after: [h('div', {class: 'plus-row'}, ctx.askButton ? ctx.askButton('study', tr('Which scholarships might fit me?', 'אילו מלגות אולי מתאימות לי?')) : null)]
         }));
       };
@@ -2027,7 +2033,21 @@
         if (row) { put(wrap, h('div', {class: 'v6-focus'}, h('p', {class: 'plus-muted'}, tr('The one you opened:', 'מה שפתחת:')), benefitCard(row.item, row.reason, k, null, false, null, null))); break; } } }
       put(wrap, h('p', { class: 'plus-pill' }, tr('The list follows what you filled in, and it stays on your phone. Before you apply, confirm eligibility with the official body.', 'הרשימה מותאמת לפי מה שמילאת, והמידע נשאר בטלפון שלך. לפני שמגישים בקשה, כדאי לוודא את הזכאות מול הגוף הרשמי.')));
       // before discharge almost everything is "worth checking" — one banner says why (catalog v5 §ב.6)
-      if (dd && dd.mode === 'pre') put(wrap, h('p', { class: 'plus-pill bn-pre' }, tr('Most benefits start on the day of discharge.', 'רוב ההטבות מתחילות ביום השחרור.')));
+      // the stage decides how this list is read (owner, 3 Dec 2026): before discharge it is what is coming;
+      // after it, what has a set window shows how long is left (from the verified withinYears rule, never guessed)
+      const stK = dd && dd.stage ? dd.stage.key : '';
+      const STAGE_NOTE = {
+        pre_far: tr('Most benefits start on the day of discharge. This is what is coming to you, so you can prepare calmly.', 'רוב ההטבות מתחילות ביום השחרור. זה מה שיגיע אליך, כדי להתכונן בלי לחץ.'),
+        pre_near: tr('Most benefits start on the day of discharge, which is close. Worth knowing now what to claim first.', 'רוב ההטבות מתחילות ביום השחרור, והוא קרוב. כדאי לדעת כבר עכשיו מה לממש ראשון.'),
+        first_month: tr('Your first month: start with what fits you most. Anything with a time limit says how long is left.', 'החודש הראשון: כדאי להתחיל ממה שהכי מתאים לך. מה שיש לו מגבלת זמן מראה כמה זמן נשאר.'),
+        year_plus: tr('Over a year after discharge: what has a time limit shows how long is still left.', 'שנה ויותר אחרי השחרור: מה שיש לו מגבלת זמן מראה כמה זמן עוד נשאר.')
+      }[stK];
+      if (STAGE_NOTE) put(wrap, h('p', { class: 'plus-pill bn-pre bn-stage' }, STAGE_NOTE));
+      const leftOf = item => { // months left in the item's window, when it has one and the date is known
+        try { const el = item.elig || {}; let yrs = el.withinYears; if (typeof el.withinYearsExtended === 'number' && dd.windowYears === 10) yrs = el.withinYearsExtended;
+          if (typeof yrs !== 'number' || dd.monthsSinceDischarge == null || dd.mode !== 'post') return null; const left = yrs * 12 - dd.monthsSinceDischarge; return left > 0 ? left : null; } catch (_) { return null; }
+      };
+      const monthsW = n => (window.TCStageText && window.TCStageText.months) ? window.TCStageText.months(n) : String(n);
       const T0 = B.tiers(r);
 
       // what would sharpen the match for THIS person (only real gaps), and scholarships that fit and close soon
@@ -2049,7 +2069,9 @@
         reservist: tr('Reserves', 'מילואים'), living: tr('Your housing', 'המגורים שלך'), region: tr('Your area', 'האזור שלך'), locality: tr('Your town', 'היישוב שלך')};
       const FLB = (B.tagLabels && B.tagLabels.fields) || {}, myF = ((pp && pp.goals && pp.goals.fields) || []).filter(f => f !== 'unsure');
       const tierOf = {}; T0.top.forEach(x => { tierOf[x.item.id] = 'top'; }); T0.more.forEach(x => { tierOf[x.item.id] = 'more'; }); T0.general.forEach(x => { tierOf[x.item.id] = 'general'; });
-      const rows = T0.top.concat(T0.more, T0.general).map(x => Object.assign({k: 'fit'}, x)).concat(r.check.map(x => Object.assign({k: 'check'}, x)), r.no.map(x => Object.assign({k: 'no'}, x)));
+      // after discharge, within each group what closes within a year comes first, soonest first (stable otherwise)
+      const soonFirst = arr => !(dd && dd.mode === 'post') ? arr : arr.map((x, i) => ({x, i, l: leftOf(x.item)})).sort((a, b) => ((a.l != null && a.l <= 12 ? a.l : 999) - (b.l != null && b.l <= 12 ? b.l : 999)) || (a.i - b.i)).map(o => o.x);
+      const rows = soonFirst(T0.top).concat(soonFirst(T0.more), soonFirst(T0.general)).map(x => Object.assign({k: 'fit'}, x)).concat(r.check.map(x => Object.assign({k: 'check'}, x)), r.no.map(x => Object.assign({k: 'no'}, x)));
       const handledLine = h('p', {class: 'plus-muted bn-handled'});
       const paintHandled = () => { const ids = T0.top.concat(T0.more).map(x => x.item.id), n = ids.filter(bnDone).length;
         handledLine.textContent = n ? tr('You handled ' + n + ' of the ' + ids.length + ' that fit you.', 'טיפלת ב-' + n + ' מתוך ' + ids.length + ' שמתאימים לך.') : tr('Open one, and once you have dealt with it, mark "I handled this".', 'פותחים הטבה, ואחרי שטיפלת בה מסמנים "טיפלתי בזה".'); };
@@ -2062,6 +2084,7 @@
         statusLabels: {fit: tr('Fits you most', 'הכי מתאים לך'), also: tr('More that is yours', 'עוד שמגיע לך')},
         meta: x => [catName(x.item.cat), x.item.timing ? String(bnL(x.item.timing)).replace(/\s+/g, ' ').slice(0, 60) : ''].filter(Boolean).join(' · '),
         why: x => { const out = []; if (x.k === 'fit') (x.notes || []).forEach(n => { if (BN_SHORT[n] && out.indexOf(BN_SHORT[n]) < 0) out.push(BN_SHORT[n]); });
+          { const lf = x.k !== 'no' ? leftOf(x.item) : null; if (lf != null && lf <= 12) out.unshift(tr('Closes in ' + monthsW(lf), 'נסגר בעוד ' + monthsW(lf))); }
           if (forGoal(x)) out.unshift(tr('For your goal', 'למטרה שלך'));
           ((x.item.tags && x.item.tags.fields) || []).filter(f => myF.indexOf(f) >= 0).slice(0, 1).forEach(f => { if (FLB[f]) out.push(tr(FLB[f][1], FLB[f][0])); });
           if (x.k === 'fit' && tierOf[x.item.id] === 'general' && !out.length) out.push(tr('Every discharged soldier', 'לכל משוחרר'));
@@ -2111,7 +2134,7 @@
       // where you were — or straight to your plan if you finished. Nothing is asked twice.
       try { if (P.guided && typeof P.guided === 'object') Object.assign(st, JSON.parse(JSON.stringify(P.guided))); } catch (_) {}
       if (opts.only) st.skipToPlan = false;   // a category tree always asks its questions, even after "show me the plan" elsewhere
-      const saveSt = () => { try { P.guided = {status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone, askedBy: st.askedBy || {}, qGoal: st.qGoal || {}, tired: !!st.tired, skipToPlan: !!st.skipToPlan, savedId: st.savedId || '', r1: st.r1 != null ? st.r1 : null, deep: !!st.deep, qText: st.qText || {}};
+      const saveSt = () => { try { P.guided = {status: st.status, goals: st.goals, answers: st.answers, periphery: st.periphery, lone: st.lone, askedBy: st.askedBy || {}, qGoal: st.qGoal || {}, tired: !!st.tired, skipToPlan: !!st.skipToPlan, savedId: st.savedId || '', r1: st.r1 != null ? st.r1 : null, deep: !!st.deep, qText: st.qText || {}, builtSig: st.builtSig || ''};
           // the exact work / studies picked in the tree, in words: the CV, the interview practice and the chat use them (owner, 3 Dec 2026)
           try { const a = st.answers || {}, ok = v => v && v !== 'unsure'; P.guided.jobTarget = ok(a['job.sub']) ? subLabel(a['job.field'] || a['study.field'], a['job.sub']) : '';
             P.guided.studyTarget = ok(a['study.sub']) ? subLabel(a['study.field'], a['study.sub']) : ''; } catch (_) {}
@@ -3506,6 +3529,17 @@
       }
       function finish() {
         persist();
+        // the questionnaire builds the personal path and opens it (owner, 3 Dec 2026): right after the last answer,
+        // or after the answers changed; opening the questionnaire again later simply shows its results
+        try {
+          const sig = JSON.stringify([st.goals, st.answers]);
+          if (st.builtSig !== sig) {
+            st.builtSig = sig; saveSt();
+            if (window.MomentumGoalSync) window.MomentumGoalSync.sync(true, true);
+            const made = window.TCPath ? window.TCPath.list().length : 0;
+            if (made && PAGES.path) { setTimeout(() => { showPage('path'); toast(tr('Your personal path is ready ✓', 'המסלול האישי שלך מוכן ✓')); }, 80); }
+          }
+        } catch (_) {}
         const p = prof(), a = st.answers, bits = headerBits();
         const cards = planCards(), seen = {}; cards.forEach(c => { seen[c.page || c.href] = c; });
 
@@ -4327,9 +4361,17 @@
       // what matters most first: something close to a date, then money and benefits, then the person's goals
       const ORDER = ['matches', 'grantplan', 'deadlines', 'scholarships', 'psychometric', 'cv', 'interviewsim', 'professions', 'apartment', 'guide', 'profile'];
       const rank = id => { const i = ORDER.indexOf(id); return i < 0 ? 99 : i; };
-      const liveTiles = all.filter(t => live[t.id]).sort((a, b) => ((live[b.id].tone === 'warn') - (live[a.id].tone === 'warn')) || (rank(a.id) - rank(b.id)));
-      const recTiles = all.filter(t => !live[t.id] && mineIds.has(t.id)).slice(0, 4);
-      const restIds = new Set(liveTiles.concat(recTiles).map(t => t.id));
+      // the tools of this stage come first (owner, 3 Dec 2026): before discharge direction and CV, then the money and
+      // the first arrangements, then direction, dates and what is still open
+      let stK = ''; try { stK = window.TCProfile.stage().key; } catch (_) {}
+      const STAGE_TOOLS = {pre_far: ['fieldquiz', 'cv', 'studypaths', 'professions'], pre_near: ['deadlines', 'grantplan', 'cv', 'contacts'],
+        first_month: ['guide', 'grantplan', 'contacts', 'payslip'], early: ['professions', 'scholarships', 'cv', 'fieldquiz'],
+        half_year: ['deadlines', 'scholarships', 'interviewsim', 'studypaths'], year_plus: ['matches', 'grantplan', 'deadlines', 'scholarships']};
+      const stageTiles = [...new Set((STAGE_TOOLS[stK] || []).map(id => TOOL_ALIAS[id] || id))].map(id => all.find(t => t.id === id)).filter(Boolean);
+      const stageIds = new Set(stageTiles.map(t => t.id));
+      const liveTiles = all.filter(t => live[t.id] && !stageIds.has(t.id)).sort((a, b) => ((live[b.id].tone === 'warn') - (live[a.id].tone === 'warn')) || (rank(a.id) - rank(b.id)));
+      const recTiles = all.filter(t => !live[t.id] && mineIds.has(t.id) && !stageIds.has(t.id)).slice(0, 4);
+      const restIds = new Set(liveTiles.concat(recTiles, stageTiles).map(t => t.id));
       // ---- one search: say what you want to do ----
       const tq = h('input', {type: 'search', class: 'tk-q', placeholder: tr('What do you want to do? e.g. budget, scholarship, CV', 'מה רוצים לעשות? למשל: תקציב, מלגה, קורות חיים'), 'aria-label': tr('Find a tool', 'חיפוש כלי')});
       const tres = h('div', {class: 'tk-grid tk-results', 'aria-live': 'polite'});
@@ -4341,6 +4383,8 @@
         const hits = all.filter(t => window.MomentumSearch ? window.MomentumSearch.match(t.name + ' ' + t.why + ' ' + t.id + ' ' + t.famTitle, w) : (t.name + ' ' + t.why).toLowerCase().includes(w.toLowerCase()));
         tres.replaceChildren(...(hits.length ? hits.map(t => tile(t)) : [h('p', {class: 'tk-empty'}, tr('No tool by that name. Try another word, or ask the Companion.', 'אין כלי בשם הזה. אפשר לנסות מילה אחרת, או לשאול את המלווה.'))]));
       });
+      if (stageTiles.length) body.append(h('section', {class: 'tk-sec tk-stage'}, h('h2', {class: 'tk-h'}, tr('For your stage', 'לשלב שלך'),
+        window.TCStageText ? h('small', {class: 'tk-h-sub'}, window.TCStageText.name(stK)) : null), h('div', {class: 'tk-grid'}, ...stageTiles.map(t => tile(t)))));
       if (liveTiles.length) body.append(h('section', {class: 'tk-sec'}, h('h2', {class: 'tk-h'}, tr('Yours right now', 'שלך עכשיו')), h('div', {class: 'tk-grid'}, ...liveTiles.map((t, i) => tile(t, i === 0 && liveTiles.length % 2 === 1)))));
       if (recTiles.length) body.append(h('section', {class: 'tk-sec'}, h('h2', {class: 'tk-h'}, tr('For your goals', 'למטרות שלך')), h('div', {class: 'tk-grid'}, ...recTiles.map(t => tile(t)))));
       // everything else, by family, as short rows (the whole toolkit without flooding the screen)

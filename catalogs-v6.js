@@ -328,7 +328,7 @@
        every filter behind one "Filter" button, the best matches first with the reasons, and short rows that
        open in place. The same look on every list. ================= */
     function explorer(cfg) {
-      const items = cfg.items || [], PAGE = cfg.pageSize || 12;
+      const items = cfg.items || [], PAGE = Math.min(cfg.pageSize || 12, 6); // 6 at a time, then "more" (owner, 3 Dec 2026: shorter screens)
       const ST_LABEL = Object.assign({fit: tr('Fits you', 'מתאים לך'), also: tr('More that fit', 'עוד שמתאים'), check: tr('Worth checking', 'כדאי לבדוק'), no: tr('Not eligible', 'לא זכאי'), all: tr('All', 'הכול')}, cfg.statusLabels || {});
       const rawSt = x => { const s0 = cfg.status ? cfg.status(x) : 'all'; return s0 === 'other' ? 'no' : (s0 || 'all'); };
       // focused (owner, 3 Dec 2026: "a personal list can't show me 250"): only the best few count as "fits you";

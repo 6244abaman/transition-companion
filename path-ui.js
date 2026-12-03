@@ -53,11 +53,13 @@
   function startedPath(x) { return (x.milestones || []).some(function (m) { return m.done || (m.note && String(m.note).trim()); }); }   // a note counts as work started: it is never rebuilt away
   var syncing = false, lastSig = '';
   function sigOf(p) { return (p.goals.selected || []).join() + '|' + JSON.stringify(pathAnswers('degree', p)) + JSON.stringify(pathAnswers('job', p)) + '|' + ((p.needs || {}).selected || []).join(); }
-  function syncGoals(force) {
+  function syncGoals(force, fromQuestionnaire) {
     var Prof = window.TCProfile, Store = window.TCPath, L = window.TCPathLogic, C = goalCopy();
     if (syncing || !Prof || !Store || !L || !C) return;
     var p; try { p = Prof.get(); } catch (e) { return; }
-    if (!p || !p.onboarding || p.onboarding.status !== 'done') return; // nothing is built in the middle of the sign-up
+    // nothing is built in the middle of the sign-up; a finished fit questionnaire builds the path even if the sign-up
+    // was left for later (owner, 3 Dec 2026: "I filled the fit questionnaire and it created nothing")
+    if (!p || !p.onboarding || (p.onboarding.status !== 'done' && !fromQuestionnaire)) return;
     var goals = (p.goals.selected || []).slice();
     var sig = sigOf(p);
     if (!force && sig === lastSig) return;
@@ -219,7 +221,8 @@
       else if (view === 'suggest') root.append(suggestScreen());
       else if (view === 'road') root.append(roadScreen(openId));
       else if (view === 'combined') root.append(combinedScreen());
-      else root.append(homeScreen());
+      else if (view === 'goals') root.append(homeScreen(true));
+      else root.append(journeyScreen());
       try { var t = root.querySelector('.tcp-title'); if (t && t.focus) t.focus({ preventScroll: true }); } catch (e) {}
       // back to the top only when the screen changes — opening a step or picking an option keeps its place
       try { pathSc.scrollTop = view !== lastPathView ? 0 : keepPathY; } catch (e) {}
@@ -311,18 +314,30 @@
     }
 
     // ---------- home ----------
-    function homeScreen() {
+    function guidedIsDone() {
+      try { if (typeof window.__mpGuidanceDone === 'function') return !!window.__mpGuidanceDone(); var P1 = JSON.parse(localStorage.getItem('momentum-companion-plus-v1') || '{}'); return !!(P1.guidedDone || (P1.guided && (P1.guided.skipToPlan || Object.keys(P1.guided.answers || {}).length >= 8))); } catch (e) { return false; }
+    }
+    function emptyScreen() {
+      // My Path is built from the fit questionnaire (owner, 3 Dec 2026): no answers, nothing to build — so it says so
+      // plainly and the questionnaire is the one big button; picking a goal by hand stays as a quiet second way
+      var he = isHe(), done = guidedIsDone();
+      return h('div', { class: 'tcp-screen tcp-empty' },
+        routeMark(),
+        h('h1', { class: 'tcp-title', tabindex: '-1' }, greet(done ? U.emptyTitle : (he ? 'המסלול שלך מתחיל בשאלון' : 'Your path starts with the questionnaire'))),
+        h('p', { class: 'tcp-lead' }, done
+          ? (he ? 'בשאלון עוד לא נבחרה מטרה שאפשר לבנות לה מסלול. בוחרים מטרה, ומקבלים צעדים ותאריכים.' : 'The questionnaire did not settle on a goal to build a path for yet. Pick one and get steps and dates.')
+          : (he ? 'המסלול האישי נבנה מהתשובות שלך בשאלון ההתאמה. כמה דקות של שאלות, ואז כל מטרה שלך מקבלת צעדים ותאריכים, והמסלול נפתח כאן.' : 'Your personal path is built from your answers to the fit questionnaire. A few minutes of questions, then each goal gets steps and dates, and the path opens here.')),
+        h('div', { class: 'tcp-cta' }, done ? btn(U.emptyCta, startPick, 'plus-btn primary tcp-primary')
+          : btn(he ? 'למלא את שאלון ההתאמה' : 'Fill in the fit questionnaire', function () { openTool('guided'); }, 'plus-btn primary tcp-primary tcp-to-guided')),
+        done ? null : h('button', { type: 'button', class: 'tcp-pick-self', onclick: startPick }, he ? 'או לבחור מטרה בעצמי' : 'Or pick a goal myself'),
+        h('p', { class: 'tcp-small' }, U.savedLocal),
+        moneyCard());
+    }
+    function homeScreen(listMode) {
       var paths = Store.list().map(locPath);
-      if (!paths.length) {
-        return h('div', { class: 'tcp-screen tcp-empty' },
-          routeMark(),
-          h('h1', { class: 'tcp-title', tabindex: '-1' }, greet(U.emptyTitle)),
-          h('p', { class: 'tcp-lead' }, U.emptyLead),
-          h('p', { class: 'tcp-small' }, U.manyNote + ' ' + U.savedLocal),
-          h('div', { class: 'tcp-cta' }, btn(U.emptyCta, startPick, 'plus-btn primary tcp-primary')),
-          moneyCard());
-      }
+      if (!paths.length) return emptyScreen();
       var wrap = h('div', { class: 'tcp-screen' },
+        listMode ? topbar(isHe() ? 'המטרות שלי' : 'My goals', function () { view = 'home'; paint(); }) : null,
         h('div', { class: 'tcp-home-head' }, h('h1', { class: 'tcp-title', tabindex: '-1' }, U.navTitle),
           btn('+ ' + U.addCta, startPick, 'plus-btn tcp-add')));
       // momentum across all goals — a visual progress card, not just a line
@@ -350,6 +365,148 @@
       if (window.MomentumCalendarAll) wrap.append(h('div', { class: 'tcp-road-actions' }, btn(isHe() ? 'הכול ליומן בטלפון' : 'Everything to my phone calendar', function () { try { window.MomentumCalendarAll(); } catch (e) {} }, 'plus-btn tcp-cal-all')));
       wrap.append(moneyCard());
       return wrap;
+    }
+    /* ---------- the journey (owner, 3 Dec 2026): My Path opens on the path itself — every goal on one road, the next
+       step large with "done", which hands you to the following one. Everything else (add a goal, the goals list, the
+       calendar, the money split, the questionnaire's plan) sits behind one quiet menu, so nothing is lost. ---------- */
+    var jr = { menu: false, past: false, open: '', pct: null, seen: false, enter: false };
+    function journeyOf(paths) {
+      var cj = null; try { cj = L.combineJourney(paths, todayISO(), Copy); } catch (e) {}
+      if (cj && (cj.milestones || []).length) return cj;
+      // one goal: its own steps, in the same shape as the combined road
+      var p = paths.filter(function (x) { return (x.milestones || []).length; })[0]; if (!p) return null;
+      return { milestones: p.milestones.map(function (m) { return Object.assign({}, m, { pathId: p.id, goalType: p.type }); }), targetDate: p.targetDate };
+    }
+    function reduceMotion() { try { return document.documentElement.getAttribute('data-motion') === 'reduce' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } }
+    function completeStep(m, card) {
+      try { window.MomentumStats && window.MomentumStats.track('path', 'step_done'); } catch (e) {}
+      var finish = function () {
+        Store.setMilestoneDone(m.pathId, m.key, true);
+        jr.enter = true; jr.open = ''; paint();
+        if (toast) toast(isHe() ? 'כל הכבוד! עברת לצעד הבא' : 'Well done! On to the next step', { undo: function () { Store.setMilestoneDone(m.pathId, m.key, false); jr.enter = true; paint(); } });
+      };
+      if (!card || reduceMotion()) return finish();
+      card.classList.add('is-completing');
+      setTimeout(finish, 560);
+    }
+    var ELLIPSIS = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r=".6"/><circle cx="12" cy="12" r=".6"/><circle cx="19" cy="12" r=".6"/></svg>';
+    function journeyScreen() {
+      var paths = Store.list().map(locPath);
+      if (!paths.length) return emptyScreen();
+      var cj = journeyOf(paths); if (!cj) return homeScreen(true);
+      var he = isHe(), ms = cj.milestones.slice(), pr = L.progress(cj), next = L.nextMilestone(cj);
+      var first = !jr.seen; jr.seen = true;
+      var wrap = h('div', { class: 'tcp-screen tcp-jr' + (first && !reduceMotion() ? ' tcp-jr-first' : '') });
+      // head: the title and one menu
+      var menuBtn = h('button', { type: 'button', class: 'tcp-jr-menu-btn', 'aria-expanded': String(jr.menu), 'aria-label': he ? 'עוד אפשרויות' : 'More options', onclick: function () { jr.menu = !jr.menu; paint(); } });
+      menuBtn.innerHTML = ELLIPSIS;
+      wrap.append(h('h1', { class: 'tcp-title tcp-jr-h1', tabindex: '-1' }, U.navTitle));
+      if (jr.menu) {
+        var item = function (label, fn) { return h('button', { type: 'button', class: 'tcp-jr-menu-item', onclick: function () { jr.menu = false; fn(); } }, label); };
+        wrap.append(h('div', { class: 'tcp-jr-menu', role: 'menu' },
+          item('+ ' + U.addCta, startPick),
+          item(he ? 'המטרות שלי, אחת אחת' : 'My goals, one by one', function () { view = 'goals'; paint(); }),
+          window.MomentumCalendarAll ? item(he ? 'הכול ליומן בטלפון' : 'Everything to my phone calendar', function () { try { window.MomentumCalendarAll(); } catch (e) {} paint(); }) : null,
+          item(Copy.money.navTitle, function () { openTool('moneysplit'); }),
+          item(guidedIsDone() ? (he ? 'התוכנית מההכוונה האישית' : 'My plan from the personal guidance') : (he ? 'שאלון ההתאמה' : 'The fit questionnaire'), function () { openTool('guided'); })));
+      }
+      // progress: how far along the whole road, filling up to where it is now
+      var to = pr.pct, from = first ? 0 : (jr.pct == null ? to : jr.pct); jr.pct = to;
+      var bar = h('i', { style: 'transform:scaleX(' + (from / 100).toFixed(3) + ')' });
+      if (from !== to) requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.transform = 'scaleX(' + (to / 100).toFixed(3) + ')'; }); });
+      var progBox = h('div', { class: 'tcp-jr-prog' },
+        h('div', { class: 'tcp-jr-prog-row' },
+          h('span', { class: 'tcp-jr-count' }, h('b', {}, String(pr.done)), h('span', {}, (he ? ' מתוך ' : ' of ') + pr.total + (he ? ' צעדים' : ' steps'))),
+          menuBtn),
+        h('div', { class: 'tcp-jr-track', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(to) }, bar),
+        h('p', { class: 'tcp-jr-target' }, (pr.done >= pr.total ? (he ? 'כל הצעדים הושלמו' : 'Every step is done') : (he ? 'הדרך שלך' : 'Your road')) + (cj.targetDate ? (he ? ' · היעד: ' : ' · target: ') + fmtMonth(cj.targetDate) : '')));
+      wrap.insertBefore(progBox, wrap.querySelector('.tcp-jr-menu'));
+      // the whole road at a glance (owner, 3 Dec 2026: "see the whole path, then focus on the coming week")
+      try { var tm = trailMap({ id: 'journey', milestones: ms }); if (tm) wrap.append(h('div', { class: 'tcp-jr-map' }, tm)); } catch (e) {}
+      // this week, large
+      if (next) wrap.append(jrNext(next));
+      else wrap.append(h('section', { class: 'tcp-jr-next tcp-jr-all' }, h('h2', { class: 'tcp-jr-next-t' }, greet(U.wellDone || (he ? 'עשית את כל הדרך' : 'You walked the whole way'))), h('p', { class: 'tcp-jr-next-d' }, he ? 'אפשר להוסיף מטרה חדשה מהתפריט למעלה.' : 'Add a new goal from the menu above.')));
+      // the road: what is behind you folded into one line, then month by month
+      var done = ms.filter(function (m) { return m.done; }), todo = ms.filter(function (m) { return !m.done; });
+      var road = h('ol', { class: 'tcp-jr-road', 'aria-label': he ? 'כל הדרך' : 'The whole road' });
+      if (done.length) {
+        road.append(h('li', { class: 'tcp-jr-past' }, h('button', { type: 'button', class: 'tcp-jr-past-btn', 'aria-expanded': String(jr.past), onclick: function () { jr.past = !jr.past; paint(); } },
+          h('span', { class: 'tcp-jr-dot is-done' }, '✓'), h('span', { class: 'tcp-jr-past-t' }, he ? (done.length === 1 ? 'צעד אחד שעשית' : done.length + ' צעדים שעשית') : (done.length + (done.length === 1 ? ' step done' : ' steps done'))),
+          h('span', { class: 'tcp-jr-past-chev', 'aria-hidden': 'true' }, jr.past ? '−' : '+'))));
+        if (jr.past) done.forEach(function (m) { road.append(jrStep(m, 'done', 0)); });
+      }
+      var lastLabel = '', n = 0;
+      todo.forEach(function (m) {
+        var lab = m === next ? (he ? 'עכשיו · עד ' + dm(new Date(m.date + 'T12:00:00')) : 'Now · by ' + dm(new Date(m.date + 'T12:00:00'))) : weekLabel(m);
+        if (lab !== lastLabel) { road.append(h('li', { class: 'tcp-jr-month' + (/^(השבוע|This week|באיחור|Late|עכשיו|Now)/.test(lab) ? ' is-now' : ''), 'aria-hidden': 'true', style: '--i:' + Math.min(n, 14) }, lab)); lastLabel = lab; }
+        road.append(jrStep(m, m === next ? 'now' : 'later', n++));
+      });
+      wrap.append(h('h2', { class: 'tcp-jr-road-h' }, he ? 'שבוע אחרי שבוע' : 'Week by week'), road);
+      jr.enter = false;
+      return wrap;
+    }
+    // weeks run Sunday to Saturday; the road names the near weeks and, further out, the month
+    function weekStart(iso) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - d.getDay()); return d; }
+    function dm(d) { return d.getDate() + '.' + (d.getMonth() + 1); }
+    function weekLabel(m) {
+      var he = isHe();
+      if (isOverdue(m)) return he ? 'באיחור — כדאי להשלים' : 'Late — worth catching up';
+      var w = Math.round((weekStart(m.date) - weekStart(todayISO())) / (7 * 864e5));
+      if (w <= 0) return he ? 'השבוע' : 'This week';
+      if (w === 1) return he ? 'שבוע הבא' : 'Next week';
+      if (w <= 8) { var ws = weekStart(m.date); return he ? 'בעוד ' + w + ' שבועות · מ-' + dm(ws) : 'In ' + w + ' weeks · from ' + dm(ws); }
+      return fmtMonth(m.date);
+    }
+    // this week's list: the step's own "how to" points, ticked off here (kept on this phone)
+    function weekTicks() { try { return JSON.parse(localStorage.getItem('tcp-week-ticks') || '{}'); } catch (e) { return {}; } }
+    function setTick(k, i, on) { var t = weekTicks(), a = t[k] || []; a = a.filter(function (x) { return x !== i; }); if (on) a.push(i); t[k] = a; try { localStorage.setItem('tcp-week-ticks', JSON.stringify(t)); } catch (e) {} }
+    function jrNext(m) {
+      var he = isHe(), meta = typeMeta(m.goalType) || {}, over = isOverdue(m);
+      var ws = weekStart(todayISO()), we = new Date(ws.getTime()); we.setDate(we.getDate() + 6);
+      var H = window.TCPathHow && window.TCPathHow.get(m.goalType, m.key), todo = H ? ((he ? H.he : H.en) || []).slice(0, 5) : [];
+      var tk = m.pathId + ':' + m.key, ticks = weekTicks()[tk] || [];
+      var list = todo.length ? h('ul', { class: 'tcp-jr-week' }, todo.map(function (t, i) {
+        var on = ticks.indexOf(i) >= 0;
+        return h('li', {}, h('label', { class: 'tcp-jr-tick' + (on ? ' is-on' : '') },
+          h('input', { type: 'checkbox', checked: on || undefined, onchange: function (e) { setTick(tk, i, e.target.checked); e.target.closest('label').classList.toggle('is-on', e.target.checked);
+            var all = e.target.closest('.tcp-jr-week').querySelectorAll('input:checked').length === todo.length, hint = e.target.closest('.tcp-jr-next').querySelector('.tcp-jr-allset'); if (hint) hint.hidden = !all; } }),
+          h('span', {}, t)));
+      })) : null;
+      var allSet = todo.length && ticks.length >= todo.length;
+      var more = h('div', { class: 'tcp-jr-more', hidden: true }, stepHow(m.goalType, m, m.pathId, true));
+      var card = h('section', { class: 'tcp-jr-next domain-' + (m.domain || 'life') + (jr.enter && !reduceMotion() ? ' tcp-jr-enter' : ''), 'aria-label': he ? 'הצעד הבא שלך' : 'Your next step' });
+      card.append(
+        h('div', { class: 'tcp-jr-next-top' }, h('span', { class: 'tcp-jr-eyebrow' }, (he ? 'השבוע שלך · ' + dm(ws) + ' עד ' + dm(we) : 'Your week · ' + dm(ws) + ' to ' + dm(we))), h('span', { class: 'tcp-tag ' + goalTag(m.goalType) }, meta.label || '')),
+        h('h2', { class: 'tcp-jr-next-t' }, m.title),
+        m.detail ? h('p', { class: 'tcp-jr-next-d' }, m.detail) : null,
+        h('p', { class: 'tcp-jr-when' + (over ? ' is-late' : '') }, over ? U.late : (he ? 'הצעד כולו עד ' : 'The whole step by ') + fmtMonth(m.date)),
+        list ? h('p', { class: 'tcp-jr-week-h' }, he ? 'מה עושים השבוע' : 'This week') : null, list,
+        list ? h('p', { class: 'tcp-jr-allset', hidden: !allSet }, he ? 'סימנת הכול לשבוע. אם הצעד גמור, "בוצע" מעביר לבא.' : 'All ticked for the week. If the step is finished, "Done" moves you on.') : null,
+        list ? null : stepHow(m.goalType, m, m.pathId, false),
+        list ? h('button', { type: 'button', class: 'tcp-jr-moreb', 'aria-expanded': 'false', onclick: function (e) { more.hidden = !more.hidden; e.currentTarget.setAttribute('aria-expanded', String(!more.hidden)); } }, he ? 'הערות ושאלה למלווה' : 'Notes and asking the Companion') : null,
+        list ? more : null,
+        h('div', { class: 'tcp-jr-acts' },
+          btn(he ? 'בוצע' : 'Done', function () { completeStep(m, card); }, 'plus-btn primary tcp-jr-done'),
+          m.go ? btn(m.actionLabel || U.openTool, function () { openTool(m.go); }, 'plus-btn tcp-jr-go') : null,
+          m.url ? h('a', { class: 'plus-btn tcp-jr-go', href: m.url, target: '_blank', rel: 'noopener noreferrer' }, U.official) : null),
+        h('span', { class: 'tcp-jr-check', 'aria-hidden': 'true' }));
+      return card;
+    }
+    function jrStep(m, state, i) {
+      var he = isHe(), meta = typeMeta(m.goalType) || {}, k = m.pathId + ':' + m.key, open = jr.open === k, over = !m.done && isOverdue(m);
+      var li = h('li', { class: 'tcp-jr-step is-' + state + (open ? ' is-open' : '') + (over ? ' is-late' : ''), style: '--i:' + Math.min(i, 14) });
+      li.append(h('button', { type: 'button', class: 'tcp-jr-step-head', 'aria-expanded': String(open), onclick: function () { jr.open = open ? '' : k; paint(); } },
+        h('span', { class: 'tcp-jr-dot ' + goalTag(m.goalType) + (m.done ? ' is-done' : '') }, m.done ? '✓' : ''),
+        h('span', { class: 'tcp-jr-step-txt' }, h('b', {}, m.title),
+          h('small', {}, (state === 'now' ? (he ? 'עכשיו · ' : 'Now · ') : '') + (meta.label || '') + (over ? ' · ' + U.late : '')))));
+      if (open) li.append(h('div', { class: 'tcp-jr-step-body' },
+        m.detail ? h('p', {}, m.detail) : null,
+        stepHow(m.goalType, m, m.pathId, false),
+        h('div', { class: 'tcp-jr-acts' },
+          m.done ? btn(he ? 'להחזיר לפתוח' : 'Mark as not done', function () { Store.setMilestoneDone(m.pathId, m.key, false); paint(); }, 'plus-btn tcp-jr-go')
+            : btn(he ? 'בוצע' : 'Done', function () { completeStep(m, null); }, 'plus-btn primary tcp-jr-done tcp-jr-done-sm'),
+          m.go ? btn(m.actionLabel || U.openTool, function () { openTool(m.go); }, 'plus-btn tcp-jr-go') : null)));
+      return li;
     }
     function moneyCard() {
       return h('button', { type: 'button', class: 'tcp-combined-cta tcp-money-card', onclick: function () { openTool('moneysplit'); } },
