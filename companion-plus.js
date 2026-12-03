@@ -205,10 +205,10 @@
     const rows = [
       [tr('Discharge grant, per month of service', 'מענק שחרור, לכל חודש שירות'), money(e.grantRate)],
       e.depositRate ? [tr('Personal deposit, per month of service', 'פיקדון אישי, לכל חודש שירות'), money(e.depositRate)] : null,
-      e.grant !== null ? [tr('Estimated grant for ' + months + ' months', 'מענק משוער ל-' + months + ' חודשים'), '≈ ' + money(e.grant)] : null,
-      e.deposit !== null ? [tr('Estimated deposit for ' + months + ' months', 'פיקדון משוער ל-' + months + ' חודשים'), '≈ ' + money(e.deposit)] : null,
-      e.points ? [tr('Tax credit points', 'נקודות זיכוי במס'), (e.points[0] === e.points[1] ? e.points[0] : e.points[0] + '–' + e.points[1]) + tr(' points ≈ ', ' נקודות ≈ ') + (e.taxMonthly[0] === e.taxMonthly[1] ? money(e.taxMonthly[0]) : money(e.taxMonthly[0]) + '–' + money(e.taxMonthly[1])) + tr(' a month', ' לחודש')]
-        : [tr('Tax credit points', 'נקודות זיכוי במס'), tr('up to 2 points ≈ ', 'עד 2 נקודות ≈ ') + money(2 * e.pointValue) + tr(' a month', ' לחודש')]
+      e.grant !== null ? [tr('Grant for ' + months + ' months', 'מענק ל-' + months + ' חודשים'), money(e.grant)] : null,
+      e.deposit !== null ? [tr('Deposit for ' + months + ' months', 'פיקדון ל-' + months + ' חודשים'), money(e.deposit)] : null,
+      e.points ? [tr('Tax credit points', 'נקודות זיכוי במס'), (e.points[0] === e.points[1] ? e.points[0] : e.points[0] + '–' + e.points[1]) + tr(' points = ', ' נקודות = ') + (e.taxMonthly[0] === e.taxMonthly[1] ? money(e.taxMonthly[0]) : money(e.taxMonthly[0]) + '–' + money(e.taxMonthly[1])) + tr(' a month', ' לחודש')]
+        : [tr('Tax credit points', 'נקודות זיכוי במס'), tr('up to 2 points = ', 'עד 2 נקודות = ') + money(2 * e.pointValue) + tr(' a month', ' לחודש')]
     ].filter(Boolean);
     return h('div', {}, h('table', {class: 'plus-table'}, h('tbody', {}, rows.map(([a, b]) => h('tr', {}, h('th', {scope: 'row'}, a), h('td', {}, b))))),
       estimateNote(e),
@@ -886,24 +886,32 @@
       : tr('What the army taught you, in civilian words', 'מה הצבא לימד אותך, במילים אזרחיות');
     return slimRow('award', tr('My strengths', 'החוזקות שלי'), sub, go, 'plus-strengths-row');
   }
-  // no months yet ("I don't know" at sign-up): an estimate by a full service — honest range, labelled as such
-  function fullServiceRange() {
-    if (!KB || !KB.estimate) return null;
-    const types = P.service ? [P.service] : ['other', 'support', 'combat'];
-    // bug #16: when the months are known and only the service type is missing, the range is by those months, across the types
+  // no months yet ("I don't know" at sign-up). Owner (3 Dec 2026): never "about" and never a range. When the service type
+  // and the full-service length are certain (men 32, women 24 months), the sum for a full service is exact; otherwise the
+  // exact official amounts per month of service are shown, and the person adds their months for their own sum.
+  function fullServiceExact() {
+    if (!KB || !KB.estimate || !P.service) return null;
     const known = Number(P.monthsServed) > 0 ? Number(P.monthsServed) : 0;
-    const gs = P.gender === 'f' ? [['f', known || 24]] : P.gender === 'm' ? [['m', known || 32]] : [['f', known || 24], ['m', known || 32]];
-    let lo = Infinity, hi = 0;
-    types.forEach(t => gs.forEach(([g, m]) => { try { const e = KB.estimate(t, m, g); if (e && e.grant != null) { const v = (e.grant || 0) + (e.deposit || 0); lo = Math.min(lo, v); hi = Math.max(hi, v); } } catch (_) {} }));
-    return hi ? {lo, hi} : null;
+    if (known) return null;
+    if (P.gender === 'f' || P.gender === 'm') {
+      const months = P.gender === 'f' ? 24 : 32;
+      const e = KB.estimate(P.service, months, P.gender);
+      if (e && e.grant != null) return {kind: 'full', months, total: (e.grant || 0) + (e.deposit || 0), e};
+    }
+    const e1 = KB.estimate(P.service, 12, P.gender);
+    return e1 && e1.grantRate ? {kind: 'rate', grantRate: e1.grantRate, depositRate: e1.depositRate || 0} : null;
+  }
+  function exactLine(x, en) {
+    if (!x) return '';
+    if (x.kind === 'full') return en ? money(x.total) + ' grant + deposit for a full service (' + x.months + ' months)' : money(x.total) + ' מענק ופיקדון לשירות מלא (' + x.months + ' חודשים)';
+    return en ? 'Per month of service: grant ' + money(x.grantRate) + (x.depositRate ? ', deposit ' + money(x.depositRate) : '')
+      : 'לכל חודש שירות: מענק ' + money(x.grantRate) + (x.depositRate ? ', פיקדון ' + money(x.depositRate) : '');
   }
   function estimateRow() {
     if (!KB) return null;
     if (!P.service || !P.monthsServed) {
-      const r = fullServiceRange();
-      const mKnown = Number(P.monthsServed) > 0 ? Number(P.monthsServed) : 0;
-      const basis = mKnown ? tr('by ' + mKnown + ' months, service type unknown', 'לפי ' + mKnown + ' חודשים, סוג השירות לא ידוע') : tr('by a full service', 'לפי שירות מלא');
-      return slimRow('piggy', tr('How much might I get?', 'כמה אולי מגיע לי?'), r ? tr('About ' + money(r.lo) + (r.hi !== r.lo ? '–' + money(r.hi) : '') + ' grant + deposit, ' + basis + ' · make it exact', 'בערך ' + money(r.lo) + (r.hi !== r.lo ? '–' + money(r.hi) : '') + ' מענק ופיקדון יחד, ' + basis + ' · לדייק') : tr('Enter your months of service', 'מכניסים כמה חודשים שירתת'), () => showPage('rights'), 'plus-est-row');
+      const r = fullServiceExact();
+      return slimRow('piggy', tr('How much do I get?', 'כמה מגיע לי?'), r ? tr(exactLine(r, true) + ' · add your months', exactLine(r, false) + ' · להוסיף את החודשים שלך') : tr('Enter your months of service', 'מכניסים כמה חודשים שירתת'), () => showPage('rights'), 'plus-est-row');
     }
     if (false) return rowCard('plus-sage', 'bag', tr('How much might I get?', 'כמה אולי מגיע לי?'), tr('Enter your months of service', 'הכנס כמה חודשים שירתת'), () => showPage('rights'));
     const e = KB.estimate(P.service, P.monthsServed, P.gender);
@@ -912,8 +920,9 @@
       // Below the 12-month threshold entered: do not show a per-month figure that implies a sum is due (matches the calculator).
       return slimRow('piggy', tr('Grant & deposit', 'מענק ופיקדון'), tr('Usually needs at least 12 months of service — see "What am I entitled to"', 'בדרך כלל דרושים לפחות 12 חודשי שירות — ראו "מה מגיע לי"'), () => showPage('rights'), 'plus-est-row');
     }
-    const grantTxt = '≈ ' + money(e.grant);
-    const depTxt = e.deposit !== null ? '≈ ' + money(e.deposit) : '';
+    // the rates are the official ones per month of service, so with the months and the service type the sum is exact (owner, 3 Dec 2026)
+    const grantTxt = money(e.grant);
+    const depTxt = e.deposit !== null ? money(e.deposit) : '';
     // onboarding-signup (E12): label the estimate by mode (pre / keva).
     let modePrefix = '';
     try { const dv = window.TCProfile && window.TCProfile.derived(); if (dv && dv.mode === 'pre') modePrefix = tr('Expected at discharge: ', 'צפוי בשחרור: '); else if (dv && dv.mode === 'keva') modePrefix = tr('For compulsory service: ', 'על שירות החובה: '); } catch (_) {}
@@ -1323,8 +1332,8 @@
     if (e && (e.grant || e.deposit)) {
       const sum = (e.grant || 0) + (e.deposit || 0);
       parts.push(h('button', {type: 'button', class: 'plus-dash-item', onclick: () => showPage('total')},
-        h('small', {}, tr('Grant + deposit (estimate)', 'מענק + פיקדון (הערכה)')),
-        h('strong', {class: 'plus-dash-money'}, ('≈ ' + money(sum)).replace(/\s+/g, '\u00a0')),
+        h('small', {}, tr('Grant + deposit', 'מענק + פיקדון')),
+        h('strong', {class: 'plus-dash-money'}, money(sum).replace(/\s+/g, '\u00a0')),
         h('span', {class: 'plus-dash-go'}, tr('see details ›', 'פירוט ‹'))));
     }
     const ts = window.MomentumTodoStats ? window.MomentumTodoStats() : {done: (P.afterChecks || []).length, total: 12};
@@ -1711,7 +1720,7 @@
     const RIGHT_ILLU = {discharge_grant: 'banknote', personal_deposit: 'piggy', tax_credit_points: 'percent', preferred_work_grant: 'briefcase', public_transport_free: 'bus', arnona: 'house', bituach_leumi_exemption: 'shield', unemployment: 'coins', income_support: 'coins', mimadim_lelimudim: 'cap', lone_soldiers_extra: 'users'};
     const RIGHT_ICON = {discharge_grant: ['banknote', 'money'], personal_deposit: ['piggy', 'money'], tax_credit_points: ['percent', 'money'], preferred_work_grant: ['briefcase', 'work'], public_transport_free: ['bus', 'transport'], arnona: ['building', 'home'], bituach_leumi_exemption: ['shield', 'health'], unemployment: ['handcoins', 'money'], income_support: ['handcoins', 'money'], mimadim_lelimudim: ['cap', 'study'], lone_soldiers_extra: ['users', 'journey']};
     const e = P.service && P.monthsServed ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
-    const key = c.id === 'discharge_grant' && e && e.grant ? '≈ ' + money(e.grant) : c.id === 'personal_deposit' && e && e.deposit ? '≈ ' + money(e.deposit)
+    const key = c.id === 'discharge_grant' && e && e.grant ? money(e.grant) : c.id === 'personal_deposit' && e && e.deposit ? money(e.deposit)
       : c.id === 'preferred_work_grant' && KB.data.rights_and_benefits.preferred_work_grant.amount_2026_number ? money(KB.data.rights_and_benefits.preferred_work_grant.amount_2026_number) + tr(' (if eligible)', ' (בזכאות)') : '';
     const first = c.lines[0] || '';
     const details = h('details', {class: 'plus-card plus-right plus-right-fold', 'data-right': c.id},
@@ -1741,8 +1750,8 @@
       const tp = KB.data.rights_and_benefits.tax_credit_points || {}, v = tp.point_value_2026_monthly || 0, dur = tp.duration_months || 36;
       const rows = [[tr('Men 23+ months, women 22+ months', 'גברים 23+ חודשים, נשים 22+ חודשים'), 2], [tr('12 months and up to the above', 'מ-12 חודשים ועד הנ"ל'), 1], [tr('Under 12 months', 'פחות מ-12 חודשים'), 0]];
       amountKids.push(h('table', {class: 'plus-table'}, h('caption', {}, tr('Tax credit points after service (for ' + dur + ' months)', 'נקודות זיכוי אחרי השירות (למשך ' + dur + ' חודשים)')),
-        h('thead', {}, h('tr', {}, h('th', {}, tr('Months of service', 'חודשי שירות')), h('th', {}, tr('Points', 'נקודות')), h('th', {}, tr('≈ per month', '≈ בחודש')))),
-        h('tbody', {}, rows.map(([l, n]) => h('tr', {}, h('th', {scope: 'row'}, l), h('td', {}, n === 1 ? tr('1 point', 'נקודה אחת') : n + tr(' points', ' נקודות')), h('td', {}, n ? '≈ ' + KB.fmtMoney(n * v) : tr('none', 'אין')))))),
+        h('thead', {}, h('tr', {}, h('th', {}, tr('Months of service', 'חודשי שירות')), h('th', {}, tr('Points', 'נקודות')), h('th', {}, tr('per month', ' בחודש')))),
+        h('tbody', {}, rows.map(([l, n]) => h('tr', {}, h('th', {scope: 'row'}, l), h('td', {}, n === 1 ? tr('1 point', 'נקודה אחת') : n + tr(' points', ' נקודות')), h('td', {}, n ? KB.fmtMoney(n * v) : tr('none', 'אין')))))),
         h('p', {class: 'plus-muted'}, tr('Point value ', 'שווי נקודה ') + KB.fmtMoney(v) + tr(' a month (2026). You save it only if you pay income tax.', ' לחודש (2026). החיסכון רק אם משלמים מס הכנסה.')));
     }
     const src = sourceLine(c.source);
@@ -2253,8 +2262,8 @@
       const tax = e.taxMonthly ? (e.taxMonthly[0] === e.taxMonthly[1] ? money(e.taxMonthly[0]) : money(e.taxMonthly[0]) + '–' + money(e.taxMonthly[1])) + tr(' / month', ' לחודש')
         : tr('up to ', 'עד ') + money(2 * (r.tax_credit_points.point_value_2026_monthly || 0)) + tr(' / month', ' לחודש');
       const items = [
-        {icon: 'gift', title: r.discharge_grant.name_he, amount: valid ? (e.grant ? '≈ ' + money(e.grant) : tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה')) : money(e.grantRate) + perMonth, target: 'discharge_grant'},
-        {icon: 'coins', title: r.personal_deposit.name_he, amount: valid ? (e.deposit ? '≈ ' + money(e.deposit) : tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה')) : money(e.depositRate) + perMonth, target: 'personal_deposit'},
+        {icon: 'gift', title: r.discharge_grant.name_he, amount: valid ? (e.grant ? money(e.grant) : tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה')) : money(e.grantRate) + perMonth, target: 'discharge_grant'},
+        {icon: 'coins', title: r.personal_deposit.name_he, amount: valid ? (e.deposit ? money(e.deposit) : tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה')) : money(e.depositRate) + perMonth, target: 'personal_deposit'},
         // Under 12 months (and not a medical discharge) means 0 points — explain it instead of a bare "0". Full rule + official leaflet are in the tax detail.
         {icon: 'star', title: tr('Tax credit points', 'נקודות זיכוי'), amount: valid && taxZero ? tr('Needs 12+ months', 'דרושים 12 חודשים ומעלה') : tax, target: 'tax_credit_points'},
         {icon: 'briefcase', title: tr('Preferred work', 'עבודה מועדפת'), amount: money(r.preferred_work_grant.amount_2026_number || 0), sub: tr('in an approved sector', 'בעבודה בענף מאושר'), target: 'preferred_work_grant'}
@@ -2268,7 +2277,7 @@
       const kids = [h('p', {class: 'rs-kicker'}, tr('Your money from the service', 'הכסף שלך מהשירות'))];
       if (total) {
         const num = h('b', {class: 'rs-num'}, money(total).replace(/[^\d,.\s]/g, '').trim());
-        kids.push(h('div', {class: 'rs-total'}, h('span', {class: 'rs-approx', 'aria-hidden': 'true'}, '≈'), num, h('span', {class: 'rs-cur'}, '₪')));
+        kids.push(h('div', {class: 'rs-total'}, num, h('span', {class: 'rs-cur'}, '₪')));
         const gp = Math.round((e.grant || 0) / total * 100);
         const seg = (cls, pct) => h('i', {class: cls, style: 'width:' + (counted ? pct : 0) + '%', 'data-w': String(pct)});
         kids.push(h('div', {class: 'rs-split', 'aria-hidden': 'true'}, seg('rs-seg rs-seg-grant', gp), seg('rs-seg rs-seg-dep', 100 - gp)),
@@ -2282,9 +2291,9 @@
             const step = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3))); num.textContent = money(v).replace(/[^\d,.\s]/g, '').trim(); if (k < 1) requestAnimationFrame(step); };
             requestAnimationFrame(step); }); }
       } else {
-        const fr = fullServiceRange();
+        const fr = fullServiceExact();
         kids.push(h('p', {class: 'rs-empty'}, valid ? tr('Grant and deposit need 12 months of service or more.', 'מענק ופיקדון דורשים 12 חודשי שירות ומעלה.')
-          : fr ? tr('About ' + money(fr.lo) + (fr.hi !== fr.lo ? '–' + money(fr.hi) : '') + ' for a full service. Add your months for your own amount.', 'בערך ' + money(fr.lo) + (fr.hi !== fr.lo ? '–' + money(fr.hi) : '') + ' לשירות מלא. מוסיפים כמה חודשים שירתת, ומקבלים את הסכום שלך.')
+          : fr ? tr(exactLine(fr, true) + '. Add your months for your own sum.', exactLine(fr, false) + '. מוסיפים כמה חודשים שירתת, ומקבלים את הסכום שלך.')
           : tr('Add your months of service to see your amount.', 'מוסיפים כמה חודשים שירתת, ומקבלים את הסכום שלך.')));
       }
       kids.push(h('div', {class: 'rs-basis'}, h('span', {}, basis ? tr('Based on: ', 'לפי: ') + basis : tr('Tell us your service to calculate', 'מספרים על השירות כדי לחשב')), change));
