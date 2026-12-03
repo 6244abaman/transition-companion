@@ -1625,7 +1625,8 @@
     const faq = quickChips();
     if (faq) plusHome.append(h('details', {class: 'plus-home-more', open: homeFaqOpen || undefined, ontoggle: e => { homeFaqOpen = e.currentTarget.open; }}, h('summary', {}, h('span', {}, tr('Common questions', 'שאלות נפוצות')), h('span', {class: 'plus-right-chev', 'aria-hidden': 'true'})), faq));
     const vaultRowShown = !!plusHome.querySelector('.plus-backup-row');
-    const one = (vaultRowShown ? null : backupCard()) || recommendationCard();
+    // with the tool tags on Home, the topic cards (money / studies / work) only repeated them (owner, 3 Dec 2026)
+    const one = (vaultRowShown ? null : backupCard()) || (plusHome.querySelector('.tag-sec') ? null : recommendationCard());
     if (one) plusHome.append(h('div', {class: 'plus-cards'}, one));
     // onboarding-signup (E5): a calm card to start / resume the sign-up questionnaire.
     try {
