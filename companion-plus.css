@@ -1997,3 +1997,59 @@ html[data-theme="dark"] .bt-cb::before { background:#0e2420; }
 .bt-row.is-done .cal-title { color:var(--dust);text-decoration:line-through;text-decoration-color:color-mix(in srgb, var(--dust) 60%, transparent); }
 .bt-pad { padding-inline-start:48px; }
 @media (prefers-reduced-motion: reduce) { .bt-arc, .bt-cb, .bt-cb::before { transition:none; } }
+
+/* Rights at work, 3 Dec 2026: your pay against the minimum wage, and the pension split */
+.pc { margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--paper); }
+.pc-h { margin:0 0 10px;font-size:16px; }
+.pc-ins { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.pc-ins .plus-field { display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0; }
+.pc-ins .plus-field span { font-size:13px;font-weight:700;color:var(--ink-2); }
+.pc-in { width:100%;box-sizing:border-box;min-height:48px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums; }
+.pc-in:focus { outline:none;border-color:var(--plus-accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--plus-accent) 20%, transparent); }
+.pc-out { margin-top:12px; }
+.pc-hint { margin:0;font-size:13px;color:var(--dust); }
+.pc-track { position:relative;height:14px;border-radius:999px;background:color-mix(in srgb, var(--ink) 8%, transparent); }
+.pc-track i { position:absolute;inset-block:0;inset-inline-start:0;border-radius:999px;background:var(--plus-accent);transition:width .35s cubic-bezier(.2,.7,.2,1); }
+.pc-gauge.is-low .pc-track i { background:#c26a12; }
+.pc-min { position:absolute;top:-5px;bottom:-5px;width:2px;margin-inline-start:-1px;border-radius:2px;background:var(--ink); }
+.pc-gauge-l { display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--dust); }
+.pc-you { color:var(--ink); }
+.pc-v { margin:10px 0 0;font-size:14px;font-weight:700;color:var(--plus-accent); }
+.pc-v.is-low { color:#a0521c; }
+.pc-v.is-low p { margin:0 0 8px; }
+html[data-theme="dark"] .pc-v.is-low { color:#e8a275; }
+.pc-pen { margin-top:14px;padding-top:12px;border-top:1px solid var(--line); }
+.pc-pen-h { margin:0 0 8px;font-size:13.5px;font-weight:700;color:var(--ink-2); }
+.pc-stack { display:flex;gap:3px;height:14px;border-radius:999px;overflow:hidden; }
+.pc-stack i { flex-basis:0; }
+.pc-stack .is-you, .pc-keys .is-you b { background:#5f8fb8; }
+.pc-stack .is-er, .pc-keys .is-er b { background:var(--plus-accent); }
+.pc-stack .is-sev, .pc-keys .is-sev b { background:#c9a24a; }
+.pc-keys { display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--ink-2); }
+.pc-keys span { display:inline-flex;align-items:center;gap:6px; }
+.pc-keys b { width:10px;height:10px;border-radius:3px; }
+.pc-fine { margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--dust); }
+@media (prefers-reduced-motion: reduce) { .pc-track i { transition:none; } }
+
+/* Starting a business, 3 Dec 2026: the road in four stations */
+.en-card { margin:0 0 12px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--paper); }
+.en-card h3 { margin:0 0 12px;font-size:16px; }
+.en-road { position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px; }
+.en-road::before { content:"";position:absolute;top:17px;inset-inline:12%;height:3px;border-radius:3px;background:color-mix(in srgb, var(--plus-accent) 28%, var(--line)); }
+.en-st { position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 2px 6px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;border-radius:12px; }
+.en-st:focus-visible { outline:2px solid var(--focus, var(--plus-accent));outline-offset:2px; }
+.en-dot { display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:2.5px solid color-mix(in srgb, var(--plus-accent) 55%, var(--line));background:var(--paper);color:var(--plus-accent);font-size:14px;font-weight:800;transition:background-color .2s ease, color .2s ease, transform .15s ease; }
+.en-st.on .en-dot { background:var(--plus-accent);border-color:var(--plus-accent);color:#fff;transform:scale(1.08); }
+html[data-theme="dark"] .en-st.on .en-dot { color:#0e2420; }
+.en-label { font-size:13px;font-weight:700;text-align:center;line-height:1.25; }
+.en-n { font-size:11.5px;font-weight:600;color:var(--dust); }
+.en-tip { margin:8px 2px 0;font-size:12px;color:var(--dust); }
+.en-showing { margin:0 4px 10px;font-size:13px;font-weight:600;color:var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .en-dot { transition:none; } }
+
+/* Volunteering, 3 Dec 2026: the scholarships that ask for volunteering hours */
+.vs-card { display:flex;align-items:flex-start;gap:12px;margin:0 0 12px;padding:14px;border:1px solid color-mix(in srgb, var(--plus-accent) 35%, var(--line));border-radius:20px;background:var(--paper); }
+.vs-n { flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:var(--plus-accent-soft);color:var(--plus-accent); }
+.vs-n svg { width:22px;height:22px; }
+.vs-card b { display:block;font-size:15px;color:var(--ink); }
+.vs-card p { margin:4px 0 10px;font-size:13.5px;line-height:1.5;color:var(--ink-2); }

@@ -1133,6 +1133,93 @@
       return wrap;
     }
 
+    /* ---------------- rights at work, 3 Dec 2026: a quick check of your own pay against the minimum wage,
+       and what goes to the pension each month, using only the figures on the cards below ---------------- */
+    function payCheck(doc) {
+      const R = id => arr(doc && doc.records).find(r => r.id === id) || {};
+      const vals = id => arr(R(id).values);
+      const minH = (vals('wr_min_wage_hourly')[0] || {}).value, minFrom = (vals('wr_min_wage_hourly')[0] || {}).effectiveFrom;
+      const fullWeek = (vals('wr_full_time_week')[0] || {}).value || 42;
+      const pen = vals('wr_pension'), pEmp = (pen[1] || {}).value, pEr = (pen[2] || {}).value, pSev = (pen[3] || {}).value;
+      if (typeof minH !== 'number') return null;
+      P.payCheck = P.payCheck && typeof P.payCheck === 'object' ? P.payCheck : {};
+      const wage = h('input', {type: 'number', inputmode: 'decimal', min: '0', step: '0.1', class: 'pc-in', placeholder: '₪', 'aria-label': tr('Gross pay per hour', 'שכר לשעה, ברוטו')});
+      const hours = h('input', {type: 'number', inputmode: 'numeric', min: '1', max: '80', class: 'pc-in', 'aria-label': tr('Hours a week', 'שעות בשבוע')});
+      wage.value = P.payCheck.h || ''; hours.value = P.payCheck.w || String(fullWeek);
+      const out = h('div', {class: 'pc-out', 'aria-live': 'polite'});
+      const parts = [[pEmp, tr('From you', 'ממך'), 'is-you'], [pEr, tr('Employer', 'מהמעסיק'), 'is-er'], [pSev, tr('Severance', 'לפיצויים'), 'is-sev']];
+      const paint = () => {
+        const w = Number(wage.value), hw = Math.min(80, Number(hours.value) || fullWeek);
+        P.payCheck = {h: wage.value, w: hours.value}; try { store(); } catch (_) {}
+        if (!(w > 0)) { out.replaceChildren(h('p', {class: 'pc-hint'}, tr('Type your gross pay per hour (it is on the payslip) and compare it with the minimum wage.', 'מקלידים את השכר לשעה ברוטו (הוא מופיע בתלוש) ומשווים לשכר המינימום.'))); return; }
+        const max = Math.max(minH * 1.8, w * 1.12), low = w < minH;
+        const fill = h('i', {}); fill.style.width = Math.min(100, w / max * 100).toFixed(1) + '%';
+        const mk = h('b', {class: 'pc-min'}); mk.style.insetInlineStart = (minH / max * 100).toFixed(1) + '%';
+        const pct = Math.round((w / minH - 1) * 100);
+        const monthly = w * hw * 52 / 12;
+        out.replaceChildren(
+          h('div', {class: 'pc-gauge' + (low ? ' is-low' : '')}, h('div', {class: 'pc-track', 'aria-hidden': 'true'}, fill, mk),
+            h('div', {class: 'pc-gauge-l'}, h('span', {}, tr('Minimum ', 'מינימום ') + num(minH) + ' ₪'), h('span', {class: 'pc-you'}, tr('You ', 'אצלך ') + num(w) + ' ₪'))),
+          low ? h('div', {class: 'pc-v is-low'}, h('p', {}, tr('Below the minimum wage by ' + num(Math.round((minH - w) * 100) / 100) + ' ₪ an hour. Worth checking with the employer; you can also complain.', 'מתחת לשכר המינימום ב-' + num(Math.round((minH - w) * 100) / 100) + ' ₪ לשעה. כדאי לבדוק מול המעסיק, ואפשר גם להתלונן.')),
+              W.MomentumXref ? h('button', {type: 'button', class: 'mp-act is-main', onclick: () => W.MomentumXref.go('wr_report_violation')}, tr('Where to complain', 'איפה מתלוננים')) : null)
+            : h('p', {class: 'pc-v'}, pct <= 0 ? tr('That is the minimum wage.', 'זה שכר המינימום.') : tr(pct + '% above the minimum wage.', pct + '% מעל שכר המינימום.')),
+          pEmp != null && pEr != null && pSev != null ? h('div', {class: 'pc-pen'},
+            h('p', {class: 'pc-pen-h'}, tr('Pension each month, on about ' + num(Math.round(monthly)) + ' ₪ gross', 'פנסיה בכל חודש, על כ-' + num(Math.round(monthly)) + ' ₪ ברוטו')),
+            h('div', {class: 'pc-stack', 'aria-hidden': 'true'}, ...parts.map(([pc, , cls]) => { const i0 = h('i', {class: cls}); i0.style.flexGrow = String(pc); return i0; })),
+            h('div', {class: 'pc-keys'}, ...parts.map(([pc, lb, cls]) => h('span', {class: cls}, h('b', {}), lb + ' ' + num(pc) + '%: ' + num(Math.round(monthly * pc / 100)) + ' ₪'))),
+            R('wr_pension').desc ? h('p', {class: 'pc-fine'}, L(R('wr_pension').desc)) : null) : null,
+          h('p', {class: 'pc-fine'}, tr('Monthly pay is estimated as hours a week × 52 ÷ 12.', 'השכר החודשי מוערך כשעות בשבוע × 52 ÷ 12.')));
+      };
+      wage.addEventListener('input', paint); hours.addEventListener('input', paint); paint();
+      return h('section', {class: 'pc'}, h('h3', {class: 'pc-h'}, tr('Quick check of your pay', 'בדיקה מהירה של השכר שלך')),
+        h('div', {class: 'pc-ins'}, h('label', {class: 'plus-field'}, h('span', {}, tr('Gross pay per hour', 'שכר לשעה, ברוטו')), wage), h('label', {class: 'plus-field'}, h('span', {}, tr('Hours a week', 'שעות בשבוע')), hours)),
+        out, minFrom ? h('p', {class: 'pc-fine'}, tr('Minimum wage from ', 'שכר המינימום החל מ-') + fmtDate(minFrom) + tr(', from the card below.', ', לפי הכרטיס למטה.')) : null);
+    }
+
+    /* ---------------- starting a business, 3 Dec 2026: the road in four stations — learn, get guidance, fund, licence —
+       each with how many options it has; a station filters the list below to its own kinds ---------------- */
+    function entPage() {
+      const cats = {course: tr('Courses', 'קורסים'), accelerator: tr('Accelerators', 'מאיצים'), loan: tr('Loans', 'הלוואות'), licensing: tr('Licensing', 'רישוי'), support_center: tr('Support centres', 'מרכזי תמיכה'), deposit_use: tr('The deposit', 'הפיקדון'), guide: tr('Guides', 'מדריכים'), tool: tr('Tools', 'כלים')};
+      const STATIONS = [['learn', tr('Learn', 'ללמוד'), ['course', 'guide', 'tool']], ['guide', tr('Get guidance', 'ליווי'), ['accelerator', 'support_center']], ['fund', tr('Fund it', 'מימון'), ['loan', 'deposit_use']], ['license', tr('Licence', 'רישוי'), ['licensing']]];
+      const wrap = h('div', {class: 'v6-page'}, h('p', {class: 'plus-pill'}, tr('Opening a business: courses, accelerators, loans, licences and support centres.', 'לפתוח עסק: קורסים, מאיצים, הלוואות, רישוי ומרכזי תמיכה.')));
+      const body = h('div'); wrap.append(body);
+      const go = () => {
+        body.replaceChildren(loading());
+        load('entrepreneurship').then(doc => {
+          const recs = arr(doc.records), S = {st: ''};
+          const road = h('div', {class: 'en-road', role: 'group', 'aria-label': tr('The road to your own business', 'הדרך לעסק משלך')});
+          const listBox = h('div', {class: 'en-list'});
+          const paint = () => {
+            road.replaceChildren(...STATIONS.map(([k, label, cs], i) => { const n = recs.filter(r => cs.indexOf(r.cat) >= 0).length; if (!n) return null;
+              return h('button', {type: 'button', class: 'en-st' + (S.st === k ? ' on' : ''), 'aria-pressed': String(S.st === k), onclick: () => { S.st = S.st === k ? '' : k; paint(); }},
+                h('span', {class: 'en-dot', 'aria-hidden': 'true'}, String(i + 1)), h('span', {class: 'en-label'}, label), h('span', {class: 'en-n'}, tr(n + ' options', n + ' אפשרויות'))); }).filter(Boolean));
+            const st = STATIONS.find(x => x[0] === S.st), rs = st ? recs.filter(r => st[2].indexOf(r.cat) >= 0) : recs;
+            listBox.replaceChildren(st ? h('p', {class: 'en-showing'}, tr('Showing: ', 'מוצג: ') + st[1] + ' (' + rs.length + ')', ' ', h('button', {type: 'button', class: 'plus-link', onclick: () => { S.st = ''; paint(); }}, tr('Show everything', 'להציג הכול'))) : null,
+              catalogList(rs, {cats, extra: extraEnt}));
+          };
+          paint();
+          body.replaceChildren(h('section', {class: 'en-card'}, h('h3', {}, tr('The road to your own business', 'הדרך לעסק משלך')), road,
+            h('p', {class: 'en-tip'}, tr('Tap a station to see only its options.', 'נוגעים בתחנה כדי לראות רק את האפשרויות שלה.'))), listBox,
+            doc.summary && doc.summary.missingSources ? note(String(L(doc.summary.missingSources)).replace(/\s*needsCheck\b/g, isHe() ? ' "כדאי לבדוק"' : ' "worth checking"')) : null);
+        }).catch(() => body.replaceChildren(failed(go)));
+      };
+      go();
+      return wrap;
+    }
+
+    /* volunteering, 3 Dec 2026: many scholarships ask for volunteering hours — say how many of the ones open to this person do */
+    function volSch() {
+      const V = W.TC_V6_SCHOLARSHIPS, items = (V && Array.isArray(V.items)) ? V.items : [];
+      const open = items.filter(x => (x.volunteerRequired || x.volunteerHours) && rate(x).st !== 'no' && rate(x).st !== 'hidden');
+      if (!open.length) return null;
+      const ex = open.filter(x => x.volunteerHours).sort((a, b) => b.volunteerHours - a.volunteerHours)[0];
+      const cap = h('div', {class: 'vs-n', 'aria-hidden': 'true'}); cap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/></svg>';
+      return h('section', {class: 'vs-card'}, cap,
+        h('div', {}, h('b', {}, tr('Volunteering that also counts for a scholarship', 'התנדבות שגם מקדמת מלגה')),
+          h('p', {}, tr(open.length + ' scholarships open to you ask for volunteering hours' + (ex ? ', for example ' + L(ex.name) + ' (' + ex.volunteerHours + ' hours)' : '') + '.', open.length + ' מלגות שפתוחות בפניך מבקשות שעות התנדבות' + (ex ? ', למשל ' + L(ex.name) + ' (' + ex.volunteerHours + ' שעות)' : '') + '.')),
+          h('button', {type: 'button', class: 'mp-act is-main', onclick: () => showPage('scholarships')}, tr('To the scholarships', 'למלגות'))));
+    }
+
     /* ---------------- the simpler catalogs: one generic page each ---------------- */
     const pageOf = cfg => () => catalogPage(cfg);
     const moneyOf = c => c && typeof c === 'object' && c.value != null ? (c.value === 0 ? tr('Free', 'בחינם') : num(c.value) + ' ' + unitWord(c.unit || 'ILS')) : '';
@@ -1177,11 +1264,10 @@
       professions, courses, degrees, prefwork, employers, costliving, calendar,
       mentoring: pageOf({file: 'mentoring', intro: tr('People who can walk the next steps with you — youth centres, programs and organisations.', 'אנשים שיכולים ללוות אותך בצעדים הבאים — מרכזי צעירים, תוכניות וארגונים.'),
         cats: {mentoring_program: tr('Programs', 'תוכניות'), mentoring_org: tr('Organisations', 'ארגונים'), mentoring_youth_center: tr('Youth centres', 'מרכזי צעירים')}, extra: extraMentor}),
-      volunteering: pageOf({file: 'volunteering', intro: tr('Volunteering that fits you — a way to meet people, give and find direction.', 'התנדבות שמתאימה לך — דרך להכיר אנשים, לתת ולמצוא כיוון.'),
+      volunteering: pageOf({file: 'volunteering', top: () => volSch(), intro: tr('Volunteering that fits you — a way to meet people, give and find direction.', 'התנדבות שמתאימה לך — דרך להכיר אנשים, לתת ולמצוא כיוון.'),
         cats: {volunteering_org: tr('Organisations', 'ארגונים'), volunteering_youth_center: tr('Youth centres', 'מרכזי צעירים'), volunteering_paid: tr('Paid', 'בתשלום')}, extra: extraVol, open: true}),
-      entrepreneurship: pageOf({file: 'entrepreneurship', intro: tr('Opening a business: courses, accelerators, loans, licences and support centres.', 'לפתוח עסק: קורסים, מאיצים, הלוואות, רישוי ומרכזי תמיכה.'),
-        cats: {course: tr('Courses', 'קורסים'), accelerator: tr('Accelerators', 'מאיצים'), loan: tr('Loans', 'הלוואות'), licensing: tr('Licensing', 'רישוי'), support_center: tr('Support centres', 'מרכזי תמיכה'), deposit_use: tr('The deposit', 'הפיקדון'), guide: tr('Guides', 'מדריכים'), tool: tr('Tools', 'כלים')}, extra: extraEnt}),
-      workerrights: pageOf({file: 'workerrights', intro: tr('Your rights at work — minimum wage, notice, holidays, sick days. Figures with the date they apply from.', 'הזכויות שלך בעבודה — שכר מינימום, הודעה מוקדמת, חופשה, מחלה. מספרים עם התאריך שממנו הם חלים.'), extra: extraRights}),
+      entrepreneurship: () => entPage(),
+      workerrights: pageOf({file: 'workerrights', intro: tr('Your rights at work — minimum wage, notice, holidays, sick days. Figures with the date they apply from.', 'הזכויות שלך בעבודה — שכר מינימום, הודעה מוקדמת, חופשה, מחלה. מספרים עם התאריך שממנו הם חלים.'), extra: extraRights, top: doc => payCheck(doc)}),
       bigtrip: () => bigtripPage(),
       milrecog: pageOf({file: 'milrecog', top: () => { const D = W.MOMENTUM_MIL_DICT || {}, R = D.courseRecognition || {}, IND = arr(D.industries), CVE = arr(D.cvEnglish);
           return h('div', {}, R.summary ? section(tr('Civil recognition of military training', 'הכרה אזרחית בהכשרות צבאיות'), h('p', {}, L(R.summary)),
