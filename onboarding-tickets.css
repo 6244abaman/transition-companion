@@ -1,4 +1,4 @@
-/* Momentum onboarding: the world of printed tickets (owner, 3 Dec 2026).
+/* Momentum onboarding: the world of printed tickets (owner, 3 Dec 2026). The very first screen (the soldier) keeps its own look.
    Deep pine ground, paper tickets with real perforation, guilloché lines like on a banknote,
    Karantina for headings, and one yellow ticket for the way forward. Loaded after onboarding-signup.css. */
 @font-face { font-family: 'Karantina'; font-weight: 700; font-display: swap; src: url('./karantina-bold.woff') format('woff'); }
@@ -29,6 +29,8 @@ html[data-theme="dark"].mp-onb:has(.ob-tix), html[data-theme="dark"].mp-onb:has(
 /* ---------- the bar: back, the punch card, close ---------- */
 .ob-root.ob-tix .ob-bar { background: transparent; border: 0; }
 .ob-root.ob-tix .ob-iconbtn, .ob-root.ob-tix .ob-lang { color: #fff; }
+.ob-root.ob-tix .ob-iconbtn { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .22); box-shadow: none; }
+.ob-root.ob-tix .ob-iconbtn:focus-visible { outline: 3px solid var(--tx-sun); outline-offset: 2px; }
 .ob-root.ob-tix .ob-count { color: var(--tx-sub); }
 .ob-root.ob-tix .ob-count b { color: #fff; }
 .ob-root.ob-tix .ob-steps { display: flex; justify-content: center; gap: 5px; height: auto; width: max-content; margin-inline: auto; padding: 6px 9px; border-radius: 7px; background: var(--tx-paper); box-shadow: 0 1px 0 rgba(0, 0, 0, .3); }
@@ -196,7 +198,7 @@ html[data-theme="dark"].mp-onb:has(.ob-tix), html[data-theme="dark"].mp-onb:has(
 
 /* ---------- "What you have here": tickets torn from a booklet ---------- */
 .ob-root.ob-tix .ob-about .ob-about-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
-.ob-root.ob-tix .obt { --stub: 58px; --pf: 8px; --n: 9px; display: grid; grid-template-columns: var(--stub) var(--pf) minmax(0, 1fr); min-height: 72px; padding: 0; border: 0; border-radius: 11px; background: none; transform: rotate(var(--rz, 0deg));
+.ob-root.ob-tix .obt { --stub: 58px; --pf: 8px; --n: 9px; display: grid; grid-template-columns: var(--stub) var(--pf) minmax(0, 1fr); align-items: stretch; min-height: 72px; padding: 0; border: 0; border-radius: 11px; background: none; transform: rotate(var(--rz, 0deg));
   filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .35)) drop-shadow(0 10px 14px rgba(0, 0, 0, .32)); }
 .ob-root.ob-tix .obt > * { min-width: 0; }
 .ob-root.ob-tix .obt-stb, .ob-root.ob-tix .obt-perf, .ob-root.ob-tix .obt-m { position: relative; }
@@ -212,63 +214,13 @@ html[data-theme="dark"].mp-onb:has(.ob-tix), html[data-theme="dark"].mp-onb:has(
 .ob-root.ob-tix .obt-m b { font-family: var(--tx-display); font-weight: 700; font-size: 1.8rem; line-height: 1; }
 .ob-root.ob-tix .obt-m small { color: var(--tx-ink2); font-size: .82rem; line-height: 1.3; }
 .ob-root.ob-tix .ob-about .ob-title { font-size: clamp(2.5rem, 12vw, 3.4rem); line-height: .9; }
-.ob-root.ob-tix .ob-about .ob-goals-actions { background: transparent; border: 0; padding-inline: 0; }
+.ob-root.ob-tix .ob-about .ob-goals-actions { background: linear-gradient(to top, var(--tx-ground) 80%, transparent); border: 0; padding-inline: 12px; }
 .ob-root.ob-tix .ob-about .ob-about-list li:nth-child(1) { animation-delay: .05s; }
 .ob-root.ob-tix .ob-about .obt { animation: tx-deal .62s cubic-bezier(.5, 1.5, .75, 1.25) both; }
 .ob-root.ob-tix .ob-about .obt:nth-child(2) { animation-delay: .075s; } .ob-root.ob-tix .ob-about .obt:nth-child(3) { animation-delay: .15s; }
 .ob-root.ob-tix .ob-about .obt:nth-child(4) { animation-delay: .225s; } .ob-root.ob-tix .ob-about .obt:nth-child(5) { animation-delay: .3s; }
 @keyframes tx-deal { from { opacity: 0; transform: translateY(30px) rotate(calc(var(--rz, 0deg) * 7)); } to { opacity: 1; transform: rotate(var(--rz, 0deg)); } }
 .ob-root.ob-tix .ob-about .ob-primary { font-size: 1.45rem; }
-
-/* ---------- the opening: a certificate of thanks ---------- */
-.ob-root.ob-tix .ob-intro.obw.obx { position: relative; isolation: isolate; display: block; min-height: 100dvh; padding: 0 !important; background: var(--tx-ground); color: #fff; text-align: start; overflow: hidden; }
-.ob-root.ob-tix .ob-intro.obw.obx::before { content: none; display: none; }
-.ob-root.ob-tix .obx-frame { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.ob-root.ob-tix .obx-frame svg { width: 100%; height: 100%; }
-.ob-root.ob-tix .obx-frame path { fill: none; stroke: rgba(255, 197, 61, .13); stroke-width: .8; stroke-dasharray: 1; animation: tx-draw 1.8s cubic-bezier(.2, .8, .2, 1) both; }
-.ob-root.ob-tix .obx-frame::after { content: ''; position: absolute; inset: 14px; border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 0 0 5px var(--tx-ground), inset 0 0 0 6px rgba(255, 255, 255, .12); }
-@keyframes tx-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.ob-root.ob-tix .obx-in { position: relative; display: flex; flex-direction: column; min-height: 100dvh; max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top, 0px)) 34px calc(22px + env(safe-area-inset-bottom, 0px)); }
-.ob-root.ob-tix .obx-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.ob-root.ob-tix .obx .obw-brand { position: static; transform: none; color: #fff; }
-.ob-root.ob-tix .obx .obw-lang { position: static; width: auto; height: 40px; padding: 3px; gap: 2px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .3); background: transparent; }
-.ob-root.ob-tix .obx .obw-lang-opt { height: 34px; padding: 0 12px; font: 600 13px Heebo, system-ui, sans-serif; color: #fff; gap: 6px; }
-.ob-root.ob-tix .obx .obw-lang-opt.on { background: #fff; color: var(--tx-ink); box-shadow: none; }
-.ob-root.ob-tix .obx .obw-globe svg { width: 15px; height: 15px; }
-.ob-root.ob-tix .obx-seal { display: block; width: 86px; height: 86px; margin: 26px 0 0 auto; transform: rotate(-8deg); animation: tx-seal .52s .25s cubic-bezier(.4, 0, 1, 1) both; }
-.ob-root[dir="ltr"].ob-tix .obx-seal { margin: 26px auto 0 0; }
-.ob-root.ob-tix .obx-seal svg { width: 100%; height: 100%; }
-.ob-root.ob-tix .obx-seal path { fill: none; stroke: var(--tx-sun); stroke-width: .8; }
-.ob-root.ob-tix .obx-seal circle { fill: var(--tx-sun); }
-@keyframes tx-seal { from { transform: rotate(-30deg) scale(1.7); opacity: 0; } 80% { transform: rotate(-8deg) scale(.94); opacity: 1; } to { transform: rotate(-8deg); opacity: 1; } }
-.ob-root.ob-tix .obx-title { margin: -14px 0 0; font-family: var(--tx-display); font-weight: 700; font-size: clamp(6rem, 33vw, 8.4rem); line-height: .82; color: #fff; }
-.ob-root.ob-tix .obx-ln { display: block; overflow: hidden; padding-bottom: .04em; }
-.ob-root.ob-tix .obx-ln > span { display: block; animation: tx-rise .72s .5s cubic-bezier(.2, .8, .2, 1) both; }
-.ob-root.ob-tix .obx-t2 { font-size: clamp(2.3rem, 11vw, 2.8rem); line-height: 1; margin-top: 4px; color: var(--tx-sun); }
-.ob-root.ob-tix .obx-t2 > span { animation-delay: .62s; }
-@keyframes tx-rise { from { transform: translateY(105%); } to { transform: none; } }
-.ob-root.ob-tix .obx-p { margin: 16px 0 0; font-size: 1rem; line-height: 1.5; color: #DCEBE3; max-width: 290px; }
-.ob-root.ob-tix .obx-cut { display: block; height: 0; margin: 20px -34px 0; border-top: 2px dotted rgba(255, 255, 255, .28); }
-.ob-root.ob-tix .obx-h2 { margin: 18px 0 0; font-family: var(--tx-display); font-weight: 700; font-size: 2rem; line-height: 1; color: #fff; white-space: normal; }
-.ob-root.ob-tix .obx-p2 { margin: 6px 0 0; font-size: .95rem; line-height: 1.5; color: var(--tx-sub); }
-.ob-root.ob-tix .obx-p, .ob-root.ob-tix .obx-cut, .ob-root.ob-tix .obx-h2, .ob-root.ob-tix .obx-p2, .ob-root.ob-tix .obx-f, .ob-root.ob-tix .obx-cta { animation: tx-in .42s .9s cubic-bezier(.2, .8, .2, 1) both; }
-.ob-root.ob-tix .obx-h2, .ob-root.ob-tix .obx-p2 { animation-delay: 1.05s; } .ob-root.ob-tix .obx-f { animation-delay: 1.15s; } .ob-root.ob-tix .obx-cta { animation-delay: 1.25s; }
-@keyframes tx-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.ob-root.ob-tix .obx-f { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
-.ob-root.ob-tix .obx-f li { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .98rem; color: #fff; }
-.ob-root.ob-tix .obx-f .obw-ic { width: 22px; height: 22px; color: #fff; animation: none; opacity: 1; transform: none; }
-.ob-root.ob-tix .obx-f .obw-ic svg { width: 100%; height: 100%; }
-.ob-root.ob-tix .obx-blz { display: inline-block; width: 11px; height: 16px; border-radius: 2px 4px 3px 5px; background: linear-gradient(#fff 0 31%, var(--c) 31% 69%, #fff 69%); box-shadow: 0 0 0 1px rgba(0, 0, 0, .14); }
-.ob-root.ob-tix .obx-c0 { --c: #2D9CDB; } .ob-root.ob-tix .obx-c1 { --c: #30A46C; } .ob-root.ob-tix .obx-c2 { --c: #E5484D; }
-.ob-root.ob-tix .ob-intro.obw.obx .obw-cta.obx-cta { position: static; width: auto; height: auto; margin: auto 0 0; padding: 18px 0 0; display: block; }
-.ob-root.ob-tix .ob-intro.obw.obx .plus-btn.ob-primary.obw-start { position: relative; width: 100%; height: auto; min-height: 64px; border-radius: 12px; animation: none; font-size: 2rem; }
-.ob-root.ob-tix .ob-intro.obw.obx .obw-start::after { content: none; }
-.ob-root.ob-tix .obx-foot { position: static; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding: 0; color: var(--tx-sub); font-size: .82rem; transform: none; width: auto; height: auto; }
-.ob-root.ob-tix .obx-foot .obw-later, .ob-root.ob-tix .obx-foot > button, .ob-root.ob-tix .obx-foot > .plus-link { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; min-height: 40px; background: none; border: 0; }
-.ob-root.ob-tix .obx-foot .obw-safe { display: inline-flex; align-items: center; gap: 5px; color: var(--tx-sub); position: static; }
-.ob-root.ob-tix .obx-foot .obw-safe .ob-ic { width: 13px; height: 13px; }
-.ob-root.ob-tix .obx .obw-more { position: static; max-width: 520px; margin: 0 auto; padding: 8px 34px 24px; color: var(--tx-sub); text-align: start; }
-.ob-root.ob-tix .obx .obw-more .ob-small, .ob-root.ob-tix .obx .obw-more a, .ob-root.ob-tix .obx .obw-more .plus-link { color: var(--tx-sub); }
 
 /* ---------- motion: everything above can be switched off ---------- */
 @media (prefers-reduced-motion: reduce) {

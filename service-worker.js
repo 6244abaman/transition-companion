@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v258-ticket-onboarding"; // lone-hesder
+const CACHE = "tc-v259-ticket-questionnaires"; // lone-hesder
 const APP_FILES = [
   "./",
   "./index.html",
@@ -32,7 +32,7 @@ const APP_FILES = [
   "./journey-tools-ui.js",
   "./journey-rights.js",
   "./onboarding.js", "./onboarding.css", "./chat-history.js", "./companion-home.js", "./companion-home.css",
-  "./companion-plus.js", "./task-canon.js", "./app-store.js", "./usage-stats.js", "./tools-plus.js", "./benefits-registry.js", "./vault-crypto.js", "./vault-client.js", "./vault-ui.js", "./safe-dom.js", "./illustrations.js", "./pdf-maker.js", "./cv-builder.js", "./interview-sim.js", "./profile-analyzer.js", "./mil-translate.js", "./mil-data.js", "./mil-ui.js", "./mil-ui.css", "./profile-store.js", "./localities.he.js", "./onboarding-copy.he.js", "./onboarding-copy.en.js", "./onboarding-logic.js", "./pre-discharge.js", "./onboarding-ui.js", "./onboarding-signup.css", "./onboarding-tickets.css", "./karantina-bold.woff", "./karantina-regular.woff", "./path-store.js", "./path-how.js", "./path-copy.he.js", "./path-copy.en.js", "./path-logic.js", "./path-ui.js", "./path.css", "./fonts.css", "./heebo.woff", "./frank-ruhl-libre.woff", "./momentum-sans-regular.ttf", "./momentum-sans-bold.ttf", "./companion-plus.css", "./knowledge-base.js", "./knowledge-base-data.js", "./knowledge-base-full.json", "./journey-plus.js", "./journey-plus.css", "./momentum-theme.css", "./momentum-ui.css",
+  "./companion-plus.js", "./task-canon.js", "./app-store.js", "./usage-stats.js", "./tools-plus.js", "./benefits-registry.js", "./vault-crypto.js", "./vault-client.js", "./vault-ui.js", "./safe-dom.js", "./illustrations.js", "./pdf-maker.js", "./cv-builder.js", "./interview-sim.js", "./profile-analyzer.js", "./mil-translate.js", "./mil-data.js", "./mil-ui.js", "./mil-ui.css", "./profile-store.js", "./localities.he.js", "./onboarding-copy.he.js", "./onboarding-copy.en.js", "./onboarding-logic.js", "./pre-discharge.js", "./onboarding-ui.js", "./onboarding-signup.css", "./onboarding-tickets.css", "./questionnaires-tickets.css", "./karantina-bold.woff", "./karantina-regular.woff", "./path-store.js", "./path-how.js", "./path-copy.he.js", "./path-copy.en.js", "./path-logic.js", "./path-ui.js", "./path.css", "./fonts.css", "./heebo.woff", "./frank-ruhl-libre.woff", "./momentum-sans-regular.ttf", "./momentum-sans-bold.ttf", "./companion-plus.css", "./knowledge-base.js", "./knowledge-base-data.js", "./knowledge-base-full.json", "./journey-plus.js", "./journey-plus.css", "./momentum-theme.css", "./momentum-ui.css",
   "./benefits-updates.js",
   "./benefits-updates.css",
   "./benefits-updates.json",
