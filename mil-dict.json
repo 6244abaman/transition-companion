@@ -2421,8 +2421,8 @@
       "level": "manager",
       "key": "קצין תנאי שירות",
       "abbr": [
-        "קצין",
-        "ת ת\"ש"
+        "קצין ת\"ש",
+        "קצינת ת\"ש"
       ],
       "out": {
         "he": {
@@ -2607,7 +2607,7 @@
         },
         "en": {
           "title": [
-            "Intelligence Officer → בשוק: Information Analysis Lead"
+            "Information Analysis Lead (Intelligence Officer)"
           ]
         }
       },

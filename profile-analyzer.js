@@ -302,9 +302,15 @@
         h('div', {class: 'pa-progress'}, h('span', {}, tr(c.done + ' of ' + c.of + ' parts', c.done + ' מתוך ' + c.of + ' חלקים')), h('div', {class: 'sim-prog'}, h('i', {style: '--p:' + ((Math.round(c.done / c.of * 100)) / 100)}))),
         h('div', {class: 'pa-parts'}, PARTS.map(([id, en, he_, ill], i) => h('button', {type: 'button', class: 'pa-part' + (c.parts[i] ? ' done' : ''), onclick: () => { mode = 'form'; part = i; paint(); }},
           illu(ill, 36), h('span', {}, h('b', {}, he() ? he_ : en), h('small', {}, c.parts[i] ? tr('Done, tap to edit', 'מולא, לעריכה') : tr('A minute or two', 'דקה-שתיים'))), h('span', {class: 'pa-tick', 'aria-hidden': 'true'}, c.parts[i] ? '✓' : '')))),
-        started ? h('section', {class: 'pa-card'}, h('b', {}, tr('Your top strengths so far', 'החוזקות המובילות שלך עד עכשיו')),
-          h('div', {class: 'pa-chips'}, sk.map(s => h('span', {class: 'pa-chip on static'}, s.name + (s.strong ? ' ★' : '')))),
-          sk.some(s => s.strong) ? h('small', {class: 'plus-muted'}, tr('★ = appears in more than one place (stronger evidence)', '★ = מופיע ביותר ממקום אחד (ראיה חזקה יותר)')) : null) : null,
+        // 3 Dec 2026: the strengths as bars of evidence, with a dot for each place they came from
+        started && sk.length ? (() => { const SRC = {questionnaire: tr('Questionnaire', 'שאלון'), feedback: tr('What others said', 'מה אחרים אמרו'), chat: tr('Chat', 'צ\'אט'), journey: tr('My Journey', 'המסע שלי'), assessment: tr('Self-assessment', 'הערכה עצמית')};
+          const max = Math.max(1, ...sk.map(s => s.score)), used = [...new Set(sk.flatMap(s => s.sources))].filter(x => SRC[x]);
+          return h('section', {class: 'pa-card'}, h('b', {}, tr('Your top strengths so far', 'החוזקות המובילות שלך עד עכשיו')),
+            h('div', {class: 'pa-bars'}, sk.map((s, i) => { const bar = h('i', {}); bar.style.setProperty('--w', Math.max(8, s.score / max * 100).toFixed(1) + '%'); bar.style.setProperty('--i', String(i));
+              return h('div', {class: 'pa-bar', role: 'img', 'aria-label': s.name + ': ' + s.sources.map(x => SRC[x] || x).join(', ')},
+                h('span', {class: 'pa-bar-n'}, s.name), h('span', {class: 'pa-bar-t', 'aria-hidden': 'true'}, bar), h('span', {class: 'pa-src', 'aria-hidden': 'true'}, ...s.sources.filter(x => SRC[x]).map(x => h('i', {class: 'is-' + x})))); })),
+            used.length ? h('div', {class: 'pa-legend', 'aria-hidden': 'true'}, ...used.map(x => h('span', {}, h('i', {class: 'is-' + x}), SRC[x]))) : null,
+            sk.some(s => s.strong) ? h('small', {class: 'plus-muted'}, tr('More dots = it came up in more places (stronger evidence).', 'יותר נקודות = עלה ביותר מקומות (ראיה חזקה יותר).')) : null); })() : null,
         started ? h('div', {class: 'plus-row'}, btn(tr('What the app knows about me', 'מה האפליקציה יודעת עליי'), () => { mode = 'knows'; paint(); }, 'plus-btn primary'),
           PAGES_has('cv') ? btn(tr('Use it in my CV', 'להשתמש בזה בקורות החיים'), () => showPage('cv'), 'plus-btn') : null) : null];
     }
