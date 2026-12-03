@@ -2046,3 +2046,10 @@ html[data-theme="dark"] .en-st.on .en-dot { color:#0e2420; }
 .en-tip { margin:8px 2px 0;font-size:12px;color:var(--dust); }
 .en-showing { margin:0 4px 10px;font-size:13px;font-weight:600;color:var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .en-dot { transition:none; } }
+
+/* Volunteering, 3 Dec 2026: the scholarships that ask for volunteering hours */
+.vs-card { display:flex;align-items:flex-start;gap:12px;margin:0 0 12px;padding:14px;border:1px solid color-mix(in srgb, var(--plus-accent) 35%, var(--line));border-radius:20px;background:var(--paper); }
+.vs-n { flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:var(--plus-accent-soft);color:var(--plus-accent); }
+.vs-n svg { width:22px;height:22px; }
+.vs-card b { display:block;font-size:15px;color:var(--ink); }
+.vs-card p { margin:4px 0 10px;font-size:13.5px;line-height:1.5;color:var(--ink-2); }

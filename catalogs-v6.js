@@ -1207,6 +1207,19 @@
       return wrap;
     }
 
+    /* volunteering, 3 Dec 2026: many scholarships ask for volunteering hours — say how many of the ones open to this person do */
+    function volSch() {
+      const V = W.TC_V6_SCHOLARSHIPS, items = (V && Array.isArray(V.items)) ? V.items : [];
+      const open = items.filter(x => (x.volunteerRequired || x.volunteerHours) && rate(x).st !== 'no' && rate(x).st !== 'hidden');
+      if (!open.length) return null;
+      const ex = open.filter(x => x.volunteerHours).sort((a, b) => b.volunteerHours - a.volunteerHours)[0];
+      const cap = h('div', {class: 'vs-n', 'aria-hidden': 'true'}); cap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/></svg>';
+      return h('section', {class: 'vs-card'}, cap,
+        h('div', {}, h('b', {}, tr('Volunteering that also counts for a scholarship', 'התנדבות שגם מקדמת מלגה')),
+          h('p', {}, tr(open.length + ' scholarships open to you ask for volunteering hours' + (ex ? ', for example ' + L(ex.name) + ' (' + ex.volunteerHours + ' hours)' : '') + '.', open.length + ' מלגות שפתוחות בפניך מבקשות שעות התנדבות' + (ex ? ', למשל ' + L(ex.name) + ' (' + ex.volunteerHours + ' שעות)' : '') + '.')),
+          h('button', {type: 'button', class: 'mp-act is-main', onclick: () => showPage('scholarships')}, tr('To the scholarships', 'למלגות'))));
+    }
+
     /* ---------------- the simpler catalogs: one generic page each ---------------- */
     const pageOf = cfg => () => catalogPage(cfg);
     const moneyOf = c => c && typeof c === 'object' && c.value != null ? (c.value === 0 ? tr('Free', 'בחינם') : num(c.value) + ' ' + unitWord(c.unit || 'ILS')) : '';
@@ -1251,7 +1264,7 @@
       professions, courses, degrees, prefwork, employers, costliving, calendar,
       mentoring: pageOf({file: 'mentoring', intro: tr('People who can walk the next steps with you — youth centres, programs and organisations.', 'אנשים שיכולים ללוות אותך בצעדים הבאים — מרכזי צעירים, תוכניות וארגונים.'),
         cats: {mentoring_program: tr('Programs', 'תוכניות'), mentoring_org: tr('Organisations', 'ארגונים'), mentoring_youth_center: tr('Youth centres', 'מרכזי צעירים')}, extra: extraMentor}),
-      volunteering: pageOf({file: 'volunteering', intro: tr('Volunteering that fits you — a way to meet people, give and find direction.', 'התנדבות שמתאימה לך — דרך להכיר אנשים, לתת ולמצוא כיוון.'),
+      volunteering: pageOf({file: 'volunteering', top: () => volSch(), intro: tr('Volunteering that fits you — a way to meet people, give and find direction.', 'התנדבות שמתאימה לך — דרך להכיר אנשים, לתת ולמצוא כיוון.'),
         cats: {volunteering_org: tr('Organisations', 'ארגונים'), volunteering_youth_center: tr('Youth centres', 'מרכזי צעירים'), volunteering_paid: tr('Paid', 'בתשלום')}, extra: extraVol, open: true}),
       entrepreneurship: () => entPage(),
       workerrights: pageOf({file: 'workerrights', intro: tr('Your rights at work — minimum wage, notice, holidays, sick days. Figures with the date they apply from.', 'הזכויות שלך בעבודה — שכר מינימום, הודעה מוקדמת, חופשה, מחלה. מספרים עם התאריך שממנו הם חלים.'), extra: extraRights, top: doc => payCheck(doc)}),
