@@ -699,7 +699,8 @@
   };
   const icon = (name, cls) => { const s = h('span', {class: 'plus-ico' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true'}); s.innerHTML = SVG[name] || ''; return s; };
   // Illustrated icons (illustrations.js). Falls back to the line icon when the illustration set is missing.
-  const ILLU_FOR = {cvpen: 'pen', bag: 'piggy', bulb: 'footsteps', listcheck: 'checklist', check: 'checklist', calendar: 'calendar', heart: 'heart'};
+  // rows use line icons in a soft circle in the ticket world (owner, 3 Dec 2026); the illustrations stay for other places
+  const ILLU_FOR = {};
   const illu = (name, size, cls, fallback) => {
     if (!window.MomentumIllu || !window.MomentumIllu(name)) return icon(fallback || name, cls);
     const sp = h('span', {class: 'plus-illu' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true'}); sp.innerHTML = window.MomentumIllu(name, size || 44); return sp;
@@ -1471,7 +1472,7 @@
     HOME_BUTTONS.forEach(b => {
       const [title, detail, why] = he() ? b.he : b.en;
       grid.append(h('button', {type: 'button', class: 'plus-home-btn', 'data-home': b.id, title: why, onclick: () => homeAction(b.id)},
-        illu(b.illu, 52, 'plus-home-illu', b.icon), h('strong', {}, title, detail ? h('span', {class: 'plus-home-detail'}, detail) : null), h('span', {class: 'plus-sr'}, why)));
+        icon(b.icon, 'plus-home-ico'), h('strong', {}, title, detail ? h('span', {class: 'plus-home-detail'}, detail) : null), h('span', {class: 'plus-sr'}, why)));
     });
     plusHome.append(grid);
     // the explanation of the app sits right above "Talk with the Companion" (owner, 3 Dec 2026)
