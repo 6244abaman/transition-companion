@@ -370,10 +370,11 @@
     try { pageTopButton(); $('pgTop').hidden = true; } catch (_) {}
     if (openFolds.length) [...body.querySelectorAll('details')].forEach(d => { if (openFolds.includes(foldKey(d))) d.open = true; });
     page.append(head, h('div', {class: 'plus-inner'}, body, privacyLine()));
+    // after the entry, "settled" keeps the dealt parts still, so taking the entry class off never replays their own animations
     if (!sameRefresh) {
-      page.classList.remove('tt-enter'); clearTimeout(ttEnterTimer);
-      if (!reduceMotion()) { void page.offsetWidth; page.classList.add('tt-enter'); ttEnterTimer = setTimeout(() => page.classList.remove('tt-enter'), 2800); countUps(page); }
-    } else page.classList.remove('tt-enter');
+      page.classList.remove('tt-enter', 'tt-settled'); clearTimeout(ttEnterTimer);
+      if (!reduceMotion()) { void page.offsetWidth; page.classList.add('tt-enter'); ttEnterTimer = setTimeout(() => { page.classList.add('tt-settled'); page.classList.remove('tt-enter'); }, 2800); countUps(page); }
+    } else { clearTimeout(ttEnterTimer); page.classList.add('tt-settled'); page.classList.remove('tt-enter'); }
     ttMarkJust(page);
     // a folder left alone on its row takes the full row, so the two-column grid never ends with a hole (owner, 3 Dec 2026)
     try { page.querySelectorAll('.plus-kits').forEach(g => { let col = 0, prev = null; [...g.children].forEach(c => { c.classList.remove('is-lone'); if (c.classList.contains('plus-kit-wide')) { if (col === 1 && prev) prev.classList.add('is-lone'); col = 0; prev = null; } else { col = col ? 0 : 1; prev = c; } }); if (col === 1 && prev) prev.classList.add('is-lone'); }); } catch (_) {}

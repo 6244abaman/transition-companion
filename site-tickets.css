@@ -720,14 +720,9 @@ html:has(#chat:not([hidden])) :is(#composer, #chat) :focus-visible { outline-col
 
 /* ---- GUIDE: official forms. Every box is a numbered section (סעיף א׳, ב׳...) with a margin rule ---- */
 #plusPage[data-cat="guide"] > .plus-inner :is(.tx-card, .plus-card, .ins2-card, .xr-card):not(:is(.tx-card, .plus-card) *) {
-  counter-increment: ttsec; position: relative; padding-top: 34px !important; border-inline-start: 4px double var(--T) !important;
+  position: relative; border-inline-start: 4px double var(--T) !important;
 }
-#plusPage[data-cat="guide"] > .plus-inner :is(.tx-card, .plus-card, .ins2-card, .xr-card):not(:is(.tx-card, .plus-card) *)::before {
-  content: 'סעיף ' counter(ttsec, hebrew) "׳"; position: absolute; top: 9px; inset-inline-start: 14px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--T);
-  padding: 1px 8px; border: 1.5px solid var(--T); border-radius: 4px; background: transparent; width: auto; height: auto;
-}
-:lang(en) #plusPage[data-cat="guide"] > .plus-inner :is(.tx-card, .plus-card, .ins2-card, .xr-card):not(:is(.tx-card, .plus-card) *)::before { content: 'Section ' counter(ttsec, upper-alpha); }
-
+/* (the numbered section label was dropped: style containment on the cards restarts the count, so every box read 'section 1') */
 /* ---- PATH: squared map paper ---- */
 #plusPage[data-cat="path"] > .plus-inner { background-image: linear-gradient(color-mix(in srgb, var(--T) 9%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--T) 9%, transparent) 1px, transparent 1px) !important; background-size: 22px 22px !important; }
 
@@ -869,3 +864,17 @@ html[data-motion="reduce"] .tcp-mh * { animation: none !important; }
 .tcp-mh > .mh-now { order: 2; position: relative; z-index: 1; margin-top: -18px !important; }
 .tcp-mh > .tcp-lm-chips { order: 3; }
 .tcp-mh > .tcp-lm-scrim, .tcp-mh > .tcp-jr-menu { z-index: 5; }
+/* once a page has settled, the parts that were dealt in stay still (no second entrance when the entry class goes) */
+#plusPage.tt-settled .plus-inner > div > :nth-child(-n+7), #plusPage.tt-settled[data-cat="soft"] .plus-card, #plusPage.tt-settled .plus-tiles > .plus-tile,
+#plusPage.tt-settled .plus-inner > div > .tcp-screen { animation: none !important; }
+/* phone numbers never break across lines */
+a[href^="tel:"], .ph-dial-num, .lh-host { white-space: nowrap !important; unicode-bidi: isolate; direction: ltr; display: inline-block; }
+/* timeline items: the date is the ticket's top band on one line, not a narrow side stub that wrapped into four lines */
+#plusPage .plus-tl-item { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; -webkit-mask: none !important; mask: none !important; padding-top: 0 !important; overflow: hidden; }
+#plusPage .plus-tl-item > * { grid-column: 1 !important; }
+#plusPage .plus-tl-item > .plus-tl-date { grid-row: auto !important; display: block !important; margin: 0 -16px 10px !important; padding: 7px 16px 8px !important; text-align: start !important;
+  border-inline-end: 0 !important; border-bottom: 2px dashed var(--tt-line); background: var(--tt-sheet-edge); font-size: 20px !important; line-height: 1.1 !important; }
+#plusPage .plus-tl-item.is-next > .plus-tl-date { background: var(--tt-sun) !important; color: var(--tt-sun-ink) !important; border-bottom-color: rgba(42, 31, 0, .35); }
+html[data-theme="dark"] #plusPage .plus-kit { background: #142131 !important; color: #F3F7F4 !important; border-color: #22364B !important; }
+html[data-theme="dark"] #plusPage .plus-kit :is(b, small) { color: inherit !important; } html[data-theme="dark"] #plusPage .plus-kit small { opacity: .8; }
+html[data-theme="dark"] #plusPage[data-cat="work"] .plus-kit::before { background: linear-gradient(var(--cat) 0 3px, #142131 3px) !important; }
