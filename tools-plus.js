@@ -1495,8 +1495,17 @@
       const bagWhy = noFull ? tr('Fits your situation: no full bagrut needed to start', 'מתאים למצב שלך: לא צריך בגרות מלאה כדי להתחיל') : tr('Open to you with a full bagrut', 'פתוח בפניך עם בגרות מלאה');
       return h('div', {}, section(tr('Compare paths', 'השוואת מסלולים'),
         e && e.deposit ? h('p', {class: 'plus-sch-why'}, tr('Your deposit (≈ ' + money(e.deposit) + ') can fund studies, training and psychometric prep.', 'הפיקדון שלך (≈ ' + money(e.deposit) + ') יכול לממן לימודים, הכשרה והכנה לפסיכומטרי.')) : null,
-        ...rows.slice().sort((x, y) => ((fits(y[0]) || bagFit(y[0])) ? 1 : 0) - ((fits(x[0]) || bagFit(x[0])) ? 1 : 0)).map(([n, len, req, fund]) => h('div', {class: 'plus-card plus-soft plus-compare' + ((fits(n) || bagFit(n)) ? ' plus-sch-match' : '')}, fits(n) ? h('p', {class: 'plus-sch-why'}, tr('Matches your profile', 'מתאים לפרופיל שלך')) : null, !fits(n) && bagFit(n) ? h('p', {class: 'plus-sch-why'}, bagWhy) : null, h('strong', {}, n),
-          h('dl', {class: 'plus-glossary'}, h('dt', {}, tr('Length', 'משך')), h('dd', {}, len), h('dt', {}, tr('Entry', 'קבלה')), h('dd', {}, req), h('dt', {}, tr('Funding', 'מימון')), h('dd', {}, fund)))),
+        // one row per path, the three facts side by side so they compare at a glance (owner, 3 Dec 2026)
+        h('div', {class: 'sp2-list'}, ...rows.slice().sort((x, y) => ((fits(y[0]) || bagFit(y[0])) ? 1 : 0) - ((fits(x[0]) || bagFit(x[0])) ? 1 : 0)).map(([n, len, req, fund]) => {
+          const mine = fits(n) || bagFit(n);
+          return h('article', {class: 'sp2-row' + (mine ? ' is-mine' : '')},
+            h('div', {class: 'sp2-head'}, h('strong', {}, n), mine ? h('span', {class: 'bn-badge bn-badge-fit'}, fits(n) ? tr('Fits your strengths', 'מתאים לחוזקות שלך') : tr('Open to you', 'פתוח בפניך')) : null),
+            mine && !fits(n) ? h('p', {class: 'sp2-why'}, bagWhy) : null,
+            h('dl', {class: 'sp2-facts'},
+              h('div', {}, h('dt', {}, tr('Length', 'משך')), h('dd', {}, len)),
+              h('div', {}, h('dt', {}, tr('Entry', 'קבלה')), h('dd', {}, req)),
+              h('div', {}, h('dt', {}, tr('Funding', 'מימון')), h('dd', {}, fund))));
+        })),
         note(tr('Typical, not exact. Costs change by institution, check before enrolling.', 'טיפוסי, לא מדויק. העלויות משתנות לפי מוסד, לבדוק לפני הרשמה.')),
         h('div', {class: 'plus-row'}, btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-link'), btn(tr('Studies page', 'עמוד הלימודים'), () => showPage('studies'), 'plus-link'))), verify());
     }

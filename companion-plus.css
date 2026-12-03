@@ -1165,3 +1165,14 @@ html[data-theme="dark"] .psy2-count strong, html[data-theme="dark"] .tax2-points
 html[data-theme="dark"] .psy2-prog i { background:#9cc7e6; }
 html[data-theme="dark"] .tax2-chips span { background:color-mix(in srgb, #9cc7e6 14%, transparent);color:#9cc7e6; }
 .bud2-row-flat { grid-template-columns:1fr auto; }
+/* study paths: three facts side by side per path (owner, 3 Dec 2026) */
+.sp2-list { display:grid;gap:8px;margin:10px 0; }
+.sp2-row { padding:12px 14px;border-radius:16px;background:var(--paper);border:1px solid var(--line); }
+.sp2-row.is-mine { border-color:color-mix(in srgb, var(--plus-accent) 50%, var(--line));background:color-mix(in srgb, var(--plus-accent-soft) 55%, var(--paper)); }
+.sp2-head { display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between; }
+.sp2-head strong { font-size:15.5px; }
+.sp2-why { margin:4px 0 0;font-size:13px;color:var(--plus-accent); }
+.sp2-facts { display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0; }
+.sp2-facts > div { padding:8px;border-radius:12px;background:color-mix(in srgb, var(--ink) 4%, transparent); }
+.sp2-facts dt { font-size:11.5px;font-weight:700;color:var(--dust);margin:0 0 2px; }
+.sp2-facts dd { margin:0;font-size:13px;line-height:1.35; }
