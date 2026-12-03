@@ -1082,11 +1082,28 @@
         if (words.length && !W.length && !F.length) empty.append(h('p', {class: 'plus-muted'}, tr('Nothing found — try another word.', 'לא נמצא — אפשר לנסות מילה אחרת.')),
           P.infoOnly ? null : btn(tr('Ask the Companion about "' + q.value.trim() + '"', 'לשאול את המלווה על "' + q.value.trim() + '"'), () => openTopic('rights', tr('What does "' + q.value.trim() + '" mean for a discharged soldier?', 'מה זה "' + q.value.trim() + '" ומה זה אומר לחייל משוחרר?')), 'plus-btn'));
       };
-      q.addEventListener('input', paintG); paintG();
+      q.addEventListener('input', paintG);
       const guides = (KB && KB.data && KB.data.guides_v6) || [];
-      wrap.append(h('div', {class: 'plus-search'}, q), empty);
-      wrap.append(section(tr('Words that confuse everyone', 'מילים שמבלבלות את כולם'), dl));
-      if (faq.length) wrap.append(section(tr('Common questions', 'שאלות נפוצות') + ' · ' + faq.length, faqBox));
+      // words and questions on the explorer: one search, short rows that open in place (owner, 3 Dec 2026: "not a library")
+      const X = window.MomentumExplorer;
+      if (X) {
+        const items = ALLWORDS.map(([t, d, syn, go, url], i) => ({k: 'w', id: 'w' + i, t, d, syn, go, url})).concat(faq.map((f, i) => ({k: 'q', id: 'q' + i, t: f.question, d: f.answer})));
+        const clip = x => { x = String(x || '').replace(/\s+/g, ' ').trim(); return x.length > 90 ? x.slice(0, 89) + '…' : x; };
+        wrap.append(X({
+          items, id: x => x.id, title: x => x.t, status: () => 'all', statuses: ['all'], fitCap: 0, side: () => null,
+          meta: x => x.k === 'w' ? clip(x.d) : '',
+          hay: x => x.t + ' ' + x.d + ' ' + (x.syn || ''),
+          detail: x => x.k === 'w' ? [h('p', {}, x.d), wordLinks(x.go, x.url)] : [h('p', {}, x.d)],
+          ask: x => tr('What does "' + x.t + '" mean for a discharged soldier, and what do I do with it?', 'מה זה "' + x.t + '" בשביל ' + gword('משוחרר', 'משוחררת', 'מי שהשתחרר') + ', ומה עושים עם זה?'), askTopic: 'rights',
+          filters: faq.length ? [{key: 'k', label: tr('Show', 'להציג'), options: [['w', tr('Words', 'מילים')], ['q', tr('Questions', 'שאלות')]], test: (x, v) => x.k === v}] : [],
+          placeholder: tr('Search a word or question (Hebrew or English)…', 'לחפש מילה או שאלה (בעברית או באנגלית)…'), searchLabel: tr('Search the glossary', 'חיפוש במילון'), pageSize: 15
+        }));
+      } else {
+        paintG();
+        wrap.append(h('div', {class: 'plus-search'}, q), empty);
+        wrap.append(section(tr('Words that confuse everyone', 'מילים שמבלבלות את כולם'), dl));
+        if (faq.length) wrap.append(section(tr('Common questions', 'שאלות נפוצות') + ' · ' + faq.length, faqBox));
+      }
       if (guides.length) wrap.append(section(tr('Short guides', 'מדריכים קצרים'), ...guides.map(g => h('details', {class: 'plus-details'}, h('summary', {}, g.title),
         h('ol', {class: 'v6-steps'}, g.steps.map(t => h('li', {}, t))), g.sources[0] ? ext(tr('Official source', 'מקור רשמי'), g.sources[0]) : null))));
       return wrap;
