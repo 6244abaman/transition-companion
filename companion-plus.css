@@ -2303,3 +2303,74 @@ html[data-motion="reduce"] .tx-verdict { animation:none; }
 .gl-stage dt:first-child { margin-top:0; }
 .gl-stage dd { margin:2px 0 0;font-size:14px;line-height:1.55;color:var(--ink);padding-bottom:10px;border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent); }
 .gl-stage dd:last-child { border-bottom:0;padding-bottom:0; }
+/* professions: save and compare (owner, 3 Dec 2026) */
+.pf-save { justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:42px;margin:2px 0 6px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer; }
+.pf-save span { font-size:17px;line-height:1;color:#C27C2C; }
+.pf-save.is-on { background:color-mix(in srgb, #FFC36B 22%, var(--paper));border-color:color-mix(in srgb, #C27C2C 45%, var(--line)); }
+.pf-save:focus-visible, .pf-saved-open:focus-visible, .pf-saved-x:focus-visible { outline:2px solid var(--plus-accent);outline-offset:2px; }
+.pf-saved { display:grid;gap:10px;margin:0 0 10px;padding:14px;border-radius:20px;background:#16241E;color:#F4EEE3; }
+html[data-theme="dark"] .pf-saved { background:#0E1613;border:1px solid rgba(255,255,255,.06); }
+.pf-saved-h { display:flex;align-items:center;gap:8px; }
+.pf-saved-h b { font-size:15px; }
+.pf-saved-h small { min-width:22px;height:22px;display:inline-grid;place-items:center;border-radius:999px;background:#FFC36B;color:#2A1A06;font-weight:800;font-size:12px; }
+.pf-saved-chips { display:flex;flex-wrap:wrap;gap:8px; }
+.pf-saved-chip { display:inline-flex;align-items:center;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12); }
+.pf-saved-open { min-height:40px;padding:0 12px;border:0;background:none;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer; }
+.pf-saved-x { width:34px;height:34px;border:0;background:none;color:rgba(244,238,227,.7);font-size:18px;cursor:pointer; }
+.pf-saved .plus-muted { color:rgba(244,238,227,.7); }
+.pf-cmp-go { min-height:46px; }
+.pf-saved-hint { margin:0 0 10px;font-size:13px;color:var(--dust); }
+.pf-cmp-table { display:grid;gap:0;margin:8px 0 12px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper); }
+.pf-cmp-row { display:grid;grid-template-columns:minmax(78px,.8fr) repeat(var(--n),minmax(0,1fr));border-top:1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+.pf-cmp-row:first-child { border-top:0; }
+.pf-cmp-head { background:#16241E;color:#F4EEE3; }
+html[data-theme="dark"] .pf-cmp-head { background:#0E1613; }
+.pf-cmp-k, .pf-cmp-v { padding:10px 10px;font-size:13px;line-height:1.45;overflow-wrap:anywhere; }
+.pf-cmp-k { font-weight:800;color:var(--dust);background:color-mix(in srgb, var(--ink) 3%, transparent); }
+.pf-cmp-head .pf-cmp-k { background:transparent; }
+.pf-cmp-v { border-inline-start:1px solid color-mix(in srgb, var(--line) 70%, transparent);color:var(--ink); }
+.pf-cmp-head .pf-cmp-v { color:#F4EEE3;font-size:14px;border-color:rgba(255,255,255,.1); }
+.pf-saved-h b, .pf-saved-open { color:#F4EEE3 !important; }
+/* employers: my applications (owner, 3 Dec 2026) */
+.ap { display:grid;gap:12px;margin:0 0 12px;padding:16px;border-radius:22px;background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 12px rgba(30,40,30,.05); }
+html[data-theme="dark"] .ap { box-shadow:none; }
+.ap-head { display:grid;gap:2px; }
+.ap-head b { font-size:17px;color:var(--ink); }
+.ap-head small { font-size:13px;color:var(--dust); }
+.ap-pipe { list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;counter-reset:none; }
+.ap-pipe li { position:relative;display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:color-mix(in srgb, var(--ink) 4%, transparent);color:var(--dust);font-size:12px;font-weight:700;text-align:center; }
+.ap-pipe li b { font-size:20px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums; }
+.ap-pipe li.has { background:#16241E;color:rgba(244,238,227,.72); }
+.ap-pipe li.has b { color:#FFC36B; }
+html[data-theme="dark"] .ap-pipe li.has { background:#0E1613; }
+.ap-list { list-style:none;margin:0;padding:0;display:grid;gap:8px; }
+.ap-item { display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:10px 10px 10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--paper); }
+.ap-main { display:grid;gap:2px;min-width:0; }
+.ap-main b { font-size:15px;color:var(--ink);overflow-wrap:anywhere; }
+.ap-main small { font-size:12.5px;color:var(--dust); }
+.ap-next { justify-self:start;min-height:32px;padding:0;border:0;background:none;color:var(--plus-accent);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px; }
+.ap-st { min-height:40px;padding:0 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700; }
+.ap-st.is-interview, .ap-st.is-offer { border-color:#C27C2C;background:color-mix(in srgb, #FFC36B 20%, var(--paper)); }
+.ap-st.is-no { opacity:.6; }
+.ap-del { width:34px;height:34px;border:0;border-radius:10px;background:none;color:var(--dust);font-size:18px;cursor:pointer; }
+.ap-add { display:grid;grid-template-columns:1fr 1fr auto;gap:8px; }
+@media (max-width:380px) { .ap-add { grid-template-columns:1fr 1fr; } .ap-add .plus-btn { grid-column:1 / -1; } }
+.ap-in { font-size:15px;font-weight:600; }
+.ap-del:focus-visible, .ap-next:focus-visible, .ap-st:focus-visible { outline:2px solid var(--plus-accent);outline-offset:2px; }
+/* psychometric: my practice tests */
+.psy-sim-top { display:flex;align-items:baseline;justify-content:space-between;gap:12px; }
+.psy-sim-last { margin:0;display:flex;align-items:baseline;gap:8px; }
+.psy-sim-last b { font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:40px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums; }
+.psy-sim-last span { font-size:13px;color:var(--dust);font-weight:700; }
+.psy-sim-diff { margin:0;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;background:color-mix(in srgb, var(--ink) 6%, transparent);color:var(--ink);font-variant-numeric:tabular-nums; }
+.psy-sim-diff.is-up { background:color-mix(in srgb, #2F7D5B 14%, var(--paper));color:#1F5C48; }
+html[data-theme="dark"] .psy-sim-diff.is-up { color:#8FD3BB; }
+.psy-sim-diff.is-down { background:var(--warn-bg, #FBF0D3);color:var(--warn-text, #4A3405); }
+.psy-sim-chart { height:120px;color:var(--plus-accent); }
+.psy-sim-chart svg { display:block;width:100%;height:100%; }
+.psy-sim-chart circle { fill:var(--paper);stroke:currentColor;stroke-width:2.5; }
+.psy-sim-add { display:grid;grid-template-columns:1fr auto;gap:8px; }
+.psy-sim-all ul { list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px; }
+.psy-sim-all li { display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent);font-size:14px; }
+.psy-sim-all summary { cursor:pointer;font-weight:700;font-size:14px;color:var(--plus-accent);min-height:36px;display:flex;align-items:center; }
+.psy-sim-del { width:32px;height:32px;border:0;background:none;color:var(--dust);font-size:17px;cursor:pointer; }

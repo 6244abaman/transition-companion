@@ -613,7 +613,52 @@
           !opts.inProf && c.professionId ? btn(tr('The profession', 'למקצוע') + (he() ? ' ‹' : ' ›'), () => { profView = profPending = c.professionId; showPage('professions'); }, 'plus-link') : null),
         opts.inProf ? null : xChips(arr(c.alsoProfessionIds), 3));
     }
-    function profDetail(p, all, courses, back) {
+    /* ---------- my professions: save, then compare side by side (owner, 3 Dec 2026: "upgrade the tools themselves") ----------
+       Up to four saved on this phone; any two or three of them in one table — pay, the work, hours, entry, demand,
+       ways in — and the Companion can go over the choice with you. Only the catalogue's own data, nothing guessed. */
+    const profSaved = () => { P.profSaved = Array.isArray(P.profSaved) ? P.profSaved.filter(x => typeof x === 'string').slice(0, 4) : []; return P.profSaved; };
+    const toggleSaved = id => { const s = profSaved(), i = s.indexOf(id); if (i >= 0) s.splice(i, 1); else { if (s.length >= 4) s.shift(); s.push(id); } store(); return i < 0; };
+    function saveBtn(p, after) {
+      const on = profSaved().indexOf(p.id) >= 0;
+      return h('button', {type: 'button', class: 'pf-save' + (on ? ' is-on' : ''), 'aria-pressed': String(on), onclick: () => { const now = toggleSaved(p.id); toast(now ? tr('Saved to my professions', 'נשמר ב"המקצועות שלי"') : tr('Removed from my professions', 'הוסר מ"המקצועות שלי"')); if (after) after(); }},
+        h('span', {'aria-hidden': 'true'}, on ? '★' : '☆'), on ? tr('In my professions', 'ב"המקצועות שלי"') : tr('Save to my professions', 'לשמור ב"המקצועות שלי"'));
+    }
+    function compareView(list, courses, back) {
+      const IO = {indoor: tr('Indoors', 'בפנים'), outdoor: tr('Outdoors', 'בחוץ'), mixed: tr('Inside and outside', 'בפנים ובחוץ')};
+      const SH = {day: tr('Day hours', 'שעות יום'), shifts: tr('Shifts', 'משמרות'), mixed: tr('Mixed hours', 'שעות משתנות'), night: tr('Nights', 'לילות')};
+      const ROWS = [
+        [tr('Pay (gross, a month)', 'שכר (ברוטו, לחודש)'), p => payText(p.earnings || {}) || tr('No official data', 'אין נתון רשמי')],
+        [tr('Where', 'איפה'), p => { const e = p.environment || {}; return [e.place ? L(e.place) : '', e.indoorOutdoor ? IO[e.indoorOutdoor] || '' : ''].filter(Boolean).join(' · '); }],
+        [tr('Hours', 'שעות'), p => { const e = p.environment || {}; return [e.shifts ? SH[e.shifts] || '' : '', e.weeklyHours && e.weeklyHours.value ? tr('~' + Math.round(e.weeklyHours.value) + ' h a week', 'כ-' + Math.round(e.weeklyHours.value) + ' ש\' בשבוע') : ''].filter(Boolean).join(' · '); }],
+        [tr('Entry', 'תנאי כניסה'), p => { const r = p.requirements || {}; return [r.education ? L(r.education) : '', r.license ? tr('Licence', 'רישיון') : ''].filter(Boolean).join(' · '); }],
+        [tr('Demand', 'ביקוש'), p => p.demand && p.demand.outlook ? L(p.demand.outlook) : ''],
+        [tr('Ways in', 'דרכים להיכנס'), p => { const n = profCourses(p, courses).length; return n ? tr(n + ' courses', n + ' קורסים') : tr('Often trained on the job', 'לרוב הכשרה בעבודה'); }],
+        [tr('A first step', 'צעד ראשון'), p => p.firstStep ? L(p.firstStep) : '']
+      ];
+      const n = list.length;
+      const head = h('div', {class: 'pf-cmp-row pf-cmp-head', style: '--n:' + n}, h('span', {class: 'pf-cmp-k'}, ''), ...list.map(p => h('b', {class: 'pf-cmp-v'}, L(p.title))));
+      const rows = ROWS.map(([k, f]) => { const vals = list.map(p => f(p) || '—'); return h('div', {class: 'pf-cmp-row', style: '--n:' + n}, h('span', {class: 'pf-cmp-k'}, k), ...vals.map(v => h('span', {class: 'pf-cmp-v'}, v))); });
+      const names = list.map(p => L(p.title)).join(he() ? ' או ' : ' or ');
+      return h('div', {class: 'v6-page pf-cmp'},
+        btn((he() ? '› ' : '‹ ') + tr('All professions', 'כל המקצועות'), back, 'plus-link v6-back'),
+        h('h2', {class: 'v6-prof-title'}, tr('Side by side', 'זה לצד זה')),
+        h('p', {class: 'plus-muted'}, tr('Your saved professions, by the same official data.', 'המקצועות ששמרת, לפי אותם נתונים רשמיים.')),
+        h('div', {class: 'pf-cmp-table', role: 'table', 'aria-label': tr('Comparing ', 'השוואה בין ') + names}, head, ...rows),
+        openTopic && !P.infoOnly ? h('button', {type: 'button', class: 'tx-ask', onclick: () => openTopic('work', tr('I am choosing between ' + names + '. Help me think which fits me, by what I told you about myself.', 'אני מתלבט/ת בין ' + names + '. תעזור לי לחשוב מה מתאים לי, לפי מה שסיפרתי על עצמי.'))},
+          h('span', {}, tr('Think it through with the Companion', 'לחשוב על זה עם המלווה'))) : null,
+        note(tr('Pay figures are averages of employees in the occupation group (Avodata), not an offer.', 'נתוני השכר הם ממוצע של עובדים בקבוצת המקצוע (עבודאטה), לא הצעת עבודה.')));
+    }
+    function savedCard(all, onCompare, onOpen, refresh) {
+      const s = profSaved().map(id => all.find(p => p.id === id)).filter(Boolean);
+      if (!s.length) return h('p', {class: 'pf-saved-hint'}, tr('Tip: in a profession, tap ☆ to save it, and compare up to three side by side.', 'טיפ: בתוך מקצוע לוחצים ☆ כדי לשמור, ואפשר להשוות עד שלושה זה לצד זה.'));
+      return h('section', {class: 'pf-saved'},
+        h('div', {class: 'pf-saved-h'}, h('b', {}, tr('My professions', 'המקצועות שלי')), h('small', {}, String(s.length))),
+        h('div', {class: 'pf-saved-chips'}, s.map(p => h('span', {class: 'pf-saved-chip'},
+          h('button', {type: 'button', class: 'pf-saved-open', onclick: () => onOpen(p)}, L(p.title)),
+          h('button', {type: 'button', class: 'pf-saved-x', 'aria-label': tr('Remove ', 'להסיר את ') + L(p.title), onclick: () => { toggleSaved(p.id); refresh(); }}, '×')))),
+        s.length >= 2 ? btn(tr('Compare side by side', 'להשוות זה לצד זה') + (s.length > 3 ? tr(' (first three)', ' (שלושת הראשונים)') : ''), () => onCompare(s.slice(0, 3)), 'plus-btn primary pf-cmp-go') : h('small', {class: 'plus-muted'}, tr('Save one more to compare.', 'שומרים עוד אחד כדי להשוות.')));
+    }
+    function profDetail(p, all, courses, back, refresh) {
       const e = p.earnings || {}, env = p.environment || {}, req = p.requirements || {};
       const cs = profCourses(p, courses).map(c => Object.assign({c}, rate(c))).sort((a, b) => ({fit: 0, check: 1, other: 2, no: 3}[a.st] - {fit: 0, check: 1, other: 2, no: 3}[b.st]) || (b.score - a.score));
       const dl = [];
@@ -637,6 +682,7 @@
       const wrap = h('div', {class: 'v6-page v6-prof'},
         btn((he() ? '› ' : '‹ ') + tr('All professions', 'כל המקצועות'), back, 'plus-link v6-back'),
         h('h2', {class: 'v6-prof-title'}, L(p.title)), h('p', {class: 'bn-cat'}, fieldName(p.field)),
+        saveBtn(p, refresh),
         h('p', {}, L(p.desc)),
         dl.length ? h('dl', {class: 'plus-glossary v6-dl'}, ...dl) : null);
       if (arr(p.tasks).length) wrap.append(section(tr('What the job includes', 'מה העבודה כוללת'), h('ul', {class: 'v6-list'}, arr(p.tasks).map(t => h('li', {}, L(t))))));
@@ -677,7 +723,9 @@
         body.replaceChildren(loading());
         Promise.all([load('professions'), load('courses')]).then(([PD, CD]) => {
           const all = PD.professions, courses = CD.courses, s = soft() || {};
-          if (profView) { const p = all.find(x => x.id === profView); if (p) { body.replaceChildren(profDetail(p, all, courses, () => { profView = ''; go(); try { window.scrollTo(0, 0); } catch (_) {} })); try { document.getElementById('plusPage').scrollTop = 0; } catch (_) {} return; } }
+          const backToList = () => { profView = ''; go(); try { window.scrollTo(0, 0); document.getElementById('plusPage').scrollTop = 0; } catch (_) {} };
+          if (/^cmp:/.test(profView || '')) { const list = profView.slice(4).split(',').map(id => all.find(x => x.id === id)).filter(Boolean); if (list.length >= 2) { body.replaceChildren(compareView(list, courses, backToList)); return; } profView = ''; }
+          if (profView) { const p = all.find(x => x.id === profView); if (p) { body.replaceChildren(profDetail(p, all, courses, () => { profView = ''; go(); try { window.scrollTo(0, 0); } catch (_) {} }, () => go())); try { document.getElementById('plusPage').scrollTop = 0; } catch (_) {} return; } }
           const myFields = arr(s.fields).filter(f => f !== 'unsure');
           const fields = Object.keys(FIELD).filter(f => all.some(p => p.field === f));
           const items = all.map(p => ({p, sc: profScore(p, s), n: profCourses(p, courses).length}))
@@ -695,7 +743,8 @@
             initialFilters: init, defaultStatus: init.field ? 'all' : '',
             placeholder: tr('Search a profession, e.g. electrician, cyber, nurse…', 'חיפוש מקצוע, למשל: חשמלאי, סייבר, אחות…'), searchLabel: tr('Search professions', 'חיפוש מקצועות'),
             sortNote: tr('best for you first', 'הכי מתאימים קודם'), featured: 3, featuredTitle: tr('Best for you', 'הכי מתאימים לך'), restTitle: tr('More professions', 'עוד מקצועות'), pageSize: 15,
-            top: h('div', {}, h('p', {class: 'plus-pill'}, myFields.length ? tr('Sorted by what you told us. Tap a profession for pay, what the work is, and the courses that lead there.', 'מסודר לפי מה שסיפרת. נגיעה במקצוע מראה שכר, איך נראית העבודה והקורסים שמובילים אליו.')
+            top: h('div', {}, savedCard(all, list => { profView = 'cmp:' + list.map(x => x.id).join(','); go(); try { document.getElementById('plusPage').scrollTop = 0; } catch (_) {} }, p0 => { profView = p0.id; go(); try { document.getElementById('plusPage').scrollTop = 0; } catch (_) {} }, () => go()),
+              h('p', {class: 'plus-pill'}, myFields.length ? tr('Sorted by what you told us. Tap a profession for pay, what the work is, and the courses that lead there.', 'מסודר לפי מה שסיפרת. נגיעה במקצוע מראה שכר, איך נראית העבודה והקורסים שמובילים אליו.')
                 : tr('Tap a profession for pay, what the work is, and the courses that lead there.', 'נגיעה במקצוע מראה שכר, איך נראית העבודה והקורסים שמובילים אליו.')),
               myFields.length ? null : h('div', {class: 'plus-row'}, btn(tr('Which field fits me?', 'איזה תחום מתאים לי?'), () => showPage('fieldquiz'), 'plus-btn'))),
             after: [h('div', {class: 'plus-row'}, btn(tr('All courses', 'כל הקורסים'), () => showPage('courses'), 'plus-link'), btn(tr('Degrees', 'תארים'), () => showPage('degrees'), 'plus-link')),
@@ -857,6 +906,40 @@
     }
 
     /* ---------------- employers ---------------- */
+    /* ---------- my applications (owner, 3 Dec 2026: "upgrade the tools themselves"): every place you apply to, where it
+       stands — want to apply, sent, interview, offer — and the next tool for that stage. Saved only on this phone. ---------- */
+    const APP_ST = () => [['want', tr('To apply', 'להגיש')], ['sent', tr('Sent', 'הגשתי')], ['interview', tr('Interview', 'ראיון')], ['offer', tr('Offer', 'הצעה')], ['no', tr('Not this time', 'לא הפעם')]];
+    const apps = () => { P.apps = Array.isArray(P.apps) ? P.apps.filter(a => a && a.name).slice(0, 40) : []; return P.apps; };
+    function addApp(name, role) {
+      name = String(name || '').trim().slice(0, 80); if (!name) return false;
+      const L0 = apps(); if (L0.some(a => a.name === name && (a.role || '') === (role || ''))) { toast(tr('Already in your applications', 'כבר ברשימת המועמדויות')); return false; }
+      L0.unshift({id: 'a' + Date.now().toString(36), name, role: String(role || '').trim().slice(0, 80), st: 'want', at: new Date().toISOString().slice(0, 10)}); store(); toast(tr('Added to my applications', 'נוסף למועמדויות שלי')); return true;
+    }
+    function appsCard() {
+      const box = h('section', {class: 'ap'});
+      const paint = () => {
+        const L0 = apps(), ST = APP_ST(), cnt = k => L0.filter(a => a.st === k).length;
+        const nameIn = h('input', {type: 'text', class: 'tx-input ap-in', maxlength: '80', placeholder: tr('Employer', 'מעסיק'), 'aria-label': tr('Employer name', 'שם המעסיק')});
+        const roleIn = h('input', {type: 'text', class: 'tx-input ap-in', maxlength: '80', placeholder: tr('Role', 'תפקיד'), 'aria-label': tr('Role', 'תפקיד')});
+        const add = () => { if (addApp(nameIn.value, roleIn.value)) paint(); else nameIn.focus(); };
+        [nameIn, roleIn].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }));
+        const NEXT = {want: [tr('Get the CV ready', 'להכין קורות חיים'), 'cv'], sent: [tr('Prepare for the interview', 'להתכונן לראיון'), 'interviewsim'], interview: [tr('Practise the interview', 'לתרגל את הראיון'), 'interviewsim'], offer: [tr('Check the payslip terms', 'לבדוק את תנאי השכר'), 'payslip']};
+        box.replaceChildren(
+          h('div', {class: 'ap-head'}, h('b', {}, tr('My applications', 'המועמדויות שלי')), h('small', {}, L0.length ? tr(L0.length + ' places', L0.length + ' מקומות') : tr('Keep track of every place you apply to', 'מעקב אחרי כל מקום שמגישים אליו'))),
+          h('ol', {class: 'ap-pipe', 'aria-label': tr('Where your applications stand', 'איפה המועמדויות עומדות')}, ST.slice(0, 4).map(([k, l]) => h('li', {class: cnt(k) ? 'has' : ''}, h('b', {}, String(cnt(k))), h('span', {}, l)))),
+          L0.length ? h('ul', {class: 'ap-list'}, L0.map(a => {
+            const sel = h('select', {class: 'ap-st is-' + a.st, 'aria-label': tr('Status for ', 'סטטוס עבור ') + a.name, onchange: e => { a.st = e.target.value; a.at = new Date().toISOString().slice(0, 10); store(); paint(); }},
+              ...ST.map(([k, l]) => h('option', {value: k, selected: a.st === k ? true : null}, l)));
+            const nx = NEXT[a.st];
+            return h('li', {class: 'ap-item'},
+              h('div', {class: 'ap-main'}, h('b', {}, a.name), a.role ? h('small', {}, a.role) : null, nx ? h('button', {type: 'button', class: 'ap-next', onclick: () => showPage(nx[1])}, nx[0] + (he() ? ' ‹' : ' ›')) : null),
+              sel, h('button', {type: 'button', class: 'ap-del', 'aria-label': tr('Remove ', 'להסיר את ') + a.name, onclick: () => { P.apps = apps().filter(x => x !== a); store(); paint(); }}, '×'));
+          })) : null,
+          h('div', {class: 'ap-add'}, nameIn, roleIn, btn(tr('Add', 'להוסיף'), add, 'plus-btn primary')));
+      };
+      paint();
+      return box;
+    }
     function employers() {
       const wrap = h('div', {class: 'v6-page'});
       const body = h('div'); wrap.append(body);
@@ -901,10 +984,11 @@
               paint();
             }).catch(() => sitesBox.replaceChildren(dChips, failed(paintSites)));
           };
-          body.replaceChildren(
+          body.replaceChildren(appsCard(),
             h('p', {class: 'plus-pill'}, tr('Employers that hire discharged soldiers and the plants in your area. Check openings and terms with each employer.', 'מעסיקים שמגייסים משוחררים, ומפעלים באזור שלך. משרות ותנאים — לבדוק מול כל מעסיק.')),
             catalogList(named, {open: true, statusLabels: {fit: tr('Best for you', 'הכי מתאימים לך'), also: tr('More employers', 'עוד מעסיקים')}, catLabel: r => CATL[r.cat] || '', cats: CATL, placeholder: tr('Search an employer or a job…', 'חיפוש מעסיק או תפקיד…'), extra: r => h('div', {},
               r.careersUrl ? ext(tr('Jobs page', 'עמוד המשרות'), r.careersUrl) : null, r.website && r.website !== r.careersUrl ? [' ', ext(tr('Website', 'אתר'), r.website)] : null,
+              h('div', {class: 'plus-row'}, btn(tr('+ To my applications', '+ למועמדויות שלי'), () => { if (addApp(L(r.title || r.name) || '', '')) { const top = body.querySelector('.ap'); if (top) top.replaceWith(appsCard()); } }, 'plus-link')),
               arr(r.jobTypes).length ? h('p', {class: 'plus-muted'}, tr('Jobs: ', 'משרות: ') + arr(r.jobTypes).map(L).join(', ')) : null,
               r.onTheJobTraining === true ? h('p', {class: 'plus-muted'}, tr('Trains on the job', 'מכשירים תוך כדי עבודה')) : null,
               r.city && L(r.city) ? h('p', {class: 'plus-muted'}, L(r.city)) : null,
