@@ -676,9 +676,26 @@
         const n = P.afterChecks.filter(x => TODO.some(t => t[0] === x)).length;
         bar.firstChild.style.setProperty('--p', n / TODO.length);
         count.textContent = tr(n + ' of ' + TODO.length + ' done', n + ' מתוך ' + TODO.length + ' בוצעו');
+        // the progress as a ring, with what is waiting now and what passed (owner, 3 Dec 2026: graphs and motion)
+        try {
+          const C = 2 * Math.PI * 26, late = items.filter(([id]) => paint.groupOf[id] === 'late' && !P.afterChecks.includes(id)).length, nowN = items.filter(([id]) => paint.groupOf[id] === 'now' && !P.afterChecks.includes(id)).length;
+          ringArc.setAttribute('stroke-dasharray', C.toFixed(1)); ringArc.style.strokeDashoffset = (C * (1 - n / TODO.length)).toFixed(1);
+          ringNum.textContent = String(n); ringOf.textContent = tr('of ' + TODO.length, 'מתוך ' + TODO.length);
+          ringChips.replaceChildren(...[late ? h('span', {class: 'chk-chip is-late'}, tr(late + ' passed', late + ' שהמועד עבר')) : null, nowN ? h('span', {class: 'chk-chip is-now'}, tr(nowN + ' for now', nowN + ' לעכשיו')) : null, h('span', {class: 'chk-chip'}, tr(n + ' done', n + ' בוצעו'))].filter(Boolean));
+        } catch (_) {}
       };
+      const SVGNS = 'http://www.w3.org/2000/svg';
+      const ringSvg = document.createElementNS(SVGNS, 'svg'); ringSvg.setAttribute('viewBox', '0 0 64 64'); ringSvg.setAttribute('class', 'chk-ring-svg'); ringSvg.setAttribute('aria-hidden', 'true');
+      const ringBg = document.createElementNS(SVGNS, 'circle'), ringArc = document.createElementNS(SVGNS, 'circle');
+      [ringBg, ringArc].forEach(c0 => { c0.setAttribute('cx', '32'); c0.setAttribute('cy', '32'); c0.setAttribute('r', '26'); c0.setAttribute('fill', 'none'); c0.setAttribute('stroke-width', '7'); });
+      ringBg.setAttribute('class', 'chk-ring-bg'); ringArc.setAttribute('class', 'chk-ring-arc'); ringArc.setAttribute('stroke-linecap', 'round'); ringArc.setAttribute('transform', 'rotate(-90 32 32)');
+      ringSvg.append(ringBg, ringArc);
+      const ringNum = h('strong', {}), ringOf = h('small', {}), ringChips = h('div', {class: 'chk-chips'});
+      const ring = h('div', {class: 'chk-ring'}, h('div', {class: 'chk-ring-fig'}, ringSvg, h('div', {class: 'chk-ring-c'}, ringNum, ringOf)),
+        h('div', {class: 'chk-ring-side'}, h('b', {}, tr('Your after-discharge list', 'הרשימה שלך אחרי השחרור')), ringChips));
+      bar.hidden = true; count.hidden = true; // the ring shows the progress now
       put(wrap, section(tr('After discharge, one list', 'אחרי השחרור, רשימה אחת'),
-        personalLine ? h('p', {class: 'plus-pill gd-reflect'}, personalLine) : null, bar, count, ul,
+        ring, personalLine ? h('p', {class: 'plus-pill gd-reflect'}, personalLine) : null, bar, count, ul,
         h('div', {class: 'plus-row'}, shareBtn(tr('My after-discharge list', 'הרשימה שלי אחרי השחרור'), () => TODO.map(([id, l]) => (P.afterChecks.includes(id) ? '✓ ' : '○ ') + l).join('\n')))));
       paint();
       return wrap;

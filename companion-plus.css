@@ -1297,3 +1297,31 @@ html[data-theme="dark"] .tot2-maybe { color:#9cc7e6; }
 [dir="rtl"] .dl-axis-ticks span:last-child { transform:translateX(0); inset-inline-start:auto !important; inset-inline-end:0; }
 [dir="ltr"] .dl-axis-ticks span:last-child { inset-inline-start:auto !important; inset-inline-end:0; }
 @media (prefers-reduced-motion: reduce) { .dl-axis-fill { transition:none; } }
+/* after-discharge list: a progress ring and clearer ticks (owner, 3 Dec 2026) */
+.chk-ring { display:flex;align-items:center;gap:14px;padding:12px 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:18px;background:var(--paper); }
+.chk-ring-fig { position:relative;width:72px;height:72px;flex-shrink:0; }
+.chk-ring-svg { width:72px;height:72px; }
+.chk-ring-bg { stroke:color-mix(in srgb, var(--ink) 9%, transparent); }
+.chk-ring-arc { stroke:var(--plus-accent);transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1); }
+.chk-ring-c { position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.05; }
+.chk-ring-c strong { font-size:20px;font-weight:800;font-variant-numeric:tabular-nums; }
+.chk-ring-c small { font-size:10.5px;color:var(--dust); }
+.chk-ring-side { display:grid;gap:6px; }
+.chk-ring-side b { font-size:15px; }
+.chk-chips { display:flex;flex-wrap:wrap;gap:5px; }
+.chk-chip { padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:color-mix(in srgb, var(--ink) 7%, transparent);color:var(--dust); }
+.chk-chip.is-late { background:#fde8e4;color:#a3341f; }
+.chk-chip.is-now { background:var(--plus-accent-soft);color:var(--plus-accent); }
+html[data-theme="dark"] .chk-chip.is-late { background:#3d221d;color:#f0a493; }
+.plus-check-list input[type="checkbox"] { -webkit-appearance:none;appearance:none;flex-shrink:0;width:24px;height:24px;margin:0;border:2px solid color-mix(in srgb, var(--ink) 30%, transparent);border-radius:8px;background:var(--paper);display:inline-grid;place-content:center;cursor:pointer;transition:background .15s, border-color .15s, transform .12s; }
+.plus-check-list input[type="checkbox"]::before { content:"";width:12px;height:12px;transform:scale(0);transition:transform .15s ease;background:#fff;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat; }
+.plus-check-list input[type="checkbox"]:checked { background:var(--plus-accent);border-color:var(--plus-accent); }
+.plus-check-list input[type="checkbox"]:checked::before { transform:scale(1); }
+.plus-check-list input[type="checkbox"]:active { transform:scale(.92); }
+.plus-check-list input[type="checkbox"]:focus-visible { outline:2px solid var(--focus, var(--plus-accent));outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { .chk-ring-arc, .plus-check-list input[type="checkbox"], .plus-check-list input[type="checkbox"]::before { transition:none; } }
+/* a passed date is not "done": it says what to do now, in the warm warning colour, not struck through */
+.chk-due.is-past { text-decoration:none;color:#a0521c;font-weight:600; }
+html[data-theme="dark"] .chk-due.is-past { color:#e8a275; }
