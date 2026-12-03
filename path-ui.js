@@ -1198,7 +1198,7 @@
       return h('div', { class: 'tcp-pot pot-' + kind },
         h('div', { class: 'tcp-pot-top' }, h('b', { class: 'tcp-pot-t' }, title), h('span', { class: 'tcp-pot-tag' }, tag)),
         h('div', { class: 'tcp-pot-amt' + (amount ? '' : ' tcp-pot-na') }, amount ? money(amount) : '—',
-          amount ? h('span', { class: 'tcp-pot-est' }, estLabel) : null),
+          amount && estLabel ? h('span', { class: 'tcp-pot-est' }, estLabel) : null),
         h('p', { class: 'tcp-pot-d' }, desc));
     }
     function splitRow(kind, label, amount, why, from) {

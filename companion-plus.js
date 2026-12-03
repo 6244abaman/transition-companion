@@ -212,7 +212,7 @@
     ].filter(Boolean);
     return h('div', {}, h('table', {class: 'plus-table'}, h('tbody', {}, rows.map(([a, b]) => h('tr', {}, h('th', {scope: 'row'}, a), h('td', {}, b))))),
       estimateNote(e),
-      h('p', {class: 'plus-muted'}, tr('You may be entitled to this. It is an estimate, not a promise, check your personal area.', 'ייתכן שזה מגיע לך. זו הערכה בלבד ולא הבטחה – כדאי לבדוק באזור האישי.')),
+      h('p', {class: 'plus-muted'}, tr('By the official rates and your months of service. The personal area of the Division for Discharged Soldiers is the binding source.', 'לפי התעריפים הרשמיים וחודשי השירות שלך. האזור האישי באתר האגף לחיילים משוחררים הוא המקור הקובע.')),
       sourceLine({asOf: e.asOf, by: e.source}));
   }
   function estimateCard() {
@@ -293,6 +293,28 @@
   let guideListFirst = false;
   // the four home areas and their pages: money (orange), work and studies (blue), the guide and dates (green), the path (red);
   // the pages about feelings get a softer paper of their own
+  // entry motion runs once per visit, never again on a refresh of the same page (owner, 3 Dec 2026)
+  let ttEnterTimer = 0, ttJust = null;
+  document.addEventListener('change', e => { const i = e.target; if (!i || i.type !== 'checkbox' || !i.checked) return; const li = i.closest('li'); if (li) { ttJust = {k: li.textContent.trim().slice(0, 28), t: Date.now()}; li.classList.add('tt-just'); } }, true);
+  // the main sum counts up to its exact value once, like a counter settling (owner, 3 Dec 2026)
+  // a list redrawn after the tick still stamps the item that was ticked
+  const ttMarkJust = root => { if (!ttJust || Date.now() - ttJust.t > 2500 || !root.querySelectorAll) return; root.querySelectorAll('li').forEach(li => { if (li.textContent.trim().slice(0, 28) === ttJust.k) li.classList.add('tt-just'); }); };
+  try { new MutationObserver(ms => { if (!ttJust || Date.now() - ttJust.t > 2500) return; ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.tagName === 'LI') ttMarkJust(n.parentNode || n); else ttMarkJust(n); })); }).observe(document.body, {childList: true, subtree: true}); } catch (_) {}
+  function countUps(root) {
+    // big sums from 100 up; counts of things found (scholarships, done steps, tools) from 3 up
+    root.querySelectorAll('.rs-total > .rs-num, #plusPage[data-page="deposit"] .tx-hero-big strong, #plusPage[data-page="scholarships"] .tx-hero-big strong, .chk-ring-c > strong, .tk-num').forEach(el => {
+      if (el.children.length) return;
+      const txt = el.textContent, m = txt.match(/^(\D*)(\d{1,3}(?:,\d{3})+|\d+)(\D*)$/);
+      if (!m) return;
+      const end = Number(m[2].replace(/,/g, ''));
+      const big = el.matches('.rs-num, #plusPage[data-page="deposit"] .tx-hero-big strong');
+      if (!(end >= (big ? 100 : 3))) return;
+      const fmt = n => m[1] + Math.round(n).toLocaleString('en-US') + m[3], t0 = performance.now() + 260, dur = big ? 950 : 650;
+      el.textContent = fmt(0);
+      const step = now => { if (!el.isConnected) return; const p = Math.min(1, Math.max(0, (now - t0) / dur)); el.textContent = p < 1 ? fmt(end * (1 - Math.pow(1 - p, 3))) : txt; if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
   const PAGE_CAT = {
     rights: 'money', money: 'money', deposit: 'money', grantplan: 'money', budgetplan: 'money', total: 'money', taxcalc: 'money', payslip: 'money', matches: 'money', moneysplit: 'money',
     practical: 'work', work: 'work', studies: 'work', interview: 'work', interviewprep: 'work', scholarships: 'work', studypaths: 'work', psychometric: 'work', fieldquiz: 'work',
@@ -348,6 +370,13 @@
     try { pageTopButton(); $('pgTop').hidden = true; } catch (_) {}
     if (openFolds.length) [...body.querySelectorAll('details')].forEach(d => { if (openFolds.includes(foldKey(d))) d.open = true; });
     page.append(head, h('div', {class: 'plus-inner'}, body, privacyLine()));
+    if (!sameRefresh) {
+      page.classList.remove('tt-enter'); clearTimeout(ttEnterTimer);
+      if (!reduceMotion()) { void page.offsetWidth; page.classList.add('tt-enter'); ttEnterTimer = setTimeout(() => page.classList.remove('tt-enter'), 2800); countUps(page); }
+    } else page.classList.remove('tt-enter');
+    ttMarkJust(page);
+    // a folder left alone on its row takes the full row, so the two-column grid never ends with a hole (owner, 3 Dec 2026)
+    try { page.querySelectorAll('.plus-kits').forEach(g => { let col = 0, prev = null; [...g.children].forEach(c => { c.classList.remove('is-lone'); if (c.classList.contains('plus-kit-wide')) { if (col === 1 && prev) prev.classList.add('is-lone'); col = 0; prev = null; } else { col = col ? 0 : 1; prev = c; } }); if (col === 1 && prev) prev.classList.add('is-lone'); }); } catch (_) {}
     if (!sameRefresh) termsShown = new Set();
     try { wordsPass(page); } catch (_) {}
     page.hidden = false;
@@ -719,6 +748,10 @@
     const sp = h('span', {class: 'plus-illu' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true'}); sp.innerHTML = window.MomentumIllu(name, size || 44); return sp;
   };
   window.MomentumPlusIcon = icon;
+  // a fold the person opens swings open like a door (owner, 3 Dec 2026); redraws that keep folds open stay still
+  let ttFoldTap = 0;
+  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('summary')) ttFoldTap = Date.now(); }, true);
+  document.addEventListener('toggle', e => { const d = e.target; if (d && d.tagName === 'DETAILS' && d.open && Date.now() - ttFoldTap < 800) { d.classList.add('tt-open'); setTimeout(() => d.classList.remove('tt-open'), 700); } }, true);
   // Header on Home: mountain logo + gear (the existing "More" menu). AI consent settings move into that menu.
   const bar = document.querySelector('header.bar');
   if (bar && !bar.querySelector('.plus-logo')) bar.append(icon('logo', 'plus-logo'));
@@ -1475,6 +1508,8 @@
     requestAnimationFrame(() => { try { (document.scrollingElement || document.documentElement).scrollTop = keepY; } catch (_) {} });
     plusHome.replaceChildren();
     plusHome.dir = he() ? 'rtl' : 'ltr';
+    // the tickets are dealt once per visit, not again on every redraw (a mood tap redraws Home)
+    if (!window.__mpHomeDealt) { window.__mpHomeDealt = true; plusHome.classList.add('tt-deal'); setTimeout(() => plusHome.classList.remove('tt-deal'), 1600); }
     $('plusLegacySummary').textContent = tr('More options', 'אפשרויות נוספות');
     put(plusHome,
       h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
@@ -2461,7 +2496,7 @@
             h('button', {type: 'button', class: 'plus-wiz-chip' + (D.service === 'civ_split' ? ' is-on' : ''), onclick: () => { D.service = 'civ_split'; paint(); }}, tr('Civilian service – split track', 'שירות אזרחי – מסלול מפוצל'))),
           h('div', {class: 'plus-wiz-row'}, h('span', {class: 'plus-wiz-label'}, tr('I am a', 'אני')),
             h('div', {class: 'plus-wiz-seg'}, ['m', 'f'].map(g => h('button', {type: 'button', class: D.gender === g ? 'is-on' : '', 'aria-pressed': String(D.gender === g), onclick: () => { D.gender = g; paint(); }}, g === 'm' ? tr('male soldier', 'חייל') : tr('female soldier', 'חיילת'))))),
-          h('div', {class: 'plus-wiz-row'}, h('span', {class: 'plus-wiz-label'}, tr('Months served (roughly; 32 = 2 years 8 months)', 'כמה חודשים שירתת? (בערך; 32 = שנתיים ושמונה חודשים)')),
+          h('div', {class: 'plus-wiz-row'}, h('span', {class: 'plus-wiz-label'}, tr('Months served (roughly; 32 = 2 years 8 months)', 'כמה חודשים שירתת? (32 = שנתיים ושמונה חודשים)')),
             h('div', {class: 'plus-wiz-stepper'}, btn('−', step2(-1), 'plus-wiz-pm'), months, btn('+', step2(1), 'plus-wiz-pm'))),
           h('div', {class: 'plus-wiz-chips'}, chip('lone', tr('I was a lone soldier', gword('הייתי חייל בודד','הייתי חיילת בודדה','הייתי חייל/ת בודד/ה'))), chip('reservist', tr('I serve in the reserves', gword('אני משרת במילואים','אני משרתת במילואים','אני משרת/ת במילואים')))),
           h('p', {class: 'plus-wiz-sub'}, tr('Tap only what applies to you — you can skip it.', 'מסמנים רק מה שנכון לגביך — אפשר גם לדלג.')), nav()];
@@ -2818,7 +2853,7 @@
   function personalQuestions() {
     const q = [], m = monthsSinceDischarge(), e = P.service && P.monthsServed ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
     if (m !== null && m < 3) q.push(tr((m ? 'I was discharged ' + m + ' month' + (m > 1 ? 's' : '') + ' ago' : 'I was discharged this month') + ', what should I take care of first?', 'השתחררתי ' + (m ? 'לפני ' + m + ' חודשים' : 'החודש') + ', במה כדאי לטפל קודם?'));
-    if (e && e.deposit) q.push(tr('How can I best use my deposit of about ' + money(e.deposit) + '?', 'איך כדאי לי להשתמש בפיקדון של כ-' + money(e.deposit) + '?'));
+    if (e && e.deposit) q.push(tr('How can I best use my deposit of about ' + money(e.deposit) + '?', 'איך כדאי לי להשתמש בפיקדון של ' + money(e.deposit) + '?'));
     if (P.lone) q.push(tr('Which extra benefits do I get as a lone soldier?', 'אילו הטבות נוספות מגיעות לי כחייל בודד?'));
     if (P.reservist) q.push(tr('What do I get as a reservist after discharge?', 'מה מגיע לי כמשרת מילואים אחרי השחרור?'));
     const M = window.MomentumProfile;

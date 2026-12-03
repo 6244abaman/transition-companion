@@ -41,7 +41,7 @@
 }
 
 /* ---------- paper: every card resets the roles to dark ink on white ---------- */
-:root:not([data-theme="dark"]) :is(.ap, .ap-item, .ap-st, .apt-stop, .benefits-card, .bn-cat, .bn-filterbox, .bn-nogroup, .bn-stat, .bt-cb, .bt-money, .bt-month, .bt-ticket, .bud2-card, .bud2-flow-out, .bud2-grant-out, .bud2-hero, .bud2-hero.is-empty, .bud2-input, .cal-date, .cal-list, .chat-item, .chat-search, .chat-tools, .chip, .cl-card, .cl-chart-card, .cl-cmp-sel, .cv-form, .cv-preview, .cv-quality, .cv-sug, .dl-axis, .dp-alert, .dp-amt, .dp-use, .en-card, .foryou-soon-row, .fq-dir, .fq-opt, .fq-opt-ico, .fq-q, .fq-res-h, .fq-route, .gd-card, .gd-goal-matches, .gd-opt, .gd-plan, .gd-tile, .gp2-total, .home-next-item, .ins2-card, .ins2-hero, .iv-card, .iv-step, .jp-card, .jp-day, .jp-lang, .jp-link, .jp-nav, .jp-progress, .jp-steps, .jp-wday, .ld-path, .ld-small, .ld-step-n, .ld-way, .lh-list, .lt-in, .lt-paper, .lt-tile, .mg-back, .mg-pop, .mg-topic, .mil-btn, .mil-card, .mil-gate-box, .mo-badges, .mo-cal, .mo-stat, .mp-act, .mp-update-go, .mt-card, .ob-root, .pa-card, .pa-chip, .pa-del, .pa-in, .pa-parts, .pa-x, .pc, .pc-in, .pf-cmp-table, .pf-save, .pg-chip, .ph-add-form, .ph-chip, .ph-dial, .ph-fold, .ph-prob, .ph-sos-a, .ph-ul, .plus-back, .plus-btn, .plus-card, .plus-chat-tools, .plus-check-list, .plus-chip, .plus-confirm, .plus-dash, .plus-deadline-chip, .plus-details, .plus-explain-home, .plus-family-b, .plus-home-btn, .plus-home-more, .plus-kit, .plus-know, .plus-letter, .plus-mood-btn, .plus-mood-card, .plus-mood-note, .plus-mood-resp, .plus-more-lines, .plus-profile-invite, .plus-progress, .plus-qanswer, .plus-qchip, .plus-qr, .plus-row-card, .plus-sch, .plus-sch-group, .plus-sch-tg, .plus-sheet-card, .plus-skip, .plus-slim-list, .plus-small-input, .plus-stage-opt, .plus-sum-card, .plus-sum-form, .plus-tile, .plus-tip, .plus-tl-item, .plus-today-check, .plus-tool, .plus-warn, .plus-wiz-chip, .plus-wiz-choice, .plus-wiz-pm, .plus-wiz-row, .prop-task-chip, .prop-task-date, .prop-task-row, .psy2-card, .psy2-date, .psy2-empty, .psy2-hero, .psy2-top, .rs-edit, .rs-hero, .rs-how, .rs-tile, .rt, .rt-in, .sch-kind-tag, .sim-ad, .sim-ai-card, .sim-answer, .sim-answer-card, .sim-bubble, .sim-checks-head, .sim-chip, .sim-marked, .sim-mic, .sim-mine-box, .sim-plan, .sim-plan-in, .sim-quick, .sim-replay, .sim-score, .sim-settings, .sim-setup, .sim-skills-link, .sim-target, .sim-track, .sim-transcript, .sim-voice, .sp2-row, .support-card-call, .tax2-points, .tcp-combined-cta, .tcp-how, .tcp-note, .tk-q, .tk-row, .tk-tile, .topic-panel, .tot2, .tx-card, .tx-hero, .tx-input, .tx-verdict, .v6-prof-row, .vault-code, .vs-card, .xp-ftbtn, .xp-ftpanel, .xp-item, .xp-q, .xp-st-fit, .xp-tag, .xr-card, .xr-sheet, dialog) {
+:root:not([data-theme="dark"]) :is(.ap, .tcp-pot, .tcp-approved, .tcp-insights, .tcp-plan, .tcp-warn, .tcp-step-card, .tcp-help, .tcp-connected, .cv-hero, .cv-steps button, .ap-item, .ap-st, .apt-stop, .benefits-card, .bn-cat, .bn-filterbox, .bn-nogroup, .bn-stat, .bt-cb, .bt-money, .bt-month, .bt-ticket, .bud2-card, .bud2-flow-out, .bud2-grant-out, .bud2-hero, .bud2-hero.is-empty, .bud2-input, .cal-date, .cal-list, .chat-item, .chat-search, .chat-tools, .chip, .cl-card, .cl-chart-card, .cl-cmp-sel, .cv-form, .cv-preview, .cv-quality, .cv-sug, .dl-axis, .dp-alert, .dp-amt, .dp-use, .en-card, .foryou-soon-row, .fq-dir, .fq-opt, .fq-opt-ico, .fq-q, .fq-res-h, .fq-route, .gd-card, .gd-goal-matches, .gd-opt, .gd-plan, .gd-tile, .gp2-total, .home-next-item, .ins2-card, .ins2-hero, .iv-card, .iv-step, .jp-card, .jp-day, .jp-lang, .jp-link, .jp-nav, .jp-progress, .jp-steps, .jp-wday, .ld-path, .ld-small, .ld-step-n, .ld-way, .lh-list, .lt-in, .lt-paper, .lt-tile, .mg-back, .mg-pop, .mg-topic, .mil-btn, .mil-card, .mil-gate-box, .mo-badges, .mo-cal, .mo-stat, .mp-act, .mp-update-go, .mt-card, .ob-root, .pa-card, .pa-chip, .pa-del, .pa-in, .pa-parts, .pa-x, .pc, .pc-in, .pf-cmp-table, .pf-save, .pg-chip, .ph-add-form, .ph-chip, .ph-dial, .ph-fold, .ph-prob, .ph-sos-a, .ph-ul, .plus-back, .plus-btn, .plus-card, .plus-chat-tools, .plus-check-list, .plus-chip, .plus-confirm, .plus-dash, .plus-deadline-chip, .plus-details, .plus-explain-home, .plus-family-b, .plus-home-btn, .plus-home-more, .plus-kit, .plus-know, .plus-letter, .plus-mood-btn, .plus-mood-card, .plus-mood-note, .plus-mood-resp, .plus-more-lines, .plus-profile-invite, .plus-progress, .plus-qanswer, .plus-qchip, .plus-qr, .plus-row-card, .plus-sch, .plus-sch-group, .plus-sch-tg, .plus-sheet-card, .plus-skip, .plus-slim-list, .plus-small-input, .plus-stage-opt, .plus-sum-card, .plus-sum-form, .plus-tile, .plus-tip, .plus-tl-item, .plus-today-check, .plus-tool, .plus-warn, .plus-wiz-chip, .plus-wiz-choice, .plus-wiz-pm, .plus-wiz-row, .prop-task-chip, .prop-task-date, .prop-task-row, .psy2-card, .psy2-date, .psy2-empty, .psy2-hero, .psy2-top, .rs-edit, .rs-hero, .rs-how, .rs-tile, .rt, .rt-in, .sch-kind-tag, .sim-ad, .sim-ai-card, .sim-answer, .sim-answer-card, .sim-bubble, .sim-checks-head, .sim-chip, .sim-marked, .sim-mic, .sim-mine-box, .sim-plan, .sim-plan-in, .sim-quick, .sim-replay, .sim-score, .sim-settings, .sim-setup, .sim-skills-link, .sim-target, .sim-track, .sim-transcript, .sim-voice, .sp2-row, .support-card-call, .tax2-points, .tcp-combined-cta, .tcp-how, .tcp-note, .tk-q, .tk-row, .tk-tile, .topic-panel, .tot2, .tx-card, .tx-hero, .tx-input, .tx-verdict, .v6-prof-row, .vault-code, .vs-card, .xp-ftbtn, .xp-ftpanel, .xp-item, .xp-q, .xp-st-fit, .xp-tag, .xr-card, .xr-sheet, dialog) {
   --bg: var(--tt-paper-2); --surface: var(--tt-paper); --sage: #E4EFE8; --beige: #FFF4D9;
   --text: var(--tt-ink); --text-2: var(--tt-ink-2); --text-3: var(--tt-ink-3);
   --accent: #123527; --accent-2: #1F4A39; --on-accent: #FFFFFF; --border: var(--tt-line); --border-strong: #B9C6BE;
@@ -243,7 +243,7 @@ html[data-theme="dark"] .ins2-lv.is-some { color: #F6C26B !important; }
 .plus-check-list li:is(.is-done, :has(> label input:checked)) { padding-inline-end: 72px; }
 .plus-check-list li:is(.is-done, :has(> label input:checked))::after {
   content: 'בוצע'; position: absolute; inset-inline-end: 6px; top: 50%; translate: 0 -50%; rotate: -8deg; padding: 1px 8px 2px; border: 2px solid #1F7A4D; border-radius: 6px;
-  color: #1F7A4D; font-family: var(--tt-display); font-weight: 700; font-size: 21px; line-height: 1.1; pointer-events: none; animation: tt-thud .32s cubic-bezier(.5, 1.7, .7, 1) both;
+  color: #1F7A4D; font-family: var(--tt-display); font-weight: 700; font-size: 21px; line-height: 1.1; pointer-events: none;
 }
 :lang(en) .plus-check-list li:is(.is-done, :has(> label input:checked))::after { content: 'Done'; }
 html[data-theme="dark"] .plus-check-list li:is(.is-done, :has(> label input:checked))::after { border-color: #7FD7A6; color: #7FD7A6; }
@@ -326,15 +326,15 @@ html[data-theme="dark"] :is(.lh-go, .lh-go *) { color: #8CCBEB !important; }
    a page arrives like a ticket pulled from a stack, its parts are dealt in order, cards rise as
    they scroll into view, a choice lands like a stamp. All of it stops with reduced motion.
    ===================================================================== */
-#plusPage.plus-page-in:not(.plus-sheet) { animation: tt-page .45s cubic-bezier(.2, .9, .25, 1.1) both !important; }
+#plusPage.tt-enter:not(.plus-sheet) { animation: tt-page .45s cubic-bezier(.2, .9, .25, 1.1) both !important; }
 #plusPage.plus-sheet.plus-page-in { animation: tt-sheet .52s cubic-bezier(.2, .9, .25, 1.12) both !important; }
 @keyframes tt-page { from { opacity: 0; transform: translateY(18px); } }
 @keyframes tt-sheet { from { transform: translateY(70px) rotate(-1.2deg) scale(.985); opacity: .3; } }
-#plusPage.plus-page-in .plus-inner > div > :nth-child(-n+7) { animation: tt-deal .5s cubic-bezier(.5, 1.3, .75, 1.1) both; }
-#plusPage.plus-page-in .plus-inner > div > :nth-child(1) { animation-delay: .08s; } #plusPage.plus-page-in .plus-inner > div > :nth-child(2) { animation-delay: .14s; }
-#plusPage.plus-page-in .plus-inner > div > :nth-child(3) { animation-delay: .2s; } #plusPage.plus-page-in .plus-inner > div > :nth-child(4) { animation-delay: .26s; }
-#plusPage.plus-page-in .plus-inner > div > :nth-child(5) { animation-delay: .32s; } #plusPage.plus-page-in .plus-inner > div > :nth-child(6) { animation-delay: .38s; }
-#plusPage.plus-page-in .plus-inner > div > :nth-child(7) { animation-delay: .44s; }
+#plusPage.tt-enter .plus-inner > div > :nth-child(-n+7) { animation: tt-deal .5s cubic-bezier(.5, 1.3, .75, 1.1) both; }
+#plusPage.tt-enter .plus-inner > div > :nth-child(1) { animation-delay: .08s; } #plusPage.tt-enter .plus-inner > div > :nth-child(2) { animation-delay: .14s; }
+#plusPage.tt-enter .plus-inner > div > :nth-child(3) { animation-delay: .2s; } #plusPage.tt-enter .plus-inner > div > :nth-child(4) { animation-delay: .26s; }
+#plusPage.tt-enter .plus-inner > div > :nth-child(5) { animation-delay: .32s; } #plusPage.tt-enter .plus-inner > div > :nth-child(6) { animation-delay: .38s; }
+#plusPage.tt-enter .plus-inner > div > :nth-child(7) { animation-delay: .44s; }
 @supports (animation-timeline: view()) {
   #plusPage :is(.plus-card, .tx-card, .bud2-card, .plus-kit, .plus-tl-item, .ph-dial, .plus-tool, .ins2-card, .xr-card):not(.plus-card .plus-card) {
     animation: tt-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%;
@@ -353,7 +353,7 @@ html[data-theme="dark"] :is(.lh-go, .lh-go *) { color: #8CCBEB !important; }
 #plusPage[data-cat="work"] .plus-kit { transition: transform .2s cubic-bezier(.2, .9, .3, 1.2); }
 #plusPage[data-cat="work"] .plus-kit:active { transform: translateY(-2px) rotate(-.4deg) scale(.99); }
 /* feelings: the postcards settle softly, nothing jumps */
-#plusPage[data-cat="soft"].plus-page-in .plus-card { animation: tt-settle .9s cubic-bezier(.2, .8, .2, 1) both !important; }
+#plusPage[data-cat="soft"].tt-enter .plus-card { animation: tt-settle .9s cubic-bezier(.2, .8, .2, 1) both !important; }
 @keyframes tt-settle { from { opacity: 0; transform: rotate(-1.6deg) translateY(10px); } }
 /* the bottom bar: the open tab gets a punched yellow dot */
 .plus-nav :is(a, button):is([aria-current="page"], .on, .active) .plus-ico { animation: tt-pop .35s cubic-bezier(.5, 1.7, .7, 1) both; }
@@ -379,3 +379,222 @@ html[data-theme="dark"] .ob-root :is(.ob-confirm, .ob-confirm p) { color: #17211
   mask: radial-gradient(circle 8px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 8px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat !important;
 }
 .ob-root.ob-tix .plus-btn.ob-primary:not(:has(.ob-tk-stub)) > * { grid-column: 1 !important; justify-self: center !important; }
+
+/* ---------- the key number gets circled by hand once, like a pen marking the line that matters ---------- */
+#plusPage .rs-total, #plusPage[data-page="deposit"] .tx-hero-big strong { position: relative; isolation: isolate; }
+#plusPage .rs-total { width: fit-content; max-width: 100%; }
+#plusPage .rs-total::after, #plusPage[data-page="deposit"] .tx-hero-big strong::after {
+  content: ''; position: absolute; inset: -14px -22px -12px; z-index: -1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cpath d='M34 50C16 24 150 4 184 26c22 16-18 46-92 48C40 76 6 62 20 40c8-12 40-22 74-24' fill='none' stroke='%23F07A2B' stroke-width='3' stroke-linecap='round' stroke-dasharray='560' stroke-dashoffset='560'%3E%3Canimate attributeName='stroke-dashoffset' from='560' to='0' dur='0.9s' begin='0.7s' fill='freeze' calcMode='spline' keySplines='0.4 0 0.2 1' keyTimes='0%3B1'/%3E%3C/path%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+/* ---------- a fold opens like a door ---------- */
+details.tt-open > :not(summary) { animation: tt-door .5s cubic-bezier(.2, .9, .25, 1.1) both; transform-origin: top center; }
+@keyframes tt-door { from { opacity: 0; transform: perspective(700px) rotateX(-72deg); } }
+/* ---------- the colour line under a page title draws itself, like a metro line ---------- */
+#plusPage[data-cat]:not([data-cat=""]) .plus-head { box-shadow: none !important; }
+#plusPage[data-cat]:not([data-cat=""]) .plus-head::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 3px; background: var(--cat); transform-origin: right; }
+[dir="ltr"] #plusPage[data-cat]:not([data-cat=""]) .plus-head::after { transform-origin: left; }
+#plusPage.tt-enter[data-cat]:not([data-cat=""]) .plus-head::after { animation: tt-line .7s cubic-bezier(.2, .8, .2, 1) .1s both; }
+@keyframes tt-line { from { transform: scaleX(0); } }
+/* ---------- small honest reactions ---------- */
+.plus-mood-btn[aria-pressed="true"] { animation: tt-chip .3s cubic-bezier(.5, 1.7, .7, 1) both; }
+#plusPage[data-page="contacts"] .ph-dial { transition: transform .14s ease; }
+#plusPage[data-page="contacts"] .ph-dial:active { transform: rotate(2.4deg) translateY(2px); }
+#plusPage[data-page="glossary"] dt { border-bottom: 0 !important; padding-bottom: 2px; background: linear-gradient(var(--cat), var(--cat)) 100% 100% / 100% 2px no-repeat; }
+@supports (animation-timeline: view()) {
+  #plusPage[data-page="glossary"] dt { animation: tt-underline linear both; animation-timeline: view(); animation-range: entry 20% cover 35%; }
+}
+@keyframes tt-underline { from { background-size: 0% 2px; } }
+@media (prefers-reduced-motion: reduce) { details.tt-open > *, #plusPage .plus-head::after { animation: none !important; } }
+html[data-motion="reduce"] :is(details.tt-open > *, #plusPage .plus-head::after) { animation: none !important; }
+
+/* CV wizard: the language switch keeps dark ink on the yellow chip; the step tabs mark the current step in pine */
+html[data-theme="dark"] :is(.plus-wiz-seg button.is-on, .plus-wiz-seg button[aria-pressed="true"]) { color: var(--tt-sun-ink) !important; }
+html[data-theme="dark"] .cv-steps li.on button { border-color: var(--tt-sun); color: var(--tt-sun); box-shadow: 0 0 0 3px rgba(255, 197, 61, .18); }
+html[data-theme="dark"] .cv-steps li:is(.on, .done) b { background: var(--tt-sun); color: var(--tt-sun-ink); }
+/* sign-up in dark: the question number keeps dark ink on its yellow stub; the goals list reads light on the dark card */
+html[data-theme="dark"] .ob-root .ob-tk-stub b { color: var(--tt-sun-ink) !important; }
+html[data-theme="dark"] .ob-root .ob-goal-list span { color: var(--tt-on) !important; }
+/* a lone folder spans the row and lies on its side, like the wide folders */
+#plusPage .plus-kit.is-lone { grid-column: 1 / -1; display: grid !important; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: center; justify-items: start; }
+#plusPage .plus-kit.is-lone > :first-child { grid-row: span 2; }
+#plusPage .plus-kit.is-lone > b { align-self: end; } #plusPage .plus-kit.is-lone > small { align-self: start; }
+
+/* =====================================================================
+   MOTION THAT ANSWERS SOMETHING (owner, 3 Dec 2026). Each one shows a change the person caused or
+   points at the one thing that matters; none loops, and all of it stops under reduced motion.
+   ===================================================================== */
+/* the done stamp lands when the item is ticked, and once on arrival, never on every refresh */
+:is(#plusPage.tt-enter .plus-check-list li, .plus-check-list li.tt-just):is(.is-done, :has(> label input:checked))::after { animation: tt-thud .32s cubic-bezier(.5, 1.7, .7, 1) both; }
+.plus-check-list li.tt-just:is(.is-done, :has(> label input:checked))::after { animation-duration: .42s; }
+/* bars fill from the start edge when the page arrives */
+#plusPage.tt-enter :is(.plus-progress-fill, .tx-hero-bar i, .bud2-share-fill, .bud2-goal-fill, .psy2-prog i, .tax2-bar i, .dl-axis-fill, .apt-bar i, .cl-bar-t i, .pa-bar-t i, .rs-seg, .gd-prog span, .mg-prog i, .cv-q-bar i) {
+  animation: tt-fill .9s cubic-bezier(.2, .8, .2, 1) .3s both; transform-origin: right center;
+}
+[dir="ltr"] #plusPage.tt-enter :is(.plus-progress-fill, .tx-hero-bar i, .bud2-share-fill, .bud2-goal-fill, .psy2-prog i, .tax2-bar i, .dl-axis-fill, .apt-bar i, .cl-bar-t i, .pa-bar-t i, .rs-seg, .gd-prog span, .mg-prog i, .cv-q-bar i) { transform-origin: left center; }
+#plusPage.tt-enter .rs-seg + .rs-seg { animation-delay: .65s; }
+@keyframes tt-fill { from { transform: scaleX(0); } }
+/* the next date slides half out of the pile, like the ticket you pull out first */
+#plusPage.tt-enter .plus-tl-item.is-next { animation: tt-pull .7s cubic-bezier(.3, 1.4, .5, 1) .55s both; }
+@keyframes tt-pull { 40% { translate: -10px 0; } }
+[dir="ltr"] #plusPage.tt-enter .plus-tl-item.is-next { animation-name: tt-pull-l; }
+@keyframes tt-pull-l { 40% { translate: 10px 0; } }
+/* the sums count up (companion-plus.js); fixed-width digits keep the line from shaking */
+.rs-total .rs-num, #plusPage[data-page="deposit"] .tx-hero-big strong { font-variant-numeric: tabular-nums; }
+/* chat: the companion's reply feeds out like a printed slip; your own message slides in from your side */
+#thread > .turn.them.tt-new > .body { animation: tt-print .55s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes tt-print { from { clip-path: inset(0 0 100% 0); translate: 0 -6px; } to { clip-path: inset(0 0 0 0); } }
+#thread > .turn.me.tt-new > .body { animation: tt-send .32s cubic-bezier(.3, 1.3, .6, 1) both; }
+@keyframes tt-send { from { opacity: 0; translate: -18px 6px; scale: .96; } }
+[dir="ltr"] #thread > .turn.me.tt-new > .body { animation-name: tt-send-l; }
+@keyframes tt-send-l { from { opacity: 0; translate: 18px 6px; scale: .96; } }
+/* a saved message stamps in */
+#plusToast.show { animation: tt-toast .36s cubic-bezier(.5, 1.6, .6, 1) both; }
+@keyframes tt-toast { from { scale: .86; } }
+
+@media (prefers-reduced-motion: reduce) { #plusPage .plus-check-list li::after, #plusPage .plus-tl-item, #plusPage :is(.plus-progress-fill, .tx-hero-bar i, .bud2-share-fill, .bud2-goal-fill, .psy2-prog i, .tax2-bar i, .dl-axis-fill, .apt-bar i, .cl-bar-t i, .pa-bar-t i, .rs-seg, .gd-prog span, .mg-prog i, .cv-q-bar i), #thread > .turn > .body, #plusToast { animation: none !important; } }
+html[data-motion="reduce"] :is(#plusPage .plus-tl-item, #plusPage :is(.plus-progress-fill, .tx-hero-bar i, .bud2-share-fill, .bud2-goal-fill, .psy2-prog i, .tax2-bar i, .dl-axis-fill, .apt-bar i, .cl-bar-t i, .pa-bar-t i, .rs-seg, .gd-prog span, .mg-prog i, .cv-q-bar i), #thread > .turn > .body, #plusToast) { animation: none !important; }
+html[data-motion="reduce"] #plusPage .plus-check-list li::after { animation: none !important; }
+
+/* =====================================================================
+   EVERY FEATURE MOVES IN ITS OWN WAY (owner, 3 Dec 2026)
+   One small motion per tool, taken from the object the tool stands for, so the motion explains
+   what the tool does (feedback, state change, metaphor: NN/g "The Role of Animation and Motion in UX";
+   Sosa-Tzec & Stolterman 2021 on micro-narratives). Each plays once when the page arrives
+   (.tt-enter, set for 2.8 s by companion-plus.js) or right after the person acts; nothing loops.
+   ===================================================================== */
+@keyframes tt-in-up { from { opacity: 0; translate: 0 14px; } }
+@keyframes tt-pop { 0% { scale: .4; opacity: 0; } 70% { scale: 1.12; opacity: 1; } }
+@keyframes tt-swing { 0% { rotate: 16deg; } 30% { rotate: -11deg; } 55% { rotate: 6deg; } 78% { rotate: -2deg; } 100% { rotate: 0deg; } }
+@keyframes tt-jiggle { 25% { rotate: -9deg; } 50% { rotate: 7deg; } 75% { rotate: -3deg; } }
+@keyframes tt-flip-y { from { opacity: 0; rotate: y 75deg; } }
+@keyframes tt-wipe-l { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes tt-wipe-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes tt-rise-out { from { clip-path: inset(100% 0 0 0); translate: 0 26px; } to { clip-path: inset(0 0 0 0); } }
+
+/* ---- MONEY ---- */
+/* what I'm owed: each money tile's icon turns once, like a coin landing face up */
+#plusPage.tt-enter .rs-tiles > * svg { animation: tt-flip-y .7s cubic-bezier(.2, .9, .3, 1.2) both; }
+#plusPage.tt-enter .rs-tiles > :nth-child(2) svg { animation-delay: .1s; } #plusPage.tt-enter .rs-tiles > :nth-child(3) svg { animation-delay: .2s; } #plusPage.tt-enter .rs-tiles > :nth-child(4) svg { animation-delay: .3s; }
+/* deposit: a coin drops into the piggy bank once the sum has counted up, and the bank shakes */
+#plusPage[data-page="deposit"] .tx-hero-ico { position: relative; overflow: visible; }
+#plusPage[data-page="deposit"].tt-enter .tx-hero-ico::after { content: ''; position: absolute; left: 50%; top: -2px; width: 11px; height: 11px; border-radius: 50%; background: #FFC53D; border: 2px solid #8A5A00; animation: tt-coin .55s cubic-bezier(.55, 0, .9, .4) 1.15s both; pointer-events: none; }
+@keyframes tt-coin { from { translate: -50% -22px; opacity: 1; } 85% { opacity: 1; } to { translate: -50% 6px; opacity: 0; } }
+#plusPage[data-page="deposit"].tt-enter .tx-hero-ico .plus-ico { animation: tt-jiggle .45s ease-in-out 1.62s both; }
+/* grant planner: the envelopes open their flaps, ready to be filled */
+#plusPage[data-page="grantplan"].tt-enter .bud2-card::before { animation: tt-flap .6s cubic-bezier(.3, 1.3, .5, 1) .35s both; transform-origin: top center; }
+@keyframes tt-flap { from { transform: perspective(300px) rotateX(-110deg); } }
+/* monthly budget: the balance icon tips and settles, the way a month balances */
+#plusPage[data-page="budgetplan"].tt-enter .bud2-hero-ico { animation: tt-swing 1.1s ease-out .3s both; transform-origin: 50% 30%; }
+/* all I may get: the list prints out like a receipt */
+#plusPage[data-page="total"].tt-enter .tot2 { animation: tt-wipe-down .9s cubic-bezier(.3, .7, .3, 1) .15s both; }
+/* tax: the credit-points number flips like a counter */
+#plusPage[data-page="taxcalc"].tt-enter .tax2-points-num { animation: tt-board .6s cubic-bezier(.3, 1.4, .5, 1) .25s both; transform-origin: center; }
+@keyframes tt-board { from { transform: perspective(240px) rotateX(-90deg); opacity: 0; } }
+#plusPage[data-page="taxcalc"].tt-enter .tax2-chips > * { animation: tt-pop .4s cubic-bezier(.3, 1.4, .5, 1) both; }
+#plusPage[data-page="taxcalc"].tt-enter .tax2-chips > :nth-child(2) { animation-delay: .08s; } #plusPage[data-page="taxcalc"].tt-enter .tax2-chips > :nth-child(3) { animation-delay: .16s; }
+/* payslip: the slip feeds out of the printer, then its dotted leaders run to each amount */
+#plusPage[data-page="payslip"].tt-enter .slip2-paper { animation: tt-wipe-down .85s cubic-bezier(.3, .7, .3, 1) .2s both; }
+#plusPage[data-page="payslip"].tt-enter .slip2-dots { animation: tt-fill .7s cubic-bezier(.2, .8, .2, 1) .8s both; transform-origin: right center; }
+[dir="ltr"] #plusPage[data-page="payslip"].tt-enter .slip2-dots { transform-origin: left center; }
+/* what fits me: the sparkle turns once over the results */
+#plusPage[data-page="matches"].tt-enter .tx-hero-ico .plus-ico { animation: tt-sparkle .8s cubic-bezier(.3, 1.4, .5, 1) .3s both; }
+@keyframes tt-sparkle { from { rotate: -120deg; scale: .5; } }
+/* money split: the two pots part from the middle, one to each side, because they behave differently */
+#plusPage[data-page="moneysplit"].tt-enter .tcp-pots > .pot-grant { animation: tt-part-a .7s cubic-bezier(.2, .9, .3, 1.15) .2s both; }
+#plusPage[data-page="moneysplit"].tt-enter .tcp-pots > .pot-dep { animation: tt-part-b .7s cubic-bezier(.2, .9, .3, 1.15) .2s both; }
+@keyframes tt-part-a { from { translate: -48% 0; opacity: 0; } }
+@keyframes tt-part-b { from { translate: 48% 0; opacity: 0; } }
+[dir="ltr"] #plusPage[data-page="moneysplit"].tt-enter .tcp-pots > .pot-grant { animation-name: tt-part-b; }
+[dir="ltr"] #plusPage[data-page="moneysplit"].tt-enter .tcp-pots > .pot-dep { animation-name: tt-part-a; }
+#plusPage[data-page="moneysplit"].tt-enter .tcp-approved-list > * { animation: tt-pop .38s cubic-bezier(.3, 1.4, .5, 1) both; }
+#plusPage[data-page="moneysplit"].tt-enter .tcp-approved-list > :nth-child(n+2) { animation-delay: .06s; } #plusPage[data-page="moneysplit"].tt-enter .tcp-approved-list > :nth-child(n+3) { animation-delay: .12s; }
+#plusPage[data-page="moneysplit"].tt-enter .tcp-approved-list > :nth-child(n+4) { animation-delay: .18s; } #plusPage[data-page="moneysplit"].tt-enter .tcp-approved-list > :nth-child(n+5) { animation-delay: .24s; }
+
+/* ---- WORK & STUDIES ---- */
+/* the hub tiles are dealt one by one */
+#plusPage.tt-enter .plus-tiles > .plus-tile { animation: tt-in-up .45s cubic-bezier(.3, 1.3, .5, 1) both; }
+#plusPage.tt-enter .plus-tiles > :nth-child(2) { animation-delay: .05s; } #plusPage.tt-enter .plus-tiles > :nth-child(3) { animation-delay: .1s; } #plusPage.tt-enter .plus-tiles > :nth-child(4) { animation-delay: .15s; }
+#plusPage.tt-enter .plus-tiles > :nth-child(5) { animation-delay: .2s; } #plusPage.tt-enter .plus-tiles > :nth-child(6) { animation-delay: .25s; } #plusPage.tt-enter .plus-tiles > :nth-child(n+7) { animation-delay: .3s; }
+/* folders: each tab rises out of its folder in turn */
+#plusPage[data-cat="work"].tt-enter .plus-kit::before { animation: tt-tab .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+#plusPage[data-cat="work"].tt-enter .plus-kit:nth-child(2)::before { animation-delay: .08s; } #plusPage[data-cat="work"].tt-enter .plus-kit:nth-child(3)::before { animation-delay: .16s; }
+#plusPage[data-cat="work"].tt-enter .plus-kit:nth-child(4)::before { animation-delay: .24s; } #plusPage[data-cat="work"].tt-enter .plus-kit:nth-child(n+5)::before { animation-delay: .32s; }
+@keyframes tt-tab { from { translate: 0 9px; } }
+/* interview practice: the question card turns over like a card drawn from the pile */
+#plusPage[data-page="interviewprep"].tt-enter .iv-card { animation: tt-flip-y .6s cubic-bezier(.2, .9, .3, 1.1) .1s both; }
+/* study paths: each path's facts rise like the bars of a chart, so the paths read as a comparison */
+#plusPage[data-page="studypaths"].tt-enter .sp2-facts > * { animation: tt-in-up .45s cubic-bezier(.3, 1.3, .5, 1) .25s both; }
+#plusPage[data-page="studypaths"].tt-enter .sp2-facts > :nth-child(2) { animation-delay: .33s; } #plusPage[data-page="studypaths"].tt-enter .sp2-facts > :nth-child(3) { animation-delay: .41s; }
+/* letters: the letter slides out of its envelope, then the blanks to fill blink once */
+#plusPage[data-page="letters"].tt-enter .lt-paper { animation: tt-rise-out .8s cubic-bezier(.2, .85, .3, 1) .15s both; }
+#plusPage[data-page="letters"].tt-enter .lt-blank { animation: tt-blank .9s ease-out 1s both; }
+@keyframes tt-blank { 30% { box-shadow: 0 0 0 4px rgba(255, 197, 61, .55); } }
+/* travel: the page icon takes off */
+#plusPage[data-page="travel"].tt-enter .plus-head-ico { animation: tt-takeoff .8s cubic-bezier(.3, .9, .3, 1) .15s both; }
+@keyframes tt-takeoff { from { translate: 26px 10px; rotate: 12deg; opacity: 0; } }
+[dir="ltr"] #plusPage[data-page="travel"].tt-enter .plus-head-ico { animation-name: tt-takeoff-l; }
+@keyframes tt-takeoff-l { from { translate: -26px 10px; rotate: -12deg; opacity: 0; } }
+/* first apartment: the stop icons swing like key tags on a ring, and the rings fill */
+#plusPage[data-page="apartment"].tt-enter .apt-ring-ico { animation: tt-swing 1s ease-out .2s both; transform-origin: 50% 0; }
+#plusPage[data-page="apartment"].tt-enter .apt-stop:nth-child(2) .apt-ring-ico { animation-delay: .32s; } #plusPage[data-page="apartment"].tt-enter .apt-stop:nth-child(3) .apt-ring-ico { animation-delay: .44s; }
+#plusPage[data-page="apartment"].tt-enter .apt-arc { animation: tt-arc81 .9s cubic-bezier(.2, .8, .2, 1) .4s both; }
+@keyframes tt-arc81 { from { stroke-dasharray: 0 81.7; } }
+/* strengths profile: each part is pinned on like a badge */
+#plusPage[data-page="profile"].tt-enter .pa-part .plus-illu { animation: tt-pin .5s cubic-bezier(.3, 1.5, .5, 1) both; }
+#plusPage[data-page="profile"].tt-enter .pa-part:nth-child(2) .plus-illu { animation-delay: .08s; } #plusPage[data-page="profile"].tt-enter .pa-part:nth-child(3) .plus-illu { animation-delay: .16s; }
+#plusPage[data-page="profile"].tt-enter .pa-part:nth-child(4) .plus-illu { animation-delay: .24s; } #plusPage[data-page="profile"].tt-enter .pa-part:nth-child(n+5) .plus-illu { animation-delay: .32s; }
+@keyframes tt-pin { from { scale: 1.5; rotate: -14deg; opacity: 0; } }
+/* CV: the live preview is a sheet coming out of the printer */
+#plusPage[data-page="cv"].tt-enter .cv-preview-box { animation: tt-wipe-down .8s cubic-bezier(.3, .7, .3, 1) .35s both; }
+#plusPage[data-page="cv"].tt-enter .cv-steps li.on b { animation: tt-pop .45s cubic-bezier(.3, 1.5, .5, 1) .2s both; }
+
+/* ---- GUIDE ---- */
+/* checklist ring: the done arc draws to where you are */
+#plusPage.tt-enter .chk-ring-arc { animation: tt-ring163 1.1s cubic-bezier(.2, .8, .2, 1) .3s both; }
+@keyframes tt-ring163 { from { stroke-dashoffset: 163.4; } }
+/* my month: today's date is circled by hand, and the month ring fills */
+#plusPage .mo-cell.is-today { position: relative; isolation: isolate; }
+#plusPage .mo-cell.is-today::after { content: ''; position: absolute; inset: -7px -9px; z-index: 1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M20 30C34 8 84 10 90 44c5 30-30 50-58 44C8 82 6 50 22 32c10-11 30-16 46-14' fill='none' stroke='%2523F07A2B' stroke-width='5' stroke-linecap='round' stroke-dasharray='330' stroke-dashoffset='330'%3E%3Canimate attributeName='stroke-dashoffset' from='330' to='0' dur='0.8s' begin='0.6s' fill='freeze' calcMode='spline' keySplines='0.4 0 0.2 1' keyTimes='0%3B1'/%3E%3C/path%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+#plusPage.tt-enter .mo-arc { animation: tt-arc94 1s cubic-bezier(.2, .8, .2, 1) .3s both; }
+@keyframes tt-arc94 { from { stroke-dasharray: 0 94.2; } }
+#plusPage.tt-enter .mo-badge.is-on .mo-badge-ico { animation: tt-pop .45s cubic-bezier(.3, 1.5, .5, 1) .5s both; }
+/* deadlines: the "now" dot on the axis pings twice */
+#plusPage.tt-enter .dl-axis-now em { animation: tt-ping .9s ease-out .9s 2 both; }
+@keyframes tt-ping { 0% { box-shadow: 0 0 0 0 rgba(255, 197, 61, .7); } 100% { box-shadow: 0 0 0 12px rgba(255, 197, 61, 0); } }
+/* contacts: the emergency mark pings twice, so it is the first thing seen */
+#plusPage[data-page="contacts"].tt-enter .ph-sos-h .plus-ico { border-radius: 50%; animation: tt-ping-red .9s ease-out .3s 2 both; }
+@keyframes tt-ping-red { 0% { box-shadow: 0 0 0 0 rgba(229, 72, 77, .65); } 100% { box-shadow: 0 0 0 12px rgba(229, 72, 77, 0); } }
+/* official links: the out-arrow nudges toward the site when pressed */
+#plusPage .lh-row:active .lh-go { translate: -3px -3px; transition: translate .12s ease; }
+[dir="ltr"] #plusPage .lh-row:active .lh-go { translate: 3px -3px; }
+/* explain a letter: a scan line passes over the letter box once */
+#plusPage[data-page="explain"] .xr-in { position: relative; }
+#plusPage[data-page="explain"].tt-enter .xr-in::after { content: ''; position: absolute; inset-inline: 6px; top: 0; height: 3px; border-radius: 3px; background: linear-gradient(90deg, transparent, #FFC53D, transparent); box-shadow: 0 0 14px 3px rgba(255, 197, 61, .45); pointer-events: none; animation: tt-scan 1.3s cubic-bezier(.45, 0, .55, 1) .35s both; }
+@keyframes tt-scan { 0% { top: 4px; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: calc(100% - 50px); opacity: 0; } }
+/* insurance: the shield is stamped on, then the level tags land one after another */
+#plusPage[data-page="insurance"].tt-enter .ins2-hero-ico { animation: tt-pin .55s cubic-bezier(.3, 1.5, .5, 1) .15s both; }
+#plusPage[data-page="insurance"].tt-enter .ins2-lv { animation: tt-pop .38s cubic-bezier(.3, 1.5, .5, 1) .5s both; }
+/* tools: tiles dealt in turn */
+#plusPage[data-page="tools"].tt-enter .tk-tile { animation: tt-in-up .42s cubic-bezier(.3, 1.3, .5, 1) .1s both; }
+#plusPage[data-page="tools"].tt-enter .tk-tile:nth-child(2n) { animation-delay: .16s; }
+
+/* ---- PATH ---- */
+/* my path: the routes draw themselves from the start, then the stations light up */
+#plusPage[data-page="path"].tt-enter .tcp-lm-ghost svg { animation: tt-wipe-l 1.3s cubic-bezier(.3, .7, .3, 1) .2s both; }
+#plusPage[data-page="path"].tt-enter .lm-ghost-st { animation: tt-pop .4s cubic-bezier(.3, 1.5, .5, 1) 1.1s both; transform-box: fill-box; transform-origin: center; }
+
+/* ---- FEELINGS ---- */
+/* lost: the compass needle hunts for north and settles */
+#plusPage[data-page="lost"].tt-enter .ld-needle { animation: tt-hunt 1.5s cubic-bezier(.3, .6, .4, 1) .2s both; }
+@keyframes tt-hunt { 0% { rotate: -70deg; } 30% { rotate: 48deg; } 52% { rotate: -24deg; } 72% { rotate: 11deg; } 88% { rotate: -4deg; } 100% { rotate: 0deg; } }
+#plusPage[data-page="lost"].tt-enter .ld-way { animation: tt-pop .4s cubic-bezier(.3, 1.5, .5, 1) 1.2s both; }
+/* how I feel: the faces line up one by one */
+#plusPage[data-page="feel"].tt-enter .plus-mood-btn { animation: tt-in-up .4s cubic-bezier(.3, 1.4, .5, 1) both; }
+#plusPage[data-page="feel"].tt-enter .plus-mood-btn:nth-child(2) { animation-delay: .06s; } #plusPage[data-page="feel"].tt-enter .plus-mood-btn:nth-child(3) { animation-delay: .12s; }
+#plusPage[data-page="feel"].tt-enter .plus-mood-btn:nth-child(4) { animation-delay: .18s; } #plusPage[data-page="feel"].tt-enter .plus-mood-btn:nth-child(5) { animation-delay: .24s; }
+/* human help: nothing waits. The numbers are on screen the moment the page opens */
+#plusPage[data-page="distress"], #plusPage[data-page="distress"] * { animation: none !important; }
+
+/* reduced motion: all of the above stays still */
+@media (prefers-reduced-motion: reduce) { #plusPage.tt-enter *, #plusPage.tt-enter *::before, #plusPage.tt-enter *::after { animation: none !important; } }
+html[data-motion="reduce"] #plusPage :is(*, *::before, *::after) { animation: none !important; }

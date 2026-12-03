@@ -1521,7 +1521,7 @@ function pushMsg(role, text, extra){
   else {
     // bug #21: a new reply turns the earlier replies' suggestion buttons into plain "past" cards (only the latest one sends)
     if (role === "assistant") $("thread").querySelectorAll(".props > button.prop").forEach(b => { const c = el("div","prop prop-past"); while (b.firstChild) c.appendChild(b.firstChild); b.replaceWith(c); });
-    $("thread").appendChild(turnNode(m)); scrollDown();
+    { const tn = turnNode(m); tn.classList.add("tt-new"); $("thread").appendChild(tn); } scrollDown();
   }
   document.dispatchEvent(new Event("companion:chat-updated"));
   return m;
