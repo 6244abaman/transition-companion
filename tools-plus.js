@@ -3663,26 +3663,62 @@
     /* Lost direction — a warm, guiding hub for "I have no idea what to do" */
     function lostDirection() {
       const n = (KB && KB.data && KB.data.emotional_support && KB.data.emotional_support.normalization) || '';
-      // the three real ways the app can guide someone with no direction
-      const guideCard = (ill, title, desc, label, go, primary) => h('button', {type: 'button', class: 'plus-kit ld-card', onclick: go},
-        illu(ill, 46), h('b', {}, title), h('small', {}, desc), h('span', {class: 'plus-btn' + (primary ? ' primary' : '') + ' ld-go'}, label + (he() ? ' ‹' : ' ›')));
       const talkSeed = tr('I honestly have no direction after discharge — I don\'t know what I want to do. Ask me a few questions, get to know me, and help me find something that could fit.', gword('האמת שאין לי כיוון אחרי השחרור — אני לא יודע מה בא לי לעשות. תשאל אותי כמה שאלות, תכיר אותי, ותעזור לי למצוא משהו שיכול להתאים לי.', 'האמת שאין לי כיוון אחרי השחרור — אני לא יודעת מה בא לי לעשות. תשאל אותי כמה שאלות, תכיר אותי, ותעזור לי למצוא משהו שיכול להתאים לי.', 'האמת שאין לי כיוון אחרי השחרור — אני לא יודע/ת מה בא לי לעשות. תשאל אותי כמה שאלות, תכיר אותי, ותעזור לי למצוא משהו שיכול להתאים לי.'));
+      // what the person already did on the way (the field questionnaire, confirmed strengths)
+      let quizName = ''; try { const pr = window.MomentumProfile && window.MomentumProfile.read(); const tg = pr && pr.quiz && pr.quiz.tags && pr.quiz.tags[0]; if (tg && FIELDS[tg]) quizName = FIELDS[tg][0]; } catch (_) {}
+      let skillsN = 0; try { const J = window.MomentumJourney && window.MomentumJourney.read(); skillsN = J ? (J.skills || []).filter(x => x.confirmed).length : 0; } catch (_) {}
+      /* a compass of four ways to start (owner, 3 Dec 2026): talk, discover, try, choose.
+         Tapping a way turns the needle to it and opens it below. */
+      const PATHS = [
+        P.infoOnly ? null : {k: 'talk', ang: 0, ico: 'chat', word: tr('Talk', 'לדבר'), title: tr('Talk it through', 'לדבר על זה'), desc: tr('The Companion asks, listens, and helps you find a direction. No forms.', 'המלווה שואל, מקשיב ועוזר לך למצוא כיוון. בלי טפסים.'),
+          acts: [[tr('Start a conversation', 'להתחיל שיחה'), () => openTopic('support', talkSeed), true]]},
+        {k: 'discover', ang: 90, ico: 'star', word: tr('Discover', 'לגלות'), title: tr('See your strengths', 'לגלות את החוזקות'), desc: tr('Turn what you did in service into civilian strengths and directions.', 'להפוך את מה שעשית בשירות לחוזקות וכיוונים אזרחיים.'),
+          done: skillsN ? tr(skillsN + ' strengths confirmed so far', 'אישרת עד עכשיו ' + skillsN + ' כישורים') : '', acts: [[tr('Strengths questionnaire', 'שאלון הכישורים'), () => { location.href = './skills-business.html?lang=' + (he() ? 'he' : 'en'); }, true]]},
+        {k: 'try', ang: 180, ico: 'briefcase', word: tr('Try', 'לנסות'), title: tr('Try something for a week', 'לנסות משהו לשבוע'), desc: tr('A job, a short course or volunteering. Trying is how most people find out. It is allowed to change.', 'עבודה, קורס קצר או התנדבות. ככה רוב האנשים מגלים מה מתאים להם. מותר לשנות.'),
+          acts: [PAGES.prefwork ? [tr('Preferred work', 'עבודה מועדפת'), () => showPage('prefwork')] : null, PAGES.courses ? [tr('Short courses', 'קורסים קצרים'), () => showPage('courses')] : null, PAGES.volunteering ? [tr('Volunteering', 'התנדבות'), () => showPage('volunteering')] : null].filter(Boolean)},
+        {k: 'choose', ang: 270, ico: 'compass', word: tr('Choose', 'לבחור'), title: tr('Find a field that fits', 'למצוא תחום שמתאים'), desc: tr('A short questionnaire that points to realistic directions, with how long each takes.', 'שאלון קצר שמכוון לכיוונים ריאליים, עם כמה זמן כל אחד לוקח.'),
+          done: quizName ? tr('Your questionnaire pointed to: ' + quizName, 'בשאלון יצא לך: ' + quizName) : '', acts: [[quizName ? tr('Open the questionnaire', 'לפתוח את השאלון') : tr('Which field fits me?', 'איזה תחום מתאים לי?'), () => showPage('fieldquiz'), true]]}
+      ].filter(Boolean);
+      const startK = PATHS.some(x => x.k === P.lostPath) ? P.lostPath : (quizName ? 'try' : PATHS[0].k);
+      let cur = (PATHS.find(x => x.k === startK) || PATHS[0]).ang;
+      // the dial: ticks every 10°, a longer one at each way, and a needle that settles like a real compass
+      const ticks = Array.from({length: 36}, (_, i) => { const a = i * 10 * Math.PI / 180, big = i % 9 === 0, r1 = big ? 78 : 84, r2 = 91;
+        return '<line x1="' + (100 + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (100 - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (100 + r2 * Math.sin(a)).toFixed(1) + '" y2="' + (100 - r2 * Math.cos(a)).toFixed(1) + '" class="' + (big ? 'ld-tk is-big' : 'ld-tk') + '"/>'; }).join('');
+      const dial = h('div', {class: 'ld-dial', 'aria-hidden': 'true'});
+      dial.innerHTML = '<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" class="ld-face"/>' + ticks + '<circle cx="100" cy="100" r="66" class="ld-ring"/>' +
+        '<g class="ld-needle"><path d="M100 30 L111 100 L100 106 L89 100 Z" class="ld-n-on"/><path d="M100 170 L111 100 L100 94 L89 100 Z" class="ld-n-off"/></g><circle cx="100" cy="100" r="6.5" class="ld-hub"/></svg>';
+      const needle = dial.querySelector('.ld-needle');
+      const turnTo = ang => { let d = ((ang - cur) % 360 + 540) % 360 - 180; cur += d; needle.style.transform = 'rotate(' + cur + 'deg)'; };
+      const card = h('section', {class: 'ld-path', 'aria-live': 'polite'});
+      const ways = h('div', {class: 'ld-ways', role: 'group', 'aria-label': tr('Ways to start', 'דרכים להתחיל')});
+      const paintCard = k => { const x = PATHS.find(y => y.k === k) || PATHS[0];
+        card.replaceChildren(h('div', {class: 'ld-path-h'}, h('span', {class: 'ld-path-ico', 'aria-hidden': 'true'}, icon(x.ico)), h('div', {}, h('small', {}, x.word), h('h3', {}, x.title))),
+          h('p', {class: 'ld-path-desc'}, x.desc), x.done ? h('p', {class: 'ld-path-done'}, icon('check'), x.done) : null,
+          h('div', {class: 'ld-path-acts'}, ...x.acts.map(([label, go, main]) => h('button', {type: 'button', class: main ? 'plus-btn primary' : 'mp-act', onclick: go}, label))));
+        card.classList.remove('is-in'); void card.offsetWidth; card.classList.add('is-in'); };
+      PATHS.forEach(x => ways.append(h('button', {type: 'button', class: 'ld-way ld-at-' + x.ang + (x.k === startK ? ' on' : '') + (x.done ? ' is-done' : ''), 'aria-pressed': String(x.k === startK), onclick: e => {
+        ways.querySelectorAll('.ld-way').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); e.currentTarget.classList.add('on'); e.currentTarget.setAttribute('aria-pressed', 'true');
+        P.lostPath = x.k; try { store(); } catch (_) {} turnTo(x.ang); paintCard(x.k); }}, h('span', {class: 'ld-way-ico', 'aria-hidden': 'true'}, icon(x.ico)), h('span', {}, x.word))));
+      // the first moment: the needle swings in and settles on the first way
+      const reduce = document.documentElement.getAttribute('data-motion') === 'reduce' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      needle.style.transform = 'rotate(' + (reduce ? cur : cur - 70) + 'deg)';
+      if (!reduce) setTimeout(() => { needle.classList.add('is-live'); needle.style.transform = 'rotate(' + cur + 'deg)'; }, 120); else needle.classList.add('is-live');
+      paintCard(startK);
       const S2 = [
         tr('Today: sleep, eat and get outside for 20 minutes. That counts.', 'היום: לישון, לאכול ולצאת החוצה ל-20 דקות. זה נחשב.'),
         tr('Write 3 things you liked doing — in service or before.', 'לכתוב 3 דברים שאהבת לעשות — בשירות או לפני.'),
         tr('Try one thing for a week (a job, a course, volunteering). It is allowed to change.', 'לנסות דבר אחד לשבוע (עבודה, קורס, התנדבות). מותר לשנות.')
       ];
       // owner (2 Dec 2026): no direction is not an emergency, so this page has no crisis line; "Talk to a person" leads to the contacts page
-      return h('div', {}, // owner (2 Dec 2026): choosing "mood" or "lonely" no longer puts a hotline at the top of this page
-        section(tr('No direction yet? That\'s completely normal.', 'אין עדיין כיוון? זה לגמרי נורמלי.'),
-          h('p', {class: 'plus-pill'}, n || tr('Most people leave the army without a clear plan. You don\'t have to decide your whole life — just take the next small step. Here are three ways to start, pick whatever feels easiest.', 'רוב האנשים משתחררים בלי תוכנית ברורה. לא צריך להחליט על כל החיים — רק לעשות את הצעד הקטן הבא. הנה שלוש דרכים להתחיל, אפשר לבחור את מה שהכי קל לך עכשיו.'))),
-        h('div', {class: 'plus-kits ld-kits'},
-          P.infoOnly ? null : guideCard('talk', tr('Talk it through', 'לדבר על זה'), tr('The Companion asks, listens, and helps you find a direction.', 'המלווה שואל, מקשיב ועוזר לך למצוא כיוון.'), tr('Start a conversation', 'להתחיל שיחה'), () => openTopic('support', talkSeed), true),
-          guideCard('compass', tr('Find a field that fits', 'למצוא תחום שמתאים'), tr('A short, precise questionnaire points you to realistic directions.', 'שאלון קצר ומדויק שמכוון אותך לכיוונים ריאליים.'), tr('Which field fits me?', 'איזה תחום מתאים לי?'), () => showPage('fieldquiz')),
-          h('a', {class: 'plus-kit ld-card', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, illu('award', 46), h('b', {}, tr('See your strengths', 'לגלות את החוזקות')), h('small', {}, tr('Turn what you did in service into civilian strengths and directions.', 'להפוך את מה שעשית בשירות לחוזקות וכיוונים אזרחיים.')), h('span', {class: 'plus-btn ld-go'}, tr('Strengths questionnaire', 'שאלון הכישורים') + (he() ? ' ‹' : ' ›')))),
-        section(tr('If even that feels like a lot', 'ואם גם זה נשמע הרבה'),
-          h('ol', {class: 'plus-list'}, S2.map(x => h('li', {}, x, ' ', h('button', {type: 'button', class: 'plus-link', 'aria-label': tr('Save as a step', 'לשמור כצעד'), onclick: () => saveAction(x, tr('Small steps', 'צעדים קטנים'))}, '＋')))),
-          h('div', {class: 'plus-row'}, btn(tr('Discharge guide', 'מדריך השחרור'), () => showPage('guide'), 'plus-link'),
+      return h('div', {class: 'ld'},
+        h('div', {class: 'ld-head'}, h('h2', {}, tr('No direction yet? That\'s completely normal.', 'אין עדיין כיוון? זה לגמרי נורמלי.')),
+          h('p', {}, n || tr('Most people leave the army without a clear plan. You don\'t have to decide your whole life — just take the next small step. Pick whichever way feels easiest.', 'רוב האנשים משתחררים בלי תוכנית ברורה. לא צריך להחליט על כל החיים, רק לעשות את הצעד הקטן הבא. אפשר לבחור את הדרך שהכי קלה לך עכשיו.'))),
+        h('div', {class: 'ld-compass'}, dial, ways),
+        card,
+        h('section', {class: 'ld-small'}, h('h3', {}, tr('If even that feels like a lot', 'ואם גם זה נשמע הרבה')),
+          h('ol', {class: 'ld-steps'}, S2.map((x, i) => h('li', {}, h('span', {class: 'ld-step-n', 'aria-hidden': 'true'}, String(i + 1)), h('span', {class: 'ld-step-t'}, x),
+            h('button', {type: 'button', class: 'mp-act', 'aria-label': tr('Save as a step: ', 'לשמור כצעד: ') + x, onclick: () => saveAction(x, tr('Small steps', 'צעדים קטנים'))}, tr('Save', 'לשמור'))))),
+          h('div', {class: 'ld-links'}, btn(tr('Discharge guide', 'מדריך השחרור'), () => showPage('guide'), 'plus-link'),
             P.infoOnly ? null : btn(tr('Talk to a person', 'לדבר עם אדם'), () => showPage('contacts'), 'plus-link'))));
     }
 
@@ -3710,16 +3746,45 @@
       ].filter(Boolean);
       const text = () => [tr('My month', 'החודש שלי') + ' (' + ym + ')', tr('Steps done this month: ', 'צעדים שהושלמו החודש: ') + doneMonth, tr('Steps done overall: ', 'צעדים שהושלמו בסך הכול: ') + doneAll,
         tr('After-discharge list: ', 'רשימה אחרי השחרור: ') + checks + '/' + TODO.length, tr('Achievements: ', 'הישגים: ') + badges.filter(b => b[0]).map(b => b[1]).join(', ')].join('\n');
-      return h('div', {}, section(tr('This month', 'החודש הזה'),
-        h('div', {class: 'plus-stats'},
-          h('div', {}, h('strong', {}, String(doneMonth)), h('small', {}, tr('steps this month', 'צעדים החודש'))),
-          h('div', {}, h('strong', {}, String(checks) + '/' + TODO.length), h('small', {}, tr('after-discharge list', 'רשימה אחרי השחרור'))),
-          h('div', {}, h('strong', {}, String(moods.length)), h('small', {}, moods.length === 1 ? tr('mood check-in', 'בדיקת הרגשה') : tr('mood check-ins', 'בדיקות הרגשה')))),
-        note(tr('Mood check-ins: on how many days this month you marked how you feel on the home screen. Kept only on this device.', 'בדיקות הרגשה: בכמה ימים החודש סימנת בבית איך את/ה מרגיש/ה. נשמר רק במכשיר הזה.')),
-        h('h3', {}, tr('Calm achievements', 'הישגים שקטים')),
-        h('div', {class: 'plus-badges'}, badges.map(([ok, label]) => h('span', {class: 'plus-badge' + (ok ? ' is-on' : '')}, (ok ? '✓ ' : '○ ') + label))),
-        note(tr('No pressure, progress is not a race.', 'בלי לחץ, התקדמות היא לא מרוץ.')),
-        h('div', {class: 'plus-row'}, shareBtn(tr('My monthly summary', 'הסיכום החודשי שלי'), text), btn(tr('Everything to my phone calendar', 'הכול ליומן בטלפון'), allToCalendar, 'plus-btn'), btn(tr('Open My Journey', 'לפתוח את המסע שלי'), () => { location.href = './my-journey.html?lang=' + (he() ? 'he' : 'en') + '#overview'; }, 'plus-link'))));
+      /* the month at a glance (3 Dec 2026): every day of this month, coloured by how you marked feeling on the home screen
+         (the same colours as there), with a mark on days a step was done. Tap a day to see it. On this device only. */
+      const MOOD = {1: ['#F2A7A3', tr('Very hard', 'קשה מאוד')], 2: ['#F3A877', tr('Hard', 'קשה')], 3: ['#F2CB63', tr('So-so', 'ככה')], 4: ['#B6D98A', tr('Good', 'טוב')], 5: ['#62B26F', tr('Great', 'מצוין')]};
+      const y = now.getFullYear(), mo = now.getMonth(), daysIn = new Date(y, mo + 1, 0).getDate(), lead = new Date(y, mo, 1).getDay(), todayD = now.getDate();
+      const key = d => ym + '-' + String(d).padStart(2, '0');
+      const moodOf = {}; moods.forEach(m => { moodOf[String(m.d).slice(0, 10)] = m; });
+      const stepsOf = {}; acts.filter(a => a.status === 'done').forEach(a => { const k = String(a.updatedAt || a.dueDate || '').slice(0, 10); if (k.startsWith(ym)) (stepsOf[k] = stepsOf[k] || []).push(a); });
+      const monthName = now.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {month: 'long', year: 'numeric'});
+      const dayBox = h('div', {class: 'mo-day', 'aria-live': 'polite'});
+      const showDay = d => { const k = key(d), m = moodOf[k], st = stepsOf[k] || [];
+        dayBox.replaceChildren(h('strong', {}, new Date(y, mo, d).toLocaleDateString(he() ? 'he-IL' : 'en-GB', {weekday: 'long', day: 'numeric', month: 'long'})),
+          m ? h('span', {class: 'mo-day-mood'}, h('i', {style: 'background:' + MOOD[m.v][0]}), MOOD[m.v][1] + (m.note ? ', ' + m.note : '')) : h('span', {class: 'mo-day-none'}, tr('No feeling marked', 'לא סומנה הרגשה')),
+          st.length ? h('ul', {class: 'mo-day-steps'}, st.slice(0, 4).map(a => h('li', {}, a.title || a.text || tr('A step', 'צעד')))) : null); };
+      const grid = h('div', {class: 'mo-grid', role: 'grid', 'aria-label': monthName});
+      const DOW = he() ? ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+      DOW.forEach(x => grid.append(h('span', {class: 'mo-dow', 'aria-hidden': 'true'}, x)));
+      for (let i = 0; i < lead; i++) grid.append(h('span', {class: 'mo-pad', 'aria-hidden': 'true'}));
+      let shown = 0;
+      for (let d = 1; d <= daysIn; d++) { const k = key(d), m = moodOf[k], st = stepsOf[k] || [], future = d > todayD;
+        const cell = h('button', {type: 'button', class: 'mo-cell' + (d === todayD ? ' is-today' : '') + (future ? ' is-future' : '') + (m ? ' has-mood' : ''), disabled: future,
+          'aria-label': String(d) + (m ? ', ' + MOOD[m.v][1] : '') + (st.length ? ', ' + tr(st.length + ' step(s) done', st.length + ' צעדים הושלמו') : ''), onclick: e => { grid.querySelectorAll('.mo-cell.on').forEach(x => x.classList.remove('on')); e.currentTarget.classList.add('on'); showDay(d); }},
+          m ? h('i', {class: 'mo-fill', style: 'background:' + MOOD[m.v][0] + ';--i:' + (shown++)}) : null, h('span', {class: 'mo-n'}, String(d)), st.length ? h('b', {class: 'mo-step', 'aria-hidden': 'true'}) : null);
+        grid.append(cell); }
+      const legend = h('div', {class: 'mo-legend', 'aria-hidden': 'true'}, ...[1, 2, 3, 4, 5].map(v => h('span', {}, h('i', {style: 'background:' + MOOD[v][0]}), MOOD[v][1])), h('span', {}, h('b', {class: 'mo-step'}), tr('Step done', 'צעד הושלם')));
+      const ring = (n, total) => { const pct = total ? Math.min(1, n / total) : 0, R0 = 15, C = 2 * Math.PI * R0;
+        const svg = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="' + R0 + '" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="4"/><circle class="mo-arc" cx="18" cy="18" r="' + R0 + '" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 18 18)"/></svg>';
+        const sp = h('span', {class: 'mo-ring'}); sp.innerHTML = svg; return sp; };
+      return h('div', {class: 'mo'},
+        h('section', {class: 'mo-cal'}, h('div', {class: 'mo-cal-h'}, h('h3', {}, monthName), h('small', {}, tr(moods.length + ' day(s) marked', moods.length + ' ימים סומנו'))), grid, legend, dayBox,
+          h('p', {class: 'mo-fine'}, tr('Feelings are what you marked on the home screen. Kept only on this device.', 'ההרגשה היא מה שסימנת במסך הבית. נשמר רק במכשיר הזה.'))),
+        h('div', {class: 'mo-stats'},
+          h('div', {class: 'mo-stat'}, h('strong', {}, String(doneMonth)), h('small', {}, tr('steps this month', 'צעדים החודש'))),
+          h('div', {class: 'mo-stat'}, ring(checks, TODO.length), h('div', {}, h('strong', {}, checks + '/' + TODO.length), h('small', {}, tr('after-discharge list', 'רשימה אחרי השחרור'))))),
+        h('section', {class: 'mo-badges'}, h('h3', {}, tr('Calm achievements', 'הישגים שקטים')),
+          h('div', {class: 'mo-badge-grid'}, badges.map(([ok, label]) => h('span', {class: 'mo-badge' + (ok ? ' is-on' : '')}, h('span', {class: 'mo-badge-ico', 'aria-hidden': 'true'}, ok ? icon('check') : null), h('span', {class: 'mo-badge-name'}, label), h('span', {class: 'plus-sr'}, ok ? tr(', done', ', הושג') : tr(', not yet', ', עוד לא'))))),
+          h('p', {class: 'mo-fine'}, tr('No pressure, progress is not a race.', 'בלי לחץ, התקדמות היא לא מרוץ.'))),
+        h('div', {class: 'mp-actions'}, shareBtn(tr('My monthly summary', 'הסיכום החודשי שלי'), text),
+          h('button', {type: 'button', class: 'mp-act', onclick: allToCalendar}, icon('calendar'), tr('Everything to my phone calendar', 'הכול ליומן בטלפון')),
+          h('button', {type: 'button', class: 'mp-act', onclick: () => { location.href = './my-journey.html?lang=' + (he() ? 'he' : 'en') + '#overview'; }}, tr('Open My Journey', 'לפתוח את המסע שלי'))));
     }
 
     /* Install as an app */

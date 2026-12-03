@@ -1654,3 +1654,111 @@ html[data-theme="dark"] .fq-tier.is-easy { background:#1d3326;color:#8fd9ae; }
 @media (prefers-reduced-motion: reduce) { .fq-q.in-next, .fq-q.in-back, .fq-len-track i { animation:none; } .fq-opt, .fq-opt-dot, .fq-prog i { transition:none; } }
 
 a.mp-act { text-decoration:none; }
+
+/* =====================================================================
+   My month, 3 Dec 2026: the month as a calendar coloured by the feelings marked on the home screen,
+   with a mark on days a step was done; a ring for the after-discharge list; quiet badges.
+   ===================================================================== */
+.mo { display:flex;flex-direction:column;gap:12px; }
+.mo-cal { padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--paper); }
+.mo-cal-h { display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px; }
+.mo-cal-h h3 { margin:0;font-size:17px; }
+.mo-cal-h small { font-size:12.5px;color:var(--dust);font-weight:600; }
+.mo-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px; }
+.mo-dow { text-align:center;font-size:11.5px;font-weight:700;color:var(--dust);padding-bottom:2px; }
+.mo-cell { position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:0;border-radius:11px;background:color-mix(in srgb, var(--ink) 5%, transparent);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;overflow:hidden;transition:transform .12s ease; }
+.mo-cell:active { transform:scale(.94); }
+.mo-cell.is-future { background:none;color:color-mix(in srgb, var(--ink) 30%, transparent);cursor:default; }
+.mo-cell.is-today { box-shadow:inset 0 0 0 2px var(--ink); }
+.mo-cell.on { box-shadow:inset 0 0 0 2px var(--plus-accent); }
+.mo-cell:focus-visible { outline:2px solid var(--focus, var(--plus-accent));outline-offset:2px; }
+.mo-fill { position:absolute;inset:0;border-radius:inherit;animation:mo-in .35s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--i, 0) * 25ms); }
+@keyframes mo-in { from { transform:scale(.3);opacity:0; } to { transform:none;opacity:1; } }
+.mo-cell.has-mood .mo-n { color:#1d2420; }
+.mo-n { position:relative; }
+.mo-step { position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--ink); }
+.mo-cell.has-mood .mo-step { background:#1d2420; }
+.mo-legend { display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:11.5px;color:var(--dust); }
+.mo-legend span { display:inline-flex;align-items:center;gap:5px; }
+.mo-legend i { width:10px;height:10px;border-radius:3px; }
+.mo-legend .mo-step { position:static;display:inline-block; }
+.mo-day { display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13.5px; }
+.mo-day:empty { display:none; }
+.mo-day { padding:10px 12px;border-radius:14px;background:color-mix(in srgb, var(--ink) 4%, transparent); }
+.mo-day-mood { display:inline-flex;align-items:center;gap:6px;color:var(--ink-2); }
+.mo-day-mood i { width:10px;height:10px;border-radius:3px; }
+.mo-day-none { color:var(--dust); }
+.mo-day-steps { margin:2px 0 0;padding-inline-start:18px;color:var(--ink-2); }
+.mo-fine { margin:10px 2px 0;font-size:12px;line-height:1.5;color:var(--dust); }
+.mo-stats { display:grid;grid-template-columns:1fr 1.4fr;gap:10px; }
+.mo-stat { display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:18px;background:var(--paper); }
+.mo-stat strong { display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink); }
+.mo-stat small { display:block;font-size:12px;color:var(--dust);font-weight:600; }
+.mo-ring { flex-shrink:0;width:40px;height:40px;color:var(--plus-accent); }
+.mo-ring svg { width:100%;height:100%; }
+.mo-arc { transition:stroke-dasharray .6s ease; }
+.mo-badges { padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--paper); }
+.mo-badges h3 { margin:0 0 10px;font-size:16px; }
+.mo-badge-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px; }
+.mo-badge { display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 10px;border-radius:12px;background:color-mix(in srgb, var(--ink) 4%, transparent);font-size:12.5px;font-weight:600;line-height:1.3;color:var(--dust); }
+.mo-badge-ico { flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1.5px dashed color-mix(in srgb, var(--ink) 25%, transparent);box-sizing:border-box; }
+.mo-badge.is-on { background:var(--plus-accent-soft);color:var(--ink); }
+.mo-badge.is-on .mo-badge-ico { border:0;background:var(--plus-accent);color:#fff; }
+.mo-badge-ico .plus-ico { width:13px;height:13px; }
+.mo .mp-actions .plus-ico { width:15px;height:15px; }
+@media (prefers-reduced-motion: reduce) { .mo-fill { animation:none; } .mo-cell, .mo-arc { transition:none; } }
+
+/* =====================================================================
+   No direction yet, 3 Dec 2026: a compass of four ways to start (talk, discover, try, choose);
+   tapping a way turns the needle to it and opens it below.
+   ===================================================================== */
+.ld { display:flex;flex-direction:column;gap:14px; }
+.ld-head h2 { margin:0 2px 6px;font-size:18px;line-height:1.35;color:var(--ink); }
+.ld-head p { margin:0 2px;font-size:14px;line-height:1.6;color:var(--ink-2); }
+.ld-compass { position:relative;width:min(100%, 340px);height:318px;margin:0 auto; }
+.ld-dial { position:absolute;left:50%;top:50%;width:184px;height:184px;transform:translate(-50%,-50%); }
+.ld-dial svg { width:100%;height:100%;overflow:visible; }
+.ld-face { fill:var(--paper);stroke:var(--line);stroke-width:1.5; }
+.ld-tk { stroke:color-mix(in srgb, var(--ink) 22%, transparent);stroke-width:1.2;stroke-linecap:round; }
+.ld-tk.is-big { stroke:color-mix(in srgb, var(--ink) 60%, transparent);stroke-width:2.4; }
+.ld-ring { fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:2 4; }
+.ld-needle { transform-box:view-box;transform-origin:100px 100px; }
+.ld-needle.is-live { transition:transform .95s cubic-bezier(.22,1.65,.42,1); }
+.ld-n-on { fill:var(--plus-accent); }
+.ld-n-off { fill:color-mix(in srgb, var(--ink) 20%, transparent); }
+.ld-hub { fill:var(--paper);stroke:var(--ink);stroke-width:2; }
+.ld-way { position:absolute;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:74px;padding:7px 10px;border:1.5px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background-color .2s ease, color .2s ease, border-color .2s ease, transform .12s ease; }
+.ld-way:active { transform:scale(.96); }
+.ld-at-0.ld-way:active, .ld-at-180.ld-way:active { transform:translateX(-50%) scale(.96); }
+.ld-at-90.ld-way:active, .ld-at-270.ld-way:active { transform:translateY(-50%) scale(.96); }
+.ld-way:focus-visible { outline:2px solid var(--focus, var(--plus-accent));outline-offset:2px; }
+.ld-way.on { background:var(--ink);border-color:var(--ink);color:var(--paper); }
+.ld-way-ico { display:inline-flex;width:20px;height:20px;color:var(--plus-accent); }
+.ld-way.on .ld-way-ico { color:inherit; }
+.ld-way-ico .plus-ico, .ld-way-ico svg { width:100%;height:100%; }
+.ld-way.is-done::after { content:"";position:absolute;top:-4px;inset-inline-end:-4px;width:12px;height:12px;border-radius:50%;background:var(--plus-accent);box-shadow:0 0 0 2px var(--paper); }
+.ld-at-0 { top:0;left:50%;transform:translateX(-50%); }
+.ld-at-180 { bottom:0;left:50%;transform:translateX(-50%); }
+.ld-at-90 { right:0;top:50%;transform:translateY(-50%); }
+.ld-at-270 { left:0;top:50%;transform:translateY(-50%); }
+.ld-path { padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--paper); }
+.ld-path.is-in { animation:ld-in .28s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes ld-in { from { opacity:0;transform:translateY(8px); } to { opacity:1;transform:none; } }
+.ld-path-h { display:flex;align-items:center;gap:12px; }
+.ld-path-ico { flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:var(--plus-accent-soft);color:var(--plus-accent); }
+.ld-path-ico .plus-ico, .ld-path-ico svg { width:22px;height:22px; }
+.ld-path-h small { display:block;font-size:12px;font-weight:700;color:var(--dust); }
+.ld-path-h h3 { margin:0;font-size:17px;line-height:1.3; }
+.ld-path-desc { margin:10px 0;font-size:14px;line-height:1.6;color:var(--ink-2); }
+.ld-path-done { display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:13.5px;font-weight:700;color:var(--plus-accent); }
+.ld-path-done .plus-ico { width:16px;height:16px; }
+.ld-path-acts { display:flex;flex-wrap:wrap;gap:8px; }
+.ld-small { padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--paper); }
+.ld-small h3 { margin:0 0 4px;font-size:16px; }
+.ld-steps { list-style:none;margin:0;padding:0; }
+.ld-steps li { display:flex;align-items:center;gap:10px;padding:10px 0; }
+.ld-steps li + li { border-top:1px solid var(--line); }
+.ld-step-n { flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--paper-2);font-size:13px;font-weight:700;color:var(--ink-2); }
+.ld-step-t { flex:1;min-width:0;font-size:14px;line-height:1.5; }
+.ld-links { display:flex;flex-wrap:wrap;gap:16px;margin-top:6px; }
+@media (prefers-reduced-motion: reduce) { .ld-needle.is-live { transition:none; } .ld-path.is-in { animation:none; } .ld-way { transition:none; } }
