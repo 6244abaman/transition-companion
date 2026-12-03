@@ -326,6 +326,7 @@
     try { wordsPass(page); } catch (_) {}
     page.hidden = false;
     page.dir = he() ? 'rtl' : 'ltr';
+    page.dataset.page = id; // the tool pages share one polished look (CSS), My Path and the sign-up keep theirs
     if (asSheet) { page.append(h('div', {class: 'plus-sheet-grab', 'aria-hidden': 'true'})); page.scrollTop = keepY; }
     else { page.scrollTop = 0; try { document.scrollingElement.scrollTop = keepY; } catch (_) {} }
     if (!sameRefresh) page.focus({preventScroll: true});

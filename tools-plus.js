@@ -48,7 +48,8 @@
       if (navigator.share) { navigator.share({title, text}).catch(() => {}); return; }
       window.open('https://wa.me/?text=' + encodeURIComponent(title + '\n\n' + text), '_blank', 'noopener');
     }
-    const shareBtn = (title, textFn) => btn(tr('Share (WhatsApp…)', 'שיתוף (וואטסאפ…)'), () => share(title, textFn()), 'plus-btn');
+    // a small share pill (owner, 3 Dec 2026: "too many big buttons"); the phone's share sheet offers WhatsApp and the rest
+    const shareBtn = (title, textFn) => btn(tr('Share', 'שיתוף'), () => share(title, textFn()), 'mp-act mp-share');
 
     /* ---------- files: calendar (.ics) and contacts (.vcf) ---------- */
     function download(name, type, body) {
@@ -121,10 +122,13 @@
         else if (isPre && !P.dischargeDate) { out.append(h('p', {class: 'plus-sch-why'}, tr('These are projected from your expected discharge date. They will update once your real date is set.', 'אלה מועדים משוערים לפי תאריך השחרור הצפוי שלך. הם יתעדכנו כשייקבע התאריך המדויק.'))); }
         const items = deadlineItems(D), now = new Date(); now.setHours(0, 0, 0, 0);
         const next = items.find(i => i.date >= now);
-        out.append(h('div', {class: 'plus-row'},
-          btn(tr('Add all to my calendar', 'להוסיף הכול ליומן'), () => download('momentum-dates.ics', 'text/calendar', ics(items.filter(i => i.date >= now))), 'plus-btn primary'),
-          btn(tr('Everything to my phone calendar (dates, goals, steps)', 'הכול ליומן בטלפון (מועדים, מטרות וצעדים)'), allToCalendar, 'plus-btn'),
-          shareBtn(tr('My dates after discharge', 'המועדים שלי אחרי השחרור'), () => items.map(i => fmtDate(i.date) + ', ' + i.title).join('\n'))));
+        // the calendar and share actions: small, together, after the dates (owner, 3 Dec 2026: "too many big buttons at the top")
+        const dlActions = h('div', {class: 'mp-actions', role: 'group', 'aria-label': tr('Save or share', 'לשמור או לשתף')},
+          h('span', {class: 'mp-actions-h'}, tr('Save or share:', 'לשמור או לשתף:')),
+          btn(tr('Dates to my calendar', 'המועדים ליומן'), () => download('momentum-dates.ics', 'text/calendar', ics(items.filter(i => i.date >= now))), 'mp-act is-main'),
+          btn(tr('+ goals and steps too', '+ גם מטרות וצעדים'), allToCalendar, 'mp-act'),
+          shareBtn(tr('My dates after discharge', 'המועדים שלי אחרי השחרור'), () => items.map(i => fmtDate(i.date) + ', ' + i.title).join('\n')));
+
         const daysTo = x => Math.round((x - now) / 864e5);
         const soon = items.filter(i => i.date >= now && daysTo(i.date) <= 30);
         if (soon.length) out.append(h('p', {class: 'plus-card gd-urgent dl-soon'}, '' + tr('In the next 30 days: ' + soon.map(i => i.title + ' (' + daysTo(i.date) + 'd)').join(' · '), 'ב-30 הימים הקרובים: ' + soon.map(i => i.title + ' (בעוד ' + daysTo(i.date) + ' ימים)').join(' · '))));
@@ -151,6 +155,7 @@
         });
         out.append(ol);
         if (olPast.children.length) out.append(h('details', {class: 'plus-details dl-past'}, h('summary', {}, tr(olPast.children.length + ' dates already passed', olPast.children.length + ' מועדים שכבר עברו')), olPast));
+        out.append(dlActions);
       };
       input.addEventListener('change', () => {
         P.dischargeDate = input.value;
@@ -1178,10 +1183,24 @@
       const rel = [false, false, false, goals.includes('driving'), goals.includes('driving'), goals.includes('own_place') || living === 'rent', goals.includes('big_trip')];
       rel[0] = true; // everyone must have a health fund
       const order = rows.map((r, k) => [r, k]).sort((x, y) => (rel[y[1]] ? 1 : 0) - (rel[x[1]] ? 1 : 0));
-      return h('div', {}, section(tr('Which insurance do I need?', 'איזה ביטוח צריך?'),
-        h('ul', {class: 'plus-contacts'}, order.map(([[n, need, d], k]) => h('li', {}, h('div', {}, h('strong', {}, n), rel[k] && k > 0 ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Relevant for you', 'רלוונטי לך')) : null, h('small', {}, d)), h('span', {class: 'plus-pill plus-soft'}, need)))),
-        h('p', {}, tr('Check all your existing policies in one place on the Insurance Mountain ("Har HaBituach") site.', 'אפשר לראות את כל הביטוחים שלך במקום אחד באתר "הר הביטוח".')),
-        ext(tr('Har HaBituach (Capital Market Authority)', 'הר הביטוח (רשות שוק ההון)'), 'https://harb.cma.gov.il/')), verify());
+      // the same rows, as clear cards: an icon, how needed it is (colour), and "relevant for you" first (owner, 3 Dec 2026)
+      const ICO = ['heart', 'heart', 'shield', 'bus', 'bus', 'home', 'home', 'map'];
+      const LEVEL = k => k === 0 || k === 3 ? 'must' : k === 4 || k === 7 ? 'rec' : k === 6 ? 'some' : 'opt';
+      const mineN = order.filter(([, k]) => rel[k]).length;
+      return h('div', {class: 'ins2'},
+        h('section', {class: 'ins2-hero'},
+          h('div', {class: 'ins2-hero-ico'}, icon('shield')),
+          h('div', {}, h('b', {}, tr('Which insurance do I need?', 'איזה ביטוח צריך?')),
+            h('small', {}, tr(mineN + ' are relevant for you now, the rest are for later or by choice.', mineN + ' רלוונטיים לך עכשיו, והשאר לבחירה או להמשך.')))),
+        h('div', {class: 'ins2-legend'}, h('span', {class: 'ins2-lv is-must'}, tr('Required', 'חובה')), h('span', {class: 'ins2-lv is-rec'}, tr('Recommended', 'מומלץ')), h('span', {class: 'ins2-lv is-opt'}, tr('By choice', 'לבחירה'))),
+        h('div', {class: 'ins2-list'}, order.map(([[n, need, d], k]) => h('article', {class: 'ins2-card' + (rel[k] ? ' is-mine' : '')},
+          h('span', {class: 'ins2-ico is-' + LEVEL(k)}, icon(ICO[k] || 'shield')),
+          h('div', {class: 'ins2-body'},
+            h('div', {class: 'ins2-top'}, h('strong', {}, n), rel[k] && k > 0 ? h('span', {class: 'bn-badge bn-badge-goal'}, tr('Relevant for you', 'רלוונטי לך')) : null),
+            h('span', {class: 'ins2-lv is-' + LEVEL(k)}, need),
+            h('p', {}, d))))),
+        h('section', {class: 'ins2-tip'}, h('p', {}, tr('Check all your existing policies in one place on the Insurance Mountain ("Har HaBituach") site.', 'אפשר לראות את כל הביטוחים שלך במקום אחד באתר "הר הביטוח".')),
+          ext(tr('Har HaBituach (Capital Market Authority)', 'הר הביטוח (רשות שוק ההון)'), 'https://harb.cma.gov.il/')), verify());
     }
 
     /* Ready-made letters */
@@ -3544,11 +3563,17 @@
         const g = Math.max(0, gRaw || 0), p = Math.max(0, pRaw || 0);
         if (!g) { out.replaceChildren(note(tr('Enter a gross monthly salary to estimate income tax.', 'להזין שכר ברוטו חודשי כדי להעריך את מס ההכנסה.'))); return; }
         const raw = incomeTax2026(g), credit = p * POINT_VALUE_2026, tax = Math.max(0, raw - credit);
+        // the result as one clear card: what is left after income tax, the tax share on a bar, and what the points save
+        const taxPct = g ? Math.min(100, Math.round(tax / g * 100)) : 0;
         out.replaceChildren(
-          h('div', {class: 'plus-stats'},
-            h('div', {}, h('strong', {}, money(Math.round(tax))), h('small', {}, tr('income tax / month', 'מס הכנסה / חודש'))),
-            h('div', {}, h('strong', {}, money(Math.round(credit))), h('small', {}, tr('credit points save', 'נקודות הזיכוי חוסכות'))),
-            h('div', {}, h('strong', {}, money(Math.round(g - tax))), h('small', {}, tr('after income tax', 'אחרי מס הכנסה')))),
+          h('section', {class: 'tax2-hero'},
+            h('p', {class: 'tax2-label'}, tr('After income tax, a month', 'אחרי מס הכנסה, בחודש')),
+            h('strong', {class: 'tax2-num'}, money(Math.round(g - tax))),
+            h('div', {class: 'tax2-bar', role: 'img', 'aria-label': tr('Income tax is ' + taxPct + '% of the gross', 'מס ההכנסה הוא ' + taxPct + '% מהברוטו')}, h('i', {style: 'width:' + taxPct + '%'})),
+            h('div', {class: 'tax2-stats'},
+              h('span', {}, h('small', {}, tr('Gross', 'ברוטו')), h('b', {}, money(Math.round(g)))),
+              h('span', {}, h('small', {}, tr('Income tax', 'מס הכנסה')), h('b', {}, money(Math.round(tax)))),
+              h('span', {}, h('small', {}, tr('Points save', 'הנקודות חוסכות')), h('b', {}, money(Math.round(Math.min(credit, raw))))))),
           h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + tr('Income tax only — this is NOT your full net. It does not include National Insurance, health tax or pension. For full net use an official calculator.', 'מס הכנסה בלבד — זה לא הנטו המלא שלך. לא כולל ביטוח לאומי, מס בריאות ופנסיה. לנטו מלא אפשר להשתמש במחשבון רשמי.')),
           tax === 0 ? h('p', {class: 'plus-muted'}, tr('At this salary your credit points cover the income tax, so no income tax is due.', 'בשכר הזה נקודות הזיכוי מכסות את המס, כך שלא חל מס הכנסה.')) : null,
           // what the discharge points are actually worth at this salary (they can't save more than the tax itself)
@@ -3563,6 +3588,13 @@
       };
       salaryIn.addEventListener('input', () => { P.taxGross = salaryIn.value; try { store(); } catch (_) {} paint(); });
       ptsIn.addEventListener('input', paint);
+      // the person's own credit points first, as a clear card: how many, from where, and what they are worth (owner, 3 Dec 2026)
+      put(wrap, h('section', {class: 'tax2-points'},
+        h('div', {class: 'tax2-points-num'}, h('strong', {}, String(points)), h('small', {}, tr('credit points', 'נקודות זיכוי'))),
+        h('div', {class: 'tax2-points-side'},
+          h('b', {}, tr('Your credit points', 'נקודות הזיכוי שלך')),
+          h('div', {class: 'tax2-chips'}, h('span', {}, tr('Resident ', 'תושבות ') + base), extra ? h('span', {class: 'is-extra'}, tr('Discharge +' + extra, 'שחרור +' + extra)) : null),
+          h('small', {}, tr('Each point lowers the income tax by up to ' + money(Math.round(POINT_VALUE_2026)) + ' a month — together up to ' + money(Math.round(points * POINT_VALUE_2026)) + '.', 'כל נקודה מורידה עד ' + money(Math.round(POINT_VALUE_2026)) + ' מהמס בחודש, וכולן יחד עד ' + money(Math.round(points * POINT_VALUE_2026)) + '.')))));
       put(wrap, section(tr('Income-tax estimate (2026)', 'הערכת מס הכנסה (2026)'),
         note(tr('Discharged soldiers get extra credit points for 36 months — but only if you give form 101 at work. Each point lowers your tax.', 'למשוחררים יש נקודות זיכוי נוספות ל-36 חודשים — רק אם מוסרים טופס 101 בעבודה. כל נקודה מורידה מס.')),
         h('label', {class: 'plus-field'}, tr('Monthly gross salary (₪)', 'שכר ברוטו חודשי (₪)'), salaryIn),

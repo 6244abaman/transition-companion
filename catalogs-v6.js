@@ -354,7 +354,8 @@
       const passF = x => filters.every(g => S.f[g.key] == null || S.f[g.key] === '' || g.test(x, S.f[g.key], S.f));
       const passQ = x => !S.q.trim() || FIND(cfg.hay ? cfg.hay(x) : cfg.title(x), S.q);
       const row = (x, featured) => {
-        const id = cfg.id(x), st = stOf(x), why = (cfg.why ? cfg.why(x, S.f) : []).filter(Boolean).slice(0, 3), meta = cfg.meta ? cfg.meta(x, S.f) : '';
+        // the facts under a title read as a plain list, separated by commas
+        const id = cfg.id(x), st = stOf(x), why = (cfg.why ? cfg.why(x, S.f) : []).filter(Boolean).slice(0, 3), meta = cfg.meta ? String(cfg.meta(x, S.f) || '').replace(/\s+·\s+/g, ', ') : '';
         const det = h('div', {class: 'xp-detail', hidden: true});
         // the label repeats nothing: shown only in the "all" view, where it tells the groups apart
         const side = cfg.side ? cfg.side(x) : (S.status === 'all' && st !== 'all' && ST_LABEL[st] ? h('span', {class: 'xp-st xp-st-' + st}, ST_LABEL[st]) : null);
@@ -387,7 +388,7 @@
         pills.replaceChildren(...active.map(g => { const o = g.options.find(o1 => o1[0] === S.f[g.key]); const lb = o ? o[1] : String(S.f[g.key]);
           return h('button', {type: 'button', class: 'xp-pill', 'aria-label': tr('Remove filter: ', 'להסיר סינון: ') + lb, onclick: () => { S.f[g.key] = ''; S.page = PAGE; paint(); }}, h('span', {}, lb), h('span', {class: 'xp-x', 'aria-hidden': 'true'}, '×')); }));
         const shown = b0.filter(x => S.status === 'all' || stOf(x) === S.status);
-        count.textContent = shown.length ? tr(shown.length + ' results', shown.length + ' תוצאות') + (cfg.sortNote ? ' · ' + cfg.sortNote : '') : '';
+        count.textContent = shown.length ? tr(shown.length + ' results', shown.length + ' תוצאות') + (cfg.sortNote ? ', ' + cfg.sortNote : '') : '';
         const out = [];
         if (!shown.length) out.push(h('div', {class: 'xp-empty'}, h('p', {}, S.q.trim() ? tr('Nothing found for "' + S.q.trim() + '". Try another word.', 'לא נמצא משהו עבור "' + S.q.trim() + '". אפשר לנסות מילה אחרת.') : (cfg.emptyText || tr('Nothing here with these filters.', 'אין כאן כלום עם הסינון הזה.'))),
           S.status !== 'all' && n.all ? btn(tr('Look in everything (' + n.all + ')', 'לחפש בהכול (' + n.all + ')'), () => { S.status = 'all'; S.page = PAGE; paint(); }, 'plus-link') : null,
@@ -941,8 +942,15 @@
             checkLine(r), relChips(r), srcLine(r.sources, r.verified));
           body.replaceChildren(
             h('p', {class: 'plus-pill'}, tr('Average free-market rent from the CBS. An average, not the price of a specific apartment.', 'שכר דירה ממוצע בשוק החופשי לפי הלמ"ס. ממוצע — לא מחיר של דירה מסוימת.')),
-            ...sorted.slice(0, 8).map(rentRow),
-            sorted.length > 8 ? h('details', {class: 'plus-card'}, h('summary', {}, tr('More areas', 'עוד אזורים') + ' · ' + (sorted.length - 8)), ...sorted.slice(8).map(rentRow)) : null,
+            // the rent averages on the explorer: your city first, any city by search, rooms and sources when opened
+            explorer({
+              items: sorted, id: r => r.id, title: r => L(r.areaName) || L(r.title),
+              status: r => mine(r) ? 'fit' : 'all', statuses: ['fit', 'all'], statusLabels: {fit: tr('Your city', 'העיר שלך')}, fitCap: 0,
+              meta: r => { const tot = valOf(r.totalAvg); return tot != null ? tr('About ' + num(Math.round(tot)) + ' ₪ a month on average', 'כ-' + num(Math.round(tot)) + ' ₪ לחודש בממוצע') : ''; },
+              side: () => null, hay: r => [L(r.areaName), L(r.title), r.areaName && r.areaName.he].join(' '),
+              detail: r => rentRow(r), defaultStatus: 'all',
+              placeholder: tr('Search a city…', 'חיפוש עיר…'), searchLabel: tr('Search cities', 'חיפוש ערים'), pageSize: 10
+            }),
             ...other.map(r => arr(r.fareZones).length ? fareCard(r) : h('div', {class: 'plus-card v6-card', 'data-xid': r.id}, h('strong', {class: 'bn-title'}, L(r.title)), r.desc ? h('p', {class: 'bn-desc'}, L(r.desc)) : null, checkLine(r), relChips(r), srcLine(r.sources, r.verified))),
             h('div', {class: 'plus-row'}, btn(tr('Monthly budget', 'תקציב חודשי'), () => showPage('budgetplan'), 'plus-link'), btn(tr('First apartment', 'דירה ראשונה'), () => showPage('apartment'), 'plus-link')));
         }).catch(() => body.replaceChildren(failed(go)));
