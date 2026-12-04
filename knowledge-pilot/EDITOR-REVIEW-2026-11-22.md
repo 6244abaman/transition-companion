@@ -107,3 +107,12 @@ credit timing and supplemental Form 101 route read, but old checkedAt retained.
 
 המלצה לעורכים: יש להפריד בין תנאי מלגת לתת לתוכנית מושל ולוודא מחזור
 הרשמה עדכני; אין לפרסם את מחזור מושל 2026 שכבר נסגר כהצעה פתוחה.
+
+
+## Recheck: 4 December 2026
+
+Program, workshop, interview and degree-choice public pages reread. Workshop December 27–29 eligibility contradiction persists; existing proposals still require editor review. No substantive Momentum claims changed.
+
+Discovery: https://social-sciences.tau.ac.il/students/batyaamar describes an annual October–January scholarship route but does not confirm the current intake; do not turn this into a January 31, 2027 deadline. Original Gruss duplicate corrected: its 10000 NIS figure is expressly prior-cycle. Pilot retains its existing Gruss ID, with no duplicate added. Other Original December 2 additions were not fully reverified and were not blindly copied to pilot.
+
+המלצה לעורכים: יש לאמת מחזור נוכחי למלגת בתיה עמיר לפני פרסום מועד אחרון. בסדנת דצמבר עדיין יש סתירה בין תנאי ההרשמה לשאלות והתשובות.
