@@ -281,6 +281,12 @@
   function haptic(ms) { try { if (navigator.vibrate && !reduceMotion()) navigator.vibrate(ms || 10); } catch (_) {} }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.plus-today-check, .plus-mood button, [data-haptic], .plus-check input, .plus-wiz-next')) haptic(10); }, true);
   const ST = (e, k, o) => { try { if (window.MomentumStats) window.MomentumStats.track(e, k, o); } catch (_) {} };
+  // the 12-skill page is a separate page: its Back returns to the screen it was opened from, not to Home (owner, 5 Dec 2026)
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href*="skills-business.html"]'); if (!a) return;
+    try { const cur = !page.hidden && pageStack[pageStack.length - 1]; if (!cur || !/^[a-z]{2,20}$/.test(cur)) return;
+      const u = new URL(a.getAttribute('href'), location.href); u.searchParams.set('from', cur); a.setAttribute('href', './' + u.pathname.split('/').pop() + u.search); } catch (_) {}
+  }, true);
   function showPage(id, push = true) {
     if (id !== 'onboarding') { try { sessionStorage.removeItem('mp-ob-cur'); } catch (_) {} } // only an open sign-up screen is resumed
     const sameNow = !push && pageStack[pageStack.length - 1] === id && !page.hidden;
@@ -1482,10 +1488,20 @@
     return goals.length > 0 && goals.every(x => (by[x] || 0) >= 2);
   }
   // a category questionnaire (studies / work) already answered: the pages stop offering it again (owner, 3 Dec 2026)
+  // owner, 5 Dec 2026: "I fill a questionnaire and it doesn't show I filled it". A category counts as done only by its own
+  // answers or when its own questionnaire reached the end, never because the general guidance ended (that marked both
+  // the work and the studies questionnaires "done" for someone who never opened either).
   function catDone(c) {
-    if (P.guidedDone) return true;
+    if (P.catDone && P.catDone[c]) return true;
     const g = P.guided || {}, by = g.askedBy || {}, pre = c === 'study' ? 'study.' : 'job.';
     return (by[c] || 0) >= 3 || Object.keys(g.answers || {}).filter(k => k.indexOf(pre) === 0).length >= 3;
+  }
+  // a topic the person did not choose, after they finished the general guidance: its questionnaire is not "left to do"
+  function catRelevant(c) {
+    if (!P.guidedDone) return true;
+    let goals = []; try { goals = (window.TCProfile.get().goals.selected || []); } catch (_) {}
+    const own = c === 'study' ? ['study', 'bagrut_psy', 'unsure'] : ['job', 'business', 'fast_money', 'unsure'];
+    return !goals.length || goals.some(x => own.includes(x));
   }
   // the field is known (from the questionnaire or the field quiz): "which field fits me" is not offered again
   function fieldKnown(kind) {
@@ -1495,7 +1511,14 @@
     try { const f = (window.TCProfile.get().goals.fields || []).filter(x => x !== 'unsure'); if (f.length) return true; } catch (_) {}
     return false;
   }
-  try { window.__mpGuidanceDone = guidanceDone; } catch (_) {}
+  // the strengths profile is done when its four main parts are filled: the fifth ("go deeper") says "optional" on its own
+  // screen, so it no longer keeps the profile "not done" on Home (owner, 5 Dec 2026)
+  function strengthsDone(pc) {
+    if (!pc) { try { pc = window.MomentumProfile && window.MomentumProfile.completion && window.MomentumProfile.completion(); } catch (_) { pc = null; } }
+    if (!pc || !pc.of) return false;
+    return pc.done >= pc.of || (Array.isArray(pc.parts) && pc.parts.slice(0, 4).every(Boolean));
+  }
+  try { window.__mpGuidanceDone = guidanceDone; window.__mpCatDone = catDone; } catch (_) {}
   function finishFitButton() {
     if (!PAGES.guided || guidanceDone()) return null;
     let done = false; try { done = window.TCProfile && window.TCProfile.get().onboarding.status === 'done'; } catch (_) {}
@@ -1515,8 +1538,8 @@
       {id: 'onboarding', icon: 'check', name: tr('Sign-up', 'הרשמה'), min: 4, gain: '', done: obDone},
       {id: 'guidedwork', icon: 'briefcase', name: tr('Fit questionnaire: work', 'שאלון התאמה: עבודה'), min: 5, gain: tr('Unlocks: jobs and roles that fit you', 'פותח: עבודות ומשרות שמתאימות לך'), done: catDone('job')},
       {id: 'guidedstudy', icon: 'cap', name: tr('Fit questionnaire: studies', 'שאלון התאמה: לימודים'), min: 6, gain: tr('Unlocks: scholarships and tracks for your conditions', 'פותח: מלגות ומסלולים לפי התנאים שלך'), done: catDone('study')},
-      {id: 'profile', icon: 'award', name: tr('Strengths profile', 'פרופיל החוזקות'), min: 5, gain: tr('Unlocks: a CV in civilian words', 'פותח: קורות חיים במילים אזרחיות'), done: !!(pc && pc.of && pc.done >= pc.of)}
-    ].filter(q => PAGES[q.id]);
+      {id: 'profile', icon: 'award', name: tr('Strengths profile', 'פרופיל החוזקות'), min: 5, gain: tr('Unlocks: a CV in civilian words', 'פותח: קורות חיים במילים אזרחיות'), done: strengthsDone(pc)}
+    ].filter(q => PAGES[q.id] && (q.done || q.id === 'onboarding' || q.id === 'profile' || catRelevant(q.id === 'guidedstudy' ? 'study' : 'job')));
     const left = Q.filter(q => !q.done);
     if (!left.length || P.hidden.includes('home:fit')) return null;
     const doneN = Q.length - left.length, next = left[0], mins = left.reduce((a, q) => a + q.min, 0), C = 163.4;

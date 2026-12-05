@@ -238,7 +238,7 @@ let paintKey=null;
 function paint(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';document.title=t('Momentum | Strengths from your service','מומנטום | החוזקות מהשירות');
   $('title').textContent=t('Strengths from your service','החוזקות מהשירות');$('language').textContent=lang==='he'?'EN':'עב';
-  $('back').href=companion();$('back').textContent=lang==='he'?'→':'←';$('back').setAttribute('aria-label',t('Back to the Companion','חזרה למלווה'));
+  $('back').href=(()=>{const f=new URLSearchParams(location.search).get('from');return f&&/^[a-z]{2,20}$/.test(f)?companion()+(lang==='he'?'?':'&')+'page='+f:companion()})();$('back').textContent=lang==='he'?'→':'←';$('back').setAttribute('aria-label',t('Back to the Companion','חזרה למלווה'));
   const key=state.view+':'+(state.view==='q'?state.position:'');
   const scroller=document.scrollingElement||document.documentElement, keepY=scroller.scrollTop;
   const v=state.view==='q'&&state.ids.length?qView():state.view==='results'?resultsView():startView();
