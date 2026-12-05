@@ -1171,7 +1171,57 @@
     const k = st && st.key;
     return k === 'pre_far' || k === 'pre_near' ? 'predischarge' : k === 'first_month' ? 'afterlist' : k === 'half_year' ? 'deadlines' : k === 'year_plus' ? 'matches' : 'path';
   }
+  /* ---------- back from a trip or reserve duty (owner, 5 Dec 2026, after Aba's note: "people come back from a trip or from
+     miluim, not only by the time since discharge") ---------- */
+  function entryOf() { try { const n = window.TCProfile.get().now || {}; return {k: n.entry || '', at: n.entryAt || ''}; } catch (_) { return {k: '', at: ''}; } }
+  function returnEntry() {
+    const e = entryOf(); if (e.k !== 'trip' && e.k !== 'reserve') return '';
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(e.at) ? Math.floor((Date.now() - new Date(e.at + 'T12:00:00').getTime()) / 864e5) : 0;
+    return d <= 60 ? e.k : '';
+  }
+  function setEntry(k) { try { window.TCProfile.patch({'now.entry': k, 'now.entryAt': k ? todayStr() : ''}); } catch (_) {} try { window.MomentumStats && window.MomentumStats.track('entry', k || 'none'); } catch (_) {} }
+  // the return ticket on Home: what is worth doing now, each stop opening the screen that does it
+  function returnTicket() {
+    const k = returnEntry(); if (!k || P.hidden.includes('home:return:' + entryOf().at)) return null;
+    const trip = k === 'trip';
+    const go = (id, seed) => () => { if (seed) { try { openTopic(id, seed); } catch (_) { goChat(); } return; } if (PAGES[id]) showPage(id); };
+    const STOPS = trip ? [
+      ['listcheck', tr('Back to routine: the after-discharge list', 'חוזרים לשגרה: רשימת הסידורים'), tr('What is still open after the time away', 'מה עוד פתוח אחרי הזמן בחו"ל'), go('guide')],
+      ['calendar', tr('Dates that may have passed or are closing', 'מועדים שעברו או שעומדים להיסגר'), tr('Grant, deposit, preferred work', 'מענק, פיקדון, עבודה מועדפת'), go('deadlines')],
+      ['briefcase', tr('Work or studies, from here', 'עבודה או לימודים, מכאן והלאה'), tr('Jobs, preferred work, studies', 'עבודות, עבודה מועדפת, לימודים'), go(PAGES.matches ? 'matches' : 'work')],
+      ['talk', tr('Talk it over with the Companion', 'לדבר על החזרה עם המלווה'), tr('What to arrange first', 'מה כדאי לסדר קודם'), go('rights', tr('I just came back from a long trip abroad. Help me get back to routine: what should I check and arrange first?', 'חזרתי עכשיו מטיול ארוך בחו"ל. תעזור לי לחזור לשגרה: מה כדאי לבדוק ולסדר קודם?'))]
+    ] : [
+      ['wallet', tr('What reservists are entitled to', 'מה מגיע למשרתי מילואים'), tr('Benefits and scholarships for reservists', 'הטבות ומלגות למשרתי מילואים'), go('rights')],
+      ['talk', tr('Reserve pay and my job', 'תגמולי מילואים והעבודה שלי'), tr('Ask the Companion, from official sources', 'לשאול את המלווה, ממקורות רשמיים'), go('rights', tr('I just came back from a round of reserve duty. What should I know about reserve pay and about protection at my job?', 'חזרתי עכשיו מסבב מילואים. מה חשוב לדעת על תגמולי מילואים ועל ההגנה בעבודה?'))],
+      ['heart', tr('How are you after the round?', gword('איך אתה אחרי הסבב?', 'איך את אחרי הסבב?', 'איך ההרגשה אחרי הסבב?')), tr('A quiet check-in, and who to talk to', 'בדיקה שקטה, ולמי אפשר לפנות'), go('feel')],
+      ['phone', tr('Key numbers', 'טלפונים חשובים'), tr('Who to call for what', 'למי מתקשרים ובמה'), go('contacts')]
+    ];
+    const stopRow = ([ic, t, sub, fn], i) => h('button', {type: 'button', class: 'rt-stop', style: '--i:' + i, onclick: fn}, h('span', {class: 'rt-stop-n', 'aria-hidden': 'true'}, String(i + 1)),
+      h('span', {class: 'rt-stop-ic', 'aria-hidden': 'true'}, icon(ic)), h('span', {class: 'rt-stop-t'}, h('b', {}, t), h('small', {}, sub)), icon('chev', 'rt-stop-chev'));
+    const close = () => { P.hidden = [...P.hidden, 'home:return:' + entryOf().at]; store(); renderHome(); };
+    return h('section', {class: 'rt-ticket' + (trip ? ' is-trip' : ' is-reserve'), 'aria-labelledby': 'rtTitle'},
+      h('div', {class: 'rt-head'},
+        h('span', {class: 'rt-kind', 'aria-hidden': 'true'}, icon(trip ? 'map' : 'shield')),
+        h('span', {class: 'rt-headtxt'}, h('small', {}, tr('Return ticket', 'כרטיס חזרה')), h('b', {id: 'rtTitle'}, trip ? tr('Welcome back from the trip', 'ברוכים השבים מהטיול') : tr('Welcome back from reserve duty', 'ברוכים השבים מהמילואים'))),
+        h('button', {type: 'button', class: 'rt-x', 'aria-label': tr('Hide', 'להסתיר'), onclick: close}, '✕')),
+      h('p', {class: 'rt-lead'}, trip ? tr('Coming back is a small transition of its own. Four stops to get back on track, in your order.', 'חזרה היא מעבר קטן בפני עצמו. ארבע תחנות כדי לחזור למסלול, בסדר שנוח לך.')
+        : tr('After a round you come back to a routine that kept moving. Four stops that belong to exactly this.', 'אחרי סבב חוזרים לשגרה שהמשיכה לזוז. ארבע תחנות ששייכות בדיוק לזה.')),
+      h('div', {class: 'rt-stops'}, STOPS.map(stopRow)),
+      h('div', {class: 'rt-foot'}, h('span', {}, tr('Not back from anywhere?', 'לא חזרת מאיזשהו מקום?')), h('button', {type: 'button', class: 'plus-link', onclick: () => { setEntry('while'); renderHome(); }}, tr('Change', 'לשנות'))));
+  }
+  // whoever finished the sign-up before the way-in question existed: one quiet question on Home, once
+  function entryAsk() {
+    let done = false; try { done = window.TCProfile.get().onboarding.status === 'done'; } catch (_) {}
+    if (!done || entryOf().k || P.hidden.includes('home:entry')) return null;
+    const pick = k => () => { setEntry(k); renderHome(); };
+    return h('section', {class: 'rt-ask', 'aria-label': tr('Just back from somewhere?', 'חזרת עכשיו ממשהו?')},
+      h('div', {class: 'rt-ask-t'}, h('b', {}, tr('Just back from a trip or from reserve duty?', 'חזרת עכשיו מטיול או ממילואים?')), h('small', {}, tr('The app will fit itself to the return.', 'האפליקציה תתאים את עצמה לחזרה.'))),
+      h('div', {class: 'rt-ask-row'}, btn(tr('Back from a trip', 'חזרתי מטיול'), pick('trip'), 'plus-btn'), btn(tr('Back from reserve duty', 'חזרתי ממילואים'), pick('reserve'), 'plus-btn'),
+        h('button', {type: 'button', class: 'plus-link', onclick: () => { P.hidden = [...P.hidden, 'home:entry']; store(); renderHome(); }}, tr('Neither', 'לא, אף אחד'))));
+  }
   function stageLine() {
+    // back from a trip or reserve duty (5 Dec 2026): the line greets the return, for the first two months
+    try { const r = returnEntry(); if (r) return r === 'trip' ? tr('Welcome back from the trip. Back to routine, at your pace.', 'ברוכים השבים מהטיול. חוזרים לשגרה, בקצב שלך.') : tr('Welcome back from reserve duty. Back to life, one step at a time.', 'ברוכים השבים מהמילואים. חוזרים לחיים, צעד אחד בכל פעם.'); } catch (_) {}
     // onboarding-signup (E4): pre-discharge / keva stage line takes over when relevant.
     try { const s = window.TCHomeStageLine && window.TCHomeStageLine(); if (s) return s; } catch (_) {}
     const m = monthsSinceDischarge();
@@ -1759,7 +1809,9 @@
       h('h1', {id: 'plusHomeTitle', class: 'plus-hello'}, greeting() + (P.name ? ', ' + P.name : '')),
       h('p', {class: 'plus-hello-line'}, stageLine(),
         PAGES.onboarding ? h('button', {type: 'button', class: 'plus-link plus-edit-details', onclick: () => showPage('onboarding')}, tr('Edit my details', 'עריכת הפרטים')) : null),
+      returnTicket(),
       fitPanel() || h('div', {class: 'plus-hello-actions'}, finishFitButton()),
+      entryAsk(),
       // the time-sensitive tip comes first (brief P2-15), then the rest of the day
       personalTip(),
       planReadyCard(),
@@ -2840,6 +2892,13 @@
     if (PAGES.backup || PAGES.install) put(wrap, section(tr('Backup and the app', 'גיבוי ואפליקציה'),
       h('div', {class: 'plus-row'}, PAGES.backup ? btn(tr('Encrypted backup', 'גיבוי מוצפן'), () => showPage('backup'), 'plus-btn') : null,
         PAGES.install ? btn(tr('App on my phone', 'אפליקציה בטלפון'), () => showPage('install'), 'plus-btn') : null)));
+    // where I come in from (5 Dec 2026): the same five gates as in the sign-up, changeable any time
+    if (window.TCEntryDoors && window.TCProfile) {
+      const cur = entryOf().k;
+      put(wrap, section(tr('Where I am now', 'איפה אני עכשיו'), h('p', {class: 'plus-muted'}, tr('Home, My Path and the Companion fit themselves to it.', 'הבית, המסלול והמלווה מתאימים את עצמם לזה.')),
+        h('div', {class: 'plus-stage-pick', role: 'radiogroup', 'aria-label': tr('Where I am now', 'איפה אני עכשיו')},
+          window.TCEntryDoors(he()).map(([k, , t]) => h('button', {type: 'button', role: 'radio', class: 'plus-stage-opt' + (k === cur ? ' is-on' : ''), 'aria-checked': String(k === cur), onclick: () => { setEntry(k === cur ? '' : k); showPage('help', false); }}, t)))));
+    }
     // one switch (owner, 5 Dec 2026: the chat did not know what was filled in the app; the switch lived only on a separate page)
     if (window.MomentumJourney && !P.infoOnly) {
       const on = (() => { try { return !!window.MomentumJourney.read().privacy.shareWithAI; } catch (_) { return false; } })();

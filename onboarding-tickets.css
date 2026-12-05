@@ -227,3 +227,53 @@ html[data-theme="dark"].mp-onb:has(.ob-tix), html[data-theme="dark"].mp-onb:has(
   .ob-root.ob-tix *, .ob-root.ob-tix *::before, .ob-root.ob-tix *::after { animation: none !important; transition: none !important; }
 }
 html[data-motion="reduce"] .ob-root.ob-tix *, html[data-motion="reduce"] .ob-root.ob-tix *::before, html[data-motion="reduce"] .ob-root.ob-tix *::after { animation: none !important; transition: none !important; }
+
+/* ---------- the introduction (owner, 5 Dec 2026, after Aba's note): "we're here for you" before any question ---------- */
+.ob-root.ob-tix .ob-hello .ob-eyebrow { display: inline-block; background: transparent; margin: 0 0 6px; padding: 3px 10px; border: 1.5px dashed rgba(255, 197, 61, .65); border-radius: 999px; color: var(--tx-sun); font-size: 12.5px; font-weight: 700; letter-spacing: .02em; }
+.ob-root.ob-tix .ob-hello .ob-hello-title { font-size: clamp(2.8rem, 13.5vw, 3.9rem); line-height: .88; margin-bottom: 10px; text-wrap: balance; }
+.ob-root.ob-tix .ob-hello .ob-hello-lead { color: #E3F1EA; font-size: 16px; line-height: 1.55; margin: 0 0 16px; max-width: 46ch; }
+.ob-root.ob-tix .ob-hello-promises { display: grid; gap: 10px; margin: 0 0 20px; }
+.ob-root.ob-tix .ob-hello-p { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px;
+  background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09);
+  animation: tx-hello-in .5s cubic-bezier(.2, .9, .3, 1.1) both; animation-delay: calc(var(--i) * 90ms + 120ms); }
+.ob-root.ob-tix .ob-hello-p b { display: block; font-family: var(--tx-display); font-weight: 700; font-size: 1.55rem; line-height: 1; color: #fff; }
+.ob-root.ob-tix .ob-hello-p small { display: block; margin-top: 3px; color: var(--tx-sub); font-size: 14px; line-height: 1.45; }
+.ob-root.ob-tix .ob-hello-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tx-sun); color: var(--tx-sun-ink); }
+.ob-root.ob-tix .ob-hello-ic .ob-ic { width: 22px; height: 22px; }
+.ob-root.ob-tix .ob-hello .ob-hello-h2 { margin: 6px 0 10px; color: #fff; font-family: var(--tx-display); font-weight: 700; font-size: 1.6rem; }
+.ob-root.ob-tix .ob-hello-why { margin: 18px 0 6px; padding: 14px 16px 15px; border-radius: 14px; background: var(--tx-paper); color: var(--tx-ink); box-shadow: var(--tx-shadow); position: relative; }
+.ob-root.ob-tix .ob-hello-why::before { content: ''; position: absolute; inset-inline: 14px; top: 0; height: 4px; border-radius: 0 0 4px 4px; background: repeating-linear-gradient(90deg, var(--tx-sun) 0 14px, transparent 14px 22px); }
+.ob-root.ob-tix .ob-hello-why b { display: flex; align-items: center; gap: 8px; font-family: var(--tx-display); font-size: 1.45rem; line-height: 1.05; }
+.ob-root.ob-tix .ob-hello-why b .ob-ic { width: 20px; height: 20px; color: #1E6B48; }
+.ob-root.ob-tix .ob-hello-why p { margin: 6px 0 0; color: var(--tx-ink2); font-size: 15px; line-height: 1.55; }
+@keyframes tx-hello-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- the way in: five gates, the two "coming back" ones marked as return tickets ---------- */
+.ob-root.ob-tix .ob-door-screen .ob-eyebrow { display: inline-block; background: transparent; margin: 0 0 6px; padding: 3px 10px; border: 1.5px dashed rgba(255, 197, 61, .65); border-radius: 999px; color: var(--tx-sun); font-size: 12.5px; font-weight: 700; }
+.ob-root.ob-tix .ob-doors { display: grid; gap: 10px; margin: 16px 0 12px; }
+.ob-root.ob-tix .ob-door { --n: 8px; position: relative; display: grid; grid-template-columns: 30px 46px minmax(0, 1fr) 28px; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 14px 10px 12px;
+  border: 0; border-radius: 14px; background: var(--tx-paper); color: var(--tx-ink); font: inherit; text-align: start; cursor: pointer; box-shadow: var(--tx-shadow);
+  transition: transform .18s cubic-bezier(.2, .9, .3, 1.2), background .18s ease, box-shadow .18s ease;
+  animation: tx-hello-in .45s cubic-bezier(.2, .9, .3, 1.1) both; animation-delay: calc(var(--i) * 70ms + 80ms); }
+.ob-root.ob-tix .ob-door::after { content: ''; position: absolute; inset-block: 10px; inset-inline-start: 42px; border-inline-start: 2px dashed rgba(0, 0, 0, .16); }
+.ob-root.ob-tix .ob-door-no { display: grid; justify-items: center; line-height: 1; color: var(--tx-ink2); }
+.ob-root.ob-tix .ob-door-no small { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; }
+.ob-root.ob-tix .ob-door-no b { font-family: var(--tx-display); font-weight: 700; font-size: 1.9rem; line-height: .9; }
+.ob-root.ob-tix .ob-door-ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: #E6F2EC; color: #1E6B48; }
+.ob-root.ob-tix .ob-door-ic .ob-ic { width: 24px; height: 24px; }
+.ob-root.ob-tix .ob-door-t b { display: block; font-family: var(--tx-display); font-weight: 700; font-size: 1.6rem; line-height: 1; }
+.ob-root.ob-tix .ob-door-t small { display: block; margin-top: 3px; color: var(--tx-ink2); font-size: 14px; line-height: 1.35; }
+.ob-root.ob-tix .ob-door-check { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .22); color: transparent; }
+.ob-root.ob-tix .ob-door-check .ob-ic { width: 16px; height: 16px; }
+.ob-root.ob-tix .ob-door-back { background: linear-gradient(var(--tx-paper), var(--tx-paper)) padding-box, repeating-linear-gradient(-45deg, #2D9CDB 0 8px, var(--tx-paper) 8px 14px) border-box; border: 3px solid transparent; }
+.ob-root.ob-tix .ob-door-back .ob-door-ic { background: #E3F0FA; color: #1F6FA3; }
+.ob-root.ob-tix .ob-door:hover { transform: translateY(-1px); }
+.ob-root.ob-tix .ob-door:active { transform: scale(.985); }
+.ob-root.ob-tix .ob-door:focus-visible { outline: 3px solid var(--tx-focus); outline-offset: 3px; }
+.ob-root.ob-tix .ob-door.on { background: var(--tx-sun); color: var(--tx-sun-ink); transform: rotate(-.4deg); }
+.ob-root.ob-tix .ob-door-back.on { background: linear-gradient(var(--tx-sun), var(--tx-sun)) padding-box, repeating-linear-gradient(-45deg, #1F6FA3 0 8px, var(--tx-sun) 8px 14px) border-box; }
+.ob-root.ob-tix .ob-door.on .ob-door-ic { background: rgba(42, 31, 0, .12); color: var(--tx-sun-ink); }
+.ob-root.ob-tix .ob-door.on .ob-door-t small, .ob-root.ob-tix .ob-door.on .ob-door-no { color: rgba(42, 31, 0, .75); }
+.ob-root.ob-tix .ob-door.on .ob-door-check { background: var(--tx-sun-ink); color: var(--tx-sun); box-shadow: none; }
+.ob-root.ob-tix .ob-door-screen .ob-primary[disabled] { opacity: .45; }
+@media (prefers-reduced-motion: reduce) { .ob-root.ob-tix .ob-hello-p, .ob-root.ob-tix .ob-door { animation: none; transition: none; } }

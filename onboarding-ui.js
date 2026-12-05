@@ -50,6 +50,12 @@ window.MomentumOnboarding = function (ctx) {
     'award': '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" /><circle cx="12" cy="8" r="6" />',
     'signpost': '<path d="M12 13v8" /><path d="M12 3v3" /><path d="M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z" />',
     'handshake': '<path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" />',
+    'shield': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />',
+    'sunrise': '<path d="M12 2v8" /><path d="m4.93 10.93 1.41 1.41" /><path d="M2 18h2" /><path d="M20 18h2" /><path d="m19.07 10.93-1.41 1.41" /><path d="M22 22H2" /><path d="m8 6 4-4 4 4" /><path d="M16 18a4 4 0 0 0-8 0" />',
+    'calendar-days': '<path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" /><path d="M16 18h.01" />',
+    'plane': '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />',
+    'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />',
+    'heart': '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />',
     'trophy': '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" />',
   };
 
@@ -173,12 +179,12 @@ window.MomentumOnboarding = function (ctx) {
     if (!container) return;
     errCode = '';
     // remember the screen for a refresh / language switch; finished screens are not resumed
-    try { if (curId && /^(q\d+|__about__|__tree__)$/.test(curId) && profile().onboarding.status !== 'done') sessionStorage.setItem('mp-ob-cur', curId); else sessionStorage.removeItem('mp-ob-cur'); } catch (e) {}
+    try { if (curId && /^(q\d+|__about__|__door__|__tree__)$/.test(curId) && profile().onboarding.status !== 'done') sessionStorage.setItem('mp-ob-cur', curId); else sessionStorage.removeItem('mp-ob-cur'); } catch (e) {}
     try { document.title = /^q\d+$/.test(curId || '') ? document.title : (isHe() ? 'מומנטום' : 'Momentum'); } catch (e) {} // P1-8: no "question 12 of 12" title after the questions
     container.replaceChildren();
     // owner (3 Dec 2026): the very first screen keeps its own look (the soldier); the ticket world starts after it
     container.classList.toggle('ob-tix', curId !== '__intro__');
-    var special = { __intro__: introScreen, __details__: typeof detailsScreen === 'function' ? detailsScreen : null, __choice__: choiceScreen, __tree__: treeScreen, __goals__: goalsScreen, __about__: aboutScreen }; // the sign-up ends with "these are your goals"
+    var special = { __intro__: introScreen, __details__: typeof detailsScreen === 'function' ? detailsScreen : null, __choice__: choiceScreen, __tree__: treeScreen, __goals__: goalsScreen, __about__: aboutScreen, __door__: doorScreen }; // the sign-up ends with "these are your goals"
     if (special[curId]) { container.append(special[curId]()); resetScroll(); return; }
     container.append(questionScreen(curId));
     rove(container);
@@ -824,7 +830,7 @@ window.MomentumOnboarding = function (ctx) {
     commitSilent(curId);
     if (editingOne && askQueue) { askEnd(); return; }
     if (editingOne) { editingOne = false; curId = '__details__'; paint(); return; }
-    if (i <= 0) { curId = '__intro__'; paint(); return; }
+    if (i <= 0) { curId = '__door__'; paint(); return; }
     curId = vis[i - 1]; paint();
   }
   function advance(id) {
@@ -926,6 +932,8 @@ window.MomentumOnboarding = function (ctx) {
      saved — that they can change any time, and where to find them (My Path). With no goal: setting goals really isn't
      simple, and My Path is always there for it. Everything here is read from this phone. */
   /* What's here — one calm screen between "thank you" and the first question (owner, 2 Dec 2026). */
+  // owner (5 Dec 2026, after Aba's note): a real introduction before any question — who we are for the person, what waits
+  // here, and why we ask — and only then the process. Seen once: whoever finished the sign-up opens straight on Home.
   function aboutScreen() {
     var he = isHe();
     var rows = he ? [
@@ -945,15 +953,74 @@ window.MomentumOnboarding = function (ctx) {
     // owner (3 Dec 2026): each station is a ticket torn from a printed booklet: a stub in its trail-marking colour, real perforation, laid by hand
     var TC = ['#F76B15', '#2D9CDB', '#30A46C', '#E5484D', '#1C2024'], RZ = [-.4, .3, -.2, .45, -.3];
     rows.forEach(function (r, i) { list.append(h('li', { class: 'obt', style: '--tc:' + TC[i] + ';--rz:' + RZ[i] + 'deg' }, h('span', { class: 'obt-stb' }, stubRose(), lc(r[0])), h('span', { class: 'obt-perf', 'aria-hidden': 'true' }), h('span', { class: 'obt-m' }, h('b', {}, r[1]), h('small', { class: 'ob-about-sub' }, r[2])))); });
-    var go = function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'about_next'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); curId = firstUnanswered(); paint(); };
-    return h('div', { class: 'ob-screen ob-goals ob-about' },
+    var go = function () { try { window.MomentumStats && window.MomentumStats.track('signup', 'about_next'); } catch (e) {} Prof.set('onboarding.status', 'in_progress'); curId = '__door__'; paint(); };
+    // three promises, each a stamped line: the "we're here for you" part, before any question
+    var PR = he ? [['heart', 'לא לבד', 'השחרור הוא שינוי גדול. אנחנו כאן מהיום הראשון, בקצב שלך.'], ['list', 'הכול במקום אחד', 'זכויות, כסף, לימודים, עבודה ומועדים, מסודרים לפי מה שמתאים לך.'], ['users', 'יש עם מי לדבר', 'המלווה זמין בכל שעה, ויש גם אנשים אמיתיים שאפשר לפנות אליהם.']]
+      : [['heart', 'Not alone', 'Discharge is a big change. We are here from the first day, at your pace.'], ['list', 'All in one place', 'Rights, money, studies, work and dates, sorted by what fits you.'], ['users', 'Someone to talk to', 'The Companion is there at any hour, and there are real people to turn to as well.']];
+    var promises = h('div', { class: 'ob-hello-promises' }, PR.map(function (r, i) { return h('div', { class: 'ob-hello-p', style: '--i:' + i }, h('span', { class: 'ob-hello-ic' }, lc(r[0])), h('span', {}, h('b', {}, r[1]), h('small', {}, r[2]))); }));
+    return h('div', { class: 'ob-screen ob-goals ob-about ob-hello' },
       h('div', { class: 'ob-body' },
-        h('p', { class: 'ob-eyebrow' }, he ? 'מה יש לך כאן' : "What's here for you"),
-        h('h1', { class: 'ob-title', tabindex: '-1' }, he ? 'מקום אחד לכל מה שאחרי השחרור' : 'One place for everything after discharge'),
+        h('p', { class: 'ob-eyebrow' }, he ? 'לפני שמתחילים' : 'Before we start'),
+        h('h1', { class: 'ob-title ob-hello-title', tabindex: '-1' }, he ? 'אנחנו כאן בשבילך' : "We're here for you"),
+        h('p', { class: 'ob-sub ob-hello-lead' }, he ? 'אחרי השירות מתחיל פרק חדש, ואיתו הרבה שאלות: מה מגיע לי, מה עושים עכשיו, למי פונים. בנינו את המקום הזה כדי לתת את השירות הכי טוב שאפשר למי שסיים לשרת, בחינם ובשפה פשוטה.' : 'After your service a new chapter starts, and with it many questions: what am I entitled to, what now, who do I turn to. We built this place to give the best service we can to those who finished serving, free and in plain words.'),
+        promises,
+        h('h2', { class: 'ob-rowlabel ob-hello-h2' }, he ? 'מה מחכה לך כאן' : 'What waits for you here'),
         list,
-        h('p', { class: 'ob-why' }, lc('info'), h('span', {}, he ? 'הכול נשמר רק אצלך בטלפון, ואפשר לדלג על כל שאלה.' : 'Everything stays on your phone, and you can skip any question.'))),
+        h('div', { class: 'ob-hello-why' },
+          h('b', {}, lc('info'), he ? 'למה אנחנו שואלים?' : 'Why do we ask?'),
+          h('p', {}, he ? 'כמה שאלות קצרות, כדי שכל מה שיופיע כאן יתאים בדיוק לך ולא יהיה כללי. אפשר לדלג על כל שאלה, ואפשר לעצור ולהמשיך אחר כך. הכול נשמר רק אצלך בטלפון.' : 'A few short questions, so everything here fits you exactly and is not general. You can skip any question, and stop and carry on later. Everything stays on your phone only.'))),
       h('div', { class: 'ob-bar ob-goals-actions' },
-        (function () { var b = btn(he ? 'נתחיל בשאלון קצר, כדי שנתאים לך אישית את עולם השחרור' : "Let's start a short questionnaire, so we can tailor life after discharge to you", go, 'plus-btn primary ob-primary'); return ticketize(b, 12, he ? 'שאלות לכל היותר' : 'questions at most'); })()));
+        (function () { var b = btn(he ? 'הבנתי, נמשיך' : 'Got it, let’s go on', go, 'plus-btn primary ob-primary'); b.append(lc('arrow-left', 'ob-ic-go ob-ic-dir')); return b; })()));
+  }
+  // owner (5 Dec 2026, after Aba's note): everyone enters from where they are — also whoever is back from a big trip or
+  // from a round of reserve duty, not only by the time since discharge. One tap; changeable any time in Settings.
+  var DOOR = function (he) { return he ? [
+      ['serving', 'shield', 'עוד במדים', 'השחרור עוד לפניי'],
+      ['just_out', 'sunrise', 'רק השתחררתי', 'החודשים הראשונים אחרי השחרור'],
+      ['while', 'calendar-days', 'השתחררתי לפני זמן מה', 'כבר כמה חודשים, או יותר, בחוץ'],
+      ['trip', 'plane', 'חזרתי מטיול', 'אחרי טיול גדול, חוזרים לשגרה'],
+      ['reserve', 'rotate-ccw', 'חזרתי ממילואים', 'אחרי סבב מילואים, חוזרים לחיים']
+    ] : [
+      ['serving', 'shield', 'Still in uniform', 'Discharge is still ahead of me'],
+      ['just_out', 'sunrise', 'Just discharged', 'The first months after discharge'],
+      ['while', 'calendar-days', 'Discharged a while ago', 'A few months or more out already'],
+      ['trip', 'plane', 'Back from a trip', 'After a big trip, back to routine'],
+      ['reserve', 'rotate-ccw', 'Back from reserve duty', 'After a round of miluim, back to life']
+    ]; };
+  try { window.TCEntryDoors = DOOR; } catch (e) {}
+  function doorScreen() {
+    var he = isHe(), p = profile(), pick = p.now.entry || '';
+    var opts = DOOR(he);
+    var go = h('button', { type: 'button', class: 'plus-btn primary ob-primary', disabled: !pick || null, onclick: function () {
+      var patch = { 'now.entry': pick, 'now.entryAt': todayISO() };
+      // the questions after it start already knowing this much (still editable there)
+      if (!p.service.status) patch['service.status'] = pick === 'serving' ? 'serving' : 'discharged';
+      try { Prof.patch(patch); } catch (e) {}
+      try { window.MomentumStats && window.MomentumStats.track('signup', 'door_' + pick); } catch (e) {}
+      curId = firstUnanswered(); paint(); } }, he ? 'זה המקום שלי, נמשיך' : 'That’s me, go on');
+    go.append(lc('arrow-left', 'ob-ic-go ob-ic-dir'));
+    var grp = h('div', { class: 'ob-doors', role: 'radiogroup', 'aria-label': he ? 'מאיפה הדרך שלך מתחילה' : 'Where your way starts' });
+    opts.forEach(function (o, i) {
+      var b = h('button', { type: 'button', role: 'radio', class: 'ob-door' + (o[0] === pick ? ' on' : '') + (o[0] === 'trip' || o[0] === 'reserve' ? ' ob-door-back' : ''), 'aria-checked': String(o[0] === pick), style: '--i:' + i, onclick: function () {
+        pick = o[0]; Array.prototype.forEach.call(grp.children, function (x, k) { var on = opts[k][0] === pick; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); }); go.disabled = false; } },
+        h('span', { class: 'ob-door-no', 'aria-hidden': 'true' }, h('small', {}, he ? 'שער' : 'GATE'), h('b', {}, String(i + 1))),
+        h('span', { class: 'ob-door-ic' }, lc(o[1])),
+        h('span', { class: 'ob-door-t' }, h('b', {}, o[2]), h('small', {}, o[3])),
+        h('span', { class: 'ob-door-check', 'aria-hidden': 'true' }, lc('check')));
+      grp.append(b);
+    });
+    var bar = h('div', { class: 'ob-bar' },
+      h('button', { type: 'button', class: 'ob-nav ob-back ob-iconbtn', 'aria-label': Copy.buttons.back, onclick: function () { curId = '__about__'; paint(); } }, lc('chevron-right', 'ob-ic-dir')),
+      h('div', { class: 'ob-meter' }), h('div', { class: 'ob-bar-end' }, langSwitch()));
+    return h('div', { class: 'ob-screen ob-door-screen' }, bar,
+      h('div', { class: 'ob-body' },
+        h('p', { class: 'ob-eyebrow' }, he ? 'נקודת הכניסה שלך' : 'Your way in'),
+        h('h1', { class: 'ob-title', tabindex: '-1' }, he ? 'מאיפה הדרך שלך מתחילה היום?' : 'Where does your way start today?'),
+        h('p', { class: 'ob-sub' }, he ? 'כל אחד מגיע מנקודה אחרת, ונתחיל בדיוק משם: הבית, המסלול והמלווה יתאימו את עצמם.' : 'Everyone comes from a different place, and we start right there: Home, My Path and the Companion fit themselves to it.'),
+        grp,
+        h('p', { class: 'ob-why' }, lc('info'), h('span', {}, he ? 'אפשר לשנות את זה בכל רגע בהגדרות.' : 'You can change this any time in Settings.'))),
+      h('div', { class: 'ob-foot' }, h('div', { class: 'ob-foot-row' }, go,
+        h('button', { type: 'button', class: 'ob-nav ob-skip', onclick: function () { curId = firstUnanswered(); paint(); } }, Copy.buttons.skip))));
   }
   function goalsScreen() {
     var p = profile(), he = isHe(), a = p.me.address || 'n';
