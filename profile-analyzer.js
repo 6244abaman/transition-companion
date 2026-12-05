@@ -371,6 +371,8 @@
       if (view !== lastView) { try { if (pg) pg.scrollTop = 0; (document.scrollingElement || document.documentElement).scrollTop = 0; } catch (_) {} }
       lastView = view;
     }
+    // the phone's Back inside a part returns to the parts list (the answers are already saved as they are typed)
+    try { window.__mpBackHooks = window.__mpBackHooks || {}; window.__mpBackHooks.profile = () => { if (!root || !root.isConnected || mode === 'menu') return false; MP.write(MP.read()); mode = 'menu'; paint(); return true; }; } catch (_) {}
     function page() { root = h('div', {class: 'pa'}); const q = new URLSearchParams(location.search); mode = q.get('view') === 'knows' ? 'knows' : 'menu'; paint(); return root; }
     function knowsPage() { root = h('div', {class: 'pa'}); mode = 'knows'; paint(); return root; }
     return {pages: {profile: page, aboutme: knowsPage}, heads: {profile: {icon: 'compass', title: ['My strengths profile', 'פרופיל החוזקות שלי']}, aboutme: {icon: 'compass', title: ['What the app knows about me', 'מה האפליקציה יודעת עליי']}}};

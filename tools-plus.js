@@ -144,7 +144,7 @@
       const fromMonth = !P.dischargeDate && /^\d{4}-\d{2}$/.test(P.dischargeMonth || '');
       /* E7: a pre-discharge user has no discharge date yet (syncLegacy clears it), so offer the expected date they gave at sign-up as the starting value. */
       let preExpected = '', isPre = false;
-      try { const M = window.TCProfile; if (M && M.derived) { const d = M.derived(); if (d && d.mode === 'pre' && d.baseDate) { isPre = true; preExpected = /^\d{4}-\d{2}$/.test(d.baseDate) ? d.baseDate + '-01' : (/^\d{4}-\d{2}-\d{2}$/.test(d.baseDate) ? d.baseDate : ''); } } } catch (_) {}
+      try { const M = window.TCProfile; if (M && M.derived) { const d = M.derived(); if (d && d.mode === 'pre') isPre = true; /* still serving without an expected date: the date typed here is the expected one (5 Dec 2026: it used to vanish) */ if (d && d.mode === 'pre' && d.baseDate) { preExpected = /^\d{4}-\d{2}$/.test(d.baseDate) ? d.baseDate + '-01' : (/^\d{4}-\d{2}-\d{2}$/.test(d.baseDate) ? d.baseDate : ''); } } } catch (_) {}
       const input = h('input', {type: 'date', id: 'plusDischargeDate', value: P.dischargeDate || (fromMonth ? P.dischargeMonth + '-01' : '') || preExpected, 'aria-label': isPre ? tr('Expected discharge date', 'תאריך השחרור הצפוי') : tr('Discharge date', 'תאריך השחרור')});
       const out = h('div', {id: 'plusDeadlines'});
       const paint = () => {
@@ -2055,6 +2055,9 @@
       const SAVE_KEY = 'momentum-fieldquiz-v1';
       let resumed = false;
       try { const sv = JSON.parse(sessionStorage.getItem(SAVE_KEY) || 'null'); if (sv && typeof sv === 'object' && sv.i1) { Object.assign(st, sv); resumed = true; } } catch (_) {}
+      // a finished quiz opens on its result the next day too (owner, 5 Dec 2026: it used to start again from question 1);
+      // the answers are kept with the result in the on-device profile
+      if (!resumed) { try { const M = window.MomentumProfile, q = M && M.read().quiz; if (q && q.answers && typeof q.answers === 'object' && q.answers.i1) { Object.assign(st, q.answers); st.hist = []; } } catch (_) {} }
       const keep = () => { try { sessionStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (_) {} };
       const reset = () => { Object.assign(st, {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: '', hist: []}); try { sessionStorage.removeItem(SAVE_KEY); } catch (_) {} resumed = false; paint(); };
       // build the next question from current answers (conditional branches)
@@ -2160,7 +2163,9 @@
             if (!sp.education.psychometric && st.psy === 'done') T.set('education.psychometric', 'done');
           }
         } catch (_) {}
-        try { const M = window.MomentumProfile; if (M) { const pr = M.read(); pr.quiz = {tags: [res.tag], score: st.interest, date: localYMD()}; M.write(pr); } } catch (_) {}
+        try { const M = window.MomentumProfile; if (M) { const pr = M.read(), keepA = {}; ['interest', 'i1', 'i2', 'bagrut', 'bagrutAvg', 'psy', 'psyBand', 'length', 'style'].forEach(k => { keepA[k] = st[k]; });
+          const same = pr.quiz && pr.quiz.tags && pr.quiz.tags[0] === res.tag && JSON.stringify(pr.quiz.answers || null) === JSON.stringify(keepA);
+          if (!same) { pr.quiz = {tags: [res.tag], score: st.interest, date: localYMD(), answers: keepA}; M.write(pr); } } } catch (_) {}
         const psyNote = st.psy === 'no';
         // each direction: how long it takes (a bar) and how competitive entry usually is, from the same table as before
         const TIER_OF = name => { const r = REC[res.tag]; return ['reach', 'solid', 'easy'].find(k => r[k].some(x => x[0] === name)) || 'solid'; };
@@ -2195,6 +2200,7 @@
           h('div', {class: 'fq-foot'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link'), st.hist.length ? btn(tr('Change the last answer', 'לשנות את התשובה האחרונה'), goBack, 'plus-link') : null)));
       };
       let S_DIR = 0;
+      try { window.__mpBackHooks = window.__mpBackHooks || {}; window.__mpBackHooks.fieldquiz = () => { const b = wrap.isConnected && !wrap.querySelector('.fq-res') && wrap.querySelector('.fq-back'); if (!b) return false; b.click(); return true; }; } catch (_) {}
       paint(); wrap.append(box); return wrap;
     }
 
@@ -3843,6 +3849,20 @@
         return !!(q && ['status', 'goals', 'timeline', 'periphery', 'lone'].indexOf(q.id) < 0);
       }
       function finish() {
+        // a category questionnaire that reached its end is done, and its topic joins the person's goals, so My Path and
+        // Home show what was just filled (owner, 5 Dec 2026: "I fill something and nothing shows it")
+        if (ONLY && !opts.headless) {
+          try {
+            P.catDone = P.catDone && typeof P.catDone === 'object' ? P.catDone : {};
+            ONLY.forEach(c => {
+              const pre = c === 'study' ? /^(study|deg|degree|psy|course|pract|fund)\./ : /^(job|tech|pref|need|fm)\./;
+              const real = Object.keys(st.answers).filter(k => pre.test(k) && !/^(idk|unsure|none|not_sure)$/.test(String(st.answers[k])));
+              if (!P.catDone[c]) P.catDone[c] = localYMD();
+              if (real.length >= 2 && !st.goals.includes(c)) st.goals = st.goals.concat(c);
+            });
+            store();
+          } catch (_) {}
+        }
         persist();
         // the questionnaire builds the personal path and opens it (owner, 3 Dec 2026): right after the last answer,
         // or after the answers changed; opening the questionnaire again later simply shows its results
@@ -4046,6 +4066,10 @@
             signup ? null : btn(tr('Start over', 'להתחיל מחדש'), () => { if (!confirm(tr('Start the guidance over? Your answers here will be cleared.', 'להתחיל את ההכוונה מחדש? התשובות כאן יימחקו.'))) return; resetSt(); paint(); }, 'plus-link')) : null));
       };
       if (opts.headless) { try { return (st.goals.length || Object.keys(st.answers).length) ? planCards() : []; } catch (_) { return []; } }
+      // the phone's Back (and the bar's back arrow) inside the questionnaire goes to the previous question, like the
+      // "Previous question" link, instead of leaving it (owner, 5 Dec 2026: "so he can go back")
+      if (!signup) { try { const hookId = ONLY ? (ONLY.includes('study') ? 'guidedstudy' : 'guidedwork') : 'guided'; window.__mpBackHooks = window.__mpBackHooks || {};
+        window.__mpBackHooks[hookId] = () => { const b = box.isConnected && box.querySelector('.gd-q') && box.querySelector('.gd-prev'); if (!b) return false; b.click(); return true; }; } catch (_) {} }
       paint(); wrap.append(box); return wrap;
     }
 
