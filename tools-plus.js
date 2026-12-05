@@ -4784,7 +4784,10 @@
       const STAGE_TOOLS = {pre_far: ['fieldquiz', 'cv', 'studypaths', 'professions'], pre_near: ['deadlines', 'grantplan', 'cv', 'contacts'],
         first_month: ['guide', 'grantplan', 'contacts', 'payslip'], early: ['professions', 'scholarships', 'cv', 'fieldquiz'],
         half_year: ['deadlines', 'scholarships', 'interviewsim', 'studypaths'], year_plus: ['matches', 'grantplan', 'deadlines', 'scholarships']};
-      const stageTiles = [...new Set((STAGE_TOOLS[stK] || []).map(id => TOOL_ALIAS[id] || id))].map(id => all.find(t => t.id === id)).filter(Boolean);
+      // back from a trip or reserve duty (5 Dec 2026): the first row is for the return
+      let retK = ''; try { retK = window.TCProfile.derived().returning || ''; } catch (_) {}
+      const RET_TOOLS = {trip: ['guide', 'deadlines', 'matches', 'budgetplan'], reserve: ['matches', 'scholarships', 'workerrights', 'contacts']};
+      const stageTiles = [...new Set(((retK && RET_TOOLS[retK]) || STAGE_TOOLS[stK] || []).map(id => TOOL_ALIAS[id] || id))].map(id => all.find(t => t.id === id)).filter(Boolean);
       const stageIds = new Set(stageTiles.map(t => t.id));
       const liveTiles = all.filter(t => live[t.id] && !stageIds.has(t.id)).sort((a, b) => ((live[b.id].tone === 'warn') - (live[a.id].tone === 'warn')) || (rank(a.id) - rank(b.id)));
       const recTiles = all.filter(t => !live[t.id] && mineIds.has(t.id) && !stageIds.has(t.id)).slice(0, 4);
@@ -4800,8 +4803,8 @@
         const hits = all.filter(t => window.MomentumSearch ? window.MomentumSearch.match(t.name + ' ' + t.why + ' ' + t.id + ' ' + t.famTitle, w) : (t.name + ' ' + t.why).toLowerCase().includes(w.toLowerCase()));
         tres.replaceChildren(...(hits.length ? hits.map(t => tile(t)) : [h('p', {class: 'tk-empty'}, tr('No tool by that name. Try another word, or ask the Companion.', 'אין כלי בשם הזה. אפשר לנסות מילה אחרת, או לשאול את המלווה.'))]));
       });
-      if (stageTiles.length) body.append(h('section', {class: 'tk-sec tk-stage'}, h('h2', {class: 'tk-h'}, tr('For your stage', 'לשלב שלך'),
-        window.TCStageText ? h('small', {class: 'tk-h-sub'}, window.TCStageText.name(stK)) : null), h('div', {class: 'tk-grid'}, ...stageTiles.map(t => tile(t)))));
+      if (stageTiles.length) body.append(h('section', {class: 'tk-sec tk-stage'}, h('h2', {class: 'tk-h'}, retK ? (retK === 'trip' ? tr('For the return from the trip', 'לחזרה מהטיול') : tr('For the return from reserve duty', 'לחזרה מהמילואים')) : tr('For your stage', 'לשלב שלך'),
+        !retK && window.TCStageText ? h('small', {class: 'tk-h-sub'}, window.TCStageText.name(stK)) : null), h('div', {class: 'tk-grid'}, ...stageTiles.map(t => tile(t)))));
       if (liveTiles.length) body.append(h('section', {class: 'tk-sec'}, h('h2', {class: 'tk-h'}, tr('Yours right now', 'שלך עכשיו')), h('div', {class: 'tk-grid'}, ...liveTiles.map((t, i) => tile(t, i === 0 && liveTiles.length % 2 === 1)))));
       if (recTiles.length) body.append(h('section', {class: 'tk-sec'}, h('h2', {class: 'tk-h'}, tr('For your goals', 'למטרות שלך')), h('div', {class: 'tk-grid'}, ...recTiles.map(t => tile(t)))));
       // everything else, by family, as short rows (the whole toolkit without flooding the screen)

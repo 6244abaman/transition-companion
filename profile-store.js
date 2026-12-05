@@ -37,7 +37,7 @@
         track: '', activeMonths: null, hesderPhase: ''
       },
       reserve: { status: '', daysSinceOct23: '', combat30in2026: '', lastRound: '' },
-      now: { status: [], updatedAt: '', employmentService: '', preferredStart: '', preferredFullTime: '', taxForm101: '', studyYear: '' },
+      now: { status: [], updatedAt: '', employmentService: '', preferredStart: '', preferredFullTime: '', taxForm101: '', studyYear: '', entry: '', entryAt: '' }, // entry (5 Dec 2026): where the person comes in from — still serving, just out, a while out, back from a trip, back from reserve duty
       education: { bagrut: '', psychometric: '', prior: '', psyMonth: '', degreeStatus: '', bagrutAvg: '', bagrutAvgBand: '', psyScore: '', psyBand: '' },
       home: { locality: '', localityCode: '', region: '', priorityArea: null, registered5of6: '', livesElsewhere: false, actualLocality: '', localitiesFileVersion: '' },
       living: { type: '', leaseOnName: '', sleepSafe: '' },
@@ -82,6 +82,7 @@
     'service.track': ['hesder'], 'service.hesderPhase': ['active', 'shalat_final'], // lone-hesder
     'goals.studyStage': ['accepted', 'applied', 'not_yet', 'later'],
     'goals.unsureNext': ['rest', 'casual', 'trip', 'idk'],
+    'now.entry': ['serving', 'just_out', 'while', 'trip', 'reserve'],
     'goals.provisional': ['study', 'job', 'fast_money', 'big_trip', 'business', 'own_place', 'bagrut_psy', 'marriage', 'money_order', 'rest']
   };
   var ENUM_ARRAY = {
@@ -249,7 +250,7 @@
     }
     if (d.mode === 'post') {
       var a = d.daysSinceDischarge;
-      if (a == null) return { key: 'unknown', group: 'post', dated: false };
+      if (a == null) return { key: d.entry === 'just_out' ? 'first_month' : (d.entry === 'while' || d.entry === 'trip' || d.entry === 'reserve') ? 'early' : 'unknown', group: 'post', dated: false };
       if (a < 0) a = 0; // marked as discharged with a date still ahead: treated as day one
       var k = a <= 30 ? 'first_month' : a <= 182 ? 'early' : a <= 365 ? 'half_year' : 'year_plus';
       var edge = { first_month: 31, early: 183, half_year: 366 }[k];
@@ -314,6 +315,10 @@
     d.femaleCapNote = gender === 'f' && ms != null && ms > 24;
     d.urgentHelp = p.living.sleepSafe === 'not_always';
     d.maybe = computeMaybe(p, d, gender);
+    // the way in the person chose (5 Dec 2026): it fills the stage when no date says it, and marks a recent return
+    d.entry = (p.now && p.now.entry) || '';
+    d.returning = '';
+    if (d.entry === 'trip' || d.entry === 'reserve') { var ea = /^\d{4}-\d{2}-\d{2}$/.test(p.now.entryAt || '') ? Math.floor((Date.now() - new Date(p.now.entryAt + 'T12:00:00').getTime()) / 864e5) : 0; if (ea <= 60) d.returning = d.entry; }
     d.stage = stageOf(d);
     return d;
   }

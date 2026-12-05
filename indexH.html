@@ -1576,6 +1576,7 @@ function userFactsBlock(){
     const g=p.me&&p.me.address==="f"?"female (address her in the feminine)":p.me&&p.me.address==="m"?"male (address him in the masculine)":"not stated (use wording with no gender)";
     const groups=["lone","oleh","haredi","minority","ethiopian","tashmash"].filter(k=>p.groups&&p.groups[k]===true);
     const lines=["USER FACTS (from the on-device questionnaire; do not ask for these again; they may be incomplete):"];
+    try{const en=p.now&&p.now.entry, at=p.now&&p.now.entryAt; if(en==="trip")lines.push("- just came back from a long trip abroad"+(at?" (told the app on "+at+")":"")+"; help them get back to routine"); else if(en==="reserve")lines.push("- just came back from a round of reserve duty"+(at?" (told the app on "+at+")":"")+"; reservist rights and how they feel after the round may matter"); else if(en==="just_out")lines.push("- says they were just discharged"); else if(en==="while")lines.push("- says they were discharged a while ago");}catch(_){}
     lines.push("- gender: "+g);
     if(svc)lines.push("- service type: "+svc);
     if(d.monthsServed!=null)lines.push("- months served: "+d.monthsServed);
