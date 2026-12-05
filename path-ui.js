@@ -173,6 +173,9 @@
         if (m.done) return false; var mm = Object.assign({ pathId: p.id, goalType: p.type }, m); if (stepTools(p.type, mm).some(function (t) { return t.go === go; })) { out = { pathId: p.id, key: m.key, title: m.title, goal: (typeMeta(p.type) || {}).label || '' }; return true; } return false; }); }); } catch (e) {} return out; };
       // going to that step from the tool: My Path opens on it, and asks whether it is done
       window.__tcpGoStep = function (go, ref) { try { rememberReturn(go, ref); } catch (e) {} try { showPage('path'); } catch (e) {} }; } catch (e) {}
+    // the next open step across the person's paths (the nearest date first), for Home, the chat and the day's step
+    try { window.__tcpNextStep = function () { var best = null; try { Store.list().forEach(function (p) { var m = (p.milestones || []).filter(function (x) { return !x.done; })[0]; if (!m) return; var c = { pathId: p.id, key: m.key, title: m.title, date: m.date || '', goal: (typeMeta(p.type) || {}).label || '', type: p.type };
+          if (!best || (c.date && (!best.date || c.date < best.date))) best = c; }); } catch (e) {} return best; }; } catch (e) {}
     function hasPage(id) { try { return id !== 'path' && !!(ctx.PAGES && ctx.PAGES[id]); } catch (e) { return false; } }
     function toolName(go) { var t = ''; try { t = ctx.pageTitle ? ctx.pageTitle(go) : ''; } catch (e) {} return String(t || go).replace(/[?？]\s*$/, ''); }
     // the tools for one step: the step's own tool first, then the one its "how to" points to
@@ -352,6 +355,8 @@
       view = 'home'; openId = null; draft = null; picked = [];
       syncGoals(true); // the goals from the sign-up and the guidance are already here as paths
       try { var want = window.__tcpOpen; window.__tcpOpen = ''; if (want && Store.get(want)) { openId = want; view = 'road'; } } catch (e) {}
+      // a step named elsewhere (Home, the chat): My Path opens on it
+      try { var ws = window.__tcpOpenStep; window.__tcpOpenStep = ''; if (ws && ws.indexOf(':') > 0) { jr.open = ws; jr.tab = ws; jr.goal = ''; view = 'home'; } } catch (e) {}
       var back = readReturn();
       if (back) {
         forgetReturn();
@@ -1053,6 +1058,18 @@
           out.push(he ? 'המבחן שלך ב' + fmtDay(P.psyDate) + ', בעוד ' + wk + ' שבועות.' : 'Your test is on ' + fmtDay(P.psyDate) + ', in ' + wk + ' weeks.'); }
         else out.push(he ? 'עוד לא בחרת מועד מבחן. בוחרים אותו במתכנן הפסיכומטרי, והתוכנית נבנית ממנו לאחור.' : 'No test date yet. Pick one in the psychometric planner and the plan is built back from it.');
       }
+      // what the person already did in the other tools, named in the step it belongs to (owner, 5 Dec 2026: "connect everything")
+      try {
+        var names = (P.profSaved || []).map(function (id) { var n = (P.profNames || {})[id]; return n ? (he ? n.he : n.en) || n.he : ''; }).filter(Boolean);
+        if (t === 'job' && k === 'target' && names.length) out.push(he ? 'שמרת במקצועות: ' + names.join(', ') + '. בהשוואה ביניהם רואים שכר ודרך כניסה זה לצד זה.' : 'You saved in Professions: ' + names.join(', ') + '. Comparing them shows pay and the way in side by side.');
+        var apps = (P.apps || []).filter(function (a) { return a && a.name; });
+        if (t === 'job' && (k === 'search' || k === 'apply') && apps.length) { var sent = apps.filter(function (a) { return a.st === 'sent' || a.st === 'interview' || a.st === 'offer'; }).length;
+          out.push(he ? 'ב"המועמדויות שלי" יש ' + apps.length + ' מקומות, ' + sent + ' מהם כבר נשלחו.' : 'My applications has ' + apps.length + ' places, ' + sent + ' of them already sent.'); }
+        var iv = apps.filter(function (a) { return a.st === 'interview'; });
+        if (t === 'job' && k === 'interview' && iv.length) out.push(he ? 'יש לך ראיון ב: ' + iv.map(function (a) { return a.name; }).join(', ') + '. בסימולטור הראיון אפשר לתרגל בדיוק לתפקיד הזה.' : 'You have an interview at: ' + iv.map(function (a) { return a.name; }).join(', ') + '. The interview simulator can practise for exactly that role.');
+        var sch = Array.isArray(P.schSaved) ? Array.from(new Set(P.schSaved)) : [];
+        if (t === 'degree' && (k === 'funding' || k === 'money' || k === 'fund') && sch.length) out.push(he ? 'סימנת ' + sch.length + ' מלגות: ' + sch.slice(0, 3).join(', ') + (sch.length > 3 ? '…' : '') + '. מועדי הסגירה שלהן מופיעים ב"המועדים שלי".' : 'You starred ' + sch.length + ' scholarships: ' + sch.slice(0, 3).join(', ') + (sch.length > 3 ? '…' : '') + '. Their closing dates are in "My dates".');
+      } catch (x) {}
       if (t === 'job' && k === 'interview') {
         try { var sims = (P.interviewSims || P.simHistory || []).length; if (sims) out.push(he ? 'תרגלת כבר ' + sims + ' ראיונות בסימולטור.' : 'You already practised ' + sims + ' interviews in the simulator.'); } catch (x) {}
       }

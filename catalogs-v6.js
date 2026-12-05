@@ -620,7 +620,7 @@
     const toggleSaved = id => { const s = profSaved(), i = s.indexOf(id); if (i >= 0) s.splice(i, 1); else { if (s.length >= 4) s.shift(); s.push(id); } store(); return i < 0; };
     function saveBtn(p, after) {
       const on = profSaved().indexOf(p.id) >= 0;
-      return h('button', {type: 'button', class: 'pf-save' + (on ? ' is-on' : ''), 'aria-pressed': String(on), onclick: () => { const now = toggleSaved(p.id); toast(now ? tr('Saved to my professions', 'נשמר ב"המקצועות שלי"') : tr('Removed from my professions', 'הוסר מ"המקצועות שלי"')); if (after) after(); }},
+      return h('button', {type: 'button', class: 'pf-save' + (on ? ' is-on' : ''), 'aria-pressed': String(on), onclick: () => { const now = toggleSaved(p.id); try { P.profNames = P.profNames && typeof P.profNames === 'object' ? P.profNames : {}; P.profNames[p.id] = {he: p.title.he || '', en: p.title.en || ''}; store(); } catch (_) {} toast(now ? tr('Saved to my professions', 'נשמר ב"המקצועות שלי"') : tr('Removed from my professions', 'הוסר מ"המקצועות שלי"')); if (after) after(); }},
         h('span', {'aria-hidden': 'true'}, on ? '★' : '☆'), on ? tr('In my professions', 'ב"המקצועות שלי"') : tr('Save to my professions', 'לשמור ב"המקצועות שלי"'));
     }
     function compareView(list, courses, back) {
@@ -932,7 +932,7 @@
               ...ST.map(([k, l]) => h('option', {value: k, selected: a.st === k ? true : null}, l)));
             const nx = NEXT[a.st];
             return h('li', {class: 'ap-item'},
-              h('div', {class: 'ap-main'}, h('b', {}, a.name), a.role ? h('small', {}, a.role) : null, nx ? h('button', {type: 'button', class: 'ap-next', onclick: () => showPage(nx[1])}, nx[0] + (he() ? ' ‹' : ' ›')) : null),
+              h('div', {class: 'ap-main'}, h('b', {}, a.name), a.role ? h('small', {}, a.role) : null, nx ? h('button', {type: 'button', class: 'ap-next', onclick: () => { if (nx[1] === 'interviewsim' && (a.role || a.name)) { P.simTarget = ((a.role ? a.role + ' — ' : '') + a.name).slice(0, 120); store(); } showPage(nx[1]); }}, nx[0] + (he() ? ' ‹' : ' ›')) : null),
               sel, h('button', {type: 'button', class: 'ap-del', 'aria-label': tr('Remove ', 'להסיר את ') + a.name, onclick: () => { P.apps = apps().filter(x => x !== a); store(); paint(); }}, '×'));
           })) : null,
           h('div', {class: 'ap-add'}, nameIn, roleIn, btn(tr('Add', 'להוסיף'), add, 'plus-btn primary')));

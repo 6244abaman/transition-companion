@@ -72,11 +72,13 @@
     // a message about where you are (e.g. "page not found") must not stay on top of the next page
     if (opts && opts.clearOnNav) t.dataset.nav = '1'; else delete t.dataset.nav;
     if (opts && opts.link && opts.link.href) t.append(h('a', {class: 'plus-toast-undo plus-toast-link', href: opts.link.href}, opts.link.label || ''));
+    // a message about something kept elsewhere carries the way there (5 Dec 2026)
+    if (opts && opts.go && opts.go.page && PAGES[opts.go.page]) t.append(h('button', {type: 'button', class: 'plus-toast-undo plus-toast-link', onclick: () => { t.classList.remove('show'); showPage(opts.go.page); }}, opts.go.label || ''));
     if (opts && typeof opts.undo === 'function') {
       t.append(h('button', {type: 'button', class: 'plus-toast-undo', onclick: () => { try { opts.undo(); } catch (_) {} t.classList.remove('show'); }}, tr('Undo', 'ביטול')));
     }
     t.classList.add('show');
-    clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), opts && (opts.undo || opts.link) ? 5000 : 3800);
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), opts && (opts.undo || opts.link || opts.go) ? 5000 : 3800);
   }
   // the button that was just pressed (Safari does not focus buttons on tap, so track it ourselves)
   let lastPressed = null;
@@ -147,7 +149,7 @@
       const rec = J.upsert('actions', {title: t, notes: String(notes || '').slice(0, 3000), status: 'todo', dueDate: dueDate || ''});
       const added = rec && rec.actions ? rec.actions[rec.actions.length - 1] : null;
       markSaved(pressed);
-      toast(tr('Saved ✓ It is in My tasks', 'נשמר ✓ זה מחכה ב"המשימות שלי"'), added && added.id && typeof J.remove === 'function' ? {undo: () => {
+      toast(tr('Saved ✓ It is in My tasks', 'נשמר ✓ זה מחכה ב"המשימות שלי"'), added && added.id && typeof J.remove === 'function' ? {go: {page: 'mytasks', label: tr('See', 'לראות')}, undo: () => {
         try { J.remove('actions', added.id); if (pressed && pressed.dataset && pressed.dataset.savedFrom) { pressed.textContent = pressed.dataset.savedFrom; pressed.classList.remove('is-saved'); pressed.removeAttribute('aria-disabled'); } } catch (_) {}
       }} : null);
       return added;
@@ -1577,6 +1579,13 @@
     return mtCard;
   }
   // "My tasks" on Home is one row in the shortcuts list (like "Build my CV"); the list itself has its own screen
+  // the next step of My Path, on Home: one tap opens My Path on that step (5 Dec 2026)
+  function nextStepRow() {
+    if (!PAGES.path || !window.__tcpNextStep) return null;
+    const n = window.__tcpNextStep(); if (!n) return null;
+    let when = ''; try { if (/^\d{4}-\d{2}-\d{2}/.test(n.date)) when = new Date(n.date.slice(0, 10) + 'T12:00:00').toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'short'}); } catch (_) {}
+    return slimRow('signpost', tr('Next step in My Path', 'הצעד הבא במסלול שלי'), n.title + (n.goal ? ' · ' + n.goal : '') + (when ? tr(' · by ', ' · עד ') + when : ''), () => { window.__tcpOpenStep = n.pathId + ':' + n.key; showPage('path'); }, 'plus-next-step-row');
+  }
   function myTasksRow() {
     const T = Array.isArray(P.planTasks) ? P.planTasks : [];
     if (!T.length) { let n = 0; try { n = ((Journey() && Journey().read().actions) || []).filter(a => a && a.title && a.status !== 'done').length; } catch (_) {}
@@ -1795,7 +1804,7 @@
     if (!plusHome.querySelector('.tag-sec')) plusHome.append(shortcuts);
     // "My tasks" kept one way in from Home: the dog tags replaced the list it lived in, and the screen was left unreachable
     // except from a one-time card (5 Dec 2026)
-    else { const mt = myTasksRow(); if (mt) plusHome.append(h('div', {class: 'plus-slim-list', role: 'list'}, mt)); }
+    else { const mt = myTasksRow(), ns = nextStepRow(); if (mt || ns) plusHome.append(h('div', {class: 'plus-slim-list', role: 'list'}, ns, mt)); }
     const faq = quickChips();
     if (faq) plusHome.append(h('details', {class: 'plus-home-more', open: homeFaqOpen || undefined, ontoggle: e => { homeFaqOpen = e.currentTarget.open; }}, h('summary', {}, h('span', {}, tr('Common questions', 'שאלות נפוצות')), h('span', {class: 'plus-right-chev', 'aria-hidden': 'true'})), faq));
     const vaultRowShown = !!plusHome.querySelector('.plus-backup-row');
@@ -1873,6 +1882,8 @@
   // Step ideas come from the soldier's real situation: time since discharge, what is already done, onboarding answers and the optional profile.
   function stepIdeas() {
     const m = monthsSinceDischarge(), out = [], add = (en, he_) => out.push(tr(en, he_));
+    // the next step of My Path, as a small thing for today (5 Dec 2026)
+    try { const n = window.__tcpNextStep && window.__tcpNextStep(); if (n) { const H = window.TCPathHow && window.TCPathHow.get(n.type, n.key); const first = H ? ((he() ? H.he : H.en) || [])[0] : ''; if (first) out.push(String(first).slice(0, 90)); else add('Ten minutes on my path step: ' + n.title, '10 דקות על הצעד במסלול: ' + n.title); } } catch (_) {}
     const J = journey(), titles = new Set(J ? J.actions.map(a => a.title) : []);
     if (!P.dischargeMonth && !P.notDischarged) add('Add my discharge month to get my personal dates', 'להוסיף את חודש השחרור כדי לקבל מועדים אישיים');
     // The grant can take up to 60 days, so only suggest checking it arrived once that window has passed.
@@ -3112,6 +3123,7 @@
   // Questions built from the soldier's real details (never generic filler); each shows only when its data exists.
   function personalQuestions() {
     const q = [], m = monthsSinceDischarge(), e = profileEstimate();
+    try { const n = window.__tcpNextStep && window.__tcpNextStep(); if (n) q.push(tr('Help me with my next step: ' + n.title, 'תעזור לי עם הצעד הבא שלי: ' + n.title)); } catch (_) {}
     if (m !== null && m < 3) q.push(tr((m ? 'I was discharged ' + m + ' month' + (m > 1 ? 's' : '') + ' ago' : 'I was discharged this month') + ', what should I take care of first?', 'השתחררתי ' + (m ? 'לפני ' + m + ' חודשים' : 'החודש') + ', במה כדאי לטפל קודם?'));
     if (e && e.deposit) q.push(tr('How can I best use my deposit of about ' + money(e.deposit) + '?', 'איך כדאי לי להשתמש בפיקדון של ' + money(e.deposit) + '?'));
     if (P.lone) q.push(tr('Which extra benefits do I get as a lone soldier?', 'אילו הטבות נוספות מגיעות לי כחייל בודד?'));
