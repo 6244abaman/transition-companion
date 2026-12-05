@@ -763,9 +763,10 @@ html.tcp-has-back #plusPage > .plus-inner { padding-bottom: 84px !important; }
 .tcp-to-what { margin: 0; font-size: 14px; line-height: 1.5; font-weight: 600; color: #4A3405; }
 html[data-theme="dark"] .tcp-to-what { color: #F6E2B4; }
 
-/* ---------- "I finished this step": green, big, and it stays in reach while the step is on screen ---------- */
+/* ---------- "I finished this step": green and big, at the end of the step ---------- */
 #plusPage[data-page="path"] .tcp-jr-next.tcp-wk { overflow: clip !important; }
-.tcp-fin { position: sticky; bottom: calc(var(--plus-nav-h, 64px) + env(safe-area-inset-bottom, 0px) + 10px); z-index: 3; margin-top: 4px; }
+/* it stays where it is in the step (owner, 5 Dec 2026: a button that moved with the scroll felt wrong) */
+.tcp-fin { position: static; margin-top: 10px; }
 .tcp-fin-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 10px 16px; border: 0; border-radius: 12px;
   background: #2FAE72; color: #FFFFFF; font: inherit; text-align: start; cursor: pointer;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 12px 24px -12px rgba(10, 60, 35, .8); transition: transform .16s cubic-bezier(.2, .9, .3, 1.2), background .16s ease; }
@@ -830,3 +831,8 @@ html[data-theme="dark"] .tcp-rec-badge.is-done { background: #15301F; color: #9F
 html[data-theme="dark"] .tcp-rec-facts p { background: #3A2E14; color: #F6E2B4; }
 html[data-theme="dark"] .tcp-rec-tool { background: #2C2A1E; border-color: #6B5427; color: #F6E2B4; }
 @media (prefers-reduced-motion: reduce) { .tcp-fin-btn, .tcp-rec-cta { transition: none; } .tcp-fin-btn:hover .tcp-fin-ck path { animation: none; } }
+
+/* the tool opened from a step is done: the way back turns green (5 Dec 2026) */
+.tcp-backbar.is-done { background: #2FAE72; color: #FFFFFF; }
+.tcp-backbar.is-done .tcp-backbar-x { color: #FFFFFF; }
+.tcp-ws-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

@@ -143,11 +143,11 @@
       const t = String(title).slice(0, 160);
       // no duplicates: the same open step is not added twice
       const have = ((J.read() || {}).actions || []).find(a => a && a.title === t && a.status !== 'done');
-      if (have) { toast(tr('Already in My Journey ✓', 'כבר נמצא במסע שלך ✓')); markSaved(pressed, tr('In My Journey ✓', 'במסע שלי ✓')); return have; }
+      if (have) { toast(tr('Already in My tasks ✓', 'כבר נמצא ב"המשימות שלי" ✓')); markSaved(pressed, tr('In My Journey ✓', 'במסע שלי ✓')); return have; }
       const rec = J.upsert('actions', {title: t, notes: String(notes || '').slice(0, 3000), status: 'todo', dueDate: dueDate || ''});
       const added = rec && rec.actions ? rec.actions[rec.actions.length - 1] : null;
       markSaved(pressed);
-      toast(tr('Saved to My Journey ✓', 'נשמר במסע שלך ✓'), added && added.id && typeof J.remove === 'function' ? {undo: () => {
+      toast(tr('Saved ✓ It is in My tasks', 'נשמר ✓ זה מחכה ב"המשימות שלי"'), added && added.id && typeof J.remove === 'function' ? {undo: () => {
         try { J.remove('actions', added.id); if (pressed && pressed.dataset && pressed.dataset.savedFrom) { pressed.textContent = pressed.dataset.savedFrom; pressed.classList.remove('is-saved'); pressed.removeAttribute('aria-disabled'); } } catch (_) {}
       }} : null);
       return added;
@@ -366,6 +366,10 @@
     try { window.__mpFreshPage = !sameRefresh && push; } catch (_) {} // pages that keep an inner view (a profession) open it fresh on a new visit
     const body = render();
     try { const fam = familyBar(id); if (fam && body && body.prepend) body.prepend(fam); } catch (_) {}
+    // the tool is a step of My Path: one quiet line says so and leads to the step (owner, 5 Dec 2026: "connect everything")
+    try { const sl = stepLine(id); if (sl && body && body.prepend) body.prepend(sl); } catch (_) {}
+    // came from My tasks: the way back, green once the task's work is done here
+    try { taskReturnBar(id); } catch (_) {}
     // one title per screen (brief P2-2): a first heading that repeats the bar title is dropped
     try {
       const norm = x => String(x || '').replace(/[?!.\s]+/g, ' ').trim();
@@ -385,8 +389,9 @@
     ttMarkJust(page);
     // a folder left alone on its row takes the full row, so the two-column grid never ends with a hole (owner, 3 Dec 2026)
     try { page.querySelectorAll('.plus-kits').forEach(g => { let col = 0, prev = null; [...g.children].forEach(c => { c.classList.remove('is-lone'); if (c.classList.contains('plus-kit-wide')) { if (col === 1 && prev) prev.classList.add('is-lone'); col = 0; prev = null; } else { col = col ? 0 : 1; prev = c; } }); if (col === 1 && prev) prev.classList.add('is-lone'); }); } catch (_) {}
-    if (!sameRefresh) termsShown = new Set();
+    if (!sameRefresh) { termsShown = new Set(); xlinkShown = new Set(); }
     try { wordsPass(page); } catch (_) {}
+    try { linkPass(page); } catch (_) {}
     page.hidden = false;
     page.dir = he() ? 'rtl' : 'ltr';
     page.dataset.page = id; // the tool pages share one polished look (CSS), My Path and the sign-up keep theirs
@@ -668,11 +673,54 @@
       }
     });
   }
+  /* Everything points to everything (owner, 5 Dec 2026: "when something mentions another part of the site it should take
+     you there"): a screen named in quotes inside any text — "המועדים שלי", "My Path", "מתכנן פיקדון" — becomes a tap
+     that opens it. Only quoted names, never inside a button, a link, a field, a letter or the screen's own title. */
+  const XLINK_ALIAS = [['הפרטים שלי', 'My details', 'onboarding'], ['המשימות שלי', 'My tasks', 'mytasks'], ['המסלול שלי', 'My Path', 'path'],
+    ['מה מגיע לי', 'What am I entitled to', 'rights'], ['כלים', 'Tools', 'tools'], ['שאלון ההתאמה', 'fit questionnaire', 'guided'], ['ההכוונה האישית', 'Personal guidance', 'guided'],
+    ['שאלון הכישורים', 'Strengths questionnaire', 'profile'], ['פרופיל החוזקות', 'Strengths profile', 'profile'], ['החוזקות שלי', 'My strengths', 'profile']];
+  let xlinkMap = null, xlinkLang = '', xlinkShown = new Set();
+  // screens whose names are distinctive enough to link even without quotes ("before discharge" is an ordinary phrase, not a link)
+  const XLINK_BARE = ['deadlines', 'path', 'mytasks', 'onboarding', 'profile', 'rights', 'deposit', 'grantplan', 'budgetplan', 'studypaths', 'interviewsim', 'fieldquiz', 'payslip', 'letters', 'contacts', 'apartment', 'taxcalc'];
+  function xlinkNames() {
+    const L = he() ? 'he' : 'en'; if (xlinkMap && xlinkLang === L) return xlinkMap;
+    const m = new Map();
+    try { Object.keys(PAGE_HEAD).forEach(id => { const t = PAGE_HEAD[id] && PAGE_HEAD[id].title; if (!t || !PAGES[id]) return; const nm = (L === 'he' ? t[1] : t[0]).replace(/[?？]\s*$/, '').trim(); if (nm.length >= 4 && !m.has(nm)) m.set(nm, id); }); } catch (_) {}
+    XLINK_ALIAS.forEach(([hn, en, id]) => { if (PAGES[id]) m.set(L === 'he' ? hn : en, id); });
+    xlinkMap = m; xlinkLang = L; return m;
+  }
+  const XLINK_SKIP = NO_WORDS + ',a,button,label,summary,h1,.plus-head,.gd-opt,.gd-tile,.ob-screen,.mp-xlink,.plus-turn-links,#thread,.tag-rail,.fit-panel';
+  function linkPass(root) {
+    if (!root || !root.querySelectorAll) return;
+    const names = xlinkNames(); if (!names.size) return;
+    const here = (root === page || page.contains(root)) ? (page.dataset.page || '') : '';   // the page is still hidden while it is first drawn
+    const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // quoted names always; a longer name of two words or more also unquoted, once per screen (no wall of links)
+    const re = new RegExp('(?<![A-Za-zא-ת])(["“”״«]?)(' + [...names.keys()].sort((a, b) => b.length - a.length).map(esc).join('|') + ')(["“”״»]?)(?![A-Za-zא-ת])', 'g');
+    let walker; try { walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); } catch (_) { return; }
+    const nodes = []; let n; while ((n = walker.nextNode())) { if (n.data.length > 3) nodes.push(n); }
+    nodes.forEach(t => {
+      const el = t.parentElement; if (!el || el.closest(XLINK_SKIP)) return;
+      re.lastIndex = 0; const parts = []; let last = 0, m, any = false;
+      while ((m = re.exec(t.data))) {
+        const id = names.get(m[2]); if (!id || id === here) continue;
+        const quoted = !!(m[1] && m[3]);
+        if (!quoted) { if (m[1] || m[3] || m[2].indexOf(' ') < 0 || m[2].length < 8 || xlinkShown.has(id) || !XLINK_BARE.includes(id)) continue; }
+        xlinkShown.add(id);
+        any = true; parts.push(document.createTextNode(t.data.slice(last, m.index)), document.createTextNode(m[1]),
+          h('button', {type: 'button', class: 'mp-xlink', onclick: e => { e.stopPropagation(); try { window.MomentumStats && window.MomentumStats.track('xlink', id); } catch (_) {} try { if (here === 'path' && window.__tcpOpenFromStep && window.__tcpOpenFromStep(id, e.currentTarget)) return; } catch (_) {} showPage(id); }}, m[2]), document.createTextNode(m[3]));
+        last = m.index + m[0].length;
+      }
+      if (!any) return;
+      parts.push(document.createTextNode(t.data.slice(last)));
+      const frag = document.createDocumentFragment(); parts.forEach(x => frag.append(x)); t.replaceWith(frag);
+    });
+  }
   const wordsRoots = () => [page, plusHome];
   let wordsQueued = false;
   const wordsObserver = typeof MutationObserver !== 'undefined' ? new MutationObserver(muts => {
     if (wordsQueued) return; wordsQueued = true;
-    requestAnimationFrame(() => { wordsQueued = false; const seen = new Set(); muts.forEach(m => m.addedNodes.forEach(nd => { if (nd.nodeType === 1 && !nd.classList.contains('mp-term') && !seen.has(nd)) { seen.add(nd); wordsPass(nd); } else if (nd.nodeType === 3 && nd.parentElement) wordsPass(nd.parentElement); })); });
+    requestAnimationFrame(() => { wordsQueued = false; const seen = new Set(); muts.forEach(m => m.addedNodes.forEach(nd => { if (nd.nodeType === 1 && !nd.classList.contains('mp-term') && !nd.classList.contains('mp-xlink') && !seen.has(nd)) { seen.add(nd); wordsPass(nd); try { linkPass(nd); } catch (_) {} } else if (nd.nodeType === 3 && nd.parentElement) wordsPass(nd.parentElement); })); });
   }) : null;
   try { wordsRoots().forEach(r => r && wordsObserver && wordsObserver.observe(r, {childList: true, subtree: true})); } catch (_) {}
   function wordsFresh(root) { termsShown = new Set(); wordsPass(root); }
@@ -958,7 +1006,7 @@
       return slimRow('piggy', tr('How much do I get?', 'כמה מגיע לי?'), r ? tr(exactLine(r, true) + ' · add your months', exactLine(r, false) + ' · להוסיף את החודשים שלך') : tr('Enter your months of service', 'מכניסים כמה חודשים שירתת'), () => showPage('rights'), 'plus-est-row');
     }
     if (false) return rowCard('plus-sage', 'bag', tr('How much might I get?', 'כמה אולי מגיע לי?'), tr('Enter your months of service', 'הכנס כמה חודשים שירתת'), () => showPage('rights'));
-    const e = KB.estimate(P.service, P.monthsServed, P.gender);
+    const e = profileEstimate(); // the same estimate as every other screen (hesder counts its active months)
     if (!e || !e.grantRate) return null;
     if (e.grant === null) {
       // Below the 12-month threshold entered: do not show a per-month figure that implies a sum is due (matches the calculator).
@@ -1424,21 +1472,98 @@
   }
   /* "My tasks" — the steps of the personal plan, right on the home screen: tick them off, open each,
      or go back to the whole plan. Ticking never rebuilds the card (no jumping). */
+  // steps saved from the chat, a tool or a date ("Save as a step") live in My Journey; they are listed here with the plan's
+  // tasks, so what was saved is found in the app (owner, 5 Dec 2026: it was only on a separate page)
+  function savedStepsCard() {
+    const J = Journey(); if (!J) return null;
+    let acts = []; try { acts = (J.read().actions || []).filter(a => a && a.title); } catch (_) { return null; }
+    if (!acts.length) return null;
+    const open = acts.filter(a => a.status !== 'done'), done = acts.filter(a => a.status === 'done');
+    const row = a => { const cb = h('input', {type: 'checkbox', 'aria-label': tr('Done: ', 'בוצע: ') + a.title}); cb.checked = a.status === 'done';
+      cb.addEventListener('change', () => { try { J.upsert('actions', {...a, status: cb.checked ? 'done' : 'todo'}); } catch (_) {} if (cb.checked) ST('tasks', 'done'); showPage('mytasks', false); });
+      return h('li', {class: 'mt-item' + (a.status === 'done' ? ' is-done' : '')}, h('label', {class: 'mt-label'}, cb, h('span', {class: 'mt-text'}, h('b', {}, a.title),
+        a.dueDate ? h('small', {}, tr('By ', 'עד ') + (() => { try { return new Date(a.dueDate + 'T12:00:00').toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'short', year: 'numeric'}); } catch (_) { return a.dueDate; } })()) : null))); };
+    return h('section', {class: 'plus-card mt-card', 'aria-label': tr('Steps I saved', 'צעדים ששמרתי')},
+      h('div', {class: 'mt-head'}, h('h2', {}, tr('Steps I saved', 'צעדים ששמרתי')), h('span', {class: 'mt-count'}, tr(done.length + ' of ' + acts.length + ' done', done.length + ' מתוך ' + acts.length + ' בוצעו'))),
+      h('ul', {class: 'mt-list'}, open.concat(done).slice(0, 30).map(row)));
+  }
+  function stepLine(id) {
+    if (['path', 'mytasks', 'onboarding', 'help', 'guided', 'guidedwork', 'guidedstudy', 'tools'].includes(id) || !window.__tcpStepForTool || !PAGES.path) return null;
+    try { if (sessionStorage.getItem('tcp-return')) return null; } catch (_) {}   // already on the way back from that step
+    const st = window.__tcpStepForTool(id); if (!st) return null;
+    return h('button', {type: 'button', class: 'mp-stepline', onclick: () => { try { window.MomentumStats && window.MomentumStats.track('xlink', 'step'); } catch (_) {} window.__tcpGoStep(id, {pathId: st.pathId, key: st.key, title: st.title}); }},
+      icon('flag', 'mp-stepline-ico'), h('span', {}, h('small', {}, tr('Part of My Path', 'חלק מהמסלול שלי') + (st.goal ? ' · ' + st.goal : '')), h('b', {}, tr('Step: ', 'צעד: ') + st.title)), icon('chev', 'mp-stepline-chev'));
+  }
+  let taskBar = null;
+  function taskReturnBar(id) {
+    let r = null; try { r = JSON.parse(sessionStorage.getItem('mp-task-return') || 'null'); } catch (_) {}
+    const hide = () => { if (taskBar) { taskBar.hidden = true; taskBar.classList.remove('is-in'); } };
+    if (!r || id === 'mytasks') { if (id === 'mytasks') { try { sessionStorage.removeItem('mp-task-return'); } catch (_) {} } hide(); return; }
+    const t = (P.planTasks || []).find(x => x.key === r.key) || {page: r.page};
+    const paintBar = () => {
+      const done = taskDoneInTool(t) || !!t.done;
+      if (!taskBar) { taskBar = h('div', {class: 'tcp-backbar mp-taskbar', hidden: true}); document.body.append(taskBar); }
+      taskBar.dir = he() ? 'rtl' : 'ltr'; taskBar.classList.toggle('is-done', done);
+      taskBar.replaceChildren(h('button', {type: 'button', class: 'tcp-backbar-go', onclick: () => { try { sessionStorage.removeItem('mp-task-return'); } catch (_) {} hide(); showPage('mytasks'); }},
+        icon(done ? 'check' : 'back', 'tcp-backbar-ico'), h('span', {class: 'tcp-backbar-txt'}, h('b', {}, done ? tr('Done here ✓ Back to My tasks', 'סיימת כאן ✓ חזרה למשימות') : tr('Back to My tasks', 'חזרה למשימות שלי')), r.title ? h('small', {}, r.title) : null)),
+        h('button', {type: 'button', class: 'tcp-backbar-x', 'aria-label': tr('Hide this button', 'להסתיר את הכפתור'), onclick: () => { try { sessionStorage.removeItem('mp-task-return'); } catch (_) {} hide(); }}, '×'));
+      if (taskBar.hidden) { taskBar.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => taskBar && taskBar.classList.add('is-in'))); }
+    };
+    paintBar();
+    if (!taskReturnBar.watch) { taskReturnBar.watch = true; ['change', 'click'].forEach(ev => document.addEventListener(ev, () => { if (taskBar && !taskBar.hidden) setTimeout(() => { const cur = page.hidden ? '' : page.dataset.page; if (cur && cur !== 'mytasks') taskReturnBar(cur); }, 350); }, true)); }
+  }
+  // a task the person already did in its own tool is ticked here too (owner, 5 Dec 2026: "nothing is connected"):
+  // the field quiz taken, the questionnaire answered, the CV mostly filled, a test date chosen, an interview practised
+  function taskDoneInTool(t) {
+    try {
+      const pg = String(t.page || '').split(':')[0];
+      if (pg === 'fieldquiz') { const q = window.MomentumProfile && window.MomentumProfile.read().quiz; return !!(q && q.tags && q.tags.length); }
+      if (pg === 'guidedwork') return catDone('job');
+      if (pg === 'guidedstudy') return catDone('study');
+      if (pg === 'profile') return strengthsDone();
+      if (pg === 'cv') { const cv = P.cv || {}; return ['first', 'last', 'phone', 'email', 'headline', 'summary'].filter(f => String(cv[f] || '').trim()).length + ((cv.bullets || []).some(b => String(b || '').trim()) ? 1 : 0) >= 5; }
+      if (pg === 'psychometric') return /^\d{4}-\d{2}-\d{2}$/.test(P.psyDate || '');
+      if (pg === 'interviewsim') return (P.simHistory || []).length > 0;
+      if (pg === 'deadlines') return !!P.datesSeen;
+      if (pg === 'professions') return (P.profSaved || []).length > 0;
+      if (pg === 'employers') return (P.apps || []).length > 0;
+      if (pg === 'budgetplan') { const B = P.budgetPlan || {}; return Number(B.work) > 0 || Number(B.income) > 0; }
+      if (pg === 'scholarships') return (P.schSaved || []).length > 0;
+    } catch (_) {}
+    return false;
+  }
+  function syncTasksWithTools() {
+    const T = Array.isArray(P.planTasks) ? P.planTasks : []; let changed = false;
+    T.forEach(t => { if (!t.done && !t.undone && taskDoneInTool(t)) { t.done = true; t.auto = true; changed = true; } });
+    if (changed) store();
+  }
+  // the plan's words in the language on screen now: a task list made in Hebrew shows in English after switching (5 Dec 2026)
+  // a task's key can carry its title ("professions:<title>"), so it is matched by the page and its order among the same page
+  function taskWords() {
+    let cards = []; try { cards = window.MomentumPlanCards ? window.MomentumPlanCards() : []; } catch (_) {}
+    const base = k => String(k || '').split(':')[0], byBase = {};
+    cards.forEach(c => { const b = base(c.page || c.href || ('talk:' + (c.topic || c.title))); (byBase[b] = byBase[b] || []).push(c); });
+    const T = Array.isArray(P.planTasks) ? P.planTasks : [], seen = {}, m = {};
+    T.forEach(t => { const b = base(t.key), i = seen[b] = (seen[b] || 0) + 1; const c = (byBase[b] || [])[i - 1]; if (c && b !== 'talk') m[t.key] = c; });
+    return m;
+  }
   function myTasksCard() {
     const T = Array.isArray(P.planTasks) ? P.planTasks : [];
     if (!T.length) return null;
+    syncTasksWithTools();
+    const W = taskWords(), word = t => W[t.key] || null;
     const countEl = h('span', {class: 'mt-count'});
     const barEl = h('i');
     let mtCard = null;
     const paintCount = () => { const d = T.filter(t => t.done).length; if (mtCard) mtCard.classList.toggle('all-done', d === T.length); countEl.textContent = d === T.length ? tr('All done', 'הכול בוצע') : tr(d + ' of ' + T.length + ' done', d + ' מתוך ' + T.length + ' בוצעו'); barEl.style.setProperty('--p', T.length ? d / T.length : 0); };
-    const openTask = t => { if (t.href) { location.href = t.href; return; } if (t.page && PAGES[t.page]) { showPage(t.page); return; } if (t.topic) { try { openTopic(t.topic, t.seed); } catch (_) { goChat(); } } };
+    const openTask = t => { if (t.href) { location.href = t.href; return; } const pg = String(t.page || '').split(':')[0]; /* a card's page can carry its title ("professions:<title>"): it never opened (5 Dec 2026) */ if (pg && PAGES[pg]) { try { sessionStorage.setItem('mp-task-return', JSON.stringify({key: t.key, page: pg, title: (word(t) || t).title})); } catch (_) {} showPage(pg); return; } if (t.topic) { try { openTopic(t.topic, t.seed); } catch (_) { goChat(); } } };
     const list = h('ul', {class: 'mt-list'}, T.map(t => {
       const cb = h('input', {type: 'checkbox', 'aria-label': tr('Done: ', 'בוצע: ') + t.title});
       cb.checked = !!t.done;
       const li = h('li', {class: 'mt-item' + (t.done ? ' is-done' : '')},
-        h('label', {class: 'mt-label'}, cb, h('span', {class: 'mt-text'}, h('b', {}, t.title), t.desc ? h('small', {}, t.desc) : null)),
+        h('label', {class: 'mt-label'}, cb, h('span', {class: 'mt-text'}, h('b', {}, (word(t) || t).title), (word(t) || t).desc ? h('small', {}, (word(t) || t).desc) : null)),
         (t.page || t.href || t.topic) ? btn(tr('Open', 'לפתוח'), () => openTask(t), 'plus-btn mt-go') : null);
-      cb.addEventListener('change', () => { t.done = cb.checked; if (cb.checked) ST('tasks', 'done'); li.classList.toggle('is-done', cb.checked); if (cb.checked && !reduceMotion()) { li.classList.remove('mt-pop'); void li.offsetWidth; li.classList.add('mt-pop'); } store(); paintCount(); if (cb.checked) toast(tr('Nice — one more done ✓', 'יפה — עוד משימה בוצעה ✓')); });
+      cb.addEventListener('change', () => { t.done = cb.checked; t.undone = !cb.checked; if (cb.checked) ST('tasks', 'done'); li.classList.toggle('is-done', cb.checked); if (cb.checked && !reduceMotion()) { li.classList.remove('mt-pop'); void li.offsetWidth; li.classList.add('mt-pop'); } store(); paintCount(); if (cb.checked) toast(tr('Nice — one more done ✓', 'יפה — עוד משימה בוצעה ✓')); });
       return li;
     }));
     paintCount();
@@ -1454,26 +1579,37 @@
   // "My tasks" on Home is one row in the shortcuts list (like "Build my CV"); the list itself has its own screen
   function myTasksRow() {
     const T = Array.isArray(P.planTasks) ? P.planTasks : [];
-    if (!T.length) return null;
+    if (!T.length) { let n = 0; try { n = ((Journey() && Journey().read().actions) || []).filter(a => a && a.title && a.status !== 'done').length; } catch (_) {}
+      return n ? slimRow('checklist', tr('My tasks', 'המשימות שלי'), tr(n + ' saved steps waiting', n + ' צעדים ששמרתי מחכים'), () => showPage('mytasks'), 'plus-tasks-row') : null; }
+    syncTasksWithTools();
     const d = T.filter(t => t.done).length, all = d === T.length, nextT = T.find(t => !t.done);
     const sub = all ? tr('All ' + T.length + ' done', 'כל ה-' + T.length + ' בוצעו')
-      : tr(d + ' of ' + T.length + ' done · next: ', d + ' מתוך ' + T.length + ' בוצעו · הבא: ') + nextT.title;
+      : tr(d + ' of ' + T.length + ' done · next: ', d + ' מתוך ' + T.length + ' בוצעו · הבא: ') + ((taskWords()[nextT.key] || nextT).title);
     return slimRow('checklist', tr('My tasks', 'המשימות שלי'), sub, () => showPage('mytasks'), 'plus-tasks-row');
   }
   // the small legal line under every screen follows the app's language
   function syncLegal() { try { document.querySelectorAll('body > p > a[href^="./legal.html"]').forEach(a => { a.href = './legal.html' + (he() ? '' : '?lang=en'); a.textContent = tr('Privacy Policy · Terms · Accessibility', 'מדיניות פרטיות · תנאי שימוש · נגישות'); a.lang = he() ? 'he' : 'en'; a.parentElement.dir = he() ? 'rtl' : 'ltr'; }); } catch (_) {} }
   // Right after the sign-up questionnaire the person lands on Home (brief P1-1): one clear card for
   // the plan built from the answers, and an optional deeper guidance — no jump into a "question 3".
+  // the plan's steps as "My tasks": made from the guidance answers when the list is still empty (older plans, or a
+  // questionnaire that went straight to My Path) — so the screens that say "your steps are in My tasks" are true
+  function fillTasksFromPlan() { try { if (!(Array.isArray(P.planTasks) && P.planTasks.length) && P.guided && ((P.guided.goals || []).length || Object.keys(P.guided.answers || {}).length) && window.MomentumPlanTasksFill) { window.MomentumPlanTasksFill(); } } catch (_) {} }
+  function hasPath() { try { return !!(window.TCPath && window.TCPath.list().length && PAGES.path); } catch (_) { return false; } }
   function planReadyCard() {
     let fresh = false; try { fresh = sessionStorage.getItem('mp-plan-ready') === '1'; } catch (_) {}
     if (!fresh) return null;
+    fillTasksFromPlan();
+    const tasksN = Array.isArray(P.planTasks) ? P.planTasks.length : 0;
+    if (!tasksN && !hasPath()) return null;
     const close = () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} renderHome(); };
     return h('section', {class: 'plus-card plus-plan-ready', 'aria-labelledby': 'planReadyH'},
       h('div', {class: 'plus-plan-ready-top'}, h('h2', {id: 'planReadyH'}, tr('Your plan is ready', 'התוכנית שלך מוכנה')),
         h('button', {type: 'button', class: 'plus-mood-close', 'aria-label': tr('Close', 'סגירה'), onclick: close}, '✕')),
-      h('p', {}, tr('Built from your answers, the first steps are in My tasks. Everything stays on this phone.', 'נבנתה מהתשובות שלך, והצעדים הראשונים כבר ב"המשימות שלי". הכול נשמר רק בטלפון הזה.')),
+      h('p', {}, tasksN ? tr('Built from your answers, the first steps are in My tasks. Everything stays on this phone.', 'נבנתה מהתשובות שלך, והצעדים הראשונים כבר ב"המשימות שלי". הכול נשמר רק בטלפון הזה.')
+        : tr('Built from your answers, the steps are in My Path. Everything stays on this phone.', 'נבנתה מהתשובות שלך, והצעדים מחכים ב"המסלול שלי". הכול נשמר רק בטלפון הזה.')),
       h('div', {class: 'plus-row'},
-        btn(tr('To my tasks', 'למשימות שלי'), () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} showPage('mytasks'); }, 'plus-btn primary'),
+        tasksN ? btn(tr('To my tasks', 'למשימות שלי'), () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} showPage('mytasks'); }, 'plus-btn primary')
+          : btn(tr('To My Path', 'למסלול שלי'), () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} showPage('path'); }, 'plus-btn primary'),
         // the same offer already sits under the name until the guidance is done — not twice on one screen
         PAGES.guided && guidanceDone() ? btn(tr('Refine my plan', 'לדייק את התוכנית'), () => { try { sessionStorage.removeItem('mp-plan-ready'); } catch (_) {} showPage('guided'); }, 'plus-link') : null));
   }
@@ -1513,12 +1649,20 @@
   }
   // the strengths profile is done when its four main parts are filled: the fifth ("go deeper") says "optional" on its own
   // screen, so it no longer keeps the profile "not done" on Home (owner, 5 Dec 2026)
+  // the AI-sharing choice is one choice: the journey details and the strengths profile follow it together
+  // a gender picked in a calculator is kept in My details too (only where the sign-up left it open), or the next sync undid it
+  function calcGenderToProfile(v) { try { const T = window.TCProfile; if (!T || !(v === 'm' || v === 'f')) return; const p = T.get(); if (p.me.address !== 'm' && p.me.address !== 'f' && p.calc.genderForCalc !== v) T.patch({'calc.genderForCalc': v}); } catch (_) {} }
+  function setShareAI(on) {
+    try { const J = window.MomentumJourney; if (J) J.updatePrivacy(on ? {shareWithAI: true, shareSkills: true, shareGoals: true, shareEducation: true, shareActions: true, shareCVs: true} : {shareWithAI: false}); } catch (_) {}
+    try { const M = window.MomentumProfile; if (M) { const q = M.read(); if (!!q.shareWithAI !== !!on) { q.shareWithAI = !!on; M.write(q); } } } catch (_) {}
+  }
+  try { window.MomentumShareAI = setShareAI; } catch (_) {}
   function strengthsDone(pc) {
     if (!pc) { try { pc = window.MomentumProfile && window.MomentumProfile.completion && window.MomentumProfile.completion(); } catch (_) { pc = null; } }
     if (!pc || !pc.of) return false;
     return pc.done >= pc.of || (Array.isArray(pc.parts) && pc.parts.slice(0, 4).every(Boolean));
   }
-  try { window.__mpGuidanceDone = guidanceDone; window.__mpCatDone = catDone; } catch (_) {}
+  try { window.__mpGuidanceDone = guidanceDone; window.__mpCatDone = catDone; window.__mpToolDone = id => taskDoneInTool({page: id}); } catch (_) {}
   function finishFitButton() {
     if (!PAGES.guided || guidanceDone()) return null;
     let done = false; try { done = window.TCProfile && window.TCProfile.get().onboarding.status === 'done'; } catch (_) {}
@@ -1649,6 +1793,9 @@
       null);
     // the dog tags carry the tools now; the long list under them was a second menu (owner, 3 Dec 2026)
     if (!plusHome.querySelector('.tag-sec')) plusHome.append(shortcuts);
+    // "My tasks" kept one way in from Home: the dog tags replaced the list it lived in, and the screen was left unreachable
+    // except from a one-time card (5 Dec 2026)
+    else { const mt = myTasksRow(); if (mt) plusHome.append(h('div', {class: 'plus-slim-list', role: 'list'}, mt)); }
     const faq = quickChips();
     if (faq) plusHome.append(h('details', {class: 'plus-home-more', open: homeFaqOpen || undefined, ontoggle: e => { homeFaqOpen = e.currentTarget.open; }}, h('summary', {}, h('span', {}, tr('Common questions', 'שאלות נפוצות')), h('span', {class: 'plus-right-chev', 'aria-hidden': 'true'})), faq));
     const vaultRowShown = !!plusHome.querySelector('.plus-backup-row');
@@ -1848,7 +1995,7 @@
   function rightCard(c) {
     const RIGHT_ILLU = {discharge_grant: 'banknote', personal_deposit: 'piggy', tax_credit_points: 'percent', preferred_work_grant: 'briefcase', public_transport_free: 'bus', arnona: 'house', bituach_leumi_exemption: 'shield', unemployment: 'coins', income_support: 'coins', mimadim_lelimudim: 'cap', lone_soldiers_extra: 'users'};
     const RIGHT_ICON = {discharge_grant: ['banknote', 'money'], personal_deposit: ['piggy', 'money'], tax_credit_points: ['percent', 'money'], preferred_work_grant: ['briefcase', 'work'], public_transport_free: ['bus', 'transport'], arnona: ['building', 'home'], bituach_leumi_exemption: ['shield', 'health'], unemployment: ['handcoins', 'money'], income_support: ['handcoins', 'money'], mimadim_lelimudim: ['cap', 'study'], lone_soldiers_extra: ['users', 'journey']};
-    const e = P.service && P.monthsServed ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
+    const e = profileEstimate();
     const key = c.id === 'discharge_grant' && e && e.grant ? money(e.grant) : c.id === 'personal_deposit' && e && e.deposit ? money(e.deposit)
       : c.id === 'preferred_work_grant' && KB.data.rights_and_benefits.preferred_work_grant.amount_2026_number ? money(KB.data.rights_and_benefits.preferred_work_grant.amount_2026_number) + tr(' (if eligible)', ' (בזכאות)') : '';
     const first = c.lines[0] || '';
@@ -1988,8 +2135,12 @@
     /* ----- My tasks: the steps from the personal plan, ticked off here ----- */
     mytasks() {
       const wrap = h('div');
-      const card = myTasksCard();
-      if (card) put(wrap, card);
+      fillTasksFromPlan();
+      const card = myTasksCard(), saved = savedStepsCard();
+      if (card || saved) { if (card) put(wrap, card); if (saved) put(wrap, saved); }
+      else if (hasPath()) put(wrap, section(tr('Your steps are in My Path', 'הצעדים שלך נמצאים ב"המסלול שלי"'),
+        h('p', {class: 'plus-muted'}, tr('Every goal you chose has its steps and dates there, and you tick them there.', 'לכל מטרה שבחרת יש שם צעדים ותאריכים, ושם מסמנים אותם.')),
+        btn(tr('To My Path', 'למסלול שלי'), () => showPage('path'), 'plus-btn primary')));
       else put(wrap, section(tr('No tasks yet', 'עוד אין משימות'),
         h('p', {class: 'plus-muted'}, tr('Answer a few questions in Personal guidance and your first steps will appear here.', 'עונים על כמה שאלות בהכוונה האישית, והצעדים הראשונים שלך יופיעו כאן.')),
         btn(tr('To personal guidance', 'להכוונה האישית'), () => showPage('guided'), 'plus-btn primary')));
@@ -2383,7 +2534,10 @@
     let counted = false;
     const paint = () => {
       const r = KB.data.rights_and_benefits, m = Number(months.value);
-      const e = KB.estimate(svc.value, m, P.gender) || {};
+      // the person's own details give the same estimate as Home, the planners and the chat (a hesder track counts its
+      // active months); a different service or number typed here is a "what if" until it is saved (5 Dec 2026)
+      const e = (() => { let d = null, dm = null; try { d = profileEstimate(); dm = window.TCProfile && window.TCProfile.derived().monthsServed; } catch (_) {}
+        return (d && d.grantRate && svc.value === P.service && m === Number(dm)) ? d : KB.estimate(svc.value, m, P.gender); })() || {};
       const valid = Number.isInteger(m) && m > 0 && m <= 60;
       const asOf = tr('Amounts updated: ', 'הסכומים עודכנו: ') + asOfLabel(KB.data.metadata.amounts_as_of || KB.data.metadata.last_updated);
       const perMonth = tr(' / month served', ' לחודש שירות');
@@ -2441,7 +2595,9 @@
     };
     const persist = () => {
       const m = Number(months.value);
-      P.service = svc.value; if (gen.isConnected || gen.value) P.gender = gen.value || P.gender; P.monthsServed = Number.isInteger(m) && m > 0 && m <= 60 ? m : ''; P.monthsManual = true; store();
+      P.service = svc.value; if (gen.isConnected || gen.value) { P.gender = gen.value || P.gender; calcGenderToProfile(gen.value); } P.monthsServed = Number.isInteger(m) && m > 0 && m <= 60 ? m : ''; P.monthsManual = true; store();
+      // the same correction goes into My details, so Home, the planners, My Path and the chat use it too (5 Dec 2026)
+      try { const T = window.TCProfile; if (T && P.monthsServed) T.patch({'service.monthsServed': P.monthsServed, 'service.monthsConfirmed': true}); if (T && ['combat', 'support', 'other', 'national'].includes(svc.value) && T.get().service.type !== svc.value) T.patch({'service.type': svc.value}); } catch (_) {}
     };
     // Re-render the whole page so every amount below (the rights cards) recomputes
     // from the same saved inputs — no stale numbers left from a previous calculation.
@@ -2468,7 +2624,7 @@
     const gen = genderSelect('plusCalcGender');
     const months = h('input', {type: 'number', id: 'plusCalcMonths', min: '1', max: '60', inputmode: 'numeric', value: P.monthsServed || '', placeholder: tr('e.g. 32', 'למשל 32'), 'aria-label': tr('Months of service', 'חודשי שירות')});
     const draw = () => out.replaceChildren(estimateBlock(svc.value, months.value) || h('p', {class: 'plus-muted'}, tr('Choose a service type.', 'לבחור סוג שירות.')));
-    gen.addEventListener('change', () => { P.gender = gen.value; store(); draw(); });
+    gen.addEventListener('change', () => { P.gender = gen.value; store(); calcGenderToProfile(gen.value); draw(); });
     svc.addEventListener('change', draw); months.addEventListener('input', draw); draw();
     return section(tr('Calculator, grant, deposit and tax points', 'מחשבון, מענק, פיקדון ונקודות זיכוי'),
       h('div', {class: 'plus-calc'}, h('label', {class: 'plus-field'}, h('span', {}, tr('Service type', 'סוג שירות')), svc), h('label', {class: 'plus-field'}, h('span', {}, tr('Months of service', 'חודשי שירות')), months), h('label', {class: 'plus-field'}, h('span', {}, tr('Soldier', 'חייל / חיילת')), gen)), out);
@@ -2673,6 +2829,16 @@
     if (PAGES.backup || PAGES.install) put(wrap, section(tr('Backup and the app', 'גיבוי ואפליקציה'),
       h('div', {class: 'plus-row'}, PAGES.backup ? btn(tr('Encrypted backup', 'גיבוי מוצפן'), () => showPage('backup'), 'plus-btn') : null,
         PAGES.install ? btn(tr('App on my phone', 'אפליקציה בטלפון'), () => showPage('install'), 'plus-btn') : null)));
+    // one switch (owner, 5 Dec 2026: the chat did not know what was filled in the app; the switch lived only on a separate page)
+    if (window.MomentumJourney && !P.infoOnly) {
+      const on = (() => { try { return !!window.MomentumJourney.read().privacy.shareWithAI; } catch (_) { return false; } })();
+      const cb = h('input', {type: 'checkbox', id: 'plusShareAI'}); cb.checked = on;
+      cb.addEventListener('change', () => { setShareAI(cb.checked); toast(cb.checked ? tr('The Companion will use what you filled in ✓', 'המלווה ישתמש במה שמילאת ✓') : tr('Sharing with the AI is off', 'השיתוף עם ה-AI כבוי')); showPage('help', false); });
+      put(wrap, section(tr('What the Companion knows about me', 'מה המלווה יודע עליי'),
+        h('label', {class: 'pa-toggle', for: 'plusShareAI'}, cb, h('span', {}, tr('Let the AI chat use what I filled in the app: questionnaires, My Path, strengths and CV', 'לאפשר לצ\'אט עם ה-AI להשתמש במה שמילאתי באפליקציה: שאלונים, המסלול שלי, חוזקות וקורות חיים'))),
+        h('p', {class: 'plus-muted'}, tr('Off unless you turn it on. It is sent only when you write in the chat, never your name, phone or email, and you can turn it off at any time.', 'כבוי עד שמפעילים. נשלח רק כשכותבים בצ\'אט, אף פעם לא שם, טלפון או מייל, ואפשר לכבות בכל רגע.'),
+        PAGES.aboutme ? btn(tr('What the app knows about me', 'מה האפליקציה יודעת עליי'), () => showPage('aboutme'), 'plus-link') : null)));
+    }
     // Privacy (short)
     put(wrap, section(tr('Privacy in short', 'פרטיות בקצרה'), list(he()
       ? ['הכול נשמר רק בדפדפן במכשיר הזה.', ...(window.MomentumStats && window.MomentumStats.enabled() ? ['ספירה אנונימית של שימוש נשלחת רק אם הסכמת, בלי שם, תוכן או מזהה.'] : []), 'הודעות נשלחות ל-AI חיצוני רק אחרי שאישרת, ואפשר לבטל בכל רגע.', 'פרטי המסע נשלחים ל-AI רק אם הפעלת זאת בהגדרות המסע.', 'אפשר לייצא, לגבות או למחוק הכול.']
@@ -2945,7 +3111,7 @@
   }
   // Questions built from the soldier's real details (never generic filler); each shows only when its data exists.
   function personalQuestions() {
-    const q = [], m = monthsSinceDischarge(), e = P.service && P.monthsServed ? KB.estimate(P.service, P.monthsServed, P.gender) : null;
+    const q = [], m = monthsSinceDischarge(), e = profileEstimate();
     if (m !== null && m < 3) q.push(tr((m ? 'I was discharged ' + m + ' month' + (m > 1 ? 's' : '') + ' ago' : 'I was discharged this month') + ', what should I take care of first?', 'השתחררתי ' + (m ? 'לפני ' + m + ' חודשים' : 'החודש') + ', במה כדאי לטפל קודם?'));
     if (e && e.deposit) q.push(tr('How can I best use my deposit of about ' + money(e.deposit) + '?', 'איך כדאי לי להשתמש בפיקדון של ' + money(e.deposit) + '?'));
     if (P.lone) q.push(tr('Which extra benefits do I get as a lone soldier?', 'אילו הטבות נוספות מגיעות לי כחייל בודד?'));
@@ -3135,6 +3301,14 @@
           if (ed.psyScore !== '' && ed.psyScore != null) facts.push('self-reported psychometric score: ' + ed.psyScore + ' (estimate)');
           else if (PB[ed.psyBand]) facts.push('self-reported psychometric score: ' + PB[ed.psyBand] + ' (estimate)');
           if (BB[ed.bagrutAvgBand] || PB[ed.psyBand] || ed.bagrutAvg || ed.psyScore) facts.push('the grades are self-reported estimates: do not confirm admission or eligibility from them and do not state admission thresholds');
+          // My Path (owner, 5 Dec 2026: "the chat is not connected to anything"): each goal's line, how far along, and the next step
+          try { const TPL = {job: 'finding work', degree: 'studies', course: 'a course', business: 'a business', trip: 'a trip', rest: 'rest and reset', money: 'money order', move: 'moving out', driving: 'driving licence'};
+            const lines = (window.TCPath ? window.TCPath.list() : []).filter(x => x.status !== 'archived').slice(0, 4).map(x => { const ms = x.milestones || [], done = ms.filter(m => m.done).length, nx = ms.find(m => !m.done);
+              return (TPL[x.type] || x.type) + ': ' + done + ' of ' + ms.length + ' steps done' + (nx ? ', next step "' + String(nx.title || '').slice(0, 70) + '"' + (nx.date ? ' by ' + String(nx.date).slice(0, 10) : '') : ', all steps done'); });
+            if (lines.length) facts.push('their My Path in the app (name steps exactly like this; point them to "המסלול שלי" / "My Path" to tick a step): ' + lines.join(' | ')); } catch (_) {}
+          // the field quiz result, when they took it
+          try { const q = window.MomentumProfile && window.MomentumProfile.read().quiz, QN = {people: 'people & leadership', tech: 'technical & hands-on', data: 'analysis & systems', care: 'care & education', field: 'field & action'};
+            if (q && q.tags && QN[q.tags[0]]) facts.push('the "which field fits me" quiz in the app pointed to: ' + QN[q.tags[0]] + ' (a starting point, not a verdict)'); } catch (_) {}
           // v6: the professions from the database that fit what they told us (public data; only when that page was opened)
           try { const pc = window.MomentumV6 && window.MomentumV6.aiContext ? window.MomentumV6.aiContext() : ''; if (pc) facts.push(pc); } catch (_) {}
         }

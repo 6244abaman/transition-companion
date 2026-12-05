@@ -25,6 +25,8 @@
   root.TCHomeStageLine = function () {
     var d = D(), p = prof(); if (!p) return null;
     if (d.mode === 'pre') {
+      // no expected date yet: no countdown (it used to say "about a month to discharge" from an empty date, 5 Dec 2026)
+      if (!d.baseDate) return T('לפני השחרור. מתכוננים בלי לחץ.', 'Before discharge. Getting ready, no pressure.');
       var monthOnly = p.service.expectedPrecision === 'month';
       if (d.daysToDischarge != null && d.daysToDischarge < 0) return T('השחרור היה אמור להיות ב-' + dmy(d.baseDate) + '. השתחררת?', 'Your discharge was due on ' + dmy(d.baseDate) + '. Have you been discharged?');
       if (d.daysToDischarge === 0) return T('היום משתחררים. מזל טוב!', 'Discharge day today. Congratulations!');
@@ -78,7 +80,8 @@
     }
     // P1 countdown
     var monthOnly = p && p.service.expectedPrecision === 'month';
-    wrap.append(item(T('ספירה לאחור', 'Countdown'), monthOnly ? T('בערך עוד ' + months(P().monthsBetween(todayISO(), d.baseDate)) + ' לשחרור.', 'About ' + months(P().monthsBetween(todayISO(), d.baseDate)) + ' to discharge.') : T('עוד ' + d.daysToDischarge + ' ימים לשחרור.', d.daysToDischarge + ' days to discharge.')));
+    if (!d.baseDate) wrap.append(item(T('ספירה לאחור', 'Countdown'), T('כשמוסיפים בהפרטים שלי את תאריך השחרור הצפוי (גם חודש משוער מספיק), כאן תופיע הספירה לאחור.', 'Add your expected discharge date in My details (a rough month is enough) and the countdown appears here.')));
+    else wrap.append(item(T('ספירה לאחור', 'Countdown'), monthOnly ? T('בערך עוד ' + months(P().monthsBetween(todayISO(), d.baseDate)) + ' לשחרור.', 'About ' + months(P().monthsBetween(todayISO(), d.baseDate)) + ' to discharge.') : T('עוד ' + d.daysToDischarge + ' ימים לשחרור.', d.daysToDischarge + ' days to discharge.')));
     // P4 money (verified: grant ≤60 days; deposit from day 14)
     if (d.estimate && d.estimate.grant != null) {
       wrap.append(item(T('כמה כסף צפוי', 'How much money to expect'),

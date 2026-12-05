@@ -282,7 +282,7 @@
       const p = MP.read(), sk = MP.skills(p);
       const srcL = {questionnaire: tr('questionnaire', 'שאלון'), chat: tr('chat', 'צ\'אט'), journey: tr('My Journey', 'המסע שלי'), feedback: tr('others', 'אחרים'), assessment: tr('strengths check', 'שאלון החוזקות')};
       const row = (title, sub, onDel) => h('div', {class: 'pa-know'}, h('div', {}, h('b', {}, title), sub ? h('small', {}, sub) : null), onDel ? btn(tr('Delete', 'מחיקה'), onDel, 'pa-x') : null);
-      const toggle = (labelTxt, key) => { const c = h('input', {type: 'checkbox'}); c.checked = !!p[key]; c.addEventListener('change', () => { const q = MP.read(); q[key] = c.checked; MP.write(q); paint(); }); return h('label', {class: 'pa-toggle'}, c, h('span', {}, labelTxt)); };
+      const toggle = (labelTxt, key) => { const c = h('input', {type: 'checkbox'}); c.checked = !!p[key]; c.addEventListener('change', () => { const q = MP.read(); q[key] = c.checked; MP.write(q); if (key === 'shareWithAI' && window.MomentumShareAI) window.MomentumShareAI(c.checked); paint(); }); return h('label', {class: 'pa-toggle'}, c, h('span', {}, labelTxt)); };
       return [h('div', {class: 'pa-card'}, toggle(tr('Use my profile to personalise the app', 'להשתמש בפרופיל כדי להתאים את האפליקציה'), 'enabled'),
           toggle(tr('Include it when I talk to the AI (chat, interview, CV)', 'לכלול אותו בשיחה עם ה-AI (צ\'אט, ראיון, קורות חיים)'), 'shareWithAI'),
           h('p', {class: 'plus-muted'}, tr('Everything stays on this phone. The entries here come from what you wrote, chose, or said in the chat — each one shows its source.', 'הכול נשאר בטלפון הזה. מה שמופיע כאן מגיע ממה שכתבת, בחרת או אמרת בצ\'אט — ליד כל פריט מצוין המקור.'))),
