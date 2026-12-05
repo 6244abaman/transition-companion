@@ -164,6 +164,15 @@
       if (ref && ref.pathId && ref.key) rememberReturn(go, ref);
       try { showPage(go); } catch (e) {}
     }
+    // a link inside a step (a screen named in its text) opens the tool with the same way back as the step's own button
+    try { window.__tcpOpenFromStep = function (go, el) { var c = el && el.closest && el.closest('[data-k]'), k = c && c.getAttribute('data-k'), i = k ? k.indexOf(':') : -1; if (i < 0) return false;
+      var pid = k.slice(0, i), key = k.slice(i + 1), pp = Store.get(pid), m = pp && (pp.milestones || []).filter(function (x) { return x.key === key; })[0]; if (!m) return false;
+      openTool(go, { pathId: pid, key: key, title: m.title }); return true; }; } catch (e) {}
+    // a tool that belongs to a step of the person's path: the first open step it serves (for the "part of My Path" line on the tool)
+    try { window.__tcpStepForTool = function (go) { var out = null; try { Store.list().some(function (p) { return (p.milestones || []).some(function (m) {
+        if (m.done) return false; var mm = Object.assign({ pathId: p.id, goalType: p.type }, m); if (stepTools(p.type, mm).some(function (t) { return t.go === go; })) { out = { pathId: p.id, key: m.key, title: m.title, goal: (typeMeta(p.type) || {}).label || '' }; return true; } return false; }); }); } catch (e) {} return out; };
+      // going to that step from the tool: My Path opens on it, and asks whether it is done
+      window.__tcpGoStep = function (go, ref) { try { rememberReturn(go, ref); } catch (e) {} try { showPage('path'); } catch (e) {} }; } catch (e) {}
     function hasPage(id) { try { return id !== 'path' && !!(ctx.PAGES && ctx.PAGES[id]); } catch (e) { return false; } }
     function toolName(go) { var t = ''; try { t = ctx.pageTitle ? ctx.pageTitle(go) : ''; } catch (e) {} return String(t || go).replace(/[?？]\s*$/, ''); }
     // the tools for one step: the step's own tool first, then the one its "how to" points to
@@ -239,11 +248,14 @@
       var he = isHe();
       if (!backBar) { backBar = h('div', { class: 'tcp-backbar', hidden: true }); document.body.append(backBar); }
       backBar.dir = he ? 'rtl' : 'ltr'; backBar.lang = he ? 'he' : 'en';
+      // the tool's work is done (the quiz taken, the CV filled, a date chosen...): the bar says so and leads back to tick the step
+      var done = false; try { var pg0 = document.getElementById('plusPage'); done = !!(window.__mpToolDone && pg0 && window.__mpToolDone(pg0.dataset.page || r.tool)); } catch (e) {}
+      backBar.classList.toggle('is-done', done);
       backBar.replaceChildren(
         h('button', { type: 'button', class: 'tcp-backbar-go', onclick: function () { try { showPage('path'); } catch (e) {} } },
-          icon ? icon('back', 'tcp-backbar-ico') : h('span', { 'aria-hidden': 'true' }, he ? '›' : '‹'),
-          h('span', { class: 'tcp-backbar-txt' }, h('b', {}, he ? 'חזרה למסלול שלי' : 'Back to My Path'),
-            r.title ? h('small', {}, (he ? 'לצעד: ' : 'Step: ') + r.title) : null)),
+          icon ? icon(done ? 'check' : 'back', 'tcp-backbar-ico') : h('span', { 'aria-hidden': 'true' }, he ? '›' : '‹'),
+          h('span', { class: 'tcp-backbar-txt' }, h('b', {}, done ? (he ? 'סיימת כאן ✓ חזרה למסלול' : 'Done here ✓ Back to My Path') : (he ? 'חזרה למסלול שלי' : 'Back to My Path')),
+            r.title ? h('small', {}, (done ? (he ? 'לסמן את הצעד: ' : 'Tick the step: ') : (he ? 'לצעד: ' : 'Step: ')) + r.title) : null)),
         h('button', { type: 'button', class: 'tcp-backbar-x', 'aria-label': he ? 'להסתיר את הכפתור' : 'Hide this button', onclick: forgetReturn }, '×'));
       try { document.documentElement.classList.add('tcp-has-back'); } catch (e) {}
       if (!backBar.hidden) return;
@@ -257,6 +269,7 @@
       if (pg.dataset.page === 'path' || pg.dataset.page === 'onboarding') { hideBackBar(); return; }
       showBackBar(r);                                                     // any tool, also a second tool opened from the first
     }
+    try { ['change', 'click'].forEach(function (ev) { document.addEventListener(ev, function () { if (!backBar || backBar.hidden) return; setTimeout(function () { var r = readReturn(); if (r && backBar && !backBar.hidden) showBackBar(r); }, 350); }, true); }); } catch (e) {}
     function watchPage() {
       var pg = document.getElementById('plusPage');
       if (pg && !backObs) { try { backObs = new MutationObserver(syncBackBar); backObs.observe(pg, { attributes: true, attributeFilter: ['hidden', 'data-page'] }); } catch (e) {} }
@@ -868,7 +881,19 @@
       var t = howOf(m).list, p = '';
       try { p = (window.MomentumProfile && window.MomentumProfile.aiSummary && window.MomentumProfile.aiSummary()) || ''; } catch (e) {}
       return ['Their goal: ' + (m.goalLabel || (typeMeta(m.goalType) || {}).label || ''), 'The step they are on: ' + m.title, 'What the step means: ' + (m.detail || ''),
-        t.length ? 'What the step asks this week: ' + t.join(' | ') : '', 'Planned to finish by: ' + fmtMonth(m.date), p ? 'About them (from the app): ' + redact(p) : ''].filter(Boolean).join('\n');
+        t.length ? 'What the step asks this week: ' + t.join(' | ') : '', 'Planned to finish by: ' + fmtMonth(m.date), p ? 'About them (from the app): ' + redact(p) : '',
+        (function () { try { var tl = stepTools(m.goalType, m).map(function (x) { return x.name; }); return tl.length ? 'The app\'s own tools for this step (name them exactly like this when they help; the person gets a button to open them): ' + tl.join(', ') : ''; } catch (e) { return ''; } })()].filter(Boolean).join('\n');
+    }
+    // after the Companion answers about a step: the step's own tools, and any tool the answer named, one tap away;
+    // a tool opened from here offers the way back to this step (owner, 5 Dec 2026: "the chat sends him there and back")
+    function talkTools(m, w) {
+      var last = (w.talk || []).slice(-1)[0]; if (!last || last.role !== 'ai') return null;
+      var out = stepTools(m.goalType, m).slice(0, 3), seen = out.map(function (x) { return x.go; });
+      try { Object.keys(ctx.PAGES || {}).forEach(function (id) { if (out.length >= 4 || seen.indexOf(id) >= 0 || !hasPage(id)) return; var nm = toolName(id); if (nm && nm.length > 4 && last.text.indexOf(nm) >= 0) { out.push({ go: id, name: nm }); seen.push(id); } }); } catch (e) {}
+      if (!out.length) return null;
+      var he = isHe();
+      return h('div', { class: 'tcp-ws-tools', role: 'group', 'aria-label': he ? 'לפתוח באפליקציה' : 'Open in the app' },
+        out.map(function (t) { return h('button', { type: 'button', class: 'plus-chip tcp-ws-tool', onclick: function () { openTool(t.go, { pathId: m.pathId, key: m.key, title: m.title }); } }, (he ? 'לפתוח: ' : 'Open: ') + t.name); }));
     }
     function coachRules(he) {
       return ['You are "the Companion" (המלווה), a warm and sharp career and life coach for Israeli discharged IDF soldiers. The person is working on ONE step of their personal plan in the app, and you help with exactly that step.',
@@ -944,7 +969,8 @@
       }
       if (w.talk.length || busy === 'ask') box.append(h('div', { class: 'tcp-ws-talk', 'aria-live': 'polite' },
         w.talk.slice(-8).map(function (t) { return h('p', { class: 'tcp-ws-msg is-' + t.role }, t.text); }),
-        busy === 'ask' ? h('p', { class: 'tcp-ws-msg is-ai is-typing', 'aria-label': he ? 'המלווה כותב' : 'The Companion is writing' }, h('i', {}), h('i', {}), h('i', {})) : null));
+        busy === 'ask' ? h('p', { class: 'tcp-ws-msg is-ai is-typing', 'aria-label': he ? 'המלווה כותב' : 'The Companion is writing' }, h('i', {}), h('i', {}), h('i', {})) : null,
+        talkTools(m, w)));
       if (ai) {
         var q = h('input', { type: 'text', class: 'tcp-ws-q', maxlength: '300', enterkeyhint: 'send', placeholder: he ? 'לשאול את המלווה על הצעד הזה' : 'Ask the Companion about this step', 'aria-label': he ? 'שאלה למלווה על הצעד' : 'A question to the Companion about this step' });
         var send = function () { var v = q.value.trim(); if (v) askStep(m, v); };

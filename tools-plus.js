@@ -231,6 +231,10 @@
       put(wrap, section(isPre ? tr('When do you expect to be discharged?', 'מתי צפוי השחרור שלך?') : tr('When were you discharged?', 'מתי השתחררת?'), input,
         note(tr('Saved only on this device. The calendar file opens in Google Calendar or the iPhone calendar, with a reminder a week before.', 'נשמר רק במכשיר. קובץ היומן נפתח ביומן גוגל או ביומן של האייפון, עם תזכורת שבוע לפני.'))), out, verify());
       paint();
+      // starred scholarships: their closing dates sit with the rest of the person's dates
+      try { const now0 = new Date(); now0.setHours(0, 0, 0, 0); const mine = [...new Set(Array.isArray(P.schSaved) ? P.schSaved : [])].map(nm => { const sc = SCH().find(x => x.name === nm); const e = sc && schEnd(sc.when, sc.closes); return e && e >= now0 ? {nm, e} : null; }).filter(Boolean).sort((a, b) => a.e - b.e);
+        if (mine.length) wrap.append(section(tr('Scholarships I starred', 'מלגות שסימנתי'), h('ul', {class: 'plus-list'}, mine.map(x => h('li', {}, h('b', {}, x.nm), ' · ' + tr('closes ', 'נסגרת ב-') + x.e.toLocaleDateString(he() ? 'he-IL' : 'en-GB', {day: 'numeric', month: 'long', year: 'numeric'})))),
+          btn(tr('To my scholarships', 'למלגות שלי'), () => showPage('scholarships'), 'plus-link'))); } catch (_) {}
       return wrap;
     }
 
@@ -1990,7 +1994,7 @@
     // Concrete directions per interest, split by how competitive admission usually is.
     // route: degree / handsai (practical engineer) / course / open (Open University) / mechina.
     // No exact cutoffs (they change yearly by institution) — honest, qualitative guidance only.
-    const REC = {
+    const REC_HE = {
       people: {
         reach: [['משפטים', 'degree', 'סף קבלה גבוה; דורש בדרך כלל בגרות טובה ופסיכומטרי חזק.'], ['מנהל עסקים (מוסד מבוקש)', 'degree', 'תוכניות מובילות תחרותיות; יש גם מסלולים נגישים יותר.']],
         solid: [['מנהל עסקים / שיווק', 'degree', 'מגוון מכללות עם סף קבלה סביר; מכין לניהול, שיווק ומכירות.'], ['תקשורת / משאבי אנוש', 'degree', 'מתאים לאנשים שאוהבים לעבוד עם אנשים ומסרים.'], ['ניהול במכללה / האוניברסיטה הפתוחה', 'open', 'אפשר להתחיל בלי פסיכומטרי ולצבור נקודות זכות.']],
@@ -2017,6 +2021,35 @@
         easy: [['הדרכת טיולים / מד״צ / אתגר', 'course', 'הסמכות קצרות שמתחברות לניסיון מהצבא.'], ['אימון כושר / חקלאות / ביטחון', 'course', 'כניסה מהירה לעבודה פעילה בשטח.']]
       }
     };
+    // the same directions in English (5 Dec 2026: an English reader saw them in Hebrew)
+    const REC_EN = {
+      people: {
+        reach: [['Law', 'degree', 'High entry bar; usually needs a good bagrut and a strong psychometric.'], ['Business administration (sought-after school)', 'degree', 'Top programmes are competitive; there are more accessible tracks too.']],
+        solid: [['Business administration / marketing', 'degree', 'Many colleges with a reasonable entry bar; leads to management, marketing and sales.'], ['Communications / human resources', 'degree', 'Fits people who like working with people and messages.'], ['Management at a college / the Open University', 'open', 'You can start without a psychometric and build up credits.']],
+        easy: [['Management / sales / digital marketing course', 'course', 'A few months, a quick way into the job market.'], ['Entrepreneurship and your own business', 'course', 'The deposit can fund opening a business, and you can start small.']]
+      },
+      tech: {
+        reach: [['Electrical / mechanical / software engineering', 'degree', 'High entry bar and advanced maths; high pay and many openings.']],
+        solid: [['Computer science at a college', 'degree', 'Tracks with varied entry bars; a strong base for the tech industry.'], ['Practical engineer (electrical/mechanical/software)', 'handsai', 'About two years, very hands-on, usually funded by the Division; you can go on to a degree.']],
+        easy: [['Electrician / mechanic / technician', 'course', 'A sought-after professional certificate, months to about a year.'], ['Programming / QA / cyber course', 'course', 'An intensive bootcamp; fits whoever likes screens and logic.']]
+      },
+      data: {
+        reach: [['Computer science / industrial engineering and management', 'degree', 'High bar and strong maths; high demand in the market.'], ['Economics (sought-after school)', 'degree', 'Competitive; opens finance, consulting and analysis.']],
+        solid: [['Accounting / bookkeeping', 'degree', 'A stable, sought-after profession; you can start with bookkeeping and go on.'], ['Information systems / statistics', 'degree', 'A mix of data, business and technology.'], ['Economics/management at the Open University', 'open', 'A flexible start without a psychometric.']],
+        easy: [['Data / analyst / QA course', 'course', 'Months, a quick way into data roles.'], ['Bookkeeping (levels 1–3)', 'course', 'A practical, sought-after certificate; evening classes are possible.']]
+      },
+      care: {
+        reach: [['Medicine / psychology', 'degree', 'Among the most competitive tracks; needs an excellent bagrut and a very high psychometric.'], ['Academic nursing', 'degree', 'High demand; a medium-to-high entry bar and a demanding track.']],
+        solid: [['Social work / education', 'degree', 'Fits whoever wants to help people; a reasonable entry bar.'], ['Occupational therapy / health professions', 'degree', 'Sought-after care professions at many colleges.']],
+        easy: [['Medic / paramedic (continuing from the army)', 'course', 'If you were a medic, you can certify and work quickly.'], ['Retraining for teaching / informal education', 'course', 'A teaching certificate or work in education settings.']]
+      },
+      field: {
+        reach: [['Sports science / geography / biology', 'degree', 'A degree for whoever loves the outdoors, the body or the environment; the entry bar varies.']],
+        solid: [['Practical engineer / technical field professions', 'handsai', 'Work in the field together with a professional certificate.'], ['Tourism / leisure management', 'degree', 'Fits whoever likes people, movement and guiding.']],
+        easy: [['Tour guiding / field-school guide / adventure', 'course', 'Short certificates that build on your army experience.'], ['Fitness coaching / agriculture / security', 'course', 'A quick way into active work in the field.']]
+      }
+    };
+    const REC = new Proxy({}, {get: (_, k) => (he() ? REC_HE : REC_EN)[k]});
     const ROUTE_LABEL = {degree: tr('Bachelor\'s degree', 'תואר ראשון'), handsai: tr('Practical engineer', 'הנדסאי'), course: tr('Course / certificate', 'קורס / תעודה'), open: tr('Open University', 'האוניברסיטה הפתוחה'), mechina: tr('Mechina', 'מכינה')};
     function fieldQuiz() {
       const wrap = h('div');
@@ -3026,7 +3059,8 @@
       const fieldOf = a => a['study.field'] || a['job.field'] || (a['study.course'] === 'hands' ? 'hands' : a['study.course'] === 'tech' ? 'tech' : '') || (['hands', 'tech', 'people', 'creative'].includes(a['unsure.energy']) ? a['unsure.energy'] : '');
       const IDK_VALUES = ['idk', 'unsure', 'unknown', 'not_sure'];
       const withIdk = q => (q.opts || []).some(o => IDK_VALUES.includes(o[1])) ? q.opts : (q.opts || []).concat([[tr('I don\'t know', 'לא יודע/ת'), 'idk']]);
-      function endSignup() { try { persist(); saveSt(); } catch (_) {} try { if (opts.onDone) opts.onDone(); } catch (_) {} }
+      // the plan built from the sign-up answers becomes "My tasks" right away (Home promises it is there; 5 Dec 2026)
+      function endSignup() { try { persist(); saveSt(); } catch (_) {} try { const c = planCards(); if (c.length) planToTasks(c); } catch (_) {} try { if (opts.onDone) opts.onDone(); } catch (_) {} }
       function tree2(g, p, a, Q) {
         // bug #12: one question per thing — a twin already in the list (or answered) is not asked again
         const TWIN = {'work.where': 'pref.place', 'pref.place': 'work.where', 'hands.physical': 'pref.physical', 'pref.physical': 'hands.physical'};
@@ -3877,6 +3911,8 @@
         } catch (_) {}
         const p = prof(), a = st.answers, bits = headerBits();
         const cards = planCards(), seen = {}; cards.forEach(c => { seen[c.page || c.href] = c; });
+        // the steps are kept as "My tasks" without needing the save button: leaving from here (or to My Path) loses nothing
+        if (!opts.headless) { try { if (cards.length) planToTasks(cards); } catch (_) {} }
 
         const goalsLine = st.goals.map(goalLabel).join(' · ');
         const companionSeed = tr('Based on a short guide I did (', 'לפי שאלון קצר שעשיתי (') + (bits.join(', ') || goalsLine) + tr('). My goals: ', '). המטרות שלי: ') + goalsLine + tr('. Help me plan the next step.', '. תעזור לי לתכנן את הצעד הבא.');
@@ -4065,7 +4101,7 @@
             plans().length && !signup ? btn(tr('My saved plans (', 'התוכניות השמורות שלי (') + plans().length + ')', () => { st.viewPlans = true; paint(); }, 'plus-link') : null,
             signup ? null : btn(tr('Start over', 'להתחיל מחדש'), () => { if (!confirm(tr('Start the guidance over? Your answers here will be cleared.', 'להתחיל את ההכוונה מחדש? התשובות כאן יימחקו.'))) return; resetSt(); paint(); }, 'plus-link')) : null));
       };
-      if (opts.headless) { try { return (st.goals.length || Object.keys(st.answers).length) ? planCards() : []; } catch (_) { return []; } }
+      if (opts.headless) { try { if (!(st.goals.length || Object.keys(st.answers).length)) return []; const c = planCards(); if (opts.saveTasks && c.length) planToTasks(c); return c; } catch (_) { return []; } }
       // the phone's Back (and the bar's back arrow) inside the questionnaire goes to the previous question, like the
       // "Previous question" link, instead of leaving it (owner, 5 Dec 2026: "so he can go back")
       if (!signup) { try { const hookId = ONLY ? (ONLY.includes('study') ? 'guidedstudy' : 'guidedwork') : 'guided'; window.__mpBackHooks = window.__mpBackHooks || {};
@@ -4470,6 +4506,8 @@
         const J = window.MomentumJourney ? window.MomentumJourney.read() : null;
         ((J && J.actions) || []).forEach((a, k) => { const d = day(a.dueDate); if (a.status !== 'done' && d && d >= now) ev.push({id: 'step-' + (a.id || k), date: d, title: a.title, text: a.notes || ''}); });
       } catch (_) {}
+      // the scholarships starred on the scholarships page: their closing dates go to the calendar too (5 Dec 2026)
+      try { [...new Set(Array.isArray(P.schSaved) ? P.schSaved : [])].forEach((nm, k) => { const sc = SCH().find(x => x.name === nm); const e = sc && schEnd(sc.when, sc.closes); if (e && e >= now) ev.push({id: 'sch-' + k, date: e, title: tr('Scholarship closes: ', 'נסגרת מלגה: ') + nm, text: sc.url || ''}); }); } catch (_) {}
       try { const pd = day(P.psyDate); if (pd && pd >= now) ev.push({id: 'psychometric', date: pd, title: tr('Psychometric test', 'מבחן פסיכומטרי'), text: tr('From the psychometric planner', 'ממתכנן הפסיכומטרי')}); } catch (_) {}
       if (!ev.length) { toast(tr('No dates yet. Add your discharge date or a goal in My Path.', 'עדיין אין תאריכים. אפשר להוסיף תאריך שחרור או מטרה ב"המסלול שלי".')); return; }
       ev.sort((a, b) => a.date - b.date);
@@ -4580,7 +4618,7 @@
         h('p', {class: 'plus-muted'}, tr('Resident: ' + base + (P.gender ? '' : ' (2.75 for women)') + (extra ? ' + discharge: ' + extra : '') + ' = ' + points, gword('תושב: ', 'תושבת: ', 'תושב/ת: ') + base + (P.gender ? '' : ' (לאישה 2.75)') + (extra ? ' + שחרור: ' + extra : '') + ' = ' + points) + extraNote),
         missingService ? h('p', {class: 'plus-warn'}, icon('warn', 'plus-inline-ico'), ' ' + tr('Service details are missing, so the discharged-soldier credit points (1–2) are not added yet.', 'חסרים פרטי שירות, ולכן נקודות הזיכוי של חייל/ת משוחרר/ת (1–2) עוד לא נוספו.'), ' ',
           btn(tr('Add service details', 'להוסיף פרטי שירות'), () => showPage('total'), 'plus-link')) : null);
-      const salaryIn = h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: tr('e.g. 9000', 'למשל 9000'), 'aria-label': tr('Monthly gross salary', 'שכר ברוטו חודשי'), value: P.taxGross || ''});
+      const salaryIn = h('input', {type: 'number', inputmode: 'numeric', min: '0', step: '100', placeholder: tr('e.g. 9000', 'למשל 9000'), 'aria-label': tr('Monthly gross salary', 'שכר ברוטו חודשי'), value: P.taxGross || (P.slipCheck && Number(P.slipCheck.gross) > 0 ? P.slipCheck.gross : '')}); // the gross typed in the payslip check counts here too
       const ptsIn = h('input', {type: 'number', inputmode: 'decimal', min: '0', step: '0.25', 'aria-label': tr('Credit points', 'נקודות זיכוי'), value: P.taxPoints != null && P.taxPoints !== '' ? String(P.taxPoints) : String(points)});
       // what the person typed is kept (audit, 2 Dec 2026); typing the computed number again goes back to following the profile
       ptsIn.addEventListener('input', () => { P.taxPoints = Number(ptsIn.value) === points || ptsIn.value === '' ? null : ptsIn.value; try { store(); } catch (_) {} });
@@ -4790,7 +4828,7 @@
     try { window.MomentumTodoLeft = () => { const L = myTodo(); return L.filter(t => !(P.afterChecks || []).includes(t[0])).length; }; } catch (_) {}
     try { window.MomentumGuidedEmbed = o => guided(o); } catch (_) {}
     // Home's "Your next steps": the same plan the tree builds, from the saved answers (no drawing, nothing sent)
-    try { window.MomentumPlanCards = () => { try { return guided({headless: true}) || []; } catch (_) { return []; } }; } catch (_) {}
+    try { window.MomentumPlanCards = () => { try { return guided({headless: true}) || []; } catch (_) { return []; } }; window.MomentumPlanTasksFill = () => { try { guided({headless: true, saveTasks: true}); } catch (_) {} }; } catch (_) {}
     /* for the home "For you now" card: scholarships the engine marks as fitting (how many, and which close soon) */
     try {
       window.MomentumSchFit = (maxDays) => SCH().filter(s => s.elig).map(s => { const ev = EV(s), e = schEnd(s.when, s.closes); return {name: s.name, url: s.url || '', st: ev ? ev.status : 'check', score: ev ? ev.score : 0, days: e ? Math.ceil((e - new Date()) / 864e5) : null}; })

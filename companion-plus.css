@@ -2421,3 +2421,17 @@ html[data-theme="dark"] .pa-saved.is-filled { background:#15301F;color:#9FE3BF; 
 .pa-save-bar .pa-save { flex:1 1 120px;min-height:50px;font-size:1.05rem; }
 .pa-save-bar .pa-save-close { flex:1 1 180px;min-height:50px; }
 @media (prefers-reduced-motion: reduce) { .pa-saved.is-pulse { animation:none; } }
+
+/* a screen named in the text opens it (5 Dec 2026) */
+.mp-xlink{all:unset;cursor:pointer;color:var(--accent,#0D74CE);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;border-radius:4px}
+.mp-xlink:hover{text-decoration-thickness:2.5px}
+.mp-xlink:focus-visible{outline:2px solid var(--accent,#0D74CE);outline-offset:2px}
+
+/* a tool that is a step of My Path says so, one tap to the step (5 Dec 2026) */
+.mp-stepline{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:10px 12px;border:1.5px dashed color-mix(in srgb,var(--accent,#0D74CE) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--accent,#0D74CE) 7%,transparent);color:inherit;font:inherit;text-align:start;cursor:pointer}
+.mp-stepline>span{display:grid;gap:1px;flex:1;min-width:0}
+.mp-stepline small{font-size:12px;opacity:.75}
+.mp-stepline b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-stepline-ico{flex:0 0 auto;width:20px;height:20px;color:var(--accent,#0D74CE)}
+.mp-stepline-chev{flex:0 0 auto;width:16px;height:16px;opacity:.6}
+.mp-stepline:focus-visible{outline:2px solid var(--accent,#0D74CE);outline-offset:2px}
