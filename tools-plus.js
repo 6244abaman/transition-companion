@@ -2200,6 +2200,7 @@
           h('div', {class: 'fq-foot'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link'), st.hist.length ? btn(tr('Change the last answer', 'לשנות את התשובה האחרונה'), goBack, 'plus-link') : null)));
       };
       let S_DIR = 0;
+      try { window.__mpBackHooks = window.__mpBackHooks || {}; window.__mpBackHooks.fieldquiz = () => { const b = wrap.isConnected && !wrap.querySelector('.fq-res') && wrap.querySelector('.fq-back'); if (!b) return false; b.click(); return true; }; } catch (_) {}
       paint(); wrap.append(box); return wrap;
     }
 
@@ -4065,6 +4066,10 @@
             signup ? null : btn(tr('Start over', 'להתחיל מחדש'), () => { if (!confirm(tr('Start the guidance over? Your answers here will be cleared.', 'להתחיל את ההכוונה מחדש? התשובות כאן יימחקו.'))) return; resetSt(); paint(); }, 'plus-link')) : null));
       };
       if (opts.headless) { try { return (st.goals.length || Object.keys(st.answers).length) ? planCards() : []; } catch (_) { return []; } }
+      // the phone's Back (and the bar's back arrow) inside the questionnaire goes to the previous question, like the
+      // "Previous question" link, instead of leaving it (owner, 5 Dec 2026: "so he can go back")
+      if (!signup) { try { const hookId = ONLY ? (ONLY.includes('study') ? 'guidedstudy' : 'guidedwork') : 'guided'; window.__mpBackHooks = window.__mpBackHooks || {};
+        window.__mpBackHooks[hookId] = () => { const b = box.isConnected && box.querySelector('.gd-q') && box.querySelector('.gd-prev'); if (!b) return false; b.click(); return true; }; } catch (_) {} }
       paint(); wrap.append(box); return wrap;
     }
 
