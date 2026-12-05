@@ -1,0 +1,28 @@
+/*! Mobile fit for every phone and computer (owner, 5 Dec 2026: "on the iPhone it is not full screen, you swipe left
+   and right"). The iOS rules come from modern-normalize v3.0.1 (MIT License, Sindre Sorhus,
+   https://github.com/sindresorhus/modern-normalize); the rest are the known iOS Safari fixes for sideways panning,
+   zoom on a focused field and the notch. Loaded last, so it only corrects; it changes no colours or layout. */
+
+/* modern-normalize: a better box model, and no font-size jump when the phone turns */
+*, ::before, ::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* nothing wider than the screen: the page never pans sideways. "clip" (not "hidden") keeps sticky headers working */
+html, body { max-width: 100%; overflow-x: clip; }
+img, video, canvas, iframe { max-width: 100%; }
+pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* long words, links and e-mail addresses break instead of pushing the page wider */
+p, li, dd, td, th, h1, h2, h3, h4, small, b, strong, a, label, summary { overflow-wrap: break-word; }
+
+/* iOS zooms into any field under 16px when it is tapped, and the page then stays zoomed and pans sideways */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: max(16px, 1em) !important; }
+}
+
+/* the closed chat-history drawer sits off screen: it can never be touched or pulled into view by accident */
+.drawer:not(.on) { pointer-events: none; }
+
+/* full screen on phones with a notch and a home bar (viewport-fit=cover is already in the page) */
+@supports (height: 100dvh) {
+  body { min-height: 100dvh; }
+}
