@@ -372,6 +372,9 @@
       const add = x => { x = String(x || '').trim(); if (x && x.length <= 60 && !ideas.includes(x)) ideas.push(x); };
       try { add(P.guided && P.guided.jobTarget); } catch (_) {}
       try { add(P.simTarget); } catch (_) {}
+      // the professions saved in "Professions" and the roles in "My applications" (5 Dec 2026)
+      try { (P.profSaved || []).forEach(id => { const n = (P.profNames || {})[id]; if (n) add(he() ? n.he : n.en); }); } catch (_) {}
+      try { (P.apps || []).forEach(a => { if (a && a.role) add(a.role); }); } catch (_) {}
       try { (window.MomentumProfile && window.MomentumProfile.workDirections ? window.MomentumProfile.workDirections() : []).forEach(add); } catch (_) {}
       const list = ideas.filter(x => x !== (cv().headline || '').trim()).slice(0, 4);
       if (!list.length) return null;

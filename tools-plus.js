@@ -2224,7 +2224,10 @@
               h('p', {class: 'fq-why'}, why),
               h('button', {type: 'button', class: 'mp-act', onclick: () => { saveAction(tr('Check a direction: ', 'לבדוק כיוון: ') + name, [ROUTE_LABEL[route] || '', why].filter(Boolean).join(' — ')); }}, icon('bookmark'), tr('Save as a direction to check', 'לשמור ככיוון לבדיקה'))); })),
           h('div', {class: 'mp-actions'},
-            h('button', {type: 'button', class: 'mp-act is-main', onclick: () => showPage('studypaths')}, tr('Compare study paths', 'השוואת מסלולי לימוד')),
+            // the result can become a line in My Path (5 Dec 2026: "connect everything")
+            (() => { let g = []; try { g = window.TCProfile.get().goals.selected || []; } catch (_) {} if (!PAGES.path || g.includes('study')) return null;
+              return h('button', {type: 'button', class: 'mp-act is-main', onclick: () => { try { window.TCProfile.set('goals.selected', g.filter(x => x !== 'unsure').concat('study')); if (window.MomentumGoalSync) window.MomentumGoalSync.sync(true, true); } catch (_) {} toast(tr('Studies added to My Path ✓', 'לימודים נוספו למסלול שלי ✓')); showPage('path'); }}, tr('Add studies to My Path', 'להוסיף לימודים למסלול שלי')); })(),
+            h('button', {type: 'button', class: 'mp-act' + (() => { let g = []; try { g = window.TCProfile.get().goals.selected || []; } catch (_) {} return PAGES.path && !g.includes('study') ? '' : ' is-main'; })(), onclick: () => showPage('studypaths')}, tr('Compare study paths', 'השוואת מסלולי לימוד')),
             psyNote && PAGES.psychometric ? h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('psychometric')}, tr('Plan the psychometric', 'לתכנן פסיכומטרי')) : null,
             h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('scholarships')}, tr('Scholarships', 'מלגות')),
             h('a', {class: 'mp-act', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, tr('Strengths questionnaire', 'שאלון הכישורים')),
@@ -4176,7 +4179,9 @@
       const TODO = myTodo();
       const J = (() => { try { return window.MomentumJourney ? window.MomentumJourney.read() : null; } catch (_) { return null; } })();
       const now = new Date(), ym = now.toISOString().slice(0, 7);
-      const acts = J ? J.actions || [] : [];
+      // My Path steps finished count in the month too, on the day they were finished (5 Dec 2026)
+      const pathDone = (() => { try { return (window.TCPath ? window.TCPath.list() : []).flatMap(p => (p.milestones || []).filter(m => m.done && m.doneAt).map(m => ({status: 'done', updatedAt: m.doneAt, title: m.title}))); } catch (_) { return []; } })();
+      const acts = (J ? J.actions || [] : []).concat(pathDone);
       const doneMonth = acts.filter(a => a.status === 'done' && String(a.updatedAt || a.dueDate || '').startsWith(ym)).length;
       const doneAll = acts.filter(a => a.status === 'done').length;
       const moods = (P.moods || []).filter(m => String(m.d).startsWith(ym));
