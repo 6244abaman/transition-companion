@@ -32,3 +32,12 @@ p, li, dd, td, th, h1, h2, h3, h4, small, b, strong, a, label, summary { overflo
 @supports (height: 100dvh) {
   body { min-height: 100dvh; }
 }
+
+/* every screen scrolls inside its own panel (Home, the tool pages, the chat, the welcome): those panels were still
+   allowed to move sideways by the few pixels something inside stuck out — the small left/right drift on the iPhone
+   (owner, 5 Dec 2026: "it still slides a little to the side"). They scroll up and down only now. The strips that are
+   meant to scroll sideways (the tool tags, chip rows, the path map) are their own scroll areas and keep scrolling. */
+#companionHomeHub, #plusPage, #chat, #welcome, .screen { overflow-x: hidden !important; overscroll-behavior-x: none; touch-action: pan-y pinch-zoom; }
+html, body { overscroll-behavior-x: none; touch-action: pan-y pinch-zoom; }
+/* a field, a slider, a map or a sideways strip keeps its own gestures */
+input, textarea, select, [contenteditable], .tag-rail, .tcp-lm-scroll, [class*="rail"], [class*="chips"] { touch-action: auto; }

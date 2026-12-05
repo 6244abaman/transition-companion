@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v269-no-side-swipe"; // lone-hesder
+const CACHE = "tc-v270-lock-x"; // lone-hesder
 const APP_FILES = [
   "./",
   "./index.html",
