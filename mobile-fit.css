@@ -19,8 +19,14 @@ p, li, dd, td, th, h1, h2, h3, h4, small, b, strong, a, label, summary { overflo
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: max(16px, 1em) !important; }
 }
 
-/* the closed chat-history drawer sits off screen: it can never be touched or pulled into view by accident */
-.drawer:not(.on) { pointer-events: none; }
+/* the closed chat-history drawer: on a phone it is a full-width panel parked just off the screen's edge, and the iPhone
+   let the person swipe sideways onto it — an empty green strip (owner, 5 Dec 2026). Closed, it is now not on the page
+   at all; it still slides in when opened. */
+.drawer:not(.on) { display: none !important; }
+@starting-style {
+  .drawer.on { transform: translateX(110%); }
+  html[dir="rtl"] .drawer.on { transform: translateX(-110%); }
+}
 
 /* full screen on phones with a notch and a home bar (viewport-fit=cover is already in the page) */
 @supports (height: 100dvh) {
