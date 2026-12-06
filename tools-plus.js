@@ -203,6 +203,8 @@
           const when = past ? tr(', passed', ', עבר') : dd === 0 ? tr(', today', ', היום') : tr(', in ' + dd + ' days', ', בעוד ' + dd + ' ימים');
           (past ? olPast : ol).append(h('li', {class: 'plus-tl-item' + (past ? ' is-past' : '') + (i === next ? ' is-next' : '') + (!past && dd <= 30 ? ' is-soon' : '') + (isDone(i) ? ' is-handled' : '')},
             h('span', {class: 'plus-tl-date'}, fmtDate(i.date) + when + (i === next ? tr(' · next', ' · הבא') : '') + (isDone(i) ? tr(' · handled ✓', ' · טופל ✓') : '')),
+            // a ring that empties as the date comes closer: a full year away is a full ring (owner, 6 Dec 2026: "make it beautiful")
+            !past ? h('span', {class: 'dl-ring' + (dd <= 30 ? ' is-soon' : ''), style: '--p:' + Math.max(3, Math.min(100, Math.round(dd / 365 * 100))), 'aria-hidden': 'true'}, h('b', {}, dd > 999 ? Math.round(dd / 365) : String(dd)), h('small', {}, dd > 999 ? tr('yrs', 'שנים') : tr('days', 'ימים'))) : null,
             h('strong', {}, i.title), h('p', {}, i.text),
             // a passed date still has a next move (brief P3-22): mark it done, keep it as a step, and what to do if it didn't happen
             past && PAST_HELP[i.id] ? h('p', {class: 'plus-guide-late'}, h('b', {}, tr('Didn\'t happen? ', 'לא קרה? ')), tr(PAST_HELP[i.id][0], PAST_HELP[i.id][1])) : null,

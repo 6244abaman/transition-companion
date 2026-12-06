@@ -269,7 +269,7 @@
 
   /* =============================== pages =============================== */
   W.MomentumCatalogs = function (ctx) {
-    const {h, btn, tr, he, P, store, toast, saveAction, showPage, section, openTopic} = ctx;
+    const {h, btn, tr, he, P, store, toast, saveAction, showPage, section, openTopic} = ctx, icon = ctx.icon || (() => null);
     // a link from the data is a real web address or nothing (scan, 2 Dec 2026: "www.…" without https, or an address instead of a site)
     const webUrl = u => { u = String(u || '').trim(); if (/^https?:\/\//i.test(u)) return u; if (/^www\.[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(u)) return 'https://' + u; return ''; };
     const ext = (label, url) => !webUrl(url) ? null : h('a', {class: 'plus-link', href: webUrl(url), target: '_blank', rel: 'noopener noreferrer'}, label + ' ↗');
@@ -624,29 +624,60 @@
         h('span', {'aria-hidden': 'true'}, on ? '★' : '☆'), on ? tr('In my professions', 'ב"המקצועות שלי"') : tr('Save to my professions', 'לשמור ב"המקצועות שלי"'));
     }
     function compareView(list, courses, back) {
+      // a visual comparison (owner, 6 Dec 2026: "comparisons should look beautiful, not a block of data"): each profession has its
+      // own colour; pay, hours, growth and ways in are drawn as bars on one scale, with a "highest" mark; the long texts fold away.
+      // Only the catalogue's own numbers: Avodata pay and hours, the employee counts Avodata gives, the courses we list.
       const IO = {indoor: tr('Indoors', 'בפנים'), outdoor: tr('Outdoors', 'בחוץ'), mixed: tr('Inside and outside', 'בפנים ובחוץ')};
       const SH = {day: tr('Day hours', 'שעות יום'), shifts: tr('Shifts', 'משמרות'), mixed: tr('Mixed hours', 'שעות משתנות'), night: tr('Nights', 'לילות')};
-      const ROWS = [
-        [tr('Pay (gross, a month)', 'שכר (ברוטו, לחודש)'), p => payText(p.earnings || {}) || tr('No official data', 'אין נתון רשמי')],
-        [tr('Where', 'איפה'), p => { const e = p.environment || {}; return [e.place ? L(e.place) : '', e.indoorOutdoor ? IO[e.indoorOutdoor] || '' : ''].filter(Boolean).join(' · '); }],
-        [tr('Hours', 'שעות'), p => { const e = p.environment || {}; return [e.shifts ? SH[e.shifts] || '' : '', e.weeklyHours && e.weeklyHours.value ? tr('~' + Math.round(e.weeklyHours.value) + ' h a week', 'כ-' + Math.round(e.weeklyHours.value) + ' ש\' בשבוע') : ''].filter(Boolean).join(' · '); }],
-        [tr('Entry', 'תנאי כניסה'), p => { const r = p.requirements || {}; return [r.education ? L(r.education) : '', r.license ? tr('Licence', 'רישיון') : ''].filter(Boolean).join(' · '); }],
-        [tr('Demand', 'ביקוש'), p => p.demand && p.demand.outlook ? L(p.demand.outlook) : ''],
-        [tr('Ways in', 'דרכים להיכנס'), p => { const n = profCourses(p, courses).length; return n ? tr(n + ' courses', n + ' קורסים') : tr('Often trained on the job', 'לרוב הכשרה בעבודה'); }],
-        [tr('A first step', 'צעד ראשון'), p => p.firstStep ? L(p.firstStep) : '']
-      ];
-      const n = list.length;
-      const head = h('div', {class: 'pf-cmp-row pf-cmp-head', style: '--n:' + n}, h('span', {class: 'pf-cmp-k'}, ''), ...list.map(p => h('b', {class: 'pf-cmp-v'}, L(p.title))));
-      const rows = ROWS.map(([k, f]) => { const vals = list.map(p => f(p) || '—'); return h('div', {class: 'pf-cmp-row', style: '--n:' + n}, h('span', {class: 'pf-cmp-k'}, k), ...vals.map(v => h('span', {class: 'pf-cmp-v'}, v))); });
-      const names = list.map(p => L(p.title)).join(he() ? ' או ' : ' or ');
-      return h('div', {class: 'v6-page pf-cmp'},
+      const COL = ['#2F8A62', '#3D7BE0', '#D9822B'];
+      const nf = x => Number(x).toLocaleString(he() ? 'he-IL' : 'en-US');
+      const name = p => L(p.title);
+      const growth = p => { const t = p.demand && p.demand.outlook && p.demand.outlook.en || ''; const m = t.match(/([\d,]+) in (20\d\d) and ([\d,]+) in (20\d\d)/); if (!m) return null;
+        const a = Number(m[1].replace(/,/g, '')), b = Number(m[3].replace(/,/g, '')); return a > 0 ? {a, b, y0: m[2], y1: m[4], pct: Math.round((b - a) / a * 100)} : null; };
+      const D = list.map((p, i) => { const e = p.earnings || {}, env = p.environment || {};
+        return {p, i, col: COL[i % 3], start: e.startMonthly && e.startMonthly.min, exp: e.experiencedMonthly && (e.experiencedMonthly.max || e.experiencedMonthly.min), avg: e.averageMonthly, year: e.year,
+          hours: env.weeklyHours && env.weeklyHours.value, g: growth(p), courses: profCourses(p, courses).length}; });
+      const best = (k, low) => { const v = D.filter(d => d[k] != null && d[k] !== 0).sort((a, b) => low ? a[k] - b[k] : b[k] - a[k]); return v.length > 1 ? v[0].i : -1; };
+      const tag = d => h('span', {class: 'pfx-dot', style: '--c:' + d.col, 'aria-hidden': 'true'});
+      // one metric: a bar per profession on a shared scale
+      function metric(title, ico, key, fmt, opts) {
+        opts = opts || {}; const vals = D.map(d => opts.val ? opts.val(d) : d[key]), max = Math.max(...vals.filter(v => v != null).map(v => Math.abs(v)), 1), win = opts.noWin ? -1 : best(key, opts.low);
+        if (!vals.some(v => v != null)) return null;
+        return h('section', {class: 'pfx-metric'},
+          h('header', {class: 'pfx-mh'}, h('span', {class: 'pfx-mi'}, icon(ico)), h('h3', {}, title), opts.hint ? h('small', {}, opts.hint) : null),
+          ...D.map((d, j) => { const v = vals[j];
+            return h('div', {class: 'pfx-row' + (d.i === win ? ' is-win' : '')},
+              h('div', {class: 'pfx-rl'}, tag(d), h('span', {class: 'pfx-rn'}, name(d.p)), d.i === win ? h('em', {class: 'pfx-win'}, opts.winLabel || tr('Highest', 'הכי גבוה')) : null),
+              v == null ? h('p', {class: 'pfx-none'}, opts.none || tr('No official data', 'אין נתון רשמי')) :
+                (() => { const w = Math.max(4, Math.round(Math.abs(v) / max * 100)); return h('div', {class: 'pfx-bar' + (w < 48 ? ' is-short' : ''), style: '--w:' + w + '%'}, h('i', {class: 'pfx-fill', style: '--c:' + d.col}), h('b', {class: 'pfx-val'}, h('bdi', {}, fmt(v, d)))); })()); }));
+      }
+      const highlights = [];
+      const bp = best('start'); if (bp >= 0) highlights.push([D[bp], tr('Best starting pay', 'השכר ההתחלתי הגבוה')]);
+      const bh = best('hours', true); if (bh >= 0) highlights.push([D[bh], tr('Fewest hours', 'הכי פחות שעות')]);
+      const bc = best('courses'); if (bc >= 0) highlights.push([D[bc], tr('Most ways in', 'הכי הרבה דרכי כניסה')]);
+      const names = list.map(name).join(he() ? ' או ' : ' or ');
+      const yr = D.map(d => d.year).filter(Boolean)[0];
+      return h('div', {class: 'v6-page pf-cmp pfx'},
         btn((he() ? '› ' : '‹ ') + tr('All professions', 'כל המקצועות'), back, 'plus-link v6-back'),
         h('h2', {class: 'v6-prof-title'}, tr('Side by side', 'זה לצד זה')),
-        h('p', {class: 'plus-muted'}, tr('Your saved professions, by the same official data.', 'המקצועות ששמרת, לפי אותם נתונים רשמיים.')),
-        h('div', {class: 'pf-cmp-table', role: 'table', 'aria-label': tr('Comparing ', 'השוואה בין ') + names}, head, ...rows),
+        h('div', {class: 'pfx-players', style: '--n:' + D.length}, ...D.map(d => h('div', {class: 'pfx-player', style: '--c:' + d.col},
+          h('span', {class: 'pfx-av', 'aria-hidden': 'true'}, String(name(d.p)).trim().charAt(0)), h('b', {}, name(d.p)),
+          d.avg ? h('small', {}, tr('Average ', 'ממוצע ') + nf(d.avg) + ' ₪') : null))),
+        highlights.length ? h('div', {class: 'pfx-hi'}, ...highlights.map(([d, l]) => h('span', {class: 'pfx-chip', style: '--c:' + d.col}, h('small', {}, l), h('b', {}, name(d.p))))) : null,
+        metric(tr('Starting pay', 'שכר התחלתי'), 'coins', 'start', v => nf(v) + ' ₪', {hint: tr('Ages 25–34, gross a month', 'גילאי 25–34, ברוטו לחודש')}),
+        metric(tr('Pay with experience', 'שכר עם ניסיון'), 'award', 'exp', v => nf(v) + ' ₪', {hint: tr('Ages 35–54, gross a month', 'גילאי 35–54, ברוטו לחודש')}),
+        metric(tr('Hours a week', 'שעות בשבוע'), 'calendar', 'hours', v => tr('~' + Math.round(v) + ' h', 'כ-' + Math.round(v) + ' ש\''), {low: true, winLabel: tr('Fewest', 'הכי מעט'), hint: tr('Average of employees', 'ממוצע העובדים')}),
+        metric(tr('Workers in the field', 'עובדים בתחום'), 'users', 'g', (v, d) => (v > 0 ? '+' : '') + v + '% ' + tr('since ', 'מאז ') + d.g.y0, {val: d => d.g ? d.g.pct : null, winLabel: tr('Fastest growing', 'הכי צומח'), hint: tr('Change in the number employed (not open jobs)', 'שינוי במספר המועסקים (לא משרות פנויות)')}),
+        metric(tr('Ways in', 'דרכים להיכנס'), 'flag', 'courses', v => tr(v + ' courses', v + ' קורסים'), {winLabel: tr('Most', 'הכי הרבה'), none: tr('Often trained on the job', 'לרוב הכשרה בעבודה')}),
+        h('section', {class: 'pfx-metric'}, h('header', {class: 'pfx-mh'}, h('span', {class: 'pfx-mi'}, icon('map')), h('h3', {}, tr('What the work is like', 'איך נראית העבודה'))),
+          ...D.map(d => { const e = d.p.environment || {}, r = d.p.requirements || {};
+            const chips = [e.indoorOutdoor ? IO[e.indoorOutdoor] : '', e.shifts ? SH[e.shifts] : '', r.license ? tr('Licence', 'רישיון') : '', r.education ? L(r.education) : ''].filter(Boolean);
+            return h('div', {class: 'pfx-row'}, h('div', {class: 'pfx-rl'}, tag(d), h('span', {class: 'pfx-rn'}, name(d.p))),
+              h('div', {class: 'pfx-chips'}, ...(chips.length ? chips : [tr('No details', 'אין פירוט')]).map(c => h('span', {}, c))),
+              d.p.firstStep ? h('details', {class: 'pfx-step'}, h('summary', {}, tr('A first step', 'צעד ראשון')), h('p', {}, L(d.p.firstStep))) : null); })),
         openTopic && !P.infoOnly ? h('button', {type: 'button', class: 'tx-ask', onclick: () => openTopic('work', tr('I am choosing between ' + names + '. Help me think which fits me, by what I told you about myself.', 'אני מתלבט/ת בין ' + names + '. תעזור לי לחשוב מה מתאים לי, לפי מה שסיפרתי על עצמי.'))},
           h('span', {}, tr('Think it through with the Companion', 'לחשוב על זה עם המלווה'))) : null,
-        note(tr('Pay figures are averages of employees in the occupation group (Avodata), not an offer.', 'נתוני השכר הם ממוצע של עובדים בקבוצת המקצוע (עבודאטה), לא הצעת עבודה.')));
+        note(tr('Pay and hours: averages of employees in the occupation group (Avodata' + (yr ? ', ' + yr : '') + '), not an offer. Workers: Avodata\'s count of people employed.', 'שכר ושעות: ממוצע העובדים בקבוצת המקצוע (עבודאטה' + (yr ? ', ' + yr : '') + '), לא הצעת עבודה. עובדים: מספר המועסקים לפי עבודאטה.')));
     }
     function savedCard(all, onCompare, onOpen, refresh) {
       const s = profSaved().map(id => all.find(p => p.id === id)).filter(Boolean);
