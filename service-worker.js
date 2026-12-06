@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v272-study-compass"; // lone-hesder
+const CACHE = "tc-v273-chat-sync"; // lone-hesder
 const APP_FILES = [
   "./",
   "./index.html",
@@ -48,6 +48,7 @@ const APP_FILES = [
   "./data/benefits.v6.js",
   "./data/scholarships.v6.js",
   "./data/compass.v1.js",
+  "./chat-sync.js",
   "./data/contacts.v6.js",
   "./manifest.json",
   "./manifest.he.json",

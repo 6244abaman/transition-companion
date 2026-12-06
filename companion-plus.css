@@ -2532,3 +2532,11 @@ html[data-theme="dark"] .cmp-a.is-mid.is-on { background:#3a2e17;color:#f0c97a;b
 .cmp-srcs { font-size:12.5px; }
 @media (prefers-reduced-motion: reduce) { .cmp-hex-me { animation:none; } }
 html[data-motion="reduce"] .cmp-hex-me { animation:none; }
+
+/* What you tell the chat is saved to your profile, and the reply opens the next tool (6 Dec 2026) */
+.mp-sync { display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px; }
+.mp-sync-saved { margin:0;padding:8px 12px;border-radius:12px;background:var(--plus-accent-soft);font-size:13px;line-height:1.5;color:var(--ink); }
+.mp-sync-undo { margin-inline-start:4px;font-size:13px; }
+.mp-sync-ask { min-height:40px; }
+.mp-sync-acts { display:flex;flex-wrap:wrap;gap:8px; }
+.mp-sync-go { min-height:44px; }
