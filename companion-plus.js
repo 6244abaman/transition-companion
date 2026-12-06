@@ -573,15 +573,16 @@
     if (P.infoOnly) { toast(tr('Information-only mode is on. Turn it off in Settings to chat.', 'מצב "מידע בלבד" פעיל. אפשר לכבות אותו בהגדרות כדי לשוחח.')); return; }
     const topic = typeof TRANSITION_TOPICS !== 'undefined' && TRANSITION_TOPICS.find(t => t[0] === id);
     hidePage(); hub.hidden = true;
-    if (topic && typeof prepareTopic === 'function') prepareTopic(topic);
+    // with a question from a screen the chat goes straight to it: no topic opener and no general first message in its place
+    // (owner, 6 Dec 2026: "I tapped talk to the Companion about this and got the opening question instead")
+    if (topic && typeof prepareTopic === 'function') prepareTopic(topic, {quiet: !!question});
     else if (window.CompanionHome) window.CompanionHome.continueChat();
     setNav('chat');
     if (question && $('input')) {
       $('input').value = question;
-      // "Ask the Companion about this" asks right away when the AI is already allowed (owner, 3 Dec 2026: "it didn't work");
-      // otherwise the question waits in the box and the consent comes first, as before
-      let granted = false; try { const C = window.MomentumAIConsent; granted = !!(C && C.isGranted && typeof CONFIG !== 'undefined' && C.isGranted(CONFIG.API_URL)); } catch (_) {}
-      if (granted && typeof sendUser === 'function') { setTimeout(() => { try { if ($('input') && $('input').value === question) sendUser(question); } catch (_) {} }, 180); return; }
+      // sent right away; when the AI is not allowed yet, sending asks for the consent first (the same flow as typing and
+      // pressing send), so the question is never left waiting under an unrelated opener
+      if (typeof sendUser === 'function') { setTimeout(() => { try { if ($('input') && $('input').value === question && !(typeof sendingUserMessage !== 'undefined' && sendingUserMessage)) sendUser(question); } catch (_) {} }, 180); return; }
       $('input').focus({preventScroll: true});
     }
     consentFirst();
