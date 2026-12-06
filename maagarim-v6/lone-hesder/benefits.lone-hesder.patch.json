@@ -1,0 +1,2062 @@
+{
+ "patch": "lone-hesder-2026-12-02",
+ "catalog": "benefits",
+ "target": "existing/benefits.v6.json (items)",
+ "generated": "2026-12-02",
+ "rules": {
+  "he": "מפתח עם נקודה = נתיב בתוך הרשומה. מפתח שנגמר ב-_add = מוסיפים לרשימה בלי כפילויות. רשומות add הן רשומות חדשות שלמות. לא למחוק שום דבר.",
+  "en": "Dotted key = path inside the record. A key ending in _add appends to the list without duplicates. add records are complete new records. Never delete anything."
+ },
+ "add": [
+  {
+   "id": "lone_grant_advance",
+   "cat": "money",
+   "title": {
+    "he": "מקדמה מהירה על מענק השחרור לבודדים",
+    "en": "Fast discharge-grant advance for lone soldiers"
+   },
+   "desc": {
+    "he": "חיילים בודדים משוחררים מקבלים מקדמה על חשבון מענק השחרור תוך 14 עד 30 ימים מיום השחרור. חייל רגיל מקבל את המענק תוך 60 יום. אם המענק לא הגיע: וואטסאפ מופ\"ת 050-9741790.",
+    "en": "Discharged lone soldiers get an advance on the discharge grant within 14 to 30 days of discharge. Others get the grant within 60 days. If it has not arrived: MOFET WhatsApp 050-9741790."
+   },
+   "source": {
+    "name": {
+     "he": "האגף לחיילים משוחררים ומילואים",
+     "en": "Division for Discharged Soldiers and Reservists"
+    },
+    "url": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/Grant.aspx"
+   },
+   "verified": "2026-12-02",
+   "elig": {
+    "groups": [
+     "lone"
+    ]
+   },
+   "tags": {
+    "goals": [
+     "money_order"
+    ],
+    "needs": [
+     "money"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי הוכרת כחייל בודד",
+    "en": "Because you were recognised as a lone soldier"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": {
+     "min": 14,
+     "max": 30
+    },
+    "note": {
+     "he": "המקדמה מגיעה 14–30 ימים אחרי השחרור.",
+     "en": "The advance arrives 14–30 days after discharge."
+    },
+    "source": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/Grant.aspx",
+    "verified": "2026-12-02"
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "אין צורך להגיש בקשה. לוודא שחשבון הבנק מתקופת השירות פתוח.",
+      "en": "No application needed. Keep the bank account from your service open."
+     },
+     {
+      "he": "אם לא הגיע תוך 30 יום: וואטסאפ מופ\"ת 050-9741790.",
+      "en": "If nothing arrived within 30 days: MOFET WhatsApp 050-9741790."
+     }
+    ],
+    "channel": "auto",
+    "url": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/Grant.aspx",
+    "generic": false
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "discharge_grant",
+    "lone_extra"
+   ],
+   "verifiedV6": "2026-12-02"
+  },
+  {
+   "id": "lone_ten_year_window",
+   "cat": "study",
+   "title": {
+    "he": "חלון של 10 שנים להטבות לימודים לבודדים",
+    "en": "10-year window for study benefits for lone soldiers"
+   },
+   "desc": {
+    "he": "לפי חוק קליטת חיילים משוחררים, חיילים בודדים משוחררים זכאים להטבות של סעיף 7 (בגרויות, מכינות, הנדסאים והכשרות מקצועיות) וסעיף 7א (מלגה לשנה הראשונה בתואר) עד 10 שנים מסיום השירות, ולא 5 כמו כולם.",
+    "en": "Under the Discharged Soldiers Absorption Law, discharged lone soldiers can use section 7 benefits (bagrut, mechinot, practical engineering, vocational training) and section 7A (first-year degree grant) for up to 10 years after service, not 5 like everyone else."
+   },
+   "source": {
+    "name": {
+     "he": "האגף לחיילים משוחררים ומילואים",
+     "en": "Division for Discharged Soldiers and Reservists"
+    },
+    "url": "https://www.hachvana.mod.gov.il/AboutUs/Pages/Law.aspx"
+   },
+   "verified": "2026-12-02",
+   "elig": {
+    "groups": [
+     "lone"
+    ],
+    "withinYears": 10
+   },
+   "tags": {
+    "goals": [
+     "study",
+     "bagrut_psy"
+    ],
+    "needs": [
+     "money",
+     "rights"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי היית חייל בודד: יש לך 10 שנים ולא 5",
+    "en": "Because you were a lone soldier: you have 10 years, not 5"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "yearsAfterDischarge": 10,
+    "note": {
+     "he": "עד 10 שנים מסיום השירות הסדיר.",
+     "en": "Up to 10 years after regular service."
+    },
+    "source": "https://www.hachvana.mod.gov.il/AboutUs/Pages/Law.aspx",
+    "verified": "2026-12-02"
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "לפתוח את העמוד הרשמי ולפעול לפי ההוראות שם.",
+      "en": "Open the official page and follow the instructions there."
+     }
+    ],
+    "channel": "info",
+    "url": "https://www.hachvana.mod.gov.il/AboutUs/Pages/Law.aspx",
+    "generic": true
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "lone_mechina",
+    "lone_extra",
+    "mimadim"
+   ],
+   "verifiedV6": "2026-12-02"
+  },
+  {
+   "id": "lone_arnona_exemption",
+   "cat": "housing",
+   "title": {
+    "he": "פטור מארנונה לבודד משוחרר, עד 4 חודשים",
+    "en": "Arnona exemption for discharged lone soldiers, up to 4 months"
+   },
+   "desc": {
+    "he": "חייל בודד משוחרר יכול לקבל פטור מארנונה עד 4 חודשים מיום השחרור, בדירה של עד 70 מ\"ר (עד 90 מ\"ר אם גרים בה 5 אנשים ומעלה). הפטור לא רטרואקטיבי ולא קיים בכל העיריות. פונים לעירייה עם האישורים שהיא דורשת.",
+    "en": "A discharged lone soldier can get an arnona exemption for up to 4 months from discharge, in a flat of up to 70 m² (up to 90 m² if 5+ people live there). It is not retroactive and not offered by every municipality. Apply at the municipality with the documents it asks for."
+   },
+   "source": {
+    "name": {
+     "he": "צה\"ל: דף החיילים הבודדים",
+     "en": "IDF: lone soldiers pages"
+    },
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%9E%D7%9E%D7%A9%D7%A8%D7%93%D7%99-%D7%9E%D7%9E%D7%A9%D7%9C%D7%94/"
+   },
+   "verified": "2026-11-30",
+   "elig": {
+    "groups": [
+     "lone"
+    ],
+    "localityDependent": true
+   },
+   "tags": {
+    "goals": [
+     "own_place"
+    ],
+    "needs": [
+     "housing",
+     "money"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי היית חייל בודד וגר בדירה",
+    "en": "Because you were a lone soldier and live in a flat"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "monthsAfterDischarge": 4,
+    "note": {
+     "he": "עד 4 חודשים מיום השחרור, ולא רטרואקטיבית. לפנות מיד.",
+     "en": "Up to 4 months from discharge, not retroactive. Apply right away."
+    },
+    "source": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%96%D7%9B%D7%95%D7%99%D7%95%D7%AA-%D7%9E%D7%92%D7%95%D7%A4%D7%99%D7%9D-%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%99%D7%9D/",
+    "verified": "2026-11-30"
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "לפנות למחלקת הארנונה בעירייה מיד אחרי השחרור.",
+      "en": "Go to the municipality arnona department right after discharge."
+     },
+     {
+      "he": "להביא תעודת שחרור, אישור חייל בודד ואת מה שהעירייה מבקשת.",
+      "en": "Bring the discharge certificate, the lone-soldier confirmation and what the municipality asks for."
+     }
+    ],
+    "channel": "in_person",
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%9E%D7%9E%D7%A9%D7%A8%D7%93%D7%99-%D7%9E%D7%9E%D7%A9%D7%9C%D7%94/",
+    "generic": false
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "lone_rent",
+    "lone_extra"
+   ],
+   "verifiedV6": "2026-12-02",
+   "sourceExtra": [
+    {
+     "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%96%D7%9B%D7%95%D7%99%D7%95%D7%AA-%D7%9E%D7%92%D7%95%D7%A4%D7%99%D7%9D-%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%99%D7%9D/",
+     "verified": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "id": "lone_furniture_grant",
+   "cat": "housing",
+   "title": {
+    "he": "מענק חד-פעמי לריהוט הדירה לבודדים",
+    "en": "One-time furniture grant for lone soldiers"
+   },
+   "desc": {
+    "he": "חיילים בודדים משוחררים יכולים לקבל מענק חד-פעמי, כהחזר על הוצאות ריהוט בסיסי לבית מול קבלות. הסכום לא מפורסם בדף.",
+    "en": "Discharged lone soldiers can get a one-time grant refunding basic home furniture against receipts. The amount is not published on the page."
+   },
+   "source": {
+    "name": {
+     "he": "צה\"ל: דף החיילים הבודדים",
+     "en": "IDF: lone soldiers pages"
+    },
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/"
+   },
+   "verified": "2026-11-30",
+   "elig": {
+    "groups": [
+     "lone"
+    ]
+   },
+   "tags": {
+    "goals": [
+     "own_place"
+    ],
+    "needs": [
+     "housing",
+     "money"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי היית חייל בודד ונכנס לדירה",
+    "en": "Because you were a lone soldier moving into a flat"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "לשמור את כל הקבלות על הריהוט.",
+      "en": "Keep every furniture receipt."
+     },
+     {
+      "he": "לברר איך מגישים במרכז הבודדים: 1111 שלוחה 2.",
+      "en": "Ask the Lone Soldier Center how to apply: 1111 ext. 2."
+     }
+    ],
+    "channel": "phone",
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/",
+    "generic": false
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "lone_rent",
+    "lone_extra"
+   ],
+   "verifiedV6": "2026-12-02",
+   "needsCheck": true,
+   "needsCheckNote": {
+    "he": "הסכום, הגוף שמשלם ואופן ההגשה לא כתובים בדף.",
+    "en": "Amount, paying body and how to apply are not on the page."
+   },
+   "audienceDetail": {
+    "loneTypesCheck": [
+     "shlichut"
+    ],
+    "note": {
+     "he": "בני שליחים לא זכאים להטבות דיור אחרי השחרור, חוץ ממי שקיבל סיוע בשכר דירה בשירות הסדיר. לכן לבן שליחים: \"כדאי לבדוק\".",
+     "en": "Lone soldiers whose parents are on a mission abroad are not entitled to post-discharge housing benefits, unless they got rent assistance during regular service. So for them: \"worth checking\"."
+    },
+    "source": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/",
+    "verified": "2026-11-30"
+   }
+  },
+  {
+   "id": "lone_yated_apartments",
+   "cat": "housing",
+   "title": {
+    "he": "דירות מעבר של \"יתד\" לבודדים, בחינם",
+    "en": "\"Yated\" transition apartments for lone soldiers, free"
+   },
+   "desc": {
+    "he": "דירות מגורים משותפות בכל הארץ, עם ליווי אישי של עובד סוציאלי, בלי תשלום. מיועדות למי שמוכן להתחייב לתהליך של שנה לפחות ומתפקד ברמה גבוהה. ההמתנה כ-3 חודשים. נרשמים אצל רכזי צבא-חברה: צפון 050-6222539, ירושלים 050-7256242, מרכז 050-8123099, דרום 050-6222706.",
+    "en": "Shared flats across Israel with a personal social worker, at no cost. For those willing to commit to at least a one-year process and functioning well. Waiting time about 3 months. Register with the Army-Society coordinators: North 050-6222539, Jerusalem 050-7256242, Center 050-8123099, South 050-6222706."
+   },
+   "source": {
+    "name": {
+     "he": "צה\"ל: דף החיילים הבודדים",
+     "en": "IDF: lone soldiers pages"
+    },
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/"
+   },
+   "verified": "2026-11-30",
+   "elig": {
+    "groups": [
+     "lone"
+    ]
+   },
+   "tags": {
+    "goals": [
+     "own_place"
+    ],
+    "needs": [
+     "housing",
+     "lonely"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי היית חייל בודד ואין לך עדיין מקום קבוע",
+    "en": "Because you were a lone soldier without a settled home yet"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "להתקשר לרכז צבא-חברה באזור שלך.",
+      "en": "Call the Army-Society coordinator for your region."
+     }
+    ],
+    "channel": "phone",
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/",
+    "generic": false
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "lone_rent",
+    "lone_soldier_lodging"
+   ],
+   "verifiedV6": "2026-12-02",
+   "audienceDetail": {
+    "loneTypesCheck": [
+     "shlichut"
+    ],
+    "note": {
+     "he": "בני שליחים לא זכאים להטבות דיור אחרי השחרור, חוץ ממי שקיבל סיוע בשכר דירה בשירות הסדיר. לכן לבן שליחים: \"כדאי לבדוק\".",
+     "en": "Lone soldiers whose parents are on a mission abroad are not entitled to post-discharge housing benefits, unless they got rent assistance during regular service. So for them: \"worth checking\"."
+    },
+    "source": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/",
+    "verified": "2026-11-30"
+   }
+  },
+  {
+   "id": "lone_debt_help",
+   "cat": "money",
+   "title": {
+    "he": "עזרה בהסדר חובות לבודדים משוחררים",
+    "en": "Debt-arrangement help for discharged lone soldiers"
+   },
+   "desc": {
+    "he": "חייל בודד משוחרר עם חוב לגוף ציבורי יכול לבקש ממרכז הבודדים עזרה בהסדר החוב, בשיתוף ההוצאה לפועל. טלפון 1111 שלוחה 2.",
+    "en": "A discharged lone soldier with a debt to a public body can ask the Lone Soldier Center for help arranging it, together with the Enforcement and Collection Authority. Phone 1111 ext. 2."
+   },
+   "source": {
+    "name": {
+     "he": "צה\"ל: דף החיילים הבודדים",
+     "en": "IDF: lone soldiers pages"
+    },
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%96%D7%9B%D7%95%D7%99%D7%95%D7%AA-%D7%9E%D7%92%D7%95%D7%A4%D7%99%D7%9D-%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%99%D7%9D/"
+   },
+   "verified": "2026-11-30",
+   "elig": {
+    "groups": [
+     "lone"
+    ]
+   },
+   "tags": {
+    "goals": [
+     "money_order"
+    ],
+    "needs": [
+     "money",
+     "rights"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי היית חייל בודד ויש לך חוב",
+    "en": "Because you were a lone soldier with a debt"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "להתקשר ל-1111 שלוחה 2 ולבקש עזרה בהסדר חוב.",
+      "en": "Call 1111 ext. 2 and ask for help with a debt arrangement."
+     }
+    ],
+    "channel": "phone",
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%96%D7%9B%D7%95%D7%99%D7%95%D7%AA-%D7%9E%D7%92%D7%95%D7%A4%D7%99%D7%9D-%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%99%D7%9D/",
+    "generic": false
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "lone_extra"
+   ],
+   "verifiedV6": "2026-12-02"
+  },
+  {
+   "id": "lone_career_voucher",
+   "cat": "support",
+   "title": {
+    "he": "שובר לאבחון תעסוקתי לבודדים",
+    "en": "Career-assessment voucher for lone soldiers"
+   },
+   "desc": {
+    "he": "במדריך היציאה לאזרחות לבודדים, האגף מונה \"שובר לאבחון תעסוקתי\" בין ההטבות שמגישים באזור האישי. הסכום לא כתוב בדף העדכני.",
+    "en": "In its civilian-life guide for lone soldiers, the Division lists a \"career-assessment voucher\" among the benefits you request in the personal area. The amount is not on the current page."
+   },
+   "source": {
+    "name": {
+     "he": "האגף לחיילים משוחררים ומילואים",
+     "en": "Division for Discharged Soldiers and Reservists"
+    },
+    "url": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/guide.aspx"
+   },
+   "verified": "2026-12-02",
+   "elig": {
+    "groups": [
+     "lone"
+    ]
+   },
+   "tags": {
+    "goals": [
+     "unsure",
+     "study",
+     "job"
+    ],
+    "needs": [
+     "direction"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי היית חייל בודד ועוד מתלבט מה ללמוד או לעבוד",
+    "en": "Because you were a lone soldier still deciding what to study or do"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "להיכנס לאזור האישי באתר האגף ולחפש את השובר לאבחון תעסוקתי.",
+      "en": "Open the Division personal area and look for the career-assessment voucher."
+     }
+    ],
+    "channel": "online",
+    "url": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/guide.aspx",
+    "generic": false
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "hatzdaa",
+    "lone_extra"
+   ],
+   "verifiedV6": "2026-12-02",
+   "needsCheck": true,
+   "needsCheckNote": {
+    "he": "סכום השובר: ב-PDF ישן של האגף (יולי 2024) כתוב \"עד 1,000 ₪\". לא מופיע בדף העדכני.",
+    "en": "Voucher amount: an old Division PDF (July 2024) says \"up to ₪1,000\"; not on the current page."
+   }
+  },
+  {
+   "id": "lone_oleh_moia_continuation",
+   "cat": "housing",
+   "title": {
+    "he": "עולה בודד: הטבות משרד העלייה והבינוי ממשיכות אחרי השחרור",
+    "en": "Lone oleh: Aliyah and Housing ministry benefits continue after discharge"
+   },
+   "desc": {
+    "he": "לעולים חדשים בלבד: לפי צה\"ל, ההטבות ממשרד העלייה והקליטה וממשרד הבינוי והשיכון נשמרות גם אחרי השחרור, אבל ניתנות רק מיום הפנייה. בשירות הדף מציין מענק חודשי של 540 ₪ ממשרד העלייה ו-402 ₪ ממשרד הבינוי. צריך לפנות בעצמך ולחדש כל שנה. מוקד משרד העלייה: 2994* או 03-9733333.",
+    "en": "New immigrants only: per the IDF, benefits from the Aliyah and Integration Ministry and the Housing Ministry continue after discharge, but only from the day you apply. During service the page lists a monthly ₪540 from the Aliyah Ministry and ₪402 from the Housing Ministry. You must apply yourself and renew yearly. Aliyah Ministry: *2994 or 03-9733333."
+   },
+   "source": {
+    "name": {
+     "he": "צה\"ל: דף החיילים הבודדים",
+     "en": "IDF: lone soldiers pages"
+    },
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%9E%D7%9E%D7%A9%D7%A8%D7%93%D7%99-%D7%9E%D7%9E%D7%A9%D7%9C%D7%94/"
+   },
+   "verified": "2026-11-30",
+   "elig": {
+    "groups": [
+     "lone",
+     "oleh"
+    ]
+   },
+   "tags": {
+    "goals": [
+     "own_place"
+    ],
+    "needs": [
+     "housing",
+     "money",
+     "rights"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "lone",
+     "oleh"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי היית חייל בודד עולה חדש",
+    "en": "Because you were a lone soldier and a new immigrant"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "להתקשר למשרד העלייה (2994*) מיד אחרי השחרור. הזכאות מתחילה רק מיום הפנייה.",
+      "en": "Call the Aliyah Ministry (*2994) right after discharge. Eligibility starts only from the day you apply."
+     },
+     {
+      "he": "להביא תעודת עולה, אישור חייל בודד ואישור שירות.",
+      "en": "Bring your immigrant certificate, lone-soldier confirmation and service confirmation."
+     }
+    ],
+    "channel": "phone",
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%9E%D7%9E%D7%A9%D7%A8%D7%93%D7%99-%D7%9E%D7%9E%D7%A9%D7%9C%D7%94/",
+    "generic": false
+   },
+   "documents": [
+    {
+     "he": "תעודת עולה",
+     "en": "Immigrant certificate"
+    },
+    {
+     "he": "תעודת חייל בודד",
+     "en": "Lone-soldier certificate"
+    },
+    {
+     "he": "אישור שירות",
+     "en": "Service confirmation"
+    }
+   ],
+   "documentsNeedsCheck": false,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "lone_rent",
+    "lone_extra"
+   ],
+   "verifiedV6": "2026-12-02",
+   "needsCheck": true,
+   "needsCheckNote": {
+    "he": "כמה משלמים אחרי השחרור ולכמה זמן לא כתוב בדף צה\"ל. מחקר קודם (30.11.2026) מצא בדף gov.il \"750 ₪ לבודד, לתקופה שווה לאורך שירות החובה\", אבל הדף חסום לבדיקה אוטומטית. לאמת לפני שמציגים סכום.",
+    "en": "How much is paid after discharge and for how long is not on the IDF page. Earlier research (2026-11-30) found on gov.il \"₪750 for a lone soldier, for a period equal to the length of service\", but that page blocks automated checks. Verify before showing an amount."
+   },
+   "amountDuringService": {
+    "moia": 540,
+    "housing": 402,
+    "currency": "ILS",
+    "period": "month",
+    "source": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%9E%D7%9E%D7%A9%D7%A8%D7%93%D7%99-%D7%9E%D7%9E%D7%A9%D7%9C%D7%94/",
+    "verified": "2026-11-30"
+   }
+  },
+  {
+   "id": "lone_oleh_students_authority",
+   "cat": "study",
+   "title": {
+    "he": "עולה: סיוע בשכר לימוד מהמנהל לסטודנטים",
+    "en": "Oleh: tuition help from the Students Authority"
+   },
+   "desc": {
+    "he": "המנהל לסטודנטים של משרד העלייה מסייע לעולים בשכר לימוד בתעריף אוניברסיטאי (תואר או לימודי תעודה), כולל קורסי עברית ואנגלית לפטור, תוכניות הכנה (תק\"א ומכינות עולים), ליווי בקמפוס וייעוץ. טלפונים: צפון 073-3973023, תל אביב והמרכז 073-3974003, ירושלים 073-3972631, באר שבע והדרום 073-3975025.",
+    "en": "The Aliyah Ministry Students Authority helps immigrants with tuition at university rates (degree or certificate), including Hebrew and English exemption courses, preparatory programmes (TAKA and olim mechinot), campus support and counselling. Phones: North 073-3973023, Tel Aviv & Center 073-3974003, Jerusalem 073-3972631, Beersheba & South 073-3975025."
+   },
+   "source": {
+    "name": {
+     "he": "צה\"ל: דף החיילים הבודדים",
+     "en": "IDF: lone soldiers pages"
+    },
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D-%D7%A2%D7%95%D7%9C%D7%99%D7%9D-%D7%97%D7%93%D7%A9%D7%99%D7%9D/"
+   },
+   "verified": "2026-11-30",
+   "elig": {
+    "groups": [
+     "oleh"
+    ],
+    "study": true
+   },
+   "tags": {
+    "goals": [
+     "study"
+    ],
+    "needs": [
+     "money",
+     "direction"
+    ],
+    "nowStatus": [
+     "studying",
+     "mechina"
+    ],
+    "fields": [],
+    "audience": [
+     "oleh",
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי עלית לארץ ורוצה ללמוד",
+    "en": "Because you immigrated and want to study"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "לפתוח את העמוד הרשמי ולפעול לפי ההוראות שם.",
+      "en": "Open the official page and follow the instructions there."
+     }
+    ],
+    "channel": "phone",
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D-%D7%A2%D7%95%D7%9C%D7%99%D7%9D-%D7%97%D7%93%D7%A9%D7%99%D7%9D/",
+    "generic": true
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "lone_ten_year_window",
+    "mimadim"
+   ],
+   "verifiedV6": "2026-12-02"
+  },
+  {
+   "id": "lone_oleh_training_voucher",
+   "cat": "course",
+   "title": {
+    "he": "עולה: שובר להכשרה מקצועית עד 7,000 ₪",
+    "en": "Oleh: vocational-training voucher up to ₪7,000"
+   },
+   "desc": {
+    "he": "משרד העלייה נותן לעולים שובר לקורסי הכשרה מקצועית בסכום של עד 7,000 ₪, ועזרה בהשמה בעבודה. קובעים תור ליועץ תעסוקה במשרד העלייה.",
+    "en": "The Aliyah Ministry gives immigrants a voucher for vocational courses of up to ₪7,000, plus job-placement help. Book an employment counsellor at the Aliyah Ministry."
+   },
+   "source": {
+    "name": {
+     "he": "צה\"ל: דף החיילים הבודדים",
+     "en": "IDF: lone soldiers pages"
+    },
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D-%D7%A2%D7%95%D7%9C%D7%99%D7%9D-%D7%97%D7%93%D7%A9%D7%99%D7%9D/"
+   },
+   "verified": "2026-11-30",
+   "elig": {
+    "groups": [
+     "oleh"
+    ]
+   },
+   "tags": {
+    "goals": [
+     "job",
+     "study"
+    ],
+    "needs": [
+     "job",
+     "money"
+    ],
+    "nowStatus": [
+     "job_seeking",
+     "training",
+     "not_working"
+    ],
+    "fields": [],
+    "audience": [
+     "oleh",
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי עלית לארץ ומחפש מקצוע",
+    "en": "Because you immigrated and are looking for a trade"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": 7000,
+    "currency": "ILS",
+    "period": "once",
+    "source": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D-%D7%A2%D7%95%D7%9C%D7%99%D7%9D-%D7%97%D7%93%D7%A9%D7%99%D7%9D/",
+    "verified": "2026-11-30",
+    "covers": "training"
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "לפתוח את העמוד הרשמי ולפעול לפי ההוראות שם.",
+      "en": "Open the official page and follow the instructions there."
+     }
+    ],
+    "channel": "in_person",
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D-%D7%A2%D7%95%D7%9C%D7%99%D7%9D-%D7%97%D7%93%D7%A9%D7%99%D7%9D/",
+    "generic": true
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [],
+   "verifiedV6": "2026-12-02"
+  },
+  {
+   "id": "lone_oleh_arnona_90",
+   "cat": "housing",
+   "title": {
+    "he": "עולה: 90% הנחה בארנונה לשנה",
+    "en": "Oleh: 90% arnona discount for a year"
+   },
+   "desc": {
+    "he": "עולים חדשים יכולים לקבל 90% הנחה בארנונה לשנה אחת מתוך השנתיים הראשונות מיום העלייה. בודקים בעירייה.",
+    "en": "New immigrants can get a 90% arnona discount for one year within their first two years after aliyah. Check with the municipality."
+   },
+   "source": {
+    "name": {
+     "he": "צה\"ל: דף החיילים הבודדים",
+     "en": "IDF: lone soldiers pages"
+    },
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D-%D7%A2%D7%95%D7%9C%D7%99%D7%9D-%D7%97%D7%93%D7%A9%D7%99%D7%9D/"
+   },
+   "verified": "2026-11-30",
+   "elig": {
+    "groups": [
+     "oleh"
+    ],
+    "localityDependent": true
+   },
+   "tags": {
+    "goals": [
+     "own_place"
+    ],
+    "needs": [
+     "housing",
+     "money"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "oleh",
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי עלית לארץ בשנתיים האחרונות",
+    "en": "Because you immigrated in the last two years"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "לפתוח את העמוד הרשמי ולפעול לפי ההוראות שם.",
+      "en": "Open the official page and follow the instructions there."
+     }
+    ],
+    "channel": "in_person",
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D-%D7%A2%D7%95%D7%9C%D7%99%D7%9D-%D7%97%D7%93%D7%A9%D7%99%D7%9D/",
+    "generic": true
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "lone_arnona_exemption"
+   ],
+   "verifiedV6": "2026-12-02",
+   "eligNote": {
+    "he": "נספר מיום העלייה, לא מיום השחרור. האפליקציה לא שואלת את תאריך העלייה, ולכן מציגים \"כדאי לבדוק\".",
+    "en": "Counted from aliyah date, not discharge. The app does not ask the aliyah date, so show \"worth checking\"."
+   }
+  },
+  {
+   "id": "lone_mahal_health",
+   "cat": "health",
+   "title": {
+    "he": "מח\"ל: צריך ביטוח בריאות פרטי אחרי השחרור",
+    "en": "Mahal volunteers: private health insurance needed after discharge"
+   },
+   "desc": {
+    "he": "חיילי מח\"ל (מתנדבים מחו\"ל שלא עלו) צריכים ביטוח בריאות פרטי אחרי השחרור. כל השאר נרשמים בעצמם לקופת חולים.",
+    "en": "Mahal soldiers (volunteers from abroad who did not immigrate) need private health insurance after discharge. Everyone else must register with a health fund themselves."
+   },
+   "source": {
+    "name": {
+     "he": "צה\"ל: דף החיילים הבודדים",
+     "en": "IDF: lone soldiers pages"
+    },
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%96%D7%9B%D7%95%D7%99%D7%95%D7%AA-%D7%9E%D7%92%D7%95%D7%A4%D7%99%D7%9D-%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%99%D7%9D/"
+   },
+   "verified": "2026-11-30",
+   "elig": {
+    "groups": [
+     "lone"
+    ],
+    "needsCheck": "mahal"
+   },
+   "tags": {
+    "goals": [],
+    "needs": [
+     "rights"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי היית חייל בודד, ואולי שירתת במח\"ל",
+    "en": "Because you were a lone soldier, possibly in Mahal"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "לפתוח את העמוד הרשמי ולפעול לפי ההוראות שם.",
+      "en": "Open the official page and follow the instructions there."
+     }
+    ],
+    "channel": "info",
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%96%D7%9B%D7%95%D7%99%D7%95%D7%AA-%D7%9E%D7%92%D7%95%D7%A4%D7%99%D7%9D-%D7%A6%D7%99%D7%91%D7%95%D7%A8%D7%99%D7%99%D7%9D/",
+    "generic": true
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "lone_extra"
+   ],
+   "verifiedV6": "2026-12-02",
+   "eligNote": {
+    "he": "האפליקציה לא שואלת אם שירתת במח\"ל. להציג \"כדאי לבדוק\" לבודד שההורים שלו בחו\"ל ולא סימן עולה.",
+    "en": "The app does not ask about Mahal. Show \"worth checking\" to a lone soldier with parents abroad who did not mark oleh."
+   }
+  },
+  {
+   "id": "hesder_grant_deposit",
+   "cat": "money",
+   "title": {
+    "he": "הסדר: מענק השחרור והפיקדון כוללים גם את חודשי הישיבה",
+    "en": "Hesder: discharge grant and deposit also count the yeshiva months"
+   },
+   "desc": {
+    "he": "לפי האגף, חישוב הזכאות למענק ולפיקדון כולל גם את תקופת השל\"ת (שירות ללא תשלום בישיבה). השל\"ת יכול להשלים את תקופת הזכאות עד 32 חודשים. כלומר: 17–18 חודשים פעילים לא אמורים להשאיר אותך עם חצי מענק. האגף לא מפרסם באיזה תעריף נספרים חודשי השל\"ת. הסכום המדויק מופיע באזור האישי.",
+    "en": "Per the Division, grant and deposit eligibility also counts the SHAT period (unpaid service at the yeshiva). SHAT can complete the eligibility period up to 32 months. So 17–18 active months should not leave you with half a grant. The Division does not publish the rate for SHAT months. The exact amount is in the personal area."
+   },
+   "source": {
+    "name": {
+     "he": "האגף לחיילים משוחררים ומילואים",
+     "en": "Division for Discharged Soldiers and Reservists"
+    },
+    "url": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/Grant.aspx"
+   },
+   "verified": "2026-12-02",
+   "elig": {
+    "groups": [
+     "hesder"
+    ]
+   },
+   "tags": {
+    "goals": [
+     "money_order"
+    ],
+    "needs": [
+     "money",
+     "rights"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "hesder"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי שירתת במסלול הסדר",
+    "en": "Because you served in the hesder track"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "להיכנס לאזור האישי באתר האגף ולבדוק שחודשי השל\"ת נספרו.",
+      "en": "Open the Division personal area and check that the SHAT months were counted."
+     },
+     {
+      "he": "אם חסר: מוקד האגף 5266*.",
+      "en": "If something is missing: Division call centre *5266."
+     }
+    ],
+    "channel": "online",
+    "url": "https://www.hachvana.mod.gov.il/",
+    "generic": false
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "discharge_grant",
+    "personal_deposit"
+   ],
+   "verifiedV6": "2026-12-02",
+   "needsCheck": true,
+   "needsCheckNote": {
+    "he": "התעריף לחודשי של\"ת לא מפורסם. עד שמאמתים: לא להציג סכום לחודשי של\"ת, רק לחודשים הפעילים.",
+    "en": "The SHAT-month rate is not published. Until verified: show an amount only for active months, not for SHAT."
+   },
+   "sourceExtra": [
+    {
+     "url": "https://www.hachvana.mod.gov.il/GrantAndDeposit/DepositUpTo5/Pages/default.aspx",
+     "verified": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "id": "hesder_work_permit",
+   "cat": "work",
+   "title": {
+    "he": "הסדר: בתקופת השל\"ת עובדים רק עם אישור עבודה",
+    "en": "Hesder: during SHAT you may work only with a work permit"
+   },
+   "desc": {
+    "he": "בתקופת השל\"ת אתה עדיין חייל, ועבודה בלי אישור נחשבת הפרה. לפי איגוד ישיבות ההסדר: פונים למש\"קית ת\"ש, מקבלים טופס, ומחתימים עליו את הישיבה ואת האיגוד. לא צריך להגיע למדור.",
+    "en": "During SHAT you are still a soldier, and working without approval is a breach. Per the Hesder Association: go to the welfare NCO, get a form, and have it signed by the yeshiva and the Association. No need to come to the branch."
+   },
+   "source": {
+    "name": {
+     "he": "איגוד ישיבות ההסדר",
+     "en": "Hesder Yeshivot Association"
+    },
+    "url": "https://hesder.org.il/%D7%A9%D7%90%D7%9C%D7%95%D7%AA-%D7%A0%D7%A4%D7%95%D7%A6%D7%95%D7%AA"
+   },
+   "verified": "2026-12-02",
+   "elig": {
+    "groups": [
+     "hesder"
+    ],
+    "needsCheck": "shalat_phase"
+   },
+   "tags": {
+    "goals": [
+     "job",
+     "fast_money"
+    ],
+    "needs": [
+     "job",
+     "rights"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "hesder"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי אתה במסלול הסדר, בתקופת השל\"ת",
+    "en": "Because you are in hesder, during SHAT"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "לפנות למש\"קית ת\"ש ולבקש טופס אישור עבודה.",
+      "en": "Ask the welfare NCO for a work-permit form."
+     },
+     {
+      "he": "להחתים את הישיבה ואת איגוד ישיבות ההסדר.",
+      "en": "Have the yeshiva and the Hesder Association sign it."
+     }
+    ],
+    "channel": "in_person",
+    "url": "https://hesder.org.il/%D7%A9%D7%90%D7%9C%D7%95%D7%AA-%D7%A0%D7%A4%D7%95%D7%A6%D7%95%D7%AA",
+    "generic": false
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "hesder_shalat_health_ni"
+   ],
+   "verifiedV6": "2026-12-02",
+   "needsCheck": true,
+   "needsCheckNote": {
+    "he": "דפי איגוד ישיבות ההסדר עודכנו לאחרונה ב-2016. לוודא מול המדור או האיגוד שהנוהל עדיין בתוקף.",
+    "en": "The Hesder Association pages were last updated in 2016. Confirm with the Bnei Yeshivot branch or the Association that the procedure still applies."
+   },
+   "sourceExtra": [
+    {
+     "url": "https://hesder.org.il/%D7%94%D7%97%D7%99%D7%99%D7%9C-%D7%9B%D7%AA%D7%9C%D7%9E%D7%99%D7%93-%D7%99%D7%A9%D7%99%D7%91%D7%94",
+     "verified": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "id": "hesder_shalat_health_ni",
+   "cat": "health",
+   "title": {
+    "he": "הסדר: בשל\"ת נרשמים לקופת חולים ולביטוח לאומי לבד",
+    "en": "Hesder: during SHAT register with a health fund and National Insurance yourself"
+   },
+   "desc": {
+    "he": "בתקופת השל\"ת צה\"ל לא מבטח אותך. חובה להירשם לקופת חולים ולמסור לה אישור על תקופת השירות הפעיל (מוציאים במדור בני\"ש). חובה גם לפתוח תיק בסניף ביטוח לאומי, עם אישור מקצין העיר על תאריך תחילת המסלול ותאריך השחרור, כדי לקבל פטור מתשלום על כל תקופת השירות. בעיה ברישום: מוקד ביטוח לאומי 02-6462000.",
+    "en": "During SHAT the IDF does not insure you. You must register with a health fund and give it a confirmation of your active service (issued by the Bnei Yeshivot branch). You must also open a file at a National Insurance branch, with a confirmation from the town officer of the track start and discharge dates, to be exempt from payment for the whole service. Registration problem: National Insurance 02-6462000."
+   },
+   "source": {
+    "name": {
+     "he": "איגוד ישיבות ההסדר",
+     "en": "Hesder Yeshivot Association"
+    },
+    "url": "https://hesder.org.il/%D7%94%D7%97%D7%99%D7%99%D7%9C-%D7%9B%D7%AA%D7%9C%D7%9E%D7%99%D7%93-%D7%99%D7%A9%D7%99%D7%91%D7%94"
+   },
+   "verified": "2026-12-02",
+   "elig": {
+    "groups": [
+     "hesder"
+    ],
+    "needsCheck": "shalat_phase"
+   },
+   "tags": {
+    "goals": [],
+    "needs": [
+     "rights"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "hesder"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי אתה במסלול הסדר, בתקופת השל\"ת",
+    "en": "Because you are in hesder, during SHAT"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "להוציא במדור בני\"ש אישור על השירות הפעיל ולהירשם לקופת חולים.",
+      "en": "Get an active-service confirmation from the Bnei Yeshivot branch and register with a health fund."
+     },
+     {
+      "he": "להוציא אישור מקצין העיר ולפתוח תיק בסניף ביטוח לאומי.",
+      "en": "Get a town-officer confirmation and open a file at a National Insurance branch."
+     }
+    ],
+    "channel": "in_person",
+    "url": "https://hesder.org.il/%D7%94%D7%97%D7%99%D7%99%D7%9C-%D7%9B%D7%AA%D7%9C%D7%9E%D7%99%D7%93-%D7%99%D7%A9%D7%99%D7%91%D7%94",
+    "generic": false
+   },
+   "documents": [
+    {
+     "he": "אישור על פרק השירות הפעיל",
+     "en": "Active-service confirmation"
+    },
+    {
+     "he": "אישור קצין העיר על תאריכי המסלול",
+     "en": "Town-officer confirmation of the track dates"
+    }
+   ],
+   "documentsNeedsCheck": false,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [
+    "hesder_work_permit"
+   ],
+   "verifiedV6": "2026-12-02",
+   "needsCheck": true,
+   "needsCheckNote": {
+    "he": "דפי איגוד ישיבות ההסדר עודכנו לאחרונה ב-2016. לוודא מול המדור או האיגוד שהנוהל עדיין בתוקף.",
+    "en": "The Hesder Association pages were last updated in 2016. Confirm with the Bnei Yeshivot branch or the Association that the procedure still applies."
+   }
+  },
+  {
+   "id": "hesder_teaching_track",
+   "cat": "study",
+   "title": {
+    "he": "הסדר: מסלולי הוראה בתוך הישיבה (B.Ed)",
+    "en": "Hesder: teacher-training tracks inside the yeshiva (B.Ed)"
+   },
+   "desc": {
+    "he": "חלק מישיבות ההסדר מפעילות, יחד עם מכללת הרצוג, מכללת ליפשיץ וסמינר מורשת יעקב, מסלול לתואר ראשון בהוראה במקביל ללימודים בישיבה. יש בו התאמות בזמנים ופטור חלקי של עד 25% מהלימודים האקדמיים על בסיס הלימוד בישיבה. מקור: מרכז המחקר והמידע של הכנסת, 24.9.2026.",
+    "en": "Some hesder yeshivot run, with Herzog College, Lipschitz College and Moreshet Yaakov, a B.Ed track alongside yeshiva study. It has schedule adjustments and partial exemption of up to 25% of academic studies based on yeshiva learning. Source: Knesset Research Center, 2026-09-24."
+   },
+   "source": {
+    "name": {
+     "he": "מרכז המחקר והמידע של הכנסת: מסלולי הכשרה להוראה בישיבות ההסדר (24.9.2026)",
+     "en": "Knesset Research Center: teacher-training tracks in hesder yeshivot (2026-09-24)"
+    },
+    "url": "https://fs.knesset.gov.il/globaldocs/MMM/cbd561b5-5de5-f011-a866-005056aa9911/2_cbd561b5-5de5-f011-a866-005056aa9911_11_21798.pdf"
+   },
+   "verified": "2026-12-02",
+   "elig": {
+    "groups": [
+     "hesder"
+    ],
+    "study": true
+   },
+   "tags": {
+    "goals": [
+     "study"
+    ],
+    "needs": [],
+    "nowStatus": [
+     "studying"
+    ],
+    "fields": [
+     "education"
+    ],
+    "audience": [
+     "hesder"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי שירתת בהסדר ואולי מעניינת אותך הוראה",
+    "en": "Because you served in hesder and teaching may interest you"
+   },
+   "fieldsAny": false,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "לשאול בישיבה אם יש בה מסלול הוראה ועם איזו מכללה.",
+      "en": "Ask your yeshiva whether it has a teaching track and with which college."
+     }
+    ],
+    "channel": "in_person",
+    "url": "https://fs.knesset.gov.il/globaldocs/MMM/cbd561b5-5de5-f011-a866-005056aa9911/2_cbd561b5-5de5-f011-a866-005056aa9911_11_21798.pdf",
+    "generic": false
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [],
+   "verifiedV6": "2026-12-02"
+  },
+  {
+   "id": "hesder_combat_certificate",
+   "cat": "support",
+   "title": {
+    "he": "הסדר: תעודת לוחם",
+    "en": "Hesder: combat-soldier certificate"
+   },
+   "desc": {
+    "he": "לפי איגוד ישיבות ההסדר, זכאי לתעודת לוחם מי שביצע 12 חודשי לחימה (בלי הטירונות) ועברו לפחות שנתיים מיום הגיוס. מגיעים פיזית למדור בני\"ש.",
+    "en": "Per the Hesder Association, you are entitled to a combat-soldier certificate after 12 combat months (not counting basic training) and at least two years from enlistment. Go in person to the Bnei Yeshivot branch."
+   },
+   "source": {
+    "name": {
+     "he": "איגוד ישיבות ההסדר",
+     "en": "Hesder Yeshivot Association"
+    },
+    "url": "https://hesder.org.il/%D7%A9%D7%90%D7%9C%D7%95%D7%AA-%D7%A0%D7%A4%D7%95%D7%A6%D7%95%D7%AA"
+   },
+   "verified": "2026-12-02",
+   "elig": {
+    "groups": [
+     "hesder"
+    ],
+    "serviceType": [
+     "combat"
+    ]
+   },
+   "tags": {
+    "goals": [],
+    "needs": [
+     "rights"
+    ],
+    "nowStatus": [],
+    "fields": [],
+    "audience": [
+     "hesder",
+     "combat"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "reason": {
+    "he": "כי שירתת כלוחם במסלול הסדר",
+    "en": "Because you served as a combat soldier in hesder"
+   },
+   "fieldsAny": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "deadline": {
+    "date": null,
+    "daysAfterDischarge": null,
+    "note": null,
+    "needsCheck": true
+   },
+   "howToApply": {
+    "steps": [
+     {
+      "he": "להגיע למדור בני\"ש ולבקש תעודת לוחם.",
+      "en": "Go to the Bnei Yeshivot branch and ask for the combat certificate."
+     }
+    ],
+    "channel": "in_person",
+    "url": "https://hesder.org.il/%D7%A9%D7%90%D7%9C%D7%95%D7%AA-%D7%A0%D7%A4%D7%95%D7%A6%D7%95%D7%AA",
+    "generic": false
+   },
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "processingTime": {
+    "days": null,
+    "source": null,
+    "needsCheck": true
+   },
+   "combinable": {
+    "with": [],
+    "notWith": []
+   },
+   "relatedIds": [],
+   "verifiedV6": "2026-12-02",
+   "needsCheck": true,
+   "needsCheckNote": {
+    "he": "דפי איגוד ישיבות ההסדר עודכנו לאחרונה ב-2016. לוודא מול המדור או האיגוד שהנוהל עדיין בתוקף.",
+    "en": "The Hesder Association pages were last updated in 2016. Confirm with the Bnei Yeshivot branch or the Association that the procedure still applies."
+   }
+  }
+ ],
+ "update": [
+  {
+   "id": "lone_rent",
+   "set": {
+    "desc": {
+     "he": "חיילים בודדים משוחררים ששוכרים דירה מקבלים בשנה הראשונה אחרי השחרור עד 1,200 ₪ לחודש (מנובמבר 2026), לעד 12 חודשים: עד 14,400 ₪, בשני תשלומים של עד 7,200 ₪. על שכר דירה בלבד. מ-1.7.2026 צריך לצרף טופס הצהרה שגם המשכיר חותם עליו. המסמכים נבדקים תוך 7 ימי עסקים, והכסף נכנס תוך 14 ימי עסקים מה-SMS על האישור. 3 חודשי לינה בבית החייל נספרים בתוך 12 החודשים.",
+     "en": "Discharged lone soldiers who rent get up to ₪1,200 a month (from November 2026) for up to 12 months in the first year after discharge: up to ₪14,400, in two payments of up to ₪7,200. Rent only. Since 2026-07-01 you must attach a declaration form that the landlord also signs. Documents are checked within 7 business days, and money arrives within 14 business days of the approval SMS. Three months at Beit HaChayal count within the 12 months."
+    },
+    "processingTime": {
+     "days": {
+      "review": 7,
+      "payment": 14,
+      "unit": "business_days"
+     },
+     "source": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/Rent.aspx",
+     "verified": "2026-12-02"
+    },
+    "documents": [
+     {
+      "he": "חוזה שכירות",
+      "en": "Rental contract"
+     },
+     {
+      "he": "טופס הצהרה חתום גם על ידי המשכיר (מ-1.7.2026)",
+      "en": "Declaration form signed also by the landlord (since 2026-07-01)"
+     },
+     {
+      "he": "אישור חשבון בנק",
+      "en": "Bank-account confirmation"
+     }
+    ],
+    "documentsNeedsCheck": false,
+    "tags.audience": [
+     "lone"
+    ],
+    "audienceDetail": {
+     "loneTypesCheck": [
+      "shlichut"
+     ],
+     "note": {
+      "he": "בני שליחים לא זכאים להטבות דיור אחרי השחרור, חוץ ממי שקיבל סיוע בשכר דירה בשירות הסדיר. לכן לבן שליחים: \"כדאי לבדוק\".",
+      "en": "Lone soldiers whose parents are on a mission abroad are not entitled to post-discharge housing benefits, unless they got rent assistance during regular service. So for them: \"worth checking\"."
+     },
+     "source": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/",
+     "verified": "2026-11-30"
+    },
+    "relatedIds_add": [
+     "lone_arnona_exemption",
+     "lone_furniture_grant",
+     "lone_oleh_moia_continuation"
+    ]
+   },
+   "why": {
+    "he": "תשלום בשני חלקים, טופס הצהרה מ-1.7.2026, זמני טיפול; בני שליחים: כדאי לבדוק.",
+    "en": "Two payments, declaration since 2026-07-01, processing times; emissaries' children: worth checking."
+   }
+  },
+  {
+   "id": "lone_soldier_lodging",
+   "set": {
+    "deadline": {
+     "date": null,
+     "daysAfterDischarge": null,
+     "monthsAfterDischarge": 6,
+     "note": {
+      "he": "פונים בתוך חצי שנה מהשחרור. הלינה ל-3 חודשים, והם נספרים בתוך 12 חודשי הסיוע בשכר דירה.",
+      "en": "Apply within six months of discharge. Lodging is for 3 months and counts within the 12 rent-assistance months."
+     },
+     "source": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/sleepingArraingment.aspx",
+     "verified": "2026-12-02"
+    },
+    "tags.audience": [
+     "lone"
+    ],
+    "audienceDetail": {
+     "loneTypesCheck": [
+      "shlichut"
+     ],
+     "note": {
+      "he": "בני שליחים לא זכאים להטבות דיור אחרי השחרור, חוץ ממי שקיבל סיוע בשכר דירה בשירות הסדיר. לכן לבן שליחים: \"כדאי לבדוק\".",
+      "en": "Lone soldiers whose parents are on a mission abroad are not entitled to post-discharge housing benefits, unless they got rent assistance during regular service. So for them: \"worth checking\"."
+     },
+     "source": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/",
+     "verified": "2026-11-30"
+    },
+    "relatedIds_add": [
+     "lone_rent",
+     "lone_yated_apartments"
+    ],
+    "sourceExtra": [
+     {
+      "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/",
+      "verified": "2026-11-30"
+     }
+    ]
+   },
+   "why": {
+    "he": "מועד בחודשים; הקשר ל-12 חודשי שכר הדירה; בני שליחים.",
+    "en": "Deadline in months; link to the 12 rent months; emissaries' children."
+   }
+  },
+  {
+   "id": "lone_extra",
+   "set": {
+    "desc": {
+     "he": "לחיילים בודדים יש זכויות מורחבות גם אחרי השחרור: מקדמה על המענק תוך 14–30 יום, סיוע בשכר דירה עד 1,200 ₪ לחודש לשנה, לינה בבית החייל, פטור מארנונה לעד 4 חודשים, החזרים על פסיכומטרי, מכינה במימון מלא, וחלון של 10 שנים (ולא 5) לסעיפים 7 ו-7א בחוק.",
+     "en": "Lone soldiers have extended rights after discharge: a grant advance within 14–30 days, rent help up to ₪1,200 a month for a year, Beit HaChayal lodging, arnona exemption for up to 4 months, psychometric refunds, a fully funded mechina, and a 10-year window (not 5) for sections 7 and 7A of the law."
+    },
+    "tags.audience": [
+     "lone"
+    ],
+    "relatedIds_add": [
+     "lone_grant_advance",
+     "lone_ten_year_window",
+     "lone_arnona_exemption",
+     "lone_furniture_grant",
+     "lone_yated_apartments",
+     "lone_debt_help",
+     "lone_career_voucher"
+    ],
+    "sourceExtra": [
+     {
+      "url": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/guide.aspx",
+      "verified": "2026-12-02"
+     },
+     {
+      "url": "https://www.hachvana.mod.gov.il/AboutUs/Pages/Law.aspx",
+      "verified": "2026-12-02"
+     }
+    ]
+   },
+   "why": {
+    "he": "תיאור ממשי במקום משפט כללי, וקישורים לרשומות החדשות.",
+    "en": "Concrete description instead of a generic line; links to the new records."
+   }
+  },
+  {
+   "id": "psychometric_lone",
+   "set": {
+    "amount": {
+     "min": null,
+     "max": 1500,
+     "currency": "ILS",
+     "period": "once",
+     "source": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/PsichometriCourse.aspx",
+     "verified": "2026-12-02",
+     "covers": "course"
+    },
+    "duplicateOf": "lone_psychometric_refund",
+    "tags.audience": [
+     "lone"
+    ],
+    "audienceDetail": {
+     "loneTypesExcluded": [
+      "shlichut"
+     ],
+     "source": "https://www.kolzchut.org.il/he/%D7%97%D7%99%D7%99%D7%9C_%D7%91%D7%95%D7%93%D7%93",
+     "verified": "2026-12-02"
+    }
+   },
+   "why": {
+    "he": "הסכום מאומת בדף האגף. כפילות עם lone_psychometric_refund: להשאיר אחד בממשק.",
+    "en": "Amount verified on the Division page. Duplicate of lone_psychometric_refund: show only one in the UI."
+   }
+  },
+  {
+   "id": "lone_psychometric_exam",
+   "set": {
+    "tags.audience": [
+     "lone"
+    ],
+    "sourceExtra": [
+     {
+      "url": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/PsichometriExam.aspx",
+      "verified": "2026-12-02"
+     }
+    ]
+   },
+   "why": {
+    "he": "אומת מול דף האגף.",
+    "en": "Verified against the Division page."
+   }
+  },
+  {
+   "id": "lone_mechina",
+   "set": {
+    "desc": {
+     "he": "לחיילים בודדים משוחררים: מימון מלא של שכר הלימוד במכינה קדם-אקדמית או במכינה להשלמת בגרות, ודמי קיום חודשיים מוגדלים, עד 10 שנים מהשחרור. ה-10 שנים נספרות ביום ההרשמה: אם הן נגמרות באמצע המכינה, המימון ממשיך עד הסוף. מי שהשתחרר מיולי 2021 נרשם ישירות מול המכינה עם אישור בודד מאפליקציית \"הארנק הצה\"לי\". הסיוע בנוסף לפיקדון.",
+     "en": "For discharged lone soldiers: full tuition at a pre-academic or bagrut-completion mechina, plus an increased monthly living allowance, up to 10 years after discharge. The 10 years are counted at registration: if they end mid-programme, funding continues to the end. Those discharged from July 2021 register directly with the mechina using the lone-soldier confirmation from the IDF Wallet app. This is on top of the deposit."
+    },
+    "tags.audience": [
+     "lone"
+    ],
+    "relatedIds_add": [
+     "lone_ten_year_window"
+    ]
+   },
+   "why": {
+    "he": "הובהר איך סופרים את 10 השנים.",
+    "en": "Clarified how the 10 years are counted."
+   }
+  },
+  {
+   "id": "heseg",
+   "set": {
+    "audienceDetail": {
+     "loneTypesExcluded": [
+      "shlichut"
+     ],
+     "note": {
+      "he": "לא לבני שליחים.",
+      "en": "Not for children of emissaries."
+     },
+     "source": "https://www.heseg.com",
+     "verified": "2026-11-27"
+    },
+    "tags.audience": [
+     "lone"
+    ]
+   },
+   "why": {
+    "he": "התנאי \"לא לבני שליחים\" כבר בתיאור; עכשיו גם במנוע.",
+    "en": "\"Not for emissaries' children\" was in the text; now also in the engine."
+   }
+  },
+  {
+   "id": "discharge_grant",
+   "set": {
+    "hesderNote": {
+     "he": "בהסדר: החישוב כולל גם את חודשי השל\"ת, עד 32 חודשים. ראו hesder_grant_deposit.",
+     "en": "Hesder: the calculation also counts SHAT months, up to 32. See hesder_grant_deposit."
+    },
+    "relatedIds_add": [
+     "hesder_grant_deposit",
+     "lone_grant_advance"
+    ]
+   },
+   "why": {
+    "he": "קישור למסלול ההסדר ולמקדמה לבודדים.",
+    "en": "Link to hesder and the lone advance."
+   }
+  },
+  {
+   "id": "lone_hotline",
+   "set": {
+    "relatedIds_add": [
+     "lone_extra",
+     "lone_rent"
+    ],
+    "tags.audience": [
+     "lone"
+    ]
+   },
+   "why": {
+    "he": "קישורים רלוונטיים.",
+    "en": "Relevant links."
+   }
+  },
+  {
+   "id": "tax_credit_points",
+   "set": {
+    "hesderNote": {
+     "he": "בני ישיבות הסדר: לפי כל זכות, נקודות הזיכוי נקבעות לפי כל תקופת המסלול (כולל חודשי הישיבה), ולכן בדרך כלל 2 נקודות.",
+     "en": "Hesder students: per Kol Zchut, credit points are set by the whole track (including yeshiva months), so usually 2 points."
+    },
+    "sourceExtra": [
+     {
+      "url": "https://www.kolzchut.org.il/he/%D7%A0%D7%A7%D7%95%D7%93%D7%95%D7%AA_%D7%96%D7%99%D7%9B%D7%95%D7%99_%D7%9E%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%D7%9C%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D_%D7%9E%D7%A9%D7%95%D7%97%D7%A8%D7%A8%D7%99%D7%9D_%D7%95%D7%9E%D7%A1%D7%99%D7%99%D7%9E%D7%99_%D7%A9%D7%99%D7%A8%D7%95%D7%AA_%D7%9C%D7%90%D7%95%D7%9E%D7%99-%D7%90%D7%96%D7%A8%D7%97%D7%99",
+      "verified": "2026-12-02"
+     }
+    ],
+    "tags.audience_add": [
+     "hesder"
+    ]
+   },
+   "why": {
+    "he": "הסדר: לחשב נקודות זיכוי לפי כל המסלול, לא לפי החודשים הפעילים.",
+    "en": "Hesder: compute credit points by the whole track, not active months."
+   }
+  },
+  {
+   "id": "preferred_work",
+   "set": {
+    "hesderNote": {
+     "he": "בני ישיבות הסדר: לא ברור מאיזה תאריך נספרות השנתיים, מסוף השירות הפעיל או מסוף השל\"ת. ביטוח לאומי לא מפרט את זה. להציג \"כדאי לבדוק\" ולהפנות לביטוח לאומי (6050*).",
+     "en": "Hesder students: it is unclear whether the two years run from the end of active service or the end of SHAT. National Insurance does not say. Show \"worth checking\" and refer to National Insurance (*6050)."
+    },
+    "tags.audience_add": [
+     "hesder"
+    ],
+    "sourceExtra": [
+     {
+      "url": "https://www.btl.gov.il/benefits/Demobilized_Soldier/tnaeyZakaut/Pages/%D7%AA%D7%A0%D7%90%D7%99-%D7%A9%D7%A0%D7%99.aspx",
+      "verified": "2026-12-02"
+     }
+    ]
+   },
+   "why": {
+    "he": "הסדר: מועד תחילת החלון לא ברור, ולכן כדאי לבדוק.",
+    "en": "Hesder: window start unclear, so worth checking."
+   }
+  },
+  {
+   "id": "yated_program",
+   "set": {
+    "source.url": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/guide.aspx",
+    "source.verified": "2026-12-02",
+    "relatedIds_add": [
+     "lone_yated_apartments"
+    ],
+    "loneNote": {
+     "he": "לבודדים ילידי הארץ: הרשמה בטלפון 118 (מדריך האגף).",
+     "en": "Israeli-born lone soldiers: register at 118 (Division guide)."
+    }
+   },
+   "why": {
+    "he": "לרשומה לא היה קישור למקור. נוסף מדריך האגף לבודדים.",
+    "en": "The record had no source URL. Added the Division lone-soldier guide."
+   }
+  }
+ ]
+}
