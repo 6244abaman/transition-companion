@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v274-motion"; // lone-hesder
+const CACHE = "tc-v275-intro-video"; // lone-hesder
 const APP_FILES = [
   "./",
   "./index.html",
@@ -50,6 +50,8 @@ const APP_FILES = [
   "./data/compass.v1.js",
   "./chat-sync.js",
   "./motion-plus.js",
+  "./media/intro-he.jpg",
+  "./media/intro-en.jpg",
   "./data/contacts.v6.js",
   "./manifest.json",
   "./manifest.he.json",

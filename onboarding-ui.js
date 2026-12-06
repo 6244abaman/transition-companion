@@ -934,6 +934,28 @@ window.MomentumOnboarding = function (ctx) {
   /* What's here — one calm screen between "thank you" and the first question (owner, 2 Dec 2026). */
   // owner (5 Dec 2026, after Aba's note): a real introduction before any question — who we are for the person, what waits
   // here, and why we ask — and only then the process. Seen once: whoever finished the sign-up opens straight on Home.
+  // the short intro video (owner, 6 Dec 2026): "put the video before the sign-up, nicely placed, in the person's language".
+  // A poster card; a tap opens the video over the screen with sound and controls. Nothing loads until it is opened.
+  function introVideo(he) {
+    var src = he ? './media/intro-he.mp4' : './media/intro-en.mp4', poster = he ? './media/intro-he.jpg' : './media/intro-en.jpg';
+    var open = function () {
+      try { window.MomentumStats && window.MomentumStats.track('signup', 'intro_video'); } catch (e) {}
+      var back = document.activeElement;
+      var vid = h('video', { class: 'ob-vid-player', src: src, poster: poster, controls: '', autoplay: '', playsinline: '', preload: 'auto' });
+      var close = function () { try { vid.pause(); } catch (e) {} wrap.remove(); document.removeEventListener('keydown', onKey); try { back && back.focus(); } catch (e) {} };
+      var onKey = function (e) { if (e.key === 'Escape') close(); };
+      var x = h('button', { type: 'button', class: 'ob-vid-x', 'aria-label': he ? 'סגירת הסרטון' : 'Close the video', onclick: close }, '×');
+      var wrap = h('div', { class: 'ob-vid-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': he ? 'סרטון: מה מחכה לך כאן' : 'Video: what waits for you here', onclick: function (e) { if (e.target === wrap) close(); } },
+        h('div', { class: 'ob-vid-frame' }, vid, x));
+      document.body.append(wrap); document.addEventListener('keydown', onKey); setTimeout(function () { try { x.focus(); } catch (e) {} }, 30);
+      vid.addEventListener('ended', function () { setTimeout(close, 600); });
+    };
+    return h('button', { type: 'button', class: 'ob-vid', onclick: open, 'aria-label': he ? 'לצפות בסרטון קצר על האפליקציה, 30 שניות' : 'Watch a short video about the app, 30 seconds' },
+      h('img', { class: 'ob-vid-img', src: poster, alt: '', loading: 'lazy', decoding: 'async' }),
+      h('span', { class: 'ob-vid-shade', 'aria-hidden': 'true' }),
+      h('span', { class: 'ob-vid-play', 'aria-hidden': 'true' }, h('i', {})),
+      h('span', { class: 'ob-vid-txt' }, h('b', {}, he ? 'לפני שמתחילים — 30 שניות' : 'Before we start — 30 seconds'), h('small', {}, he ? 'מה מחכה לך כאן, בסרטון קצר' : 'What waits for you here, in a short video')));
+  }
   function aboutScreen() {
     var he = isHe();
     var rows = he ? [
@@ -963,6 +985,7 @@ window.MomentumOnboarding = function (ctx) {
         h('p', { class: 'ob-eyebrow' }, he ? 'לפני שמתחילים' : 'Before we start'),
         h('h1', { class: 'ob-title ob-hello-title', tabindex: '-1' }, he ? 'אנחנו כאן בשבילך' : "We're here for you"),
         h('p', { class: 'ob-sub ob-hello-lead' }, he ? 'אחרי השירות מתחיל פרק חדש, ואיתו הרבה שאלות: מה מגיע לי, מה עושים עכשיו, למי פונים. בנינו את המקום הזה כדי לתת את השירות הכי טוב שאפשר למי שסיים לשרת, בחינם ובשפה פשוטה.' : 'After your service a new chapter starts, and with it many questions: what am I entitled to, what now, who do I turn to. We built this place to give the best service we can to those who finished serving, free and in plain words.'),
+        introVideo(he),
         promises,
         h('h2', { class: 'ob-rowlabel ob-hello-h2' }, he ? 'מה מחכה לך כאן' : 'What waits for you here'),
         list,
