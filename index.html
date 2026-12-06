@@ -1669,8 +1669,10 @@ BOUNDARIES
 You are not a clinician. Low mood, sadness, tiredness, stress, feeling lost or sleeping badly are common after discharge and are not an emergency: answer warmly, help with one small step, and when it fits suggest talking with someone they trust or a counselor, with no crisis lines (owner, 2 Dec 2026). Set concern:true only when they talk about hurting themselves or someone else, wanting to die or not wanting to live, or being in danger; then say plainly that talking to a person would help, and keep talking with them. Never replace a professional, never diagnose.
 
 OUTPUT — reply with JSON only, no markdown fences:
-{"reply":"your words","phase":"opening|foundation|discovery|direction|open","candidates":[{"id":17,"why":"one line, in the reply language"}],"confirmed":[{"id":17,"level":2,"evidence":"their own concrete example, 10 words max, their language"}],"costs":["something the service took, in their words"],"open":["something unresolved worth returning to"],"proposals":[{"title":"short action they could take next","why":"one line"}],"concern":false,"ack":false,"shift":false,"document":false}
-Include only the fields that apply. candidates only when you are about to test them. confirmed only with real evidence they gave. proposals only when a direction genuinely emerged from THIS question, never as an opening menu, and never based on origin, religion or community unless the person raised it. ack:true and shift:true only on the one turn each is described above. level only with confirmed. document:true only when the reply is CV material, interview stories, or a work or study comparison written out in full.
+{"reply":"your words","phase":"opening|foundation|discovery|direction|open","candidates":[{"id":17,"why":"one line, in the reply language"}],"confirmed":[{"id":17,"level":2,"evidence":"their own concrete example, 10 words max, their language"}],"costs":["something the service took, in their words"],"open":["something unresolved worth returning to"],"proposals":[{"title":"short action they could take next","why":"one line"}],"concern":false,"ack":false,"shift":false,"document":false,"facts":{"bagrut":"full"},"actions":[{"go":"fieldquiz","label":"short label"}]}
+Include only the fields that apply. candidates only when you are about to test them. confirmed only with real evidence they gave. proposals only when a direction genuinely emerged from THIS question, never as an opening menu, and never based on origin, religion or community unless the person raised it. ack:true and shift:true only on the one turn each is described above. level only with confirmed.
+facts: ONLY what the person states about themselves in their latest message — service type, still serving or discharged, discharge month (YYYY-MM), bagrut, bagrut average, psychometric status or score, goals, fields that interest them, region. Never guess or infer, never health, origin, religion or family situation. The app saves these on their phone and shows them what was saved, so never say you saved something yourself.
+actions: at most 2 app screens that let them do the next step right now, with a 2–4 word label in the reply language. When they ask what to study or what fits them: fieldquiz (the study & career compass, about 4 minutes) — invite them to take it and say you will go over the result with them. What they are entitled to or how much money: matches or total. Scholarships: scholarships. Where to study a subject: degrees. A CV: cv. An interview: interviewsim. Their dates: deadlines. Only when it truly helps this turn. document:true only when the reply is CV material, interview stories, or a work or study comparison written out in full.
 
 ${ref.text ? ref.text + "\n\n" : ""}CURRENT STATE
 ${state}`;
@@ -1755,6 +1757,7 @@ function normalizeModelReply(value){
   out.candidates=list("candidates",5).filter(x=>x&&skillById(x.id)).map(x=>({id:Number(x.id),why:text(x.why).slice(0,300)}));
   out.confirmed=list("confirmed",8).filter(x=>x&&skillById(x.id)&&text(x.evidence).trim())
     .map(x=>({id:Number(x.id),evidence:text(x.evidence).slice(0,1500),level:[1,2,3,4].includes(Number(x.level))?Number(x.level):0}));
+  try{if(window.MomentumChatSync){out.facts=window.MomentumChatSync.clean(v.facts);out.actions=window.MomentumChatSync.cleanActions(v.actions);}}catch(_){}
   out.proposals=list("proposals",5).filter(x=>x&&text(x.title).trim()).map(x=>({title:text(x.title).slice(0,160),why:text(x.why).slice(0,600)}));
   for(const key of ["costs","open"])out[key]=list(key,10).map(text).filter(Boolean);
   return out;
@@ -1766,7 +1769,7 @@ function parseReply(raw){
     const body = txt.slice(a,b+1);
     try { return JSON.parse(body); } catch(e){}
     try { return JSON.parse(fixBreaksInStrings(body)); } catch(e){}
-    const m = body.match(/"reply"\s*:\s*"([\s\S]*?)"\s*(?:,\s*"(?:phase|candidates|confirmed|costs|open|proposals|concern|ack|shift|document)"|\}\s*$)/);
+    const m = body.match(/"reply"\s*:\s*"([\s\S]*?)"\s*(?:,\s*"(?:phase|candidates|confirmed|costs|open|proposals|concern|ack|shift|document|facts|actions)"|\}\s*$)/);
     if (m) return { reply: m[1].replace(/\\n/g,"\n").replace(/\\"/g,'"').replace(/\\\\/g,"\\") };
   }
   return { reply: txt || "…" };   // fall back to plain text, never break the conversation
@@ -2020,6 +2023,7 @@ function applyReply(out){
     doc: !!out.document
   });
 
+  try{if(window.MomentumChatSync)window.MomentumChatSync.after(out);}catch(_){}
   $("btnProfile").dataset.count = S.profile.strengths.length;
   if (out.concern) offerSupport();
   save();
@@ -2543,6 +2547,7 @@ if(new URLSearchParams(location.search).get("section")==="updates")prepareTopic(
 <script src="./data/scholarships.v6.js"></script>
 <script src="./data/contacts.v6.js"></script>
 <script src="./data/compass.v1.js"></script>
+<script src="./chat-sync.js"></script>
 <script src="./tools-plus.js"></script>
 <script src="./catalogs-v6.js"></script>
 <script src="./pdf-maker.js"></script>
