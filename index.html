@@ -2495,13 +2495,13 @@ function skillsTopicText(){
   ?"עדיין לא זוהו כישורים אישיים בשיחה שלך. נוכל לבדוק כישורים כמו עבודת צוות, פתרון בעיות או מנהיגות לפי הניסיון שלך, אלה דוגמאות לבדיקה, לא קביעה שיש לך אותם.\n\nבאיזה סוג שירות שירתת, ומה היו התפקיד והדרגה שלך? אפשר לציין יחידה באופן כללי, בלי פרטים מסווגים."
   :"No personal skills have been identified in your conversation yet. We can explore skills such as teamwork, problem-solving or leadership based on your experience, these are examples to check, not claims about your skills.\n\nWhat kind of service did you do, and what were your role and rank? You can name the unit generally, without classified details.";
 }
-function prepareTopic(topic){
+function prepareTopic(topic,opts){
  if(sendingUserMessage || $("thinking"))return;
  closeDrawer(); stopSpeaking();
  const existing = conversationEntries().some(entry => entry.topic === topic[0]);
  S.started=true; activateTopic(topic[0]); S.ack=true;
  enterChat(); paintTopicPanel();
- if (!existing) {
+ if (!existing && !(opts && opts.quiet)) {
    const reply=topic[0]==="skills"?skillsTopicText():TOPIC_RESPONSES[topic[0]][S.lang==="he"?1:0];
    pushMsg("assistant",reply,{kind:"topic",topic:topic[0]});
  } else save();

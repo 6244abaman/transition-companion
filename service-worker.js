@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v276-polish"; // lone-hesder
+const CACHE = "tc-v277-ask-topic"; // lone-hesder
 const APP_FILES = [
   "./",
   "./index.html",
