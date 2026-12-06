@@ -6,7 +6,7 @@
   "scripts": {
     "test": "npm run test:legacy && npm run test:integration && npm run test:next && npm run test:review && npm run test:home && npm run test:stats && npm run test:vault && npm run test:proxy",
     "test:stats": "node --test tests/stats-service.test.js tests/usage-stats.test.js tests/stats-vault.test.js",
-    "test:home": "node --test tests/home-pathways.test.js",
+    "test:home": "node --test tests/home-pathways.test.js tests/compass-data.test.js",
     "build:review": "node scripts/build-review.cjs",
     "check:links": "node scripts/check-links.cjs",
     "test:review": "node --test tests/review-build.test.js",

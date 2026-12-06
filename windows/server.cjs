@@ -24,7 +24,7 @@ const publicFiles = new Set([
   'manifest.json', 'manifest.he.json', 'og-image.png', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
   'icon-512.png', 'companion-mentor.jpeg', 'welcome-hero.jpeg',
   'legal.html',
-  'catalogs-v6.js', 'data/benefits.v6.js', 'data/scholarships.v6.js', 'data/contacts.v6.js',
+  'catalogs-v6.js', 'data/benefits.v6.js', 'data/scholarships.v6.js', 'data/compass.v1.js', 'data/contacts.v6.js',
   'data/bigtrip.v6.json', 'data/costliving.v6.json', 'data/courses.v6.json', 'data/deadlines.v6.json',
   'data/employers-center.v6.json', 'data/employers-haifa.v6.json', 'data/employers-jerusalem.v6.json', 'data/employers-north.v6.json',
   'data/employers-south.v6.json', 'data/employers-tel_aviv.v6.json', 'data/employers.v6.json', 'data/entrepreneurship.v6.json',

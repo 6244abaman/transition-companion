@@ -711,6 +711,7 @@
       wrap.append(srcLine(p.sources, p.verified), note(tr('Pay figures are averages of employees in the occupation group (Avodata), not an offer. Satisfaction and an official shortage list are not in the data yet.', 'נתוני השכר הם ממוצע של עובדים בקבוצת המקצוע (עבודאטה), לא הצעת שכר. שביעות רצון ורשימת מחסור רשמית עוד לא במאגר.')));
       return wrap;
     }
+    W.__mpOpenProf = id => { profView = profPending = id; showPage('professions'); try { document.getElementById('plusPage').scrollTop = 0; } catch (_) {} };
     function professions() {
       // a new visit (tab, menu) opens the list; a link to one profession, Back or a refresh keep it
       if (W.__mpFreshPage) profView = profPending || '';

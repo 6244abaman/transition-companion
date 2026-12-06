@@ -1382,7 +1382,7 @@
     // 3. the tools of their goals
     const T = {cv: ['pen', tr('Build my CV', 'לבנות קורות חיים'), tr('Guided, with a clean PDF', 'מודרך, עם PDF נקי')],
       interviewsim: ['talk', tr('Interview simulator', 'סימולטור ראיון עבודה'), tr('Practice out loud, get feedback right away', 'מתרגלים בקול, מקבלים משוב מיד')],
-      fieldquiz: ['compass', tr('Which field fits me', 'איזה תחום מתאים לי'), tr('A few short questions', 'כמה שאלות קצרות')],
+      fieldquiz: ['compass', tr('Study & career compass', 'מצפן לימודים וקריירה'), tr('About 4 minutes, ranked by fit', 'בערך 4 דקות, לפי התאמה')],
       studypaths: ['signpost', tr('Compare study paths', 'השוואת מסלולי לימוד'), tr('Degree, practical engineering, course', 'תואר, הנדסאי, קורס')],
       psychometric: ['pencil', tr('Psychometric planner', 'מתכנן פסיכומטרי'), tr('Countdown and a weekly plan', 'ספירה לאחור ותוכנית שבועית')],
       grantplan: ['banknote', tr('Plan the grant', 'לתכנן את המענק'), tr('See how it splits', 'לראות איך הוא מתחלק')],
@@ -3379,7 +3379,9 @@
             if (lines.length) facts.push('their My Path in the app (name steps exactly like this; point them to "המסלול שלי" / "My Path" to tick a step): ' + lines.join(' | ')); } catch (_) {}
           // the field quiz result, when they took it
           try { const q = window.MomentumProfile && window.MomentumProfile.read().quiz, QN = {people: 'people & leadership', tech: 'technical & hands-on', data: 'analysis & systems', care: 'care & education', field: 'field & action'};
-            if (q && q.tags && QN[q.tags[0]]) facts.push('the "which field fits me" quiz in the app pointed to: ' + QN[q.tags[0]] + ' (a starting point, not a verdict)'); } catch (_) {}
+            const RN = {R: 'Realistic/hands-on', I: 'Investigative', A: 'Artistic', S: 'Social/helping', E: 'Enterprising/leading', C: 'Conventional/organising'};
+            if (q && q.v === 2 && q.code) facts.push('the study & career compass in the app (O*NET-based interest activities) gave their Holland interest profile ' + String(q.code).split('').map(c => RN[c] || c).join(' > ') + (q.values && q.values.length ? '; what matters to them at work: ' + q.values.join(', ') : '') + ' (it opens options, not a verdict; help them check 3-5 options in depth and keep a second best)');
+            else if (q && q.tags && QN[q.tags[0]]) facts.push('the "which field fits me" quiz in the app pointed to: ' + QN[q.tags[0]] + ' (a starting point, not a verdict)'); } catch (_) {}
           // v6: the professions from the database that fit what they told us (public data; only when that page was opened)
           try { const pc = window.MomentumV6 && window.MomentumV6.aiContext ? window.MomentumV6.aiContext() : ''; if (pc) facts.push(pc); } catch (_) {}
         }
