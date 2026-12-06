@@ -34,8 +34,28 @@
       if (el.dataset.mvTo !== String(to)) return; el.textContent = fmt(Math.round(to * e)); if (k < 1) requestAnimationFrame(tick); };
     el.dataset.mvTo = String(to); el.textContent = fmt(0); requestAnimationFrame(tick);
   }
+  // list cards get a coloured initial, so a long list reads as distinct places, not one block of text (not motion: always on)
+  const AV = ['#2F8A62', '#3D7BE0', '#D9822B', '#7A5AC8', '#C2507F', '#2E8F8F'];
+  function avatars(root) {
+    root.querySelectorAll('.v6-card > .bn-top').forEach(top => {
+      if (top.querySelector('.mv-av')) return; const t = top.querySelector('.bn-title'); if (!t) return;
+      const txt = (t.textContent || '').replace(/^[^\p{L}\p{N}]+/u, ''), ch = txt.charAt(0); if (!ch) return;
+      let hs = 0; for (const c of txt) hs = (hs * 31 + c.charCodeAt(0)) >>> 0;
+      const av = D.createElement('span'); av.className = 'mv-av'; av.setAttribute('aria-hidden', 'true'); av.style.setProperty('--c', AV[hs % AV.length]); av.textContent = ch;
+      top.prepend(av); top.classList.add('has-av');
+    });
+    const pg = (D.getElementById('plusPage') || {dataset: {}}).dataset.page || '';
+    if (['volunteering', 'courses', 'scholarships', 'mentoring', 'employers', 'prefwork', 'entrepreneurship', 'milrecog', 'degrees'].indexOf(pg) >= 0) root.querySelectorAll('.xp-row').forEach(row => {
+      if (row.querySelector('.mv-av')) return; const t = row.querySelector('.xp-title'); if (!t) return;
+      const txt = (t.textContent || '').replace(/^[^\p{L}\p{N}]+/u, ''), ch = txt.charAt(0); if (!ch) return;
+      let hs = 0; for (const c of txt) hs = (hs * 31 + c.charCodeAt(0)) >>> 0;
+      const av = D.createElement('span'); av.className = 'mv-av'; av.setAttribute('aria-hidden', 'true'); av.style.setProperty('--c', AV[hs % AV.length]); av.textContent = ch;
+      row.prepend(av); row.classList.add('has-av');
+    });
+  }
   function scan(root) {
-    if (!root || reduce()) return;
+    if (!root) return; avatars(root);
+    if (reduce()) return;
     root.querySelectorAll(REVEAL).forEach(el => { if (done.has(el)) return; done.add(el); el.classList.add('mv-pre'); io.observe(el); });
     root.querySelectorAll(BARS).forEach(el => { if (done.has(el) || el.tagName === 'INPUT') return; done.add(el); el.classList.add('mv-bar'); io.observe(el); });
     // big figures: a leaf whose text is a money number and whose type is large; the budget counts its own
