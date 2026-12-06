@@ -1648,8 +1648,20 @@
       body.append(h('h2', { class: 'tcp-plan-h' }, MC.planTitle));
       body.append(h('p', { class: 'tcp-hint' }, MC.planNote));
       var plan = h('div', { class: 'tcp-splitplan' }), goalLabel = depositGoalLabel();
+      var emerg = grant ? Math.min(Math.round(grant * 0.6 / 100) * 100, 9000) : 0, flex = grant ? Math.max(0, grant - emerg) : 0;
+      // the whole sum as one ring (owner, 6 Dec 2026: "make it beautiful, not blocks of data"): the same three parts as the plan below
+      if (grant || deposit) {
+        var segs = [], tot = 0, acc = 0;
+        if (grant) { segs.push([MC.emergency, emerg, '#2F8A62']); segs.push([MC.flexible, flex, '#E0A21B']); }
+        if (deposit) segs.push([goalLabel || MC.approved[0], deposit, '#3D7BE0']);
+        segs.forEach(function (x) { tot += x[1]; });
+        var stops = segs.map(function (x) { var a0 = acc / tot * 100; acc += x[1]; return x[2] + ' ' + a0.toFixed(2) + '% ' + (acc / tot * 100).toFixed(2) + '%'; }).join(', ');
+        body.append(h('div', { class: 'tcp-ring-wrap' },
+          h('div', { class: 'tcp-ring', style: 'background:conic-gradient(' + stops + ')', role: 'img', 'aria-label': segs.map(function (x) { return x[0] + ' ' + money(x[1]); }).join(', ') },
+            h('div', { class: 'tcp-ring-c' }, h('small', {}, isHe() ? 'סה״כ' : 'Total'), h('b', {}, money(tot)))),
+          h('ul', { class: 'tcp-ring-legend' }, segs.map(function (x) { return h('li', {}, h('i', { style: 'background:' + x[2] }), h('span', {}, x[0]), h('b', {}, money(x[1])), h('small', {}, Math.round(x[1] / tot * 100) + '%')); }))));
+      }
       if (grant) {
-        var emerg = Math.min(Math.round(grant * 0.6 / 100) * 100, 9000), flex = Math.max(0, grant - emerg);
         plan.append(splitRow('grant', MC.emergency, money(emerg), MC.emergencyWhy, MC.fromGrant));
         plan.append(splitRow('grant', MC.flexible, money(flex), MC.flexibleWhy, MC.fromGrant));
       }
