@@ -4008,7 +4008,7 @@
         if (where === 'bottom') return h('div', {class: 'gd-save-row gd-save-bottom'}, go);
         const plansB = plans().length ? btn(tr('My saved plans (', 'התוכניות השמורות שלי (') + plans().length + ')', () => { st.viewPlans = true; paint(); }, 'plus-link') : null;
         return h('div', {class: 'gd-save-row'}, go,
-          h('p', {class: 'plus-muted gd-save-note'}, tr('The steps below will wait for you on the home screen as "My tasks", with a box to tick each one.', 'הצעדים למטה יחכו לך במסך הבית בתור "המשימות שלי", עם סימון לכל אחד.')),
+          h('p', {class: 'plus-muted gd-save-note'}, tr('The steps below will wait for you on the home screen, under My tasks, with a box to tick each one.', 'הצעדים למטה יחכו לך במסך הבית, ברשימת המשימות שלי, עם סימון לכל אחד.')),
           plansB);
       }
       function planCards() {
@@ -4222,7 +4222,7 @@
         box.replaceChildren(h('section', {class: 'plus-card gd-card' + (enter ? ' gd-enter' : '')},
           st.goals.length ? h('div', {class: 'gd-top'},
             // bug #12: every answer can open a branch, so a total would jump; the number only rises and the bar shows the way
-            h('span', {class: 'gd-step'}, tr('Question ' + qNum, 'שאלה ' + qNum) + (remaining <= 2 ? tr(' · almost done', ' · כמעט סיימנו') : '')),
+            h('span', {class: 'gd-step'}, tr('Question ' + qNum, 'שאלה ' + qNum) + (remaining <= 1 ? tr(' · the last one', ' · השאלה האחרונה') : remaining === 2 ? tr(' · one more after this', ' · עוד אחת אחריה') : '')),
             (() => { const sp = h('span', {style: '--p:' + ((st.lastPct != null ? st.lastPct : Math.max(6, pct)) / 100)}); const to = Math.max(6, pct); st.lastPct = to; requestAnimationFrame(() => requestAnimationFrame(() => sp.style.setProperty('--p', to / 100))); return h('div', {class: 'gd-prog', 'aria-hidden': 'true'}, sp); })()) : null,
           answered === 0 ? h('p', {class: 'gd-opener'}, opener()) : null,
           // the feedback line keeps its place even when empty, so the card doesn't jump (brief P2-14)

@@ -309,7 +309,7 @@
         s && s.url ? [' ', h('a', {href: s.url, target: '_blank', rel: 'noopener noreferrer', class: 'plus-link'}, tr('source', 'למקור') + ' ↗')] : null);
     };
     const checkLine = r => (r.needsCheck === true || (r.needsCheck && typeof r.needsCheck === 'object')) ? h('p', {class: 'v6-check'},
-      r.needsCheckNote && !(isHe() && typeof r.needsCheckNote === 'string' && !/[\u0590-\u05FF]/.test(r.needsCheckNote)) ? L(r.needsCheckNote) : /* an English-only internal note never shows on the Hebrew site (scan, 2 Dec 2026) */ (r.needsCheck && typeof r.needsCheck === 'object' && (r.needsCheck.he || r.needsCheck.en) ? L(r.needsCheck) : tr('Some details were not checked yet — worth confirming with them.', 'חלק מהפרטים עוד לא נבדקו — כדאי לוודא מולם.'))) : null;
+      r.needsCheckNote && typeof r.needsCheckNote === 'object' ? L(r.needsCheckNote) : /* an English-only internal note never shows on the Hebrew site (scan, 2 Dec 2026) */ (r.needsCheck && typeof r.needsCheck === 'object' && (r.needsCheck.he || r.needsCheck.en) ? L(r.needsCheck) : tr('Some details were not checked yet — worth confirming with them.', 'חלק מהפרטים עוד לא נבדקו — כדאי לוודא מולם.'))) : null;
     const badge = (st, maybe) => h('span', {class: 'bn-badge bn-badge-' + (st === 'other' ? 'no' : st)}, badgeText(st, maybe));
     // long lists open with the first few; "show more" adds the next ones. A record linked from elsewhere is always rendered.
     function pager(items, render, idOf, step) {
@@ -541,7 +541,7 @@
         load(cfg.file).then(doc => {
           const recs = cfg.records ? cfg.records(doc) : doc.records;
           body.replaceChildren(...(cfg.top ? [cfg.top(doc)] : []), catalogList(recs, cfg),
-            doc.summary && doc.summary.missingSources ? note(String(L(doc.summary.missingSources)).replace(/\s*needsCheck\b/g, isHe() ? ' "כדאי לבדוק"' : ' "worth checking"')) : null); // a data key never shows as text (deep scan, 3 Dec 2026)
+            doc.summary && doc.summary.missingSources ? note(tr('Not everything is here: some dates, addresses or opening hours were not published. Check the official site before you go.', 'לא הכול כאן: חלק מהמועדים, הכתובות או שעות הפתיחה לא פורסמו. לפני שפונים, כדאי לבדוק באתר הרשמי.')) : null); // a data key never shows as text (deep scan, 3 Dec 2026)
         }).catch(() => body.replaceChildren(failed(go)));
       };
       go();
@@ -1282,7 +1282,7 @@
           paintTicket(); paintCounts();
           body.replaceChildren(h('p', {class: 'cal-lead'}, tr('Before the big trip: money, documents, health and safety, only from official sources. Tick what is done; it stays on this phone.', 'לפני הטיול הגדול: כסף, מסמכים, בריאות ובטיחות, רק ממקורות רשמיים. מסמנים מה כבר טופל, וזה נשאר בטלפון הזה.')),
             ticket, tripMoney(), sections,
-            doc.summary && doc.summary.missingSources ? note(String(L(doc.summary.missingSources)).replace(/\s*needsCheck\b/g, isHe() ? ' "כדאי לבדוק"' : ' "worth checking"')) : null,
+            doc.summary && doc.summary.missingSources ? note(tr('Not everything is here: some dates, addresses or opening hours were not published. Check the official site before you go.', 'לא הכול כאן: חלק מהמועדים, הכתובות או שעות הפתיחה לא פורסמו. לפני שפונים, כדאי לבדוק באתר הרשמי.')) : null,
             h('div', {class: 'plus-row'}, btn(tr('Trip budget', 'תקציב לטיול'), () => showPage('budgetplan'), 'plus-link'), btn(tr('Travel insurance', 'ביטוח נסיעות'), () => showPage('insurance'), 'plus-link')));
         }).catch(() => body.replaceChildren(failed(go)));
       };
@@ -1357,7 +1357,7 @@
           paint();
           body.replaceChildren(h('section', {class: 'en-card'}, h('h3', {}, tr('The road to your own business', 'הדרך לעסק משלך')), road,
             h('p', {class: 'en-tip'}, tr('Tap a station to see only its options.', 'נוגעים בתחנה כדי לראות רק את האפשרויות שלה.'))), listBox,
-            doc.summary && doc.summary.missingSources ? note(String(L(doc.summary.missingSources)).replace(/\s*needsCheck\b/g, isHe() ? ' "כדאי לבדוק"' : ' "worth checking"')) : null);
+            doc.summary && doc.summary.missingSources ? note(tr('Not everything is here: some dates, addresses or opening hours were not published. Check the official site before you go.', 'לא הכול כאן: חלק מהמועדים, הכתובות או שעות הפתיחה לא פורסמו. לפני שפונים, כדאי לבדוק באתר הרשמי.')) : null);
         }).catch(() => body.replaceChildren(failed(go)));
       };
       go();

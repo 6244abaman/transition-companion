@@ -80,7 +80,12 @@
     }
     // P1 countdown
     var monthOnly = p && p.service.expectedPrecision === 'month';
-    if (!d.baseDate) wrap.append(item(T('ספירה לאחור', 'Countdown'), T('כשמוסיפים בהפרטים שלי את תאריך השחרור הצפוי (גם חודש משוער מספיק), כאן תופיע הספירה לאחור.', 'Add your expected discharge date in My details (a rough month is enough) and the countdown appears here.')));
+    // already discharged (the profile says so): no countdown to a date that passed (6 Dec 2026: it said "about a month to
+    // discharge" two months after it), and a way to the after-discharge guide instead
+    if (d.mode === 'post') wrap.append(h('section', { class: 'plus-card' }, h('h2', { class: 'plus-card-title' }, T('השחרור כבר מאחוריך', 'Discharge is behind you')),
+      h('p', {}, T('הדף הזה עוזר להתכונן לפני השחרור. הצעדים שלך מעכשיו נמצאים במדריך השחרור.', 'This page helps before discharge. Your next steps are in the discharge guide.')),
+      btn(T('למדריך השחרור', 'To the discharge guide'), function () { try { root.MomentumPlus.showPage('guide'); } catch (e) {} }, 'plus-btn primary')));
+    else if (!d.baseDate) wrap.append(item(T('ספירה לאחור', 'Countdown'), T('כשמוסיפים בהפרטים שלי את תאריך השחרור הצפוי (גם חודש משוער מספיק), כאן תופיע הספירה לאחור.', 'Add your expected discharge date in My details (a rough month is enough) and the countdown appears here.')));
     else wrap.append(item(T('ספירה לאחור', 'Countdown'), monthOnly ? T('בערך עוד ' + months(P().monthsBetween(todayISO(), d.baseDate)) + ' לשחרור.', 'About ' + months(P().monthsBetween(todayISO(), d.baseDate)) + ' to discharge.') : T('עוד ' + d.daysToDischarge + ' ימים לשחרור.', d.daysToDischarge + ' days to discharge.')));
     // P4 money (verified: grant ≤60 days; deposit from day 14)
     if (d.estimate && d.estimate.grant != null) {
