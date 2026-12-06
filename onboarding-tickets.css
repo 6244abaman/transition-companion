@@ -277,3 +277,30 @@ html[data-motion="reduce"] .ob-root.ob-tix *, html[data-motion="reduce"] .ob-roo
 .ob-root.ob-tix .ob-door.on .ob-door-check { background: var(--tx-sun-ink); color: var(--tx-sun); box-shadow: none; }
 .ob-root.ob-tix .ob-door-screen .ob-primary[disabled] { opacity: .45; }
 @media (prefers-reduced-motion: reduce) { .ob-root.ob-tix .ob-hello-p, .ob-root.ob-tix .ob-door { animation: none; transition: none; } }
+
+/* The intro video card on "We're here for you" (6 Dec 2026): a poster with a play button; a tap opens the video */
+.ob-vid { position:relative;display:flex;align-items:flex-end;width:100%;height:210px;margin:18px 0 6px;padding:0;border:0;border-radius:24px;overflow:hidden;cursor:pointer;background:#0c241b;box-shadow:0 18px 40px -18px rgba(12,36,27,.6);text-align:start;font:inherit;color:#fff;transition:transform .2s ease, box-shadow .25s ease; }
+.ob-vid:active { transform:scale(.985); }
+.ob-vid:focus-visible { outline:3px solid #FFC53D;outline-offset:3px; }
+.ob-vid-img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.04);transition:transform .6s ease; }
+@media (hover:hover) { .ob-vid:hover .ob-vid-img { transform:scale(1.09); } }
+.ob-vid-shade { position:absolute;inset:0;background:linear-gradient(180deg, rgba(12,36,27,.05) 30%, rgba(12,36,27,.88) 100%); }
+.ob-vid-play { position:absolute;top:50%;left:50%;width:72px;height:72px;margin:-50px 0 0 -36px;border-radius:50%;background:#FFC53D;box-shadow:0 0 0 10px rgba(255,197,61,.25);display:flex;align-items:center;justify-content:center;animation:ob-vid-pulse 2.6s ease-in-out infinite; }
+.ob-vid-play i { width:0;height:0;margin-left:5px;border-style:solid;border-width:13px 0 13px 21px;border-color:transparent transparent transparent #10251b; }
+@keyframes ob-vid-pulse { 50% { box-shadow:0 0 0 18px rgba(255,197,61,.08); } }
+.ob-vid-txt { position:relative;display:flex;flex-direction:column;gap:2px;padding:16px 18px; }
+.ob-vid-txt b { font-size:17px;font-weight:800; }
+.ob-vid-txt small { font-size:13px;opacity:.85; }
+.ob-vid-modal { position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,18,13,.88);backdrop-filter:blur(6px);animation:ob-vid-fade .25s ease both; }
+.ob-vid-frame { position:relative;height:min(86vh, 860px);aspect-ratio:9 / 16;max-width:100%;border-radius:22px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6);background:#000;animation:ob-vid-up .35s cubic-bezier(.2,.8,.2,1) both; }
+.ob-vid-player { width:100%;height:100%;object-fit:contain;background:#000;display:block; }
+.ob-vid-x { position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:26px;line-height:1;cursor:pointer; }
+.ob-vid-x:focus-visible { outline:3px solid #FFC53D;outline-offset:2px; }
+@keyframes ob-vid-fade { from { opacity:0; } }
+@keyframes ob-vid-up { from { transform:translateY(24px) scale(.96);opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .ob-vid-play, .ob-vid-modal, .ob-vid-frame { animation:none; } }
+html[data-motion="reduce"] .ob-vid-play, html[data-motion="reduce"] .ob-vid-modal, html[data-motion="reduce"] .ob-vid-frame { animation:none; }
+.ob-vid-shade { background:linear-gradient(180deg, rgba(12,36,27,.15) 0%, rgba(12,36,27,.35) 45%, rgba(8,24,18,.95) 100%); }
+.ob-vid .ob-vid-txt b, .ob-vid .ob-vid-txt small { color:#fff !important;opacity:1;text-shadow:0 2px 10px rgba(0,0,0,.6);font-family:inherit; }
+.ob-vid .ob-vid-txt b { color:#FFC53D !important; }
+.ob-vid-play { margin-top:-56px; }
