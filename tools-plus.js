@@ -2051,28 +2051,88 @@
     };
     const REC = new Proxy({}, {get: (_, k) => (he() ? REC_HE : REC_EN)[k]});
     const ROUTE_LABEL = {degree: tr('Bachelor\'s degree', 'תואר ראשון'), handsai: tr('Practical engineer', 'הנדסאי'), course: tr('Course / certificate', 'קורס / תעודה'), open: tr('Open University', 'האוניברסיטה הפתוחה'), mechina: tr('Mechina', 'מכינה')};
+    /* ================= Study & career compass (6 Dec 2026) =================
+       Owner: "the guidance on what to study is not sharp — research it deeply, nothing without a basis".
+       Built on three evidence lines, all named on the result screen:
+       1. Interests: 30 short work activities, 5 per Holland RIASEC type, rated like / not sure / not for me — the
+          activity-preference format of the O*NET Interest Profiler. The person's six scores are compared with the
+          O*NET 30.0 interest profile (scale OI) of each profession and degree field by profile correlation; congruence
+          between interests and environment predicts performance and persistence better than interest alone
+          (Nye, Su, Rounds & Drasgow, 2012, Perspectives on Psychological Science 7(4):384-403).
+       2. The decision process: Gati & Asher's PIC model (Prescreening, In-depth exploration, Choice), Hebrew University —
+          the result ends with a short list, a check per option and a choice with a second best.
+       3. Israeli facts only from the app's own sourced data: Avodata pay per profession, Labor/MOD courses, the CHE list of
+          recognised programmes. Nothing is invented: what we have no data for does not move the ranking, and says so. */
+    const cmpArr = x => Array.isArray(x) ? x : [];
+    const CMP_T = ['R', 'I', 'A', 'S', 'E', 'C'];
+    const CMP_TYPE = {
+      R: [['Hands-on', 'מעשי'], ['Fixing, building, tools, outdoors', 'לתקן, לבנות, כלים, שטח']],
+      I: [['Investigating', 'חוקר'], ['Figuring out why, numbers, science', 'להבין למה, מספרים, מדע']],
+      A: [['Creative', 'יוצר'], ['Design, words, image, sound', 'עיצוב, מילים, תמונה, צליל']],
+      S: [['People-helping', 'אנשים ועזרה'], ['Teaching, care, support', 'ללמד, לטפל, לתמוך']],
+      E: [['Leading', 'מוביל'], ['Leading, persuading, starting things', 'להוביל, לשכנע, להקים']],
+      C: [['Organising', 'מסדר'], ['Order, data, accuracy', 'סדר, נתונים, דיוק']]
+    };
+    // 30 activities, written for this app (not copied from any instrument): 5 per type, one of each type per screen
+    const CMP_ITEMS = {
+      R: [['Fix an engine or a device that broke', 'לתקן מנוע או מכשיר שהתקלקל'], ['Build or assemble something with your hands', 'לבנות או להרכיב משהו בידיים'], ['Work outside, in the field', 'לעבוד בחוץ, בשטח'], ['Operate a machine or heavy tool', 'להפעיל מכונה או כלי עבודה כבד'], ['Install electrical or communication systems', 'להתקין מערכות חשמל או תקשורת']],
+      I: [['Find out why something happens', 'לחקור למה משהו קורה ולמצוא את הסיבה'], ['Solve a maths or logic problem', 'לפתור בעיה מתמטית או לוגית'], ['Analyse data and find patterns in it', 'לנתח נתונים ולמצוא בהם דפוסים'], ['Run an experiment in a lab', 'לערוך ניסוי במעבדה'], ['Learn how the body or nature works', 'ללמוד איך הגוף או הטבע עובדים']],
+      A: [['Design something: graphics, a space or a product', 'לעצב משהו: גרפיקה, חלל או מוצר'], ['Write a story, content or a script', 'לכתוב סיפור, תוכן או תסריט'], ['Film or edit a video', 'לצלם או לערוך סרטון'], ['Play, sing or produce music', 'לנגן, לשיר או להפיק מוזיקה'], ['Come up with an original idea for something new', 'להמציא רעיון מקורי למשהו חדש']],
+      S: [['Teach or guide others', 'ללמד או להדריך אחרים'], ['Help someone going through a hard time', 'לעזור למישהו שעובר תקופה קשה'], ['Care for people\'s health', 'לטפל באנשים ובבריאות שלהם'], ['Work with children or teenagers', 'לעבוד עם ילדים או בני נוער'], ['Listen and give advice', 'להקשיב ולתת עצה']],
+      E: [['Lead a team and make decisions', 'להוביל צוות ולקבל החלטות'], ['Persuade people or sell', 'לשכנע אנשים או למכור'], ['Start something of your own: a business, a project', 'להקים משהו משלך: עסק או מיזם'], ['Run a project to the end', 'לנהל פרויקט עד הסוף'], ['Negotiate a deal', 'לנהל משא ומתן']],
+      C: [['Organise information in tables and systems', 'לארגן מידע בטבלאות ובמערכות'], ['Work by clear, exact procedures', 'לעבוד לפי נהלים מסודרים ומדויקים'], ['Manage a budget, accounts or stock', 'לנהל תקציב, חשבונות או מלאי'], ['Check details and catch mistakes', 'לבדוק פרטים ולמצוא טעויות'], ['Plan schedules and rosters', 'לתכנן לוחות זמנים ושיבוצים']]
+    };
+    const CMP_VALUES = {
+      pay: [['Earning well', 'להרוויח טוב'], 'Avodata'],
+      fast: [['Starting work soon', 'להתחיל לעבוד מהר'], 'paths'],
+      help: [['Helping people', 'לעזור לאנשים'], 'onet'],
+      create: [['Creating', 'ליצור'], 'onet'],
+      own: [['Being my own boss', 'להיות עצמאי/ת'], 'onet'],
+      outdoors: [['Moving, outdoors', 'בתנועה ובחוץ'], 'catalog'],
+      balance: [['Reasonable hours', 'שעות סבירות'], 'Avodata'],
+      stable: [['Stability', 'יציבות'], 'none']
+    };
+    const CMP_SRC = [
+      [['Nye, Su, Rounds & Drasgow (2012): interests, fit and performance — a meta-analysis of 60 years', 'ניי, סו, ראונדס ודרסגו (2012): תחומי עניין, התאמה והצלחה — מטא-אנליזה של 60 שנה'], 'https://pubmed.ncbi.nlm.nih.gov/26168474/'],
+      [['O*NET 30.0: career interest types (RIASEC) for 923 occupations, CC BY 4.0', 'O*NET 30.0: סוגי תחומי עניין (RIASEC) ל-923 מקצועות, CC BY 4.0'], 'https://www.onetcenter.org/dictionary/30.3/text/career_interest_types.html'],
+      [['Gati & Asher: the PIC model — prescreening, in-depth exploration, choice (Hebrew University)', 'גתי ואשר: מודל PIC — צמצום, בדיקה לעומק, בחירה (האוניברסיטה העברית)'], 'https://kivunim.huji.ac.il/cddq/pic2.htm'],
+      [['Avodata (Ministry of Labor): pay and hours per occupation', 'עבודאטה (משרד העבודה): שכר ושעות לפי מקצוע'], 'https://avodata.labor.gov.il/'],
+      [['Council for Higher Education: recognised institutions and programmes', 'המועצה להשכלה גבוהה: מוסדות ותוכניות מוכרים'], 'https://che.org.il/']
+    ];
+    const cmpCorr = (a, b) => { const n = a.length, ma = a.reduce((s, x) => s + x, 0) / n, mb = b.reduce((s, x) => s + x, 0) / n;
+      let sab = 0, sa = 0, sb = 0; for (let i = 0; i < n; i++) { const da = a[i] - ma, db = b[i] - mb; sab += da * db; sa += da * da; sb += db * db; }
+      return sa && sb ? sab / Math.sqrt(sa * sb) : null; };
+    const cmpCode = sc => CMP_T.slice().sort((x, y) => sc[y] - sc[x]).slice(0, 3);
+    const cmpFitLabel = r => r >= 0.7 ? tr('Strong fit', 'התאמה גבוהה') : r >= 0.45 ? tr('Good fit', 'התאמה טובה') : tr('Partial fit', 'התאמה חלקית');
+    // a small hexagon: the person's six scores on Holland's circle, in RIASEC order
+    function cmpHex(sc) {
+      const ns = 'http://www.w3.org/2000/svg', S = 220, c = S / 2, R = 78;
+      const pt = (i, r) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [c + Math.cos(a) * r, c + Math.sin(a) * r]; };
+      const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 ' + S + ' ' + S); svg.setAttribute('class', 'cmp-hex'); svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', CMP_T.map(t => tr(CMP_TYPE[t][0][0], CMP_TYPE[t][0][1]) + ' ' + Math.round(sc[t] * 100) + '%').join(', '));
+      const poly = (pts, cls) => { const p = document.createElementNS(ns, 'polygon'); p.setAttribute('points', pts.map(x => x.join(',')).join(' ')); p.setAttribute('class', cls); svg.append(p); };
+      [1, 0.66, 0.33].forEach(f => poly(CMP_T.map((_, i) => pt(i, R * f)), 'cmp-hex-grid'));
+      poly(CMP_T.map((t, i) => pt(i, R * Math.max(0.06, sc[t]))), 'cmp-hex-me');
+      CMP_T.forEach((t, i) => { const [x, y] = pt(i, R + 20); const tx = document.createElementNS(ns, 'text'); tx.setAttribute('x', x); tx.setAttribute('y', y + 4); tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('class', 'cmp-hex-l'); tx.textContent = tr(CMP_TYPE[t][0][0], CMP_TYPE[t][0][1]); svg.append(tx); });
+      return svg;
+    }
     function fieldQuiz() {
-      const wrap = h('div');
-      const st = {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: ''};
+      const wrap = h('div', {class: 'cmp'});
       const box = h('div', {'aria-live': 'polite'});
-      /* sync: if the shared profile already knows bagrut / psychometric (e.g. from
-         onboarding or Personal guidance), don't ask them again here. */
-      try {
-        const sp = window.TCProfile && window.TCProfile.get();
-        if (sp) {
-          const bmap = {full: 'full', partial: 'partial', none: 'none', no12: 'none'};
-          if (bmap[sp.education.bagrut]) st.bagrut = bmap[sp.education.bagrut];
-          if (sp.education.psychometric === 'done') st.psy = 'done';
-          else if (sp.education.psychometric === 'no') st.psy = 'no';
-          // grades already given at sign-up or in "My details" (a number or a band) are not asked again
-          const e = sp.education || {}, B = window.TCProfile;
-          const bBand = e.bagrutAvgBand || (e.bagrutAvg !== '' && e.bagrutAvg != null && B.bagrutBand ? B.bagrutBand(Number(e.bagrutAvg)) : '');
-          const pBand = e.psyBand || (e.psyScore !== '' && e.psyScore != null && B.psyBandOf ? B.psyBandOf(Number(e.psyScore)) : '');
-          if (bBand && st.bagrut !== 'none') st.bagrutAvg = bBand;
-          if (pBand && st.psy === 'done') st.psyBand = pBand;
-        }
-      } catch (_) {}
-      // every answer here goes back to the profile, so no other screen asks it again (self-reported)
+      const SAVE_KEY = 'momentum-compass-v1';
+      const blank = () => ({stage: '', it: {}, values: [], valuesDone: false, bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: '', hist: [], page: 0});
+      const st = blank();
+      // what the shared profile already knows is not asked again (bagrut, grades, psychometric)
+      const fromProfile = () => { try {
+        const sp = window.TCProfile && window.TCProfile.get(); if (!sp) return;
+        const bmap = {full: 'full', partial: 'partial', none: 'none', no12: 'none'}, e = sp.education || {}, B = window.TCProfile;
+        if (!st.bagrut && bmap[e.bagrut]) st.bagrut = bmap[e.bagrut];
+        if (!st.psy && (e.psychometric === 'done' || e.psychometric === 'no')) st.psy = e.psychometric;
+        const bBand = e.bagrutAvgBand || (e.bagrutAvg !== '' && e.bagrutAvg != null && B.bagrutBand ? B.bagrutBand(Number(e.bagrutAvg)) : '');
+        const pBand = e.psyBand || (e.psyScore !== '' && e.psyScore != null && B.psyBandOf ? B.psyBandOf(Number(e.psyScore)) : '');
+        if (!st.bagrutAvg && bBand && st.bagrut !== 'none') st.bagrutAvg = bBand;
+        if (!st.psyBand && pBand && st.psy === 'done') st.psyBand = pBand;
+      } catch (_) {} };
       const writeBack = (id, v) => { try {
         const T = window.TCProfile; if (!T) return; const e = T.get().education || {};
         if (id === 'bagrut') { const m = {full: 'full', partial: 'partial', none: 'none'}; if (m[v]) T.set('education.bagrut', m[v]); if (v === 'none') { T.set('education.bagrutAvg', ''); T.set('education.bagrutAvgBand', ''); } }
@@ -2080,164 +2140,249 @@
         if (id === 'bagrutAvg') { T.set('education.bagrutAvgBand', v); if (e.bagrutAvg !== '' && e.bagrutAvg != null && T.bagrutBand && T.bagrutBand(Number(e.bagrutAvg)) !== v) T.set('education.bagrutAvg', ''); }
         if (id === 'psyBand') { T.set('education.psyBand', v); if (e.psyScore !== '' && e.psyScore != null && T.psyBandOf && T.psyBandOf(Number(e.psyScore)) !== v) T.set('education.psyScore', ''); }
       } catch (_) {} };
-      // the question slots are fixed when the quiz opens: pre-filled answers are skipped, and a
-      // conditional question that turns out not to apply simply moves the counter on (brief P2-5)
-      const SLOTS = ['i1', 'i2', 'bagrut', 'bagrutAvg', 'psy', 'psyBand', 'length', 'style'].filter(k =>
-        !(k === 'bagrut' && st.bagrut) && !(k === 'bagrutAvg' && (st.bagrut === 'none' || st.bagrutAvg)) && !(k === 'psyBand' && st.psyBand) && !(k === 'psy' && st.psy) && !(k === 'psyBand' && st.psy && st.psy !== 'done'));
-      // resuming: remember the answers in this session and say so when the person comes back
-      const SAVE_KEY = 'momentum-fieldquiz-v1';
       let resumed = false;
-      try { const sv = JSON.parse(sessionStorage.getItem(SAVE_KEY) || 'null'); if (sv && typeof sv === 'object' && sv.i1) { Object.assign(st, sv); resumed = true; } } catch (_) {}
-      // a finished quiz opens on its result the next day too (owner, 5 Dec 2026: it used to start again from question 1);
-      // the answers are kept with the result in the on-device profile
-      if (!resumed) { try { const M = window.MomentumProfile, q = M && M.read().quiz; if (q && q.answers && typeof q.answers === 'object' && q.answers.i1) { Object.assign(st, q.answers); st.hist = []; } } catch (_) {} }
+      try { const sv = JSON.parse(sessionStorage.getItem(SAVE_KEY) || 'null'); if (sv && typeof sv === 'object' && sv.stage) { Object.assign(st, sv); resumed = true; } } catch (_) {}
+      // a finished compass opens on its result the next day too; the answers live with the result in the on-device profile
+      if (!resumed) { try { const M = window.MomentumProfile, q = M && M.read().quiz; if (q && q.v === 2 && q.answers && typeof q.answers === 'object' && q.answers.stage) { Object.assign(st, q.answers); st.hist = []; } } catch (_) {} }
+      fromProfile();
       const keep = () => { try { sessionStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (_) {} };
-      const reset = () => { Object.assign(st, {interest: {}, i1: '', i2: '', bagrut: '', bagrutAvg: '', psy: '', psyBand: '', length: '', style: '', hist: []}); try { sessionStorage.removeItem(SAVE_KEY); } catch (_) {} resumed = false; paint(); };
-      // build the next question from current answers (conditional branches)
-      function nextQ() {
-        if (!st.i1) return {id: 'i1', q: tr('What drew you most in service?', 'מה הכי משך אותך בשירות?'), opts: [[tr('Leading people', 'להוביל אנשים'), 'people'], [tr('Fixing / building things', 'לתקן ולבנות דברים'), 'tech'], [tr('Analysing information', 'לנתח מידע'), 'data'], [tr('Helping people', 'לעזור לאנשים'), 'care'], [tr('Action and outdoors', 'אקשן ושטח'), 'field']]};
-        if (!st.i2) return {id: 'i2', q: tr('What would you most want to study?', 'מה הכי היית רוצה ללמוד?'), opts: [[tr('Management / sales', 'ניהול / מכירות'), 'people'], [tr('Engineering / code', 'הנדסה / קוד'), 'tech'], [tr('Economics / data', 'כלכלה / נתונים'), 'data'], [tr('Health / education / society', 'בריאות / חינוך / חברה'), 'care'], [tr('Sport / tourism / field', 'ספורט / תיירות / שטח'), 'field']]};
-        if (!st.bagrut) return {id: 'bagrut', q: tr('Do you have a bagrut certificate?', 'יש לך תעודת בגרות?'), opts: [[tr('Full', 'מלאה'), 'full'], [tr('Partial', 'חלקית'), 'partial'], [tr('None', 'אין'), 'none']]};
-        if ((st.bagrut === 'full' || st.bagrut === 'partial') && !st.bagrutAvg) return {id: 'bagrutAvg', q: tr('Roughly, your bagrut average?', 'בערך, מה ממוצע הבגרות שלך?'), opts: [[tr('Under 90', 'מתחת ל-90'), 'lo'], ['90–100', 'mid'], ['100–110', 'hi'], [tr('110+', '110 ומעלה'), 'top'], [tr('Not sure', gword('לא בטוח', 'לא בטוחה', 'לא בטוח')), 'na']]};
-        if (!st.psy) return {id: 'psy', q: tr('Psychometric exam?', 'פסיכומטרי?'), opts: [[tr('Done it', 'עשיתי'), 'done'], [tr('Not yet', 'עדיין לא'), 'no'], [tr('Exempt / alternative', 'פטור / חלופה'), 'exempt']]};
-        if (st.psy === 'done' && !st.psyBand) return {id: 'psyBand', q: tr('Roughly, your psychometric score?', 'בערך, מה הציון בפסיכומטרי?'), opts: [[tr('Under 550', 'מתחת ל-550'), 'lo'], ['550–620', 'mid'], ['620–680', 'hi'], [tr('680+', '680 ומעלה'), 'top'], [tr('Don\'t remember', gword('לא זוכר', 'לא זוכרת', 'לא זוכר')), 'na']]};
-        if (!st.length) return {id: 'length', q: tr('How long are you willing to study?', 'כמה זמן אפשר להשקיע בלימודים?'), opts: [[tr('Months (a course)', 'חודשים (קורס)'), 'short'], [tr('About 2 years', 'כשנתיים'), 'mid'], [tr('3–4 years (a degree)', '3–4 שנים (תואר)'), 'long'], [tr('Flexible', 'גמיש'), 'any']]};
-        if (!st.style) return {id: 'style', q: tr('How do you like to learn?', 'איך בא לך ללמוד?'), opts: [[tr('Academic / theory', 'עיוני / אקדמי'), 'academic'], [tr('Hands-on', 'מעשי / עם הידיים'), 'hands'], [tr('A mix', 'משולב'), 'mix']]};
+      const reset = () => { Object.assign(st, blank()); try { sessionStorage.removeItem(SAVE_KEY); } catch (_) {} resumed = false; fromProfile(); paint(); };
+      const itemsDone = () => CMP_T.every(t => [0, 1, 2, 3, 4].every(i => st.it[t + i] != null));
+      const scores = () => { const o = {}; CMP_T.forEach(t => { let s = 0; for (let i = 0; i < 5; i++) s += Number(st.it[t + i] || 0); o[t] = s / 10; }); return o; };
+      // the steps in order; already-known answers are skipped
+      function nextStep() {
+        if (!st.stage) return 'stage';
+        if (!itemsDone()) return 'items';
+        if (!st.valuesDone) return 'values';
+        if (!st.bagrut) return 'bagrut';
+        if ((st.bagrut === 'full' || st.bagrut === 'partial') && !st.bagrutAvg) return 'bagrutAvg';
+        if (!st.psy) return 'psy';
+        if (st.psy === 'done' && !st.psyBand) return 'psyBand';
+        if (!st.length) return 'length';
+        if (!st.style) return 'style';
         return null;
       }
-      function countAsked() { return ['i1', 'i2', 'bagrut', 'bagrutAvg', 'psy', 'psyBand', 'length', 'style'].filter(k => st[k] !== '' && !((k === 'bagrutAvg' && st.bagrut === 'none') || (k === 'psyBand' && st.psy !== 'done'))).length; }
-      function topInterest() { const s = st.interest; return Object.keys(s).sort((a, b) => s[b] - s[a])[0] || 'people'; }
-      // academic readiness tier from bagrut + psychometric, honest and cautious
+      const STEPS_ALL = ['stage', 'items', 'values', 'bagrut', 'bagrutAvg', 'psy', 'psyBand', 'length', 'style'];
+      const ONE = {
+        stage: [['Where are you with the decision?', 'איפה ' + gword('אתה', 'את', 'את/ה') + ' עם ההחלטה?'], ['So the result starts from the right stage.', 'כדי שהתוצאה תתחיל מהשלב הנכון.'],
+          [['No idea yet', 'אין לי מושג עדיין', 'none'], ['A few ideas', 'יש לי כמה רעיונות', 'some'], ['Torn between 2–3 options', 'מתלבט/ת בין 2–3 אפשרויות', 'few'], ['Already chose, want to check', 'כבר בחרתי ורוצה לבדוק', 'chose']]],
+        bagrut: [['Do you have a bagrut (matriculation) certificate?', 'יש לך תעודת בגרות?'], ['Most degrees need a full bagrut; without one there are other routes.', 'רוב התארים דורשים בגרות מלאה; בלעדיה יש מסלולים אחרים.'],
+          [['Yes, full bagrut', 'כן, בגרות מלאה', 'full'], ['Partial: some exams missing', 'חלקית: חסרות לי בחינות', 'partial'], ['No bagrut', 'אין לי בגרות', 'none']]],
+        bagrutAvg: [['Roughly, your bagrut average?', 'בערך, מה ממוצע הבגרות שלך?'], ['With the bonus for 5-unit subjects. An estimate is fine.', 'כולל הבונוס על 5 יחידות. מספיקה הערכה.'],
+          [['Under 90', 'מתחת ל-90', 'lo'], ['90–100', '90–100', 'mid'], ['100–110', '100–110', 'hi'], ['110+', '110 ומעלה', 'top'], ['Not sure', gword('לא בטוח', 'לא בטוחה', 'לא בטוח/ה'), 'na']]],
+        psy: [['Have you taken the psychometric exam?', 'עשית את המבחן הפסיכומטרי?'], ['Some routes don\'t need it: practical engineering, courses, the Open University.', 'יש מסלולים שלא צריכים אותו: הנדסאות, קורסים, האוניברסיטה הפתוחה.'],
+          [['Yes', 'כן, עשיתי', 'done'], ['Not yet', 'עוד לא', 'no'], ['Exempt / an alternative route', 'פטור / מסלול בלי פסיכומטרי', 'exempt']]],
+        psyBand: [['Roughly, your psychometric score?', 'בערך, מה הציון בפסיכומטרי?'], ['Out of 800. An estimate is fine.', 'מתוך 800. מספיקה הערכה.'],
+          [['Under 550', 'מתחת ל-550', 'lo'], ['550–620', '550–620', 'mid'], ['620–680', '620–680', 'hi'], ['680+', '680 ומעלה', 'top'], ['Don\'t remember', gword('לא זוכר', 'לא זוכרת', 'לא זוכר/ת'), 'na']]],
+        length: [['How long are you willing to study?', 'כמה זמן אפשר להשקיע בלימודים?'], null,
+          [['A few months (a course)', 'כמה חודשים (קורס)', 'short'], ['About 2 years', 'בערך שנתיים', 'mid'], ['3–4 years (a degree)', '3–4 שנים (תואר)', 'long'], ['Flexible', 'גמיש — לא משנה לי', 'any']]],
+        style: [['How do you prefer to learn?', 'איך נוח לך יותר ללמוד?'], null,
+          [['Theory, lectures and reading', 'עיוני: הרצאות וקריאה', 'academic'], ['Hands-on, practical', 'מעשי: עם הידיים', 'hands'], ['A mix of both', 'שילוב של שניהם', 'mix']]]
+      };
+      let S_DIR = 0;
+      const motionOff = () => document.documentElement.getAttribute('data-motion') === 'reduce';
+      const goBack = () => {
+        const id = st.hist.pop(); if (!id) return;
+        if (id === 'items') { st.page = Math.max(0, st.page - 1); if (st.page === 0 && !CMP_T.some(t => st.it[t + '0'] != null)) st.stage = ''; }
+        else if (id === 'values') { st.valuesDone = false; }
+        else { st[id] = ''; if (id === 'bagrut') st.bagrutAvg = ''; if (id === 'psy') st.psyBand = ''; }
+        keep(); S_DIR = -1; paint();
+      };
+      const progress = cur => { const shown = STEPS_ALL.filter(k => k === 'items' || k === 'stage' || k === 'values' || ONE[k]);
+        const pos = Math.max(0, shown.indexOf(cur));
+        return h('div', {class: 'fq-prog', 'aria-hidden': 'true'}, ...shown.map((k, i) => h('i', {class: i < pos ? 'on' : i === pos ? 'now' : ''}))); };
+      const top = (cur, label) => h('div', {class: 'fq-q-top'}, h('span', {class: 'fq-count'}, label),
+        st.hist.length ? h('button', {type: 'button', class: 'plus-link fq-back', onclick: goBack}, tr('Back', 'חזרה')) : null);
+      function oneQuestion(id) {
+        const q = ONE[id];
+        return h('section', {class: 'fq-q' + (S_DIR > 0 ? ' in-next' : S_DIR < 0 ? ' in-back' : '')},
+          top(id, id === 'stage' ? tr('Before we start', 'לפני שמתחילים') : tr('A few facts', 'כמה עובדות')), progress(id),
+          resumed ? h('p', {class: 'fq-resume'}, tr('Picking up where you stopped.', 'ממשיכים מאיפה שעצרת.')) : null,
+          h('h3', {class: 'fq-title'}, tr(q[0][0], q[0][1])), q[1] ? h('p', {class: 'fq-hint'}, tr(q[1][0], q[1][1])) : null,
+          h('div', {class: 'fq-opts', role: 'group', 'aria-label': tr(q[0][0], q[0][1])}, q[2].map(([en, hb, v]) => h('button', {type: 'button', class: 'fq-opt' + (st[id] === v ? ' is-picked' : ''), onclick: e => {
+            e.currentTarget.classList.add('is-picked'); st[id] = v; st.hist.push(id); if (id !== 'stage') writeBack(id, v); keep(); S_DIR = 1;
+            setTimeout(paint, motionOff() ? 0 : 160);
+          }}, h('span', {class: 'fq-opt-t'}, tr(en, hb)), h('span', {class: 'fq-opt-dot', 'aria-hidden': 'true'})))));
+      }
+      // six activities a screen, one of each type; three answers each — like it / not sure / not for me
+      function itemsScreen() {
+        const p = Math.min(4, st.page || 0), keys = CMP_T.map(t => t + p);
+        const ANS = [[2, tr('Like it', 'כיף לי'), 'is-yes'], [1, tr('Not sure', 'ככה-ככה'), 'is-mid'], [0, tr('Not for me', 'לא בשבילי'), 'is-no']];
+        const next = h('button', {type: 'button', class: 'plus-btn primary cmp-next', disabled: !keys.every(k => st.it[k] != null), onclick: () => {
+          st.hist.push('items'); if (p < 4) st.page = p + 1; keep(); S_DIR = 1; paint(); }}, p < 4 ? tr('Next', 'הבא') : tr('Continue', 'להמשיך'));
+        const rows = keys.map((k, i) => { const t = k[0], n = Number(k.slice(1)), txt = CMP_ITEMS[t][n];
+          return h('div', {class: 'cmp-item', role: 'group', 'aria-label': tr(txt[0], txt[1])},
+            h('p', {class: 'cmp-item-t'}, tr(txt[0], txt[1])),
+            h('div', {class: 'cmp-ans'}, ANS.map(([v, l, cls]) => h('button', {type: 'button', class: 'cmp-a ' + cls + (st.it[k] === v ? ' is-on' : ''), 'aria-pressed': st.it[k] === v ? 'true' : 'false', onclick: e => {
+              st.it[k] = v; keep(); const row = e.currentTarget.parentNode; row.querySelectorAll('.cmp-a').forEach(b => { const on = b === e.currentTarget; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+              next.disabled = !keys.every(x => st.it[x] != null); }}, l)))); });
+        return h('section', {class: 'fq-q cmp-items' + (S_DIR > 0 ? ' in-next' : S_DIR < 0 ? ' in-back' : '')},
+          top('items', tr('Activities ' + (p + 1) + ' of 5', 'פעילויות ' + (p + 1) + ' מתוך 5')), progress('items'),
+          h('h3', {class: 'fq-title'}, tr('How much would you enjoy doing this?', 'כמה היה כיף לך לעשות את זה?')),
+          h('p', {class: 'fq-hint'}, tr('Not whether you know how, and not the pay — only whether you\'d like it.', 'לא אם ' + gword('אתה יודע', 'את יודעת', 'יודעים') + ' איך, ולא כמה זה משלם — רק אם זה היה ' + gword('מעניין אותך', 'מעניין אותך', 'מעניין') + '.')),
+          h('div', {class: 'cmp-list'}, ...rows), next);
+      }
+      function valuesScreen() {
+        const chosen = new Set(st.values || []);
+        const go = h('button', {type: 'button', class: 'plus-btn primary cmp-next', onclick: () => { st.values = Array.from(chosen); st.valuesDone = true; st.hist.push('values'); keep(); S_DIR = 1; paint(); }}, tr('Continue', 'להמשיך'));
+        return h('section', {class: 'fq-q' + (S_DIR > 0 ? ' in-next' : S_DIR < 0 ? ' in-back' : '')},
+          top('values', tr('What matters to you', 'מה חשוב לך')), progress('values'),
+          h('h3', {class: 'fq-title'}, tr('What matters most in your work? Up to 3', 'מה הכי חשוב לך בעבודה? עד 3')),
+          h('p', {class: 'fq-hint'}, tr('It only changes the order where we have real data for it.', 'זה משנה את הסדר רק איפה שיש לנו נתונים אמיתיים.')),
+          h('div', {class: 'cmp-vals', role: 'group'}, Object.keys(CMP_VALUES).map(v => h('button', {type: 'button', class: 'plus-chip cmp-val' + (chosen.has(v) ? ' on' : ''), 'aria-pressed': chosen.has(v) ? 'true' : 'false', onclick: e => {
+            if (chosen.has(v)) chosen.delete(v); else { if (chosen.size >= 3) return toast(tr('Up to 3', 'עד 3')); chosen.add(v); }
+            e.currentTarget.classList.toggle('on', chosen.has(v)); e.currentTarget.setAttribute('aria-pressed', chosen.has(v) ? 'true' : 'false'); }}, tr(CMP_VALUES[v][0][0], CMP_VALUES[v][0][1])))),
+          go);
+      }
+      // academic readiness, honest and cautious: from the bands the person gave, never a promise of admission
       function tier() {
         if (st.bagrut === 'none') return 'base';
-        const strong = {top: 2, hi: 2, mid: 1, lo: 0, na: 0};
-        let sc = 0, known = 0;
+        const strong = {top: 2, hi: 2, mid: 1, lo: 0, na: 0}; let sc = 0, known = 0;
         if (st.bagrutAvg && st.bagrutAvg !== 'na') { sc += strong[st.bagrutAvg]; known++; }
         if (st.psy === 'done' && st.psyBand && st.psyBand !== 'na') { sc += strong[st.psyBand]; known++; }
         if (st.bagrut === 'partial') sc = Math.min(sc, 1);
-        if (!known) return 'solid';
-        const avg = sc / known;
-        if (avg >= 1.8) return 'reach';
-        if (avg >= 0.8) return 'solid';
-        return 'easy';
-      }
-      function pick() {
-        const tag = topInterest(), t = tier(), r = REC[tag];
-        let out = [];
-        if (t === 'reach') out = r.reach.concat(r.solid).slice(0, 3);
-        else if (t === 'solid') out = r.solid.concat(r.easy).slice(0, 3);
-        else out = r.easy.concat(r.solid).slice(0, 3);
-        // style preference: if hands-on, bubble up practical routes
-        if (st.style === 'hands') out.sort((a, b) => (/handsai|course/.test(b[1]) ? 1 : 0) - (/handsai|course/.test(a[1]) ? 1 : 0));
-        if (st.style === 'academic') out.sort((a, b) => (/degree/.test(b[1]) ? 1 : 0) - (/degree/.test(a[1]) ? 1 : 0));
-        if (st.length === 'short') out.sort((a, b) => (/course/.test(b[1]) ? 1 : 0) - (/course/.test(a[1]) ? 1 : 0));
-        if (st.length === 'long') out.sort((a, b) => (/degree/.test(b[1]) ? 1 : 0) - (/degree/.test(a[1]) ? 1 : 0));
-        return {tag: tag, tier: t, items: out.slice(0, 3)};
+        if (!known) return 'solid'; const avg = sc / known; return avg >= 1.8 ? 'reach' : avg >= 0.8 ? 'solid' : 'easy';
       }
       function readiness() {
-        if (st.bagrut === 'none' || st.bagrut === 'partial') return tr('First step: a pre-academic mechina or bagrut completion opens most degree tracks — and it is usually funded for discharged soldiers.', 'צעד ראשון: מכינה קדם-אקדמית או השלמת בגרות פותחת את רוב מסלולי התואר — ולרוב במימון למשוחררים.');
-        if (st.psy === 'no') return tr('You have a bagrut but no psychometric yet. Planning the exam now (prep can be funded from the deposit) will open more tracks.', 'יש לך בגרות אבל עדיין לא פסיכומטרי. תכנון המבחן עכשיו (אפשר לממן הכנה מהפיקדון) יפתח לך יותר מסלולים.');
-        if (tier() === 'reach') return tr('Your profile fits competitive tracks — apply to a few, including one safer option.', 'הפרופיל שלך מתאים גם למסלולים תחרותיים — כדאי להגיש לכמה, כולל אחד בטוח יותר.');
-        if (tier() === 'easy') return tr('Plenty of good tracks fit you now. If a specific competitive degree matters to you, improving the psychometric or starting at the Open University is a realistic route in.', 'יש הרבה מסלולים טובים שמתאימים לך עכשיו. אם תואר תחרותי מסוים חשוב לך, חיזוק הפסיכומטרי או התחלה באוניברסיטה הפתוחה הם דרך כניסה ריאלית.');
-        return tr('You have a solid base. Pick 2–3 tracks and check each one\'s exact entry requirements.', 'יש לך בסיס טוב. כדאי לבחור 2–3 מסלולים ולבדוק לכל אחד את תנאי הקבלה המדויקים.');
+        if (st.bagrut === 'none' || st.bagrut === 'partial') return tr('First step for a degree: a pre-academic mechina or completing the bagrut. The MOD Division helps fund dedicated mechinot for discharged soldiers, by its criteria. Most Open University programmes accept you without a bagrut.', 'צעד ראשון לתואר: מכינה קדם-אקדמית או השלמת בגרות. האגף לחיילים משוחררים מסייע במימון מכינות ייעודיות, לפי הקריטריונים שלו. באוניברסיטה הפתוחה רוב המסלולים מקבלים גם בלי בגרות.');
+        if (st.psy === 'no') return tr('You have a bagrut but no psychometric yet. Many programmes also have a bagrut-only route, with a threshold per programme; the psychometric opens more of them. The personal deposit can fund a prep course.', 'יש לך בגרות ועוד אין פסיכומטרי. להרבה תוכניות יש גם מסלול קבלה לפי בגרות בלבד, עם סף לכל תוכנית; הפסיכומטרי פותח עוד. הפיקדון האישי יכול לממן קורס הכנה.');
+        const t = tier();
+        if (t === 'reach') return tr('Your grades fit competitive programmes too. Apply to a few, including one you are sure to get into.', 'הציונים שלך מתאימים גם לתוכניות תחרותיות. כדאי להגיש לכמה, כולל אחת שבטוח מתקבלים אליה.');
+        if (t === 'easy') return tr('Many good programmes are open to you now. For a specific competitive one, raising the psychometric or starting at the Open University and transferring are realistic routes.', 'הרבה תוכניות טובות פתוחות בפניך עכשיו. לתוכנית תחרותית מסוימת, שיפור הפסיכומטרי או התחלה באוניברסיטה הפתוחה ומעבר הם דרכים מציאותיות.');
+        return tr('A good base. Check each programme\'s exact threshold with the institution — most have an admission-chances calculator on their site.', 'בסיס טוב. את הסף המדויק של כל תוכנית בודקים מול המוסד — לרובם יש מחשבון סיכויי קבלה באתר.');
+      }
+      const hasRoute = (p, type) => cmpArr(p.paths).some(x => x.type === type);
+      const shortRoute = p => cmpArr(p.paths).some(x => x.type === 'course' || x.type === 'apprenticeship');
+      // the profession ranking: interest fit first; values move it only where the catalogue has the data
+      function rankProfessions(sc, profs) {
+        const me = CMP_T.map(t => sc[t]), C = window.TCCompass || {}, pay = profs.map(p => p.earnings && p.earnings.averageMonthly).filter(Boolean).sort((a, b) => a - b);
+        const payRank = v => { if (!v || !pay.length) return null; let i = 0; while (i < pay.length && pay[i] < v) i++; return i / pay.length; };
+        const V = new Set(st.values || []);
+        return profs.filter(p => C.prof && C.prof[p.id]).map(p => {
+          const oi = C.prof[p.id].slice(1), r = cmpCorr(me, oi); if (r == null) return null;
+          let bonus = 0; const why = [];
+          if (V.has('pay')) { const pr = payRank(p.earnings && p.earnings.averageMonthly); if (pr != null) { bonus += 0.15 * pr; if (pr >= 0.66) why.push(tr('Higher pay (Avodata)', 'שכר גבוה יחסית (עבודאטה)')); } }
+          if (V.has('fast') && shortRoute(p)) { bonus += 0.08; why.push(tr('A course gets you in', 'נכנסים דרך קורס')); }
+          if (V.has('outdoors') && p.environment && /outdoor|mixed/.test(p.environment.indoorOutdoor || '')) { bonus += 0.06; why.push(tr('Work outside or on the move', 'עבודה בחוץ או בתנועה')); }
+          const wh = p.environment && p.environment.weeklyHours && p.environment.weeklyHours.value;
+          if (V.has('balance') && wh) { if (wh <= 42) { bonus += 0.06; why.push(tr('About ' + Math.round(wh) + ' h a week (Avodata)', 'כ-' + Math.round(wh) + ' שעות בשבוע (עבודאטה)')); } }
+          if (V.has('help') && oi[3] >= 5) { bonus += 0.05; why.push(tr('Helping people is the core', 'עזרה לאנשים בלב העבודה')); }
+          if (V.has('create') && oi[2] >= 5) { bonus += 0.05; why.push(tr('Creative work', 'עבודה יצירתית')); }
+          if (V.has('own') && oi[4] >= 5) { bonus += 0.05; why.push(tr('Room to lead and initiate', 'מקום להוביל וליזום')); }
+          // the time the person can invest and how they like to learn: a fit, not a filter
+          if (st.length === 'short' && shortRoute(p)) bonus += 0.05;
+          if (st.style === 'hands' && shortRoute(p)) bonus += 0.03;
+          return {p, r, score: r + bonus, why, soc: C.prof[p.id][0]};
+        }).filter(Boolean).sort((a, b) => b.score - a.score);
+      }
+      function rankDegrees(sc) {
+        const me = CMP_T.map(t => sc[t]), C = window.TCCompass || {};
+        return cmpArr(C.degrees).map(d => ({d, r: cmpCorr(me, d.oi)})).filter(x => x.r != null).sort((a, b) => b.r - a.r);
+      }
+      const why2 = (sc, oi) => { const mine = cmpCode(sc).slice(0, 2), job = CMP_T.slice().sort((x, y) => oi[CMP_T.indexOf(y)] - oi[CMP_T.indexOf(x)]).slice(0, 2);
+        const both = mine.filter(t => job.indexOf(t) >= 0); return both.length ? tr('What you and this work share: ', 'משותף לך ולעבודה הזו: ') + both.map(t => tr(CMP_TYPE[t][0][0], CMP_TYPE[t][0][1])).join(tr(' and ', ', ')) : ''; };
+      const fmtPay = e => { if (!e) return ''; const st0 = e.startMonthly, n = x => Number(x).toLocaleString(he() ? 'he-IL' : 'en-US');
+        if (st0 && st0.min != null) return tr('Ages 25–34: ', 'בגילאי 25–34: ') + n(st0.min) + ' ₪'; if (e.averageMonthly) return tr('Average ', 'ממוצע ') + n(e.averageMonthly) + ' ₪'; return ''; };
+      const openProf = id => { if (window.__mpOpenProf) window.__mpOpenProf(id); else showPage('professions'); };
+      const openDegrees = f => { window.__xField = f || ''; showPage('degrees'); };
+      function result() {
+        const sc = scores(), code = cmpCode(sc), flat = Math.max(...CMP_T.map(t => sc[t])) - Math.min(...CMP_T.map(t => sc[t])) < 0.15;
+        const out = h('section', {class: 'fq-res cmp-res'});
+        // keep the result: v2 marks the compass; tags keep the older field words other screens read
+        const LEG = {R: 'tech', I: 'data', A: 'people', S: 'care', E: 'people', C: 'data'};
+        try { const M = window.MomentumProfile; if (M) { const pr = M.read(), keepA = JSON.parse(JSON.stringify(st)); delete keepA.hist;
+          const same = pr.quiz && pr.quiz.v === 2 && JSON.stringify(pr.quiz.answers || null) === JSON.stringify(keepA);
+          if (!same) { pr.quiz = {v: 2, tags: [LEG[code[0]]], code: code.join(''), scores: sc, values: st.values, stage: st.stage, date: localYMD(), answers: keepA}; M.write(pr); } } } catch (_) {}
+        try { const T = window.TCProfile, sp = T && T.get(); if (sp) {
+          if ((!sp.education.bagrut || sp.education.bagrut === 'unknown') && ['full', 'partial', 'none'].indexOf(st.bagrut) >= 0) T.set('education.bagrut', st.bagrut);
+          if (!sp.education.psychometric && st.psy === 'done') T.set('education.psychometric', 'done'); } } catch (_) {}
+        out.append(h('div', {class: 'cmp-hero'},
+          h('div', {class: 'cmp-hero-t'}, h('small', {}, tr('Your interest profile', 'פרופיל תחומי העניין שלך')),
+            h('strong', {}, code.slice(0, 2).map(t => tr(CMP_TYPE[t][0][0], CMP_TYPE[t][0][1])).join(' · ')),
+            h('span', {}, code.slice(0, 2).map(t => tr(CMP_TYPE[t][1][0], CMP_TYPE[t][1][1])).join('. ') + '.'),
+            flat ? h('p', {class: 'cmp-flat'}, tr('Your answers came out fairly even, so the ranking below is less sharp. That is common — the in-depth check in step 2 matters more for you.', 'התשובות שלך יצאו די אחידות, ולכן הדירוג פחות חד. זה נפוץ — הבדיקה המעמיקה בשלב 2 חשובה לך יותר.')) : null),
+          cmpHex(sc)));
+        out.append(h('p', {class: 'fq-ready'}, readiness()));
+        const list = h('div', {class: 'cmp-list-res'}, h('p', {class: 'plus-muted'}, tr('Loading professions…', 'טוען מקצועות…')));
+        const deg = h('div', {class: 'cmp-deg'});
+        out.append(h('h3', {class: 'fq-h'}, tr('Professions that fit your profile', 'מקצועות שמתאימים לפרופיל שלך')), list);
+        out.append(h('h3', {class: 'fq-h'}, tr('Degrees worth checking', 'תארים ששווה לבדוק')), deg);
+        // degrees: fit, the route that fits the person's situation, and the recognised programmes in the CHE list
+        const noFull = st.bagrut === 'none' || st.bagrut === 'partial';
+        rankDegrees(sc).slice(0, 4).forEach(({d, r}) => {
+          deg.append(h('article', {class: 'cmp-card'},
+            h('div', {class: 'cmp-card-top'}, h('strong', {}, he() ? d.he : d.en), h('span', {class: 'cmp-fit'}, h('b', {}, Math.round(Math.max(0, r) * 100) + '%'), h('small', {}, cmpFitLabel(r)))),
+            why2(sc, d.oi) ? h('p', {class: 'cmp-why'}, why2(sc, d.oi)) : null,
+            noFull ? h('p', {class: 'fq-pre'}, tr('After a mechina or completing the bagrut — or start at the Open University', 'אחרי מכינה או השלמת בגרות — או להתחיל באוניברסיטה הפתוחה')) : null,
+            h('div', {class: 'plus-row'}, btn(tr('Where to study it', 'איפה לומדים את זה') + (he() ? ' ‹' : ' ›'), () => openDegrees(d.field), 'plus-link'),
+              cmpArr(d.rel).length ? btn(tr('Related professions', 'מקצועות קרובים'), () => openProf(d.rel[0]), 'plus-link') : null)));
+        });
+        const MV = window.MomentumV6;
+        (MV && MV.load ? MV.load('professions') : Promise.reject()).then(D => {
+          const ranked = rankProfessions(sc, D.professions || []);
+          list.replaceChildren(...ranked.slice(0, 6).map(({p, r, why, soc}) => {
+            const pay = fmtPay(p.earnings), routes = [hasRoute(p, 'course') ? tr('Course', 'קורס') : '', hasRoute(p, 'apprenticeship') ? tr('Apprenticeship', 'התלמדות') : '', hasRoute(p, 'degree') ? tr('Degree', 'תואר') : ''].filter(Boolean);
+            const w = why2(sc, window.TCCompass.prof[p.id].slice(1));
+            return h('article', {class: 'cmp-card'},
+              h('div', {class: 'cmp-card-top'}, h('strong', {}, (he() ? p.title.he : p.title.en) || p.id), h('span', {class: 'cmp-fit'}, h('b', {}, Math.round(Math.max(0, r) * 100) + '%'), h('small', {}, cmpFitLabel(r)))),
+              w ? h('p', {class: 'cmp-why'}, w) : null,
+              h('div', {class: 'cmp-facts'}, pay ? h('span', {}, pay) : null, routes.length ? h('span', {}, tr('Way in: ', 'הדרך פנימה: ') + routes.join(' / ')) : null, ...why.map(x => h('span', {class: 'is-val'}, x))),
+              h('div', {class: 'plus-row'}, btn(tr('The profession', 'למקצוע') + (he() ? ' ‹' : ' ›'), () => openProf(p.id), 'plus-link'),
+                btn(tr('Save to check', 'לשמור לבדיקה'), () => saveAction(tr('Check the profession: ', 'לבדוק את המקצוע: ') + (he() ? p.title.he : p.title.en), [pay, tr('Talk to 2 people who work in it; read the Avodata page', 'לדבר עם 2 אנשים שעובדים בזה; לקרוא את עמוד עבודאטה')].filter(Boolean).join('\n')), 'plus-link')),
+              h('small', {class: 'cmp-src'}, tr('Interest profile: ', 'פרופיל עניין: '), h('bdi', {dir: 'ltr'}, 'O*NET ' + soc), p.earnings && p.earnings.year ? tr(' · pay: Avodata ' + p.earnings.year, ' · שכר: עבודאטה ' + p.earnings.year) : ''));
+          }));
+          if (!ranked.length) list.replaceChildren(note(tr('No professions to rank right now.', 'אין כרגע מקצועות לדירוג.')));
+        }).catch(() => list.replaceChildren(note(tr('The professions list did not load. Check the connection and open the page again.', 'רשימת המקצועות לא נטענה. כדאי לבדוק את החיבור ולפתוח שוב.'))));
+        // PIC: shortlist → check in depth → choose with a second best (Gati & Asher)
+        const STAGE_LEAD = {none: tr('You start at step 1: the list above is your first shortlist.', 'מתחילים בשלב 1: הרשימה למעלה היא רשימה ראשונה.'),
+          some: tr('Compare your own ideas with the list above, and keep 3–5.', 'כדאי להשוות את הרעיונות שלך לרשימה למעלה, ולהשאיר 3–5.'),
+          few: tr('You are at step 2–3: check each option in depth, then choose with a second best.', 'את/ה בשלב 2–3: לבדוק כל אפשרות לעומק, ואז לבחור עם אפשרות שנייה.'),
+          chose: tr('Use step 2 to check your choice — and keep a second best in case.', 'שלב 2 יעזור לבדוק את הבחירה — וכדאי להחזיק גם אפשרות שנייה.')};
+        out.append(h('section', {class: 'cmp-steps'},
+          h('h3', {class: 'fq-h'}, tr('How to decide, in 3 steps', 'איך מחליטים, ב-3 שלבים')),
+          st.stage && STAGE_LEAD[st.stage] ? h('p', {class: 'cmp-lead'}, STAGE_LEAD[st.stage]) : null,
+          h('ol', {class: 'cmp-ol'},
+            h('li', {}, h('strong', {}, tr('Narrow down', 'לצמצם')), h('span', {}, tr('Keep 3–5 options: the ones that fit your interests and are realistic for you now.', 'להשאיר 3–5 אפשרויות: מה שמתאים לתחומי העניין שלך ומציאותי עבורך עכשיו.'))),
+            h('li', {}, h('strong', {}, tr('Check each one in depth', 'לבדוק כל אחת לעומק')), h('span', {}, tr('Talk to 2 people who work in it. Read its Avodata page. For a degree: an open day, a trial lecture, and the programme\'s threshold on the institution\'s site.', 'לדבר עם 2 אנשים שעובדים בזה. לקרוא את עמוד עבודאטה. לתואר: יום פתוח, הרצאה לדוגמה והסף של התוכנית באתר המוסד.'))),
+            h('li', {}, h('strong', {}, tr('Choose — and keep a second best', 'לבחור — ולהחזיק אפשרות שנייה')), h('span', {}, tr('Pick the best fit for what matters to you, and a second option in case admission or the plan changes.', 'לבחור את מה שהכי מתאים למה שחשוב לך, ואפשרות שנייה למקרה שהקבלה או התוכנית משתנות.')))),
+          h('p', {class: 'plus-muted'}, tr('Changing course is common: in one CBS count, about 10% of first-year students switched subject and 7.5% stopped. Checking before you enrol is what lowers the risk.', 'שינוי כיוון הוא נפוץ: בספירה של הלמ"ס כ-10% מהסטודנטים בשנה הראשונה החליפו מקצוע לימוד ו-7.5% הפסיקו. הבדיקה לפני ההרשמה היא מה שמקטין את הסיכון.'))));
+        // choosing the place: only checks the person can do, with where to do them
+        out.append(h('details', {class: 'cmp-place'},
+          h('summary', {}, tr('How to choose where to study', 'איך בוחרים איפה ללמוד')),
+          h('ul', {class: 'cmp-ul'},
+            h('li', {}, tr('Recognised: the programme is on the Council for Higher Education list (the "Degrees & institutions" page here is built from it).', 'מוכר: התוכנית ברשימת המועצה להשכלה גבוהה (העמוד "תארים ומוסדות" כאן בנוי ממנה).')),
+            h('li', {}, tr('Entry: each programme sets its own threshold, and many have a bagrut-only route. Check the programme page and the institution\'s admission-chances calculator.', 'קבלה: לכל תוכנית סף משלה, ולהרבה יש מסלול לפי בגרות בלבד. בודקים בעמוד התוכנית ובמחשבון סיכויי הקבלה של המוסד.')),
+            h('li', {}, tr('Money: tuition differs between public and private institutions. The personal deposit, Mimadim and periphery scholarships can cover part — see Scholarships.', 'כסף: שכר הלימוד שונה בין מוסד ציבורי לפרטי. הפיקדון האישי, ממדים ומלגות פריפריה יכולים לכסות חלק — ראו מלגות.')),
+            h('li', {}, tr('Life: travel time, housing and dorms, and whether you can work alongside.', 'חיים: זמן נסיעה, מגורים ומעונות, והאם אפשר לעבוד לצד הלימודים.')),
+            h('li', {}, tr('Support: ask about help for discharged soldiers and reservists, and what support there is in the first year.', 'תמיכה: לשאול על עזרה למשוחררים ולמשרתי מילואים, ואיזו תמיכה יש בשנה הראשונה.')),
+            h('li', {}, tr('See it: an open day, a trial lecture, and 15 minutes with a student from the programme.', 'לראות בעיניים: יום פתוח, הרצאה לדוגמה ו-15 דקות עם סטודנט/ית מהתוכנית.'))),
+          h('div', {class: 'plus-row'}, btn(tr('Degrees & institutions', 'תארים ומוסדות'), () => openDegrees(''), 'plus-link'), btn(tr('Scholarships', 'מלגות'), () => showPage('scholarships'), 'plus-link'), btn(tr('Compare study paths', 'השוואת מסלולי לימוד'), () => showPage('studypaths'), 'plus-link'))));
+        out.append(h('div', {class: 'mp-actions'},
+          (() => { let g = []; try { g = window.TCProfile.get().goals.selected || []; } catch (_) {} if (!PAGES.path || g.includes('study')) return null;
+            return h('button', {type: 'button', class: 'mp-act is-main', onclick: () => { try { window.TCProfile.set('goals.selected', g.filter(x => x !== 'unsure').concat('study')); if (window.MomentumGoalSync) window.MomentumGoalSync.sync(true, true); } catch (_) {} toast(tr('Studies added to My Path ✓', 'לימודים נוספו למסלול שלי ✓')); showPage('path'); }}, tr('Add studies to My Path', 'להוסיף לימודים למסלול שלי')); })(),
+          st.psy === 'no' && PAGES.psychometric ? h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('psychometric')}, tr('Plan the psychometric', 'לתכנן פסיכומטרי')) : null,
+          P.infoOnly ? null : h('button', {type: 'button', class: 'mp-act', onclick: () => openTopic('career', tr('My interest profile came out ', 'פרופיל תחומי העניין שלי יצא ') + code.slice(0, 2).map(t => tr(CMP_TYPE[t][0][0], CMP_TYPE[t][0][1])).join(' + ') + tr('. Help me check the options in depth and choose, with a second best.', '. תעזור לי לבדוק את האפשרויות לעומק ולבחור, עם אפשרות שנייה.'))}, icon('chat'), tr('Go over it with the Companion', 'לעבור על זה עם המלווה'))));
+        out.append(h('details', {class: 'cmp-basis'}, h('summary', {}, tr('What this is based on', 'על מה זה מבוסס')),
+          h('p', {}, tr('Your six scores are compared with the interest profile of each profession and degree (O*NET, U.S. Department of Labor) by correlation: the closer the shape, the higher the %. A meta-analysis of 60 years of studies found that this kind of fit predicts performance and persistence better than interest alone. Pay and hours are Avodata\'s, by year. Each Israeli profession was matched by hand to its closest O*NET occupation, which is a translation, not an Israeli measurement — use it to open options, not to close them. Professions with no clear match are not ranked.',
+            'שש התוצאות שלך מושוות לפרופיל תחומי העניין של כל מקצוע ותואר (O*NET, משרד העבודה האמריקאי) בעזרת מתאם: ככל שהצורה דומה יותר, האחוז גבוה יותר. מטא-אנליזה של 60 שנות מחקר מצאה שהתאמה כזו מנבאת הצלחה והתמדה טוב יותר מתחומי עניין לבדם. השכר והשעות מעבודאטה, לפי שנה. כל מקצוע ישראלי הותאם ידנית למקצוע הקרוב אליו ב-O*NET — זה תרגום, לא מדידה ישראלית, ולכן כדאי להשתמש בזה כדי לפתוח אפשרויות, לא כדי לסגור. מקצועות בלי התאמה ברורה לא מדורגים.')),
+          h('ul', {class: 'cmp-ul cmp-srcs'}, CMP_SRC.map(([l, u]) => h('li', {}, ext(tr(l[0], l[1]), u)))),
+          h('p', {class: 'plus-muted'}, tr('The decision steps follow Gati & Asher\'s PIC model. The CBS figure is for first-year students in 2012/13, published in October 2015.', 'שלבי ההחלטה לפי מודל PIC של גתי ואשר. נתון הלמ"ס הוא לסטודנטים בשנה ראשונה בתשע"ג, פורסם באוקטובר 2015.'))));
+        out.append(h('div', {class: 'fq-foot'}, btn(tr('Start over', 'להתחיל מחדש'), reset, 'plus-link')));
+        return out;
       }
       const paint = () => {
         box.replaceChildren();
-        // clear, self-standing wording + why we ask (same idea as the guided questionnaire)
-        const FQ = {
-          i1: [['In the army, which part of the job did you enjoy most?', 'בצבא, איזה חלק בתפקיד הכי נהנית ממנו?'], ['There\'s no right answer — it points to the kind of work that will suit you.', 'אין תשובה נכונה — זה מכוון לסוג העבודה שיתאים לך.'],
-            {people: ['Leading and guiding people', 'להוביל ולהדריך אנשים'], tech: ['Fixing, building, working with equipment', 'לתקן, לבנות, לעבוד עם ציוד'], data: ['Analysing information and planning', 'לנתח מידע ולתכנן'], care: ['Helping and supporting people', 'לעזור ולתמוך באנשים'], field: ['Action and outdoor work', 'אקשן ועבודת שטח']}],
-          i2: [['If you could study anything, which area?', gword('אם היית יכול ללמוד כל דבר — איזה תחום?', 'אם היית יכולה ללמוד כל דבר — איזה תחום?', 'אילו אפשר היה ללמוד כל דבר — איזה תחום?')], null, null],
-          bagrut: [['Do you have a bagrut (matriculation) certificate?', 'יש לך תעודת בגרות?'], ['Most degrees need a full bagrut; without one there are other routes.', 'רוב התארים דורשים בגרות מלאה; בלעדיה יש מסלולים אחרים.'],
-            {full: ['Yes, full bagrut', 'כן, בגרות מלאה'], partial: ['Partial — some exams missing', 'חלקית — חסרות לי בחינות'], none: ['No bagrut', 'אין לי בגרות']}],
-          bagrutAvg: [['Roughly, what is your bagrut average?', 'בערך, מה ממוצע הבגרות שלך?'], ['With bonus points for advanced (5-unit) subjects. An estimate is fine.', 'כולל הבונוסים על מקצועות מוגברים (5 יחידות). מספיקה הערכה.'], null],
-          psy: [['Have you taken the psychometric exam?', 'עשית את המבחן הפסיכומטרי?'], ['The university entrance exam. Some routes don\'t need it (practical engineer, courses, the Open University).', 'מבחן הכניסה לאוניברסיטאות. יש מסלולים שלא צריכים אותו (הנדסאי, קורסים, האוניברסיטה הפתוחה).'],
-            {done: ['Yes, I took it', 'כן, עשיתי'], no: ['Not yet', 'עוד לא'], exempt: ['Exempt / using an alternative', 'יש לי פטור / מסלול בלי פסיכומטרי']}],
-          psyBand: [['Roughly, what was your psychometric score?', 'בערך, מה היה הציון שלך בפסיכומטרי?'], ['Out of 800. An estimate is fine.', 'מתוך 800. מספיקה הערכה.'], null],
-          length: [['How long are you willing to study?', 'כמה זמן אפשר להשקיע בלימודים?'], null, {short: ['A few months (a course)', 'כמה חודשים (קורס)'], mid: ['About 2 years', 'בערך שנתיים'], long: ['3–4 years (a degree)', '3–4 שנים (תואר)'], any: ['Flexible', 'גמיש — לא משנה לי']}],
-          style: [['How do you prefer to learn?', 'איך נוח לך יותר ללמוד?'], null, {academic: ['Theory, lectures and reading', 'עיוני — הרצאות וקריאה'], hands: ['Hands-on, practical', 'מעשי — עם הידיים'], mix: ['A mix of both', 'שילוב של שניהם']}]
-        };
-        const q0 = nextQ(), f = q0 && FQ[q0.id];
-        const q = !f ? q0 : Object.assign({}, q0, {q: tr(f[0][0], f[0][1]), hint: f[1] ? tr(f[1][0], f[1][1]) : '', opts: q0.opts.map(([l, v]) => f[2] && f[2][v] ? [tr(f[2][v][0], f[2][v][1]), v] : [l, v])});
         st.hist = Array.isArray(st.hist) ? st.hist : [];
-        // one step back: the last answer given here is cleared and asked again (owner, 3 Dec 2026)
-        const goBack = () => { const id = st.hist.pop(); if (!id) return; if ((id === 'i1' || id === 'i2') && st[id] && st.interest[st[id]]) { st.interest[st[id]]--; if (st.interest[st[id]] <= 0) delete st.interest[st[id]]; }
-          st[id] = ''; if (id === 'bagrut') st.bagrutAvg = ''; if (id === 'psy') st.psyBand = ''; keep(); S_DIR = -1; paint(); };
-        const FQ_ICO = {people: 'users', tech: 'briefcase', data: 'calc', care: 'heart', field: 'compass'};
-        if (q) {
-          const asked = countAsked();
-          const pos = Math.max(0, SLOTS.indexOf(q.id)) + 1;
-          const bar = h('div', {class: 'fq-prog', 'aria-hidden': 'true'}, ...SLOTS.map((k, i) => h('i', {class: i < pos - 1 ? 'on' : i === pos - 1 ? 'now' : ''})));
-          const card = h('section', {class: 'fq-q' + (S_DIR > 0 ? ' in-next' : S_DIR < 0 ? ' in-back' : '')},
-            h('div', {class: 'fq-q-top'}, h('span', {class: 'fq-count'}, tr('Question ' + pos + ' of ' + SLOTS.length, 'שאלה ' + pos + ' מתוך ' + SLOTS.length)),
-              st.hist.length ? h('button', {type: 'button', class: 'plus-link fq-back', onclick: goBack}, tr('Previous question', 'לשאלה הקודמת')) : null),
-            bar,
-            resumed && asked > 0 ? h('p', {class: 'fq-resume'}, tr('Picking up where you stopped.', 'ממשיכים מאיפה שעצרת.')) : null,
-            h('h3', {class: 'fq-title'}, q.q), q.hint ? h('p', {class: 'fq-hint'}, q.hint) : null,
-            h('div', {class: 'fq-opts', role: 'group', 'aria-label': q.q}, q.opts.map(([label, v]) => h('button', {type: 'button', class: 'fq-opt', onclick: e => {
-              const b0 = e.currentTarget; b0.classList.add('is-picked');
-              if (q.id === 'i1' || q.id === 'i2') { st.interest[v] = (st.interest[v] || 0) + 1; }
-              st[q.id] = v; st.hist.push(q.id); writeBack(q.id, v); keep(); S_DIR = 1;
-              setTimeout(paint, document.documentElement.getAttribute('data-motion') === 'reduce' ? 0 : 160);
-            }}, (q.id === 'i1' || q.id === 'i2') && FQ_ICO[v] ? h('span', {class: 'fq-opt-ico', 'aria-hidden': 'true'}, icon(FQ_ICO[v])) : null, h('span', {class: 'fq-opt-t'}, label), h('span', {class: 'fq-opt-dot', 'aria-hidden': 'true'})))),
-            asked > 0 ? h('div', {class: 'fq-foot'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link')) : null);
-          box.append(card);
-          S_DIR = 0;
-          return;
-        }
-        const res = pick();
-        // sync into the shared profile — only fills gaps, never overrides the person's own choices
-        try {
-          const T = window.TCProfile, sp = T && T.get();
-          if (sp) {
-            const TAG_FIELD = {people: 'business', tech: 'trades', data: 'tech_cs', care: 'education', field: 'security'};
-            if (!(sp.goals.fields || []).length && TAG_FIELD[res.tag]) T.set('goals.fields', [TAG_FIELD[res.tag]]);
-            if ((!sp.education.bagrut || sp.education.bagrut === 'unknown') && ['full', 'partial', 'none'].indexOf(st.bagrut) >= 0) T.set('education.bagrut', st.bagrut);
-            if (!sp.education.psychometric && st.psy === 'done') T.set('education.psychometric', 'done');
-          }
-        } catch (_) {}
-        try { const M = window.MomentumProfile; if (M) { const pr = M.read(), keepA = {}; ['interest', 'i1', 'i2', 'bagrut', 'bagrutAvg', 'psy', 'psyBand', 'length', 'style'].forEach(k => { keepA[k] = st[k]; });
-          const same = pr.quiz && pr.quiz.tags && pr.quiz.tags[0] === res.tag && JSON.stringify(pr.quiz.answers || null) === JSON.stringify(keepA);
-          if (!same) { pr.quiz = {tags: [res.tag], score: st.interest, date: localYMD(), answers: keepA}; M.write(pr); } } } catch (_) {}
-        const psyNote = st.psy === 'no';
-        // each direction: how long it takes (a bar) and how competitive entry usually is, from the same table as before
-        const TIER_OF = name => { const r = REC[res.tag]; return ['reach', 'solid', 'easy'].find(k => r[k].some(x => x[0] === name)) || 'solid'; };
-        const TIER_LABEL = {reach: tr('Competitive entry', 'קבלה תחרותית'), solid: tr('Reasonable entry', 'קבלה סבירה'), easy: tr('Easy to get in', 'כניסה נגישה')};
-        const LEN = {course: [16, tr('Months', 'חודשים')], mechina: [26, tr('Months to a year', 'חודשים עד שנה')], handsai: [50, tr('About 2 years', 'כשנתיים')], degree: [92, tr('3–4 years', '3–4 שנים')], open: [60, tr('Flexible', 'גמיש')]};
-        const answers = [st.bagrut && {full: tr('Full bagrut', 'בגרות מלאה'), partial: tr('Partial bagrut', 'בגרות חלקית'), none: tr('No bagrut', 'בלי בגרות')}[st.bagrut],
-          st.psy && {done: tr('Psychometric done', 'פסיכומטרי: עשיתי'), no: tr('Psychometric: not yet', 'פסיכומטרי: עוד לא'), exempt: tr('Psychometric: exempt', 'פסיכומטרי: פטור')}[st.psy],
-          st.length && {short: tr('A few months', 'כמה חודשים'), mid: tr('About 2 years', 'כשנתיים'), long: tr('3–4 years', '3–4 שנים'), any: tr('Flexible on time', 'גמיש בזמן')}[st.length],
-          st.style && {academic: tr('Theory', 'עיוני'), hands: tr('Hands-on', 'מעשי'), mix: tr('A mix', 'משולב')}[st.style]].filter(Boolean);
-        box.append(h('section', {class: 'fq-res'},
-          h('div', {class: 'fq-res-h'}, h('span', {class: 'fq-res-ico', 'aria-hidden': 'true'}, icon(FQ_ICO[res.tag] || 'compass')),
-            h('div', {}, h('small', {}, tr('What drew you', 'מה שמשך אותך')), h('strong', {}, FIELDS[res.tag][0]), h('span', {class: 'fq-res-sub'}, FIELDS[res.tag][1]))),
-          answers.length ? h('div', {class: 'fq-ans'}, ...answers.map(a => h('span', {}, a))) : null,
-          h('p', {class: 'fq-ready'}, readiness()),
-          h('h3', {class: 'fq-h'}, tr('Directions that fit you', 'כיוונים שמתאימים לך')),
-          h('div', {class: 'fq-dirs'}, ...res.items.map(([name, route, why], i) => { const len = LEN[route] || [50, ''], tierK = TIER_OF(name);
-            const fillBar = h('i', {}); fillBar.style.setProperty('--w', len[0] + '%'); fillBar.style.setProperty('--i', String(i));
-            return h('article', {class: 'fq-dir'},
-              h('div', {class: 'fq-dir-top'}, h('strong', {}, name), h('span', {class: 'fq-route'}, ROUTE_LABEL[route] || '')),
-              h('div', {class: 'fq-len' + (route === 'open' ? ' is-flex' : ''), role: 'img', 'aria-label': tr('Length: ', 'משך: ') + len[1]}, h('span', {class: 'fq-len-track'}, fillBar), h('span', {class: 'fq-len-t'}, len[1])),
-              h('span', {class: 'fq-tier is-' + tierK}, TIER_LABEL[tierK]),
-              /degree/.test(route) && (st.bagrut === 'none' || st.bagrut === 'partial') ? h('p', {class: 'fq-pre'}, tr('After a mechina / completing your bagrut', 'אחרי מכינה / השלמת בגרות')) : null,
-              h('p', {class: 'fq-why'}, why),
-              h('button', {type: 'button', class: 'mp-act', onclick: () => { saveAction(tr('Check a direction: ', 'לבדוק כיוון: ') + name, [ROUTE_LABEL[route] || '', why].filter(Boolean).join(' — ')); }}, icon('bookmark'), tr('Save as a direction to check', 'לשמור ככיוון לבדיקה'))); })),
-          h('div', {class: 'mp-actions'},
-            // the result can become a line in My Path (5 Dec 2026: "connect everything")
-            (() => { let g = []; try { g = window.TCProfile.get().goals.selected || []; } catch (_) {} if (!PAGES.path || g.includes('study')) return null;
-              return h('button', {type: 'button', class: 'mp-act is-main', onclick: () => { try { window.TCProfile.set('goals.selected', g.filter(x => x !== 'unsure').concat('study')); if (window.MomentumGoalSync) window.MomentumGoalSync.sync(true, true); } catch (_) {} toast(tr('Studies added to My Path ✓', 'לימודים נוספו למסלול שלי ✓')); showPage('path'); }}, tr('Add studies to My Path', 'להוסיף לימודים למסלול שלי')); })(),
-            h('button', {type: 'button', class: 'mp-act' + (() => { let g = []; try { g = window.TCProfile.get().goals.selected || []; } catch (_) {} return PAGES.path && !g.includes('study') ? '' : ' is-main'; })(), onclick: () => showPage('studypaths')}, tr('Compare study paths', 'השוואת מסלולי לימוד')),
-            psyNote && PAGES.psychometric ? h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('psychometric')}, tr('Plan the psychometric', 'לתכנן פסיכומטרי')) : null,
-            h('button', {type: 'button', class: 'mp-act', onclick: () => showPage('scholarships')}, tr('Scholarships', 'מלגות')),
-            h('a', {class: 'mp-act', href: './skills-business.html?lang=' + (he() ? 'he' : 'en')}, tr('Strengths questionnaire', 'שאלון הכישורים')),
-            P.infoOnly ? null : h('button', {type: 'button', class: 'mp-act', onclick: () => openTopic('career', tr('A quiz suggested studying: ', 'שאלון הציע לי ללמוד: ') + res.items.map(x => x[0]).join(', ') + tr('. Help me think it through.', '. תעזור לי לחשוב על זה.'))}, icon('chat'), tr('Talk it through', 'לדבר על זה עם המלווה'))),
-          note(tr('A starting point, not a verdict — exact entry requirements change by institution and year, so check each track directly. A youth-centre adviser can go deeper.', 'נקודת התחלה, לא קביעה — תנאי הקבלה המדויקים משתנים לפי מוסד ושנה, ולכן כדאי לבדוק כל מסלול ישירות. יועץ במרכז צעירים יכול להעמיק.')),
-          h('div', {class: 'fq-foot'}, btn(tr('Start over', 'להתחיל מחדש'), () => { reset(); }, 'plus-link'), st.hist.length ? btn(tr('Change the last answer', 'לשנות את התשובה האחרונה'), goBack, 'plus-link') : null)));
+        const step = nextStep();
+        if (step === 'items') box.append(itemsScreen());
+        else if (step === 'values') box.append(valuesScreen());
+        else if (step) box.append(oneQuestion(step));
+        else box.append(result());
+        if (S_DIR) { const el = box.firstChild; S_DIR = 0; setTimeout(() => showFromTop(el, !step), 30); }
       };
-      let S_DIR = 0;
-      try { window.__mpBackHooks = window.__mpBackHooks || {}; window.__mpBackHooks.fieldquiz = () => { const b = wrap.isConnected && !wrap.querySelector('.fq-res') && wrap.querySelector('.fq-back'); if (!b) return false; b.click(); return true; }; } catch (_) {}
-      paint(); wrap.append(box); return wrap;
+      try { window.__mpBackHooks = window.__mpBackHooks || {}; window.__mpBackHooks.fieldquiz = () => { const b = wrap.isConnected && !wrap.querySelector('.cmp-res') && wrap.querySelector('.fq-back'); if (!b) return false; b.click(); return true; }; } catch (_) {}
+      wrap.append(h('p', {class: 'cmp-intro'}, tr('About 4 minutes: 30 quick activities, what matters to you, and a few facts. You get professions and degrees ranked by fit, and how to check them.', 'בערך 4 דקות: 30 פעילויות קצרות, מה חשוב לך וכמה עובדות. מקבלים מקצועות ותארים לפי התאמה, ואיך לבדוק אותם.')), box);
+      paint(); return wrap;
     }
 
     /* Compare study paths */
@@ -4694,7 +4839,7 @@
         ['glossary', 'info', tr('Glossary & questions', 'מילון ושאלות נפוצות'), tr('Bureaucracy in plain words', 'בירוקרטיה במילים פשוטות')],
         ['links', 'linkic', tr('Official links', 'קישורים רשמיים'), tr('Every official site in one place', 'כל האתרים הרשמיים במקום אחד')]]],
       [tr('Work and studies', 'עבודה ולימודים'), [
-        ['fieldquiz', 'compass', tr('Find a direction', 'למצוא כיוון'), tr('Which field fits, even with no direction yet', 'איזה תחום מתאים, גם בלי כיוון בכלל')],
+        ['fieldquiz', 'compass', tr('Study & career compass', 'מצפן לימודים וקריירה'), tr('Professions and degrees ranked by fit, and how to choose', 'מקצועות ותארים לפי התאמה, ואיך בוחרים')],
         ['professions', 'briefcase', tr('What to study, where to work', 'מה ללמוד ואיפה לעבוד'), tr('123 professions: pay, the work, courses and degrees', '123 מקצועות: שכר, איך העבודה, קורסים ותארים')],
         ['employers', 'briefcase', tr('Employers and preferred work', 'מעסיקים ועבודה מועדפת'), tr('Who hires, approved places, your rights at work', 'מי מגייס, מקומות מאושרים, הזכויות בעבודה')],
         ['entrepreneurship', 'bulb', tr('Starting a business', 'לפתוח עסק'), tr('Courses, loans, licences, the deposit', 'קורסים, הלוואות, רישוי, הפיקדון')],
@@ -4863,7 +5008,7 @@
         total: {icon: 'bag', title: ['Everything I may get', 'כל מה שאולי מגיע לי']}, psychometric: {icon: 'calendar', title: ['Psychometric planner', 'מתכנן פסיכומטרי']}, interviewprep: {icon: 'talk', title: ['Interview practice', 'תרגול ראיון']}, links: {icon: 'linkic', title: ['Official links', 'קישורים רשמיים']},
         apartment: {icon: 'home', title: ['First apartment', 'דירה ראשונה']}, insurance: {icon: 'bookmark', title: ['Insurance', 'ביטוחים']},
         letters: {icon: 'send', title: ['Ready letters', 'מכתבים מוכנים']}, explain: {icon: 'help', title: ['Explain a letter', 'להסביר מכתב רשמי']},
-        fieldquiz: {icon: 'compass', title: ['Which field fits me?', 'איזה תחום מתאים לי?']}, studypaths: {icon: 'bulb', title: ['Compare study paths', 'השוואת מסלולי לימוד']},
+        fieldquiz: {icon: 'compass', title: ['Study & career compass', 'מצפן לימודים וקריירה']}, studypaths: {icon: 'bulb', title: ['Compare study paths', 'השוואת מסלולי לימוד']},
         lost: {icon: 'heart', title: ['Lost direction', 'איבדתי כיוון']}, summary: {icon: 'history', title: ['My month', 'החודש שלי']}, install: {icon: 'logo', title: ['App on my phone', 'אפליקציה בטלפון']}
       },
       // Compact, verified data for the AI chat context — so the companion offers real scholarships/contacts instead of inventing them.
