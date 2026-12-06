@@ -494,7 +494,7 @@
   // back to the top, after two screens of scrolling
   function pageTopButton() {
     if ($('pgTop')) return;
-    const b = h('button', {type: 'button', id: 'pgTop', class: 'pg-top', 'aria-label': tr('Back to the top', 'לראש העמוד'), hidden: true}, tr('To the top', 'לראש העמוד'));
+    const b = h('button', {type: 'button', id: 'pgTop', class: 'pg-top', 'aria-label': tr('Back to the top', 'לראש העמוד'), title: tr('Back to the top', 'לראש העמוד'), hidden: true}); b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
     b.addEventListener('click', () => { try { page.scrollTo({top: 0, behavior: document.documentElement.dataset.motion === 'reduce' ? 'auto' : 'smooth'}); } catch (_) {} });
     document.body.append(b);
     let ticking = false;
@@ -2432,9 +2432,10 @@
         const shown = cards.filter(c => !P.hidden.includes('right:' + c.id));
         if (!input.value.trim() && shown.length > 6) {
           // no search: the rights in three topics with counts, one open at a time (owner, 3 Dec 2026: shorter screens)
-          const groups = [['money', tr('Money', 'כסף'), c => c.cat === 'money'], ['studies', tr('Studies', 'לימודים'), c => c.cat === 'studies'], ['more', tr('Work, housing and more', 'עבודה, דיור ועוד'), c => c.cat !== 'money' && c.cat !== 'studies']];
-          const folds = groups.map(([k, label, test]) => { const list = shown.filter(test); if (!list.length) return null;
-            return h('details', {class: 'plus-card pg-fold rs-group', 'data-group': k}, h('summary', {class: 'pg-fold-sum'}, h('span', {class: 'pg-fold-t'}, label), h('span', {class: 'pg-fold-n'}, String(list.length))), h('div', {class: 'pg-fold-body'}, ...list.map(rightCard))); }).filter(Boolean);
+          const groups = [['money', tr('Money', 'כסף'), c => c.cat === 'money', 'coins'], ['studies', tr('Studies', 'לימודים'), c => c.cat === 'studies', 'cap'], ['more', tr('Work, housing and more', 'עבודה, דיור ועוד'), c => c.cat !== 'money' && c.cat !== 'studies', 'briefcase']];
+          const folds = groups.map(([k, label, test, ic]) => { const list = shown.filter(test); if (!list.length) return null;
+            const peek = list.slice(0, 2).map(c => c.title).join(tr(', ', ', ')) + (list.length > 2 ? tr(' and more', ' ועוד') : '');
+            return h('details', {class: 'plus-card pg-fold rs-group', 'data-group': k}, h('summary', {class: 'pg-fold-sum'}, h('span', {class: 'rs-group-ico', 'aria-hidden': 'true'}, icon(ic)), h('span', {class: 'pg-fold-t'}, h('span', {class: 'rs-group-t'}, label), h('small', {class: 'rs-group-peek'}, peek)), h('span', {class: 'pg-fold-n', 'aria-label': tr(list.length + ' items', list.length + ' פריטים')}, String(list.length))), h('div', {class: 'pg-fold-body'}, ...list.map(rightCard))); }).filter(Boolean);
           folds.forEach(d => d.addEventListener('toggle', () => { if (d.open) folds.forEach(o => { if (o !== d) o.open = false; }); }));
           results.replaceChildren(...folds);
         } else results.replaceChildren(...shown.map(rightCard));
@@ -2577,17 +2578,28 @@
     // Personal inputs: every amount below is calculated from these (saved on this device).
     const svc = serviceSelect('plusSumService', P.service);
     const gen = genderSelect('plusSumGender');
-    let profMonths = ''; try { const dv = window.TCProfile && window.TCProfile.derived(); if (dv && dv.monthsServed > 0 && dv.monthsServed <= 60) profMonths = dv.monthsServed; } catch (_) {}
-    if (profMonths && P.monthsServed !== profMonths && !P.monthsManual) { P.monthsServed = profMonths; store(); }
-    const months = h('input', {type: 'number', id: 'plusSumMonths', min: '1', max: '60', inputmode: 'numeric', value: P.monthsServed || profMonths || '', placeholder: tr('e.g. 32', 'למשל 32'), 'aria-label': tr('Months of service', 'חודשי שירות')});
+    // hesder: the grant and deposit count the active months only, so that is the number shown and changed here (6 Dec 2026:
+    // the screen said "32 months" while the sum was worked out from 17, and typing a number changed nothing)
+    let profMonths = '', hes = null; try { const dv = window.TCProfile && window.TCProfile.derived(); hes = dv && dv.hesder || null; const mv = hes ? hes.activeMonths : dv && dv.monthsServed; if (mv > 0 && mv <= 60) profMonths = mv; } catch (_) {}
+    if (!hes && profMonths && P.monthsServed !== profMonths && !P.monthsManual) { P.monthsServed = profMonths; store(); }
+    const months = h('input', {type: 'number', id: 'plusSumMonths', min: '1', max: hes ? '36' : '60', inputmode: 'numeric', value: hes ? profMonths : (P.monthsServed || profMonths || ''), placeholder: tr('e.g. 32', 'למשל 32'), 'aria-label': tr('Months of service', 'חודשי שירות')});
     // the inputs stay the same; they open only on "Change" (or when the months are not known yet)
     const fields = h('div', {class: 'plus-sum-fields rs-fields'},
       h('label', {}, h('span', {}, tr('Service type', 'סוג שירות')), svc),
-      h('label', {}, h('span', {}, tr('Months served', 'כמה חודשים שירתת?')), months),
+      h('label', {}, h('span', {}, hes ? tr('Active months (hesder)', 'חודשי שירות פעיל (הסדר)') : tr('Months served', 'כמה חודשים שירתת?')), months),
       // the address chosen at sign-up already says this; the field shows only when it is unknown
       P.gender ? null : h('label', {}, h('span', {}, tr('Soldier', 'חייל / חיילת')), gen));
+    // a slider beside the number: drag it and the total above follows (6 Dec 2026)
+    const slider = h('input', {type: 'range', class: 'rs-slider', min: '1', max: '36', step: '1', value: String(months.value || 24), 'aria-label': tr('Months of service', 'חודשי שירות')});
+    const sliderVal = h('output', {class: 'rs-slider-val'}, months.value ? tr(months.value + ' months', months.value + ' חודשים') : '');
+    const syncSlider = () => { const v = Number(months.value); if (v >= 1 && v <= 36) slider.value = String(v); sliderVal.textContent = v ? tr(v + ' months', v + ' חודשים') : ''; };
+    slider.addEventListener('input', () => { months.value = slider.value; months.dispatchEvent(new Event('input')); syncSlider(); });
+    slider.addEventListener('change', () => months.dispatchEvent(new Event('change')));
+    months.addEventListener('input', syncSlider); syncSlider();
     const known = !!(profMonths || P.monthsServed);
-    const edit = h('div', {class: 'rs-edit', hidden: known}, fields);
+    // a redraw after a change keeps the fields open, so the person can keep adjusting
+    const keepOpen = !!window.__rsKeepOpen; window.__rsKeepOpen = false;
+    const edit = h('div', {class: 'rs-edit', hidden: known && !keepOpen}, fields, h('div', {class: 'rs-slider-row'}, slider, sliderVal));
     /* The money you get from the service (owner, 3 Dec 2026: "the first box is not clear, there are bugs"): one
        total, how it splits, what it is based on in one line, the working folded away. Same numbers as before. */
     const heroBody = h('div', {class: 'rs-hero-body', 'aria-live': 'polite'});
@@ -2599,7 +2611,7 @@
       const r = KB.data.rights_and_benefits, m = Number(months.value);
       // the person's own details give the same estimate as Home, the planners and the chat (a hesder track counts its
       // active months); a different service or number typed here is a "what if" until it is saved (5 Dec 2026)
-      const e = (() => { let d = null, dm = null; try { d = profileEstimate(); dm = window.TCProfile && window.TCProfile.derived().monthsServed; } catch (_) {}
+      const e = (() => { let d = null, dm = null; try { d = profileEstimate(); const dv = window.TCProfile && window.TCProfile.derived(); dm = dv && (dv.hesder ? dv.hesder.activeMonths : dv.monthsServed); } catch (_) {}
         return (d && d.grantRate && svc.value === P.service && m === Number(dm)) ? d : KB.estimate(svc.value, m, P.gender); })() || {};
       const valid = Number.isInteger(m) && m > 0 && m <= 60;
       const asOf = tr('Amounts updated: ', 'הסכומים עודכנו: ') + asOfLabel(KB.data.metadata.amounts_as_of || KB.data.metadata.last_updated);
@@ -2618,7 +2630,7 @@
       // ---- the hero: one total, how it splits, what it is based on ----
       const total = valid ? (e.grant || 0) + (e.deposit || 0) : 0;
       const svcName = (svc.options[svc.selectedIndex] || {}).textContent || '';
-      const basis = [svcName, valid ? tr(m + ' months of service', m + ' חודשי שירות') : '', valid && e.capped ? tr('counted up to ' + e.countedMonths, 'נספרים עד ' + e.countedMonths) : ''].filter(Boolean).join(' · ');
+      const basis = [svcName, valid ? (hes ? tr(m + ' active months (hesder)', m + ' חודשי שירות פעיל (הסדר)') : tr(m + ' months of service', m + ' חודשי שירות')) : '', valid && e.capped ? tr('counted up to ' + e.countedMonths, 'נספרים עד ' + e.countedMonths) : ''].filter(Boolean).join(' · ');
       const change = h('button', {type: 'button', class: 'rs-change', 'aria-expanded': String(!edit.hidden), onclick: () => { edit.hidden = !edit.hidden; change.setAttribute('aria-expanded', String(!edit.hidden)); change.textContent = edit.hidden ? tr('Change', 'לשנות') : tr('Done', 'סיום'); if (!edit.hidden) { try { (months.offsetParent ? months : svc).focus(); } catch (_) {} } }}, edit.hidden ? tr('Change', 'לשנות') : tr('Done', 'סיום'));
       const kids = [h('p', {class: 'rs-kicker'}, tr('Your money from the service', 'הכסף שלך מהשירות'))];
       if (total) {
@@ -2631,11 +2643,12 @@
             h('button', {type: 'button', class: 'rs-leg', onclick: () => go('discharge_grant')}, h('i', {class: 'rs-dot rs-dot-grant'}), h('span', {}, r.discharge_grant.name_he), h('b', {}, money(e.grant || 0))),
             h('button', {type: 'button', class: 'rs-leg', onclick: () => go('personal_deposit')}, h('i', {class: 'rs-dot rs-dot-dep'}), h('span', {}, r.personal_deposit.name_he), h('b', {}, money(e.deposit || 0)))));
         // the total counts up once when the page opens, and the split fills in with it
-        if (!counted) { counted = true; const to = total, reduce = document.documentElement.dataset.motion === 'reduce' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (!counted) { counted = true; const to = total, from = keepOpen ? (window.__rsLastTotal || 0) : 0, reduce = document.documentElement.dataset.motion === 'reduce' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
           requestAnimationFrame(() => { hero.querySelectorAll('.rs-seg').forEach(i => { i.style.width = i.dataset.w + '%'; });
             if (reduce) return; const t0 = performance.now(), dur = 900;
-            const step = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 3))); num.textContent = money(v).replace(/[^\d,.\s]/g, '').trim(); if (k < 1) requestAnimationFrame(step); };
+            const step = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); num.textContent = money(v).replace(/[^\d,.\s]/g, '').trim(); if (k < 1) requestAnimationFrame(step); };
             requestAnimationFrame(step); }); }
+        window.__rsLastTotal = total;
       } else {
         const fr = fullServiceExact();
         kids.push(h('p', {class: 'rs-empty'}, valid ? tr('Grant and deposit need 12 months of service or more.', 'מענק ופיקדון דורשים 12 חודשי שירות ומעלה.')
@@ -2653,18 +2666,18 @@
       lines.push(tr('The binding amount is the one in your personal area on the official site.', 'הסכום המחייב הוא זה שמופיע באזור האישי באתר הרשמי.'));
       how.replaceChildren(h('summary', {}, tr('How is this worked out?', 'איך זה מחושב?')), h('ul', {class: 'rs-how-list'}, lines.map(x => h('li', {}, x))), h('p', {class: 'rs-asof'}, asOf));
       // ---- the four main rights, as a compact grid ----
-      tiles.replaceChildren(...items.map(it => h('button', {type: 'button', class: 'rs-tile', onclick: () => go(it.target)},
+      tiles.replaceChildren(...items.filter(it => !(total && (it.target === 'discharge_grant' || it.target === 'personal_deposit'))).map(it => h('button', {type: 'button', class: 'rs-tile', onclick: () => go(it.target)},
         h('span', {class: 'rs-tile-ico'}, icon(it.icon)), h('span', {class: 'rs-tile-t'}, it.title), h('b', {class: 'rs-tile-amt'}, it.amount), it.sub ? h('small', {class: 'rs-tile-sub'}, it.sub) : null)));
     };
     const persist = () => {
       const m = Number(months.value);
-      P.service = svc.value; if (gen.isConnected || gen.value) { P.gender = gen.value || P.gender; calcGenderToProfile(gen.value); } P.monthsServed = Number.isInteger(m) && m > 0 && m <= 60 ? m : ''; P.monthsManual = true; store();
+      P.service = svc.value; if (gen.isConnected || gen.value) { P.gender = gen.value || P.gender; calcGenderToProfile(gen.value); } if (!hes) { P.monthsServed = Number.isInteger(m) && m > 0 && m <= 60 ? m : ''; P.monthsManual = true; } store();
       // the same correction goes into My details, so Home, the planners, My Path and the chat use it too (5 Dec 2026)
-      try { const T = window.TCProfile; if (T && P.monthsServed) T.patch({'service.monthsServed': P.monthsServed, 'service.monthsConfirmed': true}); if (T && ['combat', 'support', 'other', 'national'].includes(svc.value) && T.get().service.type !== svc.value) T.patch({'service.type': svc.value}); } catch (_) {}
+      try { const T = window.TCProfile; if (T && hes) { if (Number.isInteger(m) && m > 0 && m <= 36) T.patch({'service.activeMonths': m}); } else if (T && P.monthsServed) T.patch({'service.monthsServed': P.monthsServed, 'service.monthsConfirmed': true}); if (T && ['combat', 'support', 'other', 'national'].includes(svc.value) && T.get().service.type !== svc.value) T.patch({'service.type': svc.value}); } catch (_) {}
     };
     // Re-render the whole page so every amount below (the rights cards) recomputes
     // from the same saved inputs — no stale numbers left from a previous calculation.
-    const rerender = () => { const cur = pageStack[pageStack.length - 1]; if (cur && !page.hidden) showPage(cur, false); else paint(); };
+    const rerender = () => { const cur = pageStack[pageStack.length - 1]; if (cur && !page.hidden) { window.__rsKeepOpen = !edit.hidden; const y = page.scrollTop; showPage(cur, false); try { page.scrollTop = y; } catch (_) {} } else paint(); };
     svc.addEventListener('change', () => { persist(); rerender(); });
     gen.addEventListener('change', () => { persist(); rerender(); });
     months.addEventListener('input', () => { persist(); paint(); });

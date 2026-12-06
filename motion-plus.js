@@ -29,10 +29,12 @@
   function countUp(el) {
     const m = (el.textContent || '').trim().match(MONEY); delete el.dataset.mvCount; if (!m) return;
     const to = Number(m[2].replace(/,/g, '')), pre = m[1], post = m[3], fmt = n => pre + n.toLocaleString('en-US') + post, t0 = performance.now(), dur = 900;
+    let last = '';
     const tick = now => { if (!el.isConnected) return; const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      // the page may have changed the number meanwhile: then stop and leave its text
-      if (el.dataset.mvTo !== String(to)) return; el.textContent = fmt(Math.round(to * e)); if (k < 1) requestAnimationFrame(tick); };
-    el.dataset.mvTo = String(to); el.textContent = fmt(0); requestAnimationFrame(tick);
+      // the page may have changed the number meanwhile (or animates it itself): then stop and leave its text. Without the
+      // second check a screen's own count-up and this one wrote the same figure and the total stuck at a part of itself (6 Dec 2026)
+      if (el.dataset.mvTo !== String(to) || el.textContent !== last) return; el.textContent = last = fmt(Math.round(to * e)); if (k < 1) requestAnimationFrame(tick); };
+    el.dataset.mvTo = String(to); el.textContent = last = fmt(0); requestAnimationFrame(tick);
   }
   // list cards get a coloured initial, so a long list reads as distinct places, not one block of text (not motion: always on)
   const AV = ['#2F8A62', '#3D7BE0', '#D9822B', '#7A5AC8', '#C2507F', '#2E8F8F'];
@@ -60,7 +62,7 @@
     root.querySelectorAll(BARS).forEach(el => { if (done.has(el) || el.tagName === 'INPUT') return; done.add(el); el.classList.add('mv-bar'); io.observe(el); });
     // big figures: a leaf whose text is a money number and whose type is large; the budget counts its own
     root.querySelectorAll('strong, b, span, p, div').forEach(el => {
-      if (done.has(el) || el.children.length || el.closest('.bud2, input, textarea, [contenteditable]')) return;
+      if (done.has(el) || el.children.length || el.closest('.bud2, .rs-total, [data-own-count], input, textarea, [contenteditable]')) return;
       const t = (el.textContent || '').trim(); if (t.length > 14 || !MONEY.test(t)) return;
       done.add(el); const fs = parseFloat(getComputedStyle(el).fontSize) || 0; if (fs < 26) return;
       el.dataset.mvCount = '1'; io.observe(el);

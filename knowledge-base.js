@@ -18,7 +18,7 @@
   const DISCLAIMER_HE = 'הסכומים והתנאים משתנים, יש לאמת תמיד באתר הרשמי לפני שמחליטים.';
   const DISCLAIMER_EN = 'Amounts and conditions change. Always verify on the official site before deciding.';
 
-  const fmtMoney = n => typeof n === 'number' ? n.toLocaleString('he-IL', {maximumFractionDigits: 2}) + ' ₪' : String(n || '');
+  const fmtMoney = n => typeof n === 'number' ? n.toLocaleString('he-IL', Number.isInteger(n) ? {maximumFractionDigits: 0} : {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₪' : String(n || '');
   const SERVICE_RATE_KEY = {combat: 'combat', support: 'combat_support', other: 'other_national_service', national: 'other_national_service', civ_mid: 'civilian_intermediate', civ_split: 'civilian_split'};
   const SERVICE_LABEL_HE = {combat: 'לוחם/ת', support: 'תומך/ת לחימה', other: 'שירות אחר', national: 'שירות לאומי', civ_mid: 'מסלול אזרחי ביניים', civ_split: 'מסלול אזרחי מפוצל', combat_support: 'תומך/ת לחימה', other_national_service: 'אחר / שירות לאומי', civilian_intermediate: 'שירות אזרחי (ביניים)', civilian_split: 'שירות אזרחי (מפוצל)'};
 
