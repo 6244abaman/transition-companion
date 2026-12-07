@@ -116,3 +116,14 @@ Program, workshop, interview and degree-choice public pages reread. Workshop Dec
 Discovery: https://social-sciences.tau.ac.il/students/batyaamar describes an annual October–January scholarship route but does not confirm the current intake; do not turn this into a January 31, 2027 deadline. Original Gruss duplicate corrected: its 10000 NIS figure is expressly prior-cycle. Pilot retains its existing Gruss ID, with no duplicate added. Other Original December 2 additions were not fully reverified and were not blindly copied to pilot.
 
 המלצה לעורכים: יש לאמת מחזור נוכחי למלגת בתיה עמיר לפני פרסום מועד אחרון. בסדנת דצמבר עדיין יש סתירה בין תנאי ההרשמה לשאלות והתשובות.
+
+
+## Recheck: 7 December 2026
+
+Momentum program, December workshop, interview and degree-choice pages reread. Existing substantive proposals remain pending editor approval; the workshop eligibility contradiction persists. No new Momentum-authored claims published.
+
+Original provider discovery: https://keepolim.org/lone-soldiers-unit/ explicitly extends free weekly individual therapy to one year after lone/immigrant soldier service. Published only as an ongoing route with availability/location unknown, no hotline or clinical-outcome claims. NBN/FIDF life-after-army guide also examined but its third-party benefit amounts were not republished.
+
+Tax PDF restored after reading both pages. Masa el Haofek November intake closed; January 11 Hagymnasia Beer Sheva sold out. Keep the course Zoom-hours contradiction visible.
+
+לעורכים: הצעות התוכן של מומנטום עדיין ממתינות לאישור. אין להציג טופס התעניינות כמחזור חדש או כאישור מקום.
