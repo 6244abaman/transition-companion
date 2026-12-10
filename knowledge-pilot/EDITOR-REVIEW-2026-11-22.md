@@ -127,3 +127,18 @@ Original provider discovery: https://keepolim.org/lone-soldiers-unit/ explicitly
 Tax PDF restored after reading both pages. Masa el Haofek November intake closed; January 11 Hagymnasia Beer Sheva sold out. Keep the course Zoom-hours contradiction visible.
 
 לעורכים: הצעות התוכן של מומנטום עדיין ממתינות לאישור. אין להציג טופס התעניינות כמחזור חדש או כאישור מקום.
+
+
+## Recheck: 10 December 2026
+
+Public Momentum program, interview, degree-choice and workshop pages read. The December 27–29 workshop still conflicts: form says completed service; FAQ allows one month before discharge through ten months after. Editors should resolve eligibility before an approved dated referral is published. No substantive Momentum program/guidance claims changed.
+
+Family-editorial candidate only (absent from both benefits feeds): National Insurance confirms a one-off ₪3,000 for eligible Israeli-resident separated co-parents of combat reservists, with a shared child under 14 and at least 120 qualifying reserve days from 7 October 2023 through 31 December 2026. This is a service cutoff, not a filing deadline. Current BTL controls over the older 2025 guide; the IDF guide could not be reread this pass. Cash follows IDF eligibility data automatically; BTL cannot pay without it. The public IDF inquiry form allows either applicant but expressly requires service proof and reservist cooperation. No promise of independent filing or turnaround. Without notice/payment or proof, ask IDF 1111 option 4 which proof/alternatives it accepts. Bank-detail updates and Assistance Fund reimbursement for already-paid child treatment are separate routes; no new treatment claim verified. Do not publish as a discharge entitlement.
+
+Sources read: https://www.btl.gov.il/HaravotBarzel1/maanksioa2026/Pages/default.aspx and https://mushlam-frontend.wiz.digital.idf.il/m/5msjeu7zax (public first screen only).
+
+לעורכי המשפחות בלבד: מענק 3,000 ₪ לפרודים של לוחמי מילואים אינו זכות כללית למשוחררים. 31.12.2026 הוא סוף תקופת השירות המזכה, לא מועד הגשה. התשלום תלוי במידע מצה״ל; טופס הבירור דורש אישור שירות ושיתוף פעולה של המשרת. בהיעדר הודעה/תשלום או אישור, יש לברר ב־1111 שלוחה 4 איזה אישור או חלופה מתקבלים. אין להבטיח הגשה עצמאית או זמן טיפול.
+
+Discovery: https://www.haplatforma.org.il/2280/ explicitly offers free Rehovot yoga sessions to veterans within five years (December 17, 18:30, Remez 80), but the original page says the form reached its maximum entries. Excluded from available offers. General-serving-soldier and reserve-only culture discounts were not relabeled as discharged-soldier benefits.
+
+Gruss existing IDs preserved: new registration through December 15 and registered document uploads through December 31 are separate desktop paths; login first screen checked only. Both Original Gruss records corrected; no duplicate added or college award conflated. Hagymnasia December 21 now sold out; new March 31 Hod Hasharon has Ministry/provider date evidence, but no seat guarantee and Zoom finish-time conflict.
