@@ -46,9 +46,16 @@
   /* ---------- lazy data ---------- */
   const cache = {};
   function load(name) {
-    if (!cache[name]) cache[name] = fetch('./data/' + name + '.v6.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => { cache[name].__v = d; return d; })
+    // the saved copy opens at once (the service worker answers with the Supabase copy when there is one, otherwise the
+    // app's own file); then data/supabase-catalogs.js checks Supabase in the background and, if this catalog changed,
+    // the next opening of the page uses the fresh records. Offline, nothing changes.
+    if (!cache[name]) cache[name] = fetch('./data/' + name + '.v6.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => { cache[name].__v = d; refreshFromSupabase(name); return d; })
       .catch(e => { delete cache[name]; throw e; });
     return cache[name];
+  }
+  function refreshFromSupabase(name) {
+    const S = W.MomentumSupabase; if (!S || !S.refresh) return;
+    S.refresh(name).then(fresh => { if (!fresh) return; const p = Promise.resolve(fresh); p.__v = fresh; cache[name] = p; }).catch(() => {});
   }
 
   /* ---------- the person (on device) ---------- */

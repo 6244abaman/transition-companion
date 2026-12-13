@@ -17,7 +17,7 @@
    in CACHE (tc-v1 → tc-v2) so phones pick up the new list.
    ============================================================ */
 
-const CACHE = "tc-v277-ask-topic"; // lone-hesder
+const CACHE = "tc-v278-supabase-catalogs"; // catalogs from Supabase
 const APP_FILES = [
   "./",
   "./index.html",
@@ -53,6 +53,10 @@ const APP_FILES = [
   "./media/intro-he.jpg",
   "./media/intro-en.jpg",
   "./data/contacts.v6.js",
+  "./data/catalog-transform.js",
+  "./data/supabase-client.js",
+  "./data/supabase-catalogs.js",
+  "./data/site-overrides.v6.json",
   "./manifest.json",
   "./manifest.he.json",
   "./icon-192.png",
@@ -88,6 +92,14 @@ const DATA_FILES = [
 // Filled in by the review build: each script and stylesheet with a hash of its content. A file keeps its address
 // (file.js?v=<hash>) until it changes, so after an update only the changed files are downloaded again.
 const PINNED = {};
+// Catalogs from Supabase (data/supabase-catalogs.js): the page saves the files it rebuilt from Supabase in this cache,
+// and they are answered from here first. The name does not start with "tc-", so app updates keep it. A copy built by a
+// different transform version is ignored (the page rebuilds it), and with no copy the app's own file is used, as before.
+const SB_CACHE = "momentum-sb-catalogs-v1";
+const SB_TRANSFORM = "2026-12-13.1";   // = MomentumCatalogTransform.VERSION
+const SB_FILES = ["./data/benefits.v6.js", "./data/scholarships.v6.js", "./data/contacts.v6.js", "./localities.he.js", "./benefits-updates.json",
+  "./knowledge-base-data.js", "./knowledge-base-full.json", "./mil-data.js"].concat(DATA_FILES);
+const SB_PATHS = new Set(SB_FILES.map(file => new URL(file, self.location.href).pathname));
 const APP_PATHS = new Set(APP_FILES.concat(DATA_FILES).map(file => new URL(file, self.location.href).pathname));
 
 // Install: save the app files.
@@ -134,17 +146,18 @@ self.addEventListener("fetch", event => {
   // Cache only named public assets, never same-origin API responses or private data.
   if (!APP_PATHS.has(url.pathname)) return;
 
+  // a catalog rebuilt from Supabase: the saved copy first, otherwise the app's own file exactly as before
+  if (SB_PATHS.has(url.pathname) && req.mode !== 'navigate') {
+    event.respondWith(caches.open(SB_CACHE).then(cache => cache.match(url.origin + url.pathname))
+      .then(hit => hit && hit.headers.get("X-Momentum-Transform") === SB_TRANSFORM ? hit : appFile(event, req, url))
+      .catch(() => appFile(event, req, url)));
+    return;
+  }
+
   // A file pinned to a build (?v=<build>, written into the page at build time) never changes, so the copy
   // already on the phone is used at once — repeat visits open instantly, and a new release has new URLs.
   const pin = url.searchParams.get('v');
-  if (pin && pin !== 'local' && req.mode !== 'navigate') {
-    // the same address always means the same content, so a copy saved by any version can be used straight away
-    event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); }
-      return res;
-    }).catch(() => caches.match(req, { ignoreSearch: true }))));
-    return;
-  }
+  if (pin && pin !== 'local' && req.mode !== 'navigate') { event.respondWith(pinnedFile(req)); return; }
 
   // Fonts and pictures hardly ever change: the saved copy opens at once and is refreshed quietly for next time.
   if (req.mode !== 'navigate' && /\.(woff2?|ttf|png|jpe?g|svg|webp)$/i.test(url.pathname)) {
@@ -154,16 +167,34 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // The app's own files: internet first, but never hang. If the network is slow (over 2.5 s)
-  // and a saved copy exists, show the saved copy at once; the fresh copy still updates the cache.
+  event.respondWith(freshFile(event, req, url));
+});
+
+// A file pinned to a build: the same address always means the same content, so a copy saved by any version can be used
+// straight away.
+function pinnedFile(req) {
+  return caches.match(req).then(hit => hit || fetch(req).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); }
+    return res;
+  }).catch(() => caches.match(req, { ignoreSearch: true })));
+}
+// The app's own file, the usual way (a pinned address, or internet first with the saved copy as the safety net).
+function appFile(event, req, url) {
+  const pin = url.searchParams.get('v');
+  return pin && pin !== 'local' ? pinnedFile(req) : freshFile(event, req, url);
+}
+// The app's own files: internet first, but never hang. If the network is slow (over 2.5 s)
+// and a saved copy exists, show the saved copy at once; the fresh copy still updates the cache.
+function freshFile(event, req, url) {
   const network = fetch(req, {cache: "no-cache"}).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(cache => cache.put(req, copy)); }
     return res;
   });
+  try { if (event.waitUntil) event.waitUntil(network.catch(() => {})); } catch (_) {}   // may run after the first answer (Supabase-copy miss)
   // offline: the page itself if saved, otherwise the Hebrew app (English only for English pages) — brief P1-11
   const fallbackPage = /\/index\.html$/.test(url.pathname) || url.searchParams.get("lang") === "en" ? "./index.html" : "./indexH.html";
   const saved = () => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === "navigate" ? caches.match(fallbackPage) : undefined));
-  event.respondWith(new Promise(resolve => {
+  return new Promise(resolve => {
     let done = false;
     const finish = r => { if (!done && r) { done = true; resolve(r); } };
     const hasTimer = typeof setTimeout === 'function';
@@ -177,9 +208,9 @@ self.addEventListener("fetch", event => {
     const stop = () => { if (hasTimer) clearTimeout(timer); };
     network.then(r => { stop(); finish(r); })
       .catch(() => { stop(); saved().then(r => { if (r) finish(r); else if (!done) { done = true; resolve(typeof Response === 'function' ? Response.error() : undefined); } }); });
-  }));
-  if (event.waitUntil) event.waitUntil(network.catch(() => {}));
-});
+  });
+}
+
 
 // Generic notification click opens the private local action list.
 self.addEventListener("notificationclick",event=>{

@@ -24,7 +24,7 @@ const publicFiles = new Set([
   'manifest.json', 'manifest.he.json', 'og-image.png', 'service-worker.js', 'apple-touch-icon.png', 'icon-192.png',
   'icon-512.png', 'companion-mentor.jpeg', 'welcome-hero.jpeg',
   'legal.html',
-  'catalogs-v6.js', 'data/benefits.v6.js', 'data/scholarships.v6.js', 'data/compass.v1.js', 'chat-sync.js', 'motion-plus.js', 'media/intro-he.mp4', 'media/intro-en.mp4', 'media/intro-he.jpg', 'media/intro-en.jpg', 'data/contacts.v6.js',
+  'catalogs-v6.js', 'data/benefits.v6.js', 'data/scholarships.v6.js', 'data/compass.v1.js', 'chat-sync.js', 'motion-plus.js', 'media/intro-he.mp4', 'media/intro-en.mp4', 'media/intro-he.jpg', 'media/intro-en.jpg', 'data/contacts.v6.js', 'data/catalog-transform.js', 'data/supabase-client.js', 'data/supabase-catalogs.js', 'data/site-overrides.v6.json',
   'data/bigtrip.v6.json', 'data/costliving.v6.json', 'data/courses.v6.json', 'data/deadlines.v6.json',
   'data/employers-center.v6.json', 'data/employers-haifa.v6.json', 'data/employers-jerusalem.v6.json', 'data/employers-north.v6.json',
   'data/employers-south.v6.json', 'data/employers-tel_aviv.v6.json', 'data/employers.v6.json', 'data/entrepreneurship.v6.json',
