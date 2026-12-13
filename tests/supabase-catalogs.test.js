@@ -91,3 +91,17 @@ test('the shared transform is what the build uses (no second copy of the logic)'
   assert.ok(b.includes("require('../data/catalog-transform.js')"));
   assert.ok(!/const CATEGORY_WORDS/.test(b) && !/function localities/.test(b));
 });
+
+test('a record marked needsCheck — true or a written reason — is "worth checking", never "fits you"', () => {
+  const vm = require('node:vm');
+  const mk = (id, nc) => ({id, cat: 'money', title: {he: id}, elig: {everyone: true}, tags: {}, needsCheck: nc});
+  const items = [mk('plain', undefined), mk('flag', true), mk('reason', {he: 'מקור משני', en: 'Secondary source'})];
+  const win = {TC_V6_BENEFITS: {items, categories: []}};
+  const ctx = vm.createContext({window: win, self: win, globalThis: win, console});
+  vm.runInContext(fs.readFileSync(path.join(root, 'benefits-registry.js'), 'utf8'), ctx);
+  const B = win.TCBenefits;
+  assert.ok(B && B.evaluate, 'registry loaded');
+  assert.strictEqual(B.evaluate(items[0]).status, 'fit');
+  assert.strictEqual(B.evaluate(items[1]).status, 'check');
+  assert.strictEqual(B.evaluate(items[2]).status, 'check');
+});

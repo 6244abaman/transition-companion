@@ -196,7 +196,8 @@
       if (ad.loneTypesCheck && ad.loneTypesCheck.indexOf(lt) >= 0) cap('lone_type_check');
     }
     if (e.eligNote) cap('elig_note');
-    if (e.needsCheck === true) cap('');
+    // a record marked for checking (true, or the written reason why — e.g. "secondary source") is never "fits you" (13 Dec 2026)
+    if (e.needsCheck === true || (e.needsCheck && typeof e.needsCheck === 'object') || (typeof e.needsCheck === 'string' && e.needsCheck)) cap('');
     if (e.id === 'preferred_work' && d && d.maybe && d.maybe.hesderPreferredWork === null) cap('hesder');
     return r;
   }
