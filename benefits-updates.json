@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "reviewedAt": "2026-12-13T07:07:31Z",
-  "nextReviewDue": "2026-12-16T07:07:31Z",
+  "reviewedAt": "2026-12-16T07:00:04Z",
+  "nextReviewDue": "2026-12-19T07:00:04Z",
   "reviewIntervalDays": 3,
   "items": [
     {
@@ -11,7 +11,7 @@
       "sourceType": "government",
       "sourceUrl": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/Grant.aspx",
       "actionUrl": "https://www.hachvana.mod.gov.il/GrantAndDeposit/DepositUpTo5/Pages/CalculatorOfDeposit.aspx",
-      "checkedAt": "2026-12-13T07:07:31Z",
+      "checkedAt": "2026-12-16T07:00:04Z",
       "en": {
         "title": "Discharge grant — bank payment",
         "summary": "Generally unrestricted grant, normally paid to your service bank account within 60 days of discharge. The lone-soldier advance within 14–30 days is a separate timing rule, not the personal deposit.",
@@ -24,7 +24,7 @@
         "eligibility": "לפחות 12 חודשי שירות מזכים או שחרור מטעמי בריאות. הסכום תלוי בסיווג הרשמי של חודשי השירות.",
         "nextStep": "המחשבון מספק אומדן בלבד; בדקו סיווג וסכומים בפועל באזור האישי של המשרד ושמרו על חשבון בנק פעיל."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-16: Original public content read; stated facts verified, no personal eligibility, registration or availability checked."
     },
     {
       "id": "deposit",
@@ -33,7 +33,7 @@
       "sourceType": "government",
       "sourceUrl": "https://www.hachvana.mod.gov.il/GrantAndDeposit/DepositUpTo5/Pages/default.aspx",
       "actionUrl": "https://www.hachvana.mod.gov.il/GrantAndDeposit/DepositUpTo5/Pages/CalculatorOfDeposit.aspx",
-      "checkedAt": "2026-12-13T07:07:31Z",
+      "checkedAt": "2026-12-16T07:00:04Z",
       "en": {
         "title": "Personal deposit — restricted uses",
         "summary": "Separate from the bank grant. Available from day 14; during the first five years, limited to studies, vocational training, business, driving lessons, marriage and buying a home/building land.",
@@ -46,7 +46,7 @@
         "eligibility": "לפחות 12 חודשי שירות מזכים או חריג שחרור מטעמי בריאות. הסיווג הרשמי קובע את הסכום.",
         "nextStep": "היעזרו במחשבון לאומדן, ואז בדקו יתרה וסיווג בפועל באזור האישי והנחיות למטרה שבחרתם."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-16: Original public content read; stated facts verified, no personal eligibility, registration or availability checked."
     },
     {
       "id": "transport",
@@ -68,7 +68,7 @@
         "eligibility": "חיילים משוחררים ומסיימי שירות לאומי־אזרחי מתאימים; בדקו את התאריכים שלכם.",
         "nextStep": "עדכנו פרופיל משתחרר ביישומון או ברב־קו ותקפו כל נסיעה."
       },
-      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "tax",
@@ -90,7 +90,7 @@
         "eligibility": "חיילים משוחררים ומסיימי שירות לאומי־אזרחי בכפוף לכללי משך השירות הרשמיים.",
         "nextStep": "שכירים: סמנו בטופס 101 סעיף ח.14, צרפו תעודת הערכה או אישור על מהלך השירות הצבאי ובדקו את הזיכוי בתלוש. פתחו את מדריך רשות המסים המאומת לשנת 2026 להוראות."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "preferred-work",
@@ -99,7 +99,7 @@
       "sourceType": "government",
       "sourceUrl": "https://www.btl.gov.il/benefits/Demobilized_Soldier/Pages/default.aspx",
       "actionUrl": null,
-      "checkedAt": "2026-12-13T07:07:31Z",
+      "checkedAt": "2026-12-16T07:00:04Z",
       "en": {
         "title": "Preferred / required work grant",
         "summary": "National Insurance offers a grant for qualifying work after discharge.",
@@ -112,7 +112,7 @@
         "eligibility": "סוג העבודה, היקף המשרה, תקופת העבודה ונסיבות השירות חייבים לעמוד בתנאים.",
         "nextStep": "לפני בחירת עבודה לצורך המענק, ודאו שהתפקיד המסוים מוכר ושמרו אישורי העסקה."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-16: Original public content read; stated facts verified, no personal eligibility, registration or availability checked."
     },
     {
       "id": "behatsdaa-shows",
@@ -134,7 +134,7 @@
         "eligibility": "משוחררים בכבוד ומשרתי מילואים פעילים הזכאים לחברות, לפי תנאי המועדון.",
         "nextStep": "פתחו בעצמכם את אתר המועדון לבדיקת מועדים ומלאי. אין צורך למסור למלווה פרטי כניסה."
       },
-      "reviewNotes": "2026-12-13: Ministry club description read and official provider link followed; provider returned a JavaScript-only shell. Current offers, ticket stock and prices unreadable; previous checkedAt retained."
+      "reviewNotes": "2026-12-16: Original offer page unreadable; previous checkedAt retained. Behatsdaa checked via official Ministry link. No current stock/prices/registration confirmed."
     },
     {
       "id": "behatsdaa-discounts",
@@ -156,7 +156,7 @@
         "eligibility": "המדריך הרשמי מתאר חברות למשוחררים בכבוד עד שלוש שנים מהשחרור ולמשרתי מילואים פעילים. בדקו תנאי חברות ותשלום.",
         "nextStep": "השוו מחיר סופי ותנאים אצל הספק לפני רכישה."
       },
-      "reviewNotes": "2026-12-13: Ministry club description read and official provider link followed; provider returned a JavaScript-only shell. Current offers, ticket stock and prices unreadable; previous checkedAt retained."
+      "reviewNotes": "2026-12-16: Original offer page unreadable; previous checkedAt retained. Behatsdaa checked via official Ministry link. No current stock/prices/registration confirmed."
     },
     {
       "id": "discharge-fair",
@@ -178,7 +178,7 @@
         "eligibility": "לקראת שחרור ולאחר השחרור.",
         "nextStep": "עקבו בעמוד הרשמי אחר מקום ופרטי הרשמה. התאריכים פורסמו, אך הרשמה ומקומות לא אושרו."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "jobs",
@@ -200,7 +200,7 @@
         "eligibility": "לכל משרה תנאי קבלה משלה. משרות עשויות להיסגר ללא הודעה מוקדמת.",
         "nextStep": "פתחו את ההצעות ובררו עם המעסיק שהמשרה עדיין פנויה לפני הכנת מועמדות."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. Ongoing directory introduction verified; dynamically loaded individual listings are not verified."
+      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. Ongoing directory introduction verified; dynamically loaded individual listings are not verified. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "training",
@@ -222,7 +222,7 @@
         "eligibility": "לכל הכשרה תנאי כניסה ושירות משלה.",
         "nextStep": "בדקו קורס עדכני, מועד פתיחה, תנאי מימון והאם התשלום משתמש בפיקדון לפני הרשמה."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "scholarships",
@@ -244,7 +244,7 @@
         "eligibility": "לכל תוכנית תנאי שירות, לימודים והגשה נפרדים.",
         "nextStep": "בחרו תוכנית ובדקו בעמוד הרשמי את שנת הלימודים ואת המועד האחרון העדכני."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. Ongoing directory introduction verified; dynamically loaded individual listings are not verified."
+      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. Ongoing directory introduction verified; dynamically loaded individual listings are not verified. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "impact",
@@ -253,7 +253,7 @@
       "sourceType": "nonprofit",
       "sourceUrl": "https://fidfimpact.org/אודות/",
       "actionUrl": "https://fidfimpact.org/הרשמה-למלגה/",
-      "checkedAt": "2026-12-13T07:07:31Z",
+      "checkedAt": "2026-12-16T07:00:04Z",
       "en": {
         "title": "FIDF IMPACT! scholarship — next cycle",
         "summary": "FIDF scholarship for combat and combat-support veterans, based on financial circumstances. The next intake is not confirmed. Read the current-cycle service, financial and study criteria before preparing documents.",
@@ -266,7 +266,7 @@
         "eligibility": "לוחמים ותומכי לחימה משוחררים העומדים בתנאי השירות, המצב הכלכלי והלימודים של התוכנית.",
         "nextStep": "קראו כעת את תנאי הזכאות ואמתו מול IMPACT את מועד הפתיחה לפני הגשה."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. Hebrew provider overview and registration directory read; recurring March–May dates do not establish a currently open intake. Watch retained."
+      "reviewNotes": "2026-12-16: Original public content read; stated facts verified, no personal eligibility, registration or availability checked."
     },
     {
       "id": "youth-centres",
@@ -288,7 +288,7 @@
         "eligibility": "חיילים משוחררים ומסיימי שירות לאומי־אזרחי.",
         "nextStep": "בררו במרכז הקרוב שעות ייעוץ עדכניות ושאלו על אירועי קריירה קרובים. אין כאן מועד מאומת לאירוע מקומי."
       },
-      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "lone-soldiers",
@@ -310,7 +310,7 @@
         "eligibility": "חיילים בודדים משוחררים; לכל מסלול סיוע תנאים משלו.",
         "nextStep": "פנו למסלול הייעודי במשרד ובררו אילו תוכניות עדכניות רלוונטיות לנסיבות שלכם."
       },
-      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "focused-hadera-2026-11",
@@ -333,7 +333,7 @@
         "nextStep": "עקבו אחר פרסום מחזור חדש עם תאריך במשרד ואצל הספק. טופס התעניינות כללי אינו אישור למחזור חדש או למקום."
       },
       "eventAt": "2026-11-25T17:00:00+02:00",
-      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "netivot-guidance",
@@ -342,7 +342,7 @@
       "sourceType": "government",
       "sourceUrl": "https://www.netivot.muni.il/חיילים-משוחררים/",
       "actionUrl": "https://www.netivot.muni.il/חיילים-משוחררים/",
-      "checkedAt": "2026-12-13T07:07:31Z",
+      "checkedAt": "2026-12-16T07:00:04Z",
       "en": {
         "title": "Netivot: local discharge and career guidance",
         "summary": "Municipal young-adult centre guidance on rights, career and employment at 185 Jerusalem Boulevard, Netivot. This is an ongoing service, not a dated fair; fees and appointment availability are not stated.",
@@ -355,7 +355,7 @@
         "eligibility": "חיילות וחיילים משוחררים המבקשים הכוונה מקומית; יש לברר תנאי שירות מקומיים.",
         "nextStep": "בדקו מול המרכז שעות קבלה ותוכניות מתאימות באמצעות פרטי הקשר בעמוד."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-16: Original public content read; stated facts verified, no personal eligibility, registration or availability checked."
     },
     {
       "id": "amit-laderech",
@@ -377,7 +377,7 @@
         "eligibility": "משוחררי צה״ל מרקע מוחלש, לפי תיאור העמותה; הקבלה טעונה אישור שלה.",
         "nextStep": "לקרוא את המבוא באתר העמותה ולברר איתה התאמה ומועד קבלה."
       },
-      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "cameri-ushers",
@@ -386,7 +386,7 @@
       "sourceType": "provider",
       "sourceUrl": "https://www.cameri.co.il/דרושים/",
       "actionUrl": "https://www.cameri.co.il/דרושים/",
-      "checkedAt": "2026-12-13T07:07:31Z",
+      "checkedAt": "2026-12-16T07:00:04Z",
       "en": {
         "title": "Cameri Theatre: usher recruitment listing",
         "summary": "Employer lists usher work suitable for discharged soldiers: evenings, plus mornings on weekends and holidays. Theatre address: 19 Shaul HaMelech Boulevard, Tel Aviv. No pay figure or closing date stated; confirm the vacancy remains available.",
@@ -399,7 +399,7 @@
         "eligibility": "משוחררים ואחרים בעלי גישה שירותית וזמינות לשעות הנדרשות.",
         "nextStep": "קראו את מודעת הסדרנות והנחיות ההגשה. הכינו קורות חיים בעצמכם אם מתאים."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-16: Original public content read; stated facts verified, no personal eligibility, registration or availability checked."
     },
     {
       "id": "isrotel-security",
@@ -421,7 +421,7 @@
         "eligibility": "שירות צבאי מלא, נכונות למשמרות, עבודת צוות ותפקוד בלחץ; בכפוף לרישוי ולמיון המעסיק.",
         "nextStep": "בדקו את המודעה ואמתו מלון מסוים, משרה ותנאי העסקה. בדקו זכאות למועדפת מול ביטוח לאומי."
       },
-      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "gruss-scholarship-2026",
@@ -430,21 +430,21 @@
       "sourceType": "nonprofit",
       "sourceUrl": "https://www.gruss.org.il/blank",
       "actionUrl": "https://gruss.my.salesforce-sites.com/",
-      "checkedAt": "2026-12-13T07:07:31Z",
+      "checkedAt": "2026-12-16T07:00:04Z",
       "en": {
-        "title": "Gruss 2026–27: register by 15 December; documents by 31 December",
-        "summary": "New registration closes 15 December 2026. Only already-registered applicants may upload documents through 31 December; this is not a second registration deadline. Computer required; no mobile uploads or emailed documents. The displayed ₪10,000 maximum is prior-cycle, not a verified current award.",
+        "title": "Gruss: new registration closed; registered uploads by 31 December",
+        "summary": "New registration ended 15 December 2026. Already registered? Upload documents by 31 December using a computer. This is not late registration. No mobile uploads or emailed documents; no current award amount confirmed.",
         "eligibility": "At least one service year and under five years since discharge; study-load, deposit-use and funding rules apply by track. M’madim eligibility, even without receiving its money, excludes the lone-soldier and minority tracks. Assess other Gruss tracks and funding rules separately.",
-        "nextStep": "On a computer: new applicants use https://gruss.my.salesforce-sites.com/RegistrationProcess by 15 December (also via source → target groups → registration). Already registered? The provider button opens https://gruss.my.salesforce-sites.com/ for document uploads by 31 December. First screens checked only; no account entered."
+        "nextStep": "Already registered: open https://gruss.my.salesforce-sites.com/ on a computer for document uploads by 31 December. New applicants: the published registration cutoff has passed. Only the public login screen was checked."
       },
       "he": {
-        "title": "גרוס תשפ״ז: הרשמה עד 15 בדצמבר; מסמכים עד 31 בדצמבר",
-        "summary": "הרשמה חדשה עד 15.12.2026. רק מי שכבר נרשמו יכולים להעלות מסמכים עד 31.12; זה אינו מועד הרשמה נוסף. נדרש מחשב; אין העלאה בנייד או מסמכים בדוא״ל. תקרת 10,000 ₪ המוצגת שייכת למחזור קודם, ולא אומתה כסכום נוכחי.",
+        "title": "גרוס: הרשמה חדשה נסגרה; מסמכים לנרשמים עד 31 בדצמבר",
+        "summary": "הרשמה חדשה הסתיימה ב־15.12.2026. כבר נרשמתם? העלו מסמכים ממחשב עד 31 בדצמבר. זו אינה הרשמה מאוחרת. אין העלאה בנייד או מסמכים בדוא״ל; סכום המלגה הנוכחי לא אומת.",
         "eligibility": "שנת שירות לפחות ופחות מחמש שנים מהשחרור; תנאי היקף לימודים, מימוש פיקדון ומימון לפי המסלול. זכאות לממדים, גם בלי קבלת הכסף, שוללת את מסלולי הבודדים ובני המיעוטים. מסלולי גרוס אחרים וכללי מימון נוספים נבדקים בנפרד.",
-        "nextStep": "ממחשב: נרשמים חדשים דרך https://gruss.my.salesforce-sites.com/RegistrationProcess עד 15 בדצמבר (גם דרך המקור ← אוכלוסיות יעד ← הרשמה). כבר נרשמתם? כפתור הספק פותח את https://gruss.my.salesforce-sites.com/ להעלאת מסמכים עד 31 בדצמבר. נבדקו מסכי הפתיחה בלבד, ללא כניסה לחשבון."
+        "nextStep": "למי שכבר נרשמו: פתחו ממחשב את https://gruss.my.salesforce-sites.com/ להעלאת מסמכים עד 31 בדצמבר. למועמדים חדשים: מועד ההרשמה שפורסם חלף. נבדק רק מסך הכניסה הציבורי."
       },
-      "reviewNotes": "2026-12-13: Foundation terms, track eligibility, Ministry M’madim rules and both public portal first screens read. No login or submission. December 15 is new registration only; December 31 computer uploads remain available to registrants. No published exact cutoff hour or current award amount. Existing stable IDs and upload URL preserved.",
-      "reviewNote": "New registration: 15 December; documents only for registrants: 31 December. Computer required. Current award amount not confirmed."
+      "reviewNotes": "2026-12-16: Original public content read; stated facts verified, no personal eligibility, registration or availability checked.",
+      "reviewNote": "New registration closed; registered-applicant uploads through December 31 remain available. Computer required."
     },
     {
       "id": "mashpiim-living-scholarship-2026",
@@ -453,20 +453,20 @@
       "sourceType": "government",
       "sourceUrl": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
       "actionUrl": "https://www.hachvana.mod.gov.il/MainEducation/HachvanaScholarship/Pages/mashpim.aspx",
-      "checkedAt": "2026-12-13T07:07:31Z",
+      "checkedAt": "2026-12-16T07:00:04Z",
       "en": {
         "title": "Mashpi’im: ₪12,000 living-cost scholarship",
-        "summary": "2026–27: ₪12,000 for 90 social-service hours plus 10 training hours. Registration through 31 December 2026; no closing hour stated. Payment follows activity reports, not before March 2027. Separate ₪6,000 supplement requires all base conditions and 60+ reserve days in forward-designated units during 2027.",
+        "summary": "₪12,000 base living-cost scholarship: 90 social-activity hours plus 10 training hours; payment not before March 2027. Separate ₪6,000 supplement: all conditions plus at least 60 reserve days in forward-designated units during calendar 2027, paid conditionally in January 2028 after IDF confirmation. Days in 2026 alone do not qualify; this is not current tuition cash.",
         "eligibility": "Discharged combat/combat-support soldiers with qualifying gold/silver honorable-discharge certificates, belonging to the listed special populations and studying at approved academic, technological or art institutions.",
-        "nextStep": "Use the Ministry personal area yourself. If approved, upload proof of studies and bank-account ownership, then follow the community-activity instructions."
+        "nextStep": "New applicants: start in the Ministry personal area by 31 December 2026. After approval, supply study and bank-account confirmations and follow the activity instructions. Use Rothschild only for approved social activity: https://apps.rothschildcp.com/study-influencers-program/. Its reserve-year/threshold wording conflicts with the Ministry; use the Ministry rules for eligibility and payment."
       },
       "he": {
         "title": "משפיעים בלימודים: מלגת קיום בסך 12,000 ₪",
-        "summary": "תשפ״ז: 12,000 ₪ עבור 90 שעות פעילות חברתית ו־10 שעות הכשרה. הרשמה עד 31.12.2026; שעת סגירה לא פורסמה. תשלום לאחר דיווח פעילות, לא לפני מרץ 2027. תוספת נפרדת של 6,000 ₪ מחייבת את כל תנאי הבסיס ו־60 ימי מילואים ומעלה ביחידות בייעוד קדמי בשנת 2027.",
+        "summary": "מלגת קיום בסיסית של 12,000 ₪: 90 שעות פעילות חברתית ו־10 שעות הכשרה; תשלום לא לפני מרץ 2027. תוספת נפרדת של 6,000 ₪: כל התנאים ולפחות 60 ימי מילואים ביחידות בייעוד קדמי בשנה הקלנדרית 2027, בתשלום מותנה בינואר 2028 לאחר אישור צה״ל. ימים ב־2026 בלבד אינם מזכים; אין זה כסף נוכחי לשכר לימוד.",
         "eligibility": "לוחמים ותומכי לחימה משוחררים בעלי תעודת שחרור בכבוד זהב/כסף מתאימה, מאוכלוסיות היעד המפורטות, הלומדים במוסדות אקדמיים, טכנולוגיים או לאמנות המאושרים למלגה.",
-        "nextStep": "היכנסו בעצמכם לאזור האישי של המשרד. לאחר אישור זכאות העלו אישור לימודים ואישור ניהול חשבון בנק ופעלו לפי הוראות הפעילות החברתית."
+        "nextStep": "מועמדים חדשים: התחילו באזור האישי של המשרד עד 31.12.2026. לאחר אישור, צרפו אישור לימודים וניהול חשבון ופעלו לפי ההנחיות. רוטשילד מיועד לפעילות החברתית לאחר אישור בלבד: https://apps.rothschildcp.com/study-influencers-program/. נוסח שנת המילואים והסף שם סותר את המשרד; הזכאות והתשלום לפי המשרד."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-16: Ministry and activity operator read. Conflict persists: operator says from January 2026 and both at least/over 60; Ministry says at least 60 forward-designated days in calendar 2027, all conditions, January 2028 after IDF confirmation. Ministry controls. Existing stable ID retained."
     },
     {
       "id": "afula-discharge-guidance",
@@ -488,7 +488,7 @@
         "eligibility": "חיילים משוחררים ומסיימי שירות לאומי; בררו במרכז תנאי קבלה מקומיים.",
         "nextStep": "בררו עם הרכזת בטלפון 04-6484282 על תורי ייעוץ, סיוע בקורות חיים וראיונות ואירועים עדכניים."
       },
-      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "achim-haredi-fair-2026-11-30",
@@ -511,7 +511,7 @@
         "eligibility": "חיילים ובוגרי המסלולים החרדיים בצה״ל; אירוע לקהל מוגדר ולא זכאות כללית למשוחררים.",
         "nextStep": "בדקו אצל המארגן אם פורסם אירוע חדש עם תאריך; היריד הבא לא אומת."
       },
-      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked. | 2026-12-07: Not fully reverified this pass; previous checkedAt retained. | 2026-12-10: Not fully reverified this pass; previous checkedAt retained. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-01: Original source content read; no account, submission, personal payment or places checked. | 2026-12-07: Not fully reverified this pass; previous checkedAt retained. | 2026-12-10: Not fully reverified this pass; previous checkedAt retained. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "lone-soldier-rent",
@@ -520,7 +520,7 @@
       "sourceType": "government",
       "sourceUrl": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/Rent.aspx",
       "actionUrl": "https://www.hachvana.mod.gov.il/DocLib2/מסמך%20חליף%20חוזה-הטבת%20שכד.pdf",
-      "checkedAt": "2026-12-13T07:07:31Z",
+      "checkedAt": "2026-12-16T07:00:04Z",
       "en": {
         "title": "Lone-soldier rent assistance",
         "summary": "From November 2026: actual rent, capped at ₪1,200/month, 12 months/₪14,400; two installments up to six months/₪7,200 each. Bills excluded. Document review: seven business days; transfer: within 14 business days after approval SMS.",
@@ -533,7 +533,7 @@
         "eligibility": "בודדים משוחררים זכאים: הגשה בשנה הראשונה מהשחרור מחובה. אין הבטחת תשלום אישי או שילוב עם סיוע לעולים.",
         "nextStep": "העלו הצהרה בחתימת השוכר והמשכיר תחת ״סיוע בשכר דירה לחיילים בודדים משוחררים שנת 2026״. לתשלום שני בחרו בשנת הבקשה הראשונה, עד ארבעה חודשים מסיום התקופה הראשונה. בקשה ראשונה אחרי שישה חודשים? פנו מיד ל־*5266 להגשת השנייה. ראו כרטיס השלמה רטרואקטיבית נפרד."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-16: Original public content read; stated facts verified, no personal eligibility, registration or availability checked."
     },
     {
       "id": "lone-soldier-rent-topup-2026",
@@ -542,7 +542,7 @@
       "sourceType": "government",
       "sourceUrl": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/rent-retroactive-2026.aspx",
       "actionUrl": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/Rent.aspx",
-      "checkedAt": "2026-12-13T07:07:31Z",
+      "checkedAt": "2026-12-16T07:00:04Z",
       "en": {
         "title": "Rent top-up: separate from installment two",
         "summary": "The FAQ specified automatic bank top-ups during November 2026 for eligible previously assisted months from July onward: up to ₪200/month, capped by actual rent. That payment timetable has passed; this is not a new open offer or confirmation of receipt.",
@@ -555,7 +555,7 @@
         "eligibility": "בודדים משוחררים שקיבלו סיוע לחודשים זכאים בחוזה שהוגש או הוצהר, ושכר הדירה בפועל מעל 1,000 ₪ לחודש.",
         "nextStep": "אין בקשה נוספת להשלמה זו. התשלום השני הרגיל עדיין מחייב בקשה משלו; ראו הוראות השכירות בקישור. לבירור תשלום פנו ל־*5266; אין כאן אישור כניסה לחשבון אישי."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-16: Original public content read; stated facts verified, no personal eligibility, registration or availability checked."
     },
     {
       "id": "lone-soldier-temporary-lodging",
@@ -577,7 +577,7 @@
         "eligibility": "משוחררים שהוכרו בצה״ל כבודדים וזקוקים ללינה זמנית, כולל הארכת שהות בבית החייל מתקופת השירות.",
         "nextStep": "באזור האישי בחרו בבקשה להטבה או מלגה: אישור הלנה בבית החייל-חיילים בודדים. למעקב: *5266 שלוחה 5. להכוונת רווחה מיידית בישראל: 118 חינם 24/7, ללא הבטחת לינה באותו לילה."
       },
-      "reviewNotes": "2026-12-10: Ministry lodging conditions read and unchanged; supplemental gov.il welfare/118 page unreadable. Previous checkedAt retained pending full verification. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-10: Ministry lodging conditions read and unchanged; supplemental gov.il welfare/118 page unreadable. Previous checkedAt retained pending full verification. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "avchunet-career-guidance",
@@ -599,7 +599,7 @@
         "eligibility": "משוחררים ומסיימי שירות לאומי־אזרחי. ייעוץ אישי מורחב בדרך כלל עד חמש שנים; לבודדים משוחררים עד עשר שנים.",
         "nextStep": "טופס הקבוצה עדיין מציין את המפגש שכבר חל ב־25 בנובמבר; המועד הבא לא אומת. השתמשו במסלול הייעוץ האישי החינמי בקישור (פנים אל פנים, טלפון או זום), עם תוצאות האבחון; *5266 אם הזימון נכשל."
       },
-      "reviewNotes": "2026-12-10: Ministry guidance and individual route read; linked public form still names November 25. No new session inferred. Ongoing status refers to assessment/individual guidance. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-10: Ministry guidance and individual route read; linked public form still names November 25. No new session inferred. Ongoing status refers to assessment/individual guidance. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "mimadim-2026-27",
@@ -621,7 +621,7 @@
         "eligibility": "שירות מלא ותקין: לוחמים עם תעודת זהב או אוכלוסיות ייחודיות זכאיות עם שחרור בכבוד. הגשה ראשונה לרוב עד חמש שנים; בכפוף להארכות ולתנאי לימודים מוכרים.",
         "nextStep": "הגישו באזור האישי: אישור לימודים עדכני וגיליון מפורט של שכר לימוד ותשלומים, לא קבלות. בשנה האחרונה נדרשים מסמכים גם לשנים קודמות שמומנו."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment."
+      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "hadera-discharge-fair-2026-12-27",
@@ -644,7 +644,7 @@
         "nextStep": "השתמשו בעמוד ההרשמה המקושר מהמארגן ובדקו תנאי כניסה לפני ההגעה. לא בוצעה הזמנה."
       },
       "eventAt": "2026-12-27T09:30:00+02:00",
-      "reviewNotes": "2026-12-13: Original municipal event URL inaccessible; previous checkedAt retained. No registration or attendance availability confirmed."
+      "reviewNotes": "2026-12-16: Original offer page unreadable; previous checkedAt retained. Behatsdaa checked via official Ministry link. No current stock/prices/registration confirmed."
     },
     {
       "id": "hagymnasia-rishon-2026-12-21",
@@ -667,7 +667,7 @@
         "eligibility": "לרוב עד חמש שנים מהשחרור; בודדים ומילואימניקים פעילים עד עשר. 12 שנות לימוד, אישור חתום על שנת אימון בחדר כושר וראיון; הספק דורש גם גיל 17 ומעלה ובריאות תקינה.",
         "nextStep": "ראו את הרשומה הנפרדת למחזור הוד השרון ב־31 במרץ. טופס חזרה אינו פותח מחזור מלא ואינו אישור קבלה. הסתירה בשעת סיום הזום בין המשרד לספק נותרה."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. Ministry and provider compared. December 21, January 10 and January 11 cohorts sold out. March 31 advertised, seats unverified; 14:30/15:00 Zoom conflict remains.",
+      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. Ministry and provider compared. December 21, January 10 and January 11 cohorts sold out. March 31 advertised, seats unverified; 14:30/15:00 Zoom conflict remains. | 2026-12-16: Not fully reverified; previous checkedAt retained.",
       "reviewNote": "Closed: provider marks this cohort sold out. Zoom end-time discrepancy remains."
     },
     {
@@ -690,7 +690,7 @@
         "eligibility": "משוחררים ומסיימי שירות לאומי-אזרחי עד 5 שנים מסיום השירות; בודדים ומשרתי מילואים פעילים עד 10 שנים. קבלה בראיון אישי; השתתפות עצמית 500 ₪.",
         "nextStep": "בדקו בעמוד הרשמי אם הוכרז מחזור חדש; טופס התעניינות כללי אינו מאשר מקום או מחזור חדש."
       },
-      "reviewNotes": "2026-12-07: Original source content read; no personal eligibility, accounts, inventory or submission checked. | 2026-12-10: Not fully reverified this pass; previous checkedAt retained. | 2026-12-13: Not fully reverified; previous checkedAt retained.",
+      "reviewNotes": "2026-12-07: Original source content read; no personal eligibility, accounts, inventory or submission checked. | 2026-12-10: Not fully reverified this pass; previous checkedAt retained. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained.",
       "tags": {
         "goals": [
           "job"
@@ -739,7 +739,7 @@
         "eligibility": "חיילים בודדים ועולים, לרבות עד שנה לאחר השירות, לפי תנאי הקבלה של הספק.",
         "nextStep": "קראו בעמוד הספק ובדקו זכאות, שפה וזמינות ישירות. לא בוצעו הפניה או קביעת תור ואין הבטחת קבלה."
       },
-      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained."
+      "reviewNotes": "2026-12-10: Original public source content read; no personal eligibility, accounts, submission or live availability checked. | 2026-12-13: Not fully reverified; previous checkedAt retained. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     },
     {
       "id": "hagymnasia-hod-hasharon-2027-03-31",
@@ -762,8 +762,8 @@
         "eligibility": "לרוב עד חמש שנים מהשחרור; בודדים ומילואימניקים פעילים עד עשר. 12 שנות לימוד, אישור חתום על שנת אימון וראיון; הספק דורש גם גיל 17 ומעלה ובריאות תקינה.",
         "nextStep": "ודאו קבלה ושעות לפני תשלום: סיום הזום במשרד 14:30 ובספק 15:00. הרשמה עד הפתיחה לפי מקום פנוי. חזרה טלפונית אינה קבלה."
       },
-      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. Ministry and provider compared. December 21, January 10 and January 11 cohorts sold out. March 31 advertised, seats unverified; 14:30/15:00 Zoom conflict remains."
+      "reviewNotes": "2026-12-13: Original public source content read. Verification covers the stated public facts only, not personal eligibility, registration, seats or payment. Ministry and provider compared. December 21, January 10 and January 11 cohorts sold out. March 31 advertised, seats unverified; 14:30/15:00 Zoom conflict remains. | 2026-12-16: Not fully reverified; previous checkedAt retained."
     }
   ],
-  "reviewNotes": "2026-12-13 completed public-source research pass: Hebrew first, English as useful. Refreshed only item dates whose stated claims were read; other dates retained. Gruss/M’madim caution and separate desktop deadlines verified. Behatsdaa, Hadera and Mil-GO access limitations retained or flagged. No new verified available culture offer discovered; Givati/Kinneret lead still advertises October 2025 and was not added. No profiles, accounts, external AI, applications or outreach. No schema, catalog, workflow or schedule changes."
+  "reviewNotes": "2026-12-16 public-source research pass completed. Only actually verified item dates refreshed; partial/failed checks retain prior dates. Gruss new registration closed, upload route retained. Mashpiim Ministry/operator conflict flagged. Hebrew/English discovery included Holon December 7 workshop, already ended and not added; no new available cultural offer verified. No profiles, submissions, external AI or workflow changes."
 }
