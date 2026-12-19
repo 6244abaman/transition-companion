@@ -1,0 +1,242 @@
+{
+ "patch": "lone-hesder-2026-12-02",
+ "catalog": "deadlines-calendar",
+ "target": "new/deadlines-calendar.json (records)",
+ "generated": "2026-12-02",
+ "rules": {
+  "he": "מפתח עם נקודה = נתיב בתוך הרשומה. מפתח שנגמר ב-_add = מוסיפים לרשימה בלי כפילויות. רשומות add הן רשומות חדשות שלמות. לא למחוק שום דבר.",
+  "en": "Dotted key = path inside the record. A key ending in _add appends to the list without duplicates. add records are complete new records. Never delete anything."
+ },
+ "add": [
+  {
+   "id": "dl_lone_grant_advance",
+   "cat": "deadline_relative",
+   "title": {
+    "he": "בודדים: מקדמה על המענק",
+    "en": "Lone: grant advance"
+   },
+   "desc": {
+    "he": "המקדמה מגיעה 14–30 יום אחרי השחרור.",
+    "en": "Arrives 14–30 days after discharge."
+   },
+   "kind": "benefit_expiry",
+   "opens": null,
+   "closes": null,
+   "eventDate": null,
+   "status": "open",
+   "relatedIds": [
+    "lone_grant_advance"
+   ],
+   "daysAfterDischarge": {
+    "min": 14,
+    "max": 30
+   },
+   "relative": {
+    "daysAfterDischarge": {
+     "min": 14,
+     "max": 30
+    },
+    "note": {
+     "he": "מתי מגיעה המקדמה",
+     "en": "when the advance arrives"
+    }
+   },
+   "tags": {
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "needs": [
+     "money"
+    ]
+   },
+   "sources": [
+    {
+     "name": {
+      "he": "האגף לחיילים משוחררים ומילואים",
+      "en": "Division for Discharged Soldiers and Reservists"
+     },
+     "url": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/Grant.aspx",
+     "verified": "2026-12-02"
+    }
+   ],
+   "verified": "2026-12-02",
+   "needsCheck": false
+  },
+  {
+   "id": "dl_lone_arnona_4m",
+   "cat": "deadline_relative",
+   "title": {
+    "he": "בודדים: פטור מארנונה",
+    "en": "Lone: arnona exemption"
+   },
+   "desc": {
+    "he": "עד 4 חודשים מהשחרור, לא רטרואקטיבי. 120 יום הוא קירוב ל-4 חודשים.",
+    "en": "Up to 4 months, not retroactive. 120 days approximates 4 months."
+   },
+   "kind": "benefit_expiry",
+   "opens": null,
+   "closes": null,
+   "eventDate": null,
+   "status": "open",
+   "relatedIds": [
+    "lone_arnona_exemption"
+   ],
+   "daysAfterDischarge": {
+    "min": 0,
+    "max": 120
+   },
+   "relative": {
+    "daysAfterDischarge": {
+     "min": 0,
+     "max": 120
+    },
+    "note": {
+     "he": "4 חודשים מהשחרור",
+     "en": "4 months from discharge"
+    }
+   },
+   "tags": {
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "needs": [
+     "housing"
+    ]
+   },
+   "sources": [
+    {
+     "name": {
+      "he": "צה\"ל: דף החיילים הבודדים",
+      "en": "IDF: lone soldiers pages"
+     },
+     "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%9E%D7%9E%D7%A9%D7%A8%D7%93%D7%99-%D7%9E%D7%9E%D7%A9%D7%9C%D7%94/",
+     "verified": "2026-11-30"
+    }
+   ],
+   "verified": "2026-11-30",
+   "needsCheck": false
+  },
+  {
+   "id": "dl_lone_lodging_6m",
+   "cat": "deadline_relative",
+   "title": {
+    "he": "בודדים: בקשה ללינה בבית החייל",
+    "en": "Lone: Beit HaChayal lodging request"
+   },
+   "desc": {
+    "he": "פונים בתוך חצי שנה מהשחרור. 182 יום הוא קירוב.",
+    "en": "Apply within six months. 182 days approximates it."
+   },
+   "kind": "benefit_expiry",
+   "opens": null,
+   "closes": null,
+   "eventDate": null,
+   "status": "open",
+   "relatedIds": [
+    "lone_soldier_lodging"
+   ],
+   "daysAfterDischarge": {
+    "min": 0,
+    "max": 182
+   },
+   "relative": {
+    "daysAfterDischarge": {
+     "min": 0,
+     "max": 182
+    },
+    "note": {
+     "he": "חצי שנה מהשחרור",
+     "en": "six months from discharge"
+    }
+   },
+   "tags": {
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "needs": [
+     "housing"
+    ]
+   },
+   "sources": [
+    {
+     "name": {
+      "he": "האגף לחיילים משוחררים ומילואים",
+      "en": "Division for Discharged Soldiers and Reservists"
+     },
+     "url": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/sleepingArraingment.aspx",
+     "verified": "2026-12-02"
+    }
+   ],
+   "verified": "2026-12-02",
+   "needsCheck": false
+  },
+  {
+   "id": "dl_lone_rent_12m",
+   "cat": "deadline_relative",
+   "title": {
+    "he": "בודדים: סיוע בשכר דירה",
+    "en": "Lone: rent assistance"
+   },
+   "desc": {
+    "he": "בשנה הראשונה אחרי השחרור.",
+    "en": "In the first year after discharge."
+   },
+   "kind": "benefit_expiry",
+   "opens": null,
+   "closes": null,
+   "eventDate": null,
+   "status": "open",
+   "relatedIds": [
+    "lone_rent"
+   ],
+   "daysAfterDischarge": {
+    "min": 0,
+    "max": 365
+   },
+   "relative": {
+    "daysAfterDischarge": {
+     "min": 0,
+     "max": 365
+    },
+    "note": {
+     "he": "שנה מהשחרור",
+     "en": "a year from discharge"
+    }
+   },
+   "tags": {
+    "audience": [
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "needs": [
+     "housing",
+     "money"
+    ]
+   },
+   "sources": [
+    {
+     "name": {
+      "he": "האגף לחיילים משוחררים ומילואים",
+      "en": "Division for Discharged Soldiers and Reservists"
+     },
+     "url": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/Rent.aspx",
+     "verified": "2026-12-02"
+    }
+   ],
+   "verified": "2026-12-02",
+   "needsCheck": false
+  }
+ ],
+ "update": []
+}
