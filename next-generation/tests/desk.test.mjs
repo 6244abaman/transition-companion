@@ -229,7 +229,7 @@ test("editor and reviewer can complete the real HTTP workflow; only approved fac
         .length,
       1,
     );
-    companion = createApp({ knowledge: local });
+    companion = createApp({ knowledge: local, clock: () => NOW.getTime() });
     companion.listen(0, "127.0.0.1");
     await once(companion, "listening");
     const base = `http://127.0.0.1:${companion.address().port}`,
@@ -375,5 +375,89 @@ test("local knowledge client fails closed for downtime, oversized responses, exp
       }),
       [],
     );
+  }
+});
+
+test("guidance crosses the desk boundary only as public copy, never as a benefit or a private source", async () => {
+  const f = await fixture();
+  try {
+    const c = JSON.parse(
+      await readFile(
+        new URL("../knowledge/guidance-example.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    const editor = await f.login("editor"),
+      reviewer = await f.login("reviewer");
+    const result = await f.post("/staff/api/revisions", c, editor);
+    assert.equal(result.status, 201);
+    const { id } = await result.json();
+    const path = "/staff/api/revisions/" + id;
+    assert.equal(
+      (await f.post(path + "/submit", { expectedVersion: 1 }, editor)).status,
+      200,
+    );
+    assert.equal(
+      (
+        await f.post(
+          path + "/approve",
+          {
+            expectedVersion: 2,
+            note: "TEST ONLY: all sources, both languages and scope.",
+            checks: {
+              sourceRead: true,
+              hebrewChecked: true,
+              englishChecked: true,
+              scopeChecked: true,
+              evidenceChecked: true,
+            },
+            expiresAt: "2026-12-20",
+          },
+          reviewer,
+        )
+      ).status,
+      200,
+    );
+    const urls = [];
+    const client = new LocalKnowledgeClient({
+      send: (url, opts) => {
+        urls.push(url);
+        return fetch(f.base + "/knowledge?domain=employment&language=en", opts);
+      },
+    });
+    const query = {
+      domain: "employment",
+      language: "en",
+      now: NOW,
+      message: "private",
+      profile: { private: true },
+    };
+    const [row] = await client.retrieve(query);
+    assert.equal(row.kind, "guidance");
+    assert.equal(row.priority, 78);
+    assert.equal(
+      urls[0],
+      "http://127.0.0.1:43129/knowledge?domain=employment&language=en",
+    );
+    assert.doesNotMatch(
+      JSON.stringify(row),
+      /TEST ONLY|Synthetic|too_many_choices|private|reviewer|checks/,
+    );
+    assert.deepEqual(
+      await client.retrieve({ ...query, domain: "benefits" }),
+      [],
+    );
+    const extra = new LocalKnowledgeClient({
+      send: async () =>
+        Response.json({ items: [{ ...row, review_note: "private" }] }),
+    });
+    assert.deepEqual(await extra.retrieve(query), [row]);
+    assert.equal(
+      (await fetch(f.base + "/knowledge/guidance-example.json")).status,
+      404,
+    );
+    assert.equal((await fetch(f.base + "/shared/evidence.mjs")).status, 200);
+  } finally {
+    await f.close();
   }
 });

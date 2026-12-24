@@ -1,5 +1,14 @@
 # Development log
 
+## 24 December 2026 — Knowledge Center guidance
+
+- Added a staff guidance form alongside official drafts. The existing independent reviewer checks paired wording, all sources, permissions, anonymity and disagreement handling.
+- The 003 migration projects both languages from the reviewed revision. Ranking uses reviewed weights and a challenge penalty. Official facts remain separate. The gateway and desk exclude coaching from benefits.
+- The worked example uses synthetic material and stays outside the starter set. No real approval, feedback collection, deployment or external model call occurred.
+- Fixed the HTTP test clock after a dated fixture expired. The live expiry rule remains unchanged. All 42 Next Generation tests passed on Node 24 with PGlite and mocked provider requests. Root regression and local review build passed.
+- Tested local Node hosts, private asset denials, the editor and reviewer workflow at 390 × 844 in Chromium, bilingual reads and a separate process restart with a disposable database. Windows launcher checks run separately in GitHub Actions.
+- Editorial weights remain a proposal for calibration. Reviewers must identify contradictions, check applicability and verify de-identification before publication.
+
 ## 25 November 2026 — Staff knowledge workflow
 
 - Implemented local Knowledge Desk, named editor/reviewer accounts, paired bilingual

@@ -115,3 +115,57 @@ test("reviewer sees paired translations and four explicit review checks; editor 
     f.close();
   }
 });
+
+test("guidance editing retains sources, restricts feedback to themes and shows conflict to the reviewer", async () => {
+  const example = JSON.parse(
+    await readFile(
+      new URL("../knowledge/guidance-example.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  for (const role of ["editor", "reviewer"]) {
+    const f = await fixture(role);
+    try {
+      f.row.content = structuredClone(example);
+      f.row.topic_id = example.topicId;
+      const area = f.doc.getElementById("detail");
+      const create = f.doc.getElementById("new-guidance");
+      assert.equal(create.hidden, role === "reviewer");
+      if (role === "editor") {
+        create.click();
+        assert.equal(area.querySelector('option[value="benefits"]'), null);
+        assert.equal(
+          area.querySelector('input[type="checkbox"]').checked,
+          false,
+        );
+      }
+      f.doc.getElementById("language").click();
+      await f.app.select(f.row.id);
+      assert.equal(area.querySelectorAll(".source-box").length, 5);
+      if (role === "editor") {
+        const feedback = [...area.querySelectorAll(".source-box")].at(-1);
+        assert.equal(
+          feedback.querySelector("textarea").parentElement.parentElement.hidden,
+          true,
+        );
+        assert.equal(
+          feedback.querySelector('option[value="too_many_choices"]').selected,
+          true,
+        );
+        area.querySelector(".actions .primary").click();
+        await tick();
+        const save = f.calls.find((x) => x.url.endsWith("/save"));
+        assert.deepEqual(JSON.parse(save.opts.body).content, example);
+      } else {
+        assert.equal(area.querySelectorAll("input[type=checkbox]").length, 5);
+        assert.ok(area.textContent.includes(example.guidance.resolution));
+        assert.match(area.textContent, /Challenges or limits/);
+        f.row.content.guidance.resolution = "";
+        await f.app.select(f.row.id);
+        assert.match(area.textContent, /blocks approval/);
+      }
+    } finally {
+      f.close();
+    }
+  }
+});

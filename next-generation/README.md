@@ -31,8 +31,8 @@ they enter answers. See [KNOWLEDGE-DESK.txt](KNOWLEDGE-DESK.txt) for setup and u
 - A server-only OpenAI Responses gateway with bearer access, origin/host controls,
   size/rate/time limits, exact-packet single-use approval and validated structured replies.
 - A PostgreSQL knowledge adapter and schema. Only approved, reviewed, unexpired
-  official-source records can be retrieved. Starter claims remain **unpublished drafts**
-  until independent professional approval. Published items are available in the
+  official records and bilingual guidance can be retrieved. Benefits require official sources. Starter claims remain **unpublished drafts**
+  until independent professional approval. Published benefits are available in the
   companion source panel without an AI key when the local desk is running.
 
 ## Develop

@@ -1,5 +1,41 @@
+import {
+  sourceKinds,
+  feedbackThemes,
+  maxSources,
+} from "../shared/evidence.mjs";
 const COPY = {
   he: {
+    newGuidance: "טיוטת הכוונה",
+    guidance: "הכוונה מקצועית · ללא קביעת זכאות",
+    facilitator_manual: "מדריך מנחים",
+    professional_observation: "תצפית מקצועית",
+    faq: "שאלות נפוצות",
+    academic_research: "מחקר אקדמי",
+    soldier_feedback: "משוב חיילים מצרפי ואנונימי",
+    pickTheme: "בחרו נושא",
+    theme: "נושא המשוב הקבוצתי",
+    unclear_language: "ניסוח לא ברור",
+    too_many_choices: "עומס אפשרויות",
+    needs_example: "דרושה דוגמה",
+    actionable_step: "צעד מעשי",
+    pace_too_fast: "קצב מהיר מדי",
+    prefer_conversation: "העדפה לשיחה",
+    type: "סוג המקור",
+    year: "שנת המקור",
+    reference: "שם המקור והפניה לפרק, לעמוד או למחקר",
+    summary: "סיכום מקצועי ללא פרטים מזהים או ציטוטים אישיים",
+    weight: "משקל לעריכה (60–90)",
+    stance: "יחס להמלצה",
+    supports: "תומך",
+    challenges: "סותר או מסייג",
+    resolution: "אם יש סתירה, כיצד היא השפיעה על ההכוונה בשתי השפות?",
+    unresolved: "סתירה ללא הסבר חוסמת אישור. יש להחזיר לתיקון.",
+    authorized:
+      "יש הרשאה לשימוש במקורות. המשוב מצרפי ואנונימי ואין פרטים אישיים.",
+    evidenceChecked: "בדקתי הרשאות, אנונימיות, משקלים ויישוב סתירות בשתי השפות",
+    readAll: "קראתי את כל המקורות ובדקתי את תוקפם",
+    addSource: "הוספת מקור",
+    remove: "הסרת מקור",
     eyebrow: "מידע ציבורי · בדיקה מקצועית",
     heading: "מרכז הידע של מומנטום",
     intro: "עריכה, בדיקה ואישור של מידע מאומת בעברית ובאנגלית.",
@@ -71,6 +107,39 @@ const COPY = {
     expiry: "תוקף",
   },
   en: {
+    newGuidance: "New guidance",
+    guidance: "Coaching guidance · no eligibility decisions",
+    facilitator_manual: "Facilitator manual",
+    professional_observation: "Professional observation",
+    faq: "FAQ",
+    academic_research: "Academic research",
+    soldier_feedback: "Anonymized aggregate soldier feedback",
+    pickTheme: "Select a theme",
+    theme: "Group feedback theme",
+    unclear_language: "Unclear language",
+    too_many_choices: "Too many choices",
+    needs_example: "Needs an example",
+    actionable_step: "Actionable step",
+    pace_too_fast: "Pace too fast",
+    prefer_conversation: "Prefers conversation",
+    type: "Source type",
+    year: "Source year",
+    reference: "Source title and section, page or study reference",
+    summary: "Professional summary without personal details or quotes",
+    weight: "Editorial weight (60–90)",
+    stance: "Relation to recommendation",
+    supports: "Supports",
+    challenges: "Challenges or limits",
+    resolution:
+      "If sources disagree, how did that change the guidance in both languages?",
+    unresolved: "Unexplained conflict blocks approval. Request changes.",
+    authorized:
+      "Use is authorized. Feedback is anonymous and aggregated. No personal data is included.",
+    evidenceChecked:
+      "I checked permissions, anonymity, weights and how both texts reflect conflicting evidence",
+    readAll: "I read all sources and checked their currency",
+    addSource: "Add source",
+    remove: "Remove source",
     eyebrow: "Public information · Professional review",
     heading: "Momentum knowledge desk",
     intro:
@@ -235,6 +304,7 @@ export function mountDesk({ document: doc = document, fetcher = fetch } = {}) {
       "preview-note": "pending",
       footer: "footer",
       new: "new",
+      "new-guidance": "newGuidance",
       refresh: "refresh",
       "filter-label": "filter",
     }))
@@ -251,7 +321,8 @@ export function mountDesk({ document: doc = document, fetcher = fetch } = {}) {
     if (session) {
       $("identity").textContent =
         `${session.staff.display_name} · ${t(session.staff.role)} · ${session.staff.professional_role}`;
-      $("new").hidden = session.staff.role !== "editor";
+      $("new").hidden = $("new-guidance").hidden =
+        session.staff.role !== "editor";
     }
   }
   function renderQueue() {
@@ -305,19 +376,142 @@ export function mountDesk({ document: doc = document, fetcher = fetch } = {}) {
     parent.append(wrap);
     return n;
   }
+  function choice(parent, key, values, current) {
+    const label = el("label", t(key)),
+      menu = el("select");
+    for (const value of values) {
+      const option = el("option", t(value));
+      option.value = value;
+      menu.append(option);
+    }
+    if (current) menu.value = current;
+    label.append(menu);
+    parent.append(label);
+    return menu;
+  }
+  function editEvidence(parent, g) {
+    const list = el("div"),
+      rows = new Map();
+    const add = button(t("addSource"), () => {
+      if (rows.size < maxSources) appendSource({});
+    });
+    parent.append(el("h3", t("guidance")), list, add);
+    function appendSource(s) {
+      const card = el("section", undefined, "source-box");
+      const kind = choice(card, "type", sourceKinds, s.kind);
+      const year = input(card, t("year"), s.year, { type: "number" });
+      const checked = input(card, t("checked"), s.checkedAt, { type: "date" });
+      const stance = choice(
+        card,
+        "stance",
+        ["supports", "challenges"],
+        s.stance,
+      );
+      const weight = input(card, t("weight"), s.weight, { type: "number" });
+      weight.min = 60;
+      weight.max = 90;
+      const details = el("div"),
+        aggregate = el("div");
+      const reference = input(details, t("reference"), s.reference, {
+        max: 200,
+        dir: "auto",
+      });
+      const summary = input(details, t("summary"), s.summary, {
+        type: "textarea",
+        max: 500,
+        dir: "auto",
+      });
+      const theme = choice(
+        aggregate,
+        "theme",
+        ["pickTheme", ...feedbackThemes],
+        s.theme,
+      );
+      theme.options[0].disabled = true;
+      const feedback = () => kind.value === "soldier_feedback";
+      kind.onchange = () => {
+        details.hidden = weight.disabled = feedback();
+        aggregate.hidden = !feedback();
+        if (feedback()) weight.value = 60;
+      };
+      kind.onchange();
+      card.append(
+        details,
+        aggregate,
+        button(t("remove"), () => {
+          card.remove();
+          rows.delete(card);
+          add.disabled = false;
+        }),
+      );
+      rows.set(card, () => ({
+        kind: kind.value,
+        year: Number(year.value),
+        checkedAt: checked.value,
+        stance: stance.value,
+        weight: Number(weight.value),
+        ...(feedback()
+          ? { theme: theme.value }
+          : { reference: reference.value, summary: summary.value }),
+      }));
+      list.append(card);
+      add.disabled = rows.size >= maxSources;
+    }
+    g.sources.forEach(appendSource);
+    const resolution = input(parent, t("resolution"), g.resolution, {
+      type: "textarea",
+      max: 800,
+      dir: "auto",
+    });
+    const checks = el("div", undefined, "checks"),
+      label = el("label"),
+      authorized = el("input");
+    authorized.type = "checkbox";
+    authorized.checked = g.authorized;
+    label.append(authorized, doc.createTextNode(t("authorized")));
+    checks.append(label);
+    parent.append(checks);
+    return () => ({
+      sources: Array.from(rows.values(), (read) => read()),
+      resolution: resolution.value,
+      authorized: authorized.checked,
+    });
+  }
+  function showEvidence(area, g) {
+    area.append(el("h3", t("guidance")), el("p", t("authorized")));
+    for (const s of g.sources) {
+      const card = el("section", undefined, "source-box");
+      card.append(
+        el("h3", [t(s.kind), s.year, t(s.stance)].join(" · ")),
+        el(
+          "p",
+          t("weight") +
+            " · " +
+            s.weight +
+            " · " +
+            t("checked") +
+            " " +
+            s.checkedAt,
+        ),
+      );
+      if (s.kind === "soldier_feedback") card.append(el("p", t(s.theme)));
+      else card.append(el("p", s.reference), el("p", s.summary));
+      area.append(card);
+    }
+    if (g.resolution)
+      area.append(el("h3", t("resolution")), el("p", g.resolution));
+    if (
+      g.sources.some((s) => s.stance === "challenges") &&
+      g.resolution.trim().length < 15
+    )
+      area.append(el("p", t("unresolved"), "note"));
+  }
   function editFields(parent, c, create = false) {
     const topic = input(parent, t("topic"), c.topicId, { max: 80, dir: "ltr" });
     topic.disabled = !create;
-    const label = el("label", t("domain")),
-      domain = el("select");
-    for (const key of ["benefits", "education", "employment", "general"]) {
-      const o = el("option", t(key));
-      o.value = key;
-      domain.append(o);
-    }
-    domain.value = c.domain;
-    label.append(domain);
-    parent.append(label);
+    const domains = ["education", "employment", "general"];
+    if (!c.guidance) domains.unshift("benefits");
+    const domain = choice(parent, "domain", domains, c.domain);
     const groups = {},
       bilingual = el("div", undefined, "bilingual");
     for (const lang of ["he", "en"]) {
@@ -339,6 +533,17 @@ export function mountDesk({ document: doc = document, fetcher = fetch } = {}) {
       bilingual.append(section);
     }
     parent.append(bilingual);
+    const base = () => ({
+      topicId: topic.value,
+      domain: domain.value,
+      title: { he: groups.he.title.value, en: groups.en.title.value },
+      body: { he: groups.he.body.value, en: groups.en.body.value },
+      scope: { he: groups.he.scope.value, en: groups.en.scope.value },
+    });
+    if (c.guidance) {
+      const read = editEvidence(parent, c.guidance);
+      return () => ({ ...base(), guidance: read() });
+    }
     const source = el("div", undefined, "source-box");
     if (c.source.url) source.append(link(c.source.url, t("source")));
     const url = input(source, t("source"), c.source.url, {
@@ -358,11 +563,7 @@ export function mountDesk({ document: doc = document, fetcher = fetch } = {}) {
       });
     parent.append(source);
     return () => ({
-      topicId: topic.value,
-      domain: domain.value,
-      title: { he: groups.he.title.value, en: groups.en.title.value },
-      body: { he: groups.he.body.value, en: groups.en.body.value },
-      scope: { he: groups.he.scope.value, en: groups.en.scope.value },
+      ...base(),
       source: {
         url: url.value,
         publisher: publisher.value,
@@ -418,14 +619,17 @@ export function mountDesk({ document: doc = document, fetcher = fetch } = {}) {
         bilingual.append(section);
       }
       area.append(bilingual);
-      const source = el("div", undefined, "source-box");
-      source.append(
-        link(c.source.url, t("source")),
-        el("p", c.source.publisher),
-        el("p", t("checked") + ": " + c.source.checkedAt),
-        el("p", c.source.evidence),
-      );
-      area.append(source);
+      if (c.guidance) showEvidence(area, c.guidance);
+      else {
+        const source = el("div", undefined, "source-box");
+        source.append(
+          link(c.source.url, t("source")),
+          el("p", c.source.publisher),
+          el("p", t("checked") + ": " + c.source.checkedAt),
+          el("p", c.source.evidence),
+        );
+        area.append(source);
+      }
     }
     if (item.reviewed_at)
       area.append(
@@ -471,11 +675,17 @@ export function mountDesk({ document: doc = document, fetcher = fetch } = {}) {
           "hebrewChecked",
           "englishChecked",
           "scopeChecked",
+          ...(c.guidance ? ["evidenceChecked"] : []),
         ]) {
           const l = el("label"),
             i = el("input");
           i.type = "checkbox";
-          l.append(i, doc.createTextNode(t(key)));
+          l.append(
+            i,
+            doc.createTextNode(
+              t(c.guidance && key === "sourceRead" ? "readAll" : key),
+            ),
+          );
           flags[key] = i;
           checks.append(l);
         }
@@ -532,10 +742,14 @@ export function mountDesk({ document: doc = document, fetcher = fetch } = {}) {
       area.append(row);
     }
   }
-  function newDraft() {
+  function newDraft(guidance = false) {
+    detailGeneration++;
     selected = undefined;
     const area = $("detail");
-    area.replaceChildren(el("h2", t("new")), el("p", t("publicOnly"), "note"));
+    area.replaceChildren(
+      el("h2", t(guidance ? "newGuidance" : "new")),
+      el("p", t("publicOnly"), "note"),
+    );
     const read = editFields(
       area,
       {
@@ -544,12 +758,16 @@ export function mountDesk({ document: doc = document, fetcher = fetch } = {}) {
         title: { he: "", en: "" },
         body: { he: "", en: "" },
         scope: { he: "", en: "" },
-        source: {
-          url: "",
-          publisher: "",
-          checkedAt: new Date().toISOString().slice(0, 10),
-          evidence: "",
-        },
+        ...(guidance
+          ? { guidance: { sources: [{}], resolution: "", authorized: false } }
+          : {
+              source: {
+                url: "",
+                publisher: "",
+                checkedAt: new Date().toISOString().slice(0, 10),
+                evidence: "",
+              },
+            }),
       },
       true,
     );
@@ -642,7 +860,8 @@ export function mountDesk({ document: doc = document, fetcher = fetch } = {}) {
   };
   $("filter").onchange = renderQueue;
   $("refresh").onclick = () => void refresh().catch(error);
-  $("new").onclick = newDraft;
+  $("new").onclick = () => newDraft();
+  $("new-guidance").onclick = () => newDraft(true);
   renderCopy();
   void preview();
   void api("me")

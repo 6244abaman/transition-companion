@@ -265,6 +265,7 @@ test("benefits answers require retrieved citation IDs; only server provenance is
     };
     const f = await fixture({
       knowledge,
+      clock: () => Date.parse("2026-12-01"),
       send: async () =>
         Response.json({
           status: "completed",
@@ -299,5 +300,90 @@ test("benefits answers require retrieved citation IDs; only server provenance is
     } finally {
       await f.close();
     }
+  }
+});
+
+test("guidance cannot authorize a benefits response, even with a misleading official URL", async () => {
+  const f = await fixture({
+    clock: () => Date.parse("2026-12-01"),
+    knowledge: {
+      retrieve: async () =>
+        [null, "https://www.gov.il/"].map((url) => ({
+          id: "coach",
+          kind: "guidance",
+          url,
+          reviewed_at: "2026-11-25",
+          expires_at: "2026-12-20",
+        })),
+    },
+  });
+  try {
+    const p = makePacket("benefits", emptyMemory("en"));
+    const r = await f.post("/api/respond", {
+      packet: p,
+      ticket: await consent(f, p),
+    });
+    assert.equal((await r.json()).mode, "verified-information-unavailable");
+    assert.equal(f.calls.length, 0);
+  } finally {
+    await f.close();
+  }
+});
+
+test("consented coaching uses public guidance with a scoped, non-link citation", async () => {
+  const record = {
+    id: "career-en",
+    kind: "guidance",
+    qualified: true,
+    priority: 78,
+    url: null,
+    version: 2,
+    title: "First step",
+    body: "Try a conversation. Compare options if helpful.",
+    reviewed_at: "2026-11-25",
+    expires_at: "2026-12-20",
+  };
+  let sent;
+  const f = await fixture({
+    clock: () => Date.parse("2026-12-01"),
+    knowledge: { retrieve: async () => [record] },
+    send: async (_url, init) => {
+      sent = JSON.parse(init.body);
+      return Response.json({
+        status: "completed",
+        output: [
+          {
+            type: "message",
+            content: [
+              {
+                type: "output_text",
+                text: JSON.stringify({
+                  reply: "Try a conversation.",
+                  suggestions: [],
+                  citationIds: [record.id],
+                  needsHuman: false,
+                }),
+              },
+            ],
+          },
+        ],
+      });
+    },
+  });
+  try {
+    const p = makePacket("I need a job", emptyMemory("en"));
+    const r = await f.post("/api/respond", {
+      packet: p,
+      ticket: await consent(f, p),
+    });
+    const answer = await r.json();
+    assert.deepEqual(JSON.parse(sent.input[0].content).verifiedKnowledge, [
+      record,
+    ]);
+    assert.equal(answer.citations[0].kind, "guidance");
+    assert.equal(answer.citations[0].version, 2);
+    assert.equal(answer.citations[0].url, null);
+  } finally {
+    await f.close();
   }
 });

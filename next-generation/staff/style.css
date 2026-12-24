@@ -141,6 +141,8 @@ p {
 .login-card,
 .card,
 #detail {
+  min-width: 0;
+  overflow-wrap: anywhere;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -225,6 +227,7 @@ a {
   padding-bottom: 12px;
 }
 .toolbar div {
+  flex-wrap: wrap;
   display: flex;
   gap: 8px;
 }

@@ -356,3 +356,170 @@ test("embedded knowledge persists across a clean process-level database close an
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+const example = JSON.parse(
+  await readFile(
+    new URL("../knowledge/guidance-example.json", import.meta.url),
+    "utf8",
+  ),
+);
+const guidanceApproval = (r) => ({
+  ...approval(r),
+  checks: { ...checks, evidenceChecked: true },
+});
+const jobs = { domain: "employment", language: "en", now: NOW };
+
+test("guidance rejects benefits, mixed formats, invalid provenance, weights, duplicate sources and raw feedback", () => {
+  assert.deepEqual(validateContent(example, NOW), example);
+  for (const change of [
+    (c) => (c.domain = "benefits"),
+    (c) => (c.source = seed.items[0].source),
+    (c) => (c.guidance.authorized = false),
+    (c) => (c.guidance.sources = []),
+    (c) => c.guidance.sources.push(c.guidance.sources[0]),
+    (c) => (c.guidance.sources[0].kind = "official"),
+    (c) => (c.guidance.sources[1].stance = "ignore"),
+    (c) => (c.guidance.sources[0].reference = ""),
+    (c) => (c.guidance.sources[2].weight = 91),
+    (c) => (c.guidance.sources[0].weight = "85"),
+    (c) => (c.guidance.sources[3].checkedAt = "2026-11-26"),
+    (c) => (c.guidance.sources[4].quote = "private response"),
+    (c) => (c.guidance.sources[4].theme = "someone@example.test"),
+    (c) => (c.guidance.sources[4].weight = 90),
+    (c) => (c.scope.he = ""),
+  ]) {
+    const c = structuredClone(example);
+    change(c);
+    assert.throws(() => validateContent(c, NOW), { status: 400 });
+  }
+});
+
+test("unresolved disagreement, stale evidence, feedback alone or missing attestation blocks publication", async () => {
+  const f = await fixture();
+  try {
+    const changes = [
+      (g) => (g.resolution = ""),
+      (g) => (g.sources[1].checkedAt = "2026-09-01"),
+      (g) => (g.sources = [g.sources[4]]),
+      () => {},
+    ];
+    for (const [i, change] of changes.entries()) {
+      const c = structuredClone(example);
+      c.topicId += "-" + i;
+      change(c.guidance);
+      const r = await submit(f, c);
+      await assert.rejects(
+        f.store.act(
+          f.reviewer,
+          r.id,
+          "approve",
+          i === 3 ? approval(r) : guidanceApproval(r),
+        ),
+        { status: 400 },
+      );
+      assert.equal((await f.store.detail(r.id)).status, "in_review");
+    }
+    assert.deepEqual(await f.repo.retrieve(jobs), []);
+  } finally {
+    await f.close();
+  }
+});
+
+test("reviewed guidance publishes a pair with conflict penalty, private evidence and immediate withdrawal", async () => {
+  const f = await fixture();
+  try {
+    const scopeDraft = await f.store.create(f.editor, {
+      ...example,
+      topicId: "test-sql-scope",
+    });
+    await assert.rejects(
+      f.db.query(
+        'UPDATE knowledge_revisions SET content = content || \'{"domain":"benefits"}\'::jsonb WHERE id=$1',
+        [scopeDraft.id],
+      ),
+      /guidance_scope/,
+    );
+    const r = await submit(f, example);
+    assert.deepEqual(await f.repo.retrieve(jobs), []);
+    await assert.rejects(
+      f.store.act(f.editor, r.id, "approve", guidanceApproval(r)),
+      { status: 403 },
+    );
+    await f.store.act(f.reviewer, r.id, "approve", guidanceApproval(r));
+    await migrateEditorial(f.db);
+    assert.deepEqual(
+      await f.repo.retrieve({ ...jobs, domain: "benefits" }),
+      [],
+    );
+    assert.deepEqual(
+      await f.repo.retrieve({ ...jobs, now: new Date("2026-12-21") }),
+      [],
+    );
+    for (const language of ["he", "en"]) {
+      const rows = await f.repo.retrieve({ ...jobs, language });
+      assert.equal(rows.length, 1);
+      const [row] = rows;
+      assert.equal(row.kind, "guidance");
+      assert.equal(row.title, example.title[language]);
+      assert.equal(
+        row.body,
+        example.body[language] + "\n\n" + example.scope[language],
+      );
+      assert.equal(row.url, null);
+      assert.equal(row.qualified, true);
+      assert.equal(row.priority, 78);
+      assert.doesNotMatch(
+        JSON.stringify(row),
+        /Synthetic|too_many_choices|resolution|reviewer|source|checks/i,
+      );
+    }
+    const current = await f.store.detail(r.id);
+    const next = await f.store.act(f.editor, r.id, "revise", {
+      expectedVersion: current.lock_version,
+    });
+    const draft = await f.store.detail(next.id);
+    assert.deepEqual(draft.content.guidance, example.guidance);
+    assert.equal((await f.repo.retrieve(jobs))[0].version, 1);
+    await f.store.act(f.reviewer, r.id, "withdraw", {
+      expectedVersion: current.lock_version,
+      note: "TEST ONLY: reconsider the recommendation.",
+    });
+    for (const language of ["he", "en"])
+      assert.deepEqual(await f.repo.retrieve({ ...jobs, language }), []);
+  } finally {
+    await f.close();
+  }
+});
+
+test("official records lead, guidance ranks before the eight-result limit, ties use stable IDs", async () => {
+  const f = await fixture();
+  try {
+    const official = await submit(f, seed.items[0]);
+    await f.store.act(f.reviewer, official.id, "approve", approval(official));
+    for (let i = 0; i < 10; i++) {
+      const c = structuredClone(example);
+      c.topicId = "job-" + i;
+      c.guidance.sources = [
+        { ...c.guidance.sources[0], weight: i === 9 ? 90 : 70 },
+      ];
+      c.guidance.resolution = "";
+      const r = await submit(f, c);
+      await f.store.act(f.reviewer, r.id, "approve", guidanceApproval(r));
+    }
+    assert.deepEqual(
+      (await f.repo.retrieve(jobs)).map((x) => x.id),
+      [
+        "career-guidance-en",
+        "job-9-en",
+        "job-0-en",
+        "job-1-en",
+        "job-2-en",
+        "job-3-en",
+        "job-4-en",
+        "job-5-en",
+      ],
+    );
+  } finally {
+    await f.close();
+  }
+});

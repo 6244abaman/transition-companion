@@ -58,9 +58,10 @@ const COPY = {
       "אופציונלי; הקוד נשאר בזיכרון הפעיל בלבד. מנהל ההתקנה מגדיר אותו בצד השרת.",
     setKey: "שמירת קוד למפגש הזה",
     exportNone: "יש ליצור זיכרון מוצפן לפני הורדת גיבוי.",
+    guidance: "הכוונה מקצועית שנבדקה במומנטום",
     consent: "בדיקת הבקשה לפני שיתוף",
     consentText:
-      "רק התוכן בתצוגה למטה יישלח דרך שרת Momentum ל-OpenAI. השרת מוסיף הנחיות קבועות ומקורות ציבוריים מאומתים. ללא שיתוף אוטומטי. store:false אינו מבטיח אפס שמירה אצל הספק; ייתכנו יומני אבטחה לפי תנאיו. לא להזין מספרי זהות, סודות צבאיים או מידע של אחרים.",
+      "רק התוכן בתצוגה למטה יישלח דרך שרת Momentum ל-OpenAI. השרת מוסיף הנחיות קבועות ומידע ציבורי שנבדק, כולל הכוונה מקצועית. ללא שיתוף אוטומטי. store:false אינו מבטיח אפס שמירה אצל הספק; ייתכנו יומני אבטחה לפי תנאיו. לא להזין מספרי זהות, סודות צבאיים או מידע של אחרים.",
     context: "לכלול עד 5 צעדים, 5 מיומנויות ו-4 הודעות אחרונות",
     approve: "אישור ושליחה ל-OpenAI",
     localInstead: "תשובה מקומית ללא שיתוף",
@@ -140,7 +141,7 @@ const COPY = {
     exportNone: "Create encrypted memory before downloading a backup.",
     consent: "Review before sharing",
     consentText:
-      "Only the content below is sent through the Momentum server to OpenAI. The server adds fixed instructions and verified public sources. Nothing is shared automatically. store:false does not guarantee zero provider retention; security logs may be retained under provider terms. Do not enter ID numbers, military secrets or other people’s information.",
+      "Only the content below is sent through the Momentum server to OpenAI. The server adds fixed instructions and reviewed public information, including coaching guidance. Nothing is shared automatically. store:false does not guarantee zero provider retention; security logs may be retained under provider terms. Do not enter ID numbers, military secrets or other people’s information.",
     context: "Include up to 5 steps, 5 skills and 4 recent messages",
     approve: "Approve and send to OpenAI",
     localInstead: "Local answer without sharing",
@@ -150,6 +151,7 @@ const COPY = {
       "AI could not answer. You can try again with your next message. This is a local guided answer:",
     sources:
       "No verified eligibility information has been loaded yet. These official source pages were checked on 25 November 2026. Check current conditions and deadlines there before deciding.",
+    guidance: "Reviewed Momentum guidance",
     benefitSource: "Discharged Soldiers and Reservists Division",
     rehab: "Rehabilitation Division",
     helpNotice:
@@ -342,7 +344,15 @@ export function mountApp({
           append("assistant", answer.reply);
           const last = $("messages").lastElementChild;
           for (const c of answer.citations || []) {
-            if (safeOfficial(c.url))
+            if (c.kind === "guidance")
+              last.append(
+                el(
+                  "small",
+                  t("guidance") + " · " + c.title + " · v" + c.version,
+                  "source",
+                ),
+              );
+            else if (safeOfficial(c.url))
               last.append(
                 source(c.title, c.url, `${c.reviewedAt} → ${c.expiresAt}`),
               );

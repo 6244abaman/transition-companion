@@ -1,0 +1,66 @@
+{
+  "topicId": "example-first-career-step",
+  "domain": "employment",
+  "title": {
+    "he": "איך להתחיל כשאין לי כיוון מקצועי אחרי השחרור?",
+    "en": "How do I start if I have no career direction after discharge?"
+  },
+  "body": {
+    "he": "אפשר להתחיל מרגע אחד בשירות שבו נהנית ממה שעשית. מה התאים לך שם? למשל, אם נהנית להסביר משהו לחבר, אפשר לדבר עם מישהו שעוסק בהדרכה ולשאול איך נראה יום רגיל בעבודה. אחר כך אפשר להחליט אם לבדוק כיוון נוסף.",
+    "en": "Think of one moment in your service when you enjoyed what you were doing. What suited you about it? If you liked explaining something to a friend, for example, ask someone who works in training what a typical day looks like. Then decide whether to explore another direction."
+  },
+  "scope": {
+    "he": "זו דרך אחת להתנסות. אם השוואה בין אפשרויות עוזרת לך, אפשר לבדוק שני כיוונים במקביל. אין צורך לבחור מקצוע היום.",
+    "en": "This is one way to experiment. If comparing options helps you, explore two paths side by side. You don’t have to choose a career today."
+  },
+  "guidance": {
+    "authorized": true,
+    "sources": [
+      {
+        "kind": "facilitator_manual",
+        "year": 2025,
+        "reference": "Synthetic workshop manual, exercise 3",
+        "summary": "Start from a moment the participant enjoyed and identify one activity to explore.",
+        "checkedAt": "2026-11-24",
+        "weight": 85,
+        "stance": "supports"
+      },
+      {
+        "kind": "professional_observation",
+        "year": 2026,
+        "reference": "Synthetic facilitator synthesis, discussion 2",
+        "summary": "Some participants find it easier to compare two examples than to explore a single option.",
+        "checkedAt": "2026-11-24",
+        "weight": 70,
+        "stance": "challenges"
+      },
+      {
+        "kind": "faq",
+        "year": 2026,
+        "reference": "Synthetic FAQ, first job, question 4",
+        "summary": "A short conversation about an ordinary workday gives the participant a specific first step.",
+        "checkedAt": "2026-11-24",
+        "weight": 65,
+        "stance": "supports"
+      },
+      {
+        "kind": "academic_research",
+        "year": 2024,
+        "reference": "Synthetic career exploration study, discussion section",
+        "summary": "Illustrative study of exploratory activities. It does not establish the best number of options.",
+        "checkedAt": "2026-11-24",
+        "weight": 80,
+        "stance": "supports"
+      },
+      {
+        "kind": "soldier_feedback",
+        "year": 2026,
+        "theme": "too_many_choices",
+        "checkedAt": "2026-11-24",
+        "weight": 60,
+        "stance": "supports"
+      }
+    ],
+    "resolution": "Offer one conversation as a starting point. Both scope notes preserve the option to compare two paths and remove any pressure to decide now."
+  }
+}

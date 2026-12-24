@@ -7,6 +7,11 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
+import {
+  sourceKinds,
+  feedbackThemes,
+  maxSources,
+} from "../shared/evidence.mjs";
 import { approvedUrl } from "./knowledge.mjs";
 const scrypt = promisify(scryptCallback);
 export class EditorialError extends Error {
@@ -22,27 +27,91 @@ const text = (v, max, min = 1) =>
   typeof v === "string" && v.trim().length >= min && v.length <= max;
 const exact = (v, keys) =>
   v &&
+  typeof v === "object" &&
   !Array.isArray(v) &&
-  Object.keys(v).sort().join() === keys.split(",").sort().join();
+  Object.keys(v).length === keys.split(",").length &&
+  keys.split(",").every((key) => Object.hasOwn(v, key));
 const realDate = (value) => {
   const date = new Date(value + "T00:00:00Z");
   return (
     Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
   );
 };
-export function validateContent(c, now = new Date()) {
+const checkedDate = (value, now) =>
+  typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  realDate(value) &&
+  value <= now.toISOString().slice(0, 10);
+
+function validateGuidance(g, now) {
   if (
-    !exact(c, "topicId,domain,title,body,scope,source") ||
+    !exact(g, "authorized,sources,resolution") ||
+    g.authorized !== true ||
+    !Array.isArray(g.sources) ||
+    !g.sources.length ||
+    g.sources.length > maxSources ||
+    !text(g.resolution, 800, 0)
+  )
+    fail(400, "Use authorized, anonymized material and one to eight sources");
+  const seen = new Set();
+  for (const s of g.sources) {
+    const feedback = s?.kind === "soldier_feedback";
+    if (
+      !exact(
+        s,
+        "kind,year,checkedAt,weight,stance," +
+          (feedback ? "theme" : "reference,summary"),
+      ) ||
+      !sourceKinds.includes(s.kind) ||
+      !["supports", "challenges"].includes(s.stance) ||
+      !Number.isInteger(s.weight) ||
+      s.weight < 60 ||
+      s.weight > 90 ||
+      !checkedDate(s.checkedAt, now) ||
+      !Number.isInteger(s.year) ||
+      s.year < 1900 ||
+      s.year > Number(s.checkedAt.slice(0, 4))
+    )
+      fail(400, "Check source type, year, date, stance and weight (60–90)");
+    if (feedback) {
+      if (s.weight !== 60 || !feedbackThemes.includes(s.theme))
+        fail(400, "Feedback accepts only aggregate themes with weight 60");
+    } else if (!text(s.reference, 200, 3) || !text(s.summary, 500, 10))
+      fail(400, "Supply a source reference and a short non-personal summary");
+    const key = JSON.stringify([
+      s.kind,
+      s.year,
+      (s.theme ?? s.reference).trim().toLowerCase(),
+    ]);
+    if (seen.has(key)) fail(400, "List each source only once");
+    seen.add(key);
+  }
+}
+
+export function validateContent(c, now = new Date()) {
+  const guidance = Object.hasOwn(c ?? {}, "guidance");
+  if (
+    !exact(
+      c,
+      "topicId,domain,title,body,scope," + (guidance ? "guidance" : "source"),
+    ) ||
+    typeof c.topicId !== "string" ||
     !/^[a-z][a-z0-9-]{2,79}$/.test(c.topicId) ||
-    !["benefits", "education", "employment", "general"].includes(c.domain) ||
+    !["benefits", "education", "employment", "general"].includes(c.domain)
+  )
+    fail(400, "Use a valid topic, domain and exactly one evidence format");
+  if (guidance) {
+    if (c.domain === "benefits")
+      fail(400, "Benefits require an official source");
+    validateGuidance(c.guidance, now);
+  } else if (
     !exact(c.source, "url,publisher,checkedAt,evidence") ||
+    typeof c.source.url !== "string" ||
     !approvedUrl(c.source.url) ||
     c.source.url.length > 1000 ||
     !text(c.source.publisher, 200) ||
     !text(c.source.evidence, 1200, 10) ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(c.source.checkedAt) ||
-    !realDate(c.source.checkedAt) ||
-    c.source.checkedAt > now.toISOString().slice(0, 10)
+    !checkedDate(c.source.checkedAt, now)
   )
     fail(400, "Supply a valid official source and a real check date");
   for (const [key, max] of [
@@ -75,7 +144,11 @@ export async function transaction(db, work) {
   }
 }
 export async function migrateEditorial(db) {
-  for (const path of ["./schema.sql", "./migrations/002-editorial.sql"]) {
+  for (const path of [
+    "./schema.sql",
+    "./migrations/002-editorial.sql",
+    "./migrations/003-guidance.sql",
+  ]) {
     const sql = await readFile(new URL(path, import.meta.url), "utf8");
     if (typeof db.exec === "function") await db.exec(sql);
     else await db.query(sql);
@@ -198,6 +271,7 @@ export class EditorialStore {
       let imported = 0;
       for (const raw of entries) {
         const c = validateContent(raw, this.clock());
+        if (c.guidance) fail(400, "Create guidance through the staff desk");
         const inserted = await tx.query(
           "INSERT INTO knowledge_topics(id) VALUES($1) ON CONFLICT DO NOTHING RETURNING id",
           [c.topicId],
@@ -289,6 +363,11 @@ export class EditorialStore {
           if (r.status !== "draft") fail(409, "Only drafts can be edited");
           const c = validateContent(data.content, this.clock());
           if (c.topicId !== r.topic_id) fail(400, "Topic ID cannot change");
+          if (!!c.guidance !== !!r.content.guidance)
+            fail(
+              400,
+              "Create a separate topic for a different evidence format",
+            );
           const contributors = [...new Set([...r.contributors, actor.id])];
           changed = await tx.query(
             "UPDATE knowledge_revisions SET content=$1,contributors=$2,lock_version=lock_version+1 WHERE id=$3 RETURNING id",
@@ -316,7 +395,8 @@ export class EditorialStore {
           if (
             !exact(
               data.checks,
-              "sourceRead,hebrewChecked,englishChecked,scopeChecked",
+              "sourceRead,hebrewChecked,englishChecked,scopeChecked" +
+                (c.guidance ? ",evidenceChecked" : ""),
             ) ||
             !Object.values(data.checks).every((x) => x === true)
           )
@@ -324,13 +404,31 @@ export class EditorialStore {
               400,
               "Confirm source, both languages and scope before approval",
             );
-          const expiry = new Date(data.expiresAt),
-            checked = new Date(c.source.checkedAt + "T00:00:00Z");
+          const sources = c.guidance?.sources ?? [c.source];
+          if (c.guidance) {
+            if (
+              !sources.some(
+                (s) => s.stance === "supports" && s.kind !== "soldier_feedback",
+              )
+            )
+              fail(400, "Guidance needs supporting evidence beyond feedback");
+            if (
+              sources.some((s) => s.stance === "challenges") &&
+              !text(c.guidance.resolution, 800, 15)
+            )
+              fail(
+                400,
+                "Resolve contradictory evidence and qualify both languages before approval",
+              );
+          }
+          const expiry = new Date(data.expiresAt);
           if (
             !Number.isFinite(expiry.getTime()) ||
             expiry <= now ||
             expiry - now > 90 * 86400000 ||
-            now - checked > 30 * 86400000
+            sources.some(
+              (s) => now - new Date(s.checkedAt + "T00:00:00Z") > 30 * 86400000,
+            )
           )
             fail(
               400,
@@ -372,34 +470,38 @@ export class EditorialStore {
               id,
             ],
           );
-          const sourceId =
-            "src-" +
-            createHash("sha256")
-              .update(c.source.url + "\n" + c.source.publisher)
-              .digest("hex")
-              .slice(0, 24);
-          await tx.query(
-            "INSERT INTO knowledge_sources(id,url,publisher,approved) VALUES($1,$2,$3,true) ON CONFLICT(id) DO NOTHING",
-            [sourceId, c.source.url, c.source.publisher],
-          );
-          for (const language of ["he", "en"])
+          // Guidance publishes both languages directly from this revision in
+          // the same transaction as the review event. Only officials have URLs.
+          if (!c.guidance) {
+            const sourceId =
+              "src-" +
+              createHash("sha256")
+                .update(c.source.url + "\n" + c.source.publisher)
+                .digest("hex")
+                .slice(0, 24);
             await tx.query(
-              `INSERT INTO knowledge_items(id,source_id,domain,language,title,body,status,reviewed_at,expires_at,reviewed_by,version,revision_id)
-          VALUES($1,$2,$3,$4,$5,$6,'approved',$7,$8,$9,$10,$11) ON CONFLICT(id) DO UPDATE SET source_id=EXCLUDED.source_id,domain=EXCLUDED.domain,title=EXCLUDED.title,body=EXCLUDED.body,status='approved',reviewed_at=EXCLUDED.reviewed_at,expires_at=EXCLUDED.expires_at,reviewed_by=EXCLUDED.reviewed_by,version=EXCLUDED.version,revision_id=EXCLUDED.revision_id`,
-              [
-                r.topic_id + "-" + language,
-                sourceId,
-                c.domain,
-                language,
-                c.title[language],
-                c.body[language] + "\n\n" + c.scope[language],
-                now.toISOString(),
-                expiry.toISOString(),
-                actor.id,
-                r.version,
-                id,
-              ],
+              "INSERT INTO knowledge_sources(id,url,publisher,approved) VALUES($1,$2,$3,true) ON CONFLICT(id) DO NOTHING",
+              [sourceId, c.source.url, c.source.publisher],
             );
+            for (const language of ["he", "en"])
+              await tx.query(
+                `INSERT INTO knowledge_items(id,source_id,domain,language,title,body,status,reviewed_at,expires_at,reviewed_by,version,revision_id)
+            VALUES($1,$2,$3,$4,$5,$6,'approved',$7,$8,$9,$10,$11) ON CONFLICT(id) DO UPDATE SET source_id=EXCLUDED.source_id,domain=EXCLUDED.domain,title=EXCLUDED.title,body=EXCLUDED.body,status='approved',reviewed_at=EXCLUDED.reviewed_at,expires_at=EXCLUDED.expires_at,reviewed_by=EXCLUDED.reviewed_by,version=EXCLUDED.version,revision_id=EXCLUDED.revision_id`,
+                [
+                  r.topic_id + "-" + language,
+                  sourceId,
+                  c.domain,
+                  language,
+                  c.title[language],
+                  c.body[language] + "\n\n" + c.scope[language],
+                  now.toISOString(),
+                  expiry.toISOString(),
+                  actor.id,
+                  r.version,
+                  id,
+                ],
+              );
+          }
         } else if (action === "reject") {
           if (r.status !== "in_review" || r.contributors.includes(actor.id))
             fail(
@@ -478,11 +580,24 @@ export class PublishedKnowledgeRepository {
     )
       fail(400, "Invalid knowledge query");
     const { rows } = await this.db.query(
-      `SELECT i.id,i.title,i.body,i.version,i.reviewed_at,i.expires_at,s.url,s.publisher
-      FROM published_knowledge i JOIN knowledge_sources s ON s.id=i.source_id
-      WHERE i.domain=$1 AND i.language=$2 AND s.approved=true AND i.reviewed_at<=$3 AND i.expires_at>$3 ORDER BY i.id LIMIT 8`,
+      `SELECT * FROM (
+        SELECT i.id,i.title,i.body,i.version,i.reviewed_at,i.expires_at,s.url,s.publisher,
+               'official' AS kind,100 AS priority,false AS qualified
+        FROM published_knowledge i JOIN knowledge_sources s ON s.id=i.source_id
+        WHERE i.domain=$1 AND i.language=$2 AND s.approved=true
+        UNION ALL
+        SELECT id,title,body,version,reviewed_at,expires_at,NULL,NULL,
+               'guidance',priority,qualified
+        FROM published_guidance
+        WHERE domain=$1 AND language=$2 AND $1 <> 'benefits'
+      ) k WHERE reviewed_at <= $3 AND expires_at > $3
+      ORDER BY priority DESC,reviewed_at DESC,id LIMIT 8`,
       [domain, language, now.toISOString()],
     );
-    return rows.filter((r) => approvedUrl(r.url));
+    return rows.filter((r) =>
+      r.kind === "guidance"
+        ? domain !== "benefits" && r.url === null
+        : approvedUrl(r.url),
+    );
   }
 }

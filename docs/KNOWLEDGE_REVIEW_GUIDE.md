@@ -4,7 +4,44 @@ Implemented on `development/next-generation`, 25 November 2026. Owner instructio
 [KNOWLEDGE-DESK.txt](../next-generation/KNOWLEDGE-DESK.txt). Local staff URL:
 http://127.0.0.1:43129/staff/. The existing hosted app is unchanged.
 
-## Actual implementation
+## Knowledge Center guidance · December 24, 2026
+
+Use **New guidance** (טיוטת הכוונה) for coaching in employment, education or general transition. Use **New draft** for official facts. Keep eligibility, payments, deadlines and rights in separate official records, including when a question combines career planning with a benefit. A guidance topic cannot switch formats on revision.
+
+### Review one recommendation
+
+1. Write the question as the title in Hebrew and English. Give one practical next step in each answer. Use both scope fields to describe who may need a different approach and where the advice stops.
+2. Add up to eight authorized sources. For each, record the year, actual check date, whether it supports or challenges the recommendation, and an editorial weight. Keep source documents in their authorized repository. Enter a short reference and a paraphrase of the relevant point in the Desk.
+3. If sources disagree, explain in the resolution field which recommendation changed and why. Reflect the qualification in **both** public texts. Unresolved disagreements can be submitted for discussion. Approval is blocked until the editor records a resolution. Reviewers can request changes and the editor can create a new revision.
+4. A different reviewer opens the originals and compares the evidence with each translation. The fifth check covers permission, anonymity, weights and handling of disagreements. Reject weak resolutions, unsupported claims or personal details. Check every source within 30 days of approval. Set an expiry within 90 days. Withdraw promptly if a source is corrected or permission changes.
+
+| Source | What staff should record | Illustrative weight |
+| --- | --- | ---: |
+| Facilitator manual | Edition, exercise or page and intended use | 85 |
+| Professional observation | Reference to a non-personal synthesis and relevant exception | 70 |
+| FAQ | Version and question number, with the answer's limits | 65 |
+| Academic research | Study title or DOI, population and limits on applicability | 80 |
+| Anonymized soldier feedback | Year and a predefined aggregate theme only | 60, fixed |
+
+**Privacy starts before entry.** Use only authorized, already anonymized group themes. Never paste a response, a file, a name, unit, contact, identifier, small subgroup or incident, including in review notes. The feedback schema rejects additional fields. Human review remains essential for free text elsewhere. There is no survey collection, individual tracking or automatic anonymization. Staff references, summaries, themes, resolution and review notes stay out of Companion and model responses.
+
+### Worked example and ranking
+
+[The bilingual example](../next-generation/knowledge/guidance-example.json) uses invented evidence and check dates for testing. It is outside the starter set. It has no real approval and must never be published as evidence.
+
+A soldier asks how to begin without a career direction. The manual suggests exploring one enjoyable activity. A facilitator observation challenges the idea that one option suits everyone. Both translations suggest one conversation and leave room to compare two paths. The reviewer should reject either translation if it makes one path mandatory.
+
+The proposed weights are **editorial priorities**, with no statistical interpretation. Choose 60–69 for indirect support, 70–79 for relevant evidence with limitations and 80–90 for closely applicable, well-documented evidence. Assess fit and quality individually. The table illustrates one decision. Feedback can inform wording or challenge a recommendation. It cannot establish a recommendation on its own.
+
+The strongest supporting source other than feedback sets the base. Repeated sources cannot accumulate votes. Subtract one tenth of the strongest challenge, rounded up. In this example the manual gives 85 and the observation subtracts 7, yielding **78**. The public result flags a qualified recommendation. A high weight cannot override missing evidence, review or resolution. Official records have priority 100. Retrieval filters by domain, language and validity, then orders by priority, newest review and stable ID before taking eight. A full set of official results can fill all eight slots.
+
+### Limits and checks
+
+Editors identify conflicts within a recommendation. There is no automatic comparison across topics, bulk ingestion, semantic search or live evaluation of model answers. The Companion sends only domain and language to the Desk. After consent, the model may receive approved public wording and scope. Guidance citations display the reviewed title and revision without an external link. Benefits still require an approved, current official page on the existing allowlist and a retrieved citation. A citation alone cannot prove a model used the source accurately.
+
+Run `npm run test:nextgen` from the repository root. The tests use disposable staff and database fixtures. [Database details](DATABASE_SCHEMA.md) describe the public views and migration.
+
+## Original official-source workflow
 
 Named editor and reviewer accounts, independent approval, paired Hebrew/English
 revision editing, submission, rejection, revision creation, expiry, withdrawal and
@@ -46,7 +83,7 @@ before approval. Publication expiry is at most 90 days after approval.
 ```mermaid
 flowchart LR
   D[Draft: both languages] -->|Editor saves and submits| R[Awaiting review]
-  R -->|Independent reviewer and four checks| P[Approved pair]
+  R -->|Independent reviewer and required checks| P[Approved pair]
   R -->|Changes requested| X[Rejected revision]
   X -->|Editor creates revision| D
   P -->|New revision| D

@@ -1,8 +1,29 @@
 # Data and schema boundary
 
-Current workflow migration: `next-generation/server/migrations/002-editorial.sql`.
-`db:migrate` applies both migrations. The local Knowledge Desk applies them to its
-own embedded PostgreSQL and imports four draft topics, without external provisioning.
+The local startup and `db:migrate` apply the base schema, 002-editorial and
+[003-guidance](../next-generation/server/migrations/003-guidance.sql) in order.
+The last migration adds a repeatable scope constraint and the `published_guidance`
+view. Existing official revisions, URLs and staff approvals require no backfill.
+
+A revision contains the existing bilingual title, body and scope plus exactly one
+of `source` (official) or `guidance`. The latter holds an authorization attestation,
+one to eight typed sources and a staff-only resolution. The source array is part
+of immutable submitted content. The [example](../next-generation/knowledge/guidance-example.json)
+and `validateContent` in the editorial store define the accepted fields. The Desk
+does not import examples as starter records.
+
+The guidance view derives both language rows from a single approved revision.
+It checks scope, contributor separation, reviewer attestations, supporting
+evidence and resolution. Only public wording, version, review dates, derived
+priority and a qualification flag leave the view along with the record key and
+routing columns. The runtime merges these rows with the original official view
+in one parameterized query. Official facts alone have a source URL. Benefits
+exclude guidance at validation, SQL, local client and gateway. See the
+[review rules](KNOWLEDGE_REVIEW_GUIDE.md) for scoring and privacy limits.
+
+## Official sources and staff records
+
+The original workflow migration is `next-generation/server/migrations/002-editorial.sql`. The local Knowledge Desk imports four official draft topics into its own embedded PostgreSQL.
 New tables: knowledge_staff (named staff roles/salted hashes), knowledge_topics,
 knowledge_revisions (paired bilingual JSON, contributors, state, lock version,
 reviewer/attestation/expiry), and knowledge_review_events (immutable audit).

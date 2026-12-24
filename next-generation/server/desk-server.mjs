@@ -27,6 +27,10 @@ async function body(req) {
 const assets = new Map([
   ["/", ["staff/index.html", "text/html; charset=utf-8"]],
   ["/staff/", ["staff/index.html", "text/html; charset=utf-8"]],
+  [
+    "/shared/evidence.mjs",
+    ["shared/evidence.mjs", "text/javascript; charset=utf-8"],
+  ],
   ["/staff/app.mjs", ["staff/app.mjs", "text/javascript; charset=utf-8"]],
   ["/staff/style.css", ["staff/style.css", "text/css; charset=utf-8"]],
   ["/staff/heebo.ttf", ["public/fonts/heebo.ttf", "font/ttf"]],

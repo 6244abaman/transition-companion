@@ -23,7 +23,15 @@ To disable a departed person's account, run setup and choose disable.
 This is local development authentication. It does not verify qualifications or
 replace organizational SSO/MFA; those are required before a public staff portal.
 
-EDIT AND REVIEW
+COACHING GUIDANCE
+For employment, education or general coaching, choose New guidance. Add authorized
+manuals, professional observations, FAQs, research or anonymous group themes.
+Record disagreements and qualify both languages. The independent reviewer also
+checks permission, anonymity, weights and resolution. Never paste soldier stories
+or identifiers. See docs/KNOWLEDGE_REVIEW_GUIDE.md for an invented worked example.
+Keep all benefit claims in the official workflow.
+
+EDIT AND REVIEW OFFICIAL SOURCES
 1. Sign in as the editor. Open a draft. Check the official page and both texts.
    Save any corrections and the real source-check date. Then Submit for review.
 2. The independent reviewer signs in and opens Awaiting review. Open the source,
