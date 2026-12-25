@@ -1,0 +1,27 @@
+{
+ "patch": "lone-hesder-2026-12-02",
+ "catalog": "courses",
+ "target": "professions/courses-v6.json (courses)",
+ "generated": "2026-12-02",
+ "rules": {
+  "he": "מפתח עם נקודה = נתיב בתוך הרשומה. מפתח שנגמר ב-_add = מוסיפים לרשימה בלי כפילויות. רשומות add הן רשומות חדשות שלמות. לא למחוק שום דבר.",
+  "en": "Dotted key = path inside the record. A key ending in _add appends to the list without duplicates. add records are complete new records. Never delete anything."
+ },
+ "add": [],
+ "update": [
+  {
+   "id": "lone_mechina",
+   "set": {
+    "elig.note": {
+     "he": "עד 10 שנים מהשחרור, נספר ביום ההרשמה. אם החלון נגמר באמצע, המימון ממשיך עד סוף המכינה.",
+     "en": "Up to 10 years from discharge, counted at registration. If the window ends mid-way, funding continues to the end."
+    },
+    "verified": "2026-12-02"
+   },
+   "why": {
+    "he": "הבהרה מדף האגף.",
+    "en": "Clarification from the Division page."
+   }
+  }
+ ]
+}
