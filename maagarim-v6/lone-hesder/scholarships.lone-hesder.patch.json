@@ -1,0 +1,137 @@
+{
+ "patch": "lone-hesder-2026-12-02",
+ "catalog": "scholarships",
+ "target": "existing/scholarships.v6.json (items)",
+ "generated": "2026-12-02",
+ "rules": {
+  "he": "מפתח עם נקודה = נתיב בתוך הרשומה. מפתח שנגמר ב-_add = מוסיפים לרשימה בלי כפילויות. רשומות add הן רשומות חדשות שלמות. לא למחוק שום דבר.",
+  "en": "Dotted key = path inside the record. A key ending in _add appends to the list without duplicates. add records are complete new records. Never delete anything."
+ },
+ "add": [
+  {
+   "id": "sch_hillel_scholarship",
+   "registryId": null,
+   "origin": "lone-hesder",
+   "group": "funds",
+   "kind": "nonprofit",
+   "name": {
+    "he": "מלגת הלל ליוצאים בשאלה",
+    "en": "Hillel scholarship for people leaving ultra-Orthodoxy"
+   },
+   "provider": {
+    "he": "הלל – יוצאים בשאלה",
+    "en": "Hillel"
+   },
+   "url": "https://hillel.org.il/hillel-4-u/education-2/scholarships/",
+   "desc": {
+    "he": "מלגה ליוצאות ויוצאי החברה החרדית שלומדים במסגרת אקדמית או מקצועית. מקבלי המלגה מתנדבים בפרויקט \"ארזים – יוצאים למען יוצאים\". צריך להצטרף לארגון הלל. לפי הארגון: יותר מ-900 סטודנטים זכאים בכל שנה. הסכום לסטודנט לא מפורסם בדף.",
+    "en": "A scholarship for people who left the Haredi community and study in an academic or vocational setting. Recipients volunteer in the \"Arazim\" project. You must join Hillel. Per Hillel: over 900 students are eligible each year. The amount per student is not published on the page."
+   },
+   "who": {
+    "he": "יוצאים בשאלה, לומדים באקדמיה או בהכשרה מקצועית, חברים בהלל",
+    "en": "People who left ultra-Orthodoxy, studying academically or vocationally, Hillel members"
+   },
+   "when": {
+    "he": "תשפ\"ז: בקשה שנתית או סמסטר א' עד 25.1.2027, סמסטר ב' עד 8.5.2027, סמסטר קיץ עד 1.8.2027. מגישים תוך 60 יום מפתיחת המלגה או מתחילת הסמסטר, המאוחר מביניהם.",
+    "en": "2026-27: yearly or semester A by 2027-01-25, semester B by 2027-05-08, summer by 2027-08-01. Apply within 60 days of the opening or the semester start, whichever is later."
+   },
+   "opens": null,
+   "closes": "2027-08-01",
+   "recurringDeadlines": [
+    "2027-01-25",
+    "2027-05-08",
+    "2027-08-01"
+   ],
+   "renewsYearly": true,
+   "amount": {
+    "min": null,
+    "max": null,
+    "currency": "ILS",
+    "period": null,
+    "source": null,
+    "verified": null,
+    "needsCheck": true
+   },
+   "amountNeedsCheck": true,
+   "volunteerHours": null,
+   "volunteerRequired": true,
+   "studyFields": [],
+   "fieldsAny": true,
+   "levels": [
+    "ba",
+    "vocational"
+   ],
+   "institutions": [],
+   "documents": [],
+   "documentsNeedsCheck": true,
+   "howManyGranted": {
+    "value": 900,
+    "note": {
+     "he": "900+ זכאים בשנה, לפי הארגון",
+     "en": "900+ eligible a year, per Hillel"
+    }
+   },
+   "elig": {
+    "groups": [
+     "haredi"
+    ],
+    "study": true
+   },
+   "tags": {
+    "goals": [
+     "study"
+    ],
+    "needs": [
+     "money",
+     "direction"
+    ],
+    "nowStatus": [
+     "studying",
+     "mechina",
+     "training"
+    ],
+    "fields": [],
+    "audience": [
+     "haredi",
+     "lone"
+    ],
+    "region": [
+     "all"
+    ],
+    "cost": [
+     "free"
+    ]
+   },
+   "checked": "2026-12-02",
+   "status": "open",
+   "source": {
+    "url": "https://hillel.org.il/hillel-4-u/education-2/scholarships/",
+    "verified": "2026-12-02"
+   },
+   "verified": "2026-12-02",
+   "needsCheck": true,
+   "needsCheckNote": {
+    "he": "סכום המלגה לא מפורסם.",
+    "en": "Amount not published."
+   }
+  }
+ ],
+ "update": [
+  {
+   "id": "heseg",
+   "set": {
+    "audienceDetail": {
+     "loneTypesExcluded": [
+      "shlichut"
+     ],
+     "source": "https://www.heseg.com",
+     "verified": "2026-11-27"
+    }
+   },
+   "why": {
+    "he": "החרגת בני שליחים במנוע.",
+    "en": "Exclude emissaries' children in the engine."
+   }
+  }
+ ]
+}

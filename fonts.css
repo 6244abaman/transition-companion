@@ -1,0 +1,16 @@
+/* Self-hosted fonts (brief P1-18): no request to Google, so no visitor IP leaves the app for typography.
+   Variable fonts subset to Hebrew + Latin. SIL Open Font License 1.1, see fonts-OFL.txt. */
+@font-face {
+  font-family: 'Heebo';
+  src: url('./heebo.woff') format('woff');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Frank Ruhl Libre';
+  src: url('./frank-ruhl-libre.woff') format('woff');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}

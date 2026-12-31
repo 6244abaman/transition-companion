@@ -1,0 +1,316 @@
+{
+ "patch": "lone-hesder-2026-12-02",
+ "catalog": "contacts",
+ "target": "existing/contacts.v6.json (contacts)",
+ "generated": "2026-12-02",
+ "rules": {
+  "he": "מפתח עם נקודה = נתיב בתוך הרשומה. מפתח שנגמר ב-_add = מוסיפים לרשימה בלי כפילויות. רשומות add הן רשומות חדשות שלמות. לא למחוק שום דבר.",
+  "en": "Dotted key = path inside the record. A key ending in _add appends to the list without duplicates. add records are complete new records. Never delete anything."
+ },
+ "add": [
+  {
+   "id": "ct_hesder_association",
+   "group": "support",
+   "type": "ngo",
+   "name": {
+    "he": "איגוד ישיבות ההסדר",
+    "en": "Hesder Yeshivot Association"
+   },
+   "note": {
+    "he": "רח' עקיבא 9, לוד. לפי אתר האיגוד: 9:00–15:00 (הימים לא מצוינים). וואטסאפ 053-5382684.",
+    "en": "9 Akiva St, Lod. Per the site: 9:00–15:00 (days not stated). WhatsApp 053-5382684."
+   },
+   "tel": "02-6209010",
+   "url": "https://hesder.org.il/",
+   "elig": {
+    "groups": [
+     "hesder"
+    ]
+   },
+   "needs": [
+    "rights",
+    "direction"
+   ],
+   "hours": [],
+   "channels": {
+    "phone": "02-6209010",
+    "whatsapp": "053-5382684",
+    "web": "https://hesder.org.il/"
+   },
+   "branches": [],
+   "region": [
+    "all"
+   ],
+   "languages": [
+    "he"
+   ],
+   "free": true,
+   "audience": [
+    "hesder"
+   ],
+   "handlesIds": [
+    "hesder_work_permit",
+    "hesder_shalat_health_ni",
+    "hesder_combat_certificate",
+    "hesder_grant_deposit"
+   ],
+   "source": {
+    "url": "https://hesder.org.il/",
+    "verified": "2026-12-02"
+   },
+   "needsCheck": true,
+   "needsCheckNote": {
+    "he": "אתר האיגוד כותב שעות 9:00–15:00 בלי ימים. דף ישן באתר מציין טלפונים אחרים (02-6253878, 02-6251060, המלך ג'ורג' 54 ירושלים). הטלפון 02-6209010 מאושר גם באתר הנוער של משרד הביטחון.",
+    "en": "The site lists 9:00–15:00 without days. An old page lists other numbers (02-6253878, 02-6251060, 54 King George, Jerusalem). 02-6209010 is also confirmed on the MOD youth site."
+   }
+  },
+  {
+   "id": "ct_mofet_grant_whatsapp",
+   "group": "rights",
+   "type": "hotline",
+   "name": {
+    "he": "מופ\"ת – וואטסאפ למענק שלא הגיע (בודדים)",
+    "en": "MOFET – WhatsApp for a lone soldier grant that did not arrive"
+   },
+   "note": {
+    "he": "אם המקדמה על המענק לא הגיעה תוך 30 יום.",
+    "en": "If the grant advance did not arrive within 30 days."
+   },
+   "tel": "050-9741790",
+   "url": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/Grant.aspx",
+   "elig": {
+    "groups": [
+     "lone"
+    ]
+   },
+   "needs": [
+    "money",
+    "rights"
+   ],
+   "hours": [],
+   "channels": {
+    "whatsapp": "050-9741790",
+    "web": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/Grant.aspx"
+   },
+   "branches": [],
+   "region": [
+    "all"
+   ],
+   "languages": [
+    "he"
+   ],
+   "free": true,
+   "audience": [
+    "lone"
+   ],
+   "handlesIds": [
+    "lone_grant_advance",
+    "discharge_grant"
+   ],
+   "source": {
+    "url": "https://www.hachvana.mod.gov.il/GrantAndDeposit/Pages/Grant.aspx",
+    "verified": "2026-12-02"
+   }
+  },
+  {
+   "id": "ct_moia_students",
+   "group": "rights",
+   "type": "gov",
+   "name": {
+    "he": "המנהל לסטודנטים – משרד העלייה",
+    "en": "Students Authority – Aliyah Ministry"
+   },
+   "note": {
+    "he": "צפון 073-3973023 · תל אביב והמרכז 073-3974003 · ירושלים 073-3972631 · באר שבע והדרום 073-3975025",
+    "en": "North 073-3973023 · Tel Aviv & Center 073-3974003 · Jerusalem 073-3972631 · Beersheba & South 073-3975025"
+   },
+   "tel": "073-3974003",
+   "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D-%D7%A2%D7%95%D7%9C%D7%99%D7%9D-%D7%97%D7%93%D7%A9%D7%99%D7%9D/",
+   "elig": {
+    "groups": [
+     "oleh"
+    ]
+   },
+   "needs": [
+    "money",
+    "direction"
+   ],
+   "hours": [],
+   "channels": {
+    "phone": "073-3974003",
+    "phoneNorth": "073-3973023",
+    "phoneJerusalem": "073-3972631",
+    "phoneSouth": "073-3975025"
+   },
+   "branches": [],
+   "region": [
+    "all"
+   ],
+   "languages": [
+    "he"
+   ],
+   "free": true,
+   "audience": [
+    "oleh",
+    "lone"
+   ],
+   "handlesIds": [
+    "lone_oleh_students_authority"
+   ],
+   "source": {
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D-%D7%A2%D7%95%D7%9C%D7%99%D7%9D-%D7%97%D7%93%D7%A9%D7%99%D7%9D/",
+    "verified": "2026-11-30"
+   }
+  },
+  {
+   "id": "ct_yated_army_society",
+   "group": "support",
+   "type": "gov",
+   "name": {
+    "he": "יתד – רכזי צבא-חברה (דירות מעבר לבודדים)",
+    "en": "Yated – Army-Society coordinators (transition flats)"
+   },
+   "note": {
+    "he": "צפון 050-6222539 · ירושלים 050-7256242 · מרכז 050-8123099 · דרום 050-6222706",
+    "en": "North 050-6222539 · Jerusalem 050-7256242 · Center 050-8123099 · South 050-6222706"
+   },
+   "tel": "050-8123099",
+   "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/",
+   "elig": {
+    "groups": [
+     "lone"
+    ]
+   },
+   "needs": [
+    "housing",
+    "lonely"
+   ],
+   "hours": [],
+   "channels": {
+    "phone": "050-8123099",
+    "phoneNorth": "050-6222539",
+    "phoneJerusalem": "050-7256242",
+    "phoneSouth": "050-6222706"
+   },
+   "branches": [],
+   "region": [
+    "all"
+   ],
+   "languages": [
+    "he"
+   ],
+   "free": true,
+   "audience": [
+    "lone"
+   ],
+   "handlesIds": [
+    "lone_yated_apartments"
+   ],
+   "source": {
+    "url": "https://www.idf.il/%D7%94%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%A9%D7%9C%D7%99/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99-%D7%A9%D7%99%D7%A8%D7%95%D7%AA-%D7%99%D7%99%D7%97%D7%95%D7%93%D7%99%D7%99%D7%9D/%D7%97%D7%99%D7%99%D7%9C%D7%99%D7%9D-%D7%91%D7%95%D7%93%D7%93%D7%99%D7%9D/%D7%94%D7%98%D7%91%D7%95%D7%AA-%D7%93%D7%99%D7%95%D7%A8-%D7%9C%D7%90%D7%97%D7%A8-%D7%94%D7%A9%D7%97%D7%A8%D7%95%D7%A8/",
+    "verified": "2026-11-30"
+   }
+  }
+ ],
+ "update": [
+  {
+   "id": "ct_kenafayim",
+   "set": {
+    "channels.phoneFree": "1-800-303040",
+    "sourceExtra": [
+     {
+      "url": "https://www.wings.org.il/",
+      "verified": "2026-12-02"
+     }
+    ],
+    "handlesIds_add": [
+     "lone_oleh_training_voucher"
+    ]
+   },
+   "why": {
+    "he": "קו חינם 1-800-303040 מאתר כנפיים.",
+    "en": "Free line 1-800-303040 from the Wings site."
+   }
+  },
+  {
+   "id": "ct_nbn_lone",
+   "set": {
+    "handlesIds_add": [
+     "lone_oleh_moia_continuation",
+     "lone_rent"
+    ],
+    "sourceExtra": [
+     {
+      "url": "https://www.nbn.org.il/nbnlsp/services-for-lone-soldiers/",
+      "verified": "2026-12-02"
+     }
+    ]
+   },
+   "why": {
+    "he": "קישור לרשומות עולים.",
+    "en": "Link to oleh records."
+   }
+  },
+  {
+   "id": "ct_agaf_lone",
+   "set": {
+    "handlesIds_add": [
+     "lone_soldier_lodging",
+     "psychometric_lone",
+     "lone_psychometric_exam",
+     "lone_career_voucher",
+     "lone_ten_year_window"
+    ],
+    "source.verified": "2026-12-02"
+   },
+   "why": {
+    "he": "אומת היום מול דף יצירת הקשר.",
+    "en": "Verified today on the contact page."
+   }
+  },
+  {
+   "id": "ct_idf_lone_center",
+   "set": {
+    "handlesIds_add": [
+     "lone_debt_help",
+     "lone_furniture_grant",
+     "lone_grant_advance"
+    ]
+   },
+   "why": {
+    "he": "מרכז הבודדים מטפל בהסדר חובות וריהוט (דף צה\"ל).",
+    "en": "The Lone Soldier Center handles debt and furniture (IDF page)."
+   }
+  },
+  {
+   "id": "ct_shaar_laatid",
+   "set": {
+    "handlesIds_add": [
+     "hesder_grant_deposit"
+    ]
+   },
+   "why": {
+    "he": "ערעור על סוג או משך השירות, רלוונטי לספירת חודשי השל\"ת.",
+    "en": "Appeal on service type or length, relevant to counting SHAT months."
+   }
+  },
+  {
+   "id": "ct_yated",
+   "set": {
+    "handlesIds_add": [
+     "lone_yated_apartments"
+    ],
+    "sourceExtra": [
+     {
+      "url": "https://www.hachvana.mod.gov.il/ExtraBenefits/SingleSolders/Pages/guide.aspx",
+      "verified": "2026-12-02"
+     }
+    ]
+   },
+   "why": {
+    "he": "118 מאומת במדריך האגף היום.",
+    "en": "118 verified in the Division guide today."
+   }
+  }
+ ]
+}

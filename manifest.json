@@ -1,16 +1,33 @@
 {
-  "name": "Transition Companion",
-  "short_name": "Transition",
-  "description": "A private companion for life after military service. Your conversation stays on your phone.",
-  "start_url": "./",
+  "name": "Momentum – the companion for discharged soldiers",
+  "short_name": "Momentum",
+  "description": "Rights, money, work, studies and support after service – for discharged soldiers and national-service graduates. Your information stays on your phone.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#E7E2D9",
-  "theme_color": "#FBF9F5",
+  "background_color": "#F3ECE0",
+  "theme_color": "#F3ECE0",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

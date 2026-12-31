@@ -1,0 +1,100 @@
+/* The other questionnaires in the world of printed tickets, in a lighter form (owner, 3 Dec 2026).
+   The app keeps its own background and theme. Each questionnaire gets one object of its own:
+   - "which field fits me" (fq-*): a strip of admission tickets; the chosen one turns the yellow of the start ticket and gets punched;
+   - personal guidance (gd-*): trail signposts pointing forward, with a trail-blaze marker on the path line;
+   - the strengths page (skills-business.html, body.qt-sb): a ribbon rack, the 1–7 scale fills stripe by stripe.
+   Shadows sit on the parent list, because a mask or clip-path on the answer itself would cut its own shadow off,
+   and focus rings are drawn inside the shape for the same reason. */
+@font-face { font-family: 'Karantina'; font-weight: 700; font-display: swap; src: url('./karantina-bold.woff') format('woff'); }
+
+:root { --qt-sun: #FFC53D; --qt-sun-2: #FFD978; --qt-sun-ink: #2A1F00; --qt-punch: #123527; --qt-hole: #123527; --qt-trail: #30A46C; --qt-display: 'Karantina', 'Heebo', system-ui, sans-serif; }
+html[data-theme="dark"] { --qt-sun: #F2B630; --qt-sun-2: #F7CC6A; --qt-hole: #6FCF97; }
+
+/* ---------- "which field fits me": admission tickets ---------- */
+.fq-title { margin: 14px 0 6px; font-family: var(--qt-display); font-weight: 700; font-size: 31px; line-height: 1; letter-spacing: .005em; }
+.fq-prog { display: flex; gap: 5px; width: max-content; padding: 5px 8px; border-radius: 7px; background: var(--paper, #fff); box-shadow: 0 0 0 1px var(--line, rgba(0, 0, 0, .12)); }
+.fq-prog i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.3px color-mix(in srgb, var(--ink, #1f2a24) 30%, transparent); transition: background-color .2s ease; }
+.fq-prog i.on { background: var(--qt-hole); box-shadow: inset 0 1.5px 1.5px rgba(0, 0, 0, .45); }
+.fq-prog i.now { background: none; box-shadow: inset 0 0 0 2px var(--ink, #1f2a24); }
+.fq-opts { gap: 7px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .08)) drop-shadow(0 5px 7px rgba(0, 0, 0, .1)); }
+.fq-opt {
+  --n: 7px; --at: 46px;
+  gap: 10px; min-height: 56px; padding-block: 8px; padding-inline: 14px 0; border: 0; border-radius: 9px;
+  background: var(--paper, #fff); color: var(--ink, #1f2a24);
+  -webkit-mask: radial-gradient(circle var(--n) at var(--at) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--n) at var(--at) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle var(--n) at var(--at) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--n) at var(--at) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+[dir="ltr"] .fq-opt { --at: calc(100% - 46px); }
+.fq-opt:focus-visible { outline: 3px solid var(--focus, var(--plus-accent)); outline-offset: -5px; }
+.fq-opt-t { font-family: var(--qt-display); font-weight: 700; font-size: 23px; line-height: 1.05; }
+.fq-opt-dot {
+  align-self: stretch; display: grid; place-items: center; width: 46px; height: auto; margin-block: -8px;
+  border: 0; border-radius: 0; border-inline-start: 2px dotted color-mix(in srgb, var(--ink, #1f2a24) 22%, transparent); background: none; box-shadow: none;
+}
+.fq-opt-dot::before { content: ''; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink, #1f2a24) 35%, transparent); }
+.fq-opt.is-picked { border: 0; background: var(--qt-sun); color: var(--qt-sun-ink); }
+.fq-opt.is-picked .fq-opt-dot { border-color: rgba(42, 31, 0, .35); background: none; box-shadow: none; }
+.fq-opt.is-picked .fq-opt-dot::before { background: var(--qt-punch); box-shadow: inset 0 2px 2px rgba(0, 0, 0, .5); animation: qt-punch .32s cubic-bezier(.5, 1.25, .75, 1.25) both; }
+.fq-opt.is-picked .fq-opt-ico { background: rgba(255, 255, 255, .55); color: var(--qt-sun-ink); }
+.fq-res-h { border: 0; background: var(--qt-sun); color: var(--qt-sun-ink); }
+.fq-res-h strong { font-family: var(--qt-display); font-weight: 700; font-size: 30px; line-height: 1; color: var(--qt-sun-ink); }
+.fq-res-h small, .fq-res-sub { color: var(--qt-sun-ink); }
+.fq-res-ico { background: rgba(255, 255, 255, .55); color: var(--qt-sun-ink); }
+@keyframes qt-punch { from { transform: scale(0); } to { transform: none; } }
+
+/* ---------- personal guidance: signposts along a trail ---------- */
+/* .plus-card h2 is sized with !important in momentum-ui.css, so the question title needs the same weight to stay large */
+.plus-card.gd-card .gd-q { font-family: var(--qt-display); font-weight: 700 !important; font-size: 32px !important; line-height: 1; letter-spacing: .005em; }
+.gd-card .gd-top .gd-prog { height: 4px; border-radius: 0; overflow: visible; background: repeating-linear-gradient(to left, color-mix(in srgb, var(--ink, #1f2a24) 24%, transparent) 0 7px, transparent 7px 12px); }
+[dir="ltr"] .gd-card .gd-top .gd-prog { background: repeating-linear-gradient(to right, color-mix(in srgb, var(--ink, #1f2a24) 24%, transparent) 0 7px, transparent 7px 12px); }
+.gd-card .gd-prog span { position: relative; border-radius: 0; background: var(--qt-trail); }
+/* the trail-blaze marker (white, colour, white) where the walker is now */
+.gd-card .gd-prog span::after {
+  content: ''; position: absolute; inset-inline-end: -5px; top: 50%; width: 10px; height: 15px; margin-top: -7.5px; border-radius: 2px;
+  background: linear-gradient(#fff 0 32%, var(--qt-trail) 32% 68%, #fff 68%); box-shadow: 0 0 0 1px rgba(0, 0, 0, .2);
+}
+.gd-card .gd-opts { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .08)) drop-shadow(0 5px 7px rgba(0, 0, 0, .1)); }
+.gd-card .gd-opt {
+  min-height: 54px; padding-block: 10px; padding-inline: 16px 34px; border: 0; border-radius: 0;
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
+}
+[dir="rtl"] .gd-card .gd-opt { clip-path: polygon(20px 0, 100% 0, 100% 100%, 20px 100%, 0 50%); }
+.gd-card .gd-opt .gd-opt-t { font-family: var(--qt-display); font-weight: 700; font-size: 23px; line-height: 1.05; }
+.gd-card .gd-opt .gd-opt-dot { display: none; }
+.gd-card .gd-opt:focus-visible { outline: 3px solid var(--plus-accent, #175c4f); outline-offset: -5px; }
+.gd-card .gd-opt:active { background: var(--qt-sun); color: var(--qt-sun-ink); }
+.gd-card .gd-tiles { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .1)); }
+.gd-card .gd-tile { border: 0; border-radius: 0; padding-inline: 12px 26px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); }
+[dir="rtl"] .gd-card .gd-tile { clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
+.gd-card .gd-tile .gd-tile-t { font-family: var(--qt-display); font-weight: 700; font-size: 21px; line-height: 1.05; }
+.gd-card .gd-tile:focus-visible { outline: 3px solid var(--plus-accent, #175c4f); outline-offset: -5px; }
+.gd-card .gd-tile.on { border: 0; background: var(--qt-sun); color: var(--qt-sun-ink); }
+.gd-card .gd-tile.on .gd-tile-check { border-color: var(--qt-punch); background: var(--qt-punch); color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .gd-card .gd-opt:hover { background: color-mix(in srgb, var(--qt-sun) 22%, var(--surface, #fff)); }
+}
+
+/* ---------- strengths page: a ribbon rack ---------- */
+.qt-sb .skill { font-family: var(--qt-display); font-weight: 700; font-size: 46px; line-height: .95; letter-spacing: .005em; }
+.qt-sb .track { width: max-content; max-width: 100%; flex-wrap: wrap; margin-inline: auto; gap: 5px; padding: 5px 8px; border-radius: 7px; background: var(--paper, #fff); box-shadow: 0 0 0 1px var(--line, rgba(0, 0, 0, .12)); }
+.qt-sb .track i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1.3px color-mix(in srgb, var(--ink, #1f2a24) 30%, transparent); }
+.qt-sb .track i.done { background: var(--qt-hole); box-shadow: inset 0 1.5px 1.5px rgba(0, 0, 0, .45); }
+.qt-sb .track i.cur { background: none; box-shadow: inset 0 0 0 2px var(--ink, #1f2a24); }
+.qt-sb .dial { gap: 4px; padding: 0; }
+.qt-sb .dial::before, .qt-sb .dial .fill { display: none; }
+.qt-sb .dial button {
+  flex: 1; display: grid; place-items: end center; width: auto; height: 60px; padding: 0 0 6px; border: 0; border-radius: 4px 4px 2px 2px;
+  background: color-mix(in srgb, var(--ink, #1f2a24) 5%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink, #1f2a24) 16%, transparent);
+  font-family: var(--qt-display); font-size: 22px; transform-origin: bottom;
+}
+.qt-sb .dial button.past { background: repeating-linear-gradient(to left, var(--qt-trail) 0 6px, #5DBB8A 6px 8px); color: #fff; box-shadow: none; }
+.qt-sb .dial button.on { background: repeating-linear-gradient(to left, var(--qt-sun) 0 6px, var(--qt-sun-2) 6px 8px); color: var(--qt-sun-ink); box-shadow: none; animation: qt-rise .26s cubic-bezier(.5, 1.25, .75, 1.25) both; }
+.qt-sb .dial button:focus-visible { outline: 3px solid var(--ink, #1f2a24); outline-offset: 2px; }
+.qt-sb .display { font-family: var(--qt-display); font-weight: 700; font-size: 48px; line-height: .98; letter-spacing: .005em; }
+.qt-sb .svc button.on { background: var(--qt-sun); color: var(--qt-sun-ink); }
+.qt-sb .svc button.on small { color: rgba(42, 31, 0, .72); }
+.qt-sb .svc button.on::after { background: var(--qt-punch); }
+@keyframes qt-rise { from { transform: scaleY(.6); opacity: .5; } to { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) { .fq-opt-dot::before, .qt-sb .dial button { animation: none !important; } }
+html[data-motion="reduce"] .fq-opt-dot::before, html[data-motion="reduce"] .qt-sb .dial button { animation: none !important; }

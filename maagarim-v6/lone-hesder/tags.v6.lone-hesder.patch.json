@@ -1,0 +1,103 @@
+{
+ "patch": "lone-hesder-2026-12-02",
+ "catalog": "tags",
+ "target": "existing/tags.v6.json",
+ "generated": "2026-12-02",
+ "rules": {
+  "he": "מפתח עם נקודה = נתיב בתוך הרשומה. מפתח שנגמר ב-_add = מוסיפים לרשימה בלי כפילויות. רשומות add הן רשומות חדשות שלמות. לא למחוק שום דבר.",
+  "en": "Dotted key = path inside the record. A key ending in _add appends to the list without duplicates. add records are complete new records. Never delete anything."
+ },
+ "add": {
+  "tags.audience": [
+   "hesder"
+  ],
+  "labels.audience.hesder": {
+   "he": "בני ישיבות הסדר",
+   "en": "Hesder yeshiva students"
+  }
+ },
+ "eligGroupsValues": {
+  "note": {
+   "he": "ערכים חדשים ל-elig.groups. hesder נגזר מ-service.track ולא נשאל בשאלה 10.",
+   "en": "New elig.groups values. hesder is derived from service.track, not asked in Q10."
+  },
+  "values": [
+   "hesder"
+  ]
+ },
+ "newRecordKeys": {
+  "audienceDetail.loneTypesExcluded": {
+   "he": "רשימת loneType שמקבלים \"לא זכאי\"",
+   "en": "loneType values that get \"not eligible\""
+  },
+  "audienceDetail.loneTypesCheck": {
+   "he": "רשימת loneType שמקבלים \"כדאי לבדוק\"",
+   "en": "loneType values that get \"worth checking\""
+  },
+  "duplicateOf": {
+   "he": "מזהה של רשומה כפולה. להציג רק אחת",
+   "en": "Id of a duplicate record; show only one"
+  },
+  "eligNote": {
+   "he": "הערה למנוע שלא נכנסת ל-elig",
+   "en": "Engine note outside elig"
+  },
+  "sourceExtra": {
+   "he": "מקורות נוספים [{url,verified}]",
+   "en": "Extra sources [{url,verified}]"
+  },
+  "amountDuringService": {
+   "he": "סכומים בזמן השירות, לידיעה בלבד",
+   "en": "Amounts during service, info only"
+  },
+  "hesderNote": {
+   "he": "הערה שמוצגת רק לבני הסדר",
+   "en": "Note shown only to hesder users"
+  },
+  "needsCheckNote": {
+   "he": "מה בדיוק צריך לבדוק",
+   "en": "What exactly needs checking"
+  }
+ },
+ "eligNeedsCheckValues": {
+  "shalat_phase": {
+   "he": "רלוונטי רק למי שעכשיו בשל\"ת",
+   "en": "Only for users now in SHAT"
+  },
+  "mahal": {
+   "he": "לא נשאל באונבורדינג",
+   "en": "Not asked in onboarding"
+  }
+ },
+ "loneTypes": {
+  "values": [
+   "abroad",
+   "shlichut",
+   "no_support",
+   "orphan_both",
+   "undisclosed"
+  ],
+  "labels": {
+   "abroad": {
+    "he": "ההורים בחו\"ל",
+    "en": "Parents abroad"
+   },
+   "shlichut": {
+    "he": "ההורים בשליחות",
+    "en": "Parents on a mission"
+   },
+   "no_support": {
+    "he": "בלי עורף משפחתי",
+    "en": "No family support"
+   },
+   "orphan_both": {
+    "he": "יתום משני ההורים",
+    "en": "Orphan of both parents"
+   },
+   "undisclosed": {
+    "he": "לא צוין",
+    "en": "Not stated"
+   }
+  }
+ }
+}
